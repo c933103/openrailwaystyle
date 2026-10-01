@@ -83,11 +83,17 @@ page.on('requestfailed',req=>{if(basemap(req.url())) console.log('Basemap reques
 page.on('console',msg=>{if(msg.type()==='error') { console.log('Browser resource:',msg.text()); if(/DataCloneError|already detached/.test(msg.text())) errors.push(msg.text()); }});
 await mkdir('browser-review',{recursive:true});
 try{
-  await page.goto((process.env.MAP_BASE_URL || 'http://127.0.0.1:4173/').replace(/\/?$/,'/')+'?v=20261001-1&mode=speed&language=ko#7/34.229/129.245',{waitUntil:'domcontentloaded'});
+  await page.goto((process.env.MAP_BASE_URL || 'http://127.0.0.1:4173/').replace(/\/?$/,'/')+'?v=20261001-5&mode=speed&language=ko#7/34.229/129.245',{waitUntil:'domcontentloaded'});
   // Controls must respond while the map is still loading.
   await page.locator('#about-open').click();
   const earlyReady=await page.evaluate(()=>document.body.dataset.mapReady==='true');
   assert.equal(await page.locator('dialog#about[open]').count(),1,'About must open before the map has loaded');
+  const helpText = await page.locator('dialog#about').innerText();
+  assert.match(helpText, /Licences[\s\S]*Terms of use/, 'help page holds the licences and the terms of use');
+  const helpSource = await (await import('node:fs/promises')).readFile(new URL('../styles/index.html', import.meta.url), 'utf8');
+  const clauseHeading = helpSource.match(/<div class="terms">[\s\S]*?<p>2\.\s*<strong>([^<]+)<\/strong>/)?.[1];
+  assert.ok(clauseHeading?.trim(), 'the second clause needs a heading in the source');
+  assert.ok(helpText.slice(helpText.lastIndexOf('Terms of use')).includes('2. ' + clauseHeading), 'help shows the full heading of the second clause');
   await page.locator('#about-close').click();
   console.log(`PASS: About opened while loading (map ready at click: ${earlyReady})`);
   await page.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:120000});
