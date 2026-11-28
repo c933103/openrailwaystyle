@@ -66,7 +66,7 @@ test('manual runs choose one dataset or all, in run order; lifecycle runs take c
 
 test('crossings extract selection skips automatic Overpass work but preserves fallback and other datasets', async () => {
   const now = at('2026-11-29T03:23:00Z');
-  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), traction: 'overpass'};
+  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), traction: 'overpass', 'station-points': 'overpass'};
   const sources = settings({...file, crossings: 'extract'});
   const rebuilt = ['crossings'];
   const normal = ids(dueUpdates(now, {}, {rebuilt}));
@@ -82,7 +82,7 @@ test('crossings extract selection skips automatic Overpass work but preserves fa
 
 test('traction on extract skips automatic Overpass dispatch but keeps both manual paths and override', async () => {
   const now = at('2026-11-29T03:23:00Z');
-  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), crossings: 'overpass'};
+  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), crossings: 'overpass', 'station-points': 'overpass'};
   const rebuilt = ['traction'];
   const normal = ids(dueUpdates(now, {}, {rebuilt}));
   const extractSources = settings({...file, traction: 'extract'});
@@ -92,6 +92,22 @@ test('traction on extract skips automatic Overpass dispatch but keeps both manua
   assert.deepEqual(ids(dueUpdates(now, {}, {sources: extractSources, only: 'all'})), OSM_UPDATES.map(e => e.id));
   assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt,
     sources: settings({...file, traction: 'extract'}, parseConfig('{"traction":"overpass"}'))})), normal);
+});
+
+test('station points on extract skip scheduled and builder-triggered Overpass work, but remain a manual fallback', async () => {
+  const now = at('2026-11-29T03:23:00Z');
+  const file = parseFile(await readFile(SOURCES_FILE, 'utf8'));
+  const chosen = settings({...file, 'station-points': 'extract'});
+  const override = settings({...file, 'station-points': 'extract'}, parseConfig('{"station-points":"overpass"}'));
+  for (const rebuilt of [[], ['station-points']]) {
+    const baseline = ids(dueUpdates(now, {}, {rebuilt, sources: override}));
+    assert.ok(baseline.includes('station-points'));
+    assert.ok(baseline.includes('lifecycle'), 'extract configuration does not disable the polar fallback schedule');
+    assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt, sources: chosen})), baseline.filter(id => id !== 'station-points'));
+  }
+  assert.deepEqual(dueUpdates(now, {}, {only: 'station-points', sources: chosen}),
+    [{id: 'station-points', workflow: 'station-points.yml', inputs: ''}]);
+  assert.deepEqual(ids(dueUpdates(now, {}, {only: 'all', sources: chosen})), OSM_UPDATES.map(e => e.id));
 });
 
 test('the scheduler is the only schedule for these Overpass workflows, and starts each one by dispatch', async () => {
