@@ -93,7 +93,7 @@ export function lastDueTime(due, now) {
 
 // Keep the held Overpass snapshot as a manual fallback; no automatic
 // network work is needed once these datasets use independently published extracts.
-const EXTRACT_ONLY_AUTOMATIC = new Set(['crossings', 'traction']);
+const EXTRACT_ONLY_AUTOMATIC = new Set(['crossings', 'traction', 'station-points']);
 function skipAutomaticOverpass(id, only, sources) {
   return only === 'due' && EXTRACT_ONLY_AUTOMATIC.has(id) && sources[id]?.source === 'extract';
 }
