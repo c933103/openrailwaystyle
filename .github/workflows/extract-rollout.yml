@@ -22,7 +22,7 @@ jobs:
   continue:
     if: >-
       github.event_name == 'push' ||
-      (github.event.workflow_run.conclusion == 'success' &&
+      ((github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure') &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
@@ -140,8 +140,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
+          INDEX_ASSET: ${{ steps.readiness.outputs.index_asset }}
         run: |
-          if [ "$EVENT_NAME" = push ]; then workflow=osm-extract.yml; else workflow=osm-assemble.yml; fi
-          # Queue through existing non-cancelling concurrency. An active refresh
-          # may be gaps-only; an active assembly may hold an older input index.
-          gh workflow run "$workflow" --ref main
+          set -euo pipefail
+          if [ "$EVENT_NAME" = push ]; then
+            gh workflow run osm-extract.yml --ref main
+          else
+            # A partial refresh may have failed regions but published a complete
+            # working-copy index. Pass only the same-run validated generation.
+            [[ "$INDEX_ASSET" =~ ^index-[0-9]{8}T[0-9]{6}Z-[1-9][0-9]*\.json$ ]]
+            gh workflow run osm-assemble.yml --ref main -f "index_asset=$INDEX_ASSET"
+          fi
