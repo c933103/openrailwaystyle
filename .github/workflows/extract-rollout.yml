@@ -9,7 +9,7 @@ on:
       - scripts/extract-rollout.mjs
       - .github/workflows/extract-rollout.yml
       - scripts/extract-refresh-requests/531.json
-      - scripts/extract-refresh-requests/531-assembly.json
+      - scripts/extract-refresh-requests/330-assembly.json
   workflow_run:
     workflows: [Geofabrik region extracts]
     types: [completed]
@@ -54,7 +54,7 @@ jobs:
           PUSH_AFTER: ${{ github.sha }}
         run: |
           set -euo pipefail
-          request=scripts/extract-refresh-requests/531-assembly.json
+          request=scripts/extract-refresh-requests/330-assembly.json
           [[ "$PUSH_BEFORE" =~ ^[a-f0-9]{40}$ && "$PUSH_AFTER" =~ ^[a-f0-9]{40}$ ]]
           for sha in "$PUSH_BEFORE" "$PUSH_AFTER"; do
             if ! git cat-file -e "$sha^{commit}" 2>/dev/null; then
@@ -68,10 +68,17 @@ jobs:
           if [ "$status" -ne 1 ]; then exit "$status"; fi
           echo 'matched=true' >> "$GITHUB_OUTPUT"
           if ! git cat-file -e "$PUSH_AFTER:$request" 2>/dev/null; then exit 0; fi
-          git show "$PUSH_AFTER:$request" | node -e '
-            const request=JSON.parse(require("node:fs").readFileSync(0,"utf8"));
-            if(request.schema!==1||request.reason!==531||request.asset!=="index-20261126T161713Z-45852008906.json")throw Error("Unexpected assembly input");
-            require("node:fs").appendFileSync(process.env.GITHUB_OUTPUT,"asset="+request.asset+"\n");
+          git show "$PUSH_AFTER:$request" | node --input-type=module -e '
+            import {existsSync,readFileSync,appendFileSync} from "node:fs";
+            import {extractReadiness} from "./scripts/extract-rollout.mjs";
+            const request=JSON.parse(readFileSync(0,"utf8"));
+            if(request.schema!==1||request.reason!==330||request.asset!=="index-20261128T173522Z-46156258959.json")throw Error("Unexpected assembly input");
+            if(!existsSync("index.json"))throw Error("No verified current working-copy index");
+            const index=JSON.parse(readFileSync("index.json","utf8"));
+            if(request.asset!=="index-"+index.generation+".json"){console.log("Reviewed index is no longer current; skipping this one-shot request.");process.exit(0);}
+            const result=extractReadiness(index,{runId:"46156258959"});
+            if(!result.ready)throw Error(result.reasons.join("; "));
+            appendFileSync(process.env.GITHUB_OUTPUT,"asset="+request.asset+"\n");
           '
       - name: Dispatch the existing assembler on the reviewed index
         if: steps.pinned.outputs.asset != '' && github.run_attempt == 1
@@ -81,7 +88,7 @@ jobs:
           INDEX_ASSET: ${{ steps.pinned.outputs.asset }}
         run: |
           set -euo pipefail
-          [[ "$INDEX_ASSET" == "index-20261126T161713Z-45852008906.json" ]]
+          [[ "$INDEX_ASSET" == "index-20261128T173522Z-46156258959.json" ]]
           gh workflow run osm-assemble.yml --ref main -f "index_asset=$INDEX_ASSET"
       - name: Read the reviewed two-region refresh request
         if: github.event_name == 'push' && steps.pinned.outputs.matched != 'true'
