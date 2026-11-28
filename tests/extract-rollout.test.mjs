@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {extractReadiness,targetedRefresh} from '../scripts/extract-rollout.mjs';
+import {currentFilter} from '../scripts/extract-release.mjs';
 const filter=id=>id.startsWith('gap/')?'gap-v2':'region-v2';
 const complete=()=>({schema:1,generation:'20261117T010203Z-123',missing:[],regions:{a:{region:'a',filter:'region-v2'},'gap/1':{region:'gap/1',filter:'gap-v2'}}});
 test('current regional and gap selections allow assembly only for their completed refresh',()=>{
@@ -24,9 +25,10 @@ test('derive selection readiness from each entry rather than trusting summary fi
 });
 test('continuation uses trusted main and existing bounded workflows without a new schedule',()=>{
  const w=readFileSync(new URL('../.github/workflows/extract-rollout.yml',import.meta.url),'utf8');
- assert.match(w,/head_branch == 'main'/);assert.match(w,/head_repository.full_name == github.repository/);assert.match(w,/conclusion == 'success'/);
+ assert.match(w,/head_branch == 'main'/);assert.match(w,/head_repository.full_name == github.repository/);assert.match(w,/conclusion == 'success' \|\| github\.event\.workflow_run\.conclusion == 'failure'/);
  assert.match(w,/ref: main/);assert.match(w,/persist-credentials: false/);assert.doesNotMatch(w,/pull_request_target|schedule:/);
- assert.doesNotMatch(w,/gh run list/);assert.match(w,/workflow=osm-extract.yml; else workflow=osm-assemble.yml/);
+ assert.doesNotMatch(w,/gh run list/);assert.match(w,/gh workflow run osm-extract.yml --ref main/);
+ assert.match(w,/INDEX_ASSET: \$\{\{ steps\.readiness\.outputs\.index_asset \}\}/);
  assert.match(w,/EXTRACT_RUN_ID:.*workflow_run.id/);assert.match(w,/cancel-in-progress: false/);
 });
 
@@ -34,11 +36,30 @@ test('active same-source or gaps-only runs cannot swallow a needed continuation'
  const workflow=readFileSync(new URL('../.github/workflows/extract-rollout.yml',import.meta.url),'utf8');
  const script=workflow.slice(workflow.lastIndexOf('        run: |')+'        run: |'.length).split('\n').map(line=>line.replace(/^          /,'')).join('\n');
  for(const [event,active,expected] of [['workflow_run','1','osm-assemble.yml'],['push','1','osm-extract.yml'],['push','0','osm-extract.yml']]){
-  const harness=`gh(){ if [ "$1" = run ]; then echo "$MOCK_ACTIVE"; else echo "DISPATCH:$3"; fi; }; git(){ echo trustedhead; };\n${script}`;
-  const result=spawnSync('bash',['-e','-c',harness],{encoding:'utf8',env:{...process.env,EVENT_NAME:event,MOCK_ACTIVE:active}});
+  const harness=`gh(){ if [ "$1" = run ]; then echo "$MOCK_ACTIVE"; else echo "DISPATCH:$3 \${*:4}"; fi; }; git(){ echo trustedhead; };\n${script}`;
+  const result=spawnSync('bash',['-e','-c',harness],{encoding:'utf8',env:{...process.env,EVENT_NAME:event,MOCK_ACTIVE:active,INDEX_ASSET:'index-20261117T010203Z-123.json'}});
   assert.equal(result.status,0,result.stderr);
-  if(expected)assert.ok(result.stdout.includes(`DISPATCH:${expected}`),result.stdout);else assert.ok(!result.stdout.includes('DISPATCH:'),result.stdout);
+  assert.ok(result.stdout.includes(`DISPATCH:${expected}`),result.stdout);
+  assert.equal(result.stdout.includes('index_asset=index-20261117T010203Z-123.json'),event==='workflow_run');
  }
+});
+
+test('automatic assembly emits only the validated index from the triggering run',()=>{
+ const home=mkdtempSync(join(tmpdir(),'atlas-extract-readiness-'));
+ try{
+  const input=join(home,'index.json'), output=join(home,'outputs');
+  const script=new URL('../scripts/extract-rollout.mjs',import.meta.url);
+  const run=(id,index)=>{
+   writeFileSync(input,JSON.stringify(index));writeFileSync(output,'');
+   const r=spawnSync(process.execPath,[script.pathname,'assemble',input],{encoding:'utf8',env:{...process.env,EXTRACT_RUN_ID:id,GITHUB_OUTPUT:output}});
+   assert.equal(r.status,0,r.stderr);
+   return readFileSync(output,'utf8');
+  };
+  const fixture=complete(); fixture.regions={a:{region:'a',filter:currentFilter('a')}};
+  assert.equal(run('123',fixture),'required=true\nindex_asset=index-20261117T010203Z-123.json\n');
+  assert.equal(run('124',fixture),'required=false\n');
+  assert.equal(run('123',{...fixture,missing:['b']}),'required=false\n');
+ }finally{rmSync(home,{recursive:true,force:true});}
 });
 
 test('the reviewed 531 request never expands past its two existing working copies',()=>{
