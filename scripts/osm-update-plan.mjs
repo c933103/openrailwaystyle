@@ -92,9 +92,10 @@ export function lastDueTime(due, now) {
 }
 
 // Keep the held Overpass snapshot as a manual fallback; no automatic
-// network work is needed for crossings once they use independently published extracts.
-function skipAutomaticCrossings(id, only, sources) {
-  return id === 'crossings' && only === 'due' && sources.crossings?.source === 'extract';
+// network work is needed once these datasets use independently published extracts.
+const EXTRACT_ONLY_AUTOMATIC = new Set(['crossings', 'traction']);
+function skipAutomaticOverpass(id, only, sources) {
+  return only === 'due' && EXTRACT_ONLY_AUTOMATIC.has(id) && sources[id]?.source === 'extract';
 }
 
 // lastRuns: id -> {started: ISO start time, sha: commit} of the latest
@@ -106,7 +107,7 @@ export function dueUpdates(now, lastRuns, {only = 'due', rebuilt = [], sources =
   return OSM_UPDATES.filter(entry => {
     if (only === 'all') return true;
     if (only !== 'due') return entry.id === only;
-    if (skipAutomaticCrossings(entry.id, only, sources)) return false;
+    if (skipAutomaticOverpass(entry.id, only, sources)) return false;
     if (rebuilt.includes(entry.id)) return true;
     const dueAt = lastDueTime(entry.due, now);
     if (!dueAt) return true;
@@ -145,14 +146,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const sources = settings(parseFile(await readFile(SOURCES_FILE, 'utf8')), parseConfig(process.env.DATA_SOURCES));
   const lastRuns = {}, rebuilt = [];
   for (const entry of OSM_UPDATES) {
-    if (skipAutomaticCrossings(entry.id, only, sources)) continue;
+    if (skipAutomaticOverpass(entry.id, only, sources)) continue;
     lastRuns[entry.id] = await latestRun(repo, token, entry.workflow);
     if (lastRuns[entry.id] && builderChanged(lastRuns[entry.id].sha, head, entry.paths)) rebuilt.push(entry.id);
   }
   const runs = dueUpdates(new Date(), lastRuns, {only, rebuilt, sources});
   for (const entry of OSM_UPDATES) {
-    if (skipAutomaticCrossings(entry.id, only, sources)) {
-      console.log('crossings: automatic Overpass refresh disabled by extract selection');
+    if (skipAutomaticOverpass(entry.id, only, sources)) {
+      console.log(`${entry.id}: automatic Overpass refresh disabled by extract selection`);
       continue;
     }
     const last = lastRuns[entry.id];

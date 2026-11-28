@@ -66,7 +66,7 @@ test('manual runs choose one dataset or all, in run order; lifecycle runs take c
 
 test('crossings extract selection skips automatic Overpass work but preserves fallback and other datasets', async () => {
   const now = at('2026-11-29T03:23:00Z');
-  const file = parseFile(await readFile(SOURCES_FILE, 'utf8'));
+  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), traction: 'overpass'};
   const sources = settings({...file, crossings: 'extract'});
   const rebuilt = ['crossings'];
   const normal = ids(dueUpdates(now, {}, {rebuilt}));
@@ -78,6 +78,20 @@ test('crossings extract selection skips automatic Overpass work but preserves fa
   assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt, sources: settings({...file, crossings: 'overpass'})})), normal);
   assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt, sources: settings({...file, crossings: 'extract'},
     parseConfig('{"crossings":"overpass"}'))})), normal);
+});
+
+test('traction on extract skips automatic Overpass dispatch but keeps both manual paths and override', async () => {
+  const now = at('2026-11-29T03:23:00Z');
+  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), crossings: 'overpass'};
+  const rebuilt = ['traction'];
+  const normal = ids(dueUpdates(now, {}, {rebuilt}));
+  const extractSources = settings({...file, traction: 'extract'});
+  assert.ok(normal.includes('traction'));
+  assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt, sources: extractSources})), normal.filter(id => id !== 'traction'));
+  assert.deepEqual(ids(dueUpdates(now, {}, {sources: extractSources, only: 'traction'})), ['traction']);
+  assert.deepEqual(ids(dueUpdates(now, {}, {sources: extractSources, only: 'all'})), OSM_UPDATES.map(e => e.id));
+  assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt,
+    sources: settings({...file, traction: 'extract'}, parseConfig('{"traction":"overpass"}'))})), normal);
 });
 
 test('the scheduler is the only schedule for these Overpass workflows, and starts each one by dispatch', async () => {
@@ -134,7 +148,7 @@ test('last-run lookup takes the latest successful run of any trigger, and fails 
   await assert.rejects(latestRun('o/r', 'token', 'heritage.yml'), /invalid run list/);
 });
 
-test('traction runs every six hours but republishes and redeploys only when its data changed', async () => {
+test('traction fallback republishes and redeploys only when its data changed', async () => {
   const workflow = await readFile(new URL('traction-facilities.yml', workflows), 'utf8');
   const publish = workflow.split('- name: Publish validated static facility data')[1].split('- name: Redeploy')[0];
   assert.match(publish, /id: publish/);
