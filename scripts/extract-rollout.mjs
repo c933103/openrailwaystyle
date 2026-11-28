@@ -39,6 +39,9 @@ if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
  const result=extractReadiness(index,{runId:mode==='assemble'?process.env.EXTRACT_RUN_ID:null});
  const required=mode==='refresh'?!result.ready:result.ready;
  console.log(JSON.stringify({mode,required,...result}));
- if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,`required=${required}\n`);
+ if(process.env.GITHUB_OUTPUT){
+   const asset=mode==='assemble'&&required?`index_asset=index-${index.generation}.json\n`:'';
+   await appendFile(process.env.GITHUB_OUTPUT,`required=${required}\n${asset}`);
+ }
  }
 }
