@@ -17,6 +17,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/service-frequency.yml
+      - scripts/acquire-gap-tiles.mjs
       - scripts/branch-lines.mjs
       - scripts/build-aerialways.mjs
       - scripts/build-branch-lines.mjs
@@ -42,6 +43,7 @@ on:
       - scripts/crossing-rows.mjs
       - scripts/download-stages.mjs
       - scripts/electricity-signal-data.mjs
+      - scripts/gap-tiles.mjs
       - scripts/heritage-data.mjs
       - scripts/heritage-files.mjs
       - scripts/lifecycle.mjs
@@ -98,7 +100,7 @@ on:
         description: Which dataset to update (due = whatever is due now)
         type: choice
         default: due
-        options: [due, all, lifecycle, crossings, street-running, conveying, aerialways, heritage, station-points, railway-ways, branch-lines, service-routes, traction]
+        options: [due, all, lifecycle, crossings, street-running, conveying, aerialways, heritage, station-points, railway-ways, branch-lines, service-routes, traction, gap-tiles]
 permissions:
   contents: read
 concurrency:

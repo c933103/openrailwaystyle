@@ -284,6 +284,13 @@ export async function acquireGapTiles(tiles, out, {index = null, instances = ove
   return {results, requests: budget.requests, bytes: budget.bytes, instance: instances[budget.instance]};
 }
 
+// A run that fetched no tile at all (every instance silent, or every tile
+// refused) fails, so the weekly scheduler entry does not count it as a
+// refresh and tries again on its next run (osm-update-plan.mjs, `gap-tiles`).
+// Tiles that failed beside fetched ones only keep their copies: retrying
+// every 6 hours for one tile that always fails would ask for all of them.
+export const nothingFetched = (tiles, results) => tiles.length > 0 && results.every(result => result.failed);
+
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const [gapsFile, out, indexFile] = process.argv.slice(2);
   if (!gapsFile || !out) throw new Error('Usage: acquire-gap-tiles.mjs <gaps.json> <output directory> [index.json]');
@@ -297,5 +304,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const failed = results.filter(r => r.failed);
   console.log(`${tiles.length} gap tiles: ${results.length - failed.length} fetched, ${failed.length} kept their copy; ${requests} requests, ${bytes} bytes`);
   for (const f of failed) console.log(`::warning::${f.region}: ${f.failed}`.replace(/[\r\n]/g, ' '));
+  if (nothingFetched(tiles, results)) {
+    console.log('::error::No gap tile was fetched; every tile kept its copy');
+    process.exitCode = 1;
+  }
   if (!UNDICI_AGENT) console.log(`::warning::Node ${process.version} bundles undici ${process.versions.undici}, not ${undiciVersion.split('.')[0]}.x: requests keep Node's 300 s wait for headers`);
 }
