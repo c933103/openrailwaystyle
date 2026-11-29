@@ -7,6 +7,8 @@ export function installHiddenTileMaskGuard(map) {
   const painter = map?.painter, original = painter?._renderTileClippingMasks;
   if (typeof original !== 'function' || !Number.isFinite(painter?.transform?.zoom))
     throw new Error('Pinned MapLibre tile-mask boundary unavailable');
+  // The existing WebGL setup hook is also called after context restoration.
+  installRasterRefreshGuard(map);
   if (hiddenTileMaskGuards.get(painter) === original) return;
   const guarded = function(layer, ...args) {
     if (layer.isHidden(this.transform.zoom)) return;
@@ -14,6 +16,39 @@ export function installHiddenTileMaskGuard(map) {
   };
   painter._renderTileClippingMasks = guarded;
   hiddenTileMaskGuards.set(painter, guarded);
+}
+
+// MapLibre 5.24.0 marks an explicitly refreshed errored tile 'expired'.
+// For a raster tile with no previous texture, that makes an undrawable
+// tile renderable before its replacement arrives. Keep existing textures
+// drawable, but acquire a missing one exactly as a first load. Limit the
+// pinned private seam to the synchronous refresh call on this map instance.
+const rasterRefreshGuards = new WeakMap();
+export function installRasterRefreshGuard(map) {
+  const original = map?.refreshTiles;
+  if (typeof original !== 'function') return;
+  if (rasterRefreshGuards.get(map) === original) return;
+  const guarded = function(sourceId, ...args) {
+    const manager = this.style?.tileManagers?.[sourceId], reload = manager?._reloadTile;
+    if (manager?.getSource?.()?.type !== 'raster' || typeof reload !== 'function' ||
+        typeof manager.getTileByID !== 'function') {
+      return original.call(this, sourceId, ...args);
+    }
+    const own = Object.hasOwn(manager, '_reloadTile');
+    manager._reloadTile = function(id, state, ...rest) {
+      const tile = this.getTileByID(id);
+      if (state === 'expired' && tile?.state === 'errored' && !tile.texture) state = 'loading';
+      return reload.call(this, id, state, ...rest);
+    };
+    try {
+      return original.call(this, sourceId, ...args);
+    } finally {
+      if (own) manager._reloadTile = reload;
+      else delete manager._reloadTile;
+    }
+  };
+  map.refreshTiles = guarded;
+  rasterRefreshGuards.set(map, guarded);
 }
 
 // DOM layout for the map's controls. All measurements are in visible CSS
