@@ -7,7 +7,8 @@
 // has one. It writes <output>/filtered.osm.pbf and <output>/extract.json, and
 // deletes the raw download; or only extract.json with `unchanged: true` when
 // the source file is the one the working copy was made from; or
-// <output>/failed.json with the reason.
+// <output>/failed.json with the reason, and `connect: true` when a request
+// never got a connection (connectFailure).
 //
 // Requests, all to download.geofabrik.de over HTTPS, never redirected: one
 // HEAD, the .md5 sidecar, the file. The download is refused unless its size
@@ -47,6 +48,17 @@ export const FILTER_HASH = createHash('sha256').update(expressionsFile()).digest
 // A refreshed region with more than this share fewer objects than its
 // working copy is rejected; that region keeps its working copy.
 export const MAX_DROP = 0.05;
+// A request that never got a connection: refused or unreachable before
+// anything was sent or received. Geofabrik blocks some address ranges
+// outright, and GitHub runners share theirs: on 2026-11-28 16 of 147 jobs
+// were refused on every server address at their first request, while
+// other runners downloaded in the same second. Such a region is retried
+// once on a new runner (osm-extract.yml, `retry`); a failure after the
+// connection, mid-download included, is not.
+export const CONNECT_CODES = new Set(['ECONNREFUSED', 'ENETUNREACH', 'EHOSTUNREACH', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT']);
+// fetch() rejects with `fetch failed` when no response arrived; the cause
+// carries the connection's code (an AggregateError across the addresses).
+export const connectFailure = error => error instanceof TypeError && error.message === 'fetch failed' && CONNECT_CODES.has(error.cause?.code);
 const total = counts => counts.nodes + counts.ways + counts.relations;
 const DATED = /^https:\/\/download\.geofabrik\.de\/(?:[a-z0-9-]+\/)*[a-z0-9-]+-(\d{2})(\d{2})(\d{2})\.osm\.pbf$/;
 
@@ -206,7 +218,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     // The reason goes to the publish job's report; this region keeps its
     // working copy (scripts/extract-release.mjs).
     await mkdir(out, {recursive: true});
-    await writeFile(join(out, 'failed.json'), `${JSON.stringify({region: input?.id, error: String(error.message || error)})}\n`);
+    const failed = {region: input?.id, error: String(error.message || error)};
+    if (connectFailure(error)) Object.assign(failed, {error: `${failed.error}: ${error.cause.code}`, connect: true});
+    await writeFile(join(out, 'failed.json'), `${JSON.stringify(failed)}\n`);
     throw error;
   }
 }
