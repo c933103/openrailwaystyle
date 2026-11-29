@@ -1,0 +1,124 @@
+name: Build independent polar caps
+# Pilot only. Select 'polar' in the serialized OpenStreetMap scheduler.
+# Do not give this workflow another automatic Overpass timer.
+on:
+  workflow_dispatch:
+    inputs:
+      scheduler_run:
+        description: OpenStreetMap scheduler run ID holding the serial slot
+        required: true
+        type: string
+permissions:
+  contents: write
+  actions: write
+# A manual lifecycle fallback must not query the caps concurrently or cancel
+# a valid independent build mid-query.
+concurrency:
+  group: lifecycle-snapshot
+  cancel-in-progress: false
+jobs:
+  polar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Verify the OpenStreetMap scheduler owns this pilot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCHEDULER_RUN: ${{ inputs.scheduler_run }}
+        run: |
+          set -euo pipefail
+          [[ "$SCHEDULER_RUN" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SCHEDULER_RUN")
+          jq -e '.path == ".github/workflows/osm-updates.yml" and .head_branch == "main" and .event == "workflow_dispatch" and .status == "in_progress"' <<< "$run" >/dev/null
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$SCHEDULER_RUN/jobs" --jq '.jobs[] | select(.name == "polar" and .status == "in_progress") | .id' | grep -Eq '^[0-9]+$'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Restore independent raw source cache
+        id: raw
+        uses: actions/cache/restore@v4
+        with:
+          path: .polar-raw/polar-*
+          key: polar-raw-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: polar-raw-v1-
+      - name: Seed existing raw sources on a cold cache
+        if: steps.raw.outputs.cache-matched-key == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cold=$(mktemp -d)
+          # Restore once on a cold path. Archive mtimes are the original TTL.
+          gh release download overpass-cache --pattern 'overpass-cache.tar.zst' --dir "$cold"
+          bash scripts/restore-polar-raw.sh "$cold/overpass-cache.tar.zst" .polar-raw
+          rm -rf -- "$cold"
+      - name: Pin current polar generation and reuse its immutable imagery
+        id: baseline
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/heads/polar-data
+          base=$(git rev-parse FETCH_HEAD)
+          pair=$(mktemp -d)
+          git archive "$base" polar | tar -x -C "$pair"
+          mkdir -p .polar-raw
+          ln -s .polar-raw .snapshot-cache
+          node scripts/seed-polar-imagery.mjs "$pair/polar" .snapshot-cache
+          rm -rf -- "$pair"
+          printf 'sha=%s\n' "$base" >> "$GITHUB_OUTPUT"
+      - name: Build and meter the independent polar caps
+        run: |
+          set -euo pipefail
+          node --import ./scripts/overpass-meter.mjs scripts/build-polar.mjs 2>&1 | tee "$RUNNER_TEMP/polar-build.log"
+      - name: Retain raw source responses without changing their freshness
+        if: always() && steps.baseline.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: .polar-raw/polar-*
+          key: polar-raw-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish only a validated fast-forward generation
+        id: publish
+        env:
+          BASE_POLAR: ${{ steps.baseline.outputs.sha }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          node scripts/commit-polar-generation.mjs . "$BASE_POLAR" snapshot/polar "$GITHUB_SHA" "$RUNNER_TEMP/polar-build.log" > "$RUNNER_TEMP/polar-result.json"
+          result=$(cat "$RUNNER_TEMP/polar-result.json")
+          echo "$result"
+          commit=$(jq -er '.commit | select(test("^[a-f0-9]{40}$"))' <<< "$result")
+          changed=$(jq -er '.changed | select(type == "boolean") | tostring' <<< "$result")
+          if [ "$changed" = true ]; then
+            git push --porcelain origin "$commit:refs/heads/polar-data"
+          fi
+          actual=$(git ls-remote --exit-code origin refs/heads/polar-data | cut -f1)
+          test "$actual" = "$commit"
+          printf 'expected=%s\nchanged=%s\n' "$commit" "$changed" >> "$GITHUB_OUTPUT"
+      - name: Dispatch Pages for the exact published generation
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_POLAR: ${{ steps.publish.outputs.expected }}
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_POLAR" =~ ^[a-f0-9]{40}$ ]]
+          # Initiated only after branch readback; Page verification is a
+          # separate result, not implied by a successful queue operation.
+          gh workflow run site.yml --ref main -f "polar_generation=$EXPECTED_POLAR"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: polar-pilot-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 14
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/polar-build.log
+            ${{ runner.temp }}/polar-result.json
