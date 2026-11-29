@@ -9,6 +9,10 @@ on:
         description: Expected input identity from successful main extract assembly; leave blank for ordinary deployments.
         required: false
         default: ''
+      polar_generation:
+        description: Expected polar-data commit for an independent publication.
+        required: false
+        default: ''
       drill:
         description: 'Fallback drill: JSON list of datasets set to extract whose extract branch this run treats as unusable, e.g. ["street-running"] (docs/data-maintenance.md)'
         required: false
@@ -143,6 +147,7 @@ jobs:
     timeout-minutes: 45
     env:
       EXPECTED_EXTRACT_GENERATION: ${{ inputs.extract_generation }}
+      EXPECTED_POLAR: ${{ inputs.polar_generation }}
     permissions:
       contents: read
       statuses: read
@@ -240,6 +245,10 @@ jobs:
             else echo 'Unable to fetch independent polar data; using the embedded lifecycle pair.'; fi
           elif [ "$status" != 2 ]; then echo 'Unable to resolve independent polar data; using the embedded lifecycle pair.'; fi
           node scripts/polar-pages.mjs stage styles/data/polar lifecycle-data/polar "$(git -C lifecycle-data rev-parse HEAD)" "${polar_args[@]}"
+          if [ -n "$EXPECTED_POLAR" ]; then
+            [[ "$EXPECTED_POLAR" =~ ^[a-f0-9]{40}$ ]]
+            jq -e --arg commit "$EXPECTED_POLAR" '.source == "polar-data" and .commit == $commit' styles/data/polar/publication.json >/dev/null
+          fi
           cat lifecycle-data/lifecycle.pmtiles.part-* > /tmp/lifecycle.pmtiles
           pip install pmtiles==3.8.1
           python tests/test_lifecycle_mvt.py
