@@ -8,7 +8,7 @@
 //   {cap}-depth.png            true sea depths in metres, RGB16 + validity
 // Elevation is fetched once and kept in .snapshot-cache; OpenStreetMap
 // data is re-fetched when older than POLAR_OSM_MAX_AGE_DAYS (default 28).
-import {readFile, writeFile, mkdir, stat, rm, rename} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, stat, rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {POLAR_SATELLITE, fetchPolarSatellite, validatePolarSatellite} from './polar-satellite.mjs';
 import {createPolarTextFetcher} from './polar-fetch.mjs';
@@ -17,7 +17,7 @@ import {CAP_RADIUS, POLAR_BANDS, FEET, toPolar, encodeLine, fromPolar} from '../
 import {DETAIL_SIDE, detailQuery, detailTiles, parseOverpass} from './polar-features.mjs';
 import {png, encodePolarDepth, POLAR_DEPTH_FORMAT, POLAR_DEPTH_MAX} from './polar-depth.mjs';
 import {isolineSegments, joinSegments, clipToDisc, clipToRect, simplify, levels} from './polar-contours.mjs';
-const CAPS = ['north', 'south'];
+import {POLAR_CAPS as CAPS, promoteCheckedPolar} from './polar-publication.mjs';
 const USER_AGENT = 'OpenRailwayAtlas-snapshot/1.0 (+https://github.com/c933103/openrailwaystyle)';
 const ETOPO = 'https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc';
 const OVERPASS = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
@@ -236,5 +236,4 @@ for (const cap of CAPS) {
 }
 // Publish a complete pair of caps together. On any source/build failure the
 // previous published assets survive, rather than being replaced by half a cap.
-await rm('snapshot/polar', {recursive: true, force: true});
-await rename(output, 'snapshot/polar');
+console.log('Validated polar publication:', await promoteCheckedPolar(output, 'snapshot/polar'), 'indexed files');
