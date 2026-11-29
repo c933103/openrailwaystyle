@@ -145,5 +145,5 @@ test('only a connect failure of the first attempt is handed over, and the retry 
   assert.match(retry, /region: \$\{\{ fromJSON\(needs\.refused\.outputs\.matrix\) \}\}\n/);
   // The publish job waits for the retries and still runs when they are skipped.
   const publish = job('publish');
-  assert.match(publish, /needs: \[plan, extract, retry, gaps\]\n {4}if: \$\{\{ !cancelled\(\) && needs\.plan\.result == 'success' \}\}\n/);
+  assert.match(publish, /needs: \[plan, extract, retry, gaps\]\n {4}if: \$\{\{ !cancelled\(\) && needs\.plan\.result == 'success' && !\(inputs\.gaps_only && needs\.gaps\.result == 'failure'\) \}\}\n/);
 });

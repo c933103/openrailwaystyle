@@ -70,8 +70,9 @@ export const OSM_UPDATES = Object.freeze([
   // The gap tiles of the extract pipeline (#330): the parts no Geofabrik
   // region covers, from Overpass. A run limited to some regions fetches none,
   // and the monthly scheduled run fetches regions only, so neither counts.
-  // A run that no Overpass instance answered fails, so the next scheduler
-  // run tries again (at most 2 unanswered tiles each time).
+  // A run that fetched no tile fails (acquire-gap-tiles.mjs, nothingFetched),
+  // so the next scheduler run tries again; each instance is asked for at most
+  // 2 unanswered tiles a run.
   {id:'gap-tiles', workflow:'osm-extract.yml', inputs:{gaps_only:'true'}, due:{weekly:[3], hour:3},
     counts: run => run.event !== 'schedule' && !/^Geofabrik region extracts: regions /.test(run.display_title || ''),
     paths:[...PROVIDER_DATES, 'scripts/gap-tiles.mjs', 'scripts/acquire-gap-tiles.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs']},

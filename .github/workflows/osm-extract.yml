@@ -259,9 +259,12 @@ jobs:
           if-no-files-found: ignore
           compression-level: 0
           retention-days: 7
+  # A gaps-only run that fetched no tile has nothing to publish: no new
+  # index, so extract-rollout.yml does not assemble unchanged inputs again
+  # each time the scheduler retries during an Overpass outage.
   publish:
     needs: [plan, extract, retry, gaps]
-    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !(inputs.gaps_only && needs.gaps.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
