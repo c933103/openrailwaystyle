@@ -100,7 +100,7 @@ on:
         description: Which dataset to update (due = whatever is due now)
         type: choice
         default: due
-        options: [due, all, lifecycle, crossings, street-running, conveying, aerialways, heritage, station-points, railway-ways, branch-lines, service-routes, traction, gap-tiles]
+        options: [due, all, lifecycle, crossings, street-running, conveying, aerialways, heritage, station-points, railway-ways, branch-lines, service-routes, polar, traction, gap-tiles]
 permissions:
   contents: read
 concurrency:
@@ -152,12 +152,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           WORKFLOW: ${{ matrix.workflow }}
+          DATASET_ID: ${{ matrix.id }}
           INPUTS: ${{ matrix.inputs }}
         run: |
           set -euo pipefail
           started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           fields=()
           for pair in $INPUTS; do fields+=(-f "$pair"); done
+          if [ "$DATASET_ID" = polar ]; then fields+=(-f "scheduler_run=$GITHUB_RUN_ID"); fi
           gh workflow run "$WORKFLOW" --ref main "${fields[@]}"
           run=''
           for attempt in $(seq 1 30); do

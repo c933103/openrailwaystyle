@@ -17,8 +17,9 @@ permissions:
   contents: write
   actions: write
 concurrency:
+  # Shared with the explicitly serialized independent polar pilot.
   group: lifecycle-snapshot
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   snapshot:
     runs-on: ubuntu-latest
@@ -57,6 +58,17 @@ jobs:
             echo "Merged $(ls /tmp/release-cache/.snapshot-cache | wc -l) files from the release; $(ls .snapshot-cache | wc -l) cached files now"
           else
             echo "No stored Overpass responses in the release"
+          fi
+      - uses: actions/cache/restore@v4
+        with:
+          path: .polar-raw/polar-*
+          key: polar-raw-v1-legacy-lookup
+          restore-keys: polar-raw-v1-
+      - name: Reuse newer raw polar responses from the independent producer
+        run: |
+          set -euo pipefail
+          if [ -d .polar-raw ]; then
+            find .polar-raw -maxdepth 1 -type f -name 'polar-*' -exec cp -p -u -- {} .snapshot-cache/ \;
           fi
       # Only on request: every run brings each cached region up to date
       # with its changes (next step), including deleted and retagged ways.
@@ -100,6 +112,26 @@ jobs:
       - name: Prepare the polar caps
         continue-on-error: true
         run: node --import ./scripts/overpass-meter.mjs scripts/build-polar.mjs
+      - name: Stage newer lifecycle polar responses for both builders
+        id: share_polar
+        run: |
+          set -euo pipefail
+          mkdir -p .polar-raw
+          changed=false
+          shopt -s nullglob
+          for file in .snapshot-cache/polar-dem-*.txt .snapshot-cache/polar-osm-*.json .snapshot-cache/polar-carto-*.json; do
+            target=.polar-raw/${file##*/}
+            if [ -f "$file" ] && [ ! -L "$file" ] && [ "$file" -nt "$target" ]; then
+              cp -p -- "$file" "$target"
+              changed=true
+            fi
+          done
+          printf 'changed=%s\n' "$changed" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        if: steps.share_polar.outputs.changed == 'true'
+        with:
+          path: .polar-raw/polar-*
+          key: polar-raw-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Collect world region 1 of 20
         env:
           SNAPSHOT_REGION: '0'
