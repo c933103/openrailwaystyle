@@ -15,6 +15,9 @@
 # Natural Earth land from GitHub, one HEAD per region looked at), then per
 # region to download.geofabrik.de: HEAD and .md5, and the file only when its
 # size or MD5 differs from the working copy's source; two regions at a time.
+# A region whose request never got a connection (Geofabrik refuses some
+# runner addresses outright) is tried once more on a new runner, after the
+# first pass, in the same run.
 # A plan that is not valid, or over 100 GiB, stops the run before any
 # download. The parts no planned region covers (the plan's remainder, almost
 # all sea) come from Overpass as gap tiles: overpass-api.de, then
@@ -108,6 +111,52 @@ jobs:
       matrix:
         region: ${{ fromJSON(needs.plan.outputs.matrix) }}
     name: extract ${{ matrix.region.id }}
+    env:
+      # 20 minutes of the job left for set-up and the upload; the script
+      # keeps 20 more of its own for checking and filtering.
+      REGION_TIME_BUDGET_MINUTES: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/extract-region
+        with:
+          region: ${{ toJSON(matrix.region) }}
+      # A hand-over to the publish job, never the working copy. On failure
+      # only failed.json, the reason, goes.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extract-${{ matrix.region.key }}
+          path: |
+            extract/extract.json
+            extract/filtered.osm.pbf
+            extract/failed.json
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 7
+      # A request that never got a connection (failed.json `connect`):
+      # Geofabrik refuses some runner addresses outright. The job hands its
+      # own matrix entry to `refused`, which tries the region once more on
+      # a new runner.
+      - name: Mark the region for one retry on a new runner
+        id: refused
+        if: failure()
+        run: node -e 'const fs=require("node:fs"); const file="extract/failed.json"; if (fs.existsSync(file) && JSON.parse(fs.readFileSync(file,"utf8")).connect === true) fs.appendFileSync(process.env.GITHUB_OUTPUT, "retry=true\n")'
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.refused.outputs.retry == 'true'
+        with:
+          name: refused-${{ matrix.region.key }}
+          path: region.json
+          retention-days: 1
+  # The regions whose jobs never got a connection, from this run's matrix
+  # (scripts/extract-run.mjs retries).
+  refused:
+    needs: [plan, extract]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && !inputs.gaps_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      count: ${{ steps.matrix.outputs.count }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -116,33 +165,44 @@ jobs:
           check-latest: true
       - name: Verify Node 26 security baseline
         run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
-      - name: Install osmium
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq osmium-tool
-          osmium --version | head -1
-      # The largest regions (up to 8 GiB) need more than the runner's free
-      # disk; the same space mainline-reference.yml frees.
-      - name: Make room for one region
-        if: matrix.region.bytes > 4294967296
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
-      - name: Download, check and filter the region
+      # None when no job was refused.
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: refused-*
+          path: refused
+      - name: Take only regions of this run's matrix
+        id: matrix
         env:
-          REGION: ${{ toJSON(matrix.region) }}
-          # 20 minutes of the job left for set-up and the upload; the script
-          # keeps 20 more of its own for checking and filtering.
-          REGION_TIME_BUDGET_MINUTES: 340
-        run: |
-          printf '%s' "$REGION" > region.json
-          df -h . | tail -1
-          node --import ./scripts/overpass-meter.mjs scripts/acquire-region-extract.mjs region.json extract
-          df -h . | tail -1
-      # A hand-over to the publish job, never the working copy. On failure
-      # only failed.json, the reason, goes.
+          PLANNED_MATRIX: ${{ needs.plan.outputs.matrix }}
+        run: node scripts/extract-run.mjs retries refused
+  # Each refused region once more, on a new runner and so another address,
+  # two at a time like the first attempt. Its result replaces the first
+  # attempt's artifact; a second failure leaves the working copy, and the
+  # region waits for the next run.
+  retry:
+    needs: refused
+    if: ${{ !cancelled() && needs.refused.result == 'success' && needs.refused.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        region: ${{ fromJSON(needs.refused.outputs.matrix) }}
+    name: retry ${{ matrix.region.id }}
+    env:
+      REGION_TIME_BUDGET_MINUTES: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/extract-region
+        with:
+          region: ${{ toJSON(matrix.region) }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: extract-${{ matrix.region.key }}
+          overwrite: true
           path: |
             extract/extract.json
             extract/filtered.osm.pbf
@@ -192,7 +252,7 @@ jobs:
           compression-level: 0
           retention-days: 7
   publish:
-    needs: [plan, extract, gaps]
+    needs: [plan, extract, retry, gaps]
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60

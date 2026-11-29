@@ -1,0 +1,41 @@
+# One planned region: download, check and filter it
+# (scripts/acquire-region-extract.mjs). Shared by the `extract` and `retry`
+# jobs of osm-extract.yml, so a retry runs exactly the first attempt's steps.
+# The job checks out the repository first and sets REGION_TIME_BUDGET_MINUTES.
+name: Extract one Geofabrik region
+description: Download, check and filter one planned region into extract/
+inputs:
+  region:
+    description: The region's matrix entry, as JSON
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '26'
+        check-latest: true
+    - name: Verify Node 26 security baseline
+      shell: bash
+      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+    - name: Install osmium
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq osmium-tool
+        osmium --version | head -1
+    # The largest regions (up to 8 GiB) need more than the runner's free
+    # disk; the same space mainline-reference.yml frees.
+    - name: Make room for one region
+      if: fromJSON(inputs.region).bytes > 4294967296
+      shell: bash
+      run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+    - name: Download, check and filter the region
+      shell: bash
+      env:
+        REGION: ${{ inputs.region }}
+      run: |
+        printf '%s' "$REGION" > region.json
+        df -h . | tail -1
+        node --import ./scripts/overpass-meter.mjs scripts/acquire-region-extract.mjs region.json extract
+        df -h . | tail -1
