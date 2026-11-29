@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
 import {parseConfig, parseFile, settings, SOURCES_FILE} from '../scripts/data-source.mjs';
-import {OSM_UPDATES, OSM_UPDATE_PATHS, dueUpdates, lastDueTime, builderChanged} from '../scripts/osm-update-plan.mjs';
+import {OSM_UPDATES, OSM_UPDATE_PATHS, dueUpdates, lastDueTime, builderChanged, latestRun} from '../scripts/osm-update-plan.mjs';
 
 const workflows = new URL('../.github/workflows/', import.meta.url);
 const ids = runs => runs.map(r => r.id);
@@ -134,7 +134,12 @@ test('the scheduler is the only schedule for these Overpass workflows, and start
     assert.ok(files.has(workflow), workflow);
     const source = await readFile(new URL(workflow, workflows), 'utf8');
     const triggers = source.split(/^permissions:/m)[0];
-    assert.doesNotMatch(triggers, /^\s+schedule:/m, `${workflow} must not keep its own schedule`);
+    // The region extracts keep their monthly Geofabrik schedule; a scheduled
+    // run must not reach the gaps job, the only part that asks Overpass.
+    if (workflow === 'osm-extract.yml') {
+      const gaps = source.slice(source.indexOf('\n  gaps:\n'), source.indexOf('\n  publish:\n'));
+      assert.match(gaps, /\n    if: inputs\.region_ids == '' && github\.event_name != 'schedule'\n/, 'no scheduled Overpass work outside the scheduler');
+    } else assert.doesNotMatch(triggers, /^\s+schedule:/m, `${workflow} must not keep its own schedule`);
     assert.doesNotMatch(triggers, /^\s+push:/m, `${workflow} must not start itself on a push, in parallel with the scheduler`);
     assert.match(triggers, /^  workflow_dispatch:/m, `${workflow} must accept the scheduler's dispatch`);
   }
@@ -179,7 +184,7 @@ test('traction fallback republishes and redeploys only when its data changed', a
 test('shared provider calendar changes rebuild exactly its current dataset consumers', () => {
   for (const path of ['scripts/retry-after.mjs','styles/retry-after.mjs'])
   assert.deepEqual(OSM_UPDATES.filter(entry => entry.paths.includes(path)).map(entry => entry.id),
-    ['lifecycle', 'crossings', 'street-running', 'conveying', 'aerialways', 'heritage', 'railway-ways', 'branch-lines', 'service-routes', 'traction']);
+    ['lifecycle', 'crossings', 'street-running', 'conveying', 'aerialways', 'heritage', 'railway-ways', 'branch-lines', 'service-routes', 'traction', 'gap-tiles']);
   assert.deepEqual(OSM_UPDATES.filter(entry => entry.paths.includes('scripts/crossing-request.mjs')).map(entry => entry.id), ['crossings']);
   assert.deepEqual(OSM_UPDATES.filter(entry => entry.paths.includes('scripts/polar-fetch.mjs')).map(entry => entry.id), ['lifecycle']);
 });
@@ -207,4 +212,34 @@ test('organized Overpass libraries trigger the same datasets as their compatibil
     assert.ok(existing.length, name + ' has maintenance consumers');
     assert.deepEqual(consumers('scripts/overpass/' + name), existing);
   }
+});
+
+test('gap tiles are refreshed weekly through the scheduler, counting only runs that fetched them', async () => {
+  const entry = OSM_UPDATES.find(e => e.id === 'gap-tiles');
+  assert.equal(entry.workflow, 'osm-extract.yml');
+  assert.equal(OSM_UPDATES.at(-1), entry, 'after every dataset in the run order');
+  assert.deepEqual(dueUpdates(at('2026-11-04T12:00:00Z'), {}, {only: 'gap-tiles'}), [{id: 'gap-tiles', workflow: 'osm-extract.yml', inputs: 'gaps_only=true'}]);
+  // Wednesday 03:00 UTC (2026-11-04 is a Wednesday).
+  assert.equal(lastDueTime(entry.due, at('2026-11-04T03:23:00Z')).toISOString(), '2026-11-04T03:00:00.000Z');
+  assert.ok(ids(dueUpdates(at('2026-11-04T03:23:00Z'), {'gap-tiles': ran('2026-10-28T03:40:00Z')})).includes('gap-tiles'));
+  assert.ok(!ids(dueUpdates(at('2026-11-04T09:23:00Z'), {'gap-tiles': ran('2026-11-04T03:40:00Z')})).includes('gap-tiles'));
+  // A region-only run or the monthly scheduled run (regions only) does not
+  // count; a full or gaps-only run started by hand or by the scheduler does.
+  const run = (event, title, started) => ({event, display_title: title, run_started_at: started, head_sha: 'b'.repeat(40)});
+  const list = [
+    run('workflow_dispatch', 'Geofabrik region extracts: regions us/indiana', '2026-11-29T09:16:21Z'),
+    run('schedule', 'Geofabrik region extracts', '2026-11-15T04:41:00Z'),
+    run('workflow_dispatch', 'Geofabrik region extracts', '2026-11-11T12:00:00Z'),
+  ];
+  const fetcher = async url => {
+    assert.match(String(url), /\/actions\/workflows\/osm-extract\.yml\/runs\?branch=main&status=success/);
+    return new Response(JSON.stringify({workflow_runs: list}));
+  };
+  assert.deepEqual(await latestRun('o/r', 't', 'osm-extract.yml', {counts: entry.counts, fetcher}), {started: '2026-11-11T12:00:00Z', sha: 'b'.repeat(40)});
+  assert.equal(await latestRun('o/r', 't', 'osm-extract.yml', {counts: entry.counts, fetcher: async () => new Response(JSON.stringify({workflow_runs: list.slice(0, 2)}))}), undefined);
+  // Every other entry counts any successful run, as before.
+  assert.equal((await latestRun('o/r', 't', 'osm-extract.yml', {fetcher})).started, '2026-11-29T09:16:21Z');
+  const extract = await readFile(new URL('osm-extract.yml', workflows), 'utf8');
+  assert.ok(extract.includes(`run-name: "\${{ inputs.region_ids && format('Geofabrik region extracts: regions {0}', inputs.region_ids) || 'Geofabrik region extracts' }}"\n`));
+  assert.match(extract, /\n      gaps_only:\n        description: .+\n        type: boolean\n/);
 });
