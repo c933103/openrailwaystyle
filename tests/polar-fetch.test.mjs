@@ -22,7 +22,7 @@ test('polar builder uses one shared fetcher for elevation, cap features and deta
  assert.equal((source.match(/createPolarTextFetcher\(\{userAgent: USER_AGENT\}\)/g)||[]).length,1);
  assert.equal((source.match(/fetchText\(/g)||[]).length,3);
  assert.match(source,/catch \(error\) \{[\s\S]*Using the previous copy/);
- assert.match(source,/await rename\(output, 'snapshot\/polar'\)/);
+ assert.match(source,/await promoteCheckedPolar\(output, 'snapshot\/polar'\)/);
 });
 test('polar failed request honors seconds Retry-After without changing body or request count',async()=>{
  const r=setup([{status:503,headers:{'Retry-After':'600'}},{}]),body=new URLSearchParams({data:'original query'});
