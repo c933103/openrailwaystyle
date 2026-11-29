@@ -1,14 +1,14 @@
 {
-  "generated": "2026-11-22T13:51:05.989Z",
-  "osmBase": "2026-11-22T13:49:02Z",
+  "generated": "2026-11-29T15:18:34.178Z",
+  "osmBase": "2026-11-29T15:16:04Z",
   "update": "full",
-  "features": 24127,
+  "features": 24129,
   "kinds": {
     "cableway": 3295,
-    "lift": 20832
+    "lift": 20834
   },
   "zoom": 12,
-  "tiles": 8518,
+  "tiles": 8514,
   "source": "https://overpass-api.de/api/interpreter",
   "query": "[out:json][timeout:900][maxsize:1073741824];way[aerialway~\"^(cable_car|gondola|mixed_lift|chair_lift|drag_lift|t-bar|j-bar|platter)$\"];out tags geom;",
   "license": "ODbL-1.0",
