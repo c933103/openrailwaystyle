@@ -9,7 +9,7 @@ import {createHash} from 'node:crypto';
 import polygonClipping from 'polygon-clipping';
 import {EXTRACT_FILTERS, overpassFilters} from '../scripts/extract-filter.mjs';
 import {gapTiles, polyFilter, MAX_VERTICES} from '../scripts/gap-tiles.mjs';
-import {fetchTile, gapQuery, writeTile, acquireGapTiles, tileOrder, requestDispatcher, UNDICI_AGENT, GAP_FILTER_HASH, REQUEST_TIMEOUT_MS, MAX_UNANSWERED_TILES, INSTANCES, overpassInstances} from '../scripts/acquire-gap-tiles.mjs';
+import {fetchTile, gapQuery, writeTile, acquireGapTiles, tileOrder, requestDispatcher, UNDICI_AGENT, GAP_FILTER_HASH, REQUEST_TIMEOUT_MS, MAX_UNANSWERED_TILES, INSTANCES, overpassInstances, nothingFetched} from '../scripts/acquire-gap-tiles.mjs';
 import {nextIndex, planWithGaps, withGaps} from '../scripts/extract-release.mjs';
 
 // What osmium selects, per object type, straight from the expressions: the
@@ -640,8 +640,8 @@ test('a gaps-only run downloads no region, and still fetches and publishes the g
   assert.match(workflow, /\n      gaps_only:\n        description: .+\n        type: boolean\n        default: false\n/);
   assert.match(job('extract'), /\n    needs: plan\n    if: \$\{\{ !inputs\.gaps_only \}\}\n/);
   assert.doesNotMatch(job('gaps'), /gaps_only/, 'the gap tiles are fetched either way');
-  // The publish job runs when the region jobs are skipped: it needs only the plan.
-  assert.match(job('publish'), /\n    if: \$\{\{ !cancelled\(\) && needs\.plan\.result == 'success' \}\}\n/);
+  // The publish job runs when the region jobs are skipped: it needs only the plan; a gaps-only run that fetched no tile has nothing to publish.
+  assert.match(job('publish'), /\n    if: \$\{\{ !cancelled\(\) && needs\.plan\.result == 'success' && !\(inputs\.gaps_only && needs\.gaps\.result == 'failure'\) \}\}\n/);
 });
 
 test('gap requests wait for headers as long as their own time limit, not Node\'s 300 s default', async t => {
@@ -673,4 +673,22 @@ test('every request of a run, split parts included, carries the run\'s agent', a
   seen.length = 0;
   await fetchTile(tile, {...fakeClock(), fetcher: async (_u, init) => { seen.push('dispatcher' in init); return new Response(answer()); }, dispatcher: null, budget: {requests: 0, bytes: 0, maxRequests: 100, maxBytes: 1e9}});
   assert.deepEqual(seen, [false]);
+});
+
+test('a run that fetched no gap tile fails, so the weekly scheduler tries again; a partial run does not', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'gap-none-'));
+  t.after(() => rm(root, {recursive: true, force: true}));
+  // Every request unanswered: every tile keeps its copy.
+  const tiles = ['a', 'b', 'c'].map(key => ({...tile, key}));
+  const silent = await acquireGapTiles(tiles, root, {...fakeClock(), run: noOsmium,
+    fetcher: async () => { throw new TypeError('fetch failed', {cause: Object.assign(new Error('connect ECONNREFUSED'), {code: 'ECONNREFUSED'})}); }});
+  assert.ok(silent.results.every(r => r.failed));
+  assert.equal(nothingFetched(tiles, silent.results), true);
+  // One tile fetched beside failed ones: counted as a refresh.
+  assert.equal(nothingFetched(tiles, [{region: 'gap/a', counts: {}}, {region: 'gap/b', failed: 'HTTP 429'}]), false);
+  // No tiles planned: nothing to fail.
+  assert.equal(nothingFetched([], []), false);
+  // The command applies it after reporting every kept tile.
+  const source = await readFile(new URL('../scripts/acquire-gap-tiles.mjs', import.meta.url), 'utf8');
+  assert.match(source, /if \(nothingFetched\(tiles, results\)\) \{\n\s+console\.log\('::error::No gap tile was fetched; every tile kept its copy'\);\n\s+process\.exitCode = 1;/);
 });
