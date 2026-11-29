@@ -1,0 +1,85 @@
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {POLAR_CAPS, polarFiles} from '../scripts/polar-publication.mjs';
+import {commitPolarGeneration} from '../scripts/commit-polar-generation.mjs';
+
+async function pair(path, name, satellite) {
+  await mkdir(path);
+  for (const cap of POLAR_CAPS) {
+    const index = {cap, units:{metric:[{tiles:[]}], imperial:[{tiles:[]}]}, carto:{tiles:[]}};
+    if (satellite) index.satellite = {sha256:createHash('sha256').update(satellite).digest('hex')};
+    for (const file of polarFiles(cap,index)) {
+      await writeFile(join(path,file), /-index\.json$/.test(file) ? JSON.stringify(index) :
+        file.endsWith('.jpg') ? satellite : name);
+    }
+  }
+}
+
+async function fixture(t, {satellite='immutable', replacementSatellite=satellite}={}) {
+  const root = await mkdtemp(join(tmpdir(),'polar-generation-test-'));
+  t.after(() => rm(root,{recursive:true,force:true}));
+  const repo = join(root,'store'), candidate = join(root,'candidate'), log=join(root,'builder.log');
+  await mkdir(repo);
+  const env={...process.env, GIT_AUTHOR_NAME:'Polar', GIT_AUTHOR_EMAIL:'polar@example.com',
+    GIT_COMMITTER_NAME:'Polar', GIT_COMMITTER_EMAIL:'polar@example.com'};
+  const git=(...args)=>execFileSync('git',['-C',repo,...args],{env, encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  git('init','-q');
+  await pair(join(repo,'polar'), 'previous', satellite);
+  if (satellite) await writeFile(join(repo,'polar','SATELLITE-SOURCES.md'), 'Previous source note.\n');
+  git('add','polar');
+  git('commit','-qm','Existing generation');
+  const base=git('rev-parse','HEAD');
+  await pair(candidate, 'candidate', replacementSatellite);
+  await writeFile(join(candidate,'untracked.txt'), 'not an index asset');
+  await writeFile(log,'Source queries or valid fresh cache only.\n');
+  return {repo,candidate,log,base,git,env};
+}
+
+test('a complete candidate creates an isolated one-commit fast-forward with both caps and attribution', async t => {
+  const {repo,candidate,log,base,git,env} = await fixture(t);
+  const result = await commitPolarGeneration(repo,base,candidate,base,log,env);
+  assert.equal(result.changed,true);
+  assert.equal(git('rev-parse','HEAD'),base);
+  assert.equal(git('status','--porcelain'),'');
+  assert.equal(git('rev-parse',result.commit+'^'),base);
+  assert.equal(git('ls-tree','--name-only',result.commit),'polar');
+  for (const cap of POLAR_CAPS) assert.equal(git('show',result.commit+':polar/'+cap+'-relief.png'),'candidate');
+  assert.equal(git('show',result.commit+':polar/SATELLITE-SOURCES.md'),'Previous source note.');
+  for (const file of ['publication.json','untracked.txt']) assert.equal(git('ls-tree',result.commit,'polar/'+file),'');
+});
+
+test('identical data leaves the prior commit intact', async t => {
+  const {repo,log,base,env} = await fixture(t);
+  const r=await commitPolarGeneration(repo,base,join(repo,'polar'),base,log,env);
+  assert.equal(r.changed,false);
+  assert.equal(r.commit,base);
+});
+
+test('missing cap, stale-source fallback, and satellite regression each keep the previous commit', async t => {
+  const {repo,candidate,log,base,git,env}=await fixture(t,{replacementSatellite:'other'});
+  await assert.rejects(commitPolarGeneration(repo,base,candidate,base,log,env), /satellite bytes changed/);
+  await rm(join(candidate,'south-index.json'));
+  await assert.rejects(commitPolarGeneration(repo,base,candidate,base,log,env), /Invalid polar index/);
+  await writeFile(log,'Using the previous copy: provider timeout\n');
+  await assert.rejects(commitPolarGeneration(repo,base,candidate,base,log,env), /stale source/);
+  assert.equal(git('rev-parse','HEAD'),base);
+  assert.equal(git('status','--porcelain'),'');
+});
+
+test('a stale candidate cannot overwrite a newer publication in an ordinary push', async t => {
+  const {repo,candidate,log,base,git,env}=await fixture(t);
+  const remote=join(repo,'..','remote.git');
+  execFileSync('git',['init','--bare','-q',remote],{env,stdio:'ignore'});
+  git('push',remote,base+':refs/heads/polar-data');
+  const older=await commitPolarGeneration(repo,base,candidate,base,log,env);
+  await writeFile(join(candidate,'north-relief.png'),'newer north');
+  const newer=await commitPolarGeneration(repo,base,candidate,base,log,env);
+  git('push',remote,newer.commit+':refs/heads/polar-data');
+  assert.throws(() => git('push',remote,older.commit+':refs/heads/polar-data'), /non-fast-forward/);
+  assert.equal(git('ls-remote',remote,'refs/heads/polar-data').split('\t')[0],newer.commit);
+});
