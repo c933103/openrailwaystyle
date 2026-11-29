@@ -26,8 +26,8 @@ test('each Atlas Node setup tracks the latest patched Node 26 release',async()=>
       installations++;
     }
   }
-  // Includes the standalone axle workflow's read-only source-planning job.
-  assert.equal(installations,44,'all 44 runtime setup steps must track current fixes');
+  // Includes the standalone axle source plan and the manual polar pilot.
+  assert.equal(installations,45,'all 45 runtime setup steps must track current fixes');
 });
 
 test('Node 26 security guard accepts future fixes without accepting unpatched or other majors',()=>{
