@@ -67,6 +67,15 @@ export const OSM_UPDATES = Object.freeze([
       'scripts/power-method-data.mjs', 'scripts/staged-overpass.mjs', 'scripts/overpass/staged-overpass.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs', 'scripts/osm-geometry.mjs',
       'scripts/build-signals.mjs', 'scripts/signals-data.mjs', 'scripts/crossing-data.mjs', 'scripts/crossing-rows.mjs', 'scripts/electricity-signal-data.mjs',
       'scripts/build-electricity-signals.mjs', 'styles/power-facilities.mjs', 'styles/han-region.mjs', 'styles/pbf-utf8.mjs']},
+  // The gap tiles of the extract pipeline (#330): the parts no Geofabrik
+  // region covers, from Overpass. A run limited to some regions fetches none,
+  // and the monthly scheduled run fetches regions only, so neither counts.
+  // A run that fetched no tile fails (acquire-gap-tiles.mjs, nothingFetched),
+  // so the next scheduler run tries again; each instance is asked for at most
+  // 2 unanswered tiles a run.
+  {id:'gap-tiles', workflow:'osm-extract.yml', inputs:{gaps_only:'true'}, due:{weekly:[3], hour:3},
+    counts: run => run.event !== 'schedule' && !/^Geofabrik region extracts: regions /.test(run.display_title || ''),
+    paths:[...PROVIDER_DATES, 'scripts/gap-tiles.mjs', 'scripts/acquire-gap-tiles.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs']},
 ].map(entry => Object.freeze({...entry, paths:Object.freeze(entry.paths)})));
 // Every builder path, for the scheduler's push filter.
 export const OSM_UPDATE_PATHS = Object.freeze([...new Set(OSM_UPDATES.flatMap(entry => entry.paths))].sort());
@@ -116,16 +125,17 @@ export function dueUpdates(now, lastRuns, {only = 'due', rebuilt = [], sources =
   }).map(({id, workflow, inputs = {}}) => ({id, workflow, inputs: Object.entries(inputs).map(([k, v]) => `${k}=${v}`).join(' ')}));
 }
 
-export async function latestRun(repo, token, workflow) {
+export async function latestRun(repo, token, workflow, {counts = () => true, fetcher = fetch} = {}) {
   const url = `https://api.github.com/repos/${repo}/actions/workflows/${workflow}/runs?branch=main&status=success&per_page=30`;
-  const response = await fetch(url, {redirect: 'error', signal: AbortSignal.timeout(30000),
+  const response = await fetcher(url, {redirect: 'error', signal: AbortSignal.timeout(30000),
     headers: {authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28'}});
   if (!response.ok) throw new Error(`${workflow}: HTTP ${response.status}`);
   const {workflow_runs: runs} = await response.json();
   if (!Array.isArray(runs)) throw new Error(`${workflow}: invalid run list`);
   // Any successful run counts, including one started by a builder change on
   // main: it refreshed the data too, so it should not trigger another download.
-  const run = runs[0];
+  // An entry may count only some runs of its workflow (`counts`).
+  const run = runs.find(counts);
   return run && {started: run.run_started_at || run.created_at, sha: run.head_sha};
 }
 
@@ -147,7 +157,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const lastRuns = {}, rebuilt = [];
   for (const entry of OSM_UPDATES) {
     if (skipAutomaticOverpass(entry.id, only, sources)) continue;
-    lastRuns[entry.id] = await latestRun(repo, token, entry.workflow);
+    lastRuns[entry.id] = await latestRun(repo, token, entry.workflow, entry.counts ? {counts: entry.counts} : {});
     if (lastRuns[entry.id] && builderChanged(lastRuns[entry.id].sha, head, entry.paths)) rebuilt.push(entry.id);
   }
   const runs = dueUpdates(new Date(), lastRuns, {only, rebuilt, sources});
