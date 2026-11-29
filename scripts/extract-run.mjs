@@ -10,10 +10,14 @@
 //   node scripts/extract-run.mjs report <plan.json> <directory of extract.json files>
 //     prints a Markdown report; regions without a manifest are listed as
 //     not measured.
+//   PLANNED_MATRIX=<matrix> node scripts/extract-run.mjs retries <directory>
+//     writes `matrix=` and `count=` for the regions whose jobs never got a
+//     connection (their region.json files in the directory), to retry once.
 import {existsSync} from 'node:fs';
 import {appendFile, readFile, readdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
 import {checkRegion} from './acquire-region-extract.mjs';
 
 // GitHub runs at most 256 jobs from one matrix.
@@ -73,6 +77,21 @@ export function extractMatrix(plan, {maxJobs = MAX_JOBS, maxRunBytes = MAX_RUN_B
   return entries.sort((a, b) => b.bytes - a.bytes || a.id.localeCompare(b.id));
 }
 
+// The regions to try once more, on new runners: each job whose request never
+// got a connection hands over its own matrix entry (osm-extract.yml,
+// `refused-<key>`). Only entries planned in this run, unchanged, are taken.
+export function retryMatrix(planned, refused) {
+  if (!Array.isArray(planned) || !Array.isArray(refused)) throw new Error('Invalid retry input');
+  const byKey = new Map(planned.map(entry => [entry?.key, entry]));
+  const entries = new Map();
+  for (const entry of refused) {
+    const match = byKey.get(entry?.key);
+    if (!match || !isDeepStrictEqual(match, entry)) throw new Error(`Not a region of this run's matrix: ${JSON.stringify(entry?.id)}`);
+    entries.set(match.key, match);
+  }
+  return [...entries.values()].sort((a, b) => b.bytes - a.bytes || a.id.localeCompare(b.id));
+}
+
 const GiB = 1024 ** 3, MiB = 1024 ** 2;
 export function extractReport(plan, manifests) {
   const byId = new Map(manifests.map(manifest => [manifest.region, manifest]));
@@ -111,6 +130,19 @@ async function manifestsIn(dir) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const [command, planFile, dir] = process.argv.slice(2);
+  if (command === 'retries') {
+    // planFile here is the directory of the refused jobs' region.json files;
+    // PLANNED_MATRIX is this run's matrix output.
+    const refused = [];
+    if (existsSync(planFile)) for (const entry of await readdir(planFile, {withFileTypes: true, recursive: true})) {
+      if (entry.isFile() && entry.name === 'region.json') refused.push(JSON.parse(await readFile(join(entry.parentPath ?? entry.path, entry.name), 'utf8')));
+    }
+    const entries = retryMatrix(JSON.parse(process.env.PLANNED_MATRIX || 'null'), refused);
+    const output = `matrix=${JSON.stringify(entries)}\ncount=${entries.length}\n`;
+    if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, output); else process.stdout.write(output);
+    console.log(`${entries.length} regions to retry on new runners${entries.length ? `: ${entries.map(e => e.id).join(', ')}` : ''}`);
+    process.exit(0);
+  }
   const plan = JSON.parse(await readFile(planFile, 'utf8'));
   if (command === 'matrix') {
     // The index is optional: none on the first run.
@@ -124,6 +156,6 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     const {markdown} = extractReport(plan, await manifestsIn(dir));
     process.stdout.write(markdown);
   } else {
-    throw new Error('Usage: extract-run.mjs matrix <plan.json> [index.json] | report <plan.json> <directory>');
+    throw new Error('Usage: extract-run.mjs matrix <plan.json> [index.json] | report <plan.json> <directory> | retries <directory>');
   }
 }
