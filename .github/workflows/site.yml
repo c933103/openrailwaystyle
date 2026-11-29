@@ -225,8 +225,21 @@ jobs:
           cp lifecycle-data/manifest.json styles/data/
           # Loading gauge by way ID for the zoom 0–6 overview (optional).
           if [ -f lifecycle-data/loading-gauge.json ]; then cp lifecycle-data/loading-gauge.json styles/data/; fi
-          # The polar caps beyond 85.05° (optional).
-          if [ -d lifecycle-data/polar ]; then cp -r lifecycle-data/polar styles/data/polar; fi
+          # Resolve both caps from one immutable input; never merge generations.
+          polar_args=()
+          status=0
+          git ls-remote --exit-code --heads origin polar-data >/dev/null || status=$?
+          if [ "$status" = 0 ]; then
+            # Fetch once and pin the downloaded commit, not a second moving lookup.
+            if git fetch --no-tags --depth=1 origin refs/heads/polar-data; then
+              polar_sha=$(git rev-parse FETCH_HEAD)
+              polar_dir=$(mktemp -d)
+              if git cat-file -e "$polar_sha:polar" && (set -o pipefail; git archive "$polar_sha" polar | tar -x -C "$polar_dir"); then
+                polar_args=("$polar_dir/polar" "$polar_sha")
+              else echo 'No usable independent polar directory; using the embedded lifecycle pair.'; fi
+            else echo 'Unable to fetch independent polar data; using the embedded lifecycle pair.'; fi
+          elif [ "$status" != 2 ]; then echo 'Unable to resolve independent polar data; using the embedded lifecycle pair.'; fi
+          node scripts/polar-pages.mjs stage styles/data/polar lifecycle-data/polar "$(git -C lifecycle-data rev-parse HEAD)" "${polar_args[@]}"
           cat lifecycle-data/lifecycle.pmtiles.part-* > /tmp/lifecycle.pmtiles
           pip install pmtiles==3.8.1
           python tests/test_lifecycle_mvt.py
@@ -811,6 +824,11 @@ jobs:
             }
           }
           JS
+      - name: Verify both deployed polar caps match the staged pair
+        timeout-minutes: 8
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/polar-pages.mjs verify "$PAGE_URL" styles/data/polar
       - name: Verify deployed crossings extract
         timeout-minutes: 8
         env:
