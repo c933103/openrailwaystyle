@@ -62,6 +62,9 @@ export const OSM_UPDATES = Object.freeze([
   // Energy supplies, means of power delivery and signals. Its builders keep
   // completed region responses and bring each up to date with its changes
   // once a week; the workflow republishes only when the data changed.
+  // The first independent polar build is explicit. Do not silently include
+  // it in 'all' or scheduled work before a successful acquisition and Pages proof.
+  {id:'polar', workflow:'polar-caps.yml', pilot:true, paths:[]},
   {id:'traction', workflow:'traction-facilities.yml', due:{every:true},
     paths:[...PROVIDER_DATES, 'scripts/build-power-facilities.mjs', 'scripts/power-facility-data.mjs', 'scripts/build-power-methods.mjs',
       'scripts/power-method-data.mjs', 'scripts/staged-overpass.mjs', 'scripts/overpass/staged-overpass.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs', 'scripts/osm-geometry.mjs',
@@ -114,6 +117,7 @@ export function dueUpdates(now, lastRuns, {only = 'due', rebuilt = [], sources =
   if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new Error('Invalid time');
   if (only !== 'due' && only !== 'all' && !OSM_UPDATES.some(entry => entry.id === only)) throw new Error(`Unknown dataset: ${only}`);
   return OSM_UPDATES.filter(entry => {
+    if (entry.pilot) return only === entry.id;
     if (only === 'all') return true;
     if (only !== 'due') return entry.id === only;
     if (skipAutomaticOverpass(entry.id, only, sources)) return false;
@@ -156,12 +160,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const sources = settings(parseFile(await readFile(SOURCES_FILE, 'utf8')), parseConfig(process.env.DATA_SOURCES));
   const lastRuns = {}, rebuilt = [];
   for (const entry of OSM_UPDATES) {
-    if (skipAutomaticOverpass(entry.id, only, sources)) continue;
+    if ((entry.pilot && only !== entry.id) || skipAutomaticOverpass(entry.id, only, sources)) continue;
     lastRuns[entry.id] = await latestRun(repo, token, entry.workflow, entry.counts ? {counts: entry.counts} : {});
     if (lastRuns[entry.id] && builderChanged(lastRuns[entry.id].sha, head, entry.paths)) rebuilt.push(entry.id);
   }
   const runs = dueUpdates(new Date(), lastRuns, {only, rebuilt, sources});
   for (const entry of OSM_UPDATES) {
+    if (entry.pilot && only !== entry.id) continue;
     if (skipAutomaticOverpass(entry.id, only, sources)) {
       console.log(`${entry.id}: automatic Overpass refresh disabled by extract selection`);
       continue;

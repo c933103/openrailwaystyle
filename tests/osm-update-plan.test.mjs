@@ -59,7 +59,7 @@ test('a builder counts as changed only when its own files differ since the last 
 test('manual runs choose one dataset or all, in run order; lifecycle runs take changes, with no forced refresh', () => {
   const now = at('2026-11-04T12:00:00Z');
   assert.deepEqual(dueUpdates(now, {}, {only: 'lifecycle'}), [{id: 'lifecycle', workflow: 'snapshot.yml', inputs: ''}]);
-  assert.deepEqual(ids(dueUpdates(now, {}, {only: 'all'})), OSM_UPDATES.map(e => e.id));
+  assert.deepEqual(ids(dueUpdates(now, {}, {only: 'all'})), OSM_UPDATES.filter(e => !e.pilot).map(e => e.id));
   assert.throws(() => dueUpdates(now, {}, {only: 'nonexistent'}), /Unknown dataset/);
   assert.throws(() => dueUpdates(new Date('x'), {}), /Invalid time/);
 });
@@ -74,7 +74,7 @@ test('crossings extract selection skips automatic Overpass work but preserves fa
   assert.ok(normal.includes('lifecycle'), 'this change does not stop any other dataset');
   assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt, sources})), normal.filter(id => id !== 'crossings'));
   assert.deepEqual(ids(dueUpdates(now, {}, {sources, only: 'crossings'})), ['crossings']);
-  assert.deepEqual(ids(dueUpdates(now, {}, {sources, only: 'all'})), OSM_UPDATES.map(e => e.id));
+  assert.deepEqual(ids(dueUpdates(now, {}, {sources, only: 'all'})), OSM_UPDATES.filter(e => !e.pilot).map(e => e.id));
   assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt, sources: settings({...file, crossings: 'overpass'})})), normal);
   assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt, sources: settings({...file, crossings: 'extract'},
     parseConfig('{"crossings":"overpass"}'))})), normal);
@@ -89,7 +89,7 @@ test('traction on extract skips automatic Overpass dispatch but keeps both manua
   assert.ok(normal.includes('traction'));
   assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt, sources: extractSources})), normal.filter(id => id !== 'traction'));
   assert.deepEqual(ids(dueUpdates(now, {}, {sources: extractSources, only: 'traction'})), ['traction']);
-  assert.deepEqual(ids(dueUpdates(now, {}, {sources: extractSources, only: 'all'})), OSM_UPDATES.map(e => e.id));
+  assert.deepEqual(ids(dueUpdates(now, {}, {sources: extractSources, only: 'all'})), OSM_UPDATES.filter(e => !e.pilot).map(e => e.id));
   assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt,
     sources: settings({...file, traction: 'extract'}, parseConfig('{"traction":"overpass"}'))})), normal);
 });
@@ -107,7 +107,34 @@ test('station points on extract skip scheduled and builder-triggered Overpass wo
   }
   assert.deepEqual(dueUpdates(now, {}, {only: 'station-points', sources: chosen}),
     [{id: 'station-points', workflow: 'station-points.yml', inputs: ''}]);
-  assert.deepEqual(ids(dueUpdates(now, {}, {only: 'all', sources: chosen})), OSM_UPDATES.map(e => e.id));
+  assert.deepEqual(ids(dueUpdates(now, {}, {only: 'all', sources: chosen})), OSM_UPDATES.filter(e => !e.pilot).map(e => e.id));
+});
+
+test('independent polar acquisition is a pilot with its own workflow, not an automatic duplicate', async () => {
+  const now = at('2026-11-29T03:23:00Z');
+  assert.deepEqual(dueUpdates(now, {}, {only:'polar'}),
+    [{id:'polar', workflow:'polar-caps.yml', inputs:''}]);
+  assert.ok(!ids(dueUpdates(now, {}, {rebuilt:['polar']})).includes('polar'));
+  assert.ok(!ids(dueUpdates(now, {}, {only:'all'})).includes('polar'));
+  const scheduler = await readFile(new URL('osm-updates.yml', workflows), 'utf8');
+  const polar = await readFile(new URL('polar-caps.yml', workflows), 'utf8');
+  const snapshot = await readFile(new URL('snapshot.yml', workflows), 'utf8');
+  const pages = await readFile(new URL('site.yml', workflows), 'utf8');
+  assert.match(scheduler, /fields\+=\(-f "scheduler_run=\$GITHUB_RUN_ID"\)/);
+  assert.match(polar, /scheduler_run:\n[\s\S]+?required: true/);
+  for (const workflow of [polar,snapshot]) {
+    assert.match(workflow, /group: lifecycle-snapshot\n\s+cancel-in-progress: false/);
+    assert.match(workflow, /path: \.polar-raw\/polar-\*/);
+    assert.match(workflow, /restore-keys: polar-raw-v1-/);
+  }
+  assert.match(snapshot, /- name: Stage newer lifecycle polar responses for both builders/);
+  assert.match(snapshot, /if: steps\.share_polar\.outputs\.changed == 'true'/);
+  assert.match(polar, /node scripts\/seed-polar-imagery\.mjs/);
+  assert.match(polar, /set -euo pipefail\n\s+node --import .*build-polar\.mjs 2>&1 \| tee/);
+  assert.doesNotMatch(polar, /git push[^\n]*(?:--force|\+refs)/);
+  assert.ok(polar.indexOf('test "$actual" = "$commit"') < polar.indexOf('gh workflow run site.yml'));
+  assert.match(polar, /if: steps\.publish\.outputs\.changed == 'true'/);
+  assert.match(pages, /\.source == "polar-data" and \.commit == \$commit/);
 });
 
 test('the scheduler is the only schedule for these Overpass workflows, and starts each one by dispatch', async () => {
@@ -242,4 +269,18 @@ test('gap tiles are refreshed weekly through the scheduler, counting only runs t
   const extract = await readFile(new URL('osm-extract.yml', workflows), 'utf8');
   assert.ok(extract.includes(`run-name: "\${{ inputs.region_ids && format('Geofabrik region extracts: regions {0}', inputs.region_ids) || 'Geofabrik region extracts' }}"\n`));
   assert.match(extract, /\n      gaps_only:\n        description: .+\n        type: boolean\n/);
+});
+
+test('weekly gap-tile dispatch and the manual-only polar pilot coexist', async () => {
+  const scheduler = await readFile(new URL('osm-updates.yml', workflows), 'utf8');
+  const choices = scheduler.match(/^\s+options: \[([^\]]+)\]/m)[1].split(',').map(s => s.trim());
+  for (const dataset of ['gap-tiles', 'polar']) {
+    assert.equal(choices.filter(choice => choice === dataset).length, 1);
+  }
+  const wednesday = at('2026-11-04T03:23:00Z');
+  const due = ids(dueUpdates(wednesday, {'gap-tiles': ran('2026-10-28T03:40:00Z')},
+    {rebuilt: ['polar']}));
+  assert.ok(due.includes('gap-tiles'));
+  assert.ok(!due.includes('polar'));
+  assert.deepEqual(ids(dueUpdates(wednesday, {}, {only:'polar'})), ['polar']);
 });
