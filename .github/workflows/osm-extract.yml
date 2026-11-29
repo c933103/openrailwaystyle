@@ -8,8 +8,12 @@
 # region keeps its working copy. Monthly on the 15th (the plan's monthly
 # extracts, #330 freshness; away from the mainline reference's Geofabrik
 # download on the 3rd), and by hand. A scheduled run has no inputs: the full
-# plan, the dated files of two days before. extract-rollout.yml then
-# assembles and publishes the extract builds once every file is current.
+# plan, the dated files of two days before, regions only. The gap tiles come
+# from Overpass, so they are fetched only in runs started by hand or by the
+# one-at-a-time Overpass scheduler (osm-updates.yml, `gap-tiles`, weekly,
+# with gaps_only), never by this schedule beside the other Overpass work.
+# extract-rollout.yml then assembles and publishes the extract builds once
+# every file is current.
 #
 # Requests: the region plan as osm-gaps.yml makes it (the Geofabrik index,
 # Natural Earth land from GitHub, one HEAD per region looked at), then per
@@ -28,6 +32,9 @@
 # looked at), fetches the gap tiles and publishes them; every region keeps
 # its working copy.
 name: Geofabrik region extracts
+# A run limited to some regions fetches no gap tiles; its name says so, and
+# the scheduler's `gap-tiles` entry does not count it (osm-update-plan.mjs).
+run-name: "${{ inputs.region_ids && format('Geofabrik region extracts: regions {0}', inputs.region_ids) || 'Geofabrik region extracts' }}"
 on:
   schedule:
     - cron: '41 4 15 * *'
@@ -211,10 +218,11 @@ jobs:
           compression-level: 0
           retention-days: 7
   # The gap tiles from Overpass, one request each, never in parallel
-  # (scripts/acquire-gap-tiles.mjs). A tile that fails keeps its copy.
+  # (scripts/acquire-gap-tiles.mjs). A tile that fails keeps its copy. Not on
+  # the monthly schedule: the Overpass scheduler fetches them weekly.
   gaps:
     needs: plan
-    if: inputs.region_ids == ''
+    if: inputs.region_ids == '' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
