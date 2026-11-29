@@ -13,6 +13,13 @@ const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const isGzip = bytes => bytes[0] === 31 && bytes[1] === 139;
 const changedAtCutover = '9/163/324';
+// Pages can serve the previous deployment for a while after deploy-pages
+// returns: on 2026-11-29 (site run 46254315727) the checks ran 11:14:24 to
+// 11:14:36 and still got the previous source.json, although the deployed
+// file is dated 11:14:34 and was served by 11:50. 5 tries 3 s apart failed a
+// good deployment. The same window as the reference adoption check in the
+// same job (verify-deployed-reference.mjs): 12 tries, 5 s apart.
+export const DEPLOYED_CROSSINGS_LIMITS = Object.freeze({attempts: 12, retryDelayMs: 5000});
 
 export async function verifyDeployedCrossings({baseUrl, read, fetcher = fetch,
   wait = sleep, warn = console.warn} = {}) {
@@ -69,9 +76,9 @@ export async function verifyDeployedCrossings({baseUrl, read, fetcher = fetch,
         break;
       } catch (error) {
         const failure = 'Public crossings ' + name + ': ' + error.message;
-        if (attempt >= 5) throw Error(failure, {cause: error});
-        warn(failure + '; retrying (' + attempt + '/5)');
-        await wait(3000);
+        if (attempt >= DEPLOYED_CROSSINGS_LIMITS.attempts) throw Error(failure, {cause: error});
+        warn(failure + '; retrying (' + attempt + '/' + DEPLOYED_CROSSINGS_LIMITS.attempts + ')');
+        await wait(DEPLOYED_CROSSINGS_LIMITS.retryDelayMs);
       }
     }
   }
