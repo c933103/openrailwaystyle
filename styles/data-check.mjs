@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261128-canvas-keyboard';
+import {SEARCH_API} from './map-model.mjs?v=20261130-globe-session';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
