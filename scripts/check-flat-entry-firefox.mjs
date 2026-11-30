@@ -1441,14 +1441,20 @@ try {
     assert.equal(await state(),'paused');
     const paused=await center();
     await context.setGeolocation({longitude:114.003,latitude:22.002,accuracy:20});
-    // The fix moves the visible dot about 33 px right and 50 px up but
-    // does not recenter the camera while follow is paused.
-    await p.waitForFunction(()=>{
+    // Anchor the pixel witness to the post-keyboard camera. Keyboard pan
+    // distance is a separate UI behavior, not a geolocation invariant.
+    await p.waitForFunction(({fix,center})=>{
       const c=document.querySelector('canvas.atlas-flat-preview');
-      const density=c.width/c.clientWidth;
-      const d=c.getContext('2d').getImageData(c.width/2+27*density,c.height/2-57*density,16*density,16*density).data;
+      const world=512*2**15;
+      const mercatorY=lat=>Math.asinh(Math.tan(lat*Math.PI/180));
+      const densityX=c.width/c.clientWidth,densityY=c.height/c.clientHeight;
+      const x=Math.round(c.width/2+(fix[0]-center[0])*world/360*densityX);
+      const y=Math.round(c.height/2+(mercatorY(center[1])-mercatorY(fix[1]))*world/(2*Math.PI)*densityY);
+      const r=Math.ceil(8*Math.max(densityX,densityY));
+      if(x-r<0||y-r<0||x+r>=c.width||y+r>=c.height) return false;
+      const d=c.getContext('2d').getImageData(x-r,y-r,2*r+1,2*r+1).data;
       return d.some((v,i)=>i%4===0&&v===21&&d[i+1]===118&&d[i+2]===229&&d[i+3]===255);
-    });
+    },{fix:[114.003,22.002],center:paused.split(',').map(Number)});
     assert.equal(await center(),paused);
     assert.equal(await state(),'paused');
     await button.click();
