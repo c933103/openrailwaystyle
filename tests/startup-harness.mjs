@@ -120,12 +120,16 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     once(name,handler) {((this.onceHandlers ||= {})[name] ||= []).push(handler);this.handlers[name]=(...args)=>{if(name==='style.load')this.styleLoaded=true;return handler(...args);};}
     setStyle(style, options) {this.options.style=style;this.styleOptions=options;this.handlers['style.load']?.();}
     removeControl(control) { this.controls = this.controls.filter(c => c !== control); }
-    addControl(control) { (this.controls ||= []).push(control); }
+    addControl(control) {
+      (this.controls ||= []).push(control);
+      if(control.setView){maps.scale=control.onAdd(this);this.handlers.render?.();}
+    }
     addImage(id, data, options) { this.image = {id,data,options}; }
     off(name, handler) {
       if (!handler) { delete this.handlers[name]; delete this.listeners?.[name]; return; }
       this.listeners?.[name]?.delete(handler);
     }
+    fire(name, event) {this.handlers[name]?.(event); return this;}
     on(name, handler) {
       const listeners=(this.listeners ||= {})[name] ||= new Set();listeners.add(handler);
       this.handlers[name]=(...args)=>{if(name==='style.load')this.styleLoaded=true;for(const listener of [...listeners])listener(...args);};
@@ -168,14 +172,20 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     getBearing() { return 0; }
     getPitch() { return this.pitch ?? this.options.pitch ?? 0; }
     setPitch(pitch) { this.pitch=pitch; this.handlers.pitch?.(); }
-    unproject() { return {lng:0, lat:0}; }
+    unproject(point) {
+      // Native MapLibre accepts both a coordinate tuple and a Point.
+      const x = (Array.isArray(point) ? point[0] : point?.x) ?? 0;
+      return {lng:0, lat:0, x, distanceTo:right=>(right.x-x)*30};
+    }
+    project(point) {return {x:point.x};}
+    triggerRepaint() {this.handlers.render?.();}
   }
   // This is the MapLibre 5 surface used by the app, including the pinned
   // instance-local painter boundary. In particular,
   // supported() is absent: older Mapbox examples must not gate startup.
   const libraries = {};
   maps.protocols = {};
-  libraries.maplibregl = {Map, addProtocol(id,handler){maps.protocols[id]=handler;}, NavigationControl:class { constructor(options) { maps.controls.push(options); } }, GeolocateControl:class { constructor(options) { maps.controls.push(options); } }, AttributionControl:class {constructor(options){this.options=options;}}, ScaleControl:class { constructor(options) { this.unit = options.unit; maps.scale = this; } setUnit(unit) { this.unit = unit; } }};
+  libraries.maplibregl = {Map, addProtocol(id,handler){maps.protocols[id]=handler;}, NavigationControl:class { constructor(options) { maps.controls.push(options); } }, GeolocateControl:class { constructor(options) { maps.controls.push(options); } }, AttributionControl:class {constructor(options){this.options=options;}}};
   maps.controls = [];
   libraries.pmtiles = {
     Protocol:class { constructor(){this.tiles=new globalThis.Map();maps.pmtiles=this;} tile() {} },

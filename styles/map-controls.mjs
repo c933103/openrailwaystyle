@@ -1,3 +1,57 @@
+// Calculate at the view centre just as the pinned MapLibre scale does, but
+// never unproject synchronously inside move: on terrain it reads GPU depth.
+export function createAtlasScaleControl({document, unit, detail}) {
+  let map, node, dirty = true;
+  const invalidate = () => { dirty = true; };
+  const draw = () => {
+    if (!dirty || !map) return;
+    dirty = false;
+    const {clientWidth: width, clientHeight: height} = map.getContainer();
+    if (!(width > 0 && height > 0)) return;
+    const k = 2 ** detail, sample = Math.min(100 * k, width);
+    const left = map.unproject([(width - sample) / 2, height / 2]);
+    const right = map.unproject([(width + sample) / 2, height / 2]);
+    const projectedWidth = Math.round(map.project(right).x - map.project(left).x);
+    const meters = left.distanceTo(right);
+    if (!(meters > 0 && Number.isFinite(meters) && projectedWidth > 0)) {
+      node.hidden = true;
+      return;
+    }
+    const feet = meters * 3.2808;
+    const [maxDistance, suffix] = unit === 'imperial'
+      ? (feet > 5280 ? [feet / 5280, 'mi'] : [feet, 'ft'])
+      : (meters >= 1000 ? [meters / 1000, 'km'] : [meters, 'm']);
+    const magnitude = 10 ** Math.floor(Math.log10(maxDistance));
+    const step = [5, 3, 2, 1].find(n => n * magnitude <= maxDistance) || 1;
+    const distance = Number((step * magnitude).toPrecision(12));
+    node.hidden = false;
+    node.textContent = `${distance} ${suffix}`;
+    node.style.width = `${Math.min(sample, projectedWidth) / k * distance / maxDistance}px`;
+  };
+  const events = ['move', 'resize', 'terrain', 'projectiontransition'];
+  return {
+    onAdd(view) {
+      map = view;
+      node = Object.assign(document.createElement('div'), {className:'maplibregl-ctrl maplibregl-ctrl-scale', hidden:true});
+      for (const event of events) map.on(event, invalidate);
+      map.on('render', draw);
+      invalidate();
+      return node;
+    },
+    onRemove() {
+      for (const event of events) map.off(event, invalidate);
+      map.off('render', draw);
+      node.remove(); map = node = undefined;
+    },
+    setView(nextUnit, nextDetail) {
+      if (unit === nextUnit && detail === nextDetail) return;
+      unit = nextUnit; detail = nextDetail;
+      invalidate();
+      map?.triggerRepaint();
+    },
+  };
+}
+
 // MapLibre 5.24.0 prepares tile clipping before renderLayer rejects hidden
 // layers. Skip that work with the very same visibility predicate, before any
 // stencil state changes. Keep the immutable vendor distribution/prototype

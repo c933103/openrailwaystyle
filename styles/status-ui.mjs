@@ -1,5 +1,5 @@
-import {numericSpeed, referenceDetailEligible} from './map-model.mjs?v=20261130-globe-session';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261130-globe-session';
+import {numericSpeed, referenceDetailEligible} from './map-model.mjs?v=20261130-scale-frame';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261130-scale-frame';
 
 // Source-event reconciliation and the visible availability diagnostics.
 export function mapErrorMessage({railRecovery, stationFailures, errors, settings, terrain3DSelected}) {

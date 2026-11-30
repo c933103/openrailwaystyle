@@ -1,42 +1,42 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261130-globe-session';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261130-globe-session';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261130-globe-session';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261130-globe-session';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261130-globe-session';
-import {updateMapStatus} from './status-ui.mjs?v=20261130-globe-session';
-import {renderLegendUI} from './legend-ui.mjs?v=20261130-globe-session';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261130-globe-session';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261130-scale-frame';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261130-scale-frame';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261130-scale-frame';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261130-scale-frame';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261130-scale-frame';
+import {updateMapStatus} from './status-ui.mjs?v=20261130-scale-frame';
+import {renderLegendUI} from './legend-ui.mjs?v=20261130-scale-frame';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261130-scale-frame';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261130-globe-session';
-import {installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261130-globe-session';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261130-globe-session';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261130-globe-session';
-import {createWorldFonts} from './world-font.mjs?v=20261130-globe-session';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261130-globe-session';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261130-scale-frame';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261130-scale-frame';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261130-scale-frame';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261130-scale-frame';
+import {createWorldFonts} from './world-font.mjs?v=20261130-scale-frame';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261130-scale-frame';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261130-globe-session';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjection, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261130-globe-session';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261130-scale-frame';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjection, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261130-scale-frame';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261130-globe-session';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261130-globe-session';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261130-globe-session';
-import {departureItem} from './departures-ui.mjs?v=20261130-globe-session';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261130-globe-session';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261130-globe-session';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261130-globe-session';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261130-globe-session';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261130-globe-session';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261130-globe-session';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261130-globe-session';
-import {installWatchGesture} from './watch-map.mjs?v=20261130-globe-session';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261130-globe-session';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261130-globe-session';
-import {createBundleReader} from './tile-bundles.mjs?v=20261130-globe-session';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261130-globe-session';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261130-globe-session';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261130-globe-session';
-import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261130-globe-session';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261130-globe-session';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261130-scale-frame';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261130-scale-frame';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261130-scale-frame';
+import {departureItem} from './departures-ui.mjs?v=20261130-scale-frame';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261130-scale-frame';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261130-scale-frame';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261130-scale-frame';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261130-scale-frame';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261130-scale-frame';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261130-scale-frame';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261130-scale-frame';
+import {installWatchGesture} from './watch-map.mjs?v=20261130-scale-frame';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261130-scale-frame';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261130-scale-frame';
+import {createBundleReader} from './tile-bundles.mjs?v=20261130-scale-frame';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261130-scale-frame';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261130-scale-frame';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261130-scale-frame';
+import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261130-scale-frame';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261130-scale-frame';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -103,7 +103,7 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261130-globe-session';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261130-scale-frame';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1332,18 +1332,8 @@ function unitStyle(style) {
     style.sources.seabedContoursClose.tiles = [dem.contourProtocolUrl(contourOptions(settings.units, 'close'))];
   }
 }
-// The scale bar measures the map in layout pixels, but More detail draws the
-// map at 1/k of its size while the controls keep their normal size. Measure
-// across k times the width, then draw the bar at 1/k of MapLibre's length.
-function fitScale() {
-  if (!scale) return;
-  const k = 2 ** settings.detail, bar = map?.getContainer().querySelector?.('.maplibregl-ctrl-scale');
-  if (scale.options) scale.options.maxWidth = 100 * k;
-  scale.setUnit(settings.units);
-  if (bar) bar.style.width = `${parseFloat(bar.style.width) / k}px`;
-}
 function applyUnits() {
-  fitScale();
+  scale?.setView(settings.units, settings.detail);
   updateFlatScale();
   if (!ready) return;
   const style = {layers: map.getStyle().layers, sources: {contours: {}, seabedContours: {}, seabedContoursClose: {}}};
@@ -1634,7 +1624,7 @@ function applyDetail(from = settings.detail) {
   else { map.setMinZoom(MIN_ZOOM + level); if (shift) map.jumpTo({zoom: map.getZoom() + shift}); map.setMaxZoom(MAX_ZOOM + level); }
   // On the globe the smallest zoom follows the latitude (globe-drag.mjs).
   polarCentres?.refresh();
-  fitScale();
+  scale?.setView(settings.units, settings.detail);
 }
 detailButton.addEventListener('click', () => { const from = settings.detail; settings.detail = (from + 1) % (DETAIL_LEVELS + 1); applyDetail(from); saveSettings(); });
 applyDetail();
@@ -2622,9 +2612,8 @@ async function initialize() {
   map.on('mousemove', event => { readoutPoint = event.point; updateReadout(); });
   map.getCanvasContainer().addEventListener('mouseleave', () => { readoutPoint = null; updateReadout(); });
   map.on('move', updateReadout); updateReadout();
-  scale = new maplibregl.ScaleControl({ unit: settings.units });
+  scale = createAtlasScaleControl({document, unit: settings.units, detail: settings.detail});
   map.addControl(scale, 'bottom-left');
-  map.on('move', fitScale); fitScale();
   controlLayout = installControlLayout({frame: $('map-frame'), mapElement: $('map'),
     panel: document.querySelector('.panel'), status: document.querySelector('.map-status'), readout, details: $('details')});
   map.on('remove', () => {controlLayout.destroy(); attributionStateCleanup?.();});
