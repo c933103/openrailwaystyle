@@ -2,6 +2,8 @@
 // as the app, independently of remote tiles and fonts.
 import {launchBrowser} from './browser.mjs';
 import assert from 'node:assert/strict';
+import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
+import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 
 const browser = await launchBrowser({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 try {
@@ -121,3 +123,78 @@ try {
   assert.ok(flat.lat<=85.051129&&flat.pan,'Flat map keeps its native constraints and panning');
   assert.deepEqual(errors,[]);
 } finally {await browser.close();}
+
+
+// Exercise the real Atlas button and auto-switch rule with no live providers.
+// Reopen with the same persistent cookies and local view, but no session state.
+const fixture = await serveAtlasAppFixture();
+const appBrowser = await launchBrowser();
+const appUrl = fixture.origin + '/atlas-project/';
+try {
+  const open = async storageState => {
+    const context = await appBrowser.newContext({viewport:{width:1100,height:850},serviceWorkers:'block',storageState});
+    await installEmptyMapProviders(context, appUrl);
+    const page = await context.newPage(), button = page.locator('#globe-toggle'), errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.goto(appUrl+'#2/0/0');
+    await page.waitForFunction(()=>document.body.dataset.mapReady === 'true');
+    const expectProjection = async globe => {
+      await page.waitForFunction(globe =>
+        document.getElementById('globe-toggle')?.getAttribute('aria-pressed') === String(globe),globe);
+    };
+    const go = async zoom => {
+      await page.evaluate(zoom=>{location.hash=zoom+'/0/0';},zoom);
+      await page.waitForFunction(zoom=>{
+        const view=JSON.parse(localStorage.getItem('atlas_view')||'{}');
+        return Math.abs(view.z-zoom)<0.07 && Math.abs(view.c?.[1])<0.01;
+      },zoom);
+    };
+    return {context,page,button,expectProjection,go,errors};
+  };
+  const same = await open();
+  await same.expectProjection(true);
+  await same.go(6);
+  await same.expectProjection(false);
+  await same.go(2);
+  await same.expectProjection(true);
+  await same.button.click(); // user chooses flat at low zoom
+  await same.expectProjection(false);
+  await same.go(6);
+  await same.go(2); // auto would now flip back to globe
+  await same.expectProjection(false);
+
+  // The shared saved camera can be overwritten by a different tab. That
+  // tab may not inherit the first tab's manual selection, or replace it.
+  const other = await same.context.newPage();
+  await other.goto(appUrl+'#6/0/0');
+  await other.waitForFunction(()=>document.body.dataset.mapReady === 'true');
+  await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'false');
+  await other.evaluate(()=>{location.hash='2/0/0';}); // B still auto-switches
+  await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'true' &&
+    JSON.parse(localStorage.getItem('atlas_view')||'{}').g === true);
+  await other.close();
+
+  await same.page.reload();
+  await same.page.waitForFunction(()=>document.body.dataset.mapReady === 'true');
+  await same.expectProjection(false);
+  await same.go(6);
+  await same.go(2);
+  await same.expectProjection(false);
+  await same.button.click(); // the button still toggles manually
+  await same.expectProjection(true);
+  await same.go(6); // auto would normally choose flat here
+  await same.expectProjection(true);
+  const persisted = await same.context.storageState();
+  assert.deepEqual(same.errors,[]);
+  await same.context.close();
+
+  const fresh = await open(persisted);
+  await fresh.expectProjection(true);
+  await fresh.go(6);
+  await fresh.expectProjection(false);
+  await fresh.go(2);
+  await fresh.expectProjection(true);
+  assert.deepEqual(fresh.errors,[]);
+  await fresh.context.close();
+  console.log('PASS: manual Map/Globe overrides auto-switch across moves and reload; a new session auto-switches normally');
+} finally {await appBrowser.close(); await fixture.close();}

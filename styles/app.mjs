@@ -1,42 +1,42 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261128-canvas-keyboard';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261128-canvas-keyboard';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261128-canvas-keyboard';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261128-canvas-keyboard';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261128-canvas-keyboard';
-import {updateMapStatus} from './status-ui.mjs?v=20261128-canvas-keyboard';
-import {renderLegendUI} from './legend-ui.mjs?v=20261128-canvas-keyboard';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261128-canvas-keyboard';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261130-globe-session';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261130-globe-session';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261130-globe-session';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261130-globe-session';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261130-globe-session';
+import {updateMapStatus} from './status-ui.mjs?v=20261130-globe-session';
+import {renderLegendUI} from './legend-ui.mjs?v=20261130-globe-session';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261130-globe-session';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261128-canvas-keyboard';
-import {installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261128-canvas-keyboard';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261128-canvas-keyboard';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261128-canvas-keyboard';
-import {createWorldFonts} from './world-font.mjs?v=20261128-canvas-keyboard';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261128-canvas-keyboard';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261130-globe-session';
+import {installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261130-globe-session';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261130-globe-session';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261130-globe-session';
+import {createWorldFonts} from './world-font.mjs?v=20261130-globe-session';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261130-globe-session';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261128-canvas-keyboard';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjection, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261128-canvas-keyboard';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261130-globe-session';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjection, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261130-globe-session';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261128-canvas-keyboard';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261128-canvas-keyboard';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261128-canvas-keyboard';
-import {departureItem} from './departures-ui.mjs?v=20261128-canvas-keyboard';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261128-canvas-keyboard';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261128-canvas-keyboard';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261128-canvas-keyboard';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261128-canvas-keyboard';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261128-canvas-keyboard';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261128-canvas-keyboard';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261128-canvas-keyboard';
-import {installWatchGesture} from './watch-map.mjs?v=20261128-canvas-keyboard';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261128-canvas-keyboard';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261128-canvas-keyboard';
-import {createBundleReader} from './tile-bundles.mjs?v=20261128-canvas-keyboard';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261128-canvas-keyboard';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261128-canvas-keyboard';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261128-canvas-keyboard';
-import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261128-canvas-keyboard';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261128-canvas-keyboard';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261130-globe-session';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261130-globe-session';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261130-globe-session';
+import {departureItem} from './departures-ui.mjs?v=20261130-globe-session';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261130-globe-session';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261130-globe-session';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261130-globe-session';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261130-globe-session';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261130-globe-session';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261130-globe-session';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261130-globe-session';
+import {installWatchGesture} from './watch-map.mjs?v=20261130-globe-session';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261130-globe-session';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261130-globe-session';
+import {createBundleReader} from './tile-bundles.mjs?v=20261130-globe-session';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261130-globe-session';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261130-globe-session';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261130-globe-session';
+import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261130-globe-session';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261130-globe-session';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -103,7 +103,7 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261128-canvas-keyboard';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261130-globe-session';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1478,8 +1478,8 @@ const drawButton = Object.assign(document.createElement('button'), {type:'button
 // at its true shape. The button switches either way; automatically (unless
 // turned off in the settings) the map becomes the globe below zoom 4 and
 // the flat map from zoom 4, except where most of the view is beyond 60° N or
-// S (autoProjection). It acts only when that choice changes, so a manual
-// switch holds until then.
+// S (autoProjection). A manual switch suspends these decisions for this tab
+// session without changing the saved Auto globe setting.
 const polarButton = Object.assign(document.createElement('button'), {
   type:'button', className:'atlas-ctrl', id:'globe-toggle', textContent:'🌍',
   title:'Globe view. Zoom out to see curvature; close views render flat.',
@@ -1487,6 +1487,12 @@ const polarButton = Object.assign(document.createElement('button'), {
 polarButton.setAttribute('aria-label','Globe view');
 polarButton.setAttribute('aria-description','Zoom out to see curvature. Close views render flat.');
 let lastAutoProjection;
+const MANUAL_PROJECTION_SESSION = 'atlas_manual_projection';
+let manualProjectionThisSession;
+try {
+  const projection = sessionStorage.getItem(MANUAL_PROJECTION_SESSION);
+  if (projection === 'mercator' || projection === 'globe') manualProjectionThisSession = projection;
+} catch {}
 function polarShare() {
   // Layout size, not on-screen size: More detail draws the map scaled.
   const {clientWidth: width, clientHeight: height} = map.getContainer();
@@ -1512,7 +1518,7 @@ function updatePolar() {
     polarButton.setAttribute('aria-pressed','false');
     return;
   }
-  if (settings.autoGlobe) {
+  if (settings.autoGlobe && !manualProjectionThisSession) {
     const wanted = wantedProjection();
     if (wanted !== lastAutoProjection) {
       lastAutoProjection = wanted;
@@ -1523,7 +1529,15 @@ function updatePolar() {
   polarButton.setAttribute('aria-pressed', String(globe));
   syncPanning(); saveView();
 }
-polarButton.addEventListener('click', () => { if (!map || isGoogleJsFallbackActive()) return; map.setProjection({type: onGlobe() ? 'mercator' : 'globe'}); updatePolar(); });
+polarButton.addEventListener('click', () => {
+  if (!map || isGoogleJsFallbackActive()) return;
+  // Set the override before changing projection: camera events can run inline.
+  const projection = onGlobe() ? 'mercator' : 'globe';
+  manualProjectionThisSession = projection;
+  try { sessionStorage.setItem(MANUAL_PROJECTION_SESSION, projection); } catch {}
+  map.setProjection({type: projection});
+  updatePolar();
+});
 const measureButton = Object.assign(document.createElement('button'), {type:'button', className:'atlas-ctrl', textContent:'📏', title:'Measure'});
 measureButton.setAttribute('aria-label','Measure');
 // Native 3D relief control. Use a genuine vector mountain/bathymetry glyph
@@ -2052,7 +2066,11 @@ async function initialize() {
   // A centre beyond 85.05° exists only on the globe: open there, or the flat
   // map would pull it back to its edge.
   const startLat = linked ? linkedView.center[1] : Array.isArray(start.c) ? start.c[1] : 0;
-  const startGlobe = Math.abs(startLat) > 85.051129 || (typeof rememberedView.g === 'boolean' ? rememberedView.g : settings.autoGlobe && startZoom - settings.detail < 4);
+  // The saved camera is shared by tabs, but an explicit projection is not.
+  const preferGlobe = manualProjectionThisSession
+    ? manualProjectionThisSession === 'globe'
+    : typeof rememberedView.g === 'boolean' ? rememberedView.g : settings.autoGlobe && startZoom - settings.detail < 4;
+  const startGlobe = Math.abs(startLat) > 85.051129 || preferGlobe;
   style.projection = {type: startGlobe ? 'globe' : 'mercator'};
   // Restore the selected rendering mode even for a directly overhead view.
   // Fresh 2D visits still avoid terrain mesh requests.

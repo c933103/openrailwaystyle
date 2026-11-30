@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261128-canvas-keyboard';
+import {clock, trainSchedule} from './departures.mjs?v=20261130-globe-session';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
