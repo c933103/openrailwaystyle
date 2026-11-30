@@ -1096,12 +1096,12 @@ test('controls work while the map is still loading, and settings take effect onc
     assert.deepEqual(maps.dems.map(d => d.id), ['atlas']);
     assert.match(map.options.style.sources.seabedContours.tiles[0],/^atlas-contour:\/\/ft\//);
     assert.match(map.options.style.sources.seabedContoursClose.tiles[0],/^atlas-contour:\/\/ft\//);
-    assert.equal(maps.scale.unit,'imperial');
+    assert.match(maps.scale.textContent,/mi$/);
     assert.deepEqual(maps.controls.slice(0,2).map(c=>[c.showZoom,c.showCompass]),[[false,true],[undefined,false]],'compass above the zoom buttons');
     map.handlers['style.load']();
     assert.equal(map.visibility['electrification-tracks'],'visible');
     units.value = 'metric'; units.dispatchEvent(new window.Event('change'));
-    assert.equal(maps.scale.unit,'metric');
+    assert.match(maps.scale.textContent,/km$/);
     assert.match(JSON.stringify(map.layout['terrain-contour-labels']),/ m"/);
     language.value='zh-Hant'; language.dispatchEvent(new window.Event('change'));
     assert.match(map.styleOptions.localIdeographFontFamily,/TC/);
