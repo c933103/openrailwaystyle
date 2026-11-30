@@ -162,8 +162,21 @@ try {
   await same.go(6);
   await same.go(2); // auto would now flip back to globe
   await same.expectProjection(false);
+
+  // The shared saved camera can be overwritten by a different tab. That
+  // tab may not inherit the first tab's manual selection, or replace it.
+  const other = await same.context.newPage();
+  await other.goto(appUrl+'#6/0/0');
+  await other.waitForFunction(()=>document.body.dataset.mapReady === 'true');
+  await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'false');
+  await other.evaluate(()=>{location.hash='2/0/0';}); // B still auto-switches
+  await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'true' &&
+    JSON.parse(localStorage.getItem('atlas_view')||'{}').g === true);
+  await other.close();
+
   await same.page.reload();
   await same.page.waitForFunction(()=>document.body.dataset.mapReady === 'true');
+  await same.expectProjection(false);
   await same.go(6);
   await same.go(2);
   await same.expectProjection(false);

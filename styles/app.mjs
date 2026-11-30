@@ -1488,8 +1488,11 @@ polarButton.setAttribute('aria-label','Globe view');
 polarButton.setAttribute('aria-description','Zoom out to see curvature. Close views render flat.');
 let lastAutoProjection;
 const MANUAL_PROJECTION_SESSION = 'atlas_manual_projection';
-let manualProjectionThisSession = false;
-try { manualProjectionThisSession = sessionStorage.getItem(MANUAL_PROJECTION_SESSION) === '1'; } catch {}
+let manualProjectionThisSession;
+try {
+  const projection = sessionStorage.getItem(MANUAL_PROJECTION_SESSION);
+  if (projection === 'mercator' || projection === 'globe') manualProjectionThisSession = projection;
+} catch {}
 function polarShare() {
   // Layout size, not on-screen size: More detail draws the map scaled.
   const {clientWidth: width, clientHeight: height} = map.getContainer();
@@ -1529,9 +1532,10 @@ function updatePolar() {
 polarButton.addEventListener('click', () => {
   if (!map || isGoogleJsFallbackActive()) return;
   // Set the override before changing projection: camera events can run inline.
-  manualProjectionThisSession = true;
-  try { sessionStorage.setItem(MANUAL_PROJECTION_SESSION, '1'); } catch {}
-  map.setProjection({type: onGlobe() ? 'mercator' : 'globe'});
+  const projection = onGlobe() ? 'mercator' : 'globe';
+  manualProjectionThisSession = projection;
+  try { sessionStorage.setItem(MANUAL_PROJECTION_SESSION, projection); } catch {}
+  map.setProjection({type: projection});
   updatePolar();
 });
 const measureButton = Object.assign(document.createElement('button'), {type:'button', className:'atlas-ctrl', textContent:'📏', title:'Measure'});
@@ -2062,7 +2066,11 @@ async function initialize() {
   // A centre beyond 85.05° exists only on the globe: open there, or the flat
   // map would pull it back to its edge.
   const startLat = linked ? linkedView.center[1] : Array.isArray(start.c) ? start.c[1] : 0;
-  const startGlobe = Math.abs(startLat) > 85.051129 || (typeof rememberedView.g === 'boolean' ? rememberedView.g : settings.autoGlobe && startZoom - settings.detail < 4);
+  // The saved camera is shared by tabs, but an explicit projection is not.
+  const preferGlobe = manualProjectionThisSession
+    ? manualProjectionThisSession === 'globe'
+    : typeof rememberedView.g === 'boolean' ? rememberedView.g : settings.autoGlobe && startZoom - settings.detail < 4;
+  const startGlobe = Math.abs(startLat) > 85.051129 || preferGlobe;
   style.projection = {type: startGlobe ? 'globe' : 'mercator'};
   // Restore the selected rendering mode even for a directly overhead view.
   // Fresh 2D visits still avoid terrain mesh requests.
