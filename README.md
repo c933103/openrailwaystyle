@@ -18,9 +18,11 @@ stations and infrastructure at the centre of the map.
 - Recorded names in local languages or 12 selectable languages, with shared label settings.
 - Drawing and measurement tools, GeoJSON import/export, and shareable map settings.
 
-The site is static and needs an internet connection and WebGL. No account or API
-key is required. Coverage depends on mapped data and external services; it is
-not a timetable or navigation chart.
+The live map needs an internet connection to fetch map data. It uses WebGL where
+supported and opens in Canvas 2D when WebGL cannot start. You can also choose 2D
+in Settings; see [2D mode without WebGL](docs/rendering.md#2d-mode-without-webgl).
+No account or API key is required. Coverage depends on mapped data and external
+services; it is not a timetable or navigation chart.
 
 ## Development
 
