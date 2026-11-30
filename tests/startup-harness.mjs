@@ -172,7 +172,11 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     getBearing() { return 0; }
     getPitch() { return this.pitch ?? this.options.pitch ?? 0; }
     setPitch(pitch) { this.pitch=pitch; this.handlers.pitch?.(); }
-    unproject([x] = [0]) { return {lng:0, lat:0, x, distanceTo:right=>(right.x-x)*30}; }
+    unproject(point) {
+      // Native MapLibre accepts both a coordinate tuple and a Point.
+      const x = (Array.isArray(point) ? point[0] : point?.x) ?? 0;
+      return {lng:0, lat:0, x, distanceTo:right=>(right.x-x)*30};
+    }
     project(point) {return {x:point.x};}
     triggerRepaint() {this.handlers.render?.();}
   }
