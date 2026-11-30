@@ -321,7 +321,9 @@ jobs:
   # person keeps the workflow_run event alone, so nothing is assembled twice.
   rollout:
     needs: publish
-    if: needs.publish.result == 'success' && github.ref == 'refs/heads/main' && github.triggering_actor == 'github-actions[bot]'
+    # Some publish prerequisites are deliberately skipped on gap-only and no-retry runs.
+    # Override the implicit success() but still require a successful publish.
+    if: ${{ !cancelled() && needs.publish.result == 'success' && github.ref == 'refs/heads/main' && github.triggering_actor == 'github-actions[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
