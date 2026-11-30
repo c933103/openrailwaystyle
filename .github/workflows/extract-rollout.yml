@@ -13,6 +13,15 @@ on:
   workflow_run:
     workflows: [Geofabrik region extracts]
     types: [completed]
+  # A run started by another workflow with GITHUB_TOKEN (the Overpass
+  # scheduler's weekly gap tiles, this workflow's own refresh) raises no
+  # workflow_run event, so osm-extract.yml dispatches this with its run id.
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'The Geofabrik region extracts run on main whose index to assemble'
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -22,6 +31,7 @@ jobs:
   continue:
     if: >-
       github.event_name == 'push' ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       ((github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure') &&
        github.event.workflow_run.head_branch == 'main' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
@@ -134,7 +144,7 @@ jobs:
         id: readiness
         env:
           EVENT_NAME: ${{ github.event_name }}
-          EXTRACT_RUN_ID: ${{ github.event.workflow_run.id }}
+          EXTRACT_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
         run: |
           if [ "$EVENT_NAME" = push ]; then
             node scripts/extract-rollout.mjs refresh index.json
