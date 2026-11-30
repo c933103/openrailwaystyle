@@ -153,7 +153,8 @@ test('a run started by another workflow starts the rollout itself, once, for its
  const extract=readFileSync(new URL('../.github/workflows/osm-extract.yml',import.meta.url),'utf8');
  const job=extract.slice(extract.indexOf('\n  rollout:\n'));
  assert.ok(job.length>1,'osm-extract.yml has a rollout job');
- assert.match(job,/\n    needs: publish\n    if: needs\.publish\.result == 'success' && github\.ref == 'refs\/heads\/main' && github\.triggering_actor == 'github-actions\[bot\]'\n/);
+ // A skipped earlier dependency would trip the implicit success() despite publish succeeding.
+ assert.match(job,/\n    needs: publish\n(?:    #[^\n]*\n)*    if: \$\{\{ !cancelled\(\) && needs\.publish\.result == 'success' && github\.ref == 'refs\/heads\/main' && github\.triggering_actor == 'github-actions\[bot\]' \}\}\n/);
  assert.match(job,/permissions:\n      actions: write\n/);
  assert.match(job,/RUN_ID: \$\{\{ github\.run_id \}\}\n        run: gh workflow run extract-rollout\.yml --ref main -f "run_id=\$RUN_ID"/);
  // The dispatched rollout still takes only the index that run published.
