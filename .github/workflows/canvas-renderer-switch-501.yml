@@ -157,6 +157,9 @@ jobs:
       - name: Verify public Canvas basemaps and Hybrid rail contrast
         if: matrix.engine == 'firefox'
         run: timeout 100s node scripts/check-flat-basemaps-firefox.mjs
+      - name: Round-trip Canvas drawings and verify measured elevation in Firefox
+        if: matrix.engine == 'firefox'
+        run: timeout 300s node scripts/check-flat-entry-firefox.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
