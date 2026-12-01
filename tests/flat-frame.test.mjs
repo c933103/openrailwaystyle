@@ -23,3 +23,33 @@ test('frame respects style order, camera zoom and explicitly reports unsupported
   assert.deepEqual(report.unsupported,['labels','pattern']);
   assert.equal(calls.filter(c=>c[0]==='save').length,calls.filter(c=>c[0]==='restore').length);
 });
+
+test('vector frames clip each nonempty tile once per style layer, without combining styled strokes', () => {
+  const calls=[];
+  const camera={width:256,height:128,zoom:4.25,tileTransform:()=>[128,0,0,128,0,0]};
+  const stack=[];
+  const ctx={globalAlpha:0.8,shadowColor:'unchanged',lineWidth:8,
+    save(){stack.push({globalAlpha:this.globalAlpha,lineWidth:this.lineWidth,strokeStyle:this.strokeStyle});},
+    restore(){Object.assign(this,stack.pop());},
+    clearRect(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},
+    clip(){calls.push('clip');},
+    setLineDash(dash){this.dash=dash;},
+    stroke(){calls.push([this.strokeStyle,this.lineWidth,this.globalAlpha,this.dash]);},
+  };
+  const segment=(id,size,colour,opacity,x)=>({id,type:2,extent:256,
+    properties:{size,colour,opacity},paths:[[{x,y:64},{x:160,y:120}]]});
+  const draw=compileFlatFrame([{id:'rail',type:'line',source:'routes','source-layer':'rail',
+    paint:{'line-color':['get','colour'],'line-width':['get','size'],
+      'line-opacity':['get','opacity'],'line-dasharray':[1,2]}}]);
+  const layer=()=>[segment(1,5,'#ff0000',0.25,-5),segment(2,2,'#0000ff',0.5,37),
+    segment(3,2,'#000000',0,42)];
+  const report=draw(ctx,camera,new Map([['routes',[
+    {tile:{z:4,x:6,y:8},vector:{layer}},
+    {tile:{z:4,x:7,y:8},vector:{layer:()=>[]}},
+  ]]]));
+  assert.deepEqual(calls,['clip',['rgba(255,0,0,1)',5,0.2,[5,10]],['rgba(0,0,255,1)',2,0.4,[2,4]]]);
+  assert.equal(report.layerDraws.get('rail'),2);
+  assert.equal(stack.length,0);
+  assert.equal(ctx.globalAlpha,0.8);
+  assert.equal(ctx.lineWidth,8);
+});

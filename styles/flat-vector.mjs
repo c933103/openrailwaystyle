@@ -132,28 +132,43 @@ export function flatPlatformIntersectsViewport(camera,tile,feature) {
 
 // Paint values here are resolved CSS-pixel values. Evaluating the style,
 // ordering tiles/layers, labels and interactive queries belong to the caller.
-export function drawFlatVectorLayer(context, camera, tile, features, {
-  type, color, opacity = 1, width = 1, radius = 3, lineCap = 'butt',
-  lineJoin = 'miter', dashPixels = [], offset = 0, gapWidth = 0,
-  strokeColor, strokeWidth = 0, strokeOpacity = 1,
-} = {}) {
-  if (opacity === 0 && !(type === 'circle' && strokeWidth > 0 && strokeOpacity > 0)) return 0;
-  const [a, b, c, d, tx, ty] = camera.tileTransform(tile);
-  const px = (x, y) => [a * x + c * y + tx, b * x + d * y + ty];
-  const expected = {circle: 1, line: 2, fill: 3}[type];
-  if (!Number.isInteger(expected)) throw new Error('Unsupported flat vector layer type');
-  if (type === 'line' && width <= 0 || type === 'circle' && radius <= 0) return 0;
-  let drawn = 0;
-  context.save();
-  try {
-    const alpha = context.globalAlpha;
-    // MVT geometries may extend into a buffer past their tile. Clip the
-    // rendered output to avoid painting copies from adjacent tiles twice.
-    context.beginPath();
-    context.moveTo(...px(0, 0));
-    for (const [x, y] of [[1, 0], [1, 1], [0, 1]]) context.lineTo(...px(x, y));
-    context.closePath();
-    context.clip();
+export function drawFlatVectorLayer(context, camera, tile, features, paint) {
+  return drawFlatVectorTile(context,camera,tile,draw => {
+    let drawn=0;
+    for(const feature of features) drawn+=draw(feature,paint);
+    return drawn;
+  });
+}
+
+// Clip once per tile per style layer, not once for each independently styled feature.
+export function drawFlatVectorTile(context,camera,tile,paintTile) {
+  const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
+  const px=(x,y)=>[a*x+c*y+tx,b*x+d*y+ty];
+  const alpha=context.globalAlpha;
+  let clipped=false;
+  function draw(feature,{
+    type,color,opacity=1,width=1,radius=3,lineCap='butt',lineJoin='miter',
+    dashPixels=[],offset=0,gapWidth=0,strokeColor,strokeWidth=0,strokeOpacity=1,
+  }={}){
+    if(opacity===0&&!(type==='circle'&&strokeWidth>0&&strokeOpacity>0))return 0;
+    const expected={circle:1,line:2,fill:3}[type];
+    if(!Number.isInteger(expected))throw new Error('Unsupported flat vector layer type');
+    if(type==='line'&&width<=0||type==='circle'&&radius<=0)return 0;
+    if (feature.type !== expected && !(type === 'line' && feature.type === 3)) return 0;
+    const {extent, paths} = feature;
+    if (!paths.length) return 0;
+    const points=paths.filter(path=>path.length).map(path=>path.map(p=>px(p.x/extent,p.y/extent)));
+    if (!points.length) return 0;
+    if(!clipped){
+      context.save();
+      clipped=true;
+      // MVT buffers must not paint duplicate geometry into adjacent tiles.
+      context.beginPath();
+      context.moveTo(...px(0,0));
+      for(const [x,y] of [[1,0],[1,1],[0,1]])context.lineTo(...px(x,y));
+      context.closePath();
+      context.clip();
+    }
     if (type === 'line') {
       context.strokeStyle = color;
       context.lineWidth = width;
@@ -161,58 +176,49 @@ export function drawFlatVectorLayer(context, camera, tile, features, {
       context.lineJoin = lineJoin;
       context.setLineDash(dashPixels);
     } else context.fillStyle = color;
-
-    for (const feature of features) {
-      if (feature.type !== expected && !(type === 'line' && feature.type === 3)) continue;
-      const {extent, paths} = feature;
-      if (!paths.length) continue;
-      const points=paths.filter(path=>path.length).map(path=>path.map(p=>px(p.x/extent,p.y/extent)));
-      if (!points.length) continue;
-      if (type === 'circle') {
-        const arcs = r => {
-          context.beginPath();
-          for (const path of points) for (const [x,y] of path) {
-            context.moveTo(x+r,y);context.arc(x,y,r,0,2*Math.PI);
-          }
-        };
-        if (opacity > 0) {
-          context.globalAlpha=alpha*opacity;
-          arcs(radius);
-          context.fill();
-        }
-        if (strokeWidth > 0 && strokeOpacity > 0) {
-          context.globalAlpha=alpha*strokeOpacity;
-          context.strokeStyle=strokeColor;
-          context.lineWidth=strokeWidth;
-          arcs(radius+strokeWidth/2);
-          context.stroke();
-        }
-      } else {
-        context.globalAlpha=alpha*opacity;
-        const trace = distance => {
-          const closed=feature.type===3;
-          for (const path of points) {
-            const shifted=offsetFlatPath(path,distance,closed);
-            context.moveTo(...shifted[0]);
-            for (let i=1;i<shifted.length;i++) context.lineTo(...shifted[i]);
-            if (closed) context.closePath();
-          }
-        };
+    if (type === 'circle') {
+      const arcs = r => {
         context.beginPath();
-        if (type === 'fill') {
-          trace(0);context.fill('evenodd');
-        } else {
-          if (gapWidth > 0) {
-            const side=(gapWidth+width)/2;
-            trace(offset-side);trace(offset+side);
-          } else trace(offset);
-          context.stroke();
+        for (const path of points) for (const [x,y] of path) {
+          context.moveTo(x+r,y);context.arc(x,y,r,0,2*Math.PI);
         }
+      };
+      if (opacity > 0) {
+        context.globalAlpha=alpha*opacity;
+        arcs(radius);
+        context.fill();
       }
-      drawn++;
+      if (strokeWidth > 0 && strokeOpacity > 0) {
+        context.globalAlpha=alpha*strokeOpacity;
+        context.strokeStyle=strokeColor;
+        context.lineWidth=strokeWidth;
+        arcs(radius+strokeWidth/2);
+        context.stroke();
+      }
+    } else {
+      context.globalAlpha=alpha*opacity;
+      const trace = distance => {
+        const closed=feature.type===3;
+        for (const path of points) {
+          const shifted=offsetFlatPath(path,distance,closed);
+          context.moveTo(...shifted[0]);
+          for (let i=1;i<shifted.length;i++) context.lineTo(...shifted[i]);
+          if (closed) context.closePath();
+        }
+      };
+      context.beginPath();
+      if (type === 'fill') {
+        trace(0);context.fill('evenodd');
+      } else {
+        if (gapWidth > 0) {
+          const side=(gapWidth+width)/2;
+          trace(offset-side);trace(offset+side);
+        } else trace(offset);
+        context.stroke();
+      }
     }
-  } finally {
-    context.restore();
+    return 1;
   }
-  return drawn;
+  try { return paintTile(draw); }
+  finally { if(clipped)context.restore(); }
 }
