@@ -1,0 +1,38 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {mainlineRunnerWitness} from '../scripts/mainline-runner-witness.mjs';
+const base='http://127.0.0.1:4173/';
+const request=(path='data/mainline-reference/manifest.json')=>({url:()=>new URL(path,base).href});
+function harness(max=80){
+ let time=100;const page=new EventEmitter(),browser=new EventEmitter();
+ const witness=mainlineRunnerWitness({base,profile:'webkit',max,now:()=>time});
+ witness.observe({page,browser});return {witness,page,browser,set:t=>time=t};
+}
+test('finished and pending first-party bodies survive without page evaluation',()=>{
+ const {witness,page,set}=harness(),one=request(),two=request();
+ page.emit('request',one);set(102);page.emit('request',two);
+ set(105);page.emit('response',{request:()=>one,status:()=>200});
+ set(111);page.emit('requestfinished',one);set(135);
+ assert.deepEqual(witness.snapshot(),{profile:'webkit',droppedEvents:0,droppedPending:0,
+  events:[{kind:'asset-start',at:100,id:1,asset:'manifest.json'},{kind:'asset-start',at:102,id:2,asset:'manifest.json'},
+   {kind:'asset-response',at:105,id:1,status:200},{kind:'asset-finished',at:111,id:1,elapsedMs:11}],
+  pending:[{id:2,asset:'manifest.json',elapsedMs:33}]});
+});
+test('observer excludes external and other resources; records distinct worker and crash signals',()=>{
+ const {witness,page,browser}=harness();
+ page.emit('request',request('https://outside.example/data/mainline-reference/a?private=secret'));
+ page.emit('request',request('vendor/maplibre.js'));
+ const asset=request('data/mainline-reference/generations/a.pbf.gz?private=secret');
+ page.emit('request',asset);page.emit('response',{request:()=>asset,status:()=>503});page.emit('requestfailed',asset);
+ const id=witness.workerBegin();witness.workerEnd(id,'failed');page.emit('crash');browser.emit('disconnected');
+ const data=witness.snapshot();assert.deepEqual(data.pending,[]);
+ assert.deepEqual(data.events.map(x=>x.kind),['asset-start','asset-response','asset-failed','blob-worker-start','blob-worker-end','page-crashed','browser-disconnected']);
+ assert.equal(data.events[1].status,503);assert.ok(!JSON.stringify(data).match(/private|secret|outside.example/));
+});
+test('both evidence histories are bounded and discard by identity',()=>{
+ const {witness,page}=harness(2);const a=request('data/mainline-reference/a'),b=request('data/mainline-reference/b'),c=request('data/mainline-reference/c');
+ [a,b,c].forEach(r=>page.emit('request',r));page.emit('requestfinished',a);
+ const s=witness.snapshot();assert.equal(s.droppedPending,1);assert.equal(s.droppedEvents,1);
+ assert.deepEqual(s.pending.map(x=>x.asset),['b','c']);assert.deepEqual(s.events.map(x=>x.asset),['b','c']);
+});
