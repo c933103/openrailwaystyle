@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261130-scale-frame';
+import {clock, trainSchedule} from './departures.mjs?v=20261201-canvas-tile-clip-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
