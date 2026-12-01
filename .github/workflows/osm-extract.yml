@@ -314,3 +314,24 @@ jobs:
         with:
           name: extract-report
           path: report.md
+  # GitHub raises no workflow_run event for a run started by another workflow
+  # with GITHUB_TOKEN (the Overpass scheduler's weekly gap tiles, the
+  # rollout's own refresh), so extract-rollout.yml would never assemble what
+  # it published. Such a run starts the rollout itself; a run started by a
+  # person keeps the workflow_run event alone, so nothing is assembled twice.
+  rollout:
+    needs: publish
+    # Some publish prerequisites are deliberately skipped on gap-only and no-retry runs.
+    # Override the implicit success() but still require a successful publish.
+    if: ${{ !cancelled() && needs.publish.result == 'success' && github.ref == 'refs/heads/main' && github.triggering_actor == 'github-actions[bot]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Start the rollout for this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: gh workflow run extract-rollout.yml --ref main -f "run_id=$RUN_ID"

@@ -35,12 +35,12 @@ test('continuation uses trusted main and existing bounded workflows without a ne
 test('active same-source or gaps-only runs cannot swallow a needed continuation',()=>{
  const workflow=readFileSync(new URL('../.github/workflows/extract-rollout.yml',import.meta.url),'utf8');
  const script=workflow.slice(workflow.lastIndexOf('        run: |')+'        run: |'.length).split('\n').map(line=>line.replace(/^          /,'')).join('\n');
- for(const [event,active,expected] of [['workflow_run','1','osm-assemble.yml'],['push','1','osm-extract.yml'],['push','0','osm-extract.yml']]){
+ for(const [event,active,expected] of [['workflow_run','1','osm-assemble.yml'],['workflow_dispatch','1','osm-assemble.yml'],['push','1','osm-extract.yml'],['push','0','osm-extract.yml']]){
   const harness=`gh(){ if [ "$1" = run ]; then echo "$MOCK_ACTIVE"; else echo "DISPATCH:$3 \${*:4}"; fi; }; git(){ echo trustedhead; };\n${script}`;
   const result=spawnSync('bash',['-e','-c',harness],{encoding:'utf8',env:{...process.env,EVENT_NAME:event,MOCK_ACTIVE:active,INDEX_ASSET:'index-20261117T010203Z-123.json'}});
   assert.equal(result.status,0,result.stderr);
   assert.ok(result.stdout.includes(`DISPATCH:${expected}`),result.stdout);
-  assert.equal(result.stdout.includes('index_asset=index-20261117T010203Z-123.json'),event==='workflow_run');
+  assert.equal(result.stdout.includes('index_asset=index-20261117T010203Z-123.json'),event!=='push');
  }
 });
 
@@ -140,5 +140,32 @@ test('one-shot recovery dispatches only the reviewed current working-copy index'
    assert.equal(trace.status,expected?0:1,trace.stderr);
    assert.equal(trace.stdout,expected?'workflow run osm-assemble.yml --ref main -f index_asset='+request.asset+' ':'');
   }
+ }finally{rmSync(home,{recursive:true,force:true});}
+});
+
+test('a run started by another workflow starts the rollout itself, once, for its own index',()=>{
+ // GitHub raises no workflow_run event for a run started with GITHUB_TOKEN
+ // (osm-updates.yml's weekly gap tiles, 2026-11-29 run 46284488497).
+ const rollout=readFileSync(new URL('../.github/workflows/extract-rollout.yml',import.meta.url),'utf8');
+ assert.match(rollout,/\n  workflow_dispatch:\n    inputs:\n      run_id:\n[^\n]+\n        required: true\n        type: string\n/);
+ assert.match(rollout,/\(github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main'\)/);
+ assert.ok(rollout.includes('EXTRACT_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}'));
+ const extract=readFileSync(new URL('../.github/workflows/osm-extract.yml',import.meta.url),'utf8');
+ const job=extract.slice(extract.indexOf('\n  rollout:\n'));
+ assert.ok(job.length>1,'osm-extract.yml has a rollout job');
+ // A skipped earlier dependency would trip the implicit success() despite publish succeeding.
+ assert.match(job,/\n    needs: publish\n(?:    #[^\n]*\n)*    if: \$\{\{ !cancelled\(\) && needs\.publish\.result == 'success' && github\.ref == 'refs\/heads\/main' && github\.triggering_actor == 'github-actions\[bot\]' \}\}\n/);
+ assert.match(job,/permissions:\n      actions: write\n/);
+ assert.match(job,/RUN_ID: \$\{\{ github\.run_id \}\}\n        run: gh workflow run extract-rollout\.yml --ref main -f "run_id=\$RUN_ID"/);
+ // The dispatched rollout still takes only the index that run published.
+ const home=mkdtempSync(join(tmpdir(),'atlas-extract-dispatch-'));
+ try{
+  const index={schema:1,generation:'20261129T192320Z-46284488497',missing:[],regions:{a:{region:'a',filter:currentFilter('a')}}};
+  const input=join(home,'index.json'),output=join(home,'out');writeFileSync(input,JSON.stringify(index));writeFileSync(output,'');
+  const run=id=>spawnSync(process.execPath,[new URL('../scripts/extract-rollout.mjs',import.meta.url).pathname,'assemble',input],{encoding:'utf8',env:{...process.env,EXTRACT_RUN_ID:id,GITHUB_OUTPUT:output}});
+  assert.equal(run('46284488497').status,0);
+  assert.match(readFileSync(output,'utf8'),/required=true\nindex_asset=index-20261129T192320Z-46284488497\.json\n/);
+  writeFileSync(output,'');assert.equal(run('46284488498').status,0);
+  assert.match(readFileSync(output,'utf8'),/^required=false\n$/,'another run id assembles nothing');
  }finally{rmSync(home,{recursive:true,force:true});}
 });
