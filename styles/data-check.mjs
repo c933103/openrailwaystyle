@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261201-canvas-tile-clip-1';
+import {SEARCH_API} from './map-model.mjs?v=20261201-reference-503-retry-1';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
