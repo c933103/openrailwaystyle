@@ -91,6 +91,25 @@ try{
       body:p.endsWith('/8/133/120')?Buffer.from(bytes('standard_railway_text_stations',46103,curated,[0,0])):Buffer.alloc(0)});
     return route.fulfill({json:{minzoom:8,maxzoom:8,tiles:['https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}']}});
   });
+  const searchRequests=[];
+  await browser.route(url=>(url.hostname==='api.openrailwaymap.org'&&url.pathname==='/v2/facility')||
+    (url.hostname==='nominatim.openstreetmap.org'&&url.pathname==='/search'),route=>{
+    searchRequests.push(new URL(route.request().url()).hostname);
+    return route.fulfill({status:503,headers:{'access-control-allow-origin':'*'},body:''});
+  });
+  async function searchCurated(p){
+    searchRequests.length=0;
+    if(!await p.locator('#search-input').isVisible())await p.locator('#controls-open').click();
+    const input=p.locator('#search-input');
+    await input.fill(curated);
+    await input.press('Enter');
+    const status=p.locator('#search-status');
+    await status.waitFor({state:'visible',timeout:5000});
+    await p.waitForFunction(()=>/Search (?:incomplete|is unavailable)/.test(document.querySelector('#search-status')?.textContent),
+      undefined,{timeout:5000});
+    assert.deepEqual([...searchRequests].sort(),['api.openrailwaymap.org','nominatim.openstreetmap.org']);
+    return p.locator('#search-results button').filter({hasText:curated});
+  }
   for(const [state,z] of [['complete',4],['complete',3],['incomplete',4],['broken-bundle',4],['reconnect',4],['selected-only',4]]){
     mode=state==='reconnect'?'incomplete':state;
     curatedUnavailable=state==='reconnect';
@@ -143,6 +162,11 @@ try{
       if(state==='selected-only'){
         await p.waitForFunction(()=>window.curatedMarker);
         assert.equal(curatedFinished.length,0,'below the label tier, unselected hubs do not fetch names');
+        const searchWasVisible=await p.locator('#search-input').isVisible();
+        assert.equal(await (await searchCurated(p)).count(),0,'a visible marker below its label tier is not a named fallback');
+        assert.match(await p.locator('#search-status').textContent(),/Search is unavailable/);
+        assert.equal(curatedFinished.length,0,'search must not fetch a name for a below-tier marker');
+        if(!searchWasVisible)await p.locator('#collapse').click();
         await p.mouse.click(384,320);
         await p.getByRole('heading',{name:curated,exact:true}).waitFor({timeout:5000});
         await p.locator('#detail-content a[href="https://www.openstreetmap.org/node/46103"]').waitFor();
@@ -236,6 +260,16 @@ try{
       }else{
         assert.ok(seen.some(path=>path.endsWith('.bundle.gz')));
         assert.equal(await p.getByText(/Independent worldwide OpenStreetMap station-point snapshot/).count(),0);
+      }
+      if(z===3&&state==='complete'){
+        await p.locator('#details-close').click();
+        const row=await searchCurated(p);
+        assert.equal(await row.count(),1,'painted curated station stays searchable without either remote search service');
+        assert.match(await p.locator('#search-status').textContent(),/1 railway result, 0 places\. Search incomplete:/);
+        await row.click();
+        await p.getByRole('heading',{name:curated,exact:true}).waitFor({timeout:5000});
+        await p.locator('#detail-content a[href="https://www.openstreetmap.org/node/46103"]').waitFor();
+        console.log('Canvas search resolved the hydrated curated hub and reported both unavailable search services');
       }
       assert.deepEqual(failures,[]);
       assert.equal(await p.evaluate(()=>window.glAttempts),0);
