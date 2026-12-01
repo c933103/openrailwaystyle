@@ -230,7 +230,7 @@ jobs:
           mkdir -p styles/data/mainline-reference
           cp -r mainline-output/. styles/data/mainline-reference/
           npx playwright install --with-deps chromium webkit
-          node scripts/serve.mjs &
+          node scripts/observe-mainline-preview.mjs browser-review/mainline-preview-http.json &
           node scripts/check-mainline-reference-browser.mjs --published
           node scripts/record-mainline-acceptance.mjs mainline-output browser-review/mainline-reference.json
           node scripts/verify-mainline-snapshot.mjs mainline-output --require-browser-acceptance

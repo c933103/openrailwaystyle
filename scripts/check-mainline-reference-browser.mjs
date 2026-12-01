@@ -1,4 +1,5 @@
 import {withinDeadline,closeBrowser,armWatchdog} from './mainline-browser-deadlines.mjs';
+import {mainlineRunnerWitness} from './mainline-runner-witness.mjs';
 import {mainlineAtlasSample} from './mainline-atlas-sample.mjs';
 import {mainlineAtlasDiagnostics} from './mainline-atlas-diagnostics.mjs';
 import {mainlineOutageVisible} from './mainline-outage-check.mjs';
@@ -59,6 +60,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
  {name:'safari',engine:'webkit',width:390,height:450}]){
  checkpoint={phase:'profile setup',profile:profile.name};
  const browser=await launchBrowser({engine:profile.engine}),page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});
+ const witness=mainlineRunnerWitness({base,profile:profile.name});witness.observe({browser,page});
  let closing=false,primaryError;
  if(!published)await page.route(library,route=>route.fulfill(renderer.get(library)));
  if(profile.engine==='webkit'){
@@ -67,11 +69,13 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
    URL.createObjectURL=blob=>{const url=create(blob);referenceBlobs.set(url,blob);return url};
   });
   await page.context().route(`blob:${new URL(base).origin}/**`,async route=>{
+   const id=witness.workerBegin();let outcome='failed';
    try{
     const body=await evaluate(page,async url=>referenceBlobs.get(url)?.text()??null,route.request().url());
     assert.notEqual(body,null,'Only actual recorded renderer Blob workers can be replayed');
-    return await route.fulfill({body,contentType:'text/javascript'});
-   }catch(error){if(closing&&/closed/i.test(error.message))return route.abort().catch(()=>{});throw error}
+    const result=await route.fulfill({body,contentType:'text/javascript'});outcome='fulfilled';return result;
+   }catch(error){if(closing&&/closed/i.test(error.message)){outcome='closing';return route.abort().catch(()=>{})}throw error}
+   finally{witness.workerEnd(id,outcome)}
   });
  }
  if(!published)await page.route(new URL('data/mainline-reference/**',base).href,route=>{
@@ -117,7 +121,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
      sourceLoaded:testMap.isSourceLoaded('railReference'),errorCount:sourceErrors.length,errors:sourceErrors.filter(e=>e.source!=='missingLive').slice(-10),
      rendered:testMap.queryRenderedFeatures({layers:['infrastructure-reference-main','infrastructure-reference-unknown']}).slice(0,30).map(f=>({id:f.properties.id,properties:f.properties}))})), 'source failure diagnostics',5000)}
     catch(diagnosticError){diagnostic={unavailable:diagnosticError.message}}
-    const failure={profile:profile.name,projection,name:c.name,zoom,expected,diagnostic};
+    const failure={profile:profile.name,projection,name:c.name,zoom,expected,diagnostic,runner:witness.snapshot()};
     console.error('MAINLINE_RENDER_FAILURE',JSON.stringify(failure));
     await writeFile('browser-review/mainline-failure.json',JSON.stringify(failure,null,2)+'\n');
     await screenshot(page,{path:'browser-review/mainline-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));throw error;
@@ -153,7 +157,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
  }catch(error){
   primaryError=error;
   console.error('MAINLINE_PROFILE_FAILURE',profile.name,error.stack||error.message);
-  await writeFile('browser-review/mainline-profile-failure.json',JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack},null,2)+'\n');
+  await writeFile('browser-review/mainline-profile-failure.json',JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot()},null,2)+'\n');
   await screenshot(page,{path:'browser-review/mainline-profile-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
   throw error;
  }finally{closing=true;await closeBrowser(page.context(),browser,{primaryError})}
@@ -168,6 +172,7 @@ const latencies=samples.map(s=>s.latencyMs).sort((a,b)=>a-b);
  const browser=await launchBrowser(),context=await browser.newContext({viewport:{width:1000,height:700}});
  await installEmptyMapProviders(context,base,{firstParty:'network'});
  const page=await context.newPage(),c=controls.find(c=>c.name==='Japan–Tokyo');
+ const witness=mainlineRunnerWitness({base,profile:'actual-atlas'});witness.observe({browser,page});
  const browserErrors=[];
  page.on('console',message=>{if(message.type()==='error'){browserErrors.push(message.text().slice(0,2000));if(browserErrors.length>50)browserErrors.shift();}});
  page.on('pageerror',error=>{browserErrors.push(error.message.slice(0,2000));if(browserErrors.length>50)browserErrors.shift();});
@@ -203,8 +208,8 @@ const latencies=samples.map(s=>s.latencyMs).sort((a,b)=>a-b);
   console.error('MAINLINE_ATLAS_FAILURE',JSON.stringify(checkpoint),error.stack||error.message);
   const runtime=await withinDeadline(()=>evaluate(page,mainlineAtlasDiagnostics),'Atlas failure diagnostics',5000)
    .catch(diagnosticError=>({diagnosticError:diagnosticError.message}));
-  console.error('MAINLINE_ATLAS_STATE',JSON.stringify({runtime,browserErrors}));
-  await writeFile('browser-review/mainline-atlas-failure.json',JSON.stringify({...checkpoint,message:error.message,stack:error.stack,runtime,browserErrors},null,2)+'\n');
+  console.error('MAINLINE_ATLAS_STATE',JSON.stringify({runtime,browserErrors,runner:witness.snapshot()}));
+  await writeFile('browser-review/mainline-atlas-failure.json',JSON.stringify({...checkpoint,message:error.message,stack:error.stack,runtime,browserErrors,runner:witness.snapshot()},null,2)+'\n');
   await screenshot(page,{path:'browser-review/mainline-atlas-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
   throw error;
  }finally{await closeBrowser(context,browser,{primaryError})}
