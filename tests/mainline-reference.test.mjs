@@ -211,3 +211,53 @@ test('reference layers stay beneath each theme and through z6–7 without borrow
  for(const kind of ['main','unknown'])for(const id of [`rail-reference-${kind}`,`infrastructure-reference-${kind}`])
   assert.equal(layers.find(l=>l.id===id).minzoom,undefined,'negative zoom must not gate major corridors');
 });
+
+test('one transient first-party 503 recovers the verified reference asset for all waiting consumers',async()=>{
+ const f=fixture(),tilePath=`generations/${f.generation}/0/0/0.pbf.gz`,signals=[];
+ let tileAttempts=0,cancelled=0;
+ const reader=createReferenceReader({root:'https://atlas.invalid/',fetcher:async(url,options)=>{
+  if(url.pathname.slice(1)===tilePath){
+   signals.push(options.signal);
+   if(++tileAttempts===1)return new Response(new ReadableStream({cancel(){cancelled++}}),{status:503});
+  }
+  return f.fetcher(url);
+ }});
+ const [a,b]=await Promise.all([reader.tile('0/0/0'),reader.tile('0/0/0')]);
+ assert.deepEqual(new Uint8Array(a),new Uint8Array([26,0]));assert.deepEqual(a,b);
+ assert.equal(tileAttempts,2,'one shared retry, not one per reader');
+ assert.equal(signals[0],signals[1],'retry cannot reset the full fetch deadline');
+ assert.equal(cancelled,1);
+ assert.equal(reader.statistics().assetRequests,4,'the failed attempt counts as a request');
+ await reader.tile('0/0/0');
+ assert.equal(tileAttempts,2,'only verified successes enter the cache');
+});
+
+test('retry is bounded and never suppresses a server backoff, permanent error or bad bytes',async()=>{
+ for(const [status,headers,attempts] of [[503,{},2],[503,{'Retry-After':'30'},1],[404,{},1],[429,{},1]]){
+  let requests=0;
+  const reader=createReferenceReader({root:'https://atlas.invalid/',fetcher:async()=>{
+   requests++;return new Response('',{status,headers});
+  }});
+  await assert.rejects(reader.manifest(),error=>error.message.endsWith(`(HTTP ${status})`));
+  assert.equal(requests,attempts,`HTTP ${status} ${JSON.stringify(headers)}`);
+ }
+ const f=fixture(),tilePath=`generations/${f.generation}/0/0/0.pbf.gz`;
+ let tileAttempts=0;
+ const reader=createReferenceReader({root:'https://atlas.invalid/',fetcher:async(url,options)=>{
+  if(url.pathname.slice(1)===tilePath)return ++tileAttempts===1?
+   new Response('',{status:503}):new Response(Buffer.alloc(f.paths.get(tilePath).length,42));
+  return f.fetcher(url,options);
+ }});
+ await assert.rejects(reader.tile('0/0/0'),/Changed or truncated/);
+ assert.equal(reader.statistics().cachedTileBytes,0);
+ assert.equal(tileAttempts,2);
+});
+
+test('a short fetch budget cannot be extended by the first-party retry delay',async()=>{
+ let requests=0;
+ const reader=createReferenceReader({root:'https://atlas.invalid/',timeout:30,fetcher:async()=>{
+  requests++;return new Response('',{status:503});
+ }});
+ await assert.rejects(reader.manifest(),error=>error.name==='TimeoutError');
+ assert.equal(requests,1,'no request is started after the original deadline');
+});

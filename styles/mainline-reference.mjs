@@ -3,6 +3,18 @@
 const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;
 const generationRE=/^[a-f0-9]{24}$/;
 const hashRE=/^[a-f0-9]{64}$/;
+const REFERENCE_RETRY_DELAY=200;
+function waitForReferenceRetry(signal){
+ signal.throwIfAborted();
+ return new Promise((resolve,reject)=>{
+  const abort=()=>{clearTimeout(timer);reject(signal.reason)};
+  const timer=setTimeout(()=>{
+   signal.removeEventListener('abort',abort);
+   resolve();
+  },REFERENCE_RETRY_DELAY);
+  signal.addEventListener('abort',abort,{once:true});
+ });
+}
 export function referenceTileKey(value){
  if(typeof value!=='string'||! /^(0|[1-6])\/(0|[1-9]\d*)\/(0|[1-9]\d*)$/.test(value))return null;
  const [z,x,y]=value.split('/').map(Number);return x<2**z&&y<2**z?value:null;
@@ -56,9 +68,24 @@ export function createReferenceReader({root,fetcher=fetch,decompress=decompressR
  if(typeof decompress!=='function')throw Error('Missing bounded reference decompressor');
  const base=new URL(root),cache=new Map(),pending=new Map();let metadata,cachedBytes=0,assetRequests=0,assetBytes=0,decodedTileBytes=0;
  async function read(path,maxBytes){
-  assetRequests++;
-  const response=await fetcher(new URL(path,base),{redirect:'error',signal:AbortSignal.timeout(timeout)});
-  if(!response.ok)throw Error(`OSM reference asset unavailable (HTTP ${response.status})`);
+  const url=new URL(path,base),signal=AbortSignal.timeout(timeout);
+  const attempt=()=>{
+   signal.throwIfAborted();
+   assetRequests++;
+   return fetcher(url,{redirect:'error',signal});
+  };
+  let response=await attempt();
+  // A CDN 503 can otherwise leave a visible immutable tile absent. Replay
+  // once within the original deadline; don't retry through a server backoff.
+  if(response.status===503&&!response.headers.has('retry-after')){
+   response.body?.cancel().catch(()=>{});
+   await waitForReferenceRetry(signal);
+   response=await attempt();
+  }
+  if(!response.ok){
+   response.body?.cancel().catch(()=>{});
+   throw Error(`OSM reference asset unavailable (HTTP ${response.status})`);
+  }
   const declared=Number(response.headers.get('content-length'));
   if(declared>maxBytes)throw Error('Oversized OSM reference response');
   const chunks=[];let size=0;
