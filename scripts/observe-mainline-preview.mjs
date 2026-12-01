@@ -1,7 +1,5 @@
 import {mkdir, rename, writeFile} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
-import {pathToFileURL} from 'node:url';
-import {createPreviewServer} from './serve.mjs';
 
 const assetPath = /^\/data\/mainline-reference\/(manifest\.json|generations\/[a-f0-9]{24}\/(?:index\.json|coverage-audit\.json|\d+\/\d+\/\d+\.pbf\.gz))$/;
 
@@ -30,9 +28,13 @@ export function observeMainlinePreview(server, {max = 192, now = Date.now} = {})
     pending: [...pending.values()].map(state => state())});
 }
 
-async function run(output) {
-  const server = createPreviewServer(), snapshot = observeMainlinePreview(server);
-  const file = resolve(output);
+// The standard preview command is also the staged acceptance entry point.
+// Observe only that GitHub Actions workflow without changing its YAML or
+// invalidating the independently certified data-acquisition inputs.
+export function enableMainlinePreviewWitness(server, env = process.env) {
+  if (env.GITHUB_ACTIONS !== 'true' || env.GITHUB_WORKFLOW !== 'Build worldwide OSM railway reference') return false;
+  const snapshot = observeMainlinePreview(server);
+  const file = resolve('browser-review/mainline-preview-http.json');
   let writing = false, last;
   const persist = async () => {
     if (writing) return;
@@ -54,13 +56,6 @@ async function run(output) {
     }
   };
   setInterval(persist, 1000).unref();
-  server.listen(4173, '127.0.0.1', () => {
-    void persist();
-    console.log('Preview http://127.0.0.1:4173 (mainline request witness enabled)');
-  });
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  if (!process.argv[2]) throw new Error('Expected an output file for mainline preview diagnostics');
-  await run(process.argv[2]);
+  server.once('listening', () => { void persist(); });
+  return true;
 }

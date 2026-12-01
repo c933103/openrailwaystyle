@@ -3,6 +3,7 @@ import {open, stat} from 'node:fs/promises';
 import {resolve, extname, sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {pipeline} from 'node:stream/promises';
+import {enableMainlinePreviewWitness} from './observe-mainline-preview.mjs';
 
 const TYPES = {'.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript',
   '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.pmtiles': 'application/octet-stream'};
@@ -52,5 +53,7 @@ export function createPreviewServer({root = resolve('styles'), statFile = stat, 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  createPreviewServer().listen(4173, '127.0.0.1', () => console.log('Preview http://127.0.0.1:4173'));
+  const server = createPreviewServer();
+  enableMainlinePreviewWitness(server);
+  server.listen(4173, '127.0.0.1', () => console.log('Preview http://127.0.0.1:4173'));
 }
