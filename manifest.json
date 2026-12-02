@@ -1,0 +1,26 @@
+{
+  "generated": "2026-12-02T11:59:04.760Z",
+  "complete": true,
+  "tags": true,
+  "crossings": 1235087,
+  "road": 1006288,
+  "pedestrian": 228799,
+  "onMinorTracksOnly": 489578,
+  "tiles": 13122,
+  "tileBytes": 16272339,
+  "oldestSource": "2026-11-17T07:47:49Z",
+  "newestSource": "2026-12-02T10:46:21Z",
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "query": "node[railway=level_crossing] and node[railway=crossing]; minor: only on tram, light rail, funicular, miniature, service or street-running tracks",
+  "license": "ODbL-1.0",
+  "description": "OpenStreetMap railway level crossings (road: railway=level_crossing; pedestrian: railway=crossing). Coverage follows OSM mapping.",
+  "extract": {
+    "index": "20261202T111435Z-46842231419",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 5443587,
+    "railwayWays": 4208500,
+    "crossings": 1235087,
+    "outsideWorldBoxes": 0
+  }
+}
