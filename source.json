@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "dataset": "aerialways",
+  "source": "extract",
+  "complete": true,
+  "osmTimestamp": "2026-11-17T07:47:49Z",
+  "inputSha256": "717fadf1db7c2b40969b5c72152881cc58e5e5ad71846d5bdf04c103ef34f2bb"
+}
