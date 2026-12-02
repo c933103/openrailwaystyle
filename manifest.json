@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "complete": true,
+  "minzoom": 3,
+  "maxzoom": 7,
+  "stations": 193387,
+  "tiles": 2496,
+  "bundles": 26,
+  "polar": 0,
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "license": "ODbL-1.0",
+  "pendingRegions": 0,
+  "completedRegions": 175,
+  "generated": "2026-12-02T11:54:56.509Z",
+  "updated": "2026-11-17T07:47:49Z",
+  "oldestSource": "2026-11-17T07:47:49Z",
+  "newestSource": "2026-12-02T10:46:21Z",
+  "elements": 196296,
+  "extract": {
+    "index": "20261202T111435Z-46842231419",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 196299,
+    "relations": 561,
+    "memberNodes": 1720,
+    "memberWays": 3292,
+    "membersRead": 5012,
+    "waysWithoutGeometry": 0,
+    "relationsWithoutCentre": [
+      3097337,
+      8725165,
+      19980664
+    ]
+  }
+}
