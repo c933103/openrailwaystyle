@@ -236,7 +236,9 @@ export function composeTerrainHeights(fine, coarse = null, tile = null, mask = n
 
 export async function encodeTerrainPng(heights) {
   if (!heights || heights.length !== TERRAIN_TILE_SIZE ** 2) throw new Error('Invalid 3D elevation pixel count');
-  const image = makeCanvas(), context = image.getContext('2d');
+  // The tile is CPU-generated and read back immediately for PNG encoding.
+  // Keep this pixel buffer off the shared graphics queue used by the map.
+  const image = makeCanvas(), context = image.getContext('2d', {willReadFrequently: true});
   if (!context) throw new Error('Cannot encode 3D elevation');
   const pixels = context.createImageData(TERRAIN_TILE_SIZE, TERRAIN_TILE_SIZE);
   for (let i = 0; i < heights.length; i++) {
@@ -263,7 +265,9 @@ function paintWorker(create) {
   worker.onmessage = ({data}) => {
     const task = pending.get(data?.id);
     if (!task) return;
-    if (data.error) { fail(new Error(data.error)); return; }
+    // A failed tile (for example, invalid provider heights) is not a
+    // worker failure. Retry only if the worker itself becomes unavailable.
+    if (data.error) { task.reject(new Error(data.error)); return; }
     task.resolve(data.data);
   };
   worker.onerror = fail;
