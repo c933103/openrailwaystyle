@@ -355,7 +355,14 @@ test('worker and page encode the same native land grid and both reject invalid s
     assert.equal(replies[0].id,1);assert.deepEqual(new Uint8Array(replies[0].data),new Uint8Array(expected));
     fine.data[0]=NaN;
     await self.onmessage({data:{id:2,fine}});
-    assert.match(replies[1].error,/Invalid 3D elevation height/);assert.equal(replies[1].data,undefined);
+    assert.match(replies[1].error,/Invalid 3D elevation height/);
+    assert.equal(replies[1].tileDataError,true);
+    assert.equal(replies[1].data,undefined);
+    fine.data[0]=0;
+    globalThis.OffscreenCanvas=class { getContext(){return null;} };
+    await self.onmessage({data:{id:3,fine}});
+    assert.match(replies[2].error,/Cannot encode 3D elevation/);
+    assert.equal(replies[2].tileDataError,false);
   }finally{
     if(oldSelf===undefined)delete globalThis.self;else globalThis.self=oldSelf;
     if(oldCanvas===undefined)delete globalThis.OffscreenCanvas;else globalThis.OffscreenCanvas=oldCanvas;
@@ -376,7 +383,7 @@ test('a terrain worker tile error leaves other requests and the worker alive',as
     const bad=assert.rejects(first,/Invalid 3D elevation height/);
     await new Promise(setImmediate);
     assert.equal(pending.length,2);
-    worker.onmessage({data:{id:pending[0].id,error:'Invalid 3D elevation height'}});
+    worker.onmessage({data:{id:pending[0].id,error:'Invalid 3D elevation height',tileDataError:true}});
     const valid=new Uint8Array([1,2,3]).buffer;
     worker.onmessage({data:{id:pending[1].id,data:valid}});
     await bad;
@@ -387,6 +394,36 @@ test('a terrain worker tile error leaves other requests and the worker alive',as
     worker.onmessage({data:{id:pending[2].id,data:valid}});
     assert.deepEqual((await third).data,valid);
     assert.equal(retired,0);
+  }finally{
+    if(oldWorker===undefined)delete globalThis.Worker;else globalThis.Worker=oldWorker;
+    if(oldCanvas===undefined)delete globalThis.OffscreenCanvas;else globalThis.OffscreenCanvas=oldCanvas;
+  }
+});
+
+test('worker-specific encoder failure still uses the CPU-backed page fallback',async()=>{
+  const oldWorker=globalThis.Worker,oldCanvas=globalThis.OffscreenCanvas;
+  let retired=0,requests=0,protocol,encoded=0;
+  const worker={postMessage({id}){requests++;queueMicrotask(()=>this.onmessage({data:{
+    id,error:'Cannot encode 3D elevation',tileDataError:false,
+  }}));},terminate(){retired++;}};
+  try{
+    globalThis.Worker=class {};
+    globalThis.OffscreenCanvas=class {
+      getContext(kind,options){
+        assert.equal(kind,'2d');assert.deepEqual(options,{willReadFrequently:true});
+        return {createImageData:()=>({data:new Uint8ClampedArray(256*256*4)}),putImageData:()=>{}};
+      }
+      async convertToBlob(){
+        encoded++;
+        return {arrayBuffer:async()=>new Uint8Array([1,2,3]).buffer};
+      }
+    };
+    const dem={getDemTile:async()=>nativeGrid(256,()=>500)};
+    installTerrain3D({addProtocol:(_,handler)=>{protocol=handler;}},dem,
+      {waterTile:async()=>{throw new Error('unexpected water lookup');},createWorker:()=>worker});
+    const load=x=>protocol({url:'atlas-terrain://12/'+x+'/29'},new AbortController());
+    for(const x of [45,46]) assert.deepEqual(new Uint8Array((await load(x)).data),new Uint8Array([1,2,3]));
+    assert.equal(retired,1); assert.equal(requests,1); assert.equal(encoded,2);
   }finally{
     if(oldWorker===undefined)delete globalThis.Worker;else globalThis.Worker=oldWorker;
     if(oldCanvas===undefined)delete globalThis.OffscreenCanvas;else globalThis.OffscreenCanvas=oldCanvas;
