@@ -252,7 +252,10 @@ test('Terrarium output represents signed heights without changing their units',a
   const previous=globalThis.OffscreenCanvas;
   let decoded;
   class CaptureCanvas {
-    getContext(){return {
+    getContext(kind, attributes){
+      assert.equal(kind, '2d');
+      assert.deepEqual(attributes, {willReadFrequently: true}, 'encoding reads pixels back to the CPU');
+      return {
       createImageData:()=>({data:new Uint8ClampedArray(SIZE*SIZE*4)}),
       putImageData:(image)=>{decoded=image.data;},
     };}
@@ -355,6 +358,37 @@ test('worker and page encode the same native land grid and both reject invalid s
     assert.match(replies[1].error,/Invalid 3D elevation height/);assert.equal(replies[1].data,undefined);
   }finally{
     if(oldSelf===undefined)delete globalThis.self;else globalThis.self=oldSelf;
+    if(oldCanvas===undefined)delete globalThis.OffscreenCanvas;else globalThis.OffscreenCanvas=oldCanvas;
+  }
+});
+
+test('a terrain worker tile error leaves other requests and the worker alive',async()=>{
+  const oldWorker=globalThis.Worker,oldCanvas=globalThis.OffscreenCanvas;
+  const pending=[];let retired=0, protocol;
+  const worker={postMessage(message){pending.push(message);},terminate(){retired++;}};
+  try{
+    globalThis.Worker=class {};globalThis.OffscreenCanvas=class {};
+    const dem={getDemTile:async()=>nativeGrid(256,()=>500)};
+    installTerrain3D({addProtocol:(_,handler)=>{protocol=handler;}},dem,
+      {waterTile:async()=>{throw new Error('unexpected water lookup');},createWorker:()=>worker});
+    const load=x=>protocol({url:'atlas-terrain://12/'+x+'/29'},new AbortController());
+    const first=load(45),second=load(46);
+    const bad=assert.rejects(first,/Invalid 3D elevation height/);
+    await new Promise(setImmediate);
+    assert.equal(pending.length,2);
+    worker.onmessage({data:{id:pending[0].id,error:'Invalid 3D elevation height'}});
+    const valid=new Uint8Array([1,2,3]).buffer;
+    worker.onmessage({data:{id:pending[1].id,data:valid}});
+    await bad;
+    assert.deepEqual((await second).data,valid);
+    const third=load(47);
+    await new Promise(setImmediate);
+    assert.equal(pending.length,3);
+    worker.onmessage({data:{id:pending[2].id,data:valid}});
+    assert.deepEqual((await third).data,valid);
+    assert.equal(retired,0);
+  }finally{
+    if(oldWorker===undefined)delete globalThis.Worker;else globalThis.Worker=oldWorker;
     if(oldCanvas===undefined)delete globalThis.OffscreenCanvas;else globalThis.OffscreenCanvas=oldCanvas;
   }
 });
