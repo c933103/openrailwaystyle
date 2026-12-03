@@ -153,6 +153,40 @@ try {
   };
   const same = await open();
   await same.expectProjection(true);
+  const sampleMatrix = await same.page.evaluate(async () => {
+    const {map} = await import(document.querySelector('script[type="module"]').src);
+    const sample = map.unproject;
+    const cases = [
+      {center:[9.837,46.805],zoom:12.3,pitch:60,bearing:0},   // ordinary terrain-entry camera
+      {center:[179.8,59.95],zoom:5,pitch:60,bearing:45},      // north threshold, antimeridian
+      {center:[-179.8,-59.95],zoom:5,pitch:60,bearing:225},   // south threshold, antimeridian
+      {center:[25,70],zoom:8,pitch:60,bearing:180},          // polar majority
+      {center:[0,0],zoom:3,pitch:0,bearing:0},                // no polar sampling
+    ];
+    return cases.map(view => {
+      map.jumpTo(view);
+      const {clientWidth:w, clientHeight:h}=map.getContainer();
+      const oldPolar = Array.from({length:121}, (_, i) => {
+        const point = [w*Math.floor(i/11)/10,h*(i%11)/10];
+        return Math.abs(sample.call(map,point).lat)>60;
+      });
+      const prior=map.getProjection().type;
+      const want=view.zoom < 4 ? 'globe' : oldPolar.filter(Boolean).length>60 ? prior : 'mercator';
+      let samples=0;
+      map.unproject=function(point) {
+        if (new Error().stack?.includes('autoProjectionForViewport')) samples++;
+        return sample.call(this,point);
+      };
+      try {map.fire('moveend');}
+      finally {map.unproject=sample;}
+      return {actual:map.getProjection().type,want,samples,polar:oldPolar.filter(Boolean).length};
+    });
+  });
+  for (const row of sampleMatrix) assert.equal(row.actual,row.want,JSON.stringify(sampleMatrix));
+  assert.equal(sampleMatrix[0].samples,61,'ordinary 3D camera stops after 61 of 121 possible samples');
+  assert.equal(sampleMatrix.at(-1).samples,0,'world zoom does not sample the viewport');
+  for (const row of sampleMatrix.slice(1,-1)) assert.ok(row.samples>=61&&row.samples<=121,JSON.stringify(row));
+  console.log('PASS: viewport sample parity and call counts',JSON.stringify(sampleMatrix));
   await same.go(6);
   await same.expectProjection(false);
   await same.go(2);
