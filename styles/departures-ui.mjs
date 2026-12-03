@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261201-reference-503-retry-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261203-async-terrain-scale-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
