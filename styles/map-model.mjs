@@ -1,8 +1,8 @@
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261203-projection-session-1';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261203-projection-session-1';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261203-projection-majority-1';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261203-projection-majority-1';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261203-projection-session-1';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261203-projection-session-1';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261203-projection-majority-1';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261203-projection-majority-1';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -598,7 +598,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261203-projection-session-1';
+export {ownerColor} from './owner-color.mjs?v=20261203-projection-majority-1';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
@@ -948,6 +948,21 @@ export const GLOBE_BELOW_ZOOM = 4;
 export function autoProjection(zoom, polarShare) {
   if (zoom < GLOBE_BELOW_ZOOM) return 'globe';
   return polarShare > 0.5 ? null : 'mercator';
+}
+// Keep the same 11 × 11 coordinates and majority rule as the full sample.
+// With terrain on, each unproject may read the GPU; stop when the remaining
+// points can no longer change the decision.
+export function autoProjectionForViewport(zoom, width, height, latitudeAt) {
+  if (zoom < GLOBE_BELOW_ZOOM) return autoProjection(zoom, 0);
+  const steps = 10, majority = Math.floor((steps + 1) ** 2 / 2) + 1;
+  let polar = 0, other = 0;
+  for (let i = 0; i <= steps; i++) for (let j = 0; j <= steps; j++) {
+    const latitude = latitudeAt([width * i / steps, height * j / steps]);
+    if (Math.abs(latitude) > 60) {
+      if (++polar === majority) return autoProjection(zoom, 1);
+    } else if (++other === majority) return autoProjection(zoom, 0);
+  }
+  // An odd number of points always decides the majority.
 }
 // Settings as link parameters, for sharing a view.
 export function settingsQuery(settings) {
