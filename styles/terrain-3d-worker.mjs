@@ -3,7 +3,7 @@
 // preserved, and malformed heights fail rather than becoming flat ground.
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
-import {oceanMask, composeTerrainHeights, encodeTerrainPng} from './terrain-3d.mjs';
+import {oceanMask, composeTerrainHeights, encodeTerrainPng, TerrainTileDataError} from './terrain-3d.mjs';
 
 self.onmessage = async ({data: message}) => {
   const {id, fine, coarse, tile, water} = message;
@@ -14,6 +14,6 @@ self.onmessage = async ({data: message}) => {
     const data = await encodeTerrainPng(composeTerrainHeights(fine, coarse, tile, mask));
     self.postMessage({id, data}, [data]);
   } catch (error) {
-    self.postMessage({id, error: error?.message || String(error)});
+    self.postMessage({id, error: error?.message || String(error), tileDataError: error instanceof TerrainTileDataError});
   }
 };
