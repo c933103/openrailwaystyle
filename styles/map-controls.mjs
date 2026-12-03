@@ -1,16 +1,160 @@
+// MapLibre 5.24.0 terrain.pointCoordinate uses this same framebuffer and
+// decoding. Queue both pixels into a GPU buffer and read only after its fence
+// signals. Do not use native terrain unproject as a fallback: it blocks on
+// exactly this read, including when a coordinate is missing.
+function requestScaleTerrainPixels(map, points, signal) {
+  const terrain = map.terrain, painter = terrain.painter;
+  const context = painter?.context, gl = context?.gl;
+  if (!gl?.fenceSync || !gl.getBufferSubData || gl.isContextLost()) return null;
+  painter.maybeDrawDepth(true);
+  painter.maybeDrawCoords();
+  const slots = terrain.coordsIndex.map(id => id && [id, terrain.tileManager.getTileByID(id)]);
+  const ratio = painter.pixelRatio / devicePixelRatio;
+  const height = Math.round(painter.height / devicePixelRatio);
+  const bytes = new Uint8Array(points.length * 4);
+  const buffer = gl.createBuffer();
+  if (!buffer) return null;
+  let fence;
+  try {
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, bytes.length, gl.STREAM_READ);
+    context.bindFramebuffer.set(terrain.getFramebuffer('coords').framebuffer);
+    points.forEach(([x, y], i) => {
+      gl.readPixels(Math.round(x * ratio), height - Math.round(y * ratio) - 1,
+        1, 1, gl.RGBA, gl.UNSIGNED_BYTE, i * 4);
+    });
+    fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (fence) gl.flush();
+  } catch (error) {
+    if (fence) gl.deleteSync(fence);
+    gl.deleteBuffer(buffer);
+    throw error;
+  } finally {
+    context.bindFramebuffer.set(null);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+  }
+  if (!fence) {
+    gl.deleteBuffer(buffer);
+    return null;
+  }
+  const deadline = performance.now() + 3000;
+  return new Promise((resolve, reject) => {
+    let frame;
+    const finish = (result, error) => {
+      cancelAnimationFrame(frame);
+      signal.removeEventListener('abort', abort);
+      gl.deleteSync(fence);
+      gl.deleteBuffer(buffer);
+      if (error) reject(error);
+      else resolve(result);
+    };
+    const abort = () => finish(null);
+    const poll = () => {
+      try {
+        if (gl.isContextLost() || map.terrain !== terrain || performance.now() > deadline)
+          return finish(null);
+        const status = gl.clientWaitSync(fence, 0, 0);
+        if (status === gl.TIMEOUT_EXPIRED) {
+          frame = requestAnimationFrame(poll);
+          return;
+        }
+        if (status !== gl.ALREADY_SIGNALED && status !== gl.CONDITION_SATISFIED) return finish(null);
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+        try {
+          gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, bytes);
+        } finally {
+          gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        }
+        const coords = [];
+        for (let i = 0; i < bytes.length; i += 4) {
+          const slot = slots[255 - bytes[i + 3]];
+          if (!slot?.[1]) {
+            coords.push(null);
+            continue;
+          }
+          const [id, tile] = slot;
+          if (terrain.tileManager.getTileByID(id) !== tile) return finish(null);
+          const x = bytes[i] + ((bytes[i + 2] >> 4) << 8);
+          const y = bytes[i + 1] + ((bytes[i + 2] & 15) << 8);
+          const size = terrain._coordsTextureSize;
+          const world = (1 << tile.tileID.canonical.z) * size;
+          coords.push(new maplibregl.MercatorCoordinate(
+            (tile.tileID.canonical.x * size + x) / world + tile.tileID.wrap,
+            (tile.tileID.canonical.y * size + y) / world,
+            terrain.getElevation(tile.tileID, x, y, size)
+          ));
+        }
+        finish(coords);
+      } catch (error) {
+        finish(null, error);
+      }
+    };
+    signal.addEventListener('abort', abort, {once:true});
+    if (signal.aborted) abort();
+    else frame = requestAnimationFrame(poll);
+  });
+}
+
 // Calculate at the view centre just as the pinned MapLibre scale does, but
 // never unproject synchronously inside move: on terrain it reads GPU depth.
 export function createAtlasScaleControl({document, unit, detail}) {
-  let map, node, dirty = true;
-  const invalidate = () => { dirty = true; };
-  const draw = () => {
-    if (!dirty || !map) return;
+  let map, node, pending, revision = 0, retries = 0, dirty = true, contextLost = false;
+  const invalidate = () => {
+    dirty = true;
+    revision++;
+    retries = 0;
+  };
+  const sourceChanged = ({sourceId, sourceDataType}) => {
+    if (sourceDataType === 'content' && sourceId && sourceId === map?.getTerrain()?.source) invalidate();
+  };
+  const lost = () => {
+    contextLost = true;
+    invalidate();
+    node.hidden = true;
+    pending?.abort();
+  };
+  const restored = () => {
+    contextLost = false;
+    invalidate();
+    map.triggerRepaint();
+  };
+  const draw = async () => {
+    if (!dirty || !map || pending || contextLost) return;
     dirty = false;
     const {clientWidth: width, clientHeight: height} = map.getContainer();
     if (!(width > 0 && height > 0)) return;
     const k = 2 ** detail, sample = Math.min(100 * k, width);
-    const left = map.unproject([(width - sample) / 2, height / 2]);
-    const right = map.unproject([(width + sample) / 2, height / 2]);
+    const points = [[(width - sample) / 2, height / 2], [(width + sample) / 2, height / 2]];
+    let left, right;
+    if (!map.terrain) {
+      [left, right] = points.map(point => map.unproject(point));
+    } else {
+      const view = map, seq = revision;
+      const controller = pending = new AbortController();
+      let coords;
+      try {
+        coords = await requestScaleTerrainPixels(view, points, controller.signal);
+      } catch {
+        // A GPU or pinned renderer seam failure is not a reason to stall the UI.
+      } finally {
+        if (pending === controller) pending = undefined;
+      }
+      if (view !== map || controller.signal.aborted || seq !== revision) {
+        if (dirty && !contextLost) map?.triggerRepaint();
+        return;
+      }
+      if (!coords) {
+        node.hidden = true;
+        if (retries++ < 2) {
+          dirty = true;
+          view.triggerRepaint();
+        }
+        return;
+      }
+      // Match MapLibre's native empty-pixel projection without another GPU read.
+      [left, right] = coords.map((coordinate, i) => coordinate?.toLngLat() ??
+        view.transform.screenPointToLocation(new maplibregl.Point(...points[i])));
+    }
     const projectedWidth = Math.round(map.project(right).x - map.project(left).x);
     const meters = left.distanceTo(right);
     if (!(meters > 0 && Number.isFinite(meters) && projectedWidth > 0)) {
@@ -34,13 +178,22 @@ export function createAtlasScaleControl({document, unit, detail}) {
       map = view;
       node = Object.assign(document.createElement('div'), {className:'maplibregl-ctrl maplibregl-ctrl-scale', hidden:true});
       for (const event of events) map.on(event, invalidate);
+      map.on('sourcedata', sourceChanged);
+      map.on('webglcontextlost', lost);
+      map.on('webglcontextrestored', restored);
       map.on('render', draw);
+      contextLost = false;
       invalidate();
       return node;
     },
     onRemove() {
       for (const event of events) map.off(event, invalidate);
+      map.off('sourcedata', sourceChanged);
+      map.off('webglcontextlost', lost);
+      map.off('webglcontextrestored', restored);
       map.off('render', draw);
+      pending?.abort();
+      pending = undefined;
       node.remove(); map = node = undefined;
     },
     setView(nextUnit, nextDetail) {
