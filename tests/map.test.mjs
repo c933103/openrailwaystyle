@@ -904,6 +904,41 @@ test('globe below zoom 4; flat map from zoom 4 unless the view is mostly polar',
   assert.equal(autoProjection(6, 0.7), null); // leave as is near the poles
 });
 
+test('auto projection stops as soon as the original viewport majority is certain', async () => {
+  const {autoProjection, autoProjectionForViewport} = await import('../styles/map-model.mjs');
+  const width = 1000, height = 900;
+  const allPoints = Array.from({length: 121}, (_, i) =>
+    [width * Math.floor(i / 11) / 10, height * (i % 11) / 10]);
+  const run = (zoom, latitudes) => {
+    const points = [];
+    const actual = autoProjectionForViewport(zoom, width, height, point => {
+      points.push(point);
+      return latitudes[points.length - 1];
+    });
+    const expected = autoProjection(zoom, latitudes.filter(lat => Math.abs(lat) > 60).length / 121);
+    assert.equal(actual, expected);
+    assert.deepEqual(points, allPoints.slice(0, points.length));
+    return points.length;
+  };
+  const viewport = latitude => Array(121).fill(latitude);
+  assert.equal(run(3.99, viewport(61)), 0, 'world view requires no terrain reads');
+  for (const lat of [0, 46.805, 60, -60, 60.0001, -60.0001, NaN]) {
+    assert.equal(run(4, viewport(lat)), 61);
+  }
+  // Alternation forces the 121st sample to decide; both outcomes must remain exact.
+  const marginal = sign => allPoints.map((_, i) => i === 120 ? sign : i % 2 ? 60.01 : -60);
+  assert.equal(run(12.3, marginal(60.01)), 121);
+  assert.equal(run(12.3, marginal(-60)), 121);
+  for (let seed = 1; seed <= 128; seed++) {
+    let rand = seed;
+    const mixed = allPoints.map(() => {
+      rand = (Math.imul(rand, 1664525) + 1013904223) >>> 0;
+      return [-78, -61, -60, 0, 60, 60.01, NaN][rand % 7];
+    });
+    assert.ok(run(8, mixed) >= 61);
+  }
+});
+
 test('dragging the globe keeps the direction and the heading; over a pole it carries on', async () => {
   const {stepView, zoomForLatitude} = await import('../styles/globe-drag.mjs');
   const near = (a, b, tolerance = 1e-6) => Math.abs(a - b) < tolerance;
