@@ -3,6 +3,7 @@ import {createServer} from 'node:http';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {firefox} from 'playwright';
 import {launchBrowser} from './browser.mjs';
+import {waitUntil} from './wait-until.mjs';
 import {gzipSync} from 'node:zlib';
 import {electricitySignalsGeoJSON} from './electricity-signal-data.mjs';
 import {ELECTRICITY_SIGNAL_STYLE} from '../styles/power-facilities.mjs';
@@ -1160,13 +1161,16 @@ try {
     };
     try {
       await context.grantPermissions(['geolocation'],{origin});
-      await page.goto(origin);
+      // Compare the same synthetic station pixels in two flat renderers.
+      // At the fixture's zoom 0, automatic projection now correctly starts
+      // on the globe in a fresh tab, irrespective of the saved flat camera.
+      await page.goto(origin+'/?autoGlobe=0');
       await painted('webgl','before');
       const standardControls=await controlGeometry();
       assert.deepEqual(standardControls.groups.map(g=>g.buttons.length),[1,2,1,3]);
       for(const group of standardControls.groups.slice(0,3))for(const button of group.buttons)assert.notEqual(button.icon,'none');
       const stationLink=id=>page.locator(`#detail-content a[href="https://www.openstreetmap.org/node/${id}"]`);
-      const stationPoint=await page.waitForFunction(async()=>{
+      const originalStationPoint=await waitUntil(page,async()=>{
         const {map}=await import(document.querySelector('script[type=module]').src);
         const features=map.queryRenderedFeatures().filter(f=>f.layer?.id==='station-fixture-dots');
         const match=features.find(f=>f.id===7), neighbour=features.find(f=>f.id===8);
@@ -1175,7 +1179,6 @@ try {
         const x=p.x+r.x-5,y=p.y+r.y;
         return document.elementFromPoint(x,y)===map.getCanvas()?{point:[x,y],neighbour:neighbour.geometry.coordinates}:null;
       },null,{timeout:9000});
-      const originalStationPoint=await stationPoint.jsonValue();
       await page.mouse.click(...originalStationPoint.point);
       await stationLink(7).waitFor({timeout:7000}).catch(async e=>{console.error('Initial station inspector',await page.locator('#detail-content').textContent(),await page.locator('#detail-content a').evaluateAll(links=>links.map(a=>a.href)));throw e;});
       await switchMode(true);
