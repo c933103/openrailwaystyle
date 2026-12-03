@@ -153,10 +153,12 @@ export function needsSeabedRecovery(fine, z) {
   return fine.data.some(height => height === 0);
 }
 
+export class TerrainTileDataError extends Error {}
+
 function assertHeights(tile) {
   if (![256, 512].includes(tile?.width) || tile.height !== tile.width ||
       tile.data?.length !== tile.width * tile.height) {
-    throw new Error('Invalid 3D elevation tile dimensions');
+    throw new TerrainTileDataError('Invalid 3D elevation tile dimensions');
   }
 }
 
@@ -186,7 +188,7 @@ export function sampleSeabed(dem, tile, px, py) {
   if (!tile || !Number.isInteger(tile.scale) || tile.scale < 1 ||
       !Number.isInteger(tile.ox) || !Number.isInteger(tile.oy) ||
       tile.ox < 0 || tile.oy < 0 || tile.ox >= tile.scale || tile.oy >= tile.scale) {
-    throw new Error('Invalid seabed tile position');
+    throw new TerrainTileDataError('Invalid seabed tile position');
   }
   return sampleGrid(dem, (tile.ox + (px + 0.5) / TERRAIN_TILE_SIZE) / tile.scale,
     (tile.oy + (py + 0.5) / TERRAIN_TILE_SIZE) / tile.scale);
@@ -205,7 +207,7 @@ function sampleGrid(dem, u, v) {
     const value = dem.data[y * size + x];
     // Unknown/out-of-range contributors cannot be averaged into plausible land.
     if (!Number.isFinite(value) || value < HEIGHT_MIN || value > HEIGHT_MAX)
-      throw new Error('Invalid 3D elevation height');
+      throw new TerrainTileDataError('Invalid 3D elevation height');
     return value;
   };
   const a = sample(x0,y0,(1-fx)*(1-fy)), b = sample(x1,y0,fx*(1-fy));
@@ -216,7 +218,7 @@ function sampleGrid(dem, u, v) {
 export function composeTerrainHeights(fine, coarse = null, tile = null, mask = null) {
   assertHeights(fine);
   if (mask && (!coarse || !tile || mask.length !== TERRAIN_TILE_SIZE ** 2 * 4)) {
-    throw new Error('Ocean mask lacks matching bathymetry');
+    throw new TerrainTileDataError('Ocean mask lacks matching bathymetry');
   }
   const values = new Float32Array(TERRAIN_TILE_SIZE ** 2);
   for (let i = 0; i < values.length; i++) {
@@ -227,7 +229,7 @@ export function composeTerrainHeights(fine, coarse = null, tile = null, mask = n
           (Math.floor(i / TERRAIN_TILE_SIZE) + 0.5) / TERRAIN_TILE_SIZE);
     // A bogus or absent height must not be encoded as a plausible 0 m cell.
     if (!Number.isFinite(height) || height < HEIGHT_MIN || height > HEIGHT_MAX) {
-      throw new Error('Invalid 3D elevation height');
+      throw new TerrainTileDataError('Invalid 3D elevation height');
     }
     values[i] = height;
   }
@@ -235,13 +237,15 @@ export function composeTerrainHeights(fine, coarse = null, tile = null, mask = n
 }
 
 export async function encodeTerrainPng(heights) {
-  if (!heights || heights.length !== TERRAIN_TILE_SIZE ** 2) throw new Error('Invalid 3D elevation pixel count');
-  const image = makeCanvas(), context = image.getContext('2d');
+  if (!heights || heights.length !== TERRAIN_TILE_SIZE ** 2) throw new TerrainTileDataError('Invalid 3D elevation pixel count');
+  // The tile is CPU-generated and read back immediately for PNG encoding.
+  // Keep this pixel buffer off the shared graphics queue used by the map.
+  const image = makeCanvas(), context = image.getContext('2d', {willReadFrequently: true});
   if (!context) throw new Error('Cannot encode 3D elevation');
   const pixels = context.createImageData(TERRAIN_TILE_SIZE, TERRAIN_TILE_SIZE);
   for (let i = 0; i < heights.length; i++) {
     const h = heights[i];
-    if (!Number.isFinite(h) || h < HEIGHT_MIN || h > HEIGHT_MAX) throw new Error('Invalid 3D elevation height');
+    if (!Number.isFinite(h) || h < HEIGHT_MIN || h > HEIGHT_MAX) throw new TerrainTileDataError('Invalid 3D elevation height');
     const rgb = encodeTerrarium(h), at = i * 4;
     pixels.data[at] = rgb[0]; pixels.data[at + 1] = rgb[1];
     pixels.data[at + 2] = rgb[2]; pixels.data[at + 3] = 255;
@@ -263,7 +267,14 @@ function paintWorker(create) {
   worker.onmessage = ({data}) => {
     const task = pending.get(data?.id);
     if (!task) return;
-    if (data.error) { fail(new Error(data.error)); return; }
+    // A failed tile (for example, invalid provider heights) is not a
+    // worker failure. Retry only if the worker itself becomes unavailable.
+    if (data.error) {
+      const error = new Error(data.error);
+      if (data.tileDataError === true) task.reject(error);
+      else fail(error);
+      return;
+    }
     task.resolve(data.data);
   };
   worker.onerror = fail;
