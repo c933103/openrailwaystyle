@@ -72,7 +72,7 @@ const legacyDistributions=await Promise.all(BROWSER_LIBRARIES.map(async library=
   patchedBody:library.sourceSha256?Buffer.from(await controlFunctions.backportMapLibre524(library.body,webcrypto.subtle)):null,
 }))));
 
-async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, rollbackEntry=false } = {}) {
+async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rollbackEntry=false } = {}) {
   const entry = rollbackEntry ? html.replace(' data-flat-entry="staged"','') : html;
   const dom = new JSDOM(entry, {url:`https://example.org/openrailwaystyle/${search}`, runScripts:'outside-only'});
   if (cookie) dom.window.document.cookie = `${cookie}; path=/`;
@@ -94,6 +94,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     },
   });
   if (savedView) window.localStorage.setItem('atlas_view', JSON.stringify(savedView));
+  if (manualProjection) window.sessionStorage.setItem('atlas_manual_projection', manualProjection);
   const errors = [], maps = [];
   const fonts=[];
   if(fontFaces){

@@ -124,7 +124,7 @@ The compass resets north. The location button shows your position (the browser a
 
 The map reopens where it was left, on the globe or flat map as last used. The Globe view button (🌍) stays highlighted when globe mode is selected. Zoom out to see curvature; at close zoom the map gradually renders flat even while globe mode remains selected. Dragging the globe keeps its direction and the compass heading: sideways along the parallel, up and down along the meridian. Beyond 85° (the polar caps) it turns as a ball and carries on over the pole, including close-up views, after which the map is the other way up. The planet keeps its size as the view moves.
 
-The map switches to the globe automatically below zoom 4, and back to the flat map from zoom 4 unless most of the view is beyond 60° N or S. This can be turned off in the settings. Polar coverage and its resolution are described in the [data maintenance guide](data-maintenance.md#polar-caps).
+The map switches to the globe automatically below zoom 4, and back to the flat map from zoom 4 unless most of the view is beyond 60° N or S. A manual globe/flat switch suspends that automatic behavior in the current tab, including reloads. A new tab starts with your saved Automatic globe setting, not the previous tab’s temporary override. The setting can also be turned off permanently. Polar coverage and its resolution are described in the [data maintenance guide](data-maintenance.md#polar-caps).
 
 ## Draw and measure
 
