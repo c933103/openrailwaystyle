@@ -47,12 +47,13 @@ class Response:
 
 class DownloadBudgetTest(unittest.TestCase):
     def run_download(self, chunks, times, *, size=3, checksum=None, failure=None,
-                     error=None, expected_message=None):
+                     error=None, expected_message=None, planned_size=None, planned_md5=None,
+                     get_size=None, expected_requests=3):
         clock, calls = [0.0], []
         checksum = checksum or hashlib.md5(b'abc', usedforsecurity=False).hexdigest()
         responses = [Response([], clock, size=size),
                      Response([(checksum + '  source.osm.pbf\n').encode()], clock),
-                     Response(chunks, clock, times, size=size, failure=failure)]
+                     Response(chunks, clock, times, size=size if get_size is None else get_size, failure=failure)]
 
         def request(req, timeout):
             calls.append((req.get_method(), req.full_url))
@@ -69,7 +70,8 @@ class DownloadBudgetTest(unittest.TestCase):
                 opener.return_value.open.side_effect = request
                 disk.return_value.free = 100 * 1024**3
                 with self.assertRaises(error or ProcessingReached) as caught:
-                    acquisition.acquire('asia', '2026-11-01', output)
+                    acquisition.acquire('asia', '2026-11-01', output,
+                                        planned_size=planned_size, planned_md5=planned_md5)
                 if expected_message:
                     self.assertEqual(str(caught.exception), expected_message)
                 self.assertFalse((output / 'source.osm.pbf.part').exists())
@@ -80,10 +82,10 @@ class DownloadBudgetTest(unittest.TestCase):
                 else:
                     processing.assert_called_once()
                     self.assertEqual((output / 'source.osm.pbf').read_bytes(), b'abc')
-            self.assertEqual([method for method, _ in calls], ['HEAD', 'GET', 'GET'])
+            self.assertEqual([method for method, _ in calls], ['HEAD', 'GET', 'GET'][:expected_requests])
             dated = 'https://download.geofabrik.de/asia/asia-261101.osm.pbf'
-            self.assertEqual([url for _, url in calls], [dated, dated + '.md5', dated])
-            self.assertTrue(all(response.closed for response in responses))
+            self.assertEqual([url for _, url in calls], [dated, dated + '.md5', dated][:expected_requests])
+            self.assertTrue(all(response.closed == (i < expected_requests) for i, response in enumerate(responses)))
 
     def test_byte_budget_reports_exact_observation_and_removes_partial(self):
         self.run_download([b'abc', b'd'], [1.0, 2.0], error=ValueError,
@@ -109,12 +111,30 @@ class DownloadBudgetTest(unittest.TestCase):
 
     def test_wrong_checksum_still_fails_closed(self):
         self.run_download([b'abc'], [1.0, 2.0], checksum='0' * 32, error=ValueError,
-                          expected_message='Truncated or changed continent PBF')
+                          expected_message='Dated PBF checksum mismatch after 3 bytes: expected=' + '0' * 32
+                          + ', received=900150983cd24fb0d6963f7d28e17f72')
 
     def test_truncated_download_still_fails_closed(self):
         self.run_download([b'ab'], [1.0, 2.0], error=ValueError,
-                          expected_message='Truncated or changed continent PBF')
+                          expected_message='Truncated dated PBF: received=2, expected=3')
 
+
+    def test_changed_head_length_stops_before_checksum_or_body(self):
+        self.run_download([], [], planned_size=4, error=ValueError, expected_requests=1,
+                          expected_message='Dated PBF length changed after worldwide planning: planned=4, current=3')
+
+    def test_changed_planned_checksum_stops_before_body(self):
+        self.run_download([], [], planned_md5='0' * 32, error=ValueError, expected_requests=2,
+                          expected_message='Dated PBF checksum changed after worldwide planning: planned='
+                          + '0' * 32 + ', current=900150983cd24fb0d6963f7d28e17f72')
+
+    def test_get_length_change_never_promotes_body(self):
+        self.run_download([b'abc'], [1.0], get_size=4, error=ValueError,
+                          expected_message='Dated PBF response length changed: HEAD=3, GET=4')
+
+    def test_complete_exact_plan_is_promoted(self):
+        self.run_download([b'abc'], [1.0, 2.0], planned_size=3,
+                          planned_md5='900150983cd24fb0d6963f7d28e17f72')
 
     def planned_date(self, event, preview='', requested='', pinned=''):
         workflow = Path('.github/workflows/mainline-reference.yml').read_text()
@@ -216,7 +236,8 @@ class DownloadBudgetTest(unittest.TestCase):
     def test_workflow_checksum_remains_required_after_old_cutoff(self):
         with patch.object(acquisition, 'MAX_DOWNLOAD_SECONDS', self.workflow_limit()):
             self.run_download([b'abc'], [15000.0, 15000.0], checksum='0' * 32,
-                error=ValueError, expected_message='Truncated or changed continent PBF')
+                error=ValueError, expected_message='Dated PBF checksum mismatch after 3 bytes: expected=' + '0' * 32
+                          + ', received=900150983cd24fb0d6963f7d28e17f72')
 
     def test_transport_failure_preserves_original_error_and_cleanup(self):
         self.run_download([b'ab'], [1.0, 2.0], failure=TimeoutError('socket deadline'),

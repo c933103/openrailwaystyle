@@ -50,7 +50,7 @@ def check_download_budget(received, expected, elapsed):
             f'elapsed={elapsed:.3f}s, limit={MAX_DOWNLOAD_SECONDS}s')
 
 
-def acquire(region, date, output):
+def acquire(region, date, output, *, planned_size=None, planned_md5=None):
     output.mkdir(parents=True, exist_ok=True)
     url = source_url(region, date)
     opener = urllib.request.build_opener(NoRedirect)
@@ -60,6 +60,8 @@ def acquire(region, date, output):
         size = int(response.headers.get('Content-Length', 0))
         if not 0 < size <= MAX_PBF_BYTES:
             raise ValueError('Unbounded or oversized PBF Content-Length')
+    if planned_size is not None and size != planned_size:
+        raise ValueError(f'Dated PBF length changed after worldwide planning: planned={planned_size}, current={size}')
     if shutil.disk_usage(output).free < size + 4 * 1024**3:
         raise ValueError('Insufficient disk for bounded extract; do not publish partial data')
     with request(url + '.md5') as response:
@@ -67,6 +69,8 @@ def acquire(region, date, output):
     if len(checksum_text) > 4096 or not re.match(r'^[0-9a-fA-F]{32}\s', checksum_text):
         raise ValueError('Invalid source checksum')
     expected = checksum_text[:32].lower()
+    if planned_md5 is not None and expected != planned_md5:
+        raise ValueError(f'Dated PBF checksum changed after worldwide planning: planned={planned_md5}, current={expected}')
     partial = output / 'source.osm.pbf.part'
     pbf = output / 'source.osm.pbf'
     sha, md5 = hashlib.sha256(), hashlib.md5(usedforsecurity=False)
@@ -74,8 +78,9 @@ def acquire(region, date, output):
     received = 0
     try:
         with request(url) as response, partial.open('wb') as stream:
-            if int(response.headers.get('Content-Length', 0)) != size:
-                raise ValueError('Source size changed after planning')
+            response_size = int(response.headers.get('Content-Length', 0))
+            if response_size != size:
+                raise ValueError(f'Dated PBF response length changed: HEAD={size}, GET={response_size}')
             while chunk := response.read(1024 * 1024):
                 received += len(chunk)
                 check_download_budget(received, size, time.monotonic() - started)
@@ -85,8 +90,11 @@ def acquire(region, date, output):
             # EOF can arrive after the last data chunk. It must not let a
             # checksum-complete response escape the existing elapsed-time cap.
             check_download_budget(received, size, time.monotonic() - started)
-        if received != size or md5.hexdigest() != expected:
-            raise ValueError('Truncated or changed continent PBF')
+        if received != size:
+            raise ValueError(f'Truncated dated PBF: received={received}, expected={size}')
+        digest = md5.hexdigest()
+        if digest != expected:
+            raise ValueError(f'Dated PBF checksum mismatch after {received} bytes: expected={expected}, received={digest}')
         partial.replace(pbf)
     finally:
         partial.unlink(missing_ok=True)
