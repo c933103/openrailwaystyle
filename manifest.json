@@ -1,0 +1,376 @@
+{
+  "version": 2,
+  "built": "2026-12-04T09:56:47.391Z",
+  "source": "OpenStreetMap via Overpass",
+  "license": "ODbL-1.0",
+  "complete": true,
+  "format": "atlas-tile-bundle-1",
+  "minzoom": 10,
+  "maxzoom": 12,
+  "bundleZoom": 8,
+  "areas": 71505,
+  "counts": {
+    "archaeological_site": 64777,
+    "world_heritage": 2350,
+    "historic_district": 806,
+    "battlefield": 354,
+    "cultural_protected_area": 3218
+  },
+  "tiles": 144517,
+  "bundles": 3161,
+  "bytes": 12428246,
+  "coverage": [
+    {
+      "bbox": [
+        -90,
+        -180,
+        -45,
+        -135
+      ],
+      "timestamp": "2026-12-04T00:33:36Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        -135,
+        -67.5,
+        -112.5
+      ],
+      "timestamp": "2026-12-04T00:34:31Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        -112.5,
+        -67.5,
+        -90
+      ],
+      "timestamp": "2026-12-04T00:36:34Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -67.5,
+        -135,
+        -45,
+        -112.5
+      ],
+      "timestamp": "2026-12-04T00:37:29Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -67.5,
+        -112.5,
+        -45,
+        -90
+      ],
+      "timestamp": "2026-12-04T00:39:36Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        -90,
+        -45,
+        -45
+      ],
+      "timestamp": "2026-12-04T00:41:33Z",
+      "features": 9
+    },
+    {
+      "bbox": [
+        -90,
+        -45,
+        -45,
+        0
+      ],
+      "timestamp": "2026-12-04T00:43:31Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        0,
+        -45,
+        45
+      ],
+      "timestamp": "2026-12-04T00:45:26Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        45,
+        -45,
+        90
+      ],
+      "timestamp": "2026-12-04T00:46:34Z",
+      "features": 3
+    },
+    {
+      "bbox": [
+        -90,
+        90,
+        -45,
+        135
+      ],
+      "timestamp": "2026-12-04T00:47:30Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        135,
+        -45,
+        180
+      ],
+      "timestamp": "2026-12-04T00:49:48Z",
+      "features": 6
+    },
+    {
+      "bbox": [
+        -45,
+        -180,
+        0,
+        -135
+      ],
+      "timestamp": "2026-12-04T00:50:51Z",
+      "features": 36
+    },
+    {
+      "bbox": [
+        -45,
+        -135,
+        0,
+        -90
+      ],
+      "timestamp": "2026-12-04T00:51:44Z",
+      "features": 4
+    },
+    {
+      "bbox": [
+        -45,
+        -90,
+        0,
+        -45
+      ],
+      "timestamp": "2026-12-04T00:58:47Z",
+      "features": 1941
+    },
+    {
+      "bbox": [
+        -45,
+        -45,
+        0,
+        0
+      ],
+      "timestamp": "2026-12-04T01:00:46Z",
+      "features": 40
+    },
+    {
+      "bbox": [
+        -45,
+        0,
+        0,
+        45
+      ],
+      "timestamp": "2026-12-04T01:01:58Z",
+      "features": 55
+    },
+    {
+      "bbox": [
+        -45,
+        45,
+        0,
+        90
+      ],
+      "timestamp": "2026-12-04T01:04:04Z",
+      "features": 50
+    },
+    {
+      "bbox": [
+        -45,
+        90,
+        0,
+        135
+      ],
+      "timestamp": "2026-12-04T01:05:55Z",
+      "features": 245
+    },
+    {
+      "bbox": [
+        -45,
+        135,
+        0,
+        180
+      ],
+      "timestamp": "2026-12-04T01:07:05Z",
+      "features": 311
+    },
+    {
+      "bbox": [
+        0,
+        -180,
+        45,
+        -135
+      ],
+      "timestamp": "2026-12-04T01:09:04Z",
+      "features": 21
+    },
+    {
+      "bbox": [
+        0,
+        -135,
+        45,
+        -90
+      ],
+      "timestamp": "2026-12-04T01:16:18Z",
+      "features": 949
+    },
+    {
+      "bbox": [
+        0,
+        -90,
+        45,
+        -45
+      ],
+      "timestamp": "2026-12-04T01:22:19Z",
+      "features": 1173
+    },
+    {
+      "bbox": [
+        0,
+        -45,
+        45,
+        0
+      ],
+      "timestamp": "2026-12-04T01:28:31Z",
+      "features": 4017
+    },
+    {
+      "bbox": [
+        0,
+        0,
+        45,
+        45
+      ],
+      "timestamp": "2026-12-04T01:30:35Z",
+      "features": 12973
+    },
+    {
+      "bbox": [
+        0,
+        45,
+        45,
+        90
+      ],
+      "timestamp": "2026-12-04T09:32:58Z",
+      "features": 1553
+    },
+    {
+      "bbox": [
+        0,
+        90,
+        45,
+        135
+      ],
+      "timestamp": "2026-12-04T09:36:06Z",
+      "features": 2271
+    },
+    {
+      "bbox": [
+        0,
+        135,
+        45,
+        180
+      ],
+      "timestamp": "2026-12-04T09:39:07Z",
+      "features": 1105
+    },
+    {
+      "bbox": [
+        45,
+        -180,
+        90,
+        -135
+      ],
+      "timestamp": "2026-12-04T09:42:16Z",
+      "features": 22
+    },
+    {
+      "bbox": [
+        45,
+        -135,
+        90,
+        -90
+      ],
+      "timestamp": "2026-12-04T09:43:19Z",
+      "features": 196
+    },
+    {
+      "bbox": [
+        45,
+        -90,
+        90,
+        -45
+      ],
+      "timestamp": "2026-12-04T09:46:20Z",
+      "features": 47
+    },
+    {
+      "bbox": [
+        45,
+        -45,
+        90,
+        0
+      ],
+      "timestamp": "2026-12-04T09:47:21Z",
+      "features": 31475
+    },
+    {
+      "bbox": [
+        45,
+        0,
+        90,
+        45
+      ],
+      "timestamp": "2026-12-04T09:49:21Z",
+      "features": 12431
+    },
+    {
+      "bbox": [
+        45,
+        45,
+        90,
+        90
+      ],
+      "timestamp": "2026-12-04T09:51:27Z",
+      "features": 469
+    },
+    {
+      "bbox": [
+        45,
+        90,
+        90,
+        135
+      ],
+      "timestamp": "2026-12-04T09:52:33Z",
+      "features": 98
+    },
+    {
+      "bbox": [
+        45,
+        135,
+        90,
+        180
+      ],
+      "timestamp": "2026-12-04T09:54:35Z",
+      "features": 18
+    }
+  ],
+  "downloadedBytes": 97669664,
+  "selection": "Areas tagged historic=archaeological_site, historic=battlefield or historic=district, protect_class=22, or heritage=1."
+}
