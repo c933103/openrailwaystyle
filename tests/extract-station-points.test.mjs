@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
@@ -88,7 +89,8 @@ test('stations, with centres for ways and relations as Overpass gives them, and 
   assert.deepEqual(JSON.parse(await readFile(join(dir, 'out', 'index.json'), 'utf8')), tiles.index);
   assert.deepEqual(JSON.parse(gunzipSync(await readFile(join(dir, 'out', 'stations.json.gz')))), stationRecords(overpass));
   const search = JSON.parse(gunzipSync(await readFile(join(dir, 'out', STATION_SEARCH_SOURCE_FILE))));
-  assert.deepEqual(search, {schema:1, stations:[
+  const stationFile = await readFile(join(dir, 'out', 'stations.json.gz'));
+  assert.deepEqual(search, {schema:1, origin:{index:report().index,storageHash:createHash('sha256').update(stationFile).digest('hex')}, stations:[
     {id:'node-1',version:4,labels:{'name:en':'Tōkyō','name:es':'Tokyo','name:ja-Latn':'Tōkyō'},
       context:{network:'JR',operator:'JR East','railway:ref':'TYO'}},
   ]});
