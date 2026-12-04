@@ -9,6 +9,7 @@ import {buildExtractStationPoints, isStationElement, osmiumSubset, stationElemen
 import {overpassCentre} from '../scripts/osm-centre.mjs';
 import {stationElement, stationRecords} from '../scripts/station-acquisition.mjs';
 import {stationOverviewData} from '../scripts/station-overview.mjs';
+import {stationSearchSource, STATION_SEARCH_SOURCE_FILE} from '../scripts/station-search-source.mjs';
 import {checkMarker} from '../scripts/data-source.mjs';
 
 const report = (extra = {}) => ({schema: 1, index: '20261110T023604Z-42630187750', regions: 163, oldestTimestamp: '2026-11-03T21:24:23Z', newestTimestamp: '2026-11-09T15:06:50Z', missingNodeRefs: 0, missingRegions: [], ...extra});
@@ -18,7 +19,8 @@ const way = (id, coords, tags) => ({type: 'way', id, ...meta, nodes: coords.map(
 // A station node, a station way, a public-transport station relation of a
 // platform way and a stop node, a former station, and what is not a station.
 const ELEMENTS = [
-  node(1, 35.6812362, 139.7671248, {railway: 'station', name: 'Tokyo'}),
+  node(1, 35.6812362, 139.7671248, {railway: 'station', name: '東京', 'name:en': 'Tōkyō', 'name:es': 'Tokyo', 'name:ja-Latn': 'Tōkyō',
+    'name:etymology': 'Unneeded', operator: 'JR East', network: 'JR', 'railway:ref': 'TYO', description: 'Excluded'}),
   node(2, 35.69, 139.70, {public_transport: 'stop_position', train: 'yes'}),
   node(3, 35.70, 139.71, {railway: 'station', disused: 'yes', name: 'Gone'}),
   node(4, 35.6585, 139.7013),
@@ -85,6 +87,11 @@ test('stations, with centres for ways and relations as Overpass gives them, and 
   for (const [path, bytes] of tiles.archives) assert.deepEqual(await readFile(join(dir, 'out', path)), bytes, path);
   assert.deepEqual(JSON.parse(await readFile(join(dir, 'out', 'index.json'), 'utf8')), tiles.index);
   assert.deepEqual(JSON.parse(gunzipSync(await readFile(join(dir, 'out', 'stations.json.gz')))), stationRecords(overpass));
+  const search = JSON.parse(gunzipSync(await readFile(join(dir, 'out', STATION_SEARCH_SOURCE_FILE))));
+  assert.deepEqual(search, {schema:1, stations:[
+    {id:'node-1',version:4,labels:{'name:en':'Tōkyō','name:es':'Tokyo','name:ja-Latn':'Tōkyō'},
+      context:{network:'JR',operator:'JR East','railway:ref':'TYO'}},
+  ]});
   // What the site checks of a station snapshot (site.yml).
   assert.deepEqual({complete: manifest.complete, schema: manifest.schema, license: manifest.license, pendingRegions: manifest.pendingRegions, polar: manifest.polar, minzoom: manifest.minzoom, maxzoom: manifest.maxzoom},
     {complete: true, schema: 1, license: 'ODbL-1.0', pendingRegions: 0, polar: 0, minzoom: 3, maxzoom: 7});
@@ -142,4 +149,23 @@ test('the assembly workflow builds station points after the services, and publis
   assert.match(workflow, /- name: Publish station-points-extract-data\n\s+if: github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /git push --force origin HEAD:station-points-extract-data/);
   assert.doesNotMatch(workflow, /HEAD:station-points-(data|work)\b/, 'the Overpass branches are never written');
+});
+
+test('search aliases use the exact typed OSM ID and version, not numeric identity alone', () => {
+  const records = [{id:'node-9',osm_version:3,lon:1,lat:2,feature:'station',station:'train',name:''},
+    {id:'way-9',osm_version:2,lon:3,lat:4,feature:'station',station:'train',name:'Area'},
+    {id:'relation-9',osm_version:9,lon:5,lat:6,feature:'station',station:'train',name:''}];
+  const elements = [{type:'node',id:9,version:3,tags:{'name:ja-kana':'とうきょう',operator:' JR ',description:'discard'}},
+    {type:'node',id:9,version:4,tags:{'name:en':'Wrong version'}},
+    {type:'way',id:9,version:3,tags:{'name:en':'Wrong version too'}},
+    {type:'relation',id:9,version:9,tags:{operator:'No label'}}];
+  assert.deepEqual(stationSearchSource(records,elements),{schema:1,stations:[
+    {id:'node-9',version:3,labels:{'name:ja-kana':'とうきょう'},context:{operator:'JR'}},
+  ]});
+});
+
+test('build search source is excluded from the Pages station archive', async () => {
+  const workflow=await readFile(new URL('../.github/workflows/site.yml',import.meta.url),'utf8');
+  assert.ok(workflow.split('\n').some(line => line.includes('tar -x -C styles/data/station-points') &&
+    line.includes(`--exclude=${STATION_SEARCH_SOURCE_FILE}`)));
 });
