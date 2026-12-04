@@ -374,7 +374,7 @@ jobs:
           if [ "$status" = 0 ]; then
             git fetch --depth=1 origin "$DATA_BRANCH_STATION_POINTS"
             set -o pipefail
-            git archive FETCH_HEAD | tar -x -C styles/data/station-points --exclude=state.json --exclude=stations.json.gz --exclude=elements.json.gz
+            git archive FETCH_HEAD | tar -x -C styles/data/station-points --exclude=state.json --exclude=stations.json.gz --exclude=elements.json.gz --exclude=station-search-source.json.gz
             if [ -n "$EXPECTED_EXTRACT_GENERATION" ]; then
               node scripts/extract-pages-handoff.mjs staged station-points "$(git rev-parse FETCH_HEAD)"
             fi

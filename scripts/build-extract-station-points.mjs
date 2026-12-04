@@ -25,6 +25,7 @@ import {readElements} from './extract-elements.mjs';
 import {overpassCentre} from './osm-centre.mjs';
 import {stationElement, stationRecords} from './station-acquisition.mjs';
 import {stationOverviewData} from './station-overview.mjs';
+import {stationSearchSource, STATION_SEARCH_SOURCE_FILE} from './station-search-source.mjs';
 
 const MODES = ['train', 'subway', 'light_rail', 'tram', 'monorail', 'funicular'];
 // What stationRegionQuery selects, element by element.
@@ -89,6 +90,10 @@ export async function buildExtractStationPoints(pbf, report, out, {read = readEl
   }
   await writeFile(join(out, 'index.json'), `${JSON.stringify(tiles.index)}\n`);
   await writeFile(join(out, 'stations.json.gz'), gzipSync(JSON.stringify(records), {level: 6}));
+  // Search data needs the source names before the tile/record projection
+  // discards them. This file stays out of the web deployment.
+  const searchSource = stationSearchSource(records, elements);
+  await writeFile(join(out, STATION_SEARCH_SOURCE_FILE), gzipSync(JSON.stringify(searchSource), {level: 6}));
   const complete = coversWorld(report);
   // The fields the site checks of a station snapshot (site.yml), with the
   // assembly's regions as the completed ones.
