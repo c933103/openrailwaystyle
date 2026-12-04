@@ -128,7 +128,7 @@ test('every workflow byte binds generation identity, including plan policy and i
    workflow.replace("python scripts/plan-mainline-acquisition.py '","python scripts/plan-mainline-acquisition.py --new-policy '"),
    workflow.replace('sudo apt-get install -y osmium-tool','sudo apt-get install -y osmium-tool=99'),
    workflow.replace('acquire.acquire(os.environ','acquire.altered(os.environ'),
-   workflow.replace('MAX_PBF_BYTES=min','MAX_PBF_BYTES=max'),
+   workflow.replace('planned_size=int','planned_size=str'),
    workflow.replace('NODE_OPTIONS: --max-old-space-size=6144','NODE_OPTIONS: --max-old-space-size=2048'),
    workflow.replace('max-parallel: 2','max-parallel: 3'),
    workflow.replace('node-version:', 'node-version-file:'),

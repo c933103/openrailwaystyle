@@ -139,6 +139,7 @@ jobs:
         if: steps.checkpoint.outputs.valid != 'true'
         env:
           PLANNED_BYTES: ${{ fromJSON(needs.plan.outputs.sizes)[matrix.region] }}
+          PLANNED_MD5: ${{ fromJSON(needs.plan.outputs.checksums)[matrix.region] }}
           SOURCE_REGION: ${{ matrix.region }}
           SOURCE_DATE: ${{ needs.plan.outputs.date }}
         run: |
@@ -147,11 +148,11 @@ jobs:
           from pathlib import Path
           spec=importlib.util.spec_from_file_location('acquire','scripts/acquire-mainline-extract.py')
           acquire=importlib.util.module_from_spec(spec);spec.loader.exec_module(acquire)
-          acquire.MAX_PBF_BYTES=min(acquire.MAX_PBF_BYTES,int(os.environ['PLANNED_BYTES']))
           # Dated continent transfers projected up to 247 minutes; keep a finite
           # five-hour allowance and one hour of runner time for processing.
           acquire.MAX_DOWNLOAD_SECONDS=300*60
-          acquire.acquire(os.environ['SOURCE_REGION'],os.environ['SOURCE_DATE'],Path('extract-output'))
+          acquire.acquire(os.environ['SOURCE_REGION'],os.environ['SOURCE_DATE'],Path('extract-output'),
+                          planned_size=int(os.environ['PLANNED_BYTES']),planned_md5=os.environ['PLANNED_MD5'])
           PY
       - name: Require the planned byte bound for new and cached exports
         env:
