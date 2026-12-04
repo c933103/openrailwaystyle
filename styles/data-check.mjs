@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261203-projection-majority-1';
+import {SEARCH_API} from './map-model.mjs?v=20261204-station-search-1';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

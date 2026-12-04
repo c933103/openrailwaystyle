@@ -51,7 +51,7 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
       if(hit) hit.push(n); else h.set(key,[n]);
     }
   }
-  let bytes=0, maxBucketBytes=0, broad=0, keys=0;
+  let bytes=0, directoryBytes=0, maxBucketBytes=0, broad=0, keys=0;
   for(const [p,bucket] of buckets.entries()){
     const name=p.toString(16).padStart(2,'0');
     const dirs=Object.create(null), chunks=[];
@@ -67,11 +67,14 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
       dirs[k]=[offset,data.length,members.length];
       offset+=data.length; maxBucketBytes=Math.max(maxBucketBytes,data.length); chunks.push(data);
     }
-    bytes+=offset;
+    const directory=JSON.stringify({schema:SEARCH_SCHEMA,generation,entries:dirs});
+    bytes+=offset; directoryBytes+=Buffer.byteLength(directory);
+    if(offset>16*1024*1024||Buffer.byteLength(directory)>192*1024||bytes+directoryBytes>128*1024*1024)
+      throw new Error('Station search exceeds the static deployment budget');
     await writeFile(join(dest,name+'.pack'),Buffer.concat(chunks,offset));
-    await writeFile(join(dest,name+'.json'),JSON.stringify({schema:SEARCH_SCHEMA,generation,entries:dirs}));
+    await writeFile(join(dest,name+'.json'),directory);
   }
-  const info={schema:SEARCH_SCHEMA,generation,extract:manifest.extract.index,generated:manifest.generated,rows:rows.length,keys,broad,bytes,cap,maxBucketBytes};
+  const info={schema:SEARCH_SCHEMA,generation,extract:manifest.extract.index,generated:manifest.generated,rows:rows.length,keys,broad,bytes,directoryBytes,cap,maxBucketBytes};
   await writeFile(join(out,'manifest.json'),JSON.stringify(info)+'\n');
   return info;
 }
