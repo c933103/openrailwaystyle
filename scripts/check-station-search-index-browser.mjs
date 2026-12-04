@@ -24,11 +24,20 @@ const sourceBytes=gzipSync(JSON.stringify({schema:1,
 await buildStationSearchPacks({recordsBytes,sourceBytes,manifest:{schema:1,complete:true,stations:2,source:'OpenStreetMap via the Geofabrik extracts',generated:'2026-12-04T00:00:00Z',extract:{index}},out:packRoot});
 const styles=createPreviewServer().listeners('request')[0];
 const packs=createPreviewServer({root:packRoot}).listeners('request')[0];
-const reads=[];
+const reads=[], unrelatedData=[];
 let refuseRange=false;
 const server=createServer((req,res)=>{
  const prefix='/data/station-search/';
- if(!req.url.startsWith(prefix))return styles(req,res);
+ if(!req.url.startsWith(prefix)){
+   // This check isolates search while exercising the actual UI. CI also
+   // downloads the worldwide site into styles/data; loading it here competes
+   // with the timed range lookup and can put visible stations in the map.
+   // The other browser checks on that artifact still cover its real data.
+   if(req.url.startsWith('/data/')){
+     unrelatedData.push(req.url);res.writeHead(404).end();return;
+   }
+   return styles(req,res);
+ }
  reads.push({url:req.url,range:req.headers.range});
  req.url='/'+req.url.slice(prefix.length);
  if(refuseRange&&req.headers.range){
@@ -41,7 +50,7 @@ const origin='http://127.0.0.1:'+server.address().port;
 const prefs=engine==='firefox'?{firefoxUserPrefs:{'webgl.disabled':true},executablePath:process.env.FIREFOX_EXECUTABLE}:{
   executablePath:process.env.CHROMIUM_EXECUTABLE};
 let browser,page;
-const errors=[];
+const errors=[], searchTraffic=[];
 let release;
 const slow=new Promise(r=>{release=r;});
 try{
@@ -56,6 +65,13 @@ try{
   });
   page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
+  const ownSearch=url=>url.startsWith(origin+'/data/station-search/');
+  page.on('response',response=>{
+    if(ownSearch(response.url()))searchTraffic.push({path:new URL(response.url()).pathname,status:response.status()});
+  });
+  page.on('requestfailed',request=>{
+    if(ownSearch(request.url()))searchTraffic.push({path:new URL(request.url()).pathname,failure:request.failure()?.errorText});
+  });
   await page.goto(origin+'/?language=en#3/0/0',{waitUntil:'domcontentloaded',timeout:15000});
   const selector=engine==='firefox'?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas';
   await page.locator(selector).waitFor({timeout:15000});
@@ -79,7 +95,7 @@ try{
   assert.ok(await page.locator('#search-results').isHidden(),'no phantom rows from a full or misranged response');
   console.log('PASS '+engine+': real Atlas entry shows two off-screen names before external failures, no startup index traffic, one exact range, early selection stays closed, full-file reply rejected.');
 }catch(error){
-  console.error(JSON.stringify({engine,reads,errors:errors.slice(0,8),
+  console.error(JSON.stringify({engine,reads,searchTraffic,isolatedDataRequests:unrelatedData.length,errors:errors.slice(0,8),
     status:await page?.locator('#search-status').textContent({timeout:500}).catch(()=>null)}));
   throw error;
 }finally{
