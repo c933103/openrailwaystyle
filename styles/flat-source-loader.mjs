@@ -1,4 +1,4 @@
-import {flatVectorTile} from './flat-vector.mjs';
+import {createFlatVectorLayerCache,flatVectorTile} from './flat-vector.mjs';
 import {flatHttpError} from './flat-recovery.mjs';
 
 const tiledTypes = new Set(['vector', 'raster', 'raster-dem']);
@@ -45,6 +45,7 @@ export function flatTileURL(source, {z,x,y}, {pixelRatio = 1} = {}) {
 // All custom schemes pass through the app's existing registry. In particular
 // a PMTiles archive URL is metadata, not an implied tile URL or HTTP endpoint.
 export function createFlatSourceLoader({protocols, fetcher = fetch, decodeRaster = bytes => createImageBitmap(new Blob([bytes]))}) {
+  const decodedLayers = createFlatVectorLayerCache();
   const request = async (url, type, controller) => {
     controller.signal.throwIfAborted();
     if (!http(url)) {
@@ -82,7 +83,7 @@ export function createFlatSourceLoader({protocols, fetcher = fetch, decodeRaster
     async load(source, tile, {controller, pixelRatio, rasterCredit}) {
       const url=flatTileURL(source,tile,{pixelRatio});
       const {data} = await request(url,'arrayBuffer',controller);
-      if (source.type === 'vector') return {vector:flatVectorTile(data)};
+      if (source.type === 'vector') return {vector:flatVectorTile(data,decodedLayers)};
       const credit=rasterCredit?.(url,tile);
       const image = await decodeRaster(data);
       if (controller.signal.aborted) {

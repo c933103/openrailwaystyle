@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261205-webgl-probe-1';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261205-canvas-vector-cache-1';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;

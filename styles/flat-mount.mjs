@@ -112,7 +112,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
       image.getContext('2d').putImageData(new window.ImageData(pixels,width,height),0,0);
       return {image};
     },
-    dispose:tile=>tile.image?.close?.(),
+    dispose:tile=>{tile.image?.close?.();tile.vector?.release?.();},
     changed:schedule,
   });
 
