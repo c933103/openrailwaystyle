@@ -29,6 +29,11 @@
       "https://local.fake/shared",
       "https://local.fake/fade-parent"
     ],
+    "completed": [
+      "overlap-new",
+      "fading"
+    ],
+    "rejected": [],
     "active": 0
   },
   {
@@ -41,6 +46,8 @@
       }
     ],
     "starts": [],
+    "completed": [],
+    "rejected": [],
     "active": 0
   },
   {
@@ -48,6 +55,8 @@
     "caseName": "removed-before-transform",
     "trace": [],
     "starts": [],
+    "completed": [],
+    "rejected": [],
     "active": 0
   },
   {
@@ -62,6 +71,33 @@
     "starts": [
       "https://local.fake/overzoom-parent-used"
     ],
+    "completed": [
+      "overzoom"
+    ],
+    "rejected": [],
+    "active": 0
+  },
+  {
+    "mode": "bridge",
+    "caseName": "reentrant-reload",
+    "trace": [
+      {
+        "path": "atlasrail://reload-shared",
+        "lease": 1
+      },
+      {
+        "path": "atlasrail://reload-shared",
+        "lease": 2
+      }
+    ],
+    "starts": [
+      "https://local.fake/reload-shared"
+    ],
+    "completed": [
+      "reload",
+      "reload"
+    ],
+    "rejected": [],
     "active": 0
   }
 ]

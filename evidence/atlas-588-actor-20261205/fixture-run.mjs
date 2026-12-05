@@ -20,11 +20,11 @@ const realm=(worker=false)=>{
 async function scenario(caseName){
  const late=caseName==='late-envelope';
  const [d,main,A]=realm(),[dw,w,B]=realm(true);
- const down=[],up=[],trace=[],starts=[],pending=new Map(),workerRequests=new Map();
+ const down=[],up=[],trace=[],starts=[],pending=new Map(),workerRequests=new Map(),completed=[],rejected=[];
  const leases=createTileDemand(); main.__atlasFixtureDemand=leases;
  const fakeEndpoint=(inbound,outbound)=>({
    addEventListener(_,f){inbound.listener=f;},removeEventListener(){},
-   postMessage(m,opts){outbound.push(structuredClone(m,{transfer:opts?.transfer??[]}));}
+   postMessage(m,opts){try {outbound.push(structuredClone(m,{transfer:opts?.transfer??[]}));} catch(e){console.error('bad-envelope',m.type, (opts?.transfer??[]).map(x=>[x.constructor.name,x.byteLength]),e);throw e;} }
  });
  const m=new A.Actor(fakeEndpoint(up,down),'normal-map');
  const g=new A.Actor({addEventListener(){},removeEventListener(){},postMessage(ev,opts){
@@ -43,9 +43,9 @@ async function scenario(caseName){
  g.registerMessageHandler(T.getResource,async (_map,params,controller)=>{
   trace.push({path:params.url,lease:params.atlasTileDemand??null});
   const signal=mode==='bridge'?leases.signalFor(params,controller.signal):controller.signal;
-  try { signal.throwIfAborted(); const result=new main.Object(); result.data=await pool.get('https://local.fake/'+params.url.split('://')[1],signal);return result; } catch(ex) {throw new main.Error(ex.message);}
+  try { signal.throwIfAborted(); const result=new main.Object(); result.data=(await pool.get('https://local.fake/'+params.url.split('://')[1],signal)).slice(0);return result; } catch(ex) {throw new main.Error(ex.message);}
  });
- wa.registerMessageHandler(T.loadTile,async (_map,params,controller)=>{
+ const load=async (_map,params,controller)=>{
   const native=new w.AbortController();workerRequests.set(params.uid,native);
   controller.signal.addEventListener('abort',()=>native.abort(),{once:true});
   const p=params.overzoomParameters?.overzoomRequest??params.request;
@@ -54,7 +54,8 @@ async function scenario(caseName){
     return new Promise(()=>{});
   }
   return B.getArrayBuffer(p,native);
- });
+ };
+ for(const type of [T.loadTile,T.reloadTile])wa.registerMessageHandler(type,load);
  for(const t of [T.abortTile,T.removeTile])wa.registerMessageHandler(t,async (_map,p)=>{workerRequests.get(p.uid)?.abort();return null;});
  const pump=async()=>{
   for(let i=0;(down.length||up.length||wa.taskQueue.length)&&i<100;i++){
@@ -79,7 +80,7 @@ async function scenario(caseName){
    const tileID=new A.OverscaledTileID(6,0,6,++seq,0);
    const orig=tileID.canonical.url(vs.tiles,1,'xyz');
    urls.set(orig,'atlasrail://'+path);
-   const tile={tileID,uid:seq,uses:1,state:'loading',aborted:false,hasData:()=>false,unloadVectorData(){},loadVectorData(){},
+   const tile={tileID,uid:seq,uses:1,state:'loading',aborted:false,hasData:()=>false,unloadVectorData(){},loadVectorData(data){if(data){completed.push(k);this.state='loaded';}},
     hasSymbolBuckets:false,...opts};
    if(k==='overzoom') {
      tile.tileID=new A.OverscaledTileID(7,0,7,74,0);
@@ -88,7 +89,7 @@ async function scenario(caseName){
      urls.set(child,'atlasrail://overzoom-child-unused');urls.set(parent,'atlasrail://overzoom-parent-used');
    }
    tiles.set(k,tile);
-   const promise=vs.loadTile(tile).catch((e)=>console.error('tile-error',k,e));
+   const promise=vs.loadTile(tile).catch((e)=>{rejected.push({k,message:e.message});});
    return {tile,promise};
   };
   const tm=Object.create(A.TileManager.prototype);
@@ -105,6 +106,14 @@ async function scenario(caseName){
     assert.deepEqual(starts,['https://local.fake/overzoom-parent-used']);
     if(mode==='bridge')assert.equal(typeof trace[0].lease,'number','lease must accompany actual parent request');
     for(const f of pending.values())f();await spin();await pump();
+    assert.deepEqual(completed,['overzoom']);
+  } else if(caseName==='reentrant-reload') {
+    const {tile}=start('reload','reload-shared');await spin();await pump();
+    const second=vs.loadTile(tile);await spin();assert.ok(tile.reloadPromise,'actual loading-path reentrancy not queued');
+    for(const f of pending.values())f();await spin();await pump();await second;
+    assert.deepEqual(starts,['https://local.fake/reload-shared']);
+    assert.deepEqual(completed,['reload','reload']);
+    if(mode==='bridge')assert.notEqual(trace[0].lease,trace[1].lease,'reload generation must have its own lease');
   } else if(late){
    start('late','late-only');await spin();await pump();
    assert.ok(withheld);
@@ -135,12 +144,13 @@ async function scenario(caseName){
    for(const f of pending.values())f();await spin();await pump();
    assert.equal(starts.filter(x=>x.endsWith('/shared')).length,1);
    assert.ok(starts.includes('https://local.fake/fade-parent'),'symbol-fade tile was lost');
+   assert.deepEqual(completed,['overlap-new','fading']);
   }
   if(mode==='bridge')assert.equal(leases.activeCount(),0,'leaked or unreleased main-thread consumer lease');
   if(requireFix)assert.ok(!starts.some(u=>/\/(?:queued-old|late-only|transform-gated)$/.test(u)),'already retired demand crossed the real actor and reached the fixture provider');
-  return {mode,caseName,trace,starts,active:leases.activeCount()};
+  return {mode,caseName,trace,starts,completed,rejected,active:leases.activeCount()};
  }finally{pool.dispose();m.remove();g.remove();wa.remove();d.window.close();dw.window.close();}
 }
 const results=[];
-for(const name of ['retained-overlap-and-fade','late-envelope','removed-before-transform','retained-overzoom'])results.push(await scenario(name));
+for(const name of ['retained-overlap-and-fade','late-envelope','removed-before-transform','retained-overzoom','reentrant-reload'])results.push(await scenario(name));
 console.log(JSON.stringify(results,null,2));
