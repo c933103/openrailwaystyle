@@ -2,6 +2,8 @@ import {hasTraditionalMongolian, markMongolianTextFields, MONGOLIAN_LABEL_FIELDS
 export {createBasemapSourceFactory, warmInitialBasemapArchive} from './basemap-range-source.mjs';
 export {createGlyphFallback, emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {waitForViewport} from './viewport-settle.mjs';
+export {createRailPilot} from './rail-pilot.mjs';
+import {pilotRequest} from './rail-pilot.mjs';
 import {createRequestPool} from './request-pool.mjs';
 import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs';
 export {createMetadataRetries} from './provider-retry.mjs';
@@ -194,18 +196,25 @@ export function tileTextBlocks(data, found = new Set()) {
   } catch {}
   return found;
 }
-export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fetch, {dataRoot, timeout = 12000, basemapRetries = [500, 2000], basemapArchive, tileRetries = [1000], rareGlyphs, glyphFallback, onRequestChange, isMoving} = {}) {
+export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fetch, {dataRoot, railPilot, timeout = 12000, basemapRetries = [500, 2000], basemapArchive, tileRetries = [1000], rareGlyphs, glyphFallback, onRequestChange, isMoving} = {}) {
   // Rare-Han glyph slices for a tile's labels load before the tile is drawn.
   const withGlyphs = async (data, found) => { if (found.size && rareGlyphs) await rareGlyphs(found); return data; };
   // A tile drawn as stored: the rare Han of its text values.
   const storedGlyphs = (data, url) => url && !railTileNeedsGlyphs(url) ? data : withGlyphs(data, tileTextBlocks(data));
-  const pool = createRequestPool({fetcher, timeout, retries: tileRetries, onChange:onRequestChange});
+  const pool = createRequestPool({fetcher:railPilot ? (url, options) => url.startsWith('atlas-pilot://')
+    ? railPilot.fetchTile(url, options) : fetcher(url, options) : fetcher, timeout, retries: tileRetries, onChange:onRequestChange});
   function get(url, signal, json = false, priority = 0) {
     if (signal?.aborted) return Promise.reject(signal.reason);
     const metadata = json && railTileMetadata(url, ORM);
     // The public proxy requires a composite path for several standalone MVT
     // source layers. Translate at the fetch boundary, before request pooling,
     // so stations, platform geometry and track counts share the same bytes.
+    if (railPilot && new URL(url).origin === ORM) {
+      if (json) return metadata ? Promise.resolve(metadata) : Promise.reject(new Error('Unknown rail pilot source'));
+      const local = pilotRequest(url, priority === 2);
+      if (!local) return Promise.resolve(new ArrayBuffer(0));
+      return pool.get(local, signal, {priority});
+    }
     const requestURL = json ? url : railProviderTileURL(url, ORM);
     const validate = !json ? (data => validProviderVectorTile(requestURL, 200, data, ORM)) : undefined;
     return metadata ? Promise.resolve(metadata) : pool.get(requestURL, signal, {json, priority, validate});
@@ -236,7 +245,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   // stations, all through the shared cache. MapLibre enlarges zoom-14 tiles
   // beyond, so a place has the same count at every zoom.
   const orm = path => `${ORM}/${path}`;
-  const optional = promise => promise.catch(error => { if (error?.name === 'AbortError') throw error; return null; });
+  const optional = promise => railPilot ? promise : promise.catch(error => { if (error?.name === 'AbortError') throw error; return null; });
   const countZoom14=createTrackCounter(async(x,y,signal)=>{
       await waitForViewport(signal, isMoving);
       signal.throwIfAborted();
@@ -445,6 +454,13 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const sourceLayer=stationURL.origin===new URL(ORM).origin&&!stationURL.username&&!stationURL.password&&stationPath?stationPath[1]:undefined;
     // Other providers may use arbitrary paths (e.g. /med) for their station
     // layer. Preserve the existing adapter instead of inferring their schema.
+    if (railPilot && sourceLayer) {
+      const data = await (underzoom ? childTiles(stationURL,underzoom,signal) : get(url,signal));
+      if (!data.byteLength) return data;
+      const tile = readTile(data,[sourceLayer]);
+      locateFeatures(tile,coordinates,sourceLayer);
+      return writeLabels(tile,lang,found,sourceLayer);
+    }
     const stationFeatures = tile => sourceLayer?sourceFeatures(tile,sourceLayer):features(tile);
     const candidates = stationLanguages(lang), fetched = new Set();
     let primary, primaryData;

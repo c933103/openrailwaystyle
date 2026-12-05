@@ -36,7 +36,7 @@ export const LOCAL_ORM_CHECKS = [
 // The world-frequency check replaces service data with fixtures, so it still
 // runs alone after `prepare`. Every check uses synthetic external providers.
 export const GROUPS = [
-  {group: 'rail-fixture', checks: ['check-deployed-fixture-browser.mjs', 'check-orm-fixture-browser.mjs', 'check-rail-overview-browser.mjs', 'check-overview-markers-browser.mjs', 'check-mainline-reference-browser.mjs', 'check-rail-reference-browser.mjs', 'check-station-fallback-browser.mjs', 'check-station-world-browser.mjs']},
+  {group: 'rail-fixture', checks: ['check-deployed-fixture-browser.mjs', 'check-orm-fixture-browser.mjs', 'check-rail-pilot-browser.mjs', 'check-rail-overview-browser.mjs', 'check-overview-markers-browser.mjs', 'check-mainline-reference-browser.mjs', 'check-rail-reference-browser.mjs', 'check-station-fallback-browser.mjs', 'check-station-world-browser.mjs']},
   {group: 'context', checks: ['check-bathymetry-browser.mjs', 'check-terrain-deadlines-browser.mjs', 'check-terrain-3d-browser.mjs', 'check-terrain-native-browser.mjs', 'check-globe-browser.mjs', 'check-polar-browser.mjs', 'check-polar-parity-browser.mjs', 'check-polar-depth-browser.mjs', 'check-imagery-browser.mjs', 'check-public-soviet-browser.mjs']},
   {group: 'controls', checks: ['check-network-guard-browser.mjs', 'check-provider-retries-browser.mjs', 'check-map-controls-browser.mjs', 'check-build-browser.mjs', 'check-watch-browser.mjs', 'check-service-frequency-browser.mjs', 'check-service-provenance-browser.mjs', 'check-first-party-assets-browser.mjs', 'check-startup-preloads-browser.mjs','check-basemap-startup-browser.mjs', 'check-webgl-mongolian-lines-browser.mjs', 'check-pwa-install-browser.mjs', 'check-departures-browser.mjs', 'check-published-no-webgl-browser.mjs', 'check-flat-basemaps-firefox-browser.mjs']},
   {group: 'infrastructure', checks: ['check-energy-viewport-browser.mjs', 'check-signal-power-browser.mjs', 'check-platform-browser.mjs', 'check-infrastructure-browser.mjs']},
@@ -90,7 +90,7 @@ export function plan(changed, read) {
   if (site.length) return {...all, reason: `the site changes (${site.slice(0, 5).join(', ')}${site.length > 5 ? ', …' : ''}): every check runs`};
   const groups = [];
   for (const {group, checks, prepare} of GROUPS) {
-    const affected = checks.filter(check => { const own = closure(`scripts/${check}`, read); return changed.some(file => own.has(file)); });
+    const affected = checks.filter(check => { const own = closure(`scripts/${check}`, read); return changed.some(file => own.has(file) || (check === 'check-rail-pilot-browser.mjs' && file.startsWith('tests/fixtures/rail-pilot/'))); });
     if (affected.length) groups.push({group, checks: affected, ...(prepare && {prepare})});
   }
   return {groups, reason: groups.length ? `only these checks' own files change` : 'nothing the browser checks use changes'};
