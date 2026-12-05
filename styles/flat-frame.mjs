@@ -36,7 +36,7 @@ export function compileFlatFrame(layers) {
     if (type==='symbol') compiled.label=compileFlatTextLabel(layer);
     return compiled;
   });
-  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint} = {}) {
+  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,styleZoom=camera.zoom} = {}) {
     const unsupported = [];
     const global = {zoom:camera.zoom};
     const layerDraws = new Map(), labels=[];
@@ -47,7 +47,7 @@ export function compileFlatFrame(layers) {
     try {
       context.clearRect(0,0,camera.width,camera.height);
       for (const layer of ordered) {
-        if (!layer.visibleAt(camera.zoom)) continue;
+        if (!layer.visibleAt(styleZoom)) continue;
         const {id,type,source,geometry} = layer;
         const tiles = sources.get(source) ?? [];
         let draws = 0;
