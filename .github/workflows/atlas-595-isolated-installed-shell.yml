@@ -44,8 +44,7 @@ jobs:
           export NO_PROXY=127.0.0.1,localhost
           cat > scripts/.isolated-desktop-pwa-check.mjs <<'ATLAS_NODE'
           import assert from 'node:assert/strict';
-          import {spawn} from 'node:child_process';
-          import {mkdtemp,readFile} from 'node:fs/promises';
+          import {mkdtemp} from 'node:fs/promises';
           import path from 'node:path';
           import { chromium } from 'playwright';
           import { serveAtlasAppFixture } from './atlas-app-browser-fixture.mjs';
@@ -56,26 +55,20 @@ jobs:
           const root=server.origin+'/';
           const manifest=await (await fetch(root+'manifest.webmanifest')).json();
           const manifestId=new URL(manifest.id,root).href;
-          const args=['--user-data-dir='+dir,'--remote-debugging-port=0','--remote-debugging-address=127.0.0.1',
+          const args=[
            '--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-component-update',
            '--disable-sync','--disable-domain-reliability','--disable-client-side-phishing-detection',
            '--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=localhost;127.0.0.1',
-           '--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size=960,700','about:blank'];
-          const chrome=spawn(process.env.ATLAS_CHROMIUM,args,{stdio:['ignore','ignore','pipe']});
-          let browser, cdp, canUninstall=false;
+           '--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size=960,700'];
+          let context, cdp, canUninstall=false;
           const pause=ms=>new Promise(r=>setTimeout(r,ms));
-          chrome.stderr.on('data',s=>{if(/sandbox|DevTools listening|ERROR/.test(String(s)))process.stderr.write(s)});
           try {
-            let endpoint;
-            for(let i=0;i<80;i++){
-              if(chrome.exitCode!==null)throw new Error('Chromium exited '+chrome.exitCode);
-              try{const [port,id]=(await readFile(path.join(dir,'DevToolsActivePort'),'utf8')).trim().split('\n');endpoint='ws://127.0.0.1:'+port+id;break;}catch{}
-              await pause(150);
-            }
-            assert.ok(endpoint,'isolated Chromium CDP endpoint');
-            const browserVersion=await (await fetch(endpoint.replace(/^ws:/,'http:').replace(/\/devtools\/browser\/.+$/,'/json/version'))).json();
-            browser=await chromium.connectOverCDP(endpoint,{timeout:12000});
-                      const context=browser.contexts()[0];
+            // Playwright owns the local debugging pipe. Do not expose a debugging socket.
+            context=await chromium.launchPersistentContext(dir,{
+              executablePath:process.env.ATLAS_CHROMIUM, headless:false,
+              chromiumSandbox:true, args, viewport:null, timeout:20000
+            });
+            const version=context.browser()?.version();
             await installEmptyMapProviders(context,root,{firstParty:'network'});
             const page=context.pages()[0]??await context.newPage();
             await page.goto(root,{waitUntil:'domcontentloaded',timeout:12000});
@@ -83,7 +76,7 @@ jobs:
             const tab=cdp;
             const manifestReport=await tab.send('Page.getAppManifest');
             assert.ok(manifestReport.url.startsWith(root),'served manifest found by native browser');
-            console.log(JSON.stringify({browser:browserVersion.Browser,manifestId,manifestURL:manifestReport.url,
+            console.log(JSON.stringify({browser:version,manifestId,manifestURL:manifestReport.url,
               startingMode:await page.evaluate(()=>matchMedia('(display-mode: standalone)').matches)}));
             await cdp.send('PWA.install',{manifestId});
             canUninstall=true;
@@ -116,8 +109,7 @@ jobs:
             await context.setOffline(false);
           } finally {
             if(canUninstall)await cdp?.send('PWA.uninstall',{manifestId}).catch(()=>{});
-            await browser?.close().catch(()=>{});
-            chrome.kill('SIGTERM');
+            await context?.close().catch(()=>{});
             await server.close();
           }
           ATLAS_NODE
