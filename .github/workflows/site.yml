@@ -381,7 +381,7 @@ jobs:
               search_tmp="$(mktemp -d)"
               trap 'rm -rf "$search_tmp"' EXIT
               git archive FETCH_HEAD stations.json.gz station-search-source.json.gz | tar -x -C "$search_tmp"
-              node scripts/build-station-search-packs.mjs "$search_tmp/stations.json.gz" "$search_tmp/station-search-source.json.gz" styles/data/station-points/manifest.json "$search_tmp/publish"
+              node scripts/build-station-search-packs.mjs "$search_tmp/stations.json.gz" "$search_tmp/station-search-source.json.gz" styles/data/station-points/manifest.json "$search_tmp/publish" styles/index.html
               mv "$search_tmp/publish" styles/data/station-search
             fi
             if [ -n "$EXPECTED_EXTRACT_GENERATION" ]; then

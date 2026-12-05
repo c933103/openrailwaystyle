@@ -5,7 +5,7 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
-import {buildStationSearchPacks} from './build-station-search-packs.mjs';
+import {buildStationSearchPacks,stageStationSearchDescriptor} from './build-station-search-packs.mjs';
 import {launchBrowser} from './browser.mjs';
 import {createPreviewServer} from './serve.mjs';
 
@@ -15,6 +15,7 @@ const canvas=engine==='firefox'||process.argv.includes('--canvas');
 // CI fixture stays fast; paused clocks exercise the same deadlines in unit CI.
 let replayCold=process.argv.includes('--cold-latency');
 const configuredCold=replayCold;
+const legacyShell=process.argv.includes('--legacy-shell');
 const temporary=await mkdtemp(join(tmpdir(),'atlas-search-browser-'));
 const packRoot=join(temporary,'packs');
 const records=[
@@ -26,13 +27,18 @@ const sourceBytes=gzipSync(JSON.stringify({schema:1,
  origin:{index,storageHash:createHash('sha256').update(recordsBytes).digest('hex')},
  stations:[{id:'node-2',version:2,labels:{'name:en':'Taoyuan'},context:{operator:'TRA'}},
  {id:'way-2',version:1,labels:{'name:en':'Taoyuan HSR Station'},context:{operator:'THSR'}}]}));
-await buildStationSearchPacks({recordsBytes,sourceBytes,manifest:{schema:1,complete:true,stations:2,source:'OpenStreetMap via the Geofabrik extracts',generated:'2026-12-04T00:00:00Z',extract:{index}},out:packRoot});
+const info=await buildStationSearchPacks({recordsBytes,sourceBytes,manifest:{schema:1,complete:true,stations:2,source:'OpenStreetMap via the Geofabrik extracts',generated:'2026-12-04T00:00:00Z',extract:{index}},out:packRoot});
+const entry=await readFile(new URL('../styles/index.html',import.meta.url),'utf8');
+const stagedEntry=legacyShell?entry:stageStationSearchDescriptor(entry,info);
 const styles=createPreviewServer().listeners('request')[0];
 const packs=createPreviewServer({root:packRoot}).listeners('request')[0];
 const reads=[], unrelatedData=[];
 let refuseRange=false;
 const server=createServer(async (req,res)=>{
  const prefix='/data/station-search/';
+ if(new URL(req.url,'http://localhost').pathname==='/'){
+   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(stagedEntry);return;
+ }
  if(!req.url.startsWith(prefix)){
    // This check isolates search while exercising the actual UI. CI also
    // downloads the worldwide site into styles/data; loading it here competes
@@ -104,11 +110,13 @@ try{
   const matchedAfterMs=Date.now()-started;
   replayCold=false;
   if(configuredCold){
-    assert.ok(matchedAfterMs>=15_000,'after both external provider deadlines');
+    assert.ok(matchedAfterMs>=(legacyShell?15_000:12_000),'staged directory/range after both external provider deadlines');
     assert.match(await status.innerText(),/station search and place search unavailable/);
   }else assert.match(await status.innerText(),/while other sources load/);
   assert.equal(await page.locator('#search-results button').count(),2);
   assert.equal(reads.filter(x=>x.range).length,1);
+  assert.equal(reads.filter(x=>x.url.endsWith('/manifest.json')).length,legacyShell?1:0);
+  assert.equal(reads.length,legacyShell?3:2,'positive query uses one directory and range plus only the legacy manifest');
   const packed=reads.find(x=>x.range);assert.match(packed.range,/^bytes=\d+-\d+$/);
   await row.click(); await page.locator('#search-results').waitFor({state:'hidden'});
   release();
@@ -117,6 +125,7 @@ try{
   await input.fill('Taoyuan'); await input.press('Enter');
   await page.waitForFunction(()=>document.querySelector('#search-status')?.textContent?.includes('Search is unavailable')||
     document.querySelector('#search-status')?.textContent?.includes('Atlas station index unavailable'),null,{polling:50,timeout:8500});
+  assert.equal(reads.filter(x=>x.url.endsWith('/manifest.json')).length,legacyShell?2:0,'integrity failure must not trigger recovery');
   assert.ok(await page.locator('#search-results').isHidden(),'no phantom rows from a full or misranged response');
   console.log('PASS '+engine+' '+(canvas?'Canvas':'WebGL')+' at '+matchedAfterMs+'ms: real Atlas entry shows two off-screen names independently of external failures, no startup index traffic, one exact range, early selection stays closed, full-file reply rejected.');
 }catch(error){
