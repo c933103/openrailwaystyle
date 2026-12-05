@@ -13,12 +13,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 6
       - name: Require the exact reviewed application baseline
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 329bead4592bbdf7a5f449d85da366614107e10f
-          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/atlas-595-isolated-installed-shell.yml
+          baseline=329bead4592bbdf7a5f449d85da366614107e10f
+          git merge-base --is-ancestor "$baseline" HEAD
+          test "$(git diff --name-only "$baseline" HEAD)" = .github/workflows/atlas-595-isolated-installed-shell.yml
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -74,17 +75,17 @@ jobs:
             assert.ok(endpoint,'isolated Chromium CDP endpoint');
             const browserVersion=await (await fetch(endpoint.replace(/^ws:/,'http:').replace(/\/devtools\/browser\/.+$/,'/json/version'))).json();
             browser=await chromium.connectOverCDP(endpoint,{timeout:12000});
-            cdp=await browser.newBrowserCDPSession();
-            const context=browser.contexts()[0];
+                      const context=browser.contexts()[0];
             await installEmptyMapProviders(context,root,{firstParty:'network'});
             const page=context.pages()[0]??await context.newPage();
             await page.goto(root,{waitUntil:'domcontentloaded',timeout:12000});
-            const tab=await context.newCDPSession(page);
+            cdp=await context.newCDPSession(page);
+            const tab=cdp;
             const manifestReport=await tab.send('Page.getAppManifest');
             assert.ok(manifestReport.url.startsWith(root),'served manifest found by native browser');
             console.log(JSON.stringify({browser:browserVersion.Browser,manifestId,manifestURL:manifestReport.url,
               startingMode:await page.evaluate(()=>matchMedia('(display-mode: standalone)').matches)}));
-            await cdp.send('PWA.install',{manifestId,installUrl:root});
+            await cdp.send('PWA.install',{manifestId});
             canUninstall=true;
             const before=new Set(context.pages());
             const launch=await cdp.send('PWA.launch',{manifestId});
