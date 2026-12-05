@@ -1,4 +1,4 @@
-import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey} from './station-search-keys.mjs?v=20261204-station-search-1';
+import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261204-station-search-1';
 
 const MANIFEST_MAX = 4096, DIRECTORY_MAX = 192 * 1024, RAW_MAX = 768 * 1024, ROW_MAX = 4096;
 const HEX = /^[0-9a-f]{64}$/;
@@ -69,8 +69,10 @@ export function createStationSearchReader({root,fetcher=fetch,limitMs=2200}){
       directories.set(base,d);
       if(directories.size>8)directories.delete(directories.keys().next().value);
       if(!Object.hasOwn(d.entries,key))return empty('complete');
-      const entry=d.entries[key];
-      if(entry===null)return empty('broad');
+      const broad=d.entries[key]===null;
+      const exact=broad?stationExactKey(q):null;
+      if(broad && (exact===null || !Object.hasOwn(d.entries,exact)))return empty('broad');
+      const entry=d.entries[broad?exact:key];
       if(!Array.isArray(entry)||entry.length!==3)return unavailable();
       const [start,length,count]=entry;
       if(!bounded(start,0,64*1024*1024)||!bounded(length,1,m.cap)||!bounded(count,1,ROW_MAX))return unavailable();
@@ -86,7 +88,7 @@ export function createStationSearchReader({root,fetcher=fetch,limitMs=2200}){
       if(packed[0]!==0x1f||packed[1]!==0x8b)return unavailable();
       const data=await jsonBody(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip')),RAW_MAX);
       if(data?.schema!==SEARCH_SCHEMA||data.generation!==m.generation||!Array.isArray(data.rows)||data.rows.length!==count)return unavailable();
-      return {status:'complete',features:data.rows.map(asFeature)};
+      return {status:broad?'broad':'complete',features:data.rows.map(asFeature)};
     }catch{return unavailable();}
     finally{clearTimeout(timer);}
   };

@@ -3,7 +3,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gunzipSync,gzipSync} from 'node:zlib';
-import {SEARCH_CAP, SEARCH_PACKS, SEARCH_SCHEMA, stationKeyPack, stationNameKeys} from '../styles/station-search-keys.mjs';
+import {SEARCH_CAP, SEARCH_PACKS, SEARCH_SCHEMA, stationKeyPack, stationNameKeys, stationExactKey, stationQueryKey} from '../styles/station-search-keys.mjs';
 const ID = /^(node|way|relation)-[1-9]\d*$/;
 const ALLOWED = new Set(['station','halt','tram_stop']);
 const LABEL = /^name(?::[a-z]{2,3}(?:[-_][A-Za-z0-9]+)*)?$/;
@@ -33,10 +33,10 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
       throw new Error('Search source does not match the station records');
     supplements.set(a.id,a);
   }
-  const generation=hash(JSON.stringify([SEARCH_SCHEMA,manifest.extract.index,manifest.generated,storageHash,hash(sourceBytes),cap]));
+  const generation=hash(JSON.stringify([SEARCH_SCHEMA,"exact-overflow-1",manifest.extract.index,manifest.generated,storageHash,hash(sourceBytes),cap]));
   const dest=join(out,generation);
   await mkdir(dest,{recursive:true});
-  const rows=[], buckets=Array.from({length:SEARCH_PACKS},()=>new Map());
+  const rows=[], namesByRow=[], buckets=Array.from({length:SEARCH_PACKS},()=>new Map());
   for(const r of [...records].sort((a,b)=>String(a.id)<String(b.id)?-1:1)){
     if(!present(r)||!ID.test(r.id)||!Number.isFinite(r.lat)||Math.abs(r.lat)>90||!Number.isFinite(r.lon)||Math.abs(r.lon)>180) continue;
     const a=supplements.get(r.id);
@@ -45,27 +45,41 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
     const names=new Set([r.name,...Object.values(aliases)].filter(field));
     if(!names.size) continue;
     const n=rows.push([r.id,r.lon,r.lat,r.feature,r.station??null,field(r.name)?r.name:null,aliases,context])-1;
+    namesByRow[n]=names;
     const keys=new Set([...names].flatMap(v=>[...stationNameKeys(v)]));
     for(const key of keys){
       const h=buckets[parseInt(stationKeyPack(key),16)], hit=h.get(key);
       if(hit) hit.push(n); else h.set(key,[n]);
     }
   }
-  let bytes=0, directoryBytes=0, maxBucketBytes=0, broad=0, keys=0;
+  let bytes=0, directoryBytes=0, maxBucketBytes=0, broad=0, keys=0, exactKeys=0;
   for(const [p,bucket] of buckets.entries()){
     const name=p.toString(16).padStart(2,'0');
     const dirs=Object.create(null), chunks=[];
     let offset=0;
+    function append(k,members) {
+      if(members.length>MAX_ROWS)return false;
+      const raw=JSON.stringify({schema:SEARCH_SCHEMA,generation,rows:members.map(i=>rows[i])});
+      if(Buffer.byteLength(raw)>MAX_RAW)return false;
+      const data=gzipSync(raw, {level: 3});
+      if(data.length>cap)return false;
+      dirs[k]=[offset,data.length,members.length];
+      offset+=data.length; maxBucketBytes=Math.max(maxBucketBytes,data.length); chunks.push(data);
+      return true;
+    }
     for(const k of [...bucket.keys()].sort()){
       const members=bucket.get(k);
       keys++;
-      if(members.length>MAX_ROWS){ dirs[k]=null; broad++; continue; }
-      const raw=JSON.stringify({schema:SEARCH_SCHEMA,generation,rows:members.map(i=>rows[i])});
-      if(Buffer.byteLength(raw)>MAX_RAW){ dirs[k]=null; broad++; continue; }
-      const data=gzipSync(raw, {level: 3});
-      if(data.length>cap){ dirs[k]=null; broad++; continue; }
-      dirs[k]=[offset,data.length,members.length];
-      offset+=data.length; maxBucketBytes=Math.max(maxBucketBytes,data.length); chunks.push(data);
+      if(append(k,members))continue;
+      dirs[k]=null; broad++;
+      const exact=new Map();
+      for(const idx of members) for(const label of namesByRow[idx]){
+        const e=stationExactKey(label);
+        if(e===null || stationQueryKey(label)!==k)continue;
+        if(!exact.has(e))exact.set(e,new Set());
+        exact.get(e).add(idx);
+      }
+      for(const e of [...exact.keys()].sort())if(append(e,[...exact.get(e)]))exactKeys++;
     }
     const directory=JSON.stringify({schema:SEARCH_SCHEMA,generation,entries:dirs});
     bytes+=offset; directoryBytes+=Buffer.byteLength(directory);
@@ -74,7 +88,7 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
     await writeFile(join(dest,name+'.pack'),Buffer.concat(chunks,offset));
     await writeFile(join(dest,name+'.json'),directory);
   }
-  const info={schema:SEARCH_SCHEMA,generation,extract:manifest.extract.index,generated:manifest.generated,rows:rows.length,keys,broad,bytes,directoryBytes,cap,maxBucketBytes};
+  const info={schema:SEARCH_SCHEMA,generation,extract:manifest.extract.index,generated:manifest.generated,rows:rows.length,keys,broad,exactKeys,bytes,directoryBytes,cap,maxBucketBytes};
   await writeFile(join(out,'manifest.json'),JSON.stringify(info)+'\n');
   return info;
 }
