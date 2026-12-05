@@ -6,8 +6,10 @@
 // (stationRecords) and tiles (stationOverviewData). Overpass gives a way or
 // relation its `out center`; here the centre is computed the way Overpass
 // computes it (osm-centre.mjs), so the same elements give the same records.
-// Two passes, since an OSM file lists relations last: the stations, then the
-// station relations' member nodes and ways, for their centres. The members
+// Project station candidates before building the node-location index. The
+// predicate below still decides which of those candidates are stations.
+// Two geometry passes, since an OSM file lists relations last: the stations,
+// then the station relations' member nodes and ways for their centres. The members
 // are first cut out of the extract by osmium (getid with their ways' nodes),
 // so the second pass reads a few thousand objects, not every node.
 // It writes source.json for the site's source switch
@@ -28,10 +30,29 @@ import {stationElement, stationRecords} from './station-acquisition.mjs';
 import {stationOverviewData} from './station-overview.mjs';
 import {stationSearchSource, STATION_SEARCH_SOURCE_FILE} from './station-search-source.mjs';
 
+const STATION_RAILWAY_VALUES = ['station', 'halt', 'tram_stop'];
 const MODES = ['train', 'subway', 'light_rail', 'tram', 'monorail', 'funicular'];
 // What stationRegionQuery selects, element by element.
-export const isStationElement = ({tags = {}}) => /^(station|halt|tram_stop)$/.test(tags.railway ?? '')
+export const isStationElement = ({tags = {}}) => STATION_RAILWAY_VALUES.includes(tags.railway)
   || tags.public_transport === 'station' && MODES.some(mode => tags[mode] === 'yes');
+
+// This is a superset of isStationElement: tags-filter cannot express the
+// transport-mode test here. Keep referenced nodes so way centres remain
+// correct. Do not restrict the second (relation-member) read to this subset.
+export async function projectStationCandidates(pbf) {
+  const dir = await mkdtemp(join(tmpdir(), 'station-candidates-'));
+  const file = join(dir, 'candidates.osm.pbf');
+  const remove = () => rm(dir, {recursive: true, force: true});
+  try {
+    await promisify(execFile)('osmium', ['tags-filter', pbf,
+      `nwr/railway=${STATION_RAILWAY_VALUES.join(',')}`, 'nwr/public_transport=station',
+      '-o', file], {maxBuffer: 16 << 20});
+  } catch (error) {
+    await remove();
+    throw error;
+  }
+  return {file, remove};
+}
 
 // The extract cut to the given objects and the nodes of its ways; resolves
 // to the file and a function that removes it.
@@ -46,9 +67,9 @@ export async function osmiumSubset(pbf, ids) {
 // The kept elements, each way and relation with its centre: `read` is called
 // once, and once more, on the members `subset` cuts out, when there are
 // station relations.
-export async function stationElements(pbf, {read = readElements, subset = osmiumSubset} = {}) {
+export async function stationElements(pbf, {read = readElements, subset = osmiumSubset, candidates = pbf} = {}) {
   const elements = [], relations = [], memberNodes = new Set(), memberWays = new Set();
-  const first = await read(pbf, {keep: isStationElement, onElement: element => {
+  const first = await read(candidates, {keep: isStationElement, onElement: element => {
     if (element.type === 'node') elements.push(stationElement(element));
     else if (element.type === 'way') elements.push(stationElement({...element, center: overpassCentre(element.geometry)}));
     else {
@@ -78,9 +99,16 @@ export async function stationElements(pbf, {read = readElements, subset = osmium
     membersRead: second.kept, waysWithoutGeometry: first.withoutGeometry + second.withoutGeometry, relationsWithoutCentre: withoutCentre}};
 }
 
-export async function buildExtractStationPoints(pbf, report, out, {read = readElements, subset = osmiumSubset, now = () => new Date()} = {}) {
+export async function buildExtractStationPoints(pbf, report, out, {read = readElements, subset = osmiumSubset, project = projectStationCandidates, now = () => new Date()} = {}) {
   checkAssembly(report);
-  const {elements, counts} = await stationElements(pbf, {read, subset});
+  const candidates = await project(pbf);
+  let result;
+  try {
+    result = await stationElements(pbf, {read, subset, candidates: candidates.file});
+  } finally {
+    await candidates.remove();
+  }
+  const {elements, counts} = result;
   const records = stationRecords(elements);
   const tiles = stationOverviewData(records);
   await rm(out, {recursive: true, force: true});
