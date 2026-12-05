@@ -73,6 +73,14 @@ const stationIdentity = (row, defaultType) => {
   return ['node', 'way', 'relation'].includes(type) && typeof number === 'string' &&
     /^[1-9][0-9]*$/.test(number) ? {type, number} : null;
 };
+// A later provider may represent the exact same station at a slightly
+// different point. Preserve focus only on the same typed OSM object, following
+// the same omitted-type convention as searchResults for facilities.
+export function searchResultKey(group, row) {
+  const identity = stationIdentity(row, group === 'rail' ? 'node' : undefined);
+  return JSON.stringify(identity ? [group, identity.type, identity.number] :
+    [group, row.osm_type || '', row.id ?? '', row.name ?? '', row.longitude, row.latitude]);
+}
 const stationRef = row => [row.railway_ref, row['railway:ref'], row.ref]
   .find(value => typeof value === 'string' && value.trim())?.trim();
 const stationText = value => typeof value === 'string' ? value.trim() : '';
