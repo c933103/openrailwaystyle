@@ -26,6 +26,12 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build
+      - name: Provide tools for the isolated browser certificate store
+        run: |
+          if ! command -v certutil >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq libnss3-tools
+          fi
       - name: Install a native desktop session and test the actual installed shell
         timeout-minutes: 5
         run: |
@@ -42,12 +48,38 @@ jobs:
           export XDG_CACHE_HOME="$HOME/.cache"
           mkdir -p "$HOME/Desktop" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME/applications" "$XDG_CACHE_HOME"
           export NO_PROXY=127.0.0.1,localhost
+          export ATLAS_FIXTURE_TLS="$ATLAS_PWA_OUTPUT/tls"
+          mkdir -p "$ATLAS_FIXTURE_TLS"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Isolated Atlas test CA' -keyout "$ATLAS_FIXTURE_TLS/ca.key" -out "$ATLAS_FIXTURE_TLS/ca.pem" 2>/dev/null
+          openssl req -newkey rsa:2048 -nodes -subj '/CN=127.0.0.1' -keyout "$ATLAS_FIXTURE_TLS/leaf.key" -out "$ATLAS_FIXTURE_TLS/leaf.csr" 2>/dev/null
+          printf '%s\n' 'subjectAltName=IP:127.0.0.1' 'extendedKeyUsage=serverAuth' > "$ATLAS_FIXTURE_TLS/leaf.ext"
+          openssl x509 -req -days 1 -in "$ATLAS_FIXTURE_TLS/leaf.csr" -CA "$ATLAS_FIXTURE_TLS/ca.pem" -CAkey "$ATLAS_FIXTURE_TLS/ca.key" -CAcreateserial -extfile "$ATLAS_FIXTURE_TLS/leaf.ext" -out "$ATLAS_FIXTURE_TLS/leaf.pem"
+          for db in "$HOME/.pki/nssdb" "$XDG_DATA_HOME/pki/nssdb"; do
+            mkdir -p "$db"
+            certutil -N -d "sql:$db" --empty-password
+            certutil -A -d "sql:$db" -n 'Isolated Atlas test CA' -t 'C,,' -i "$ATLAS_FIXTURE_TLS/ca.pem"
+          done
+          export NODE_EXTRA_CA_CERTS="$ATLAS_FIXTURE_TLS/ca.pem"
+          node --input-type=module <<'ATLAS_FIXTURE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const sources = [
+            ["import {createServer} from 'node:http';", "import {createServer} from 'node:https';"],
+            ["const server=createServer(async(req,res)=>{", "const tls=process.env.ATLAS_FIXTURE_TLS; const server=createServer({cert:await readFile(tls+'/leaf.pem'),key:await readFile(tls+'/leaf.key')},async(req,res)=>{"],
+            ["origin:`http://127.0.0.1:", "origin:`https://127.0.0.1:"],
+          ];
+          let fixture=readFileSync('scripts/checks/atlas-app-browser-fixture.mjs','utf8');
+          for (const [from,to] of sources) {
+            if (fixture.split(from).length!==2) throw new Error('Expected a single fixture transport anchor');
+            fixture=fixture.replace(from,()=>to);
+          }
+          writeFileSync('scripts/checks/.atlas-app-https-fixture.mjs',fixture);
+          ATLAS_FIXTURE
           cat > scripts/.isolated-desktop-pwa-check.mjs <<'ATLAS_NODE'
           import assert from 'node:assert/strict';
           import {mkdtemp} from 'node:fs/promises';
           import path from 'node:path';
           import { chromium } from 'playwright';
-          import { serveAtlasAppFixture } from './atlas-app-browser-fixture.mjs';
+          import { serveAtlasAppFixture } from './checks/.atlas-app-https-fixture.mjs';
           import { installEmptyMapProviders } from './browser-renderer-fixture.mjs';
 
           const dir=await mkdtemp(path.join(process.env.ATLAS_PWA_OUTPUT,'profile-'));
