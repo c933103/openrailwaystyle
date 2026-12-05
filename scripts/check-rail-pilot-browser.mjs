@@ -8,6 +8,8 @@ import {launchBrowser} from './browser.mjs';
 import {createPreviewServer} from './serve.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {PMTiles, FileSource} from 'pmtiles';
+import {VectorTile} from '@mapbox/vector-tile';
+import Pbf from 'pbf';
 import {flatCamera} from '../styles/flat-camera.mjs';
 
 const geographic = process.argv.includes('--geographic');
@@ -15,6 +17,26 @@ const folder = geographic ? 'styles/data/rail-pilot' : 'tests/fixtures/rail-pilo
 const current = JSON.parse(await readFile(resolve(folder,'current.json')));
 const manifest = JSON.parse(await readFile(resolve(folder,current.current)));
 assert.equal(manifest.source.kind === 'synthetic',!geographic);
+if (geographic) {
+  const archive = async group => {
+    const file = manifest.archives[group].file;
+    return new PMTiles(new FileSource(new File([await readFile(resolve(folder,file))],file)));
+  };
+  const tracks = await archive('tracks'), stations = await archive('stations');
+  const features = async (source,x,y,layer) => {
+    const tile = new VectorTile(new Pbf((await source.getZxy(14,x,y)).data));
+    const data = tile.layers[layer];
+    return Array.from({length:data.length}, (_,i)=>data.feature(i));
+  };
+  const km = await features(tracks,14555,6450,'railway_text_km');
+  assert.ok(km.some(f=>f.type===1 && f.properties.id==='13614678978-1' && f.properties.pos==='2.7'));
+  const groups = await features(stations,14552,6451,'standard_railway_grouped_station_areas');
+  assert.ok(groups.some(f=>f.type===3 && f.properties.id===9191966));
+  for (const x of [14551,14552]) {
+    const lines = await features(tracks,x,6451,'railway_line_high');
+    assert.ok(lines.some(f=>f.type===2 && f.properties.id==='849468998-0' && f.properties.gaugeint0===1435));
+  }
+}
 const site = createPreviewServer();
 const data = createPreviewServer({root:resolve(folder)});
 const prefix = '/data/rail-pilot/';
@@ -86,7 +108,7 @@ async function check(flat, mobile, baseline = false) {
       return fill.call(this,s,...args);
     };
   }, flat);
-  const link = (z,c) => base+(baseline?'?':'?railPilot=tokyo&')+'mode=infrastructure&language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#'+z+'/'+c[1]+'/'+c[0];
+  const link = (z,c) => base+(baseline?'?':'?railPilot=tokyo&')+'mode=infrastructure&language=en&detail=0&relief=0&inactive=0&transport=0&destinations=0&constraints=0#'+z+'/'+c[1]+'/'+c[0];
   await page.goto(link(15,view.center),{waitUntil:'domcontentloaded'});
   const canvas = page.locator(flat?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas');
   await canvas.waitFor();
@@ -119,13 +141,19 @@ async function check(flat, mobile, baseline = false) {
   const countValues=flat ? ()=>[...window.stationCounts] : ()=>window.pilotMap.queryRenderedFeatures({layers:['infrastructure-station-tracks']}).map(f=>f.properties.tracks);
   await until(flat ? ()=>window.stationCounts.size>0 : ()=>window.pilotMap.queryRenderedFeatures({layers:['infrastructure-station-tracks']}).length>0);
   const counts=await page.evaluate(countValues);
+  if(geographic){
+    assert.ok(['1352560858','1352560859'].some(id=>track.endsWith('/way/'+id)),track);
+    assert.ok(counts.includes(21) || counts.includes(23),counts.join(','));
+  }else assert.ok(counts.includes(2),'Expected the two-track fixture badge');
   const reads=baseline?xyzRequests:ranges, before=reads.length;
   await page.getByRole('button',{name:/More detail/}).click();
   await until(()=>document.querySelector('button[title^="More detail"]')?.title.match(/50%|high tile detail/));
   await page.getByRole('button',{name:/More detail/}).click();
   await until(()=>document.querySelector('button[title^="More detail"]')?.title.match(/25%|highest tile detail/));
-  await mkdir('browser-review',{recursive:true});
-  await page.screenshot({path:`browser-review/rail-pilot-${geographic?'osm':baseline?'fixture-xyz':'fixture'}-${flat?'canvas':'webgl'}-${mobile?'mobile':'desktop'}.png`});
+  if (process.argv.includes('--capture')) {
+    await mkdir('browser-review',{recursive:true});
+    await page.screenshot({path:`browser-review/rail-pilot-${geographic?'osm':baseline?'fixture-xyz':'fixture'}-${flat?'canvas':'webgl'}-${mobile?'mobile':'desktop'}.png`, timeout:90000});
+  }
   // A linked camera change in the existing page crosses the published edge.
   await page.evaluate(()=>{location.hash='11/35.6812/139.920';});
   await until(flat=>flat ? Math.abs(Number(document.querySelector('#map').dataset.flatCenter.split(',')[0])-139.920)<0.001
@@ -142,8 +170,9 @@ async function check(flat, mobile, baseline = false) {
     requests:reads.length,bytes:reads.reduce((n,r)=>n+r.bytes,0),orm:forbidden.length});
   await page.waitForLoadState('networkidle',{timeout:30000});
   if(!geographic && !baseline){
-    outage='partial';
     await page.goto(link(15,view.center),{waitUntil:'domcontentloaded'});
+    outage='partial';
+    await page.reload({waitUntil:'domcontentloaded'});
     await until(()=>document.querySelector('.rail-pilot-status')?.textContent.includes('last-good'));
     if(flat)await until(name=>[...window.drawnPilotText].some(text=>text.includes(name)),view.name);
     else {

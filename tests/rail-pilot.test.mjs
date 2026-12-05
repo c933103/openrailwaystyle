@@ -84,3 +84,25 @@ test('interrupted local publication preserves the previous pointer and rollback 
   const {execFileSync}=await import('node:child_process');
   execFileSync('python3',['tests/fixtures/rail-pilot/test-publication.py']);
 });
+
+test('the count worker reads the z14 halo only for in-coverage centres',async t=>{
+  const {installLabelProtocols}=await import('../styles/tile-labels.mjs');
+  const registry={},requests=[];
+  const previous=globalThis.Worker;
+  globalThis.Worker=class {
+    postMessage({id}){queueMicrotask(()=>this.onmessage({data:{id,result:{extent:4096,points:[]}}}));}
+    terminate(){}
+  };
+  t.after(()=>{if(previous)globalThis.Worker=previous;else delete globalThis.Worker;});
+  const adapters=installLabelProtocols({addProtocol:(name,handler)=>{registry[name]=handler;}},{},
+    ()=>assert.fail('No public fallback'),{tileRetries:[],railPilot:{fetchTile:async url=>{
+      requests.push(url);return new Response(new ArrayBuffer(0));
+    }}});
+  t.after(()=>adapters.dispose());
+  const count=x=>registry.atlastracks({url:`atlastracks://14/${x}/6449`},{signal});
+  assert.equal((await count(14560)).data.byteLength,0);
+  assert.deepEqual(requests,[]);
+  await count(14559);
+  assert.ok(requests.includes('atlas-pilot://tracks/14/14560/6449'));
+  assert.equal(requests.length,9);
+});
