@@ -74,11 +74,21 @@ async function verifiedLegacyLibrary(cache, url, expected = LEGACY_LIBRARIES[url
 // Saves the required files of one version, all fetched now (so they match each
 // other), under both the plain and the versioned address; then drops the
 // files of other versions. Throws if any file fails, keeping what was there.
-async function saveVersion(cache, version, page, canvasEntry = false) {
+let shellSavePending = Promise.resolve();
+function saveVersion(cache, version, page, canvasEntry = false) {
+  // A concurrent navigation can otherwise prune an entry between reusing
+  // it and committing its HTML. Serialize reads through pruning; failed
+  // saves still reject to their caller without poisoning the next one.
+  const save = shellSavePending.then(() => writeShellVersion(cache, version, page, canvasEntry));
+  shellSavePending = save.catch(() => {});
+  return save;
+}
+async function writeShellVersion(cache, version, page, canvasEntry) {
+  const current = (await keptVersions(cache))[0] === version;
   const readAsset = async path => {
     const url = new URL(path, self.registration.scope), key = url.origin + url.pathname;
     const saved = await cache.match(versioned(key, version));
-    if (saved) return [key, saved];
+    if (saved) return [key, saved, true];
     const response = await fetch(versioned(key, version), {cache: 'no-cache'});
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
     // A fetch resolves at headers. Installing workers throttle outstanding
@@ -87,13 +97,18 @@ async function saveVersion(cache, version, page, canvasEntry = false) {
     // Response (including URL/type/headers) for cache.put below. A truncated
     // body rejects before any of this version's files are published.
     await response.clone().arrayBuffer();
-    return [key, response];
+    return [key, response, false];
   };
   const needed = PRECACHE.filter(path => path !== './' && !(canvasEntry && GL_SHELL.has(path)));
   const files = await Promise.all(needed.map(readAsset));
-  for (const [key, response] of files) {
-    await cache.put(versioned(key, version), response.clone());
-    await cache.put(key, response);
+  for (const [key, response, alreadyVersioned] of files) {
+    const pinned = versioned(key, version);
+    // A repeat visit should not copy identical shell bytes to storage. Only
+    // the current snapshot may reuse its aliases; transitions and cache misses
+    // still write both names. Unknown/migrated origins still take the safe path.
+    const unchanged = current && alreadyVersioned && response.url === pinned;
+    if (!unchanged) await cache.put(pinned, response.clone());
+    if (!unchanged || (await cache.match(key))?.url !== pinned) await cache.put(key, response);
   }
   if (page) await cache.put(new URL('./', self.registration.scope).href, page);
   // The two latest versions are kept: a page still open on the one before
