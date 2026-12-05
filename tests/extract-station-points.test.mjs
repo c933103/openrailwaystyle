@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
-import {buildExtractStationPoints, isStationElement, osmiumSubset, stationElements} from '../scripts/build-extract-station-points.mjs';
+import {buildExtractStationPoints, isStationElement, osmiumSubset, projectStationCandidates, stationElements} from '../scripts/build-extract-station-points.mjs';
 import {overpassCentre} from '../scripts/osm-centre.mjs';
 import {stationElement, stationRecords} from '../scripts/station-acquisition.mjs';
 import {stationOverviewData} from '../scripts/station-overview.mjs';
@@ -31,6 +31,7 @@ const ELEMENTS = [
   {type: 'relation', id: 100, ...meta, members: [{type: 'way', ref: 11, role: 'platform'}, {type: 'node', ref: 4, role: 'stop'}, {type: 'relation', ref: 999, role: ''}],
     tags: {public_transport: 'station', train: 'yes', name: 'Area'}},
   {type: 'relation', id: 101, ...meta, members: [{type: 'relation', ref: 100, role: ''}], tags: {railway: 'station', name: 'Only relations'}},
+  node(6, 35.70, 139.72, {public_transport: 'station', bus: 'yes', name: 'Bus only'}),
 ];
 const keepOf = (elements, keep) => elements.filter(e => keep({type: e.type, id: e.id, tags: e.tags}));
 const reads = [];
@@ -42,6 +43,7 @@ const fakeRead = async (pbf, {keep, onElement, untaggedNodes = false}) => {
   return {read: ELEMENTS.length, kept: kept.length, withoutGeometry: 0};
 };
 const subsets = [];
+const fakeProject = async file => ({file, remove: async () => {}});
 const fakeSubset = async (pbf, ids) => { subsets.push(ids); return {file: `${pbf}#members`, remove: async () => {}}; };
 
 test('the centre is Overpass\'s: the middle of the bounding box, latitudes held offset by 91 and printed to 7 decimals', () => {
@@ -83,7 +85,7 @@ test('stations, with centres for ways and relations as Overpass gives them, and 
   assert.equal(stationRecords(elements).length, 3, 'the former station is no record');
   const dir = await mkdtemp(join(tmpdir(), 'extract-station-'));
   t.after(() => rm(dir, {recursive: true, force: true}));
-  const manifest = await buildExtractStationPoints('assembled.osm.pbf', report(), join(dir, 'out'), {read: fakeRead, subset: fakeSubset, now: () => new Date('2026-11-10T05:00:00Z')});
+  const manifest = await buildExtractStationPoints('assembled.osm.pbf', report(), join(dir, 'out'), {read: fakeRead, subset: fakeSubset, project: fakeProject, now: () => new Date('2026-11-10T05:00:00Z')});
   const tiles = stationOverviewData(stationRecords(overpass));
   for (const [path, bytes] of tiles.archives) assert.deepEqual(await readFile(join(dir, 'out', path)), bytes, path);
   assert.deepEqual(JSON.parse(await readFile(join(dir, 'out', 'index.json'), 'utf8')), tiles.index);
@@ -108,11 +110,36 @@ test('without station relations the extract is read once; a partial assembly is 
   reads.length = 0;
   await stationElements('x', {read: (pbf, options) => fakeRead(pbf, {...options, keep: e => e.type !== 'relation' && options.keep(e)}), subset: () => assert.fail('nothing to cut out')});
   assert.equal(reads.length, 1);
-  const manifest = await buildExtractStationPoints('x', report({missingRegions: ['gap/0_0_45_45']}), join(dir, 'partial'), {read: fakeRead, subset: fakeSubset});
+  const manifest = await buildExtractStationPoints('x', report({missingRegions: ['gap/0_0_45_45']}), join(dir, 'partial'), {read: fakeRead, subset: fakeSubset, project: fakeProject});
   assert.equal(manifest.complete, false);
   assert.equal(manifest.pendingRegions, 1);
   assert.match(checkMarker(await readFile(join(dir, 'partial', 'source.json'), 'utf8'), 'station-points'), /not complete/);
-  await assert.rejects(buildExtractStationPoints('x', report({missingNodeRefs: 1}), join(dir, 'never'), {read: () => assert.fail('nothing read')}), /missing 1/);
+  await assert.rejects(buildExtractStationPoints('x', report({missingNodeRefs: 1}), join(dir, 'never'), {project: () => assert.fail('no projection before coverage validation')}), /missing 1/);
+});
+
+test('station build reads projected candidates but resolves members from the original; cleanup is unconditional', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'extract-station-projection-'));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  const original = 'world.osm.pbf';
+  const candidates = 'candidates.osm.pbf';
+  let cleanups = 0;
+  const project = async pbf => {
+    assert.equal(pbf, original);
+    return {file: candidates, remove: async () => { cleanups++; }};
+  };
+  reads.length = 0;
+  const subset = async (pbf, ids) => {
+    assert.equal(pbf, original);
+    assert.deepEqual(ids, ['n4', 'w11']);
+    return fakeSubset(pbf, ids);
+  };
+  await buildExtractStationPoints(original, report(), join(dir, 'ok'), {project, read: fakeRead, subset});
+  assert.deepEqual(reads, [{pbf: candidates, untaggedNodes: false}, {pbf: original + '#members', untaggedNodes: true}]);
+  assert.equal(cleanups, 1);
+  await assert.rejects(buildExtractStationPoints(original, report(), join(dir, 'never'),
+    {project, read: async () => { throw new Error('geometry read failed'); }}), /geometry read failed/);
+  assert.equal(cleanups, 2);
+  assert.ok(!(await readdir(dir)).includes('never'));
 });
 
 const osmium = spawnSync('osmium', ['--version'], {encoding: 'utf8'});
@@ -135,6 +162,27 @@ test('with osmium, from a real extract file, the members cut out and read with t
   assert.notEqual(spawnSync('osmium', ['fileinfo', cutFiles[0]]).status, 0, 'the cut-out file is removed after its read');
   const fake = await stationElements('x', {read: fakeRead, subset: fakeSubset});
   assert.deepEqual(stationRecords(real.elements), stationRecords(fake.elements));
+  const nativePbf = join(dir, 'in.osm.pbf');
+  let projectedFile;
+  const now = () => new Date('2026-11-10T05:00:00Z');
+  await buildExtractStationPoints(nativePbf, report(), join(dir, 'unprojected'), {project: fakeProject, now});
+  const manifest = await buildExtractStationPoints(nativePbf, report(), join(dir, 'projected'), {now, project: async pbf => {
+    const cut = await projectStationCandidates(pbf);
+    projectedFile = cut.file;
+    const ids = spawnSync('osmium', ['cat', cut.file, '-f', 'opl'], {encoding: 'utf8'}).stdout
+      .trim().split('\n').map(line => line.split(' ')[0]);
+    assert.ok(ids.includes('n6'), 'a bus-only candidate is filtered by station logic, not by the projection');
+    assert.ok(ids.includes('n100'), 'the station way’s untagged node is retained');
+    assert.ok(!ids.includes('n5'), 'an unrelated signal is not given to the geometry reader');
+    return cut;
+  }});
+  assert.equal(manifest.stations, 3);
+  assert.notEqual(spawnSync('osmium', ['fileinfo', projectedFile]).status, 0);
+  const files = await readdir(join(dir, 'unprojected'), {recursive: true, withFileTypes: true});
+  for (const file of files.filter(file => file.isFile())) {
+    const name = join(file.parentPath, file.name).slice(join(dir, 'unprojected').length + 1);
+    assert.deepEqual(await readFile(join(dir, 'projected', name)), await readFile(join(dir, 'unprojected', name)), name);
+  }
   assert.deepEqual(real.counts.relationsWithoutCentre, [101]);
   // The cut-out file holds the members and their ways' nodes, and is removed.
   const cut = await osmiumSubset(join(dir, 'in.osm.pbf'), ['n4', 'w11', 'w404']);
