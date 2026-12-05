@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261203-projection-majority-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261205-station-rim-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
