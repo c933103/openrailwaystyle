@@ -1,0 +1,67 @@
+[
+  {
+    "mode": "bridge",
+    "caseName": "retained-overlap-and-fade",
+    "trace": [
+      {
+        "path": "atlasrail://active-old",
+        "lease": 1
+      },
+      {
+        "path": "atlasrail://queued-old",
+        "lease": 2
+      },
+      {
+        "path": "atlasrail://shared",
+        "lease": 3
+      },
+      {
+        "path": "atlasrail://shared",
+        "lease": 4
+      },
+      {
+        "path": "atlasrail://fade-parent",
+        "lease": 5
+      }
+    ],
+    "starts": [
+      "https://local.fake/active-old",
+      "https://local.fake/shared",
+      "https://local.fake/fade-parent"
+    ],
+    "active": 0
+  },
+  {
+    "mode": "bridge",
+    "caseName": "late-envelope",
+    "trace": [
+      {
+        "path": "atlasrail://late-only",
+        "lease": 1
+      }
+    ],
+    "starts": [],
+    "active": 0
+  },
+  {
+    "mode": "bridge",
+    "caseName": "removed-before-transform",
+    "trace": [],
+    "starts": [],
+    "active": 0
+  },
+  {
+    "mode": "bridge",
+    "caseName": "retained-overzoom",
+    "trace": [
+      {
+        "path": "atlasrail://overzoom-parent-used",
+        "lease": 1
+      }
+    ],
+    "starts": [
+      "https://local.fake/overzoom-parent-used"
+    ],
+    "active": 0
+  }
+]

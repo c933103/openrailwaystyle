@@ -1,0 +1,77 @@
+[
+  {
+    "mode": "old",
+    "caseName": "retained-overlap-and-fade",
+    "trace": [
+      {
+        "path": "atlasrail://active-old",
+        "lease": null
+      },
+      {
+        "path": "atlasrail://queued-old",
+        "lease": null
+      },
+      {
+        "path": "atlasrail://shared",
+        "lease": null
+      },
+      {
+        "path": "atlasrail://shared",
+        "lease": null
+      },
+      {
+        "path": "atlasrail://fade-parent",
+        "lease": null
+      }
+    ],
+    "starts": [
+      "https://local.fake/active-old",
+      "https://local.fake/queued-old",
+      "https://local.fake/shared",
+      "https://local.fake/fade-parent"
+    ],
+    "active": 0
+  },
+  {
+    "mode": "old",
+    "caseName": "late-envelope",
+    "trace": [
+      {
+        "path": "atlasrail://late-only",
+        "lease": null
+      }
+    ],
+    "starts": [
+      "https://local.fake/late-only"
+    ],
+    "active": 0
+  },
+  {
+    "mode": "old",
+    "caseName": "removed-before-transform",
+    "trace": [
+      {
+        "path": "atlasrail://transform-gated",
+        "lease": null
+      }
+    ],
+    "starts": [
+      "https://local.fake/transform-gated"
+    ],
+    "active": 0
+  },
+  {
+    "mode": "old",
+    "caseName": "retained-overzoom",
+    "trace": [
+      {
+        "path": "atlasrail://overzoom-parent-used",
+        "lease": null
+      }
+    ],
+    "starts": [
+      "https://local.fake/overzoom-parent-used"
+    ],
+    "active": 0
+  }
+]
