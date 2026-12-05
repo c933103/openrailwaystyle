@@ -1,8 +1,8 @@
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261205-track-worker-shared-1';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261205-track-worker-shared-1';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261205-search-independent-1';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261205-search-independent-1';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261205-track-worker-shared-1';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261205-track-worker-shared-1';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261205-search-independent-1';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261205-search-independent-1';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -73,6 +73,14 @@ const stationIdentity = (row, defaultType) => {
   return ['node', 'way', 'relation'].includes(type) && typeof number === 'string' &&
     /^[1-9][0-9]*$/.test(number) ? {type, number} : null;
 };
+// A later provider may represent the exact same station at a slightly
+// different point. Preserve focus only on the same typed OSM object, following
+// the same omitted-type convention as searchResults for facilities.
+export function searchResultKey(group, row) {
+  const identity = stationIdentity(row, group === 'rail' ? 'node' : undefined);
+  return JSON.stringify(identity ? [group, identity.type, identity.number] :
+    [group, row.osm_type || '', row.id ?? '', row.name ?? '', row.longitude, row.latitude]);
+}
 const stationRef = row => [row.railway_ref, row['railway:ref'], row.ref]
   .find(value => typeof value === 'string' && value.trim())?.trim();
 const stationText = value => typeof value === 'string' ? value.trim() : '';
@@ -598,7 +606,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261205-track-worker-shared-1';
+export {ownerColor} from './owner-color.mjs?v=20261205-search-independent-1';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the

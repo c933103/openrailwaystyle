@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createServer} from 'node:http';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
@@ -10,6 +10,11 @@ import {launchBrowser} from './browser.mjs';
 import {createPreviewServer} from './serve.mjs';
 
 const engine=process.argv.includes('--firefox')?'firefox':'chromium';
+const canvas=engine==='firefox'||process.argv.includes('--canvas');
+// Replay observed cold first-party durations on loopback only. The regular
+// CI fixture stays fast; paused clocks exercise the same deadlines in unit CI.
+let replayCold=process.argv.includes('--cold-latency');
+const configuredCold=replayCold;
 const temporary=await mkdtemp(join(tmpdir(),'atlas-search-browser-'));
 const packRoot=join(temporary,'packs');
 const records=[
@@ -26,7 +31,7 @@ const styles=createPreviewServer().listeners('request')[0];
 const packs=createPreviewServer({root:packRoot}).listeners('request')[0];
 const reads=[], unrelatedData=[];
 let refuseRange=false;
-const server=createServer((req,res)=>{
+const server=createServer(async (req,res)=>{
  const prefix='/data/station-search/';
  if(!req.url.startsWith(prefix)){
    // This check isolates search while exercising the actual UI. CI also
@@ -39,6 +44,20 @@ const server=createServer((req,res)=>{
    return styles(req,res);
  }
  reads.push({url:req.url,range:req.headers.range});
+ if(replayCold){
+   const manifest=req.url.endsWith('/manifest.json');
+   if(manifest){
+     res.writeHead(200,{'Content-Type':'application/json'});
+     res.flushHeaders();
+   }
+   const duration=req.headers.range ? 9240 : manifest ? 3100 : 2950;
+   await new Promise(resolve=>setTimeout(resolve,duration));
+   if(res.destroyed)return;
+   if(manifest){
+     res.end(await readFile(join(packRoot,'manifest.json')));
+     return;
+   }
+ }
  req.url='/'+req.url.slice(prefix.length);
  if(refuseRange&&req.headers.range){
    res.writeHead(200,{'Content-Type':'application/octet-stream'});res.end('ignored range');return;
@@ -56,6 +75,7 @@ const slow=new Promise(r=>{release=r;});
 try{
   browser=await launchBrowser({engine,...prefs,timeout:15000});
   const context=await browser.newContext({viewport:{width:1100,height:800},reducedMotion:'reduce'});
+  if(canvas&&engine!=='firefox')await context.addInitScript(()=>localStorage.setItem('atlas_disable_webgl','1'));
   await context.route(u=>u.origin!==origin,async route=>{
    const url=new URL(route.request().url());
    const station=url.hostname==='api.openrailwaymap.org'&&url.pathname.includes('facility');
@@ -73,15 +93,20 @@ try{
     if(ownSearch(request.url()))searchTraffic.push({path:new URL(request.url()).pathname,failure:request.failure()?.errorText});
   });
   await page.goto(origin+'/?language=en#3/0/0',{waitUntil:'domcontentloaded',timeout:15000});
-  const selector=engine==='firefox'?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas';
+  const selector=canvas?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas';
   await page.locator(selector).waitFor({timeout:15000});
   await page.waitForFunction(()=>document.body.dataset.appStarted==='true',null,{polling:50});
   assert.equal(reads.length,0,'no index fetch before submitting a search');
   const input=page.locator('#search-input'), status=page.locator('#search-status');
-  await input.fill('Taoyuan'); await input.press('Enter');
+  await input.fill('Taoyuan'); const started=Date.now(); await input.press('Enter');
   const row=page.locator('#search-results button').filter({hasText:'Taoyuan HSR Station'});
-  await row.waitFor({timeout:3500});
-  assert.match(await status.innerText(),/while other sources load/);
+  await row.waitFor({timeout:configuredCold?22_000:3500});
+  const matchedAfterMs=Date.now()-started;
+  replayCold=false;
+  if(configuredCold){
+    assert.ok(matchedAfterMs>=15_000,'after both external provider deadlines');
+    assert.match(await status.innerText(),/station search and place search unavailable/);
+  }else assert.match(await status.innerText(),/while other sources load/);
   assert.equal(await page.locator('#search-results button').count(),2);
   assert.equal(reads.filter(x=>x.range).length,1);
   const packed=reads.find(x=>x.range);assert.match(packed.range,/^bytes=\d+-\d+$/);
@@ -93,7 +118,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('#search-status')?.textContent?.includes('Search is unavailable')||
     document.querySelector('#search-status')?.textContent?.includes('Atlas station index unavailable'),null,{polling:50,timeout:8500});
   assert.ok(await page.locator('#search-results').isHidden(),'no phantom rows from a full or misranged response');
-  console.log('PASS '+engine+': real Atlas entry shows two off-screen names before external failures, no startup index traffic, one exact range, early selection stays closed, full-file reply rejected.');
+  console.log('PASS '+engine+' '+(canvas?'Canvas':'WebGL')+' at '+matchedAfterMs+'ms: real Atlas entry shows two off-screen names independently of external failures, no startup index traffic, one exact range, early selection stays closed, full-file reply rejected.');
 }catch(error){
   console.error(JSON.stringify({engine,reads,searchTraffic,isolatedDataRequests:unrelatedData.length,errors:errors.slice(0,8),
     status:await page?.locator('#search-status').textContent({timeout:500}).catch(()=>null)}));
