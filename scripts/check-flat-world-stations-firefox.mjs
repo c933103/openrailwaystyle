@@ -126,11 +126,20 @@ try{
         window.stationLabels=new Set();
         window.curatedMarker=false;
         window.curatedRing=null;
-        const arc=CanvasRenderingContext2D.prototype.arc;
+        // Observe the opacity supplied by the painter before conversion to
+        // the browser's native Canvas representation; pixels below remain
+        // an independent witness that the marker really rendered.
+        const canvas2d=CanvasRenderingContext2D.prototype;
+        const alpha=Object.getOwnPropertyDescriptor(canvas2d,'globalAlpha');
+        const assignedAlpha=new WeakMap();
+        Object.defineProperty(canvas2d,'globalAlpha',{...alpha,set(value){
+          assignedAlpha.set(this,value);alpha.set.call(this,value);
+        }});
+        const arc=canvas2d.arc;
         CanvasRenderingContext2D.prototype.arc=function(x,y,radius,...args){
           if(this.canvas.matches?.('canvas.atlas-flat-preview')&&Math.abs(x-384)<2&&Math.abs(y-320)<2&&radius>0){
             window.curatedMarker=true;
-            window.curatedRing={diameter:2*radius+this.lineWidth,stroke:this.lineWidth,alpha:this.globalAlpha};
+            window.curatedRing={diameter:2*radius+this.lineWidth,stroke:this.lineWidth,alpha:assignedAlpha.get(this),nativeAlpha:this.globalAlpha};
           }
           return arc.call(this,x,y,radius,...args);
         };
@@ -278,7 +287,8 @@ try{
         // diameter independently of how much of it is assigned to the rim.
         const initial=await p.evaluate(()=>window.curatedRing);
         assert.ok(Math.abs(initial?.diameter-1.15)<0.001,'initial ring has the z4 railway width');
-        assert.ok(initial.stroke>=.32&&initial.alpha===.88,'the current marker has the high-contrast rim');
+        assert.ok(initial.stroke>=.32&&initial.alpha===.88,
+          'the current marker has the high-contrast rim: '+JSON.stringify(initial));
         await p.evaluate(hash=>{window.curatedRing=null;location.hash=hash;},'#5/'+lat+'/9.140625');
         const expected=1.15+(1.8-1.15)/3;
         await p.waitForFunction(d=>Math.abs(window.curatedRing?.diameter-d)<0.001&&
