@@ -14,6 +14,7 @@
 // (scripts/data-source.mjs); complete only when the assembly covers every
 // planned region and gap tile.
 import {execFile} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
@@ -25,6 +26,7 @@ import {readElements} from './extract-elements.mjs';
 import {overpassCentre} from './osm-centre.mjs';
 import {stationElement, stationRecords} from './station-acquisition.mjs';
 import {stationOverviewData} from './station-overview.mjs';
+import {stationSearchSource, STATION_SEARCH_SOURCE_FILE} from './station-search-source.mjs';
 
 const MODES = ['train', 'subway', 'light_rail', 'tram', 'monorail', 'funicular'];
 // What stationRegionQuery selects, element by element.
@@ -88,7 +90,13 @@ export async function buildExtractStationPoints(pbf, report, out, {read = readEl
     await writeFile(join(out, path), bytes);
   }
   await writeFile(join(out, 'index.json'), `${JSON.stringify(tiles.index)}\n`);
-  await writeFile(join(out, 'stations.json.gz'), gzipSync(JSON.stringify(records), {level: 6}));
+  const stationsBytes = gzipSync(JSON.stringify(records), {level: 6});
+  await writeFile(join(out, 'stations.json.gz'), stationsBytes);
+  // Search data needs the source names before the tile/record projection
+  // discards them. This file stays out of the web deployment.
+  const searchSource = stationSearchSource(records, elements);
+  searchSource.origin = {index: report.index, storageHash: createHash('sha256').update(stationsBytes).digest('hex')};
+  await writeFile(join(out, STATION_SEARCH_SOURCE_FILE), gzipSync(JSON.stringify(searchSource), {level: 6}));
   const complete = coversWorld(report);
   // The fields the site checks of a station snapshot (site.yml), with the
   // assembly's regions as the completed ones.
