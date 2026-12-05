@@ -1,0 +1,73 @@
+{
+  "generation": "86deea88516f5ea34d77775e32b53c91126e0ae6dd095c9065830d73037f2720",
+  "ledger": [
+    {
+      "baseline": false,
+      "flat": false,
+      "mobile": false,
+      "station": "https://www.openstreetmap.org/node/11329319854",
+      "track": "https://www.openstreetmap.org/way/1352560859",
+      "counts": [
+        10,
+        23,
+        4,
+        21
+      ],
+      "coldRequests": 51,
+      "coldBytes": 193474,
+      "requests": 87,
+      "bytes": 479530,
+      "orm": 0
+    },
+    {
+      "baseline": false,
+      "flat": true,
+      "mobile": false,
+      "station": "https://www.openstreetmap.org/node/11329319854",
+      "track": "https://www.openstreetmap.org/way/1352560858",
+      "counts": [
+        4,
+        10,
+        23,
+        21
+      ],
+      "coldRequests": 51,
+      "coldBytes": 193474,
+      "requests": 77,
+      "bytes": 474812,
+      "orm": 0
+    },
+    {
+      "baseline": false,
+      "flat": false,
+      "mobile": true,
+      "station": "https://www.openstreetmap.org/node/11329319854",
+      "track": "https://www.openstreetmap.org/way/1352560859",
+      "counts": [
+        23,
+        21
+      ],
+      "coldRequests": 46,
+      "coldBytes": 187369,
+      "requests": 69,
+      "bytes": 457987,
+      "orm": 0
+    },
+    {
+      "baseline": false,
+      "flat": true,
+      "mobile": true,
+      "station": "https://www.openstreetmap.org/node/11329319854",
+      "track": "https://www.openstreetmap.org/way/1352560858",
+      "counts": [
+        23,
+        21
+      ],
+      "coldRequests": 46,
+      "coldBytes": 187369,
+      "requests": 64,
+      "bytes": 455345,
+      "orm": 0
+    }
+  ]
+}
