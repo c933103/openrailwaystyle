@@ -1,6 +1,11 @@
 const mercatorX = longitude => (longitude + 180) / 360;
 const mercatorY = latitude => (180 - (180 / Math.PI * Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360)))) / 360;
 
+const flatDetailSteps = detail => Number.isInteger(detail) ? Math.max(0,Math.min(2,detail)) : 0;
+// Same virtual style zoom as the compensated WebGL detail camera. Keep
+// the physical ground camera for projection, measurements and CSS sizes.
+export const flatStyleZoom = (camera, detail) => camera.zoom + flatDetailSteps(detail);
+
 // Apply the pinned MapLibre flat-camera policy to resolved source metadata
 // (including TileJSON bounds). No URL is constructed or request issued here.
 export function planFlatSourceTiles(camera, {
@@ -15,7 +20,7 @@ export function planFlatSourceTiles(camera, {
   }
   const adjusted = camera.zoom + Math.log2(512 / tileSize);
   const base = type === 'vector' ? Math.floor(adjusted) : Math.round(adjusted);
-  const extra = Number.isInteger(detail) ? Math.max(0,Math.min(2,detail)) : 0;
+  const extra = flatDetailSteps(detail);
   const desired = Math.max(0,base+extra);
   if (desired < minzoom) return [];
   let z = Math.min(desired,maxzoom), visible;

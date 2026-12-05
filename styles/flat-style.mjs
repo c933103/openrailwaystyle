@@ -32,8 +32,8 @@ export function compileFlatGeometryStyle(layer) {
       return layer.layout?.visibility !== 'none' &&
         zoom >= (layer.minzoom ?? -Infinity) && zoom < (layer.maxzoom ?? Infinity);
     },
-    resolve(global, feature, state = {}, canonical) {
-      if (!filter(global,feature,canonical)) return null;
+    resolve(global, feature, state = {}, canonical, filterGlobal=global) {
+      if (!filter(filterGlobal,feature,canonical)) return null;
       const paint = {type};
       for (const [key, expression] of compiled) paint[key] = expression.evaluate(global,feature,state,canonical);
       for (const key of ['color','strokeColor']) {
