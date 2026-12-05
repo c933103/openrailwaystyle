@@ -1,0 +1,64 @@
+{
+  "knownPublishedStations": 193387,
+  "pairedSidecarRows": 153392,
+  "recordsSha256": "0963d6e7cd413b758899be314560d94de42df76d690e6616a65fb2da4c1c1bb9",
+  "aliasSha256": "557cab542a66ad754683943232ca32ee14920dbf6c13cd8be68e1bd3f55ac505",
+  "manifest": {
+    "schema": 1,
+    "generation": "11171edd424bc7d1ecc5b7c701084988fceaa748841c7c9c48662ad7426133d0",
+    "extract": "20261202T111435Z-46842231419",
+    "generated": "2026-12-05T18:40:33.612Z",
+    "rows": 190218,
+    "keys": 138315,
+    "broad": 106,
+    "exactKeys": 15633,
+    "bytes": 103821602,
+    "directoryBytes": 4388597,
+    "cap": 98304,
+    "maxBucketBytes": 97707
+  },
+  "accepted": [
+    {
+      "lang": "name:en",
+      "id": "node-10000593685",
+      "label": "Baganuur",
+      "candidates": 162,
+      "transfer": "bytes=884845-894366"
+    },
+    {
+      "lang": "name:ja",
+      "id": "node-10000593685",
+      "label": "バガヌール",
+      "candidates": 3,
+      "transfer": "bytes=524336-524709"
+    },
+    {
+      "lang": "name:zh",
+      "id": "node-10000596505",
+      "label": "巴嘎杭盖",
+      "candidates": 2,
+      "transfer": "bytes=730590-730881"
+    },
+    {
+      "lang": "name:ko",
+      "id": "node-10011462669",
+      "label": "사쿄야마",
+      "candidates": 1,
+      "transfer": "bytes=880683-880967"
+    },
+    {
+      "lang": "name:ru",
+      "id": "node-1002023257",
+      "label": "Прущ-Поморский",
+      "candidates": 1670,
+      "transfer": "bytes=258784-328518"
+    },
+    {
+      "lang": "name:fr",
+      "id": "node-10003989292",
+      "label": "Institut d'Eduducation Physique et Sportive",
+      "candidates": 94,
+      "transfer": "bytes=726383-732792"
+    }
+  ]
+}
