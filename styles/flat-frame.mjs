@@ -38,7 +38,9 @@ export function compileFlatFrame(layers) {
   });
   return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,styleZoom=camera.zoom} = {}) {
     const unsupported = [];
-    const global = {zoom:camera.zoom};
+    // Keep paint and layout sizes on the ground camera. A style filter
+    // determines feature membership at the same zoom as its layer.
+    const global = {zoom:camera.zoom}, filterGlobal = {zoom:styleZoom};
     const layerDraws = new Map(), labels=[];
     // Shared within one frame so repeated layers reuse the MVT decoding
     // for each canonical source layer and all its wrapped copies.
@@ -70,7 +72,7 @@ export function compileFlatFrame(layers) {
             if(!cached.has(name))cached.set(name,vector.layer(name));
             const features=allowFeature?cached.get(name).filter(feature=>allowFeature(id,feature,tile)):cached.get(name);
             for(const candidate of flatLabelCandidates(layer.label,features,tile,camera,global,
-              featureId=>featureState(source,name,featureId))) candidates.push(candidate);
+              featureId=>featureState(source,name,featureId),filterGlobal)) candidates.push(candidate);
           }
           labels.push({id,candidates,source,sourceLayer:layer.label.sourceLayer});
           continue;
@@ -93,7 +95,7 @@ export function compileFlatFrame(layers) {
               drawFlatVectorTile(context,camera,tile,drawFeature=>{
                 for (const feature of flatGeometryOrder(geometry,cached.get(name),global,canonical)) {
                   if(allowFeature&&!allowFeature(id,feature,tile))continue;
-                  const paint = geometry.resolve(global,feature,featureState(source,name,feature.id) ?? {},canonical);
+                  const paint = geometry.resolve(global,feature,featureState(source,name,feature.id) ?? {},canonical,filterGlobal);
                   if (!paint)continue;
                   if(currentStationPaint){
                     paint.radius=currentStationPaint['circle-radius'];

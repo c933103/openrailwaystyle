@@ -40,7 +40,7 @@ export function compileFlatVectorQuery(layers, {include = () => true, includeFil
   return (camera, point, frame, allowFeature, styleZoom=camera.zoom) => {
     if (!point.every(Number.isFinite) || point[0]<0 || point[0]>camera.width ||
         point[1]<0 || point[1]>camera.height) return [];
-    const hits=[],seen=new Map(),cache=new Map(),global={zoom:camera.zoom};
+    const hits=[],seen=new Map(),cache=new Map(),global={zoom:camera.zoom},filterGlobal={zoom:styleZoom};
     const clampLongitude = lng => ((lng+180)%360+360)%360-180;
     for (const layer of order) {
       if (!layer.visibleAt(styleZoom)) continue;
@@ -63,7 +63,7 @@ export function compileFlatVectorQuery(layers, {include = () => true, includeFil
         for (const feature of flatGeometryOrder(layer,decoded.get(layer.sourceLayer),global,canonical,true)) {
           const polygonOutline=layer.type==='line'&&layer.id==='platform-outlines'&&feature.type===3;
           if (!polygonOutline&&({circle:1,line:2,fill:3}[layer.type])!==feature.type||allowFeature&&!allowFeature(layer.id,feature,tile)) continue;
-          const paint=layer.resolve(global,feature,{},canonical);
+          const paint=layer.resolve(global,feature,{},canonical,filterGlobal);
           if (!paint) continue;
           const paths=feature.paths.filter(path=>path.length>0).map(path=>path.map(({x,y})=>{
             const nx=x/feature.extent,ny=y/feature.extent;
