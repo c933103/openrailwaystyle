@@ -5,6 +5,7 @@ import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import {readFile} from 'node:fs/promises';
 import {createExpression} from '@maplibre/maplibre-gl-style-spec';
+import {compileFlatFrame} from '../styles/flat-frame.mjs';
 import {MODES,stationMarkerDiameter} from '../styles/map-model.mjs';
 import {encodeBundle} from '../styles/tile-bundles.mjs';
 import {
@@ -72,7 +73,7 @@ test('all-view station paint survives serialized reloads without restoring overs
   const original=structuredClone(layer),ordinary=paintForView(layer,'infrastructure',7.8);
   const service=paintForView(layer,'service',7.8);
   assert.equal(service['circle-opacity'],0,'a station must not fill over thematic colours');
-  assert.equal(service['circle-stroke-opacity'],0.55);
+  assert.equal(service['circle-stroke-opacity'],layer.id==='station-former-dots'?.55:.88);
   assert.equal(service['circle-stroke-color'],ordinary['circle-stroke-color']);
   Object.assign(layer.paint,service);
   const serialized=JSON.parse(JSON.stringify(layer));
@@ -102,6 +103,26 @@ test('outer station diameter equals the generated standard line width in every v
   assert.equal(stationMarkerDiameter(mode,zoom),width);
   assert.equal(paint['circle-opacity'],0);
  }
+});
+
+test('regional and detailed current markers get a more visible rim in Canvas without enlarging or filling them',()=>{
+  const byView=createStationViewPaint();
+  for(const [z,id,minStroke] of [[6.7,'station-world-dots',.48],[12.8,'station-stations-dots',.59]]){
+    const layer={id,type:'circle',source:'stations','source-layer':'markers',
+      paint:{'circle-opacity':0,'circle-stroke-opacity':.55,'circle-stroke-width':.2}};
+    const paint=byView(layer,'infrastructure',z);
+    assert.ok(paint['circle-stroke-width']>=minStroke);
+    assert.ok(paint['circle-radius']>=stationMarkerDiameter('infrastructure',z)*.22-1e-12);
+    const frames=[];
+    const ctx={globalAlpha:1, save(){}, restore(){}, clearRect(){}, transform(){},
+      beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},
+      arc(){},fill(){assert.fail('station must stay hollow');},
+      stroke(){frames.push([this.lineWidth,this.globalAlpha]);}};
+    const tile={x:0,y:0,z:0},vector={layer:()=>[{type:1,extent:8,properties:{},paths:[[{x:4,y:4}]]}]};
+    compileFlatFrame([layer])(ctx,{zoom:z,width:100,height:100,tileTransform:()=>[100,0,0,100,0,0]},
+      new Map([['stations',[{tile,vector}]]]),{stationPaint:(value,zoom)=>byView(value,'infrastructure',zoom)});
+    assert.deepEqual(frames,[[paint['circle-stroke-width'],.88]]);
+  }
 });
 
 test('incomplete, missing and tampered snapshots never install a map source',async()=>{
