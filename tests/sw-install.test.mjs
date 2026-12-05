@@ -40,7 +40,7 @@ const atlas3MapLibre=Buffer.from(buildAtlas3Text(
 // at headers, but its slot is only released when the response body is consumed.
 // highWaterMark:0 makes this distinction explicit instead of eagerly buffering
 // every mock response (which would hide the installation deadlock).
-function startWorker({version = 'new', fail = '', stores = new Map(), code = source, rejectExternal = false, noLegacyCrypto = false, assetBodies = new Map(), canvasEntry = false} = {}) {
+function startWorker({version = 'new', fail = '', stores = new Map(), code = source, rejectExternal = false, noLegacyCrypto = false, assetBodies = new Map(), canvasEntry = false, stampResponseUrls = false} = {}) {
   const handlers = new Map(), queue = [], writes = [], requests = [];
   const counts = {active: 0, peak: 0, started: 0, finished: 0};
   let offline = false, skipped = false, claimed = false;
@@ -49,7 +49,14 @@ function startWorker({version = 'new', fail = '', stores = new Map(), code = sou
       if (!stores.has(name)) stores.set(name, new Map());
       const data = stores.get(name);
       return {
-        async match(key) { return data.get(keyOf(key))?.clone(); },
+        async match(key) {
+          const response = data.get(keyOf(key))?.clone();
+          // Network Responses retain their URL through Cache Storage. Let
+          // targeted tests opt into it; other mocks keep their old behavior.
+          const url = response?.headers.get('x-fixture-url');
+          if (stampResponseUrls && url) Object.defineProperty(response, 'url', {value:url});
+          return response;
+        },
         async put(key, response) {
           writes.push({key: keyOf(key), active: counts.active});
           // Keep the response's status and headers as well as its complete body.
@@ -1152,4 +1159,35 @@ test('traditional Mongolian picker upgrades the cached shell without evicting ex
     assert.equal(next.requests.filter(url=>url===scope+path+'?v='+version).length,1);
   }
   assert.deepEqual(await next.stores.get(`atlas-shell-${generation}`).get(scope+'__versions').clone().json(),[version,previous]);
+});
+
+
+test('a fully committed repeat does not rewrite cached asset bytes, but repairs missing and stale aliases', async () => {
+  const version='unchanged-shell', path='app.mjs', plain=scope+path, pinned=plain+'?v='+version;
+  const worker=startWorker({version,canvasEntry:true,stampResponseUrls:true});
+  await bounded(worker.lifecycle('install'));
+  await worker.lifecycle('activate');
+  const store=worker.stores.get(`atlas-shell-${generation}`);
+  const resume=async()=>{
+    const putStart=worker.writes.length, fetchStart=worker.requests.length;
+    const html=await bounded(worker.request('',true));
+    assert.match(await html.text(),/unchanged-shell/);
+    return {
+      assets:worker.writes.slice(putStart).map(row=>row.key).filter(key=>key!==scope&&key!==scope+'__versions'),
+      fetched:worker.requests.slice(fetchStart),
+    };
+  };
+  assert.deepEqual(await resume(),{assets:[],fetched:[scope]});
+  const parallelStart=worker.writes.length;
+  const parallel=await Promise.all([worker.request('',true),worker.request('',true)]);
+  for (const reply of parallel) assert.match(await reply.text(),/unchanged-shell/);
+  assert.ok(worker.writes.slice(parallelStart).every(({key})=>key===scope||key===scope+'__versions'));
+  store.set(plain,new Response('other generation',{headers:{'x-fixture-url':plain+'?v=bad'}}));
+  assert.deepEqual(await resume(),{assets:[plain],fetched:[scope]});
+  assert.equal(await store.get(plain).clone().text(),`${version}: ${pinned}`);
+  store.delete(pinned);
+  assert.deepEqual(await resume(),{assets:[pinned,plain],fetched:[scope,pinned]});
+  worker.setOffline();
+  assert.match(await (await worker.request('',true)).text(),/unchanged-shell/);
+  assert.equal(await (await worker.request(path+'?v='+version)).text(),`${version}: ${pinned}`);
 });
