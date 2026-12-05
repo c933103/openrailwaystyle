@@ -26,7 +26,6 @@ const BARE_STATION = 100;   // metres around a station point with no area
 const DOMINATED = 60;       // metres: a smaller group's label this near a larger group's is left out
 const REPEAT = 200;         // metres: a label repeating a count this near is left out
 
-const read = data => data?.byteLength ? new VectorTile(new Pbf(new Uint8Array(data))) : null;
 // Composite bytes are shared, but each input retains its logical layer identity.
 const layersOf = (tile, name) => tile?.layers[name] ? [tile.layers[name]] : [];
 
@@ -47,7 +46,7 @@ const first = points => points.reduce((a, b) => (b.y < a.y || (b.y === a.y && b.
 const around = tiles => Array.isArray(tiles) ? tiles : tiles ? [{dx: 0, dy: 0, data: tiles}] : [];
 // (Map.groupBy is newer than the browsers the worker is built for.)
 const groupBy = (list, keyOf) => list.reduce((groups, item) => { const key = keyOf(item); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(item); return groups; }, new Map());
-function stationZones(areas, stations, extent) {
+function stationZones(areas, stations, extent, read) {
   const points = [], zones = [], seen = new Set();
   for (const {dx, dy, data} of around(stations)) for (const layer of layersOf(read(data), 'standard_railway_text_stations')) {
     const scale = extent / layer.extent;
@@ -111,6 +110,14 @@ function stationZones(areas, stations, extent) {
 // Returns {extent, points: [{x, y, tracks, tunnel, station}]} in the tile's
 // units.
 export function countTile({tiles, areas = null, stations = null}, y) {
+  // A worker task reads a physical MVT once, even if two logical source
+  // layers or the extent probe consume it. Never reuse parser state across jobs.
+  const decoded = new Map();
+  const read = data => {
+    if (!data?.byteLength) return null;
+    if (!decoded.has(data)) decoded.set(data, new VectorTile(new Pbf(new Uint8Array(data))));
+    return decoded.get(data);
+  };
   const centre = tiles.find(t => !t.dx && !t.dy);
   const extent = layersOf(read(centre?.data), 'railway_line_high')[0]?.extent || 4096;
   const byId = new Map(), lines = [];
@@ -136,7 +143,7 @@ export function countTile({tiles, areas = null, stations = null}, y) {
   // still count at stations).
   for (const index of stubs(lines, metres, extent, new Set(tiles.filter(t => t && t.data).map(t => `${t.dx},${t.dy}`)))) lines[index].main = false;
   const {points} = countTracks(lines, metres, {probe: i => lines[i].inside});
-  const {zones, bare} = stationZones(areas, stations, extent), radius = BARE_STATION / metres, dominated = DOMINATED / metres, repeat = REPEAT / metres;
+  const {zones, bare} = stationZones(areas, stations, extent, read), radius = BARE_STATION / metres, dominated = DOMINATED / metres, repeat = REPEAT / metres;
   shareLines(zones, lines, metres);
   // A station with no area: the tracks within BARE_STATION of its point.
   const circles = bare.filter(st => st.own).map(st => ({inside: (x, y) => Math.hypot(x - st.x, y - st.y) <= radius, groups: [st.group]}));

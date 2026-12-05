@@ -259,11 +259,11 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       // can we prove there is no track input; station geometry then cannot
       // produce a track count on its own.
       if (!tiles.some(t => t && tileHasFeatures(t.data))) return {tiles,areas:[],stations:[],y};
-      const [areas, stations] = await Promise.all([
-        around('standard_railway_grouped_station_areas'),
-        around('standard_railway_text_stations'),
-      ]);
-      return {tiles,areas,stations,y};
+      // One unlocalized physical composite carries both logical layers.
+      // Preserve raw names for counting (label-language variants are not
+      // interchangeable); the worker still reads each layer independently.
+      const stationInputs = await around('standard_railway_text_stations');
+      return {tiles,areas:stationInputs,stations:stationInputs,y};
   },()=>new Worker(new URL(`track-worker.js${new URL(import.meta.url).search}`, import.meta.url)));
   maplibregl.addProtocol('atlastracks', async (params, controller) => {
     const coordinates = tileCoordinates(params.url);
