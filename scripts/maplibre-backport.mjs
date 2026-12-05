@@ -14,6 +14,17 @@ export async function verifyMapLibreBackportSource(root = 'node_modules/maplibre
   assert.equal(createHash('sha256').update(mapBytes).digest('hex'),
     'a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901');
   const map = JSON.parse(mapBytes), index = map.sources.indexOf('../src/util/dom.ts');
+  const demandSources = [
+    ['src/source/vector_tile_source.ts', '56c194decefe9278c8ad7d12529ce505b06730ee7ce79d83c4ad17b8a64966e5'],
+    ['src/source/vector_tile_worker_source.ts', 'abf4253185c46ed604b46d6ffc7e499a2997d091a3a848e8b5d942b1047d30ef'],
+    ['src/tile/tile_manager.ts', '85eb7378a8e127d8d99c931899c2c87a49dd388f0c538ff74647a2972ee326ce'],
+    ['src/util/ajax.ts', '6218f2bebd558afd5ae92b256a44bbdc5428be0b55d203f4882a32e5a08aa557'],
+  ];
+  for (const [path, sha256] of demandSources) {
+    const raw = await readFile(`${root}/${path}`);
+    assert.equal(createHash('sha256').update(raw).digest('hex'), sha256, path);
+    assert.equal(map.sourcesContent[map.sources.indexOf(`../${path}`)], raw.toString('utf8'), path);
+  }
   assert.ok(index >= 0);
   assert.equal(map.sourcesContent[index], source.toString('utf8'));
   const original = 'for (const {name, value} of elem.attributes) {';

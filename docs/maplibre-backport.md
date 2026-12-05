@@ -1,7 +1,7 @@
 # MapLibre bounded runtime repairs
 
-Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.4.js`: the official MapLibre GL
-JS 5.24.0 distribution with the GeoJSON parse repair below, the Mongolian
+Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.5.js`: the official MapLibre GL
+JS 5.24.0 distribution with ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
 label shaping repair described at the end of this document, and the attribution fix from upstream commit
 [`1da69f3cd913a39fa948708e01478663bf48bc27`](https://github.com/maplibre/maplibre-gl-js/commit/1da69f3cd913a39fa948708e01478663bf48bc27).
 This is a locally patched 5.24.0 runtime, **not** the official 6.4.1 release.
@@ -17,9 +17,7 @@ The [v6 migration](https://github.com/maplibre/maplibre-gl-js/releases/tag/v6.0.
 changes UMD loading to ESM, requires WebGL2, removes `map.transform` used by
 Atlas's polar/globe navigation, and changes the missing-style-image callback.
 Those changes warrant a separate compatibility migration. This bounded fix
-retains the v5 renderer API and WebGL support. Only the two reviewed method bodies are changed,
-plus the Mongolian shaping hooks, which are inert for text without
-Mongolian letters.
+retains the v5 renderer API and WebGL support. The repairs are bounded to the reviewed distribution anchors and leave unrelated sources unchanged.
 The npm version and lock integrity stay unchanged; no transitive override or
 unrelated test-tooling migration is included.
 
@@ -31,14 +29,14 @@ It also verifies the original TypeScript sanitizer and distribution source map,
 and requires the map's embedded sanitizer source to match that TypeScript.
 The exact source edit is `Array.from(elem.attributes)` in the attribute-removal
 loop, matching the upstream commit. Its compiled counterpart is changed once;
-the stale source-map URL is removed. The GeoJSON worker method is the only additional distribution edit. Its original TypeScript and source-map content are also verified.
+the stale source-map URL is removed. The original TypeScript and matching source-map content for the GeoJSON and vector demand repairs are also verified.
 
 The separate [hidden-layer clipping guard](rendering.md#hidden-layer-tile-clipping)
 is installed by the application on its own painter instance. It does not change
 these bounded distribution repairs.
 
 The shared `backportMapLibre524` helper checks both hashes and the unique
-replacement count. Only the exact upstream distribution and exact previous atlas.3 distribution are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
+replacement count. Only the exact upstream, atlas.3 and atlas.4 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
 binary. Generated vendor files remain uncommitted. A successful build removes
 the obsolete original JavaScript artifact from reused output directories.
 
@@ -46,7 +44,8 @@ the obsolete original JavaScript artifact from reused output directories.
 | --- | --- |
 | Upstream 5.24.0 JavaScript | `45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb` |
 | Previous atlas.3 JavaScript | `a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed` |
-| Current atlas.4 JavaScript | `d0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150` |
+| Previous atlas.4 JavaScript | `d0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150` |
+| Current atlas.5 JavaScript | `d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c` |
 | Original `src/source/geojson_worker_source.ts` | `ede54a37fe4e9a5ba5a80941127ed5942d0d9d77ad921af3138c46d488b3cb14` |
 | Original `src/util/dom.ts` | `185a0ae3e1f09e40d3cfa2b40fa863be7b814526cea45479e89e38545c932364` |
 | Original distribution source map | `a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901` |
@@ -164,3 +163,7 @@ unavailable crypto, plus actual attribution controls before/after a style reload
 Existing fixture browser checks cover globe/polar custom layers, workers and
 rendering. Executed results and any environment limitations are recorded in the
 PR; listing these checks here does not assert that a particular run passed.
+
+## Ordered Atlas vector reads
+
+Each Atlas rail/text tile load is ordered before the asynchronous request transform. Only a currently needed generation may start its provider read, update the main-thread tile, or change the worker’s decoded tile cache. Tile removal retires that tile’s reads, not other tiles sharing the same URL in the request pool. This uses no viewport timer and does not modify Canvas. The mounted Chrome fixture in `scripts/check-maplibre-vector-demand-browser.mjs` exercises two out-of-order transforms, a rejected stale transform, and two already-admitted replies followed by a layout-only reload. It checks both the reported features and actual WebGL pixels because the rendered-query data alone can conceal a stale worker repaint.
