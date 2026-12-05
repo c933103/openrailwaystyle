@@ -27,6 +27,12 @@ The migration regression manifest in `tests/fixtures/style-composition-baseline.
 
 The map uses Canvas 2D automatically when WebGL cannot start. Use **Settings → Disable WebGL** to choose it on a browser that supports WebGL; the preference stays on that browser. Clearing it retries WebGL where available. In 2D mode the globe and pitched terrain mesh are unavailable; flat hillshade and contours still work. The installed app can reopen its saved interface and edit local drawings without the network, but that does not cache all remote maps or data for offline use.
 
+**More detail** evaluates layer visibility at ground zoom plus the chosen detail
+level in both renderers. In Canvas 2D, source selection, drawing and picking
+share that layer zoom, while projection, measurements and CSS stroke sizes
+retain the ground camera. Returning to normal detail hides and no longer
+requests layers below their thresholds.
+
 For the 2D map, the Terrain setting paints a map-anchored
 approximation of the existing hillshade in the same layer order. It computes
 uphill and downhill illumination from the shared repaired elevations rather
