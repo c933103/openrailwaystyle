@@ -265,18 +265,26 @@ let browser;
 try {
   browser=chromiumSwitch ? await launchBrowser({executablePath:process.env.CHROMIUM_EXECUTABLE})
     : await firefox.launch({headless:true,executablePath:process.env.FIREFOX_EXECUTABLE,firefoxUserPrefs:{'webgl.disabled':true}});
-  const fresh=async (off=false,heights=false,painterFault=false,hasTouch=false)=>{
+  const fresh=async (off=false,heights=false,painterFault=false,hasTouch=false,leanFault=null)=>{
     const context=await browser.newContext({viewport:{width:700,height:440},deviceScaleFactor:chromiumSwitch?1:3,hasTouch,serviceWorkers:'block'});
-    await context.addInitScript(({off,painterFault})=>{
+    await context.addInitScript(({off,painterFault,leanFault})=>{
       if(!localStorage.getItem('atlas_view')) localStorage.setItem('atlas_view',JSON.stringify({c:[0,0],z:0,b:0,p:0,g:false,t:false}));
       if(off&&localStorage.getItem('atlas_disable_webgl')===null) localStorage.setItem('atlas_disable_webgl','1');
       window.atlasTestIncomingWork=sessionStorage.getItem('atlas_renderer_work_v1');
       const get=HTMLCanvasElement.prototype.getContext;
       window.webglAttempts=[];
+      window.webglProbes=[];
       window.atlasTestPaintContext=null;
       HTMLCanvasElement.prototype.getContext=function(type,...args){
         if(type.startsWith('webgl')) {
           window.webglAttempts.push(type);
+          if (!this.matches('canvas.maplibregl-canvas')) {
+            window.webglProbes.push({type, width:this.width, height:this.height, options:args[0]??null});
+            if (leanFault && this.width===1 && args[0]) {
+              if (leanFault==='throw') throw new Error('test: minimal WebGL context refused');
+              return null;
+            }
+          }
           if(painterFault){
             if(!this.matches('canvas.maplibregl-canvas'))return {getExtension:()=>null};
             const a=args[0];
@@ -291,7 +299,7 @@ try {
           window.atlasTestPaintContext=context;
         return context;
       };
-    },{off,painterFault});
+    },{off,painterFault,leanFault});
     const page=await context.newPage();
     page.on('pageerror',error=>console.error(error.message));
     page.on('console',msg=>{if(msg.type()==='error') console.error(msg.text());});
@@ -437,11 +445,27 @@ try {
       await disabled.page.goto(origin);
       await ready(disabled.page);
       assert.equal(await disabled.page.locator('#canvas-mode-note').getAttribute('hidden'),null,'the 2D limitation notice must be enabled');
-      assert.deepEqual(await disabled.page.evaluate(()=>window.webglAttempts),['webgl2','webgl']);
+      assert.deepEqual(await disabled.page.evaluate(()=>window.webglAttempts),['webgl2','webgl','webgl2','webgl']);
       assert.ok(!paths.slice(start).some(path=>path.startsWith('/vendor/maplibre-gl-')),
         'browsers with no WebGL must not fetch either renderer asset');
       assert.equal(await disabled.page.evaluate(()=>localStorage.getItem('atlas_disable_webgl')),null);
     } finally {await disabled.context.close();}
+    for (const [failure, expected] of [
+      ['null', ['webgl2','webgl','webgl2']],
+      ['throw', ['webgl2','webgl2']],
+    ]) {
+      const retry = await fresh(false,false,true,false,failure);
+      try {
+        await retry.page.goto(origin);
+        await ready(retry.page);
+        const probes = await retry.page.evaluate(()=>window.webglProbes);
+        assert.deepEqual(probes.map(p=>p.type),expected);
+        for (const probe of probes.slice(0,-1)) assert.deepEqual(probe,{type:probe.type,width:1,height:1,options:
+          {alpha:false,depth:false,stencil:false,antialias:false,preserveDrawingBuffer:false}});
+        assert.deepEqual(probes.at(-1),{type:'webgl2',width:300,height:150,options:null});
+        assert.match(await retry.page.locator('#map-status').textContent(),/the WebGL map could not start/);
+      } finally {await retry.context.close();}
+    }
     // The narrow fault is at the actual MapLibre canvas, not the startup probe.
     let current=await fresh(false,false,true);
     const start=paths.length;
@@ -2104,7 +2128,7 @@ try {
   assert.equal(completed.geometry.coordinates.length,3);
   assert.equal(completed.properties.dash,'dotted');
   assert.equal(completed.properties.width,5);
-  assert.deepEqual(await hg.evaluate(()=>window.webglAttempts),['webgl2','webgl']);
+  assert.deepEqual(await hg.evaluate(()=>window.webglAttempts),['webgl2','webgl','webgl2','webgl']);
   await hg.getByRole('button',{name:'Measure',exact:true}).click();
   assert.equal(await hg.locator('#draw-toolbar').isVisible(),false);
   for(const point of coords)await clickAt(point);
@@ -2156,7 +2180,7 @@ try {
   current=await fresh();
   await current.page.goto(origin+'/#0/89/5');
   await current.page.locator('canvas.atlas-flat-preview').waitFor();
-  assert.deepEqual(await current.page.evaluate(()=>window.webglAttempts),['webgl2','webgl']);
+  assert.deepEqual(await current.page.evaluate(()=>window.webglAttempts),['webgl2','webgl','webgl2','webgl']);
   assert.equal(new URL(current.page.url()).hash,'#0/89/5');
   assert.deepEqual(await current.page.evaluate(()=>JSON.parse(localStorage.getItem('atlas_view')).c),[0,0]);
   assert.ok(Math.abs(Number((await current.page.locator('#map').getAttribute('data-flat-center')).split(',')[1])-85.05112878)<1e-6);
@@ -2168,7 +2192,7 @@ try {
   current=await fresh();
   await current.page.goto(origin);
   await ready(current.page).catch(async e=>{console.error(await current.page.locator("#map-status").textContent(),paths.slice(-35));throw e;});
-  assert.deepEqual(await current.page.evaluate(()=>window.webglAttempts),['webgl2','webgl']);
+  assert.deepEqual(await current.page.evaluate(()=>window.webglAttempts),['webgl2','webgl','webgl2','webgl']);
   assert.ok(!paths.some(path=>path.includes('/vendor/maplibre-gl-')));
   if (!(await current.page.locator('#settings-open').isVisible())) await current.page.locator('#controls-open').click();
   await current.page.locator('#settings-open').click();
