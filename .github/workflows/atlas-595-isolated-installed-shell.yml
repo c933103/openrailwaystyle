@@ -80,6 +80,8 @@ jobs:
               startingMode:await page.evaluate(()=>matchMedia('(display-mode: standalone)').matches)}));
             await cdp.send('PWA.install',{manifestId});
             canUninstall=true;
+            // DevTools installation defaults to a browser tab; select the real OS window mode.
+            await cdp.send('PWA.changeAppUserSettings',{manifestId,displayMode:'standalone'});
             const before=new Set(context.pages());
             const launch=await cdp.send('PWA.launch',{manifestId});
             assert.ok(launch.targetId,'browser created a native PWA launch target');
@@ -89,7 +91,8 @@ jobs:
               if(!installed)await pause(150);
             }
             assert.ok(installed,'native launched window appeared');
-            assert.equal(await installed.evaluate(()=>matchMedia('(display-mode: standalone)').matches),true);
+            await installed.waitForFunction(()=>matchMedia('(display-mode: standalone)').matches,{},{timeout:10000});
+            console.log(JSON.stringify({launch,standalone:true,windowUrl:installed.url()}));
             await installed.waitForSelector('body[data-map-ready=true]',{state:'attached',timeout:20000});
             await installed.locator('#about-open').click({timeout:6000});
             await installed.locator('#about-close').click({timeout:6000});
