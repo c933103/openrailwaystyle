@@ -22,7 +22,7 @@ per requested tile coordinate and language, subject to pooling.
 
 | Style sources | Native z | Network family and inputs | Consumers, equivalents and gaps |
 |---|---|---|---|
-| network, loadingLow, axleLow | 0–6 | standard_railway_line_low, main-line ways, stable way ID, usage/service/state/highspeed | Infrastructure and Service overview. Loading and axle transforms join Atlas way tables. Mainline reference lacks complete provider selection. |
+| network, loadingLow, axleLow | 0–6 | standard_railway_line_low, merged and simplified main-line ways, minimum constituent ID, usage/service/state/highspeed | Infrastructure and Service overview. Loading and axle transforms join Atlas way tables. Mainline reference lacks complete provider selection. |
 | speed, electric, control, gaugeLow, ownerLow | 0–6 | speed/electrification/signals/track/operator_railway_line_low respectively. Control also carries signals_railway_line_low_construction. | Speed limits, electrification/voltage/frequency, railway protection systems, gauges, operator/owner. Preserve typed values, state and joins for each overview view. |
 | railway, ownerRail, axleRail | 7–16 | railway_line_high + railway_text_km. Rail ways (including sidings and lifecycle), route memberships, milestone points with railway:position. | Detailed geometry, structures, eight views, line/value labels, inspector, way ID, colour, axle/loading joins and z14 track worker. Pilot keeps the importer's ordering and zoom selection. KM features share the bytes; baseline style has no dedicated KM display layer. |
 | stationLow, stationMed, stations | 4–6, 7, 8–16 | standard_railway_text_stations_low/med and detail station composite below. Mapped station node/way/relation, names, railway/station mode, lifecycle, stop-area members, platforms, entrances and route importance. | Localized dots/names, curated label lookup (z8), drawn-station search, inspector identity, failure fallback and track groups. z6 Med derives from four z7 children. Independent station points supply location markers and omit grouped polygons and language families. |
@@ -44,6 +44,28 @@ catalogue. Canvas retries active failed requests through its source queue.
 The pilot intercepts their shared read before provider egress, including retries.
 Facility search uses api.openrailwaymap.org and is outside this inventory.
 
+### Input and identity contracts for the remaining batches
+
+For selected objects #330 keeps all tags and referenced members, including
+untagged nodes needed for geometry. Its rail and power selectors cover most of
+the tagged objects below. A matching tag on a member does not by itself retain
+the parent relation. The inventory command prints the adapted output-field
+contract for each of the 21 sources. The pinned importer's SQL and Lua define
+the raw MVT fields and feature selection. The differences that affect later
+migrations are listed here.
+
+| Batch | Input and geometry | Identity, output and remaining acceptance |
+|---|---|---|
+| Six low-zoom line families and their Atlas joins | Railway ways with lifecycle prefixes, service, usage, highspeed, maxspeed/directional limits, electrified, voltage, frequency, railway protection tags, gauge, operator and owner. #330 retains these attributes on selected ways. | The importer merges, dumps and simplifies grouped ways (1 km tolerance) with the minimum constituent ID. Standard low omits usage/service, and signals low supplies the primary protection and construction value. Preserve optional-field defaults and materialized group IDs before attaching Atlas loading-gauge or axle tables. A one-way-per-object overview cannot establish equality. |
+| Detailed ways and posts | Same railway ways, route=train/tram/light_rail/subway memberships, bridge/tunnel, lifecycle, rack, ref, track/gauge/speed tags, operator and owner. Nodes with railway=milestone and railway:position. #330 selects ways, route relations and milestones. | Preserve the composite line part ID and post ID, including suffix, for inspector and Atlas joins. Keep way_length, service, tunnel, route_count, operator_color, speed_label, gauge families and all style fields. Post fields are id, pos and pos_int. This pilot ships the original importer outputs with bounded geometry. |
+| Stations, entrances and group areas | Railway stations/halts/tram stops and public_transport stations, names and name:* fields, station modes, routes, platforms and stop positions. Add explicit public_transport=stop_area/stop_area_group relations, stop_position nodes and platform objects. #330 already selects railway=subway_entrance and associated names/ref. | Station points use typed OSM identity, importance, station_size, state, local and translated names. The z14 grouped relation ID and polygon supply the track worker. Entrance id is the OSM node and label combines name/ref. Entrance and other unused composite members remain outside the pilot. Low-zoom station selection includes a rank/isolation cutoff; this generation has no addressed station tile below z7. |
+| Platforms and boarding edges | railway=platform/platform_edge and public_transport=platform on nodes, ways or multipolygons. The latter needs its own selector when railway tags are absent. Keep member rings and complete boarding ways. | Generic platform IDs encode node/way/relation, edge IDs identify ways. Platform name/height, edge ref/height and full-feature length or grouped geometry drive labels, number placement, units and inspector. The z15/17 neighbourhood measurements and the full-feature API still need a local contract. |
+| Signals and electrical equipment | railway=signal, railway:signal:* tags, ref, direction, caption. power=catenary_mast nodes, power=catenary_portal ways, traction substation areas and operator/owner tags. #330 selects railway/power/substation keys. | Signals need node identity and the generated signal caption/type classification. Catenary carries the typed feature ID, feature, ref and transition. Substations carry way identity, polygon and name. Compare Atlas supplementary signals and power objects by OSM identity and avoid drawing duplicates. |
+| Crossings and POIs | railway=crossing/level_crossing points, intersecting rail ways and mapped area/POI features. #330 retains railway objects. The importer also selects railway landuse/museum objects used in its wider POI family. | The displayed POI centre carries id, feature, type and ref. Area and buffered/grouped crossing layers have different geometry and grouping. Verify each consumer's selection and zoom cutoffs against the existing Atlas crossing archives before retiring the composite. |
+
+[Importer geometry and attributes](https://github.com/hiddewie/OpenRailwayMap-vector/blob/8f4ef2057c175ad6d74e876d5b642036e31a19f3/import/sql/tile_views.sql).
+[Overview grouping and identity](https://github.com/hiddewie/OpenRailwayMap-vector/blob/8f4ef2057c175ad6d74e876d5b642036e31a19f3/import/sql/railway_line.sql).
+
 ## Choosing the working copy
 
 The #330 Japan release index `20261202T111435Z-46842231419` and 29,279,824-byte
@@ -52,6 +74,8 @@ Both it and the December 1 Kantō copy contain 523 railway=station nodes, 39 tra
 3 halts, 21 milestones and 1,424 subway entrances in the pilot rectangle.
 522 versus 523 station nodes have name:en. See #587 for national way/gauge/speed counts.
 
+To repeat the coverage comparison, install the optional Python package osmium and run
+`python scripts/rail-pilot/audit-input.py JAPAN.pbf KANTO-WORKING.pbf`.
 For each file we identified stop_area relations referencing local railway or
 public_transport nodes, then stop_area_group parents referencing those relations.
 The November 26 working copy yielded 4 and 0. The December 1 regional copy
@@ -66,7 +90,8 @@ size. Its replication timestamp is 2026-12-01T20:58:13Z. The builder applies
 the #330 expressions plus the pinned importer's missing selectors to one Kantō
 input, retaining references. The 9,167,755-byte working copy has 708,044 nodes,
 81,422 ways and 3,353 relations; osmium found zero missing way nodes.
-Grouping and importance are calculated before clipping. Full relations extending
+The upstream import job further applies its own rail selection before loading the
+database, as it does for its vector tiles. Grouping and importance are calculated before clipping. Full relations extending
 beyond the upstream region are subject to the limits of that extract. Refresh
 on the monthly #330 rhythm after validation. A 45-day-old source is marked stale.
 
@@ -92,8 +117,8 @@ curl -fLO https://download.geofabrik.de/asia/japan/kanto/kanto-261201.osm.pbf
 The build creates the archives and manifest. To use them, activate the manifest with the command below. The output manifest is immutable. It lists native zooms, coverage, licence, input
 and importer generations, byte lengths and hashes. Every addressed tile is read
 back and compared with its original MVT bytes. The z14 archive includes a one-tile
-halo outside the visible boundary for cross-tile track counts. A reported empty
-directory entry yields a successful empty tile. A broken archive/range raises
+halo outside the visible boundary for cross-tile track counts. A missing tile in a readable
+directory yields a successful empty tile. A broken archive/range raises
 an error. Static hosts must retain immutable files for the lifetime of a session.
 
 To use the already built candidate, copy the contents of `pilot-data/tokyo/` into
@@ -133,7 +158,12 @@ for cache misses, preserve immutable object bytes, revalidate the pointer, and e
 Content-Range and Content-Length for cross-origin reads. Use same-origin hosting
 where possible. Measure CDN origin bytes, request billing, monthly visits,
 P95 mobile cold bytes, cache hit rate and range retries before approving a budget.
-The loopback preview establishes none of those hosted costs.
+On the immutable GitHub raw review copy both archives returned correct 206
+responses for bytes 0–16383 and 20000–20127, with matching total lengths,
+ETags and max-age=300. The second request showed a cache hit. The host sent
+Access-Control-Allow-Origin: * and omitted Access-Control-Expose-Headers.
+Browser JavaScript on another origin cannot validate Content-Range there.
+The final Atlas serving origin and its billed egress still require testing.
 
 The site already warns at 750 MiB and fails at 900 MiB. A retained pair of these
 generations adds about 8.5 MB before other data. GitHub Pages caps published site

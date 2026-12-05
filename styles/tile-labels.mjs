@@ -3,7 +3,7 @@ export {createBasemapSourceFactory, warmInitialBasemapArchive} from './basemap-r
 export {createGlyphFallback, emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {waitForViewport} from './viewport-settle.mjs';
 export {createRailPilot} from './rail-pilot.mjs';
-import {pilotRequest} from './rail-pilot.mjs';
+import {intersectsPilot, pilotRequest} from './rail-pilot.mjs';
 import {createRequestPool} from './request-pool.mjs';
 import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs';
 export {createMetadataRetries} from './provider-retry.mjs';
@@ -278,6 +278,9 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const coordinates = tileCoordinates(params.url);
     if (!coordinates || typeof Worker === 'undefined') return {data: new ArrayBuffer(0)};
     const {z, x, y} = coordinates, features = [];
+    // The z14 halo supplies neighbouring geometry to an in-coverage centre.
+    // A halo tile cannot be the centre of a visible count tile itself.
+    if (railPilot && !intersectsPilot(z,x,y)) return {data:new ArrayBuffer(0)};
     let extent = 4096;
     if (z === 14) {
       const result = await countZoom14(x, y, controller.signal);
