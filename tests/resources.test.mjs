@@ -22,14 +22,14 @@ test('track-count worker transfers private copies while keeping downloaded buffe
     const b=tile.buffer.slice(tile.byteOffset,tile.byteOffset+tile.byteLength);originals.push(b);return b;
   }}));
   await protocols.atlastracks({url:'atlastracks://14/8192/8192'},{signal:new AbortController().signal});
-  // The nine railway tiles around the tile, and its nine station-area and nine station tiles.
-  assert.equal(sent[0].transfer.length,27);assert.equal(new Set(sent[0].transfer).size,27);
+  // Nine rail tiles and nine station composites, each shared across two logical layers.
+  assert.equal(sent[0].transfer.length,18);assert.equal(new Set(sent[0].transfer).size,18);
   assert.ok(sent[0].transfer.every(b=>b.byteLength===0),'worker received ownership');
   assert.ok(originals.length===18&&originals.every(b=>b.byteLength>0),'18 physical downloads retain intact validated originals for 27 logical inputs');
   const own=sent[0].own;
   assert.ok([...own.tiles,...own.areas,...own.stations].every(t=>t.data.byteLength>0),'every private worker copy retains its bytes');
   assert.deepEqual(own.areas.map(t=>t.data),own.stations.map(t=>t.data),'two logical datasets share equal composite bytes');
-  assert.ok(own.areas.every((t,i)=>t.data!==own.stations[i].data),'each logical worker input owns a distinct copy');
+  assert.ok(own.areas.every((t,i)=>t.data===own.stations[i].data),'station layers share each composite’s private worker copy');
   // MapLibre may transfer the raw tile again after the counter has run.
   const request={url:'atlasrail://https://openrailwaymap.app/railway_line_high/14/8192/8192'};
   const first=await protocols.atlasrail(request,new AbortController());
