@@ -1,0 +1,15 @@
+<osm version="0.6" generator="Atlas synthetic test">
+  <node id="1" version="1" lat="35.68120" lon="139.76710">
+    <tag k="railway" v="station"/><tag k="name" v="試験駅"/><tag k="name:en" v="Atlas Test Station"/>
+  </node>
+  <node id="2" version="1" lat="35.68125" lon="139.765"/><node id="3" version="1" lat="35.68125" lon="139.770"/>
+  <node id="4" version="1" lat="35.68117" lon="139.765"/><node id="5" version="1" lat="35.68117" lon="139.770"/>
+  <node id="6" version="1" lat="35.68125" lon="139.768"><tag k="railway" v="milestone"/><tag k="railway:position" v="10"/></node>
+  <node id="7" version="1" lat="35.682" lon="139.76715"><tag k="railway" v="station"/><tag k="station" v="subway"/><tag k="name" v="East Test"/></node>
+  <node id="8" version="1" lat="35.68120" lon="139.7676"><tag k="public_transport" v="platform"/><tag k="railway" v="platform"/></node>
+  <way id="10" version="1"><nd ref="2"/><nd ref="3"/><tag k="railway" v="rail"/><tag k="usage" v="main"/><tag k="name" v="Atlas Test Line"/><tag k="gauge" v="1067"/><tag k="maxspeed" v="80"/></way>
+  <way id="11" version="1"><nd ref="4"/><nd ref="5"/><tag k="railway" v="rail"/><tag k="usage" v="main"/><tag k="name" v="Atlas Test Line"/><tag k="gauge" v="1067"/></way>
+  <relation id="20" version="1"><member type="node" ref="1" role=""/><member type="node" ref="8" role="platform"/><tag k="type" v="public_transport"/><tag k="public_transport" v="stop_area"/></relation>
+  <relation id="21" version="1"><member type="node" ref="7" role=""/><tag k="type" v="public_transport"/><tag k="public_transport" v="stop_area"/></relation>
+  <relation id="22" version="1"><member type="relation" ref="20" role=""/><member type="relation" ref="21" role=""/><tag k="type" v="public_transport"/><tag k="public_transport" v="stop_area_group"/></relation>
+</osm>
