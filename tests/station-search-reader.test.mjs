@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {gzipSync} from 'node:zlib';
 import {createStationSearchReader} from '../styles/station-search-reader.mjs';
-import {stationKeyPack,stationQueryKey} from '../styles/station-search-keys.mjs';
+import {stationKeyPack,stationQueryKey,stationExactKey} from '../styles/station-search-keys.mjs';
 const generation='a'.repeat(64), root='https://atlas.example/rail/data/station-search/';
 const key=stationQueryKey('Taoyuan'), pack=stationKeyPack(key), start=175;
 const station=['way-123',121.23,25.05,'station','train','桃園',{'name:en':'Taoyuan','name:etymology':'Ignored'},{operator:'TRA'}];
@@ -53,4 +53,15 @@ test('slow index respects its deadline and existing parent cancellation',async()
  const parent=AbortSignal.abort();
  assert.equal((await reader('Tokyo',parent)).status,'unavailable');
  assert.equal(observed,2);
+});
+
+test('capped prefix can return exact-name rows without implying completeness',async()=>{
+ const len=gzipSync(JSON.stringify({schema:1,generation,rows:[station]})).length;
+ const f=setup({entries:{[key]:null,[stationExactKey('Taoyuan')]:[start,len,1]}});
+ const exact=await f.reader('  TAOYUAN  ');
+ assert.equal(exact.status,'broad');
+ assert.equal(exact.features[0].properties.id,'way-123');
+ assert.equal(f.calls.length,3);
+ assert.deepEqual(await f.reader('Taoyuan east'),{status:'broad',features:[]});
+ assert.equal(f.calls.length,4,'no extra range without an exact key');
 });

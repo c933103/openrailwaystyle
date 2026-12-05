@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gzipSync,gunzipSync} from 'node:zlib';
 import {buildStationSearchPacks} from '../scripts/build-station-search-packs.mjs';
-import {stationKeyPack,stationNameKeys,stationQueryKey} from '../styles/station-search-keys.mjs';
+import {stationKeyPack,stationNameKeys,stationQueryKey,stationExactKey} from '../styles/station-search-keys.mjs';
 const r1={id:'node-1',lat:25,lon:121,feature:'station',station:'train',state:'present',name:'桃園',osm_version:1};
 const r2={...r1,id:'way-1',lat:26,name:'桃園高鐵'};
 const r3={...r1,id:'node-2',name:'Closed',state:'disused'};
@@ -52,5 +52,25 @@ test('content-stamped packs preserve typed identity, aliases and no stale materi
     await assert.rejects(buildStationSearchPacks(input(root,{manifest:{...manifest,complete:false}})),/Complete extract/);
     await assert.rejects(buildStationSearchPacks(input(root,{manifest:{...manifest,extract:{index:'other'}}})),/not built/);
     await assert.rejects(buildStationSearchPacks(input(root,{sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations:[{...source[0],version:2}]}))})),/does not match/);
+  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('capped prefix emits separate exact keys in its existing directory',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'station-search-exact-fixture-'));
+  try{
+    // One row fits at this cap; the two-row common prefix does not.
+    const sourceBytes=gzipSync(JSON.stringify({schema:1,origin,stations:source}));
+    const key=stationQueryKey('Taoyuan'), pack=stationKeyPack(key), cap=200;
+    const info=await buildStationSearchPacks(input(root,{sourceBytes,cap}));
+    const dir=JSON.parse(await readFile(join(root,info.generation,pack+'.json')));
+    assert.equal(dir.entries[key],null);
+    for(const [label,id] of [['Taoyuan','node-1'],['Taoyuan HSR','way-1']]){
+      const [start,len,count]=dir.entries[stationExactKey(label)];
+      assert.equal(count,1);assert.ok(len<=cap);
+      const bytes=(await readFile(join(root,info.generation,pack+'.pack'))).subarray(start,start+len);
+      assert.equal(JSON.parse(gunzipSync(bytes)).rows[0][0],id);
+    }
+    assert.equal(Object.hasOwn(dir.entries,stationExactKey('Taoyuan east')),false);
+    assert.ok(info.exactKeys>=2);
   }finally{await rm(root,{recursive:true,force:true});}
 });

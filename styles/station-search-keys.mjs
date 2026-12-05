@@ -12,6 +12,11 @@ export function stationQueryKey(query) {
   const word = LATIN.test(text);
   return (word ? 'w:' : 'i:') + cp.slice(0, word && cp.length >= 3 ? 3 : 2).join('');
 }
+// Secondary keys are stored in the ordinary prefix's directory.
+export function stationExactKey(query) {
+  const normalized=tidy(query), length=[...normalized].length;
+  return length>=4 && length<=256 ? 'e:'+normalized : null;
+}
 export function stationNameKeys(name) {
   const text = tidy(name), cp = [...text], keys = new Set();
   for (let at = 0; at + 1 < cp.length; at++) {
