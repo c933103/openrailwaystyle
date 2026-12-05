@@ -125,12 +125,12 @@ try{
         window.glAttempts=0;
         window.stationLabels=new Set();
         window.curatedMarker=false;
-        window.curatedRadius=0;
+        window.curatedRing=null;
         const arc=CanvasRenderingContext2D.prototype.arc;
         CanvasRenderingContext2D.prototype.arc=function(x,y,radius,...args){
           if(this.canvas.matches?.('canvas.atlas-flat-preview')&&Math.abs(x-384)<2&&Math.abs(y-320)<2&&radius>0){
             window.curatedMarker=true;
-            window.curatedRadius=radius;
+            window.curatedRing={diameter:2*radius+this.lineWidth,stroke:this.lineWidth,alpha:this.globalAlpha};
           }
           return arc.call(this,x,y,radius,...args);
         };
@@ -274,11 +274,15 @@ try{
       assert.deepEqual(failures,[]);
       assert.equal(await p.evaluate(()=>window.glAttempts),0);
       if(state==='reconnect'){
-        const initialRadius=await p.evaluate(()=>window.curatedRadius);
-        assert.ok(Math.abs(initialRadius-1.15*.45)<0.001,'initial ring has the z4 railway width');
-        await p.evaluate(hash=>{window.curatedRadius=0;location.hash=hash;},'#5/'+lat+'/9.140625');
-        const expected=(1.15+(1.8-1.15)/3)*.45;
-        await p.waitForFunction(r=>Math.abs(window.curatedRadius-r)<0.001,expected);
+        // Canvas strokes are centred on the arc. Check the real outer
+        // diameter independently of how much of it is assigned to the rim.
+        const initial=await p.evaluate(()=>window.curatedRing);
+        assert.ok(Math.abs(initial?.diameter-1.15)<0.001,'initial ring has the z4 railway width');
+        assert.ok(initial.stroke>=.32&&initial.alpha===.88,'the current marker has the high-contrast rim');
+        await p.evaluate(hash=>{window.curatedRing=null;location.hash=hash;},'#5/'+lat+'/9.140625');
+        const expected=1.15+(1.8-1.15)/3;
+        await p.waitForFunction(d=>Math.abs(window.curatedRing?.diameter-d)<0.001&&
+          window.curatedRing.stroke>=.38&&window.curatedRing.alpha===.88,expected);
       }
       console.log('Canvas world stations:',state,'z'+z,'painted and opened exact node',expectedID,'with names disabled');
     }finally{await p.close();}
