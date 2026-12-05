@@ -15,7 +15,7 @@ import {createWorldFonts} from './world-font.mjs?v=20261205-search-independent-1
 import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261205-search-independent-1';
 
 import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261205-search-independent-1';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261205-search-independent-1';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261205-search-independent-1';
 
 import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261205-search-independent-1';
 import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261205-search-independent-1';
@@ -3168,7 +3168,6 @@ $('search-form').addEventListener('submit', async e => {
     results.replaceChildren();
     let restoreFocus = null;
     const narrow = () => { chosen=true; controller.abort(); results.hidden = true; $('search-status').hidden = true; if (matchMedia('(max-width: 650px)').matches && !$('controls').hidden) $('collapse').click(); };
-    const resultKey=(group,item)=>JSON.stringify([group,item.osm_type||'',item.osm_id??item.id??'',item.longitude,item.latitude]);
     const entry = (key, title, detail, onClick) => {
       const li = document.createElement('li'); const button = document.createElement('button'); button.type = 'button';
       button.dataset.resultKey=key;
@@ -3195,7 +3194,7 @@ $('search-form').addEventListener('submit', async e => {
       try { Object.assign(item, locate(item.longitude,item.latitude)); } catch {}
     }
     for (const {item, title, detail} of railwaySearchRows(rail, item => displayName(item,settings.language))) {
-      entry(resultKey('rail',item), title, detail, () => {
+      entry(searchResultKey('rail',item), title, detail, () => {
           const coordinates = [item.longitude, item.latitude];
           // Before the map has loaded, go there as soon as it has.
           navigate(coordinates,14);
@@ -3206,7 +3205,7 @@ $('search-form').addEventListener('submit', async e => {
       const heading = textNode('li', 'Places · Nominatim / © OpenStreetMap contributors', 'search-heading'); heading.setAttribute('role', 'presentation'); results.append(heading);
       for (const item of other) {
         try { Object.assign(item, locate(item.longitude,item.latitude)); } catch {}
-        entry(resultKey('place',item), displayName(item,settings.language) || item.name, [item.place?.replaceAll('_', ' '), item.area].filter(Boolean).join(' · ').slice(0, 90), () => {
+        entry(searchResultKey('place',item), displayName(item,settings.language) || item.name, [item.place?.replaceAll('_', ' '), item.area].filter(Boolean).join(' · ').slice(0, 90), () => {
           const [south, north, west, east] = item.boundingbox || [];
           const bounds=[south,north,west,east].every(Number.isFinite)&&north>south?[[west,south],[east,north]]:undefined;
           navigate([item.longitude,item.latitude],13,bounds);

@@ -78,3 +78,36 @@ test('a nearby drawn result can be selected while the index is still pending', a
     assert.equal(h.details[0].properties.id,'way-9158');
   } finally { h.close(); }
 });
+
+test('keyboard focus follows the same typed station when the facility provider takes over', async()=>{
+  const drawn={...indexFeature,properties:{...indexFeature.properties,id:'node-9158'}};
+  let finish;
+  const facilities=new Promise(resolve=>{finish=resolve;});
+  const h=searchHarness({local:[drawn],fetcher:async url=>facility(url)?facilities:response()});
+  try {
+    const running=h.submit('Test HSR');
+    const early=h.results().querySelector('button');
+    assert.match(early.textContent,/Test HSR/);
+    early.focus();
+    finish(response([{osm_id:'9158',name:'Test HSR',longitude:121.210019,latitude:25.010019,railway:'station',ref:'Updated ref'}]));
+    await running;
+    const [row]=h.results().querySelectorAll('button');
+    assert.match(row.textContent,/Updated ref/);
+    assert.equal(h.dom.window.document.activeElement,row);
+    row.click();
+    assert.equal(h.details[0].properties.osm_id,'9158');
+  } finally { h.close(); }
+});
+
+test('a different typed station at the same coordinates does not inherit keyboard focus', async()=>{
+  let finish;
+  const facilities=new Promise(resolve=>{finish=resolve;});
+  const h=searchHarness({local:[indexFeature],fetcher:async url=>facility(url)?facilities:response()});
+  try {
+    const running=h.submit('Test HSR');
+    h.results().querySelector('button').focus();
+    finish(response([{osm_id:9158,name:'Test HSR',longitude:121.21,latitude:25.01,railway:'station'}]));
+    await running;
+    assert.notEqual(h.dom.window.document.activeElement,h.results().querySelector('button'));
+  } finally { h.close(); }
+});
