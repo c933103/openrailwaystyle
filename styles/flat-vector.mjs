@@ -1,19 +1,73 @@
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 
+// A single budget per Canvas loader, not one allocation cap per tile. Units
+// count feature, path, coordinate and property work plus long strings. They
+// bound admitted content, not engine-specific heap bytes.
+export function createFlatVectorLayerCache(maxUnits = 65536) {
+  if (!Number.isSafeInteger(maxUnits) || maxUnits < 0)
+    throw new RangeError('Invalid Canvas vector cache budget');
+  const lru = new Set();
+  let used = 0;
+  const drop = entry => {
+    lru.delete(entry);
+    entry.layers.delete(entry.name);
+    used -= entry.units;
+  };
+  return {
+    read(layers, name, decode) {
+      const prior = layers.get(name);
+      if (prior) {
+        lru.delete(prior);
+        lru.add(prior);
+        return prior.features;
+      }
+      const features = decode();
+      let units = 1;
+      for (const feature of features) {
+        units++;
+        for (const path of feature.paths) units += 1 + path.length;
+        for (const [key,value] of Object.entries(feature.properties)) {
+          units += 1 + Math.ceil(key.length/32);
+          if (typeof value === 'string') units += Math.ceil(value.length/32);
+        }
+        if (units > maxUnits) return features;
+      }
+      if (!features.length || units > maxUnits) return features;
+      while (used + units > maxUnits) drop(lru.values().next().value);
+      const entry = {layers,name,features,units};
+      layers.set(name,entry);
+      lru.add(entry);
+      used += units;
+      return features;
+    },
+    clear(layers) {
+      for (const entry of layers.values()) drop(entry);
+    },
+  };
+}
+
 // Keep native source-layer geometry and properties. Rendering filters and
-// query identity must work on the same feature rather than a second data set.
-export function flatVectorTile(data) {
+// hit testing use the same decoded feature objects as long as they are
+// resident. Consumers own their projected paths and must not modify these.
+export function flatVectorTile(data, cache) {
   const tile = data.byteLength ? new VectorTile(new Pbf(new Uint8Array(data))) : null;
+  const cached = new Map();
+  let retired = false;
   return {
     layer(name) {
       const layer = Object.hasOwn(tile?.layers ?? {}, name) ? tile.layers[name] : null;
       if (!layer) return [];
-      return Array.from({length: layer.length}, (_, index) => {
+      const decode = () => Array.from({length: layer.length}, (_, index) => {
         const feature = layer.feature(index);
         return {id: feature.id, type: feature.type, properties: feature.properties,
           extent: feature.extent, paths: feature.loadGeometry()};
       });
+      return cache && !retired ? cache.read(cached,name,decode) : decode();
+    },
+    release() {
+      retired = true;
+      cache?.clear(cached);
     },
   };
 }

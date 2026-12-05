@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {flatVectorTile,offsetFlatPath,flatLineIntersectsViewport,flatPlatformIntersectsViewport,flatPolygonGeometry} from '../styles/flat-vector.mjs';
+import {createFlatVectorLayerCache,flatVectorTile,offsetFlatPath,flatLineIntersectsViewport,flatPlatformIntersectsViewport,flatPolygonGeometry} from '../styles/flat-vector.mjs';
 import {flatVectorFixture} from './fixtures/flat-vector.mjs';
 
 test('CPU vector tile reads exact source layers, ID, geometry and feature properties', () => {
@@ -60,4 +60,42 @@ test('platform polygons retain holes and disconnected shells even at small coord
   assert.deepEqual(flatPolygonGeometry([exterior,hole,separate]),{
     type:'MultiPolygon',coordinates:[[exterior,hole],[separate]],
   });
+});
+
+test('resident vector layers reuse one decode and retire without retaining old geometry',()=>{
+  const cache=createFlatVectorLayerCache(64);
+  const tile=flatVectorTile(flatVectorFixture(),cache);
+  const initial=tile.layer('rail');
+  assert.strictEqual(tile.layer('rail'),initial);
+  const copy=flatVectorTile(flatVectorFixture(),cache);
+  assert.notStrictEqual(copy.layer('rail'),initial);
+  tile.release();tile.release();
+  assert.deepEqual(tile.layer('rail'),initial);
+  assert.notStrictEqual(tile.layer('rail'),initial);
+  assert.notStrictEqual(tile.layer('rail'),tile.layer('rail'));
+});
+
+test('Canvas vector budget is shared across tiles without eviction by oversized input',()=>{
+  const cache=createFlatVectorLayerCache(16);
+  const a=flatVectorTile(flatVectorFixture(),cache), b=flatVectorTile(flatVectorFixture(),cache);
+  const first=a.layer('rail');
+  assert.strictEqual(a.layer('rail'),first);
+  const oversized=a.layer('area');
+  assert.notStrictEqual(a.layer('area'),oversized);
+  assert.strictEqual(a.layer('rail'),first);
+  const second=b.layer('rail');
+  assert.strictEqual(b.layer('rail'),second);
+  assert.notStrictEqual(a.layer('rail'),first);
+  const uncached=flatVectorTile(flatVectorFixture(),createFlatVectorLayerCache(0));
+  assert.notStrictEqual(uncached.layer('rail'),uncached.layer('rail'));
+});
+
+test('re-reading a decoded layer keeps it ahead of a colder layer in the cache',()=>{
+  const cache=createFlatVectorLayerCache(24);
+  const [a,b,c]=Array.from({length:3},()=>flatVectorTile(flatVectorFixture(),cache));
+  const hot=a.layer('rail'), cold=b.layer('rail');
+  assert.strictEqual(a.layer('rail'),hot);
+  c.layer('rail');
+  assert.strictEqual(a.layer('rail'),hot);
+  assert.notStrictEqual(b.layer('rail'),cold);
 });
