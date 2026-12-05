@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261204-station-search-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261205-tile-demand-station-search-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

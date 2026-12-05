@@ -826,18 +826,120 @@ export const MAPLIBRE_MONGOLIAN_EDITS = Object.freeze([
   Object.freeze(['(_,n,r,i,g,a,l,u,p,c,f,y),!function(t){for(const e of t)if(0!==e.positionedGlyphs.length)return !1;return !0}(w)&&_}',
     '(_,n,r,i,g,a,l,u,p,c,f,y),atlasMongolianVerticalize(_,p,o,a),!function(t){for(const e of t)if(0!==e.positionedGlyphs.length)return !1;return !0}(w)&&_}']),
 ]);
+// Track separate load invocations before async request transforms, native
+// actor reads after admission, and actual provider cancellation. Workers own
+// their own latest in-flight tile writes. Untracked MapLibre requests do not
+// acquire an Atlas lease or change their provider cancellation path.
+export function createMapLibreTileDemand(){
+  const active=new Map();
+  const owners=new WeakMap();
+  const latest=new WeakMap();
+  const entries=new WeakMap();
+  const evictedTiles=new WeakSet();
+  const expired=AbortSignal.abort(new DOMException('Tile demand ended','AbortError'));
+  let sequence=0;
+  // Invocations can settle transformRequest out of order. Keep the order
+  // before any await, independently of admitted/queued worker reads.
+  function enter(tile){const token={};entries.set(tile,token);return token;}
+  function entryCurrent(tile,token){return entries.get(tile)===token && !evictedTiles.has(tile);}
+  function begin(tile){
+    const id=++sequence;
+    const controller=new AbortController();
+    if(!owners.has(tile))owners.set(tile,new Set());
+    owners.get(tile).add(id);
+    active.set(id,{provider:controller,native:null});
+    latest.set(tile,id);
+    return {atlasTileDemand:id};
+  }
+  function attach({atlasTileDemand:id},native){
+    const item=active.get(id);
+    if(!item)throw new Error("Missing tile generation");
+    item.native=native;
+  }
+  function current(tile,{atlasTileDemand:id}){return latest.get(tile)===id && !evictedTiles.has(tile);}
+  function finish(tile,{atlasTileDemand:id}){
+    const ids=owners.get(tile);
+    if(!ids?.delete(id))return false;
+    if(ids.size===0)owners.delete(tile);
+    active.delete(id);
+    return true;
+  }
+  function retire(tile){
+    const ids=owners.get(tile);
+    latest.delete(tile);
+    entries.delete(tile);
+    if(!ids?.size)return false;
+    for(const id of [...ids]){
+      const entry=active.get(id);
+      finish(tile,{atlasTileDemand:id});
+      entry?.native?.abort(expired.reason);
+      entry?.provider.abort(expired.reason);
+    }
+    return true;
+  }
+  function evict(tile){evictedTiles.add(tile);return retire(tile);}
+  function evicted(tile){return evictedTiles.has(tile);}
+  function tracks(url){return url.startsWith('atlasrail://')||url.startsWith('atlastext://');}
+  // The provider never sees an already-obsolete renderer lease. A worker
+  // cancelling one of its reads does not retire the whole tile generation.
+  async function read(params,workerController,delegate){
+    if(!Object.hasOwn(params,'atlasTileDemand'))return delegate(params,workerController);
+    const local=active.get(params.atlasTileDemand)?.provider.signal??expired;
+    local.throwIfAborted();
+    const worker=workerController.signal;
+    worker.throwIfAborted();
+    if(typeof AbortSignal.any==='function')return delegate(params,{signal:AbortSignal.any([local,worker])});
+    const controller=new AbortController();
+    const abortLocal=()=>controller.abort(local.reason), abortWorker=()=>controller.abort(worker.reason);
+    local.addEventListener('abort',abortLocal,{once:true});worker.addEventListener('abort',abortWorker,{once:true});
+    try{return await delegate(params,controller);}
+    finally{local.removeEventListener('abort',abortLocal);worker.removeEventListener('abort',abortWorker);}
+  }
+  return {tracks,read,enter,entryCurrent,begin,attach,current,finish,retire,evict,evicted};
+}
+
+const MAPLIBRE_DEMAND_EDITS = [
+  ['function B(){return L||(L=new k(F(),t.M),L.registerMessageHandler("GR",((e,i,o)=>t.m(i,o)))),L}',
+    `const atlasTileDemand=(${createMapLibreTileDemand})();function B(){return L||(L=new k(F(),t.M),L.registerMessageHandler("GR",((e,i,o)=>atlasTileDemand.read(i,o,t.m)))),L}`],
+  ['const t=e.tileID.canonical.url(this.tiles,this.map.getPixelRatio(),this.scheme),i={request:yield this.map._requestManager.transformRequest(t,"Tile"),uid:e.uid,',
+    'const t=e.tileID.canonical.url(this.tiles,this.map.getPixelRatio(),this.scheme),entered=atlasTileDemand.tracks(t)?atlasTileDemand.enter(e):null;let i;try{i={request:yield this.map._requestManager.transformRequest(t,"Tile"),uid:e.uid,'],
+  ['overzoomParameters:yield this._getOverzoomParameters(e),etag:e.etag};i.request.collectResourceTiming=this._collectResourceTiming;let o="RT"',
+    'overzoomParameters:yield this._getOverzoomParameters(e),etag:e.etag}}catch(error){if(entered&&!atlasTileDemand.entryCurrent(e,entered))return{atlasObsolete:true};throw error}if(entered&&!atlasTileDemand.entryCurrent(e,entered))return{atlasObsolete:true};i.request.collectResourceTiming=this._collectResourceTiming;let o="RT"'],
+  ['e.abortController=new AbortController;try{const t=yield e.actor.sendAsync({type:o,data:i},e.abortController);if(delete e.abortController,e.aborted)return;this._afterTileLoadWorkerResponse(e,t);const a={};return (null==t?void 0:t.etagUnmodified)&&(a.unmodified=!0),a}catch(t){if(delete e.abortController,e.aborted)return;if(t&&404!==t.status)throw t;this._afterTileLoadWorkerResponse(e,null);}',
+    'const requested=i.overzoomParameters?.overzoomRequest??i.request,tracked=atlasTileDemand.tracks(requested.url);if(tracked&&(e.aborted||atlasTileDemand.evicted(e)))return{atlasObsolete:true};const lease=tracked?atlasTileDemand.begin(e):null,native=new AbortController;if(lease){Object.assign(requested,lease);atlasTileDemand.attach(lease,native)}e.abortController=native;try{const t=yield e.actor.sendAsync({type:o,data:i},native);if(e.abortController===native)delete e.abortController;if(lease&&!atlasTileDemand.current(e,lease))return{atlasObsolete:true};if(e.aborted)return;this._afterTileLoadWorkerResponse(e,t);const a={};return (null==t?void 0:t.etagUnmodified)&&(a.unmodified=!0),a}catch(t){if(e.abortController===native)delete e.abortController;if(lease&&!atlasTileDemand.current(e,lease))return{atlasObsolete:true};if(e.aborted)return;if(t&&404!==t.status)throw t;this._afterTileLoadWorkerResponse(e,null)}finally{if(lease)atlasTileDemand.finish(e,lease)}'],
+  ['e.abortController&&(e.abortController.abort(),delete e.abortController),e.actor&&(yield e.actor.sendAsync({type:"AT",data:{uid:e.uid,type:this.type,source:this.id}}));',
+    'atlasTileDemand.retire(e);e.abortController&&(e.abortController.abort(),delete e.abortController),e.actor&&(yield e.actor.sendAsync({type:"AT",data:{uid:e.uid,type:this.type,source:this.id}}));'],
+  ['e.unloadVectorData(),e.actor&&(yield e.actor.sendAsync({type:"RMT",data:{uid:e.uid,type:this.type,source:this.id}}));',
+    'atlasTileDemand.evict(e)&&(e.aborted=true);e.unloadVectorData(),e.actor&&(yield e.actor.sendAsync({type:"RMT",data:{uid:e.uid,type:this.type,source:this.id}}));'],
+  ['const t=yield this._source.loadTile(e);this._tileLoaded(e,i,o,t);',
+    'const t=yield this._source.loadTile(e);t?.atlasObsolete||this._tileLoaded(e,i,o,t);'],
+];
+// Main-thread generation checks alone do not protect the worker's decoded
+// cache when two physical reads were already admitted. Give only the
+// WorkerTile currently owning this uid permission to update those maps.
+const workerEdits=[
+  ['const o=this._startRequestTiming(t),n=new s(t);this.tileState.startLoading(i,n);const a=new AbortController;n.abort=a;try{const s=yield e.o(t.request,a);if(t.etag',
+    'const o=this._startRequestTiming(t),n=new s(t),managed=Object.hasOwn(t.request,"atlasTileDemand");if(managed){this._atlasVectorLoads??=new Map;this._atlasVectorLoads.set(i,n)}const owns=()=>!managed||this._atlasVectorLoads.get(i)===n;this.tileState.startLoading(i,n);const a=new AbortController;n.abort=a;try{const s=yield e.o(t.request,a);if(!owns())return null;if(t.etag'],
+  ['try{return yield this._parseWorkerTile(n,t,g)}finally{this.tileState.clearParsing(i);}}catch(e){throw this.tileState.finishLoading(i),n.status="done",this.tileState.markLoaded(i,n),e}',
+    'try{return yield this._parseWorkerTile(n,t,g)}finally{if(!managed||this.tileState.parsing[i]===g)this.tileState.clearParsing(i)}}catch(e){if(!owns())return null;throw this.tileState.finishLoading(i),n.status="done",this.tileState.markLoaded(i,n),e}finally{if(managed&&owns())this._atlasVectorLoads.delete(i)}'],
+  ['abortTile(t){return e._(this,void 0,void 0,(function*(){this.tileState.abort(t.uid);}))}removeTile(t){return e._(this,void 0,void 0,(function*(){this.tileState.removeLoaded(t.uid);}))}}class g{',
+    'abortTile(t){return e._(this,void 0,void 0,(function*(){if(this._atlasVectorLoads?.delete(t.uid))this.tileState.clearParsing(t.uid);this.tileState.abort(t.uid);}))}removeTile(t){return e._(this,void 0,void 0,(function*(){if(this._atlasVectorLoads?.delete(t.uid)){this.tileState.abort(t.uid);this.tileState.clearParsing(t.uid)}this.tileState.removeLoaded(t.uid);}))}}class g{'],
+];
+MAPLIBRE_DEMAND_EDITS.push(...workerEdits);
+
 export const MAPLIBRE_BACKPORT = Object.freeze({
   upstreamSha256: '45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb',
   previousSha256: 'a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed',
-  sha256: 'd0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.4.js',
+  atlas4Sha256: 'd0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150',
+  sha256: 'd8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.5.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
-  if (![MAPLIBRE_BACKPORT.upstreamSha256, MAPLIBRE_BACKPORT.previousSha256].includes(inputHash)) throw new Error('Unexpected MapLibre input');
+  if (![MAPLIBRE_BACKPORT.upstreamSha256, MAPLIBRE_BACKPORT.previousSha256, MAPLIBRE_BACKPORT.atlas4Sha256].includes(inputHash)) throw new Error('Unexpected MapLibre input');
   const original = 'static removeAttributes(e){for(const{name:t,value:i}of e.attributes)d.isPossiblyDangerous(t,i)&&e.removeAttribute(t);}';
   const replacement = original.replace('of e.attributes', 'of Array.from(e.attributes)');
   const source = new TextDecoder('utf-8', {fatal: true}).decode(bytes);
@@ -857,7 +959,7 @@ export async function backportMapLibre524(bytes, subtle) {
     for (const [editOriginal] of MAPLIBRE_MONGOLIAN_EDITS)
       if (source.split(editOriginal).length !== 2) throw new Error('Unexpected MapLibre Mongolian shaping');
     for (const [editOriginal, editReplacement] of MAPLIBRE_MONGOLIAN_EDITS) patchedSource = patchedSource.replace(editOriginal, editReplacement);
-  } else {
+  } else if (inputHash !== MAPLIBRE_BACKPORT.atlas4Sha256) {
     // The previous distribution already carries the Mongolian span and
     // hooks; upgrade it in place — swap the whole span for the current
     // source and pass the shaping's line height to the verticalize
@@ -870,6 +972,10 @@ export async function backportMapLibre524(bytes, subtle) {
     patchedSource = patchedSource.slice(0, start) + MAPLIBRE_MONGOLIAN_SOURCE + patchedSource.slice(end + endMarker.length);
     if (patchedSource.split('atlasMongolianVerticalize(_,p,o)').length !== 2) throw new Error('Unexpected MapLibre Mongolian shaping');
     patchedSource = patchedSource.replace('atlasMongolianVerticalize(_,p,o)', 'atlasMongolianVerticalize(_,p,o,a)');
+  }
+  for (const [before, after] of MAPLIBRE_DEMAND_EDITS) {
+    if (patchedSource.split(before).length !== 2) throw new Error('Unexpected MapLibre tile demand code');
+    patchedSource = patchedSource.replace(before, () => after);
   }
   const patched = new TextEncoder().encode(patchedSource.replace('//# sourceMappingURL=maplibre-gl.js.map\n', ''));
   if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');

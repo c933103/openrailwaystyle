@@ -1,43 +1,43 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261204-station-search-1';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261204-station-search-1';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261204-station-search-1';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261204-station-search-1';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261204-station-search-1';
-import {updateMapStatus} from './status-ui.mjs?v=20261204-station-search-1';
-import {renderLegendUI} from './legend-ui.mjs?v=20261204-station-search-1';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261204-station-search-1';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261205-tile-demand-station-search-1';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261205-tile-demand-station-search-1';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261205-tile-demand-station-search-1';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261205-tile-demand-station-search-1';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261205-tile-demand-station-search-1';
+import {updateMapStatus} from './status-ui.mjs?v=20261205-tile-demand-station-search-1';
+import {renderLegendUI} from './legend-ui.mjs?v=20261205-tile-demand-station-search-1';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261205-tile-demand-station-search-1';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261204-station-search-1';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261204-station-search-1';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261204-station-search-1';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261204-station-search-1';
-import {createWorldFonts} from './world-font.mjs?v=20261204-station-search-1';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261204-station-search-1';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261205-tile-demand-station-search-1';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261205-tile-demand-station-search-1';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261205-tile-demand-station-search-1';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261205-tile-demand-station-search-1';
+import {createWorldFonts} from './world-font.mjs?v=20261205-tile-demand-station-search-1';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261205-tile-demand-station-search-1';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261204-station-search-1';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261204-station-search-1';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261205-tile-demand-station-search-1';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261205-tile-demand-station-search-1';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261204-station-search-1';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261204-station-search-1';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261204-station-search-1';
-import {departureItem} from './departures-ui.mjs?v=20261204-station-search-1';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261204-station-search-1';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261204-station-search-1';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261204-station-search-1';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261204-station-search-1';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261204-station-search-1';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261204-station-search-1';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261204-station-search-1';
-import {installWatchGesture} from './watch-map.mjs?v=20261204-station-search-1';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261204-station-search-1';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261204-station-search-1';
-import {createBundleReader} from './tile-bundles.mjs?v=20261204-station-search-1';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261204-station-search-1';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261204-station-search-1';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261204-station-search-1';
-import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261204-station-search-1';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261204-station-search-1';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261204-station-search-1';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261205-tile-demand-station-search-1';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261205-tile-demand-station-search-1';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261205-tile-demand-station-search-1';
+import {departureItem} from './departures-ui.mjs?v=20261205-tile-demand-station-search-1';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261205-tile-demand-station-search-1';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261205-tile-demand-station-search-1';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261205-tile-demand-station-search-1';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261205-tile-demand-station-search-1';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261205-tile-demand-station-search-1';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261205-tile-demand-station-search-1';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261205-tile-demand-station-search-1';
+import {installWatchGesture} from './watch-map.mjs?v=20261205-tile-demand-station-search-1';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261205-tile-demand-station-search-1';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261205-tile-demand-station-search-1';
+import {createBundleReader} from './tile-bundles.mjs?v=20261205-tile-demand-station-search-1';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261205-tile-demand-station-search-1';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261205-tile-demand-station-search-1';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261205-tile-demand-station-search-1';
+import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261205-tile-demand-station-search-1';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261205-tile-demand-station-search-1';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261205-tile-demand-station-search-1';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -104,7 +104,7 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261204-station-search-1';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261205-tile-demand-station-search-1';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -125,7 +125,7 @@ async function cachedLegacyLibrary(name) {
     for (const key of names) {
       const cache = await window.caches.open(key);
       if (!await cache.match(new URL('./', import.meta.url).href)) continue;
-      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
+      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
         new URL(library.local, import.meta.url).href, library.url];
       for (const url of urls) {
         const response = await cache.match(url);
@@ -135,7 +135,7 @@ async function cachedLegacyLibrary(name) {
         const digest = await window.crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
         const sha256 = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
         if (name === 'maplibre-js' && sha256 === MAPLIBRE_BACKPORT.sha256) return response;
-        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && sha256 === MAPLIBRE_BACKPORT.previousSha256)) continue;
+        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && [MAPLIBRE_BACKPORT.previousSha256,MAPLIBRE_BACKPORT.atlas4Sha256].includes(sha256))) continue;
         if (name === 'maplibre-js') {
           // Never execute the old distribution, even when its hash is genuine.
           const patched = await backportMapLibre524(await response.arrayBuffer(), window.crypto.subtle);
@@ -192,8 +192,17 @@ let explicitFlat = false;
 try { explicitFlat = stagedFlatEntry && localStorage.getItem(RENDERER_STORE) === '1'; } catch {}
 function webglAvailable() {
   try {
+    // This detached canvas is never painted. Keep its framebuffer minimal.
     const probe = document.createElement('canvas');
-    const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+    probe.width = probe.height = 1;
+    const options = {alpha:false, depth:false, stencil:false, antialias:false, preserveDrawingBuffer:false};
+    let gl;
+    try { gl = probe.getContext('webgl2', options) || probe.getContext('webgl', options); } catch {}
+    // Keep the previous capability check if the browser rejects these options.
+    if (!gl) {
+      const fallback = document.createElement('canvas');
+      gl = fallback.getContext('webgl2') || fallback.getContext('webgl');
+    }
     if (!gl) return false;
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     return true;
@@ -248,7 +257,7 @@ function loadStagedWebGLStyle() {
 }
 let webglLibraries;
 if (!useFlat) {
-  const renderer=loadScript(new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, 'maplibregl', 'maplibre-js');
+  const renderer=loadScript(new URL('vendor/maplibre-gl-5.24.0-atlas.5.js', import.meta.url).href, 'maplibregl', 'maplibre-js');
   if(stagedFlatEntry){
     // This failure is specific to the renderer pair. Do not catch failures
     // of PMTiles, the common style or any map-data request as WebGL errors.
