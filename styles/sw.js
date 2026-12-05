@@ -74,7 +74,16 @@ async function verifiedLegacyLibrary(cache, url, expected = LEGACY_LIBRARIES[url
 // Saves the required files of one version, all fetched now (so they match each
 // other), under both the plain and the versioned address; then drops the
 // files of other versions. Throws if any file fails, keeping what was there.
-async function saveVersion(cache, version, page, canvasEntry = false) {
+let shellSavePending = Promise.resolve();
+function saveVersion(cache, version, page, canvasEntry = false) {
+  // A concurrent navigation can otherwise prune an entry between reusing
+  // it and committing its HTML. Serialize reads through pruning; failed
+  // saves still reject to their caller without poisoning the next one.
+  const save = shellSavePending.then(() => writeShellVersion(cache, version, page, canvasEntry));
+  shellSavePending = save.catch(() => {});
+  return save;
+}
+async function writeShellVersion(cache, version, page, canvasEntry) {
   const current = (await keptVersions(cache))[0] === version;
   const readAsset = async path => {
     const url = new URL(path, self.registration.scope), key = url.origin + url.pathname;
