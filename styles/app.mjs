@@ -1,42 +1,43 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261205-tile-demand-order-1';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261205-tile-demand-order-1';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261205-tile-demand-order-1';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261205-tile-demand-order-1';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261205-tile-demand-order-1';
-import {updateMapStatus} from './status-ui.mjs?v=20261205-tile-demand-order-1';
-import {renderLegendUI} from './legend-ui.mjs?v=20261205-tile-demand-order-1';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261205-tile-demand-order-1';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261205-tile-demand-station-search-1';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261205-tile-demand-station-search-1';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261205-tile-demand-station-search-1';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261205-tile-demand-station-search-1';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261205-tile-demand-station-search-1';
+import {updateMapStatus} from './status-ui.mjs?v=20261205-tile-demand-station-search-1';
+import {renderLegendUI} from './legend-ui.mjs?v=20261205-tile-demand-station-search-1';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261205-tile-demand-station-search-1';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261205-tile-demand-order-1';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261205-tile-demand-order-1';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261205-tile-demand-order-1';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261205-tile-demand-order-1';
-import {createWorldFonts} from './world-font.mjs?v=20261205-tile-demand-order-1';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261205-tile-demand-order-1';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261205-tile-demand-station-search-1';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261205-tile-demand-station-search-1';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261205-tile-demand-station-search-1';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261205-tile-demand-station-search-1';
+import {createWorldFonts} from './world-font.mjs?v=20261205-tile-demand-station-search-1';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261205-tile-demand-station-search-1';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261205-tile-demand-order-1';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261205-tile-demand-order-1';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261205-tile-demand-station-search-1';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261205-tile-demand-station-search-1';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261205-tile-demand-order-1';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261205-tile-demand-order-1';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261205-tile-demand-order-1';
-import {departureItem} from './departures-ui.mjs?v=20261205-tile-demand-order-1';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261205-tile-demand-order-1';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261205-tile-demand-order-1';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261205-tile-demand-order-1';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261205-tile-demand-order-1';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261205-tile-demand-order-1';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261205-tile-demand-order-1';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261205-tile-demand-order-1';
-import {installWatchGesture} from './watch-map.mjs?v=20261205-tile-demand-order-1';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261205-tile-demand-order-1';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261205-tile-demand-order-1';
-import {createBundleReader} from './tile-bundles.mjs?v=20261205-tile-demand-order-1';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261205-tile-demand-order-1';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261205-tile-demand-order-1';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261205-tile-demand-order-1';
-import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261205-tile-demand-order-1';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261205-tile-demand-order-1';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261205-tile-demand-station-search-1';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261205-tile-demand-station-search-1';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261205-tile-demand-station-search-1';
+import {departureItem} from './departures-ui.mjs?v=20261205-tile-demand-station-search-1';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261205-tile-demand-station-search-1';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261205-tile-demand-station-search-1';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261205-tile-demand-station-search-1';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261205-tile-demand-station-search-1';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261205-tile-demand-station-search-1';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261205-tile-demand-station-search-1';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261205-tile-demand-station-search-1';
+import {installWatchGesture} from './watch-map.mjs?v=20261205-tile-demand-station-search-1';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261205-tile-demand-station-search-1';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261205-tile-demand-station-search-1';
+import {createBundleReader} from './tile-bundles.mjs?v=20261205-tile-demand-station-search-1';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261205-tile-demand-station-search-1';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261205-tile-demand-station-search-1';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261205-tile-demand-station-search-1';
+import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261205-tile-demand-station-search-1';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261205-tile-demand-station-search-1';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261205-tile-demand-station-search-1';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -103,7 +104,7 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261205-tile-demand-order-1';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261205-tile-demand-station-search-1';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -3058,6 +3059,8 @@ $('copy-coordinates')?.addEventListener('click', () => {
   const {lat, lng} = map.getCenter().wrap();
   copyText(`${lat.toFixed(6)}, ${lng.toFixed(6)}`, `Map centre copied: ${lat.toFixed(6)}, ${lng.toFixed(6)} (latitude, longitude).`, 'coordinates');
 });
+const readStationIndex=createStationSearchReader({root:new URL('./data/station-search/',import.meta.url)});
+
 // Nominatim allows at most one request a second: searches submitted faster
 // wait their turn, and a repeated search is answered from memory.
 const placeCache = new Map();
@@ -3149,50 +3152,19 @@ $('search-form').addEventListener('submit', async e => {
     const items = await response.json(); if (!Array.isArray(items)) throw new Error('Unexpected search response');
     return searchResponse(items, url.href.startsWith(SEARCH_API) ? 'facility' : 'place');
   };
-  try {
-    // Search must work while map labels are still downloading. The small
-    // locate fallback is replaced when that bundle arrives.
-    // The OpenRailwayMap API asks clients to stop after HTTP 429 and to give
-    // up on requests after about 5 seconds; the geocoder is asked once per
-    // submitted search (never as you type), within its usage policy.
-    const facilityURL = new URL(SEARCH_API); facilityURL.searchParams.set('q', q); facilityURL.searchParams.set('limit', '8');
-    const placeURL = new URL(PLACE_SEARCH_API);
-    for (const [key, value] of Object.entries({q, format: 'jsonv2', limit: '10', namedetails: '1', extratags: '1'})) placeURL.searchParams.set(key, value);
-    if (settings.language !== 'local') placeURL.searchParams.set('accept-language', settings.language);
-    // The facility request is cancelled at its 5-second limit (and with the
-    // whole search), not just left running.
-    const facility = new AbortController();
-    // (An abort that already fired is not
-    // replayed to a new listener.)
-    if (controller.signal.aborted) facility.abort();
-    else controller.signal.addEventListener('abort', () => facility.abort(), {once: true});
-    const facilityTimeout = setTimeout(() => facility.abort('timeout'), 5000);
-    const [facilities, places] = await Promise.allSettled([
-      Date.now() < searchPausedUntil ? Promise.reject(new Error('paused')) : json(facilityURL, facility.signal).finally(() => clearTimeout(facilityTimeout)),
-      placeSearch(placeURL, json, controller.signal)]);
-    if (controller !== searchController) return;
-    // Stations the map has drawn whose name the search matches, for those
-    // neither service finds (stations mapped as areas, partial names).
-    // Below zoom 7 the curated principal stations are drawn too.
-    // Only what the station layers draw at this zoom (no tram stops at zoom 8).
-    const flat=useFlat?flatSourceContext:null;
-    const zoom=flat?flat.getZoom():ready?map.getZoom():0;
-    const drawn=flat
-      ? drawnStationQueries(flat.getLayers(),zoom).flatMap(({source,sourceLayer,filter})=>
-          sourceLayer?flat.readSourcePoints(source,[sourceLayer],filter).features:[])
-      : ready ? drawnStationQueries(map.getStyle().layers, zoom).flatMap(({source, sourceLayer, filter}) =>
-          source === 'stationMajor' ? (majorStationSearchData?.features || []).filter(f => (f.properties?.tier ?? 7) <= zoom)
-            : map.getSource(source) ? map.querySourceFeatures(source,{sourceLayer,filter}) : []) : [];
-    const local = flat||ready
-      ? tileStations(drawn,q,flat?flat.getCenter():map.getCenter().toArray(),facilities.value?.items||[]) : [];
-    if (facilities.status === 'rejected' && places.status === 'rejected' && !local.length) throw facilities.reason;
-    const {rail, places: other} = searchResults([...(facilities.value?.items || []), ...local], places.value?.items || []);
+  let chosen=false;
+  const centre=()=>{
+    if(useFlat&&flatSourceContext) return flatSourceContext.getCenter();
+    const current=ready?map?.getCenter?.():null;
+    return current?.toArray?.() ?? (Number.isFinite(current?.lng)&&Number.isFinite(current?.lat)?[current.lng,current.lat]:[0,0]);
+  };
+  const render=(rail,other)=>{
     const results = $('search-results'); results.replaceChildren();
-    const narrow = () => { results.hidden = true; $('search-status').hidden = true; if (matchMedia('(max-width: 650px)').matches && !$('controls').hidden) $('collapse').click(); };
+    const narrow = () => { chosen=true; controller.abort(); results.hidden = true; $('search-status').hidden = true; if (matchMedia('(max-width: 650px)').matches && !$('controls').hidden) $('collapse').click(); };
     const entry = (title, detail, onClick) => {
       const li = document.createElement('li'); const button = document.createElement('button'); button.type = 'button';
       button.append(nameNode('span', title), nameNode('small', detail));
-      button.addEventListener('click', () => { onClick(); narrow(); });
+      button.addEventListener('click', () => { narrow(); onClick(); });
       li.append(button); results.append(li);
     };
     const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3231,18 +3203,68 @@ $('search-form').addEventListener('submit', async e => {
         });
       }
     }
+    results.hidden=!(rail.length+other.length);
+  };
+  const indexLookup=readStationIndex(q,controller.signal).then(index=>{
+    if(controller!==searchController||chosen||!index.features.length)return index;
+    const {rail}=searchResults(tileStations(index.features,q,centre()),[]);
+    if(rail.length){
+      render(rail,[]);
+      $('search-status').textContent='Showing Atlas stations while other sources load…';
+    }
+    return index;
+  });
+  try {
+    // Search must work while map labels are still downloading. The small
+    // locate fallback is replaced when that bundle arrives.
+    // The OpenRailwayMap API asks clients to stop after HTTP 429 and to give
+    // up on requests after about 5 seconds; the geocoder is asked once per
+    // submitted search (never as you type), within its usage policy.
+    const facilityURL = new URL(SEARCH_API); facilityURL.searchParams.set('q', q); facilityURL.searchParams.set('limit', '8');
+    const placeURL = new URL(PLACE_SEARCH_API);
+    for (const [key, value] of Object.entries({q, format: 'jsonv2', limit: '10', namedetails: '1', extratags: '1'})) placeURL.searchParams.set(key, value);
+    if (settings.language !== 'local') placeURL.searchParams.set('accept-language', settings.language);
+    // The facility request is cancelled at its 5-second limit (and with the
+    // whole search), not just left running.
+    const facility = new AbortController();
+    // (An abort that already fired is not
+    // replayed to a new listener.)
+    if (controller.signal.aborted) facility.abort();
+    else controller.signal.addEventListener('abort', () => facility.abort(), {once: true});
+    const facilityTimeout = setTimeout(() => facility.abort('timeout'), 5000);
+    const [facilities, places, indexed] = await Promise.allSettled([
+      Date.now() < searchPausedUntil ? Promise.reject(new Error('paused')) : json(facilityURL, facility.signal).finally(() => clearTimeout(facilityTimeout)),
+      placeSearch(placeURL, json, controller.signal), indexLookup]);
+    if (controller !== searchController || chosen) return;
+    // Stations the map has drawn whose name the search matches, for those
+    // neither service finds (stations mapped as areas, partial names).
+    // Below zoom 7 the curated principal stations are drawn too.
+    // Only what the station layers draw at this zoom (no tram stops at zoom 8).
+    const flat=useFlat?flatSourceContext:null;
+    const zoom=flat?flat.getZoom():ready?map.getZoom():0;
+    const drawn=flat
+      ? drawnStationQueries(flat.getLayers(),zoom).flatMap(({source,sourceLayer,filter})=>
+          sourceLayer?flat.readSourcePoints(source,[sourceLayer],filter).features:[])
+      : ready ? drawnStationQueries(map.getStyle().layers, zoom).flatMap(({source, sourceLayer, filter}) =>
+          source === 'stationMajor' ? (majorStationSearchData?.features || []).filter(f => (f.properties?.tier ?? 7) <= zoom)
+            : map.getSource(source) ? map.querySourceFeatures(source,{sourceLayer,filter}) : []) : [];
+    const index = indexed.value;
+    const local = tileStations([...drawn,...(index?.features||[])],q,centre(),facilities.value?.items||[]);
+    const noSource=facilities.status==='rejected'&&places.status==='rejected'&&!local.length&&index?.status==='unavailable';
+    if(facilities.status==='rejected'&&places.status==='rejected'&&!local.length&&(!index||index.status==='off'))throw facilities.reason;
+    const {rail, places: other} = searchResults([...(facilities.value?.items || []), ...local], places.value?.items || []);
+    render(rail, other);
     const count = rail.length + other.length;
-    results.hidden = !count;
     const unavailable = [facilities.status === 'rejected' && 'station search', places.status === 'rejected' && 'place search'].filter(Boolean);
     const invalid = [facilities.value?.invalid && 'station search', places.value?.invalid && 'place search'].filter(Boolean);
-    const incomplete = [unavailable.length && `${unavailable.join(' and ')} unavailable`, ...invalid.map(source => `${source} returned invalid results`)].filter(Boolean);
+    const incomplete = [unavailable.length && `${unavailable.join(' and ')} unavailable`, ...invalid.map(source => `${source} returned invalid results`), index?.status==='broad' && (index.features.length ? 'Atlas shows exact-name matches only for this crowded prefix' : 'too many Atlas stations for this prefix; try the full station name or a different part of it'), index?.status==='unavailable' && 'Atlas station index unavailable'].filter(Boolean);
     // An empty healthy sibling does not establish a completed no-match search.
     // Keep usable rows, but make their incomplete source coverage explicit too.
     $('search-status').textContent = (count ? `${rail.length} railway ${rail.length === 1 ? 'result' : 'results'}, ${other.length} ${other.length === 1 ? 'place' : 'places'}`
-      : incomplete.length ? 'No matches from the available sources.' : 'No matching facility or place found. Try a local name or railway code.')
+      : noSource ? 'Search is unavailable.' : incomplete.length ? 'No matches from the available sources.' : 'No matching facility or place found. Try a local name or railway code.')
       + (incomplete.length ? `${count ? '.' : ''} Search incomplete: ${incomplete.join('; ')}.` : '');
   } catch (error) {
-    if (controller !== searchController) return;
+    if (controller !== searchController || chosen) return;
     $('search-status').textContent = 'Search is unavailable. Try again, or browse by panning and zooming.';
   } finally { clearTimeout(timeout); }
 });
