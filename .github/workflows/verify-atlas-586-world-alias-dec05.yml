@@ -1,0 +1,146 @@
+name: Validate Atlas #586 on the pinned worldwide extract
+on:
+  push:
+    branches: [verify/atlas-586-world-alias-dec05]
+    paths: [.github/workflows/verify-atlas-586-world-alias-dec05.yml]
+permissions:
+  contents: read
+concurrency:
+  group: verify-atlas-586-world-alias-dec05
+  cancel-in-progress: false
+jobs:
+  worldwide:
+    if: github.repository == 'c933103/openrailwaystyle' && github.ref == 'refs/heads/verify/atlas-586-world-alias-dec05'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Pin the draft tree and the published input baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = edf4d4c20b0e8ef6836ad161ad29dc490dd3e600
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/verify-atlas-586-world-alias-dec05.yml
+      - uses: actions/checkout@v4
+        with:
+          ref: 90b7063da3220d8e28295fc77d8b60deba971009
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install osmium
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+      - name: Load only the immutable inputs named by the existing station snapshot
+        run: |
+          set -euo pipefail
+          mkdir -p regions receipt
+          base=https://github.com/c933103/openrailwaystyle/releases/download/osm-extract
+          curl --fail --silent --show-error --location --proto '=https' --retry 2 --max-time 60 "$base/index-20261202T111435Z-46842231419.json" -o index.json
+          printf '%s\n' 'e72f35f1dd24c6e7daf9350944777d9f0c2d4149b9ef6a55748cdf3cbd34d2ff  index.json' | sha256sum --check
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {extractReadiness} from './scripts/extract-rollout.mjs';
+          const index=JSON.parse(readFileSync('index.json'));
+          const baseline=JSON.parse(readFileSync('baseline/manifest.json'));
+          const readiness=extractReadiness(index);
+          assert.ok(readiness.ready,readiness.reasons.join('; '));
+          assert.equal(index.generation,'20261202T111435Z-46842231419');
+          assert.equal(index.generation,baseline.extract.index);
+          assert.equal(baseline.complete,true);
+          const regions=Object.values(index.regions);
+          assert.equal(regions.length,175);
+          assert.equal(regions.reduce((a,b)=>a+b.bytes,0),1333369460);
+          assert.equal(new Set(regions.map(x=>x.asset)).size,regions.length);
+          for(const x of regions)assert.match(x.asset,/^region-[a-z0-9_-]+\.osm\.pbf$/);
+          for(const x of regions)assert.match(x.sha256,/^[a-f0-9]{64}$/);
+          writeFileSync('assets.txt',regions.map(x=>x.asset).join('\n')+'\n');
+          writeFileSync('receipt/region-sha256.txt',regions.map(x=>x.sha256+'  regions/'+x.asset).join('\n')+'\n');
+          JS
+          export base
+          xargs -r -P 4 -n 1 sh -eu -c 'curl --fail --silent --show-error --location --proto "=https" --retry 2 --max-time 240 "$base/$1" -o "regions/$1"' download < assets.txt
+          sha256sum --check --quiet receipt/region-sha256.txt
+      - name: Reassemble one worldwide snapshot and build paired search input
+        run: |
+          set -euo pipefail
+          node scripts/assemble-extracts.mjs index.json regions assembled.osm.pbf
+          node --max-old-space-size=6144 scripts/build-extract-station-points.mjs assembled.osm.pbf assembled.osm.pbf.json station-points-candidate
+          node scripts/build-station-search-packs.mjs station-points-candidate/stations.json.gz station-points-candidate/station-search-source.json.gz station-points-candidate/manifest.json search-candidate
+      - name: Verify unchanged station data and real translated alias ranges
+        run: |
+          set -euo pipefail
+          cmp <(gzip -dc baseline/stations.json.gz) <(gzip -dc station-points-candidate/stations.json.gz)
+          cmp baseline/index.json station-points-candidate/index.json
+          diff -qr baseline/3 station-points-candidate/3
+          node --input-type=module <<'JS' | tee receipt/station-search-acceptance.json
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import {resolve} from 'node:path';
+          import {gunzipSync} from 'node:zlib';
+          import {createPreviewServer} from './scripts/serve.mjs';
+          import {createStationSearchReader} from './styles/station-search-reader.mjs';
+          import {stationQueryKey} from './styles/station-search-keys.mjs';
+          const read=async p=>JSON.parse(await readFile(p));
+          const sha=b=>createHash('sha256').update(b).digest('hex');
+          const recordsBytes=await readFile('station-points-candidate/stations.json.gz');
+          const aliasBytes=await readFile('station-points-candidate/station-search-source.json.gz');
+          const records=JSON.parse(gunzipSync(recordsBytes));
+          const source=JSON.parse(gunzipSync(aliasBytes));
+          const manifest=await read('search-candidate/manifest.json');
+          const expected=await read('baseline/manifest.json');
+          assert.equal(source.origin.index,expected.extract.index);
+          assert.equal(source.origin.storageHash,sha(recordsBytes));
+          assert.equal(records.length,193387);
+          assert.ok(manifest.rows>180000);
+          const byId=new Map(records.map(r=>[r.id,r]));
+          const keys=['name:en','name:ja','name:zh','name:ko','name:ru','name:fr'];
+          const samples=new Map(keys.map(k=>[k,[]]));
+          for(const a of source.stations){
+            const r=byId.get(a.id);
+            if(r?.state!=='present')continue;
+            for(const k of keys){
+              const label=a.labels[k];
+              if(label && r.name && label.toLowerCase()!==r.name.toLowerCase() && [...label].length>=4 && stationQueryKey(label) && samples.get(k).length<40) samples.get(k).push({id:a.id,label});
+            }
+          }
+          const server=createPreviewServer({root:resolve('search-candidate')});
+          await new Promise((yes,no)=>{server.on('error',no);server.listen(0,'127.0.0.1',yes);});
+          const root='http://127.0.0.1:'+server.address().port+'/';
+          const reads=[];
+          const search=createStationSearchReader({root,fetcher:async (u,o)=>{
+            assert.ok(u.startsWith(root));
+            const r=await fetch(u,o);if(o.headers?.Range)reads.push({status:r.status,range:o.headers.Range});return r;
+          }});
+          try {
+            const accepted=[];
+            for(const [lang,examples] of samples){
+              for(const e of examples){
+                const start=reads.length, result=await search(e.label);
+                if(result.features.some(x=>x.properties.id===e.id&&x.properties[lang]===e.label)){
+                  const seen=reads.slice(start);assert.ok(seen.length===1&&seen[0].status===206);
+                  accepted.push({lang,id:e.id,label:e.label,candidates:result.features.length,transfer:seen[0].range});break;
+                }
+              }
+            }
+            console.log(JSON.stringify({knownPublishedStations:records.length,pairedSidecarRows:source.stations.length,recordsSha256:sha(recordsBytes),aliasSha256:sha(aliasBytes),manifest,accepted},null,2));
+            assert.equal(accepted.length,keys.length,'A bounded, independently indexed alias must resolve for each sampled language');
+          } finally {await new Promise(r=>server.close(r));}
+          JS
+          cp assembled.osm.pbf.json station-points-candidate/manifest.json station-points-candidate/stations.json.gz station-points-candidate/station-search-source.json.gz receipt/
+          cp search-candidate/manifest.json receipt/station-search-manifest.json
+          (cd receipt && sha256sum *.json *.gz > sha256.txt)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-586-world-alias-receipt
+          path: receipt/
+          if-no-files-found: error
+          retention-days: 14
