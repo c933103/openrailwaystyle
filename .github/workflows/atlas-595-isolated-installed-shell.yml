@@ -1,0 +1,130 @@
+name: Atlas isolated desktop PWA acceptance
+on:
+  push:
+    branches: [verify/atlas-595-installed-shell]
+    paths: ['.github/workflows/atlas-595-isolated-installed-shell.yml']
+permissions:
+  contents: read
+jobs:
+  native-shell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Require the exact reviewed application baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 329bead4592bbdf7a5f449d85da366614107e10f
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/atlas-595-isolated-installed-shell.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Install a native desktop session and test the actual installed shell
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          command -v xvfb-run
+          command -v dbus-run-session
+          command -v xdg-desktop-menu
+          export ATLAS_CHROMIUM="$(command -v google-chrome)"
+          "$ATLAS_CHROMIUM" --version
+          export ATLAS_PWA_OUTPUT="$(mktemp -d)"
+          export HOME="$ATLAS_PWA_OUTPUT/home"
+          export XDG_CONFIG_HOME="$HOME/.config"
+          export XDG_DATA_HOME="$HOME/.local/share"
+          export XDG_CACHE_HOME="$HOME/.cache"
+          mkdir -p "$HOME/Desktop" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME/applications" "$XDG_CACHE_HOME"
+          export NO_PROXY=127.0.0.1,localhost
+          cat > scripts/.isolated-desktop-pwa-check.mjs <<'ATLAS_NODE'
+          import assert from 'node:assert/strict';
+          import {spawn} from 'node:child_process';
+          import {mkdtemp,readFile} from 'node:fs/promises';
+          import path from 'node:path';
+          import { chromium } from 'playwright';
+          import { serveAtlasAppFixture } from './atlas-app-browser-fixture.mjs';
+          import { installEmptyMapProviders } from './browser-renderer-fixture.mjs';
+
+          const dir=await mkdtemp(path.join(process.env.ATLAS_PWA_OUTPUT,'profile-'));
+          const server=await serveAtlasAppFixture();
+          const root=server.origin+'/';
+          const manifest=await (await fetch(root+'manifest.webmanifest')).json();
+          const manifestId=new URL(manifest.id,root).href;
+          const args=['--user-data-dir='+dir,'--remote-debugging-port=0','--remote-debugging-address=127.0.0.1',
+           '--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-component-update',
+           '--disable-sync','--disable-domain-reliability','--disable-client-side-phishing-detection',
+           '--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=localhost;127.0.0.1',
+           '--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size=960,700','about:blank'];
+          const chrome=spawn(process.env.ATLAS_CHROMIUM,args,{stdio:['ignore','ignore','pipe']});
+          let browser, cdp, canUninstall=false;
+          const pause=ms=>new Promise(r=>setTimeout(r,ms));
+          chrome.stderr.on('data',s=>{if(/sandbox|DevTools listening|ERROR/.test(String(s)))process.stderr.write(s)});
+          try {
+            let endpoint;
+            for(let i=0;i<80;i++){
+              if(chrome.exitCode!==null)throw new Error('Chromium exited '+chrome.exitCode);
+              try{const [port,id]=(await readFile(path.join(dir,'DevToolsActivePort'),'utf8')).trim().split('\n');endpoint='ws://127.0.0.1:'+port+id;break;}catch{}
+              await pause(150);
+            }
+            assert.ok(endpoint,'isolated Chromium CDP endpoint');
+            const browserVersion=await (await fetch(endpoint.replace(/^ws:/,'http:').replace(/\/devtools\/browser\/.+$/,'/json/version'))).json();
+            browser=await chromium.connectOverCDP(endpoint,{timeout:12000});
+            cdp=await browser.newBrowserCDPSession();
+            const context=browser.contexts()[0];
+            await installEmptyMapProviders(context,root,{firstParty:'network'});
+            const page=context.pages()[0]??await context.newPage();
+            await page.goto(root,{waitUntil:'domcontentloaded',timeout:12000});
+            const tab=await context.newCDPSession(page);
+            const manifestReport=await tab.send('Page.getAppManifest');
+            assert.ok(manifestReport.url.startsWith(root),'served manifest found by native browser');
+            console.log(JSON.stringify({browser:browserVersion.Browser,manifestId,manifestURL:manifestReport.url,
+              startingMode:await page.evaluate(()=>matchMedia('(display-mode: standalone)').matches)}));
+            await cdp.send('PWA.install',{manifestId,installUrl:root});
+            canUninstall=true;
+            const before=new Set(context.pages());
+            const launch=await cdp.send('PWA.launch',{manifestId});
+            assert.ok(launch.targetId,'browser created a native PWA launch target');
+            let installed;
+            for(let i=0;i<60&&!installed;i++){
+              installed=context.pages().find(p=>!before.has(p)&&p.url().startsWith(root));
+              if(!installed)await pause(150);
+            }
+            assert.ok(installed,'native launched window appeared');
+            assert.equal(await installed.evaluate(()=>matchMedia('(display-mode: standalone)').matches),true);
+            await installed.waitForSelector('body[data-map-ready=true]',{state:'attached',timeout:20000});
+            await installed.locator('#about-open').click({timeout:6000});
+            await installed.locator('#about-close').click({timeout:6000});
+            await installed.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:15000});
+            const online=await installed.evaluate(async()=>({standalone:matchMedia('(display-mode: standalone)').matches,
+              mapReady:document.body.dataset.mapReady,controller:navigator.serviceWorker.controller.scriptURL,caches:await caches.keys()}));
+            console.log(JSON.stringify({launch,online}));
+            await context.setOffline(true);
+            const offline=await installed.reload({waitUntil:'domcontentloaded',timeout:12000});
+            assert.ok(offline?.fromServiceWorker(),'offline navigation served by real service worker');
+            await installed.locator('#about-open').waitFor({timeout:10000});
+            const offlineProof=await installed.evaluate(()=>({standalone:matchMedia('(display-mode: standalone)').matches,
+              offline:!navigator.onLine,title:document.title}));
+            assert.equal(offlineProof.standalone,true);
+            assert.equal(offlineProof.offline,true);
+            console.log(JSON.stringify({offlineProof,fromSW:offline.fromServiceWorker()}));
+            await context.setOffline(false);
+          } finally {
+            if(canUninstall)await cdp?.send('PWA.uninstall',{manifestId}).catch(()=>{});
+            await browser?.close().catch(()=>{});
+            chrome.kill('SIGTERM');
+            await server.close();
+          }
+          ATLAS_NODE
+          dbus-run-session -- xvfb-run -a node scripts/.isolated-desktop-pwa-check.mjs | tee "$RUNNER_TEMP/atlas-595-installed-shell.txt"
+      - name: Retain desktop PWA output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-595-installed-shell
+          path: ${{ runner.temp }}/atlas-595-installed-shell.txt
+          if-no-files-found: ignore
