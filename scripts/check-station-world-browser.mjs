@@ -13,7 +13,7 @@ import {MODES,stationMarkerDiameter} from '../styles/map-model.mjs';
 import {serviceFrequencyPaint} from '../styles/service-frequency.mjs';
 
 const server=await serveAtlasAppFixture(),base=server.origin+'/',assets=await rendererFixture(base);
-const renderer=[...assets.keys()].find(url=>url.endsWith('maplibre-gl-5.24.0-atlas.4.js'));
+const renderer=[...assets.keys()].find(url=>url.endsWith('maplibre-gl-5.24.0-atlas.5.js'));
 assert.ok(renderer);
 const center=[15,15],points=Array.from({length:8},(_,i)=>({
  type:'Feature',id:i+1,properties:{id:`node-${i+1}`,osm_id:String(i+1),osm_type:'node',
@@ -245,12 +245,17 @@ for(const mode of [...MODES,'service']){
  appResults.push({action:`${mode} view`,...await appReady()});
  const paint=await page.evaluate(()=>stationAppMap.getPaintProperty('station-world-dots','circle-opacity'));
  assert.equal(paint,0,'every view keeps hollow station markers');
- for(const zoom of [6.999999,7,7.8,9.7]){
+ for(const zoom of [6.7,6.999999,7,7.8,9.7]){
   await page.evaluate(zoom=>stationAppMap.jumpTo({center:[15,15],zoom}),zoom);
   await appReady();
   const actual=await page.evaluate(()=>({zoom:stationAppMap.getZoom(),
     radius:stationAppMap.getPaintProperty('station-world-dots','circle-radius'),
+    opacity:stationAppMap.getPaintProperty('station-world-dots','circle-stroke-opacity'),
     stroke:stationAppMap.getPaintProperty('station-world-dots','circle-stroke-width')}));
+  assert.equal(actual.opacity,.88,'current rim strength survives the full app style lifecycle');
+  const diameter=stationMarkerDiameter(mode,actual.zoom);
+  assert.ok(actual.stroke+1e-12>=Math.min(.48,diameter*.28),
+    `${mode} z${zoom}: rim remains visible within the existing line-width cap`);
   assert.ok(Math.abs(2*(actual.radius+actual.stroke)-stationMarkerDiameter(mode,actual.zoom))<1e-12,
     `${mode} z${zoom}: outer diameter follows the live line-width scale`);
  }

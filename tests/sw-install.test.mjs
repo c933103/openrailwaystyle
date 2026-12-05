@@ -40,16 +40,24 @@ const atlas3MapLibre=Buffer.from(buildAtlas3Text(
 // at headers, but its slot is only released when the response body is consumed.
 // highWaterMark:0 makes this distinction explicit instead of eagerly buffering
 // every mock response (which would hide the installation deadlock).
-function startWorker({version = 'new', fail = '', stores = new Map(), code = source, rejectExternal = false, noLegacyCrypto = false, assetBodies = new Map(), canvasEntry = false} = {}) {
+function startWorker({version = 'new', fail = '', stores = new Map(), code = source, rejectExternal = false, noLegacyCrypto = false, assetBodies = new Map(), canvasEntry = false, stampResponseUrls = false, beforeMatch = async () => {}} = {}) {
   const handlers = new Map(), queue = [], writes = [], requests = [];
   const counts = {active: 0, peak: 0, started: 0, finished: 0};
-  let offline = false, skipped = false, claimed = false;
+  let offline = false, skipped = false, claimed = false, navigationVersion = version;
   const caches = {
     async open(name) {
       if (!stores.has(name)) stores.set(name, new Map());
       const data = stores.get(name);
       return {
-        async match(key) { return data.get(keyOf(key))?.clone(); },
+        async match(key) {
+          const response = data.get(keyOf(key))?.clone();
+          await beforeMatch(keyOf(key));
+          // Network Responses retain their URL through Cache Storage. Let
+          // targeted tests opt into it; other mocks keep their old behavior.
+          const url = response?.headers.get('x-fixture-url');
+          if (stampResponseUrls && url) Object.defineProperty(response, 'url', {value:url});
+          return response;
+        },
         async put(key, response) {
           writes.push({key: keyOf(key), active: counts.active});
           // Keep the response's status and headers as well as its complete body.
@@ -72,20 +80,20 @@ function startWorker({version = 'new', fail = '', stores = new Map(), code = sou
     if (next) { counts.active++; next(); }
   };
   const fetch = async input => {
-    const url = keyOf(input), page = url === scope;
+    const url = keyOf(input), page = url === scope, servedVersion = navigationVersion;
     requests.push(url);
     if (rejectExternal && new URL(url).origin !== new URL(scope).origin) throw new TypeError('blocked third-party request');
     if (offline) throw new TypeError('offline');
     if (counts.active >= 3) await new Promise(resolve => queue.push(resolve));
     else counts.active++;
     counts.started++; counts.peak = Math.max(counts.peak, counts.active);
-    const legacy=new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.4.js')
+    const legacy=new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.5.js')
       ? {body:patchedMapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.3.js')
       ? {body:atlas3MapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.2.js')
       ? {body:priorMapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.1.js')
       ? {body:previousMapLibre,type:'application/javascript'} : legacyDistributions.get(url) ?? (new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0.js')
       ? legacyDistributions.get('https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js') : null);
-    const body = page ? `${canvasEntry?'<html data-flat-entry="staged">':''}<script type="module" src="app.mjs?v=${version}"></script>` : assetBodies.get(new URL(url).pathname)??legacy?.body??`${version}: ${url}`;
+    const body = page ? `${canvasEntry?'<html data-flat-entry="staged">':''}<script type="module" src="app.mjs?v=${servedVersion}"></script>` : assetBodies.get(new URL(url).pathname)??legacy?.body??`${version}: ${url}`;
     let consumed = false;
     return new Response(new ReadableStream({
       pull(controller) {
@@ -128,7 +136,7 @@ function startWorker({version = 'new', fail = '', stores = new Map(), code = sou
     handlers.get('message')({data,source,waitUntil(promise) { result=promise; }});
     return result;
   };
-  return {stores, counts, writes, requests, lifecycle, request, message, setOffline() { offline = true; },
+  return {stores, counts, writes, requests, lifecycle, request, message, navigateTo(value) { navigationVersion=value; return request('',true); }, setOffline() { offline = true; },
     get skipped() { return skipped; }, get claimed() { return claimed; }};
 }
 
@@ -169,12 +177,12 @@ test('a staged Canvas renderer is available from the exact warm shell version of
 });
 
 test('a staged Canvas shell installs without either half of the WebGL pair but keeps common inputs strict',async()=>{
-  const worker = startWorker({canvasEntry:true,fail:'maplibre-gl-5.24.0-atlas.4.js'});
+  const worker = startWorker({canvasEntry:true,fail:'maplibre-gl-5.24.0-atlas.5.js'});
   await bounded(worker.lifecycle('install'));await worker.lifecycle('activate');
   worker.setOffline();
   assert.match(await (await worker.request('./',true)).text(),/data-flat-entry="staged"/);
   assert.match(await (await worker.request('vendor/flat-browser.js?v=new')).text(),/flat-browser/);
-  await assert.rejects(worker.request('vendor/maplibre-gl-5.24.0-atlas.4.js'));
+  await assert.rejects(worker.request('vendor/maplibre-gl-5.24.0-atlas.5.js'));
   await assert.rejects(worker.request('vendor/maplibre-gl-5.24.0.css'));
   const missing = startWorker({canvasEntry:true,fail:'pmtiles-4.2.1.js'});
   await assert.rejects(bounded(missing.lifecycle('install')), /truncated response/);
@@ -192,12 +200,12 @@ test('Canvas installation and navigation never fetch WebGL; an active WebGL page
   await bounded(worker.message('atlas:cache-webgl'));
   assert.equal(worker.requests.filter(url=>url.includes('maplibre-gl-')).length,2);
   worker.setOffline();
-  for(const asset of ['vendor/maplibre-gl-5.24.0-atlas.4.js','vendor/maplibre-gl-5.24.0.css']){
+  for(const asset of ['vendor/maplibre-gl-5.24.0-atlas.5.js','vendor/maplibre-gl-5.24.0.css']){
     assert.ok((await worker.request(asset)).ok,asset);
   }
 });
 
-for (const fail of ['map-model.mjs', 'flat-browser.js', 'maplibre-gl-5.24.0-atlas.4.js', 'maplibre-gl-5.24.0.css', 'pmtiles-4.2.1.js']) {
+for (const fail of ['map-model.mjs', 'flat-browser.js', 'maplibre-gl-5.24.0-atlas.5.js', 'maplibre-gl-5.24.0.css', 'pmtiles-4.2.1.js']) {
   test(`a truncated ${fail} response cannot publish or activate an incomplete shell`, async () => {
     const worker = startWorker({fail});
     await assert.rejects(bounded(worker.lifecycle('install')), /truncated response/);
@@ -482,8 +490,8 @@ test('first-party libraries install together and remain available offline with e
   await worker.lifecycle('activate');
   assert.ok(worker.requests.every(url => new URL(url).origin === new URL(scope).origin));
   worker.setOffline();
-  for (const path of ['vendor/maplibre-gl-5.24.0-atlas.4.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js']) {
-    const expected=path.endsWith('-atlas.4.js')?patchedMapLibre.toString('utf8'):`new: ${scope}${path}?v=new`;
+  for (const path of ['vendor/maplibre-gl-5.24.0-atlas.5.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js']) {
+    const expected=path.endsWith('-atlas.5.js')?patchedMapLibre.toString('utf8'):`new: ${scope}${path}?v=new`;
     assert.equal(await (await worker.request(path)).text(), expected);
     assert.equal(await (await worker.request(path+'?v=new')).text(), expected);
   }
@@ -542,7 +550,7 @@ for(const mode of ['tampered-bytes','crypto-unavailable'])test(`legacy cache mig
     else assert.equal(servedResponse.type,'error','serving must validate again before exposing the response');
   }
   next.setOffline();
-  assert.deepEqual(Buffer.from(await(await next.request('vendor/maplibre-gl-5.24.0-atlas.4.js')).arrayBuffer()),patchedMapLibre,'first-party installation remains independent of legacy recovery');
+  assert.deepEqual(Buffer.from(await(await next.request('vendor/maplibre-gl-5.24.0-atlas.5.js')).arrayBuffer()),patchedMapLibre,'first-party installation remains independent of legacy recovery');
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
 });
 
@@ -561,7 +569,7 @@ test('actual first-party worker migration serves fixed bytes to delayed old tabs
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
   const cache=next.stores.get(`atlas-shell-${generation}`);
   assert.ok(![...cache.keys()].some(url=>url.startsWith(scope+'vendor/maplibre-gl-5.24.0.js')),'original executable JS is not migrated');
-  cache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.4.js',new Response(Buffer.concat([patchedMapLibre,Buffer.from(' ')]),{headers:{'content-type':'text/javascript'}}));
+  cache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.5.js',new Response(Buffer.concat([patchedMapLibre,Buffer.from(' ')]),{headers:{'content-type':'text/javascript'}}));
   assert.equal((await next.request('vendor/maplibre-gl-5.24.0.js')).type,'error','modified legacy first-party bytes must not execute');
 });
 
@@ -1152,4 +1160,79 @@ test('traditional Mongolian picker upgrades the cached shell without evicting ex
     assert.equal(next.requests.filter(url=>url===scope+path+'?v='+version).length,1);
   }
   assert.deepEqual(await next.stores.get(`atlas-shell-${generation}`).get(scope+'__versions').clone().json(),[version,previous]);
+});
+
+
+test('a fully committed repeat does not rewrite cached asset bytes, but repairs missing and stale aliases', async () => {
+  const version='unchanged-shell', path='app.mjs', plain=scope+path, pinned=plain+'?v='+version;
+  const worker=startWorker({version,canvasEntry:true,stampResponseUrls:true});
+  await bounded(worker.lifecycle('install'));
+  await worker.lifecycle('activate');
+  const store=worker.stores.get(`atlas-shell-${generation}`);
+  const resume=async()=>{
+    const putStart=worker.writes.length, fetchStart=worker.requests.length;
+    const html=await bounded(worker.request('',true));
+    assert.match(await html.text(),/unchanged-shell/);
+    return {
+      assets:worker.writes.slice(putStart).map(row=>row.key).filter(key=>key!==scope&&key!==scope+'__versions'),
+      fetched:worker.requests.slice(fetchStart),
+    };
+  };
+  assert.deepEqual(await resume(),{assets:[],fetched:[scope]});
+  const parallelStart=worker.writes.length;
+  const parallel=await Promise.all([worker.request('',true),worker.request('',true)]);
+  for (const reply of parallel) assert.match(await reply.text(),/unchanged-shell/);
+  assert.ok(worker.writes.slice(parallelStart).every(({key})=>key===scope||key===scope+'__versions'));
+  store.set(plain,new Response('other generation',{headers:{'x-fixture-url':plain+'?v=bad'}}));
+  assert.deepEqual(await resume(),{assets:[plain],fetched:[scope]});
+  assert.equal(await store.get(plain).clone().text(),`${version}: ${pinned}`);
+  store.delete(pinned);
+  assert.deepEqual(await resume(),{assets:[pinned,plain],fetched:[scope,pinned]});
+  worker.setOffline();
+  assert.match(await (await worker.request('',true)).text(),/unchanged-shell/);
+  assert.equal(await (await worker.request(path+'?v='+version)).text(),`${version}: ${pinned}`);
+});
+
+test('warm reuse is serialized with two newer snapshots and never commits after its cached assets were pruned', async () => {
+  let pause = false, pauseKey;
+  let reachPause,release;
+  const paused=new Promise(resolve=>{reachPause=resolve;});
+  const gate=new Promise(resolve=>{release=resolve;});
+  const a='first-shell', b='second-shell', c='third-shell';
+  const worker=startWorker({version:a,canvasEntry:true,stampResponseUrls:true,beforeMatch:async key=>{
+    if(pause&&key===pauseKey){pause=false;reachPause();await gate;}
+  }});
+  await bounded(worker.lifecycle('install'));
+  await worker.lifecycle('activate');
+  const store=worker.stores.get(`atlas-shell-${generation}`);
+  const pinned=scope+'app.mjs?v='+a;
+  pauseKey=scope+'atlas-icon-touch-180.png?v='+a; pause=true;
+  const first=worker.navigateTo(a).then(async response=>{
+    const visible=await response.text();
+    return {visible, exactEntry:store.has(pinned)};
+  });
+  await bounded(paused);
+  let newerCompleted=false;
+  const second=worker.navigateTo(b);
+  // Let B capture its HTML before switching the backing origin to C.
+  await new Promise(resolve=>setImmediate(resolve));
+  const third=worker.navigateTo(c);
+  const newer=Promise.all([second,third]).then(result=>{newerCompleted=true;return result;});
+  // Drain the deterministic in-memory worker. Without serialization both
+  // newer saves complete and can evict A while its navigation is paused.
+  await Promise.race([newer,new Promise(resolve=>setImmediate(resolve))]);
+  const completedWhilePaused=newerCompleted;
+  release();
+  const [older,latest]=await bounded(Promise.all([first,newer]));
+  assert.equal(completedWhilePaused,false,'other version commits wait for the reused shell');
+  assert.match(older.visible,/first-shell/);
+  assert.equal(older.exactEntry,true,'the returned HTML has versioned resources when committed');
+  for(const [i,version] of [b,c].entries()) {
+    assert.match(await latest[i].text(),new RegExp(version));
+    assert.ok(store.has(scope+'app.mjs?v='+version));
+  }
+  assert.ok(!store.has(pinned),'oldest committed shell can still be pruned normally');
+  assert.deepEqual(await store.get(scope+'__versions').clone().json(),[c,b]);
+  worker.setOffline();
+  assert.match(await (await worker.request('',true)).text(),/third-shell/);
 });

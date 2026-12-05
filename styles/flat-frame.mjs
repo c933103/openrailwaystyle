@@ -98,6 +98,7 @@ export function compileFlatFrame(layers) {
                   if(currentStationPaint){
                     paint.radius=currentStationPaint['circle-radius'];
                     paint.strokeWidth=currentStationPaint['circle-stroke-width'];
+                    paint.strokeOpacity=currentStationPaint['circle-stroke-opacity'] ?? paint.strokeOpacity;
                   }
                   const count=drawFeature(feature,paint);
                   draws+=count;
