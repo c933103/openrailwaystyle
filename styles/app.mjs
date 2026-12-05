@@ -191,8 +191,17 @@ let explicitFlat = false;
 try { explicitFlat = stagedFlatEntry && localStorage.getItem(RENDERER_STORE) === '1'; } catch {}
 function webglAvailable() {
   try {
+    // This detached canvas is never painted. Keep its framebuffer minimal.
     const probe = document.createElement('canvas');
-    const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+    probe.width = probe.height = 1;
+    const options = {alpha:false, depth:false, stencil:false, antialias:false, preserveDrawingBuffer:false};
+    let gl;
+    try { gl = probe.getContext('webgl2', options) || probe.getContext('webgl', options); } catch {}
+    // Keep the previous capability check if the browser rejects these options.
+    if (!gl) {
+      const fallback = document.createElement('canvas');
+      gl = fallback.getContext('webgl2') || fallback.getContext('webgl');
+    }
     if (!gl) return false;
     gl.getExtension('WEBGL_lose_context')?.loseContext();
     return true;
