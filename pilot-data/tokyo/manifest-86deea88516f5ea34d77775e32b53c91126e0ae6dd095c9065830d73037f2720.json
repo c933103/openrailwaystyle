@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "region": "tokyo",
+  "grid": [
+    11,
+    1818,
+    806,
+    1820,
+    807
+  ],
+  "bounds": [
+    139.5703125,
+    35.6037187406973,
+    139.921875,
+    35.7465122599185
+  ],
+  "source": {
+    "asset": "kanto-261201.osm.pbf",
+    "sourceDate": "2026-12-01",
+    "url": "https://download.geofabrik.de/asia/japan/kanto/kanto-261201.osm.pbf",
+    "bytes": 527686816,
+    "md5": "bcf77296432d64581e548e21622125b6",
+    "sha256": "9de3759cd783c3651f52db2dcce5eaaa71f862aeb3545c8f062206dd1565eba3"
+  },
+  "importer": "8f4ef2057c175ad6d74e876d5b642036e31a19f3",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "archives": {
+    "tracks": {
+      "file": "tracks-4278ad807cf2a5ede57bbfb24ac1cd71d26061d446932cb8b2b7903baf7e7513.pmtiles",
+      "bytes": 3588511,
+      "sha256": "4278ad807cf2a5ede57bbfb24ac1cd71d26061d446932cb8b2b7903baf7e7513",
+      "tiles": 1605,
+      "minzoom": 7,
+      "maxzoom": 16
+    },
+    "stations": {
+      "file": "stations-57bf3af7591e0075f0ed79f11a5fabf3e30fd49112c40b3b0a3c8d73662a1d0e.pmtiles",
+      "bytes": 681650,
+      "sha256": "57bf3af7591e0075f0ed79f11a5fabf3e30fd49112c40b3b0a3c8d73662a1d0e",
+      "tiles": 865,
+      "minzoom": 7,
+      "maxzoom": 16
+    }
+  },
+  "generation": "86deea88516f5ea34d77775e32b53c91126e0ae6dd095c9065830d73037f2720"
+}
