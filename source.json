@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "dataset": "traction",
+  "source": "extract",
+  "complete": true,
+  "osmTimestamp": "2026-11-17T07:47:49Z",
+  "assemblyComplete": true,
+  "missing": [],
+  "inputSha256": "5d69068c197385281de6996efdd8d8bf4cd7830b433e71e0707fd875bf92d7b0"
+}

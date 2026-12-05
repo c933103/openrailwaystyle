@@ -1,0 +1,119 @@
+{
+  "version": 6,
+  "built": "2026-12-05T20:12:59.953Z",
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "license": "ODbL-1.0",
+  "complete": true,
+  "features": 17311,
+  "counts": {
+    "feeder": 1891,
+    "power_supply": 1733,
+    "substation": 11081,
+    "transformer": 838,
+    "fuel": 331,
+    "water_crane": 377,
+    "preheating": 450,
+    "converter": 98,
+    "water_tower": 430,
+    "generator": 33,
+    "coaling_facility": 37,
+    "water_tank": 2,
+    "plant": 10
+  },
+  "coverage": [
+    {
+      "bbox": [
+        -90,
+        -180,
+        0,
+        -90
+      ],
+      "timestamp": "2026-11-17T07:47:49Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        -90,
+        0,
+        0
+      ],
+      "timestamp": "2026-11-17T07:47:49Z",
+      "features": 150
+    },
+    {
+      "bbox": [
+        -90,
+        0,
+        0,
+        90
+      ],
+      "timestamp": "2026-11-17T07:47:49Z",
+      "features": 581
+    },
+    {
+      "bbox": [
+        -90,
+        90,
+        0,
+        180
+      ],
+      "timestamp": "2026-11-17T07:47:49Z",
+      "features": 237
+    },
+    {
+      "bbox": [
+        0,
+        -180,
+        90,
+        -90
+      ],
+      "timestamp": "2026-11-17T07:47:49Z",
+      "features": 332
+    },
+    {
+      "bbox": [
+        0,
+        -90,
+        90,
+        0
+      ],
+      "timestamp": "2026-11-17T07:47:49Z",
+      "features": 1827
+    },
+    {
+      "bbox": [
+        0,
+        0,
+        90,
+        90
+      ],
+      "timestamp": "2026-11-17T07:47:49Z",
+      "features": 12371
+    },
+    {
+      "bbox": [
+        0,
+        90,
+        90,
+        180
+      ],
+      "timestamp": "2026-11-17T07:47:49Z",
+      "features": 1813
+    }
+  ],
+  "downloadedBytes": 0,
+  "oldestSource": "2026-11-17T07:47:49Z",
+  "newestSource": "2026-12-02T10:46:21Z",
+  "selection": "Explicit railway supplies, traction substations, railway-tagged power/storage facilities and 16.7/16.67 Hz traction power facilities. Ordinary utility, road fuel and general water facilities are excluded.",
+  "extract": {
+    "index": "20261202T111435Z-46842231419",
+    "regions": 175,
+    "read": 17320,
+    "relations": 188,
+    "memberNodes": 4,
+    "memberWays": 551,
+    "membersRead": 555,
+    "waysWithoutGeometry": 0
+  }
+}
