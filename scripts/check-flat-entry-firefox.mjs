@@ -483,7 +483,7 @@ try {
     assert.ok(await current.page.evaluate(()=>JSON.parse(localStorage.getItem('atlas_view')).c[0]>10));
     await current.context.close();
 
-    for(const missing of ['/vendor/maplibre-gl-5.24.0-atlas.4.js','/vendor/maplibre-gl-5.24.0.css']){
+    for(const missing of ['/vendor/maplibre-gl-5.24.0-atlas.5.js','/vendor/maplibre-gl-5.24.0.css']){
       missingWebGLAsset=missing;
       current=await fresh(false,false,true);
       const start=paths.length;
