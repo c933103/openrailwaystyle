@@ -3241,7 +3241,7 @@ $('search-form').addEventListener('submit', async e => {
     // Below zoom 7 the curated principal stations are drawn too.
     // Only what the station layers draw at this zoom (no tram stops at zoom 8).
     const flat=useFlat?flatSourceContext:null;
-    const zoom=flat?flat.getZoom():ready?map.getZoom():0;
+    const zoom=flat?flat.getStyleZoom():ready?map.getZoom():0;
     const drawn=flat
       ? drawnStationQueries(flat.getLayers(),zoom).flatMap(({source,sourceLayer,filter})=>
           sourceLayer?flat.readSourcePoints(source,[sourceLayer],filter).features:[])

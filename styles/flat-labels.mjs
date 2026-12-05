@@ -46,8 +46,8 @@ export function compileFlatTextLabel(layer) {
     const rotation=isArrow?expression('layout','icon-rotate'):null;
     const offset=isArrow?expression('layout','icon-offset'):null;
     return {sourceLayer:layer['source-layer'],placement,directed:isArrow,
-      resolve(global,feature,canonical,state={}){
-        if(feature.type!==(isArrow?2:1)||!filter(global,feature,canonical))return null;
+      resolve(global,feature,canonical,state={},filterGlobal=global){
+        if(feature.type!==(isArrow?2:1)||!filter(filterGlobal,feature,canonical))return null;
         const resolvedSize=size.evaluate(global,feature,state,canonical);
         const alpha=opacity.evaluate(global,feature,state,canonical);
         if(!(resolvedSize>0)||!(alpha>0))return null;
@@ -78,8 +78,8 @@ export function compileFlatTextLabel(layer) {
   }):[];
   return {
     sourceLayer:layer['source-layer'],placement,
-    resolve(global,feature,canonical,state={}) {
-      if((placement==='point'?feature.type!==1:feature.type!==2&&feature.type!==3)||!filter(global,feature,canonical)) return null;
+    resolve(global,feature,canonical,state={},filterGlobal=global) {
+      if((placement==='point'?feature.type!==1:feature.type!==2&&feature.type!==3)||!filter(filterGlobal,feature,canonical)) return null;
       const values=Object.fromEntries(expressions.map(([k,e])=>[k,e.evaluate(global,feature,state,canonical)]));
       // Only name text is rendered here. Formatted text, not icon/glyph
       // positioning data, comes from the same MVT property expression.
@@ -103,7 +103,7 @@ export function compileFlatTextLabel(layer) {
   };
 }
 
-export function flatLabelCandidates(compiled,features,tile,camera,global,featureState) {
+export function flatLabelCandidates(compiled,features,tile,camera,global,featureState,filterGlobal=global) {
   const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
   const {x,y,z}=tile,canonical={x,y,z};
   const candidates=[];
@@ -111,7 +111,7 @@ export function flatLabelCandidates(compiled,features,tile,camera,global,feature
     const {id,extent,paths}=feature;
     if(compiled.directed){
       if(feature.type!==2)continue;
-      const label=compiled.resolve(global,feature,canonical,featureState(id)??{});
+      const label=compiled.resolve(global,feature,canonical,featureState(id)??{},filterGlobal);
       if(label)for(const anchor of directedLineCentres(paths,extent,(u,v)=>[a*u+c*v+tx,b*u+d*v+ty]))
         candidates.push({...label,...anchor});
       continue;
@@ -120,7 +120,7 @@ export function flatLabelCandidates(compiled,features,tile,camera,global,feature
       if(feature.type!==2&&feature.type!==3)continue;
       const line=flatVisibleSegment(paths,(x,y)=>[a*x+c*y+tx,b*x+d*y+ty],extent,camera);
       if(line){
-        const label=compiled.resolve(global,feature,canonical,featureState(id)??{});
+        const label=compiled.resolve(global,feature,canonical,featureState(id)??{},filterGlobal);
         if(label)candidates.push({...label,...line});
       }
       continue;
@@ -133,7 +133,7 @@ export function flatLabelCandidates(compiled,features,tile,camera,global,feature
       if(u<0||u>=1||v<0||v>=1) continue;
       const px=a*u+c*v+tx,py=b*u+d*v+ty;
       if(px< -64||px>camera.width+64||py< -64||py>camera.height+64)continue;
-      if(label===undefined)label=compiled.resolve(global,feature,canonical,featureState(id)??{});
+      if(label===undefined)label=compiled.resolve(global,feature,canonical,featureState(id)??{},filterGlobal);
       if(label)candidates.push({...label,px,py,feature});
     }
   }

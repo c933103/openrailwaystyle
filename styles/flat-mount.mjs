@@ -577,11 +577,11 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     render();
   };
   const platformCandidates=ids=>{
-    const result=[],decoded=new WeakMap();
+    const result=[],decoded=new WeakMap(),filterGlobal={zoom:flatStyleZoom(camera,tileDetail)};
     let count=0,vertices=0,work=0;
     for(const id of ids){
       const layer=platformLayers.get(id);
-      if(!layer?.visibleAt(flatStyleZoom(camera,tileDetail)))continue;
+      if(!layer?.visibleAt(filterGlobal.zoom))continue;
       for(const {tile,vector} of visibleFrame.get(layer.source)??[]){
         if(!vector)continue;
         if(!decoded.has(vector))decoded.set(vector,new Map());
@@ -591,7 +591,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
         for(const f of layers.get(layer.sourceLayer)){
           if(f.type!==type)continue;
           if(++count>PLATFORM_UPDATE_LIMITS.candidates)return result;
-          if(!layer.resolve({zoom:camera.zoom},f,{},tile))continue;
+          if(!layer.resolve({zoom:camera.zoom},f,{},tile,filterGlobal))continue;
           const paths=f.paths.filter(path=>path.length>=(f.type===3?4:f.type===2?2:1));
           const size=paths.reduce((sum,path)=>sum+path.length,0);
           const cost=f.type===3?3*size*size:size;
@@ -610,7 +610,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   };
   const readSourcePoints=(source,sourceLayers,filter)=>{
     const entry=sourceFrame.get(source);
-    return {state:entry?.state??'inactive',features:flatSourcePoints(entry?.tiles??[],sourceLayers,{filter,zoom:camera.zoom})};
+    return {state:entry?.state??'inactive',features:flatSourcePoints(entry?.tiles??[],sourceLayers,{filter,zoom:flatStyleZoom(camera,tileDetail)})};
   };
   const resetNorth=()=>{
     if (disposed || gesture.active || toolDrag || camera.bearing===0) return;
@@ -641,6 +641,6 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     getTileTemplate:id=>metadata.get(id)?.value?.tiles?.[0],
     getSource:id=>style.sources[id]?.type==='geojson'?localData.get(id)?.source:undefined,measurementMap:measureOverlay.map,drawingMap:drawingOverlay.map,
     connectDrawing:tool=>{drawing=tool;schedule();},
-    connectMeasure:tool=>{measure=tool;schedule();},setCuratedOverview,setProfileMarker:measureOverlay.marker,getZoom:()=>camera.zoom,
+    connectMeasure:tool=>{measure=tool;schedule();},setCuratedOverview,setProfileMarker:measureOverlay.marker,getZoom:()=>camera.zoom,getStyleZoom:()=>flatStyleZoom(camera,tileDetail),
     getCenter:()=>camera.center, scaleBar:units=>flatScaleBar(camera,units),getLayers:()=>compiledLayers};
 }
