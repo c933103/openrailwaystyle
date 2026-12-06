@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {compileFlatTextLabel,drawFlatTextLabels} from '../styles/flat-labels.mjs';
 import {compileFlatFrame} from '../styles/flat-frame.mjs';
+import {flatCamera} from '../styles/flat-camera.mjs';
 
 const layer=(id,options={})=>({id,type:'symbol',source:'demo','source-layer':'stations',
   layout:{'text-field':['get','name'],'text-size':10,...options}});
@@ -305,4 +306,66 @@ test('kana width breaks do not start a new line with common dependent kana or ma
   assert.equal(lines.join(''),text);
   assert.ok(lines.length>1&&lines.includes('キョー'));
   assert.ok(lines.every(l=>!/^([ョーッ]|\u3099)/u.test(l)));
+});
+
+test('Canvas overview deduplicates only accepted current-language labels by typed station aliases',()=>{
+  const labels=(id,source)=>({...layer(id),source,'source-layer':id,minzoom:3,maxzoom:source==='stationMajor'?7:8});
+  const ids={provider:'station-stationMed-normal-names',curated:'station-major-3-names',city:'city'};
+  const draw=compileFlatFrame([labels(ids.provider,'stationMed'),labels(ids.curated,'stationMajor'),labels(ids.city,'place')]);
+  const point=(id,x,y,name,extra={})=>({type:1,id,extent:256,paths:[[{x,y}]],properties:{id,name,...extra}});
+  const sources=(label,lang='mn',curatedX=55)=>{
+    const provider=[point('node-8',60,25,'Provider'),
+      point('way-8',185,25,'Other type'),point('node-30',185,180,'Provider'),point('node-81',65,180,'Not an alias')];
+    const major=label?[point('node-7',curatedX,105,label,{atlas_name:label,atlas_language:lang,
+      osm_ids:'node-7;node-8;node-81invalid'})]:[];
+    return new Map([[ids.provider,provider],[ids.curated,major],[ids.city,[point('node-8',185,95,'City')]]]
+      .map(([id,points])=>[id===ids.provider?'stationMed':id===ids.curated?'stationMajor':'place',
+        [{tile:{x:0,y:0,z:0},vector:{layer:()=>points}}]]));
+  };
+  const paint=(name,lang,opts={},curatedX=55)=>{
+    const ctx=context(), hits=[];
+    const result=draw(ctx,camera,sources(name,lang,curatedX),{overviewLanguage:'mn',...opts,onSymbol:(g,f)=>hits.push([g.id,f.feature.properties.id])});
+    return {hits,layers:result.layerDraws};
+  };
+  const loaded=paint('Curated','mn');
+  assert.equal(loaded.layers.get(ids.curated),1);
+  assert.deepEqual(loaded.hits.filter(([id])=>id===ids.provider).map(([,id])=>id),['way-8','node-30','node-81']);
+  assert.ok(loaded.hits.some(([id,node])=>id===ids.city&&node==='node-8'));
+  const mgl='ᠮᠣᠩᠭᠣᠯ';
+  for(const missing of [paint(null),paint('Previous language','en'),paint(mgl,'mn'),paint('Offscreen','mn',{},-120),
+    paint('Curated','mn',{styleZoom:7})]){
+    assert.equal(missing.layers.get(ids.curated)??0,0);
+    assert.ok(missing.hits.some(([id,node])=>id===ids.provider&&node==='node-8'));
+  }
+  const shaped=paint(mgl,'mn',{getMongolianFont:()=> '10px "Atlas Mongolian"'});
+  assert.equal(shaped.layers.get(ids.curated),1);
+  assert.ok(!shaped.hits.some(([id,node])=>id===ids.provider&&node==='node-8'));
+});
+
+test('Canvas overview keeps a provider fallback when a different wrapped copy places the curated station',()=>{
+  const id={provider:'station-stationMed-normal-names',curated:'station-major-3-names'};
+  const provider='stationMed',curated='stationMajor';
+  const draw=compileFlatFrame([{...layer(id.provider),source:provider,minzoom:3,maxzoom:8},
+    {...layer(id.curated),source:curated,minzoom:3,maxzoom:7}]);
+  // A zoomed-out geographic camera in a wide container makes all three
+  // real wrapped tile transforms observable. The overview style is evaluated
+  // separately, exactly as Canvas's styleZoom option permits.
+  const view=flatCamera({center:[0,0],zoom:0,width:1100,height:400});
+  const path=(name,id,x,y,extra={})=>({type:1,id,extent:256,paths:[[{x,y}]],properties:{id,name,...extra}});
+  const name=path('Curated station','node-7',64,105,{atlas_name:'Curated station',atlas_language:'mn',osm_ids:'node-7;node-8'});
+  // Use a different source tile zoom from the curated labels. worldX alone
+  // differs between the same physical copy at different tile zooms.
+  const fallback=path('Provider alias','node-8',24,210);
+  const unrelated=path('Same name','node-80',41,225);
+  const major=[-1,0,1].map(worldX=>({tile:{x:0,y:0,z:0,worldX},vector:{layer:()=>[name]}}));
+  const providers=[-1,1,3].map(worldX=>({tile:{x:1,y:0,z:1,worldX},vector:{layer:()=>[fallback,unrelated]}}));
+  const ctx=context(),hits=[];
+  const result=draw(ctx,view,new Map([[provider,providers],[curated,major]]),{
+    styleZoom:6.7,overviewLanguage:'mn',onSymbol:(group,label)=>hits.push([group.id,label.feature.properties.id,label.px]),
+  });
+  assert.equal(result.layerDraws.get(id.curated),2,'centre and right curated labels paint');
+  const visibleAliases=hits.filter(([group,object])=>group===id.provider&&object==='node-8');
+  assert.equal(visibleAliases.length,1,'the clipped left copy retains its own fallback, other copies do not duplicate');
+  assert.ok(visibleAliases[0][2]<120);
+  assert.ok(hits.some(([group,object])=>group===id.provider&&object==='node-80'),'different typed IDs remain independent');
 });
