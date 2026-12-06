@@ -1,14 +1,14 @@
 {
-  "generated": "2026-11-29T08:46:51.728Z",
-  "osmBase": "2026-11-29T08:43:36Z",
+  "generated": "2026-12-06T09:35:18.381Z",
+  "osmBase": "2026-12-06T09:32:20Z",
   "update": {
-    "changesSince": "2026-11-22T17:10:07Z",
-    "upserts": 216,
-    "deletes": 42,
+    "changesSince": "2026-11-29T08:43:36Z",
+    "upserts": 302,
+    "deletes": 9,
     "added": 0,
     "dropped": 0
   },
-  "features": 16006,
+  "features": 16086,
   "tiles": 562,
   "source": "https://overpass-api.de/api/interpreter",
   "query": "[out:json][timeout:600][maxsize:536870912];(way[embedded=yes];way[embedded_rails];);out tags geom;",
