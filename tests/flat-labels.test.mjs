@@ -306,3 +306,37 @@ test('kana width breaks do not start a new line with common dependent kana or ma
   assert.ok(lines.length>1&&lines.includes('キョー'));
   assert.ok(lines.every(l=>!/^([ョーッ]|\u3099)/u.test(l)));
 });
+
+test('Canvas overview deduplicates only accepted current-language labels by typed station aliases',()=>{
+  const labels=(id,source)=>({...layer(id),source,'source-layer':id,minzoom:3,maxzoom:source==='stationMajor'?7:8});
+  const ids={provider:'station-stationMed-normal-names',curated:'station-major-3-names',city:'city'};
+  const draw=compileFlatFrame([labels(ids.provider,'stationMed'),labels(ids.curated,'stationMajor'),labels(ids.city,'place')]);
+  const point=(id,x,y,name,extra={})=>({type:1,id,extent:256,paths:[[{x,y}]],properties:{id,name,...extra}});
+  const sources=(label,lang='mn',curatedX=55)=>{
+    const provider=[point('node-8',60,25,'Provider'),
+      point('way-8',185,25,'Other type'),point('node-30',185,180,'Provider'),point('node-81',65,180,'Not an alias')];
+    const major=label?[point('node-7',curatedX,105,label,{atlas_name:label,atlas_language:lang,
+      osm_ids:'node-7;node-8;node-81invalid'})]:[];
+    return new Map([[ids.provider,provider],[ids.curated,major],[ids.city,[point('node-8',185,95,'City')]]]
+      .map(([id,points])=>[id===ids.provider?'stationMed':id===ids.curated?'stationMajor':'place',
+        [{tile:{x:0,y:0,z:0},vector:{layer:()=>points}}]]));
+  };
+  const paint=(name,lang,opts={},curatedX=55)=>{
+    const ctx=context(), hits=[];
+    const result=draw(ctx,camera,sources(name,lang,curatedX),{overviewLanguage:'mn',...opts,onSymbol:(g,f)=>hits.push([g.id,f.feature.properties.id])});
+    return {hits,layers:result.layerDraws};
+  };
+  const loaded=paint('Curated','mn');
+  assert.equal(loaded.layers.get(ids.curated),1);
+  assert.deepEqual(loaded.hits.filter(([id])=>id===ids.provider).map(([,id])=>id),['way-8','node-30','node-81']);
+  assert.ok(loaded.hits.some(([id,node])=>id===ids.city&&node==='node-8'));
+  const mgl='ᠮᠣᠩᠭᠣᠯ';
+  for(const missing of [paint(null),paint('Previous language','en'),paint(mgl,'mn'),paint('Offscreen','mn',{},-120),
+    paint('Curated','mn',{styleZoom:7})]){
+    assert.equal(missing.layers.get(ids.curated)??0,0);
+    assert.ok(missing.hits.some(([id,node])=>id===ids.provider&&node==='node-8'));
+  }
+  const shaped=paint(mgl,'mn',{getMongolianFont:()=> '10px "Atlas Mongolian"'});
+  assert.equal(shaped.layers.get(ids.curated),1);
+  assert.ok(!shaped.hits.some(([id,node])=>id===ids.provider&&node==='node-8'));
+});

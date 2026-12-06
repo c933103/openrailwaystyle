@@ -211,6 +211,12 @@ verification reject redirects before following them. Package installation,
 GitHub snapshot reads and first-party deployment reads remain real network work;
 the whole deployment workflow is not an offline sandbox.
 
+Canvas overview station labels give curated hubs first placement. Only a
+current-language curated name with a placed text box suppresses provider
+overview labels for the same typed OSM ID or a declared typed alias. An
+unavailable name, pending font, clipped label or blocked placement cannot
+suppress provider text. Station markers and nonstation labels are unchanged.
+
 The broader geographic regression tests previously run in CI (Japan–Korea
 lines, worldwide layer and station density, real context features and
 infrastructure) are still available, but now require independently hosted
