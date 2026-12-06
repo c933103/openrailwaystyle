@@ -44,7 +44,7 @@ test('app startup sends the real provider registrations through the shared regis
   assert.ok(version);
   assert.ok(app.includes("from './shared-tile-protocols.mjs?v=" + version + "'"));
   assert.match(worker, /const PRECACHE = [^\n]+'shared-tile-protocols\.mjs'/);
-  assert.match(app, /createSharedTileProtocols\(useFlat \? \{\} : \{forward: maplibregl\.addProtocol\.bind\(maplibregl\)\}\)/);
+  assert.match(app, /createSharedTileProtocols\(useFlat \? \{\} : \{\s*forward:retainedTrackRecovery\.forward\(maplibregl\.addProtocol\.bind\(maplibregl\)\),\s*\}\)/);
   assert.doesNotMatch(app, /maplibregl\.addProtocol\(/);
   assert.match(app, /mountFlatMap\(\{[\s\S]+?protocols:tileProtocols/);
   for (const call of ['installLabelProtocols(tileProtocols,', 'dem.setupMaplibre(tileProtocols)',

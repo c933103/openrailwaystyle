@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261206-polar-offscreen-1';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261206-retained-track-coverage-1';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
