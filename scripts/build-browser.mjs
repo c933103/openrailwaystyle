@@ -2,7 +2,7 @@ import {build} from 'esbuild';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {existsSync} from 'node:fs';
-import {mkdir,copyFile,readFile,writeFile,rm} from 'node:fs/promises';
+import {mkdir,copyFile,readFile,readdir,writeFile,rm} from 'node:fs/promises';
 import {createHash,webcrypto} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -15,6 +15,16 @@ if(commit && !/^[a-f0-9]{40}$/i.test(commit))throw new Error('Invalid build comm
 const app=await readFile('styles/app.mjs','utf8');
 const version=/const assetVersion[^\n]+\|\| '([^']+)'/.exec(app)?.[1];
 if(!version)throw new Error('Missing application asset version');
+// An installed shell stores only the page's exact asset generation on first
+// visit. A transitive module carrying an old literal URL can work online but
+// fail after disconnect, before the renderer even starts.
+const html=await readFile('styles/index.html','utf8');
+assert.equal(html.match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1],version,'HTML and the application must use one asset version');
+for (const name of (await readdir('styles')).filter(file=>/\.(?:mjs|html)$/.test(file))) {
+  const code=await readFile(`styles/${name}`,'utf8');
+  for (const [,literal] of code.matchAll(/\?v=([0-9][\w.-]*)/g))
+    assert.equal(literal,version,`${name}: cached imports must use the page's complete shell`);
+}
 const repository=process.env.GITHUB_REPOSITORY || '';
 if(repository && !/^[\w.-]+\/[\w.-]+$/.test(repository))throw new Error('Invalid build repository');
 const server=new URL(process.env.GITHUB_SERVER_URL || 'https://github.com');

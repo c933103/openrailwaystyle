@@ -56,3 +56,22 @@ export function planFlatSourceTiles(camera, {
   }
   return [...unique.values()];
 }
+
+
+// Reuse only the camera's unfiltered projection within one render pass. A
+// source still applies its own zoom limits, bounds and world-copy grouping.
+// Keep budget failures too, so multiple sources can take the same existing
+// detail fallback without repeatedly testing the same oversized projection.
+export function createFlatFramePlanner(camera, limit = 512, detail = 0) {
+  const coverage = new Map();
+  const projectedCamera={zoom:camera.zoom,visibleTiles(z) {
+    if (!coverage.has(z)) {
+      try {coverage.set(z,{tiles:camera.visibleTiles(z,limit)});}
+      catch(error){coverage.set(z,{error});}
+    }
+    const result=coverage.get(z);
+    if ('error' in result) throw result.error;
+    return result.tiles;
+  }};
+  return source=>planFlatSourceTiles(projectedCamera,source,limit,detail);
+}
