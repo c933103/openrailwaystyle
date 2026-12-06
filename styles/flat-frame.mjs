@@ -3,7 +3,7 @@ import {drawFlatRasterLayer} from './flat-raster.mjs';
 import {flatReliefPaint} from './flat-relief.mjs';
 import {compileFlatGeometryStyle,flatGeometryOrder} from './flat-style.mjs';
 import {drawFlatVectorTile,flatLineIntersectsViewport} from './flat-vector.mjs';
-import {compileFlatTextLabel,drawFlatTextLabels,flatLabelCandidates} from './flat-labels.mjs';
+import {compileFlatTextLabel,flatLabelPriority,drawFlatTextLabels,flatLabelCandidates} from './flat-labels.mjs';
 
 function paintExpression(layer, name) {
   const spec = latest['paint_' + layer.type][name];
@@ -36,7 +36,7 @@ export function compileFlatFrame(layers) {
     if (type==='symbol') compiled.label=compileFlatTextLabel(layer);
     return compiled;
   });
-  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,styleZoom=camera.zoom} = {}) {
+  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,styleZoom=camera.zoom} = {}) {
     const unsupported = [];
     // Keep paint and layout sizes on the ground camera. A style filter
     // determines feature membership at the same zoom as its layer.
@@ -117,11 +117,11 @@ export function compileFlatFrame(layers) {
         }
         layerDraws.set(id,draws);
       }
-      // Station labels get their places before basemap labels; otherwise
-      // a dense city background can hide the railway names entirely.
-      labels.sort((a,b)=>Number(b.id.startsWith('station-'))-Number(a.id.startsWith('station-')));
+      // Accepted curated stations claim their identities before provider
+      // overview labels. Other railway labels still place before basemap text.
+      labels.sort((a,b)=>flatLabelPriority(b.id)-flatLabelPriority(a.id));
       const groups=new Map(labels.map(group=>[group.id,group]));
-      if(labels.length)for(const [id,count] of drawFlatTextLabels(context,camera,labels,{getIcon,getMongolianFont,getCjkFont,
+      if(labels.length)for(const [id,count] of drawFlatTextLabels(context,camera,labels,{getIcon,getMongolianFont,getCjkFont,overviewLanguage,
         onSymbol:(id,label,bounds)=>onSymbol?.(groups.get(id),label,bounds),
       }))layerDraws.set(id,count);
     } finally { context.restore(); }
