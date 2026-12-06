@@ -92,8 +92,19 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
   await writeFile(join(out,'manifest.json'),JSON.stringify(info)+'\n');
   return info;
 }
+// The site shell and packs must come from the same staged artifact. An
+// unstaged shell or snapshot lacking the alias sidecar retains an empty marker.
+export function stageStationSearchDescriptor(html,{schema,generation,cap}) {
+  if(schema!==SEARCH_SCHEMA||typeof generation!=='string'||!/^[0-9a-f]{64}$/.test(generation)||
+     !Number.isSafeInteger(cap)||cap<32||cap>SEARCH_CAP)throw new Error('Invalid station search descriptor');
+  const marker='<meta name="atlas-station-search" content="">';
+  if(html.split(marker).length!==2)throw new Error('Expected exactly one empty station search marker');
+  return html.replace(marker,'<meta name="atlas-station-search" content="'+schema+':'+generation+':'+cap+'">');
+}
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
-  const [records,source,metadata,out]=process.argv.slice(2);
-  if(!out) throw new Error('Usage: build-station-search-packs.mjs STATIONS.gz SEARCH-SOURCE.gz STATION-MANIFEST.json OUTPUT');
-  console.log(JSON.stringify(await buildStationSearchPacks({recordsBytes:await readFile(records), sourceBytes:await readFile(source),manifest:JSON.parse(await readFile(metadata,'utf8')),out})));
+  const [records,source,metadata,out,entry]=process.argv.slice(2);
+  if(!out) throw new Error('Usage: build-station-search-packs.mjs STATIONS.gz SEARCH-SOURCE.gz STATION-MANIFEST.json OUTPUT [STAGED-INDEX.html]');
+  const info=await buildStationSearchPacks({recordsBytes:await readFile(records),sourceBytes:await readFile(source),manifest:JSON.parse(await readFile(metadata,'utf8')),out});
+  if(entry)await writeFile(entry,stageStationSearchDescriptor(await readFile(entry,'utf8'),info));
+  console.log(JSON.stringify(info));
 }

@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261205-search-independent-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261205-search-descriptor-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
