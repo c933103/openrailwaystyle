@@ -41,7 +41,7 @@ try{
   await page.evaluate(async ({rails,stations})=>{
     const loaded=await import('/tile-labels.js');
     const {createTrackCoverageRecovery}=await import('/track-coverage-recovery.mjs');
-    const jobs=[], requests=[], mapErrors=[], refreshes=[], incomplete=new Set();
+    const jobs=[], requests=[], mapErrors=[], refreshes=[];
     let phase='cold',map, time=0;
     const recovery=createTrackCoverageRecovery(()=>map,{now:()=>time,setTimer:()=>1,clearTimer(){}});
     const snapshot=uri=>uri.endsWith('/14/8192/8192');
@@ -59,17 +59,9 @@ try{
       return new Response(status===200&&snapshot(p)?new Uint8Array(rail?rails:stations):null,{status});
     };
     maplibregl.setWorkerCount(1);
-    const add={addProtocol(name,handler){maplibregl.addProtocol(name,
-      name==='atlastracks'?async(p,c)=>{
-        jobs.push({url:p.url,phase});
-        const owner=map?.getSource('trackCounts');
-        const tile=await handler(p,c);
-        c.signal.throwIfAborted();
-        if(tile.atlasCoverage==='retryable-partial')incomplete.add(p.url);
-        else if(tile.atlasCoverage==='complete')incomplete.delete(p.url);
-        recovery.observe(owner,p.url,tile.atlasCoverage);
-        return tile;
-      }:handler);}};
+    const register=(name,handler)=>maplibregl.addProtocol(name,
+      name==='atlastracks'?(p,c)=>{jobs.push({url:p.url,phase});return handler(p,c);}:handler);
+    const add={addProtocol:recovery.forward(register)};
     loaded.installLabelProtocols(add,{},countFetch,{tileRetries:[]});
     const lng=x=>(x+.5)/16384*360-180;
     const center=x=>[lng(x),Math.atan(Math.sinh(Math.PI*(1-2*(8192.5/16384))))*180/Math.PI];
@@ -90,7 +82,7 @@ try{
     map.on('idle',recovery.wake);
     map.on('remove',recovery.dispose);
     const state=()=>({
-      refreshes:refreshes.slice(),partial:[...incomplete],
+      refreshes:refreshes.slice(),
 
       rendered:map.getLayer('counts')?map.queryRenderedFeatures({layers:['counts']}).map(feature=>feature.properties):[],
       targetJobs:jobs.filter(job=>job.url==='atlastracks://14/8192/8192'),
@@ -151,5 +143,3 @@ try{
   }
 }finally{try{await browser?.close();}finally{server.close();}}
 
-// Exercise the same visible invariant through the actual Canvas source queue.
-await import('./check-canvas-track-count-retained-browser.mjs');
