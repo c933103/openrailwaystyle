@@ -236,13 +236,20 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   // stations, all through the shared cache. MapLibre enlarges zoom-14 tiles
   // beyond, so a place has the same count at every zoom.
   const orm = path => `${ORM}/${path}`;
-  const optional = promise => promise.catch(error => { if (error?.name === 'AbortError') throw error; return null; });
   const countZoom14=createTrackCounter(async(x,y,signal)=>{
       await waitForViewport(signal, isMoving);
       signal.throwIfAborted();
       // This tile and the eight around it, of each source: tracks near the
       // edges are counted with those beside them, and a station area
       // reaching into a neighbour is seen whole, with all its stations.
+      let retryableGap = false;
+      const optional = promise => promise.catch(error => {
+        signal.throwIfAborted();
+        if (error?.name === 'AbortError') throw error;
+        retryableGap ||= isRetryableProviderError(error);
+        return null;
+      });
+      const coverage = complete => complete ? 'complete' : retryableGap ? 'retryable-partial' : 'partial';
       const around = source => {
         const list = [];
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -258,27 +265,33 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       // Only when all returned railway bodies in the 3x3 halo are zero-length
       // can we prove there is no track input; station geometry then cannot
       // produce a track count on its own.
-      if (!tiles.some(t => t && tileHasFeatures(t.data))) return {tiles,areas:[],stations:[],y};
+      const completeRailHalo = tiles.every(Boolean);
+      if (!tiles.some(t => t && tileHasFeatures(t.data))) {
+        return {tiles,areas:[],stations:[],y,atlasCoverage:coverage(completeRailHalo)};
+      }
       // One unlocalized physical composite carries both logical layers.
       // Preserve raw names for counting (label-language variants are not
       // interchangeable); the worker still reads each layer independently.
       const stationInputs = await around('standard_railway_text_stations');
-      return {tiles,areas:stationInputs,stations:stationInputs,y};
+      return {tiles,areas:stationInputs,stations:stationInputs,y,atlasCoverage:coverage(completeRailHalo&&stationInputs.every(Boolean))};
   },()=>new Worker(new URL(`track-worker.js${new URL(import.meta.url).search}`, import.meta.url)));
   maplibregl.addProtocol('atlastracks', async (params, controller) => {
     const coordinates = tileCoordinates(params.url);
     if (!coordinates || typeof Worker === 'undefined') return {data: new ArrayBuffer(0)};
     const {z, x, y} = coordinates, features = [];
-    let extent = 4096;
+    let extent = 4096, atlasCoverage;
     if (z === 14) {
       const result = await countZoom14(x, y, controller.signal);
       controller.signal.throwIfAborted();
       extent = result.extent;
+      atlasCoverage = result.atlasCoverage;
       for (const p of result.points) features.push({x: p.x, y: p.y, p});
     }
     const layers = {atlas_track_counts: {features: features.map(({x: px, y: py, p}) => ({type: 1, geometry: [[Math.round(px), Math.round(py)]], tags: {tracks: p.tracks, ...(p.tunnel && {tunnel: true}), ...(p.station && {station: true})}}))}};
     const out = encode.fromGeojsonVt(layers, {version: 2, extent});
-    return {data: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength)};
+    // Consumers receive the coverage of the exact encoded bytes, without
+    // changing the vector payload or marking best-effort tiles as failures.
+    return {data: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength), atlasCoverage};
   });
   // Railway tiles (atlasrail) and any other provider source drawn as stored
   // (atlastext: signals, entrances, points of interest) load the rare Han of

@@ -52,7 +52,7 @@ export function createFlatSourceLoader({protocols, fetcher = fetch, decodeRaster
       const result = await protocols.read({url,type},controller);
       controller.signal.throwIfAborted();
       if (result?.data == null) throw new Error('Tile provider did not return '+type);
-      return {data:result.data,url};
+      return {data:result.data,url,atlasCoverage:url.startsWith('atlastracks://')?result.atlasCoverage:undefined};
     }
     const result = await fetcher(url,{signal:controller.signal});
     if (!result.ok) throw flatHttpError(result,type);
@@ -82,8 +82,9 @@ export function createFlatSourceLoader({protocols, fetcher = fetch, decodeRaster
     },
     async load(source, tile, {controller, pixelRatio, rasterCredit}) {
       const url=flatTileURL(source,tile,{pixelRatio});
-      const {data} = await request(url,'arrayBuffer',controller);
-      if (source.type === 'vector') return {vector:flatVectorTile(data,decodedLayers)};
+      const {data,atlasCoverage} = await request(url,'arrayBuffer',controller);
+      if (source.type === 'vector') return {vector:flatVectorTile(data,decodedLayers),
+        ...(atlasCoverage&&{atlasCoverage})};
       const credit=rasterCredit?.(url,tile);
       const image = await decodeRaster(data);
       if (controller.signal.aborted) {
