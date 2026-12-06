@@ -137,6 +137,29 @@ try {
     assert.equal(requests.filter(n=>n===cap+'-depth.png').length,1,'depth fetched only once per visible cap');
     await mkdir('browser-review',{recursive:true});
     await page.screenshot({path:`browser-review/polar-depth-${cap}-${depth}.png`});
+    {
+      // Sample the first painted frame after ordinary terrain-only camera
+      // changes, not a settled redraw that would hide this regression.
+      const frames=await page.evaluate(async ({sign})=>{
+        const frames=[];
+        for(const pitch of [0,85,82,85]){
+          const before=window.draws,lat=88.5*sign;
+          map.jumpTo({center:[0,lat],zoom:window.zoomForLatitude(12,0,lat),pitch});
+          await window.paintPolarState('first frame at pitch '+pitch);
+          frames.push({pitch,draws:window.draws-before,terrain:!!map.getTerrain(),pixel:window.pixel()});
+          await window.frame();
+        }
+        return frames;
+      },{sign});
+      await writeFile(`browser-review/polar-depth-first-frames-${cap}-${depth}.json`,JSON.stringify({expected,frames},null,2)+'\n');
+      for(const f of frames){
+        assert.ok(f.draws>0,`${cap} ${depth}m pitch ${f.pitch}: first frame did not draw depth`);
+        assert.equal(f.terrain,f.pitch>0,'first frame lost requested terrain state');
+        for(let i=0;i<3;i++)assert.ok(Math.abs(f.pixel[i]-expected[i])<=5,
+          `${cap} -${depth}m pitch ${f.pitch}: first frame colour ${f.pixel} != ${expected}`);
+        assert.equal(f.pixel[3],255);
+      }
+    }
     // A draw callback and a non-broken shader do not establish visible caps.
     // Check actual shared-palette framebuffer pixels with the real terrain
     // renderer enabled, at both sides of the former Mercator cutoff and pole.
