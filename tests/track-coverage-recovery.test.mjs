@@ -45,3 +45,23 @@ test('source replacement, offline state and nonretryable coverage cannot trigger
  f.note(target,'retryable-partial');f.note(target,'complete');r.wake();assert.equal(f.timers.size,0);
  r.dispose();assert.equal(f.timers.size,0);
 });
+
+test('WebGL forwarding keeps unrelated handlers intact and respects abort and source replacement', async()=>{
+ const f=fixture(),r=f.recovery,handlers=new Map(),ordinary=()=>null;
+ const forward=r.forward((id,handler)=>handlers.set(id,handler));
+ forward('atlasrail',ordinary);assert.equal(handlers.get('atlasrail'),ordinary);
+ let deliver;
+ forward('atlastracks',(req,controller)=>new Promise(ok=>{deliver=ok;}));
+ const req={url:url(target)},a=new AbortController(),b=new AbortController(),c=new AbortController();
+ const first=handlers.get('atlastracks')(req,a);
+ a.abort();deliver({data:new ArrayBuffer(0),atlasCoverage:'retryable-partial'});
+ await assert.rejects(first,{name:'AbortError'});f.setTime(10000);r.wake();assert.equal(f.refreshed.length,0);
+ const second=handlers.get('atlastracks')(req,b);
+ f.replace();deliver({data:new ArrayBuffer(0),atlasCoverage:'retryable-partial'});
+ await second;f.setTime(20000);r.wake();assert.equal(f.refreshed.length,0);
+ const third=handlers.get('atlastracks')(req,c);
+ const tile={data:new ArrayBuffer(0),atlasCoverage:'retryable-partial'};
+ deliver(tile);assert.equal(await third,tile);
+ f.setTime(25000);r.wake();assert.deepEqual(f.refreshed,[['trackCounts',[target]]]);
+ r.dispose();
+});

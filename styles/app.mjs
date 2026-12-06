@@ -1901,15 +1901,9 @@ async function initialize() {
   // WebGL itself; initialization errors are caught by the handler below.
   // Register providers once; MapLibre receives the same handlers the flat renderer can read.
   const retainedTrackRecovery=useFlat?null:createTrackCoverageRecovery(()=>map);
-  const tileProtocols = createSharedTileProtocols(useFlat ? {} : {forward:(scheme,handler)=>{
-    maplibregl.addProtocol(scheme,scheme==='atlastracks'?async(params,controller)=>{
-      const source=map?.getSource('trackCounts');
-      const result=await handler(params,controller);
-      controller.signal.throwIfAborted();
-      retainedTrackRecovery.observe(source,params.url,result.atlasCoverage);
-      return result;
-    }:handler);
-  }});
+  const tileProtocols = createSharedTileProtocols(useFlat ? {} : {
+    forward:retainedTrackRecovery.forward(maplibregl.addProtocol.bind(maplibregl)),
+  });
   const protocol = new pmtiles.Protocol();
   protocol.tile = shareArchiveRequests(protocol.tile.bind(protocol));
   tileProtocols.addProtocol('pmtiles', protocol.tile);

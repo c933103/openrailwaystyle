@@ -74,5 +74,15 @@ export function createTrackCoverageRecovery(getMap,{
     // The renderer announces loaded/idle after it adopts these bytes. Do not
     // refresh synchronously from its protocol response or race the decoder.
   }
-  return {observe,wake,dispose(){disposed=true;stop();records.clear();}};
+  // The renderer receives the regular registered callback. Only the track
+  // result needs observation; never bypass the shared registrar or wrap
+  // unrelated protocols/cancellation.
+  const forward=register=>(scheme,handler)=>register(scheme,scheme==='atlastracks'?async(params,controller)=>{
+    const owner=getMap()?.getSource(sourceId);
+    const result=await handler(params,controller);
+    controller.signal.throwIfAborted();
+    observe(owner,params.url,result.atlasCoverage);
+    return result;
+  }:handler);
+  return {observe,forward,wake,dispose(){disposed=true;stop();records.clear();}};
 }
