@@ -10,9 +10,10 @@ import {png, encodePolarDepth} from './polar-depth.mjs';
 import {depthFixturePng} from './bathymetry-browser-fixture.mjs';
 const demPng=depthFixturePng(10,0).toString('base64');
 
+const stateProbe=process.env.ATLAS_POLAR_DEPTH_STATE_PROBE==='1';
 const browser=await launchBrowser();
 try {
-  for(const cap of ['south','north']) for(const depth of [20,3000]) {
+  probe: for(const cap of stateProbe?['north']:['south','north']) for(const depth of stateProbe?[3000]:[20,3000]) {
     const page=await browser.newPage({viewport:{width:1000,height:700}});
     const errors=[],warnings=[],requests=[];
     page.on('pageerror',e=>errors.push(e.message));
@@ -52,20 +53,152 @@ try {
             {id:'terrain-bathymetry',type:'fill',source:'empty',paint:{'fill-color':'#ffffff'}}]},
           canvasContextAttributes:{preserveDrawingBuffer:true}});
       allowPolarCentres(map,maplibregl.LngLat,()=>1);
+      // Record the natural painter order only in the opt-in probe, not in
+      // the normal pixel acceptance checks. Avoid per-layer GPU readbacks:
+      // samples are taken once per completed frame in the default framebuffer.
+      if(${stateProbe}){
+        const painter=map.painter, renderLayer=painter.renderLayer;
+        const gl=map.getCanvas().getContext('webgl2');
+        const selected=new Set(['background','water','terrain-bathymetry']);
+        let capture=null;
+        const depth=()=>({test:gl.isEnabled(gl.DEPTH_TEST),write:gl.getParameter(gl.DEPTH_WRITEMASK),
+          func:gl.getParameter(gl.DEPTH_FUNC),defaultFramebuffer:gl.getParameter(gl.FRAMEBUFFER_BINDING)===null,
+          terrain:Boolean(map.getTerrain()),rtt:Boolean(painter.renderToTexture),pass:painter.renderPass});
+        const observe=(kind,layer)=>{if(capture&&capture.steps.length<42)capture.steps.push({kind,layer,...depth()});};
+        painter.renderLayer=function(renderer,source,layer,...args){
+          const track=capture&&(selected.has(layer?.id)||layer?.type==='custom');
+          if(track)observe('enter',layer.id);
+          try{return renderLayer.call(this,renderer,source,layer,...args);}
+          finally{if(track)observe('leave',layer.id);}
+        };
+        const objects=new WeakMap();
+        let nextId=0;
+        const id=value=>{
+          if(!value)return null;
+          if(!objects.has(value))objects.set(value,++nextId);
+          return objects.get(value);
+        };
+        const projectionSummary=p=>p?{
+          transition:p.projectionTransition,clipPlane:Array.from(p.clippingPlane??[]),
+          tile:Array.from(p.tileMercatorCoords??[]),matrix:Array.from(p.mainMatrix??[]),fallback:Array.from(p.fallbackMatrix??[])
+        }:null;
+        const capSummary=state=>state?{index:!!state.index?.depth,ready:!!state.depth,
+          loading:!!state.depthLoading,failed:!!state.depthFailed,texture:id(state.depth),
+          mesh:id(state.reliefMesh)}:null;
+        const drawState=()=>({range:[...gl.getParameter(gl.DEPTH_RANGE)],
+          stencil:gl.isEnabled(gl.STENCIL_TEST),scissor:gl.isEnabled(gl.SCISSOR_TEST),
+          scissorBox:[...gl.getParameter(gl.SCISSOR_BOX)],colourMask:[...gl.getParameter(gl.COLOR_WRITEMASK)],
+          viewport:[...gl.getParameter(gl.VIEWPORT)],program:id(gl.getParameter(gl.CURRENT_PROGRAM)),
+          activeTexture:gl.getParameter(gl.ACTIVE_TEXTURE),boundTexture:id(gl.getParameter(gl.TEXTURE_BINDING_2D))});
+        window.observePolarCallback=(kind,read)=>{
+          if(capture&&capture.callbacks.length<24)capture.callbacks.push({kind,...depth(),...read()});
+        };
+        // Observe nested lazy terrain work only while the original visibility
+        // sampler is on the stack. Count repeated queries without storing one
+        // record per sample, and observe actual painter draws separately.
+        let sampling=null;
+        const dirty=()=>({depthDirty:painter.terrainFacilitator?.depthDirty??null,
+          coordsDirty:painter.terrainFacilitator?.coordsDirty??null});
+        for(const method of ['maybeDrawDepth','maybeDrawCoords']){
+          const original=painter[method];
+          if(typeof original!=='function')throw new Error('Missing terrain painter gate: '+method);
+          painter[method]=function(...args){
+            if(sampling)sampling.gates[method]++;
+            return original.apply(this,args);
+          };
+        }
+        for(const method of ['terrainDepth','terrainCoords']){
+          const original=painter.drawFunctions?.[method];
+          if(typeof original!=='function')throw new Error('Missing terrain painter draw: '+method);
+          painter.drawFunctions[method]=function(...args){
+            if(!sampling)return original.apply(this,args);
+            const record=sampling.draws[method];
+            record.count++;
+            if(record.count!==1)return original.apply(this,args);
+            const snapshot=()=>({...depth(),range:[...gl.getParameter(gl.DEPTH_RANGE)],...dirty()});
+            record.before=snapshot();
+            try{return original.apply(this,args);}
+            finally{record.after=snapshot();}
+          };
+        }
+        window.wrapPolarVisibility=layer=>{
+          const visible=layer.visible;
+          layer.visible=function(...args){
+            if(!capture)return visible.apply(this,args);
+            window.observePolarCallback('visibility-before',()=>({...drawState(),...dirty()}));
+            const observation={gates:{maybeDrawDepth:0,maybeDrawCoords:0},
+              draws:{terrainDepth:{count:0},terrainCoords:{count:0}}};
+            const parent=sampling;
+            sampling=observation;
+            let bounds;
+            try{return bounds=visible.apply(this,args);}
+            finally{
+              sampling=parent;
+              window.observePolarCallback('visibility-after',()=>({...drawState(),...dirty(),...observation,bounds}));
+            }
+          };
+        };
+        window.polarCallbackState={projectionSummary,capSummary,drawState};
+        const recordFrame=()=>{
+          if(!capture||capture.frames.length>=12)return;
+          const state=depth();
+          capture.frames.push({...state,pitch:map.getPitch(),draws:window.draws,
+            pixel:state.defaultFramebuffer?window.pixel():null,steps:capture.steps.splice(0),
+            callbacks:capture.callbacks.splice(0)});
+        };
+        map.on('render',recordFrame);
+        window.traceNaturalPolarTransition=async({pitch,lat,sign})=>{
+          capture={frames:[],steps:[],callbacks:[]};
+          try{
+            const before={pitch:map.getPitch(),...depth()};
+            map.jumpTo({center:[0,sign*lat],zoom:window.zoomForLatitude(12,0,sign*lat),pitch});
+            await window.paintPolarState('native-first-frame');
+            await window.frame();
+            return {before,frames:capture.frames,settled:window.pixel(),settledState:depth()};
+          }finally{capture=null;}
+        };
+      }
       window.rendererErrors=[];
       map.on('error',e=>window.rendererErrors.push(e.error?.message||String(e.error)));
       map.on('pitch',()=>{syncHighPitchTileBudget(map);syncTerrain3D(map,true,3);});
       map.on('load',()=>{
         const layer=window.layer=new PolarLayer({data:new URL('./depth-fixture/',location.href),units:()=> 'metric',
           relief:()=>false,palette:()=>window.background,imagery:()=>['satellite','hybrid'].includes(window.background)});
+        if(${stateProbe}){
+          const {capSummary,projectionSummary}=window.polarCallbackState;
+          window.wrapPolarVisibility(layer);
+          const caps=layer.renderCaps;
+          layer.renderCaps=function(gl,options){
+            window.observePolarCallback('caps-enter',()=>({projection:projectionSummary(options.defaultProjectionData),
+              type:map.getProjection()?.type,shaderVariant:options.shaderData?.variantName,palette:window.background,
+              state:capSummary(this.caps[map.getCenter().lat>0?'north':'south'])}));
+            try{return caps.call(this,gl,options);}
+            finally{window.observePolarCallback('caps-leave',()=>({broken:!!this.broken,generation:this.generation,
+              state:capSummary(this.caps[map.getCenter().lat>0?'north':'south'])}));}
+          };
+          const ensure=layer.ensureDepth;
+          layer.ensureDepth=function(cap,state){
+            window.observePolarCallback('ensure-before',()=>({cap,state:capSummary(state)}));
+            try{return ensure.call(this,cap,state);}
+            finally{window.observePolarCallback('ensure-after',()=>({cap,state:capSummary(state)}));}
+          };
+        }
         const draw=layer.drawDepth.bind(layer);
         layer.drawDepth=(...args)=>{
+          if(${stateProbe})window.observePolarCallback('draw-before',()=>{
+            const {capSummary,projectionSummary,drawState}=window.polarCallbackState;
+            return {...drawState(),state:capSummary(args[0]),projection:projectionSummary(args[2]),
+              opacity:args[3],satellite:!!args[4]};
+          });
           window.draws++;const result=draw(...args),gl=map.getCanvas().getContext('webgl2');
+          if(${stateProbe}) window.maplibreDepth={enabled:gl.isEnabled(gl.DEPTH_TEST),range:[...gl.getParameter(gl.DEPTH_RANGE)],func:gl.getParameter(gl.DEPTH_FUNC),mask:gl.getParameter(gl.DEPTH_WRITEMASK),opaqueCutoff:map.painter.opaquePassCutoff,layer:map.painter.currentLayer,rtt:!!map.painter.renderToTexture};
           const point=map.transform.locationToScreenPoint(map.getCenter()),pixel=new Uint8Array(4);
           gl.readPixels(Math.round(point.x),gl.drawingBufferHeight-1-Math.round(point.y),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
           window.depthDraw={pixel:[...pixel],depthTest:gl.isEnabled(gl.DEPTH_TEST),stencilTest:gl.isEnabled(gl.STENCIL_TEST),scissorTest:gl.isEnabled(gl.SCISSOR_TEST),scissor:[...gl.getParameter(gl.SCISSOR_BOX)],colourMask:gl.getParameter(gl.COLOR_WRITEMASK),viewport:[...gl.getParameter(gl.VIEWPORT)],
             projection:{...args[2],mainMatrix:[...args[2].mainMatrix],fallbackMatrix:[...args[2].fallbackMatrix]},
             opacity:args[3],glError:gl.getError()};
+          if(${stateProbe})window.observePolarCallback('draw-after',()=>({...window.polarCallbackState.drawState(),
+            pixel:window.depthDraw.pixel,error:window.depthDraw.glError}));
           // On-demand diagnostics only, after the original framebuffer was
           // recorded. Never feed diagnostic redraws into the acceptance gate.
           window.probeDepth=()=>{
@@ -140,7 +273,7 @@ try {
     // A draw callback and a non-broken shader do not establish visible caps.
     // Check actual shared-palette framebuffer pixels with the real terrain
     // renderer enabled, at both sides of the former Mercator cutoff and pole.
-    for (const lat of [85.10,88.5,89.9,89.99999,90]) for (const pitch of [60,82,85]) {
+    for (const lat of stateProbe?[88.5]:[85.10,88.5,89.9,89.99999,90]) for (const pitch of stateProbe?[85]:[60,82,85]) {
       const before=await page.evaluate(()=>window.draws);
       const result=await page.evaluate(async ({lat,pitch,sign})=>{
         const map=window.map;
@@ -151,6 +284,52 @@ try {
           capPoint:window.capPoint(),terrainPoint:map.project(map.getCenter()),
           terrainElevation:map.queryTerrainElevation(map.getCenter()),depthDraw:window.depthDraw,errors:window.rendererErrors};
       },{lat,pitch,sign});
+      // Opt-in diagnostic. Never substitute it for the acceptance suite.
+      if(stateProbe) {
+        const report=await page.evaluate(async()=>{
+          await window.frame();
+          const gl=map.getCanvas().getContext('webgl2');
+          const samples=[];
+          for (const force of ['native','force-read-only-fixed','force-disabled']) {
+            const previous=window.layer.drawDepth;
+            let entry;
+            window.layer.drawDepth=(...args)=>{
+              const current={enabled:gl.isEnabled(gl.DEPTH_TEST),range:[...gl.getParameter(gl.DEPTH_RANGE)],func:gl.getParameter(gl.DEPTH_FUNC),mask:gl.getParameter(gl.DEPTH_WRITEMASK)};
+              entry=current;
+              if(force==='force-read-only-fixed'){
+                gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);const z=1-(1+map.painter.currentLayer)*map.painter.numSublayers*map.painter.depthEpsilon; gl.depthRange(z,z);gl.depthMask(false);
+              } else if(force==='force-disabled')gl.disable(gl.DEPTH_TEST);
+              try{return previous(...args);}
+              finally{
+                gl.depthFunc(current.func);gl.depthRange(...current.range);gl.depthMask(current.mask);if(current.enabled)gl.enable(gl.DEPTH_TEST);else gl.disable(gl.DEPTH_TEST);
+              }
+            };
+            try{await window.paintPolarState(force);samples.push({force,entry,pixel:window.pixel(),state:window.maplibreDepth,terrain:!!map.getTerrain()});}
+            finally{window.layer.drawDepth=previous;}
+          }
+          return samples;
+        });
+        const naturalTransitions=[];
+        // Same fixed polar centre throughout. Compare the first and settled
+        // frames after a normal terrain re-entry with an already-3D change.
+        for(const samplePitch of [0,85,82,85]){
+          const trace=await page.evaluate(({samplePitch,lat,sign})=>
+            window.traceNaturalPolarTransition({pitch:samplePitch,lat,sign}),{samplePitch,lat,sign});
+          assert.ok(trace.frames.length > 0, 'natural transition emitted no recorded frame');
+          assert.equal(trace.settledState.terrain,samplePitch>0,'natural transition lost requested terrain state');
+          const callbacks=trace.frames.flatMap(frame=>frame.callbacks);
+          assert.ok(callbacks.some(step=>step.kind==='caps-enter'),'did not observe the custom cap callback');
+          assert.ok(callbacks.some(step=>step.kind==='visibility-after'&&step.bounds
+            && Object.values(step.gates).every(Number.isSafeInteger)
+            && Object.values(step.draws).every(draw=>Number.isSafeInteger(draw.count))),
+          'did not observe the real polar visibility sampler and terrain draw counters');
+          assert.ok(callbacks.some(step=>step.kind==='draw-after'),'did not observe the cap depth draw on any recorded frame');
+          naturalTransitions.push({pitch:samplePitch,...trace});
+        }
+        await writeFile('browser-review/polar-depth-state-probe.json',JSON.stringify({firstFrame:result,expected,report,naturalTransitions},null,2)+'\n');
+        console.log(JSON.stringify({firstFrame:result.pixel,expected,report}));
+        break probe;
+      }
       await page.screenshot({path:`browser-review/polar-depth-${cap}-${depth}-lat${lat}-pitch${pitch}.png`});
       if(result.pixel.slice(0,3).some((value,i)=>Math.abs(value-expected[i])>5))result.probe=await page.evaluate(()=>window.probeDepth());
       await writeFile(`browser-review/polar-depth-${cap}-${depth}-lat${lat}-pitch${pitch}.json`,JSON.stringify(result,null,2)+'\n');
