@@ -93,6 +93,51 @@ try {
         window.observePolarCallback=(kind,read)=>{
           if(capture&&capture.callbacks.length<24)capture.callbacks.push({kind,...depth(),...read()});
         };
+        // Observe nested lazy terrain work only while the original visibility
+        // sampler is on the stack. Count repeated queries without storing one
+        // record per sample, and observe actual painter draws separately.
+        let sampling=null;
+        const dirty=()=>({depthDirty:painter.terrainFacilitator?.depthDirty??null,
+          coordsDirty:painter.terrainFacilitator?.coordsDirty??null});
+        for(const method of ['maybeDrawDepth','maybeDrawCoords']){
+          const original=painter[method];
+          if(typeof original!=='function')throw new Error('Missing terrain painter gate: '+method);
+          painter[method]=function(...args){
+            if(sampling)sampling.gates[method]++;
+            return original.apply(this,args);
+          };
+        }
+        for(const method of ['terrainDepth','terrainCoords']){
+          const original=painter.drawFunctions?.[method];
+          if(typeof original!=='function')throw new Error('Missing terrain painter draw: '+method);
+          painter.drawFunctions[method]=function(...args){
+            if(!sampling)return original.apply(this,args);
+            const record=sampling.draws[method];
+            record.count++;
+            if(record.count!==1)return original.apply(this,args);
+            const snapshot=()=>({...depth(),range:[...gl.getParameter(gl.DEPTH_RANGE)],...dirty()});
+            record.before=snapshot();
+            try{return original.apply(this,args);}
+            finally{record.after=snapshot();}
+          };
+        }
+        window.wrapPolarVisibility=layer=>{
+          const visible=layer.visible;
+          layer.visible=function(...args){
+            if(!capture)return visible.apply(this,args);
+            window.observePolarCallback('visibility-before',()=>({...drawState(),...dirty()}));
+            const observation={gates:{maybeDrawDepth:0,maybeDrawCoords:0},
+              draws:{terrainDepth:{count:0},terrainCoords:{count:0}}};
+            const parent=sampling;
+            sampling=observation;
+            let bounds;
+            try{return bounds=visible.apply(this,args);}
+            finally{
+              sampling=parent;
+              window.observePolarCallback('visibility-after',()=>({...drawState(),...dirty(),...observation,bounds}));
+            }
+          };
+        };
         window.polarCallbackState={projectionSummary,capSummary,drawState};
         const recordFrame=()=>{
           if(!capture||capture.frames.length>=12)return;
@@ -121,6 +166,7 @@ try {
           relief:()=>false,palette:()=>window.background,imagery:()=>['satellite','hybrid'].includes(window.background)});
         if(${stateProbe}){
           const {capSummary,projectionSummary}=window.polarCallbackState;
+          window.wrapPolarVisibility(layer);
           const caps=layer.renderCaps;
           layer.renderCaps=function(gl,options){
             window.observePolarCallback('caps-enter',()=>({projection:projectionSummary(options.defaultProjectionData),
@@ -273,6 +319,10 @@ try {
           assert.equal(trace.settledState.terrain,samplePitch>0,'natural transition lost requested terrain state');
           const callbacks=trace.frames.flatMap(frame=>frame.callbacks);
           assert.ok(callbacks.some(step=>step.kind==='caps-enter'),'did not observe the custom cap callback');
+          assert.ok(callbacks.some(step=>step.kind==='visibility-after'&&step.bounds
+            && Object.values(step.gates).every(Number.isSafeInteger)
+            && Object.values(step.draws).every(draw=>Number.isSafeInteger(draw.count))),
+          'did not observe the real polar visibility sampler and terrain draw counters');
           assert.ok(callbacks.some(step=>step.kind==='draw-after'),'did not observe the cap depth draw on any recorded frame');
           naturalTransitions.push({pitch:samplePitch,...trace});
         }
