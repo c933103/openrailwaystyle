@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createFlatTileRequests} from '../styles/flat-tile-requests.mjs';
+import {createFlatTileRequests,isDeferredFlatTileSource} from '../styles/flat-tile-requests.mjs';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const tile = (x, ...wraps) => ({key:`2/${x}/1`,canonical:{z:2,x,y:1},
@@ -152,4 +152,52 @@ test('retained retryable tile rechecks once without flicker, outranks nothing ne
   queue.update(plans([tile(3)]));await tick();
   assert.ok(released.includes(partial));
   queue.close();
+});
+
+test('retained derived footprint cannot delay newly visible primary tiles through a fractional zoom boundary', async () => {
+  const {flatCamera}=await import('../styles/flat-camera.mjs');
+  const {planFlatSourceTiles}=await import('../styles/flat-source-plan.mjs');
+  const pending=[], releases=[];
+  const queue=createFlatTileRequests({isAuxiliary:isDeferredFlatTileSource,
+    load:request=>new Promise(resolve=>pending.push({...request,resolve})),
+    dispose:value=>releases.push(value)});
+  const count={type:'vector',minzoom:14,maxzoom:14,tiles:['atlastracks://{z}/{x}/{y}']};
+  const raster={type:'raster',minzoom:0,maxzoom:19,tileSize:256,tiles:['https://fixture.invalid/{z}/{x}/{y}']};
+  const plan=(revision,zoom)=>({revision,tiles:planFlatSourceTiles(flatCamera({
+    center:[.011,-.011],zoom,width:1920,height:1080}),revision)});
+  const before=plan(count,14.49), after=plan(count,14.51);
+  assert.ok(before.tiles.length>8,'cold derived tiles can saturate the original eight slots');
+  assert.deepEqual(before.tiles.map(t=>t.key),after.tiles.map(t=>t.key),'the same derived work survives zoom, rather than being cancelled');
+  const rasterBefore=plan(raster,14.49),rasterAfter=plan(raster,14.51);
+  assert.notEqual(rasterBefore.tiles[0].canonical.z,rasterAfter.tiles[0].canonical.z,'primary coverage crosses a zoom boundary');
+  queue.update(new Map([['trackCounts',before]]));
+  await tick();
+  // A motion-sensitive protocol is now holding the derived loads open.
+  // Keep those requests unresolved until after the primary starts.
+  queue.update(new Map([['trackCounts',after],['basemap',rasterAfter]]));
+  await tick();
+  const firstDerived=pending.filter(r=>r.source==='trackCounts');
+  const firstPrimary=pending.filter(r=>r.source==='basemap');
+  assert.equal(firstPrimary.length,6,'primary raster starts without waiting for motion-gated derived loads');
+  assert.equal(firstDerived.length,2,'motion-sensitive loads occupy at most two slots');
+  assert.ok(firstDerived.every(r=>!r.controller.signal.aborted),'retained derived jobs are not restarted');
+  assert.ok(pending.length<=8,'total decoding/request concurrency remains bounded');
+  queue.update(new Map([['trackCounts',after]]));
+  for(const r of pending.slice())r.resolve({atlasCoverage:'complete'});
+  for(let i=0;i<before.tiles.length;i++){
+    await tick();
+    for(const r of pending.slice())r.resolve({atlasCoverage:'complete'});
+  }
+  await tick();
+  assert.equal(queue.snapshot().frame.get('trackCounts').length,after.tiles.length,'all still-needed counts can finish after motion');
+  assert.equal(new Set(pending.filter(r=>r.source==='trackCounts').map(r=>r.canonical.x+'/'+r.canonical.y)).size,after.tiles.length);
+  assert.ok(releases.length>=firstPrimary.length,'late obsolete primary results are disposed');
+  queue.close();
+});
+
+test('only explicitly derived templates are auxiliary, irrespective of layer ID',()=>{
+  assert.equal(isDeferredFlatTileSource('different-name',{tiles:['atlastracks://{z}/{x}/{y}']}),true);
+  assert.equal(isDeferredFlatTileSource('trackCounts',{tiles:['atlasrail://{z}/{x}/{y}']}),false);
+  assert.equal(isDeferredFlatTileSource('trackCounts',{tiles:['atlastracks://{z}/{x}/{y}','https://fixture.invalid/{z}/{x}/{y}']}),false);
+  assert.equal(isDeferredFlatTileSource('not-tiled',{}),false);
 });
