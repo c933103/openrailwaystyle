@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261206-canvas-station-label-identity-2';
+import {clock, trainSchedule} from './departures.mjs?v=20261206-polar-offscreen-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

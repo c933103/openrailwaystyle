@@ -232,6 +232,7 @@ export class PolarLayer {
   }
   onAdd(map, gl) { this.map = map; this.gl = gl; this.generation++;this.pending=new AbortController(); }
   onRemove() {
+    this.preparedVisibility = undefined;
     this.generation++;this.pending?.abort();this.detailPending?.abort();this.detailPending=null;
     for (const tile of this.tiles.values()) this.freeMesh(tile);
     for (const cap of Object.values(this.caps)) {
@@ -540,15 +541,31 @@ export class PolarLayer {
   }
   // A failure here (a shader the device cannot build) leaves the rest of
   // the map drawn: the caps are then given up, with one warning.
+  // Query terrain in MapLibre's offscreen custom pass, before MapLibre
+  // configures the translucent layer's colour, depth and stencil state.
+  prerender(_gl, options) {
+    this.preparedVisibility = undefined;
+    if (this.broken || !((options.defaultProjectionData.projectionTransition ?? 0) > 0.01)
+        || this.map.getProjection?.()?.type !== 'globe') return;
+    try { this.preparedVisibility = this.visible(); }
+    catch (error) { this.failRender(error); }
+  }
+  failRender(error) {
+    this.broken = true;
+    this.places([]);
+    console.warn('Polar caps not drawn:', error?.message || error);
+  }
   render(gl, options) {
     if (this.broken) return;
-    try { this.renderCaps(gl, options); }
-    catch (error) { this.broken = true; this.places([]); console.warn('Polar caps not drawn:', error?.message || error); }
+    const view = this.preparedVisibility;
+    this.preparedVisibility = undefined;
+    try { this.renderCaps(gl, options, view); }
+    catch (error) { this.failRender(error); }
   }
-  renderCaps(gl, options) {
+  renderCaps(gl, options, view) {
     const projection = options.defaultProjectionData, transition = projection.projectionTransition ?? 0;
     // Only on the globe: on the flat map there is nothing beyond 85.05°.
-    if (!(transition > 0.01) || this.map.getProjection?.()?.type !== 'globe') { this.syncDetail(false);this.visibleKeys=new Set();this.pruneTiles();this.places([]); return; }
+    if (!view || !(transition > 0.01) || this.map.getProjection?.()?.type !== 'globe') { this.syncDetail(false);this.visibleKeys=new Set();this.pruneTiles();this.places([]); return; }
     const center = this.map.getCenter();
     // Zoom by the planet's size (MapLibre's zoom depends on the latitude).
     const cameraZoom = this.map.getZoom(), zoom = globeGroundZoom(cameraZoom,center.lat);
@@ -556,7 +573,7 @@ export class PolarLayer {
     // Line quads come in either winding, so nothing is culled.
     gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.visibleKeys=new Set();
-    const view = this.visible(), imagery = this.imagery(), background = this.palette(), carto = background === 'carto', hybrid = background === 'hybrid', custom = background === 'map' || hybrid;
+    const imagery = this.imagery(), background = this.palette(), carto = background === 'carto', hybrid = background === 'hybrid', custom = background === 'map' || hybrid;
     const mapPaint = custom ? polarStylePaint(this.map, cameraZoom, hybrid ? this.overlayVisibility : undefined) : null;
     const colours = carto ? CARTO_COLOURS : {...COLOURS, ...mapPaint?.colours};
     this.syncDetail((carto || custom) && Boolean(view.north || view.south));
