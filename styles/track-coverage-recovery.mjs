@@ -33,7 +33,7 @@ export function createTrackCoverageRecovery(getMap,{
   function wake(){
     if(disposed)return;
     const map=getMap(), current=matchSource(map);
-    if(!current||!foreground()||map.isMoving()||typeof map.refreshTiles!=='function'||!records.size){stop();return;}
+    if(!current||!records.size||!foreground()||map.isMoving?.()||typeof map.refreshTiles!=='function'){stop();return;}
     const manager=map.style?.tileManagers?.[sourceId];
     if(manager?.getSource?.()!==current||!manager.getIds||!manager.getRenderableIds||!manager.getTileByID){stop();return;}
     let visible, busy;
