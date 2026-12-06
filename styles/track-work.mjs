@@ -56,15 +56,16 @@ export function createTrackCounter(load, createWorker, {maxResults=64}={}) {
     if(current.controller.signal.aborted)throw aborted();
     return load(x,y,current.controller.signal);
    }).then(input=>{
-    const cacheable=input.cacheable!==false;
+    const atlasCoverage=input.atlasCoverage ?? (input.cacheable===false ? 'partial' : 'complete');
     return count(input,current.controller.signal).then(result=>{
      if(current.controller.signal.aborted)throw aborted();
      // Return best-effort output to current readers, but only reuse complete
      // input sets on the next request. The raw cache still shares good bytes.
-     if(cacheable){
-      results.set(key,result);while(results.size>maxResults)results.delete(results.keys().next().value);
+     const output={...result,atlasCoverage};
+     if(atlasCoverage==='complete'){
+      results.set(key,output);while(results.size>maxResults)results.delete(results.keys().next().value);
      }
-     return result;
+     return output;
     });
    }).finally(()=>{if(pending.get(key)===current)pending.delete(key);});
   }
