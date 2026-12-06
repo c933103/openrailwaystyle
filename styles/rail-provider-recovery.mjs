@@ -17,6 +17,27 @@ const validCoordinate = c => c && Number.isInteger(c.z) && c.z >= 0 && c.z <= 30
   Number.isInteger(c.y) && c.y >= 0 && c.y < 2 ** c.z;
 const inFlight = tile => !tile?.aborted && ['loading', 'reloading', 'expired'].includes(tile?.state);
 
+// A source event can recheck failure visibility many times in one camera
+// step. MapLibre getStyle() serializes every layer's paint and filters; the
+// current layer IDs and live metadata suffice. Do not cache them across a
+// style replacement, visibility toggle, or zoom crossing.
+function sourceLayerVisible(map, id, matchesZoom) {
+  if (typeof map.getLayersOrder === 'function' && typeof map.getLayer === 'function') {
+    try {
+      const layerIds = map.getLayersOrder();
+      if (Array.isArray(layerIds)) return layerIds.some(layerId => {
+        const layer = map.getLayer(layerId);
+        return layer?.source === id && matchesZoom(layer) &&
+          (typeof layer.getLayoutProperty === 'function'
+            ? layer.getLayoutProperty('visibility') : layer.layout?.visibility) !== 'none';
+      });
+    } catch { /* The style may be unavailable during replacement. */ }
+  }
+  const layers = map.getStyle?.()?.layers;
+  return Array.isArray(layers) ? layers.some(layer => layer.source === id &&
+    layer.layout?.visibility !== 'none' && matchesZoom(layer)) : undefined;
+}
+
 export function createRailProviderRecovery(map, {
   provider = 'https://openrailwaymap.app',
   active = () => globalThis.document?.visibilityState !== 'hidden' && globalThis.navigator?.onLine !== false,
@@ -39,10 +60,10 @@ export function createRailProviderRecovery(map, {
     catch { return null; }
   }
   function visible(id) {
-    if (!map.getStyle || !map.getZoom) return true;
+    if ((!map.getStyle && !map.getLayersOrder) || !map.getZoom) return true;
     const zoom = map.getZoom();
-    return map.getStyle()?.layers?.some(layer => layer.source === id && layer.layout?.visibility !== 'none'
-      && (!layer.minzoom || zoom >= layer.minzoom) && (!layer.maxzoom || zoom < layer.maxzoom));
+    return sourceLayerVisible(map, id, layer =>
+      (!layer.minzoom || zoom >= layer.minzoom) && (!layer.maxzoom || zoom < layer.maxzoom));
   }
   function activeTiles(id, source) {
     // The pinned renderer's inventory includes active non-renderable copies.
@@ -270,12 +291,10 @@ export function createSourceFailures(map, id) {
     } catch { return null; }
   }
   function visible() {
-    const layers = map.getStyle?.()?.layers;
-    if (!Array.isArray(layers)) return true;
     const zoom = map.getZoom?.();
-    return layers.some(layer => layer.source === id && layer.layout?.visibility !== 'none' &&
-      (!Number.isFinite(zoom) || (layer.minzoom == null || zoom >= layer.minzoom) &&
-        (layer.maxzoom == null || zoom < layer.maxzoom)));
+    return sourceLayerVisible(map, id, layer =>
+      !Number.isFinite(zoom) || (layer.minzoom == null || zoom >= layer.minzoom) &&
+        (layer.maxzoom == null || zoom < layer.maxzoom)) ?? true;
   }
   function prune() {
     if (!current()) return;
