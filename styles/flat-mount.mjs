@@ -6,7 +6,7 @@ import {compileFlatVectorQuery} from './flat-vector-query.mjs';
 import {compileFlatFrame} from './flat-frame.mjs';
 import {flatReliefPaint,flatReliefPixels} from './flat-relief.mjs';
 import {flatFailure,flatRetryDue} from './flat-recovery.mjs';
-import {flatStyleZoom,planFlatSourceTiles} from './flat-source-plan.mjs';
+import {createFlatFramePlanner,flatStyleZoom,planFlatSourceTiles} from './flat-source-plan.mjs';
 import {createFlatSourceLoader} from './flat-source-loader.mjs';
 import {createFlatTileRequests,isDeferredFlatTileSource} from './flat-tile-requests.mjs';
 import {flatStationFallbackLayer,flatStationFallbackMask,compileFlatCuratedStations,compileFlatPointCollection} from './flat-station-fallback.mjs';
@@ -210,6 +210,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
       if (!active.has(id)) {entry.controller.abort(); metadata.delete(id);}
     }
     const plans=new Map(),errors=new Set();
+    const planSource=createFlatFramePlanner(camera,512,tileDetail);
     let resolvedTilesExpected=false;
     for (const id of active) {
       if(localData.has(id)){if(localData.get(id).failed)errors.add(id);continue;}
@@ -218,7 +219,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
       if (entry.error) {errors.add(id);continue;}
       if (!entry.value) continue;
       try {
-        const tiles=planFlatSourceTiles(camera,entry.value,512,tileDetail);
+        const tiles=planSource(entry.value);
         if (tiles.length) resolvedTilesExpected=true;
         plans.set(id,{revision:entry.value,tiles});
       } catch {errors.add(id);}
