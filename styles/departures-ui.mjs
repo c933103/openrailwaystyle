@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261206-canvas-track-motion-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261206-canvas-frame-plan-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
