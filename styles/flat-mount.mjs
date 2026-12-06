@@ -82,6 +82,10 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   let camera, frame = 0, disposed = false, navigated = false, readoutPoint = null, locationFix = null;
   let sourceFrame=new Map(), paintedSymbols=[], measure=null, drawing=null, toolDrag=null, boxZoom=null;
   let mouseRotation=null, rightContext=false;
+  // A single wheel notch is a discrete zoom; a wheel/trackpad burst is motion.
+  const wheelQuietMS=120;
+  let wheelAt=-Infinity,wheelMotionUntil=-Infinity;
+  const clearWheelMotion=()=>{wheelAt=wheelMotionUntil=-Infinity;};
   let stationFallbackMask=()=>false;
   const allowFeature=(id,feature,tile)=>!flatStationFallbackLayer(id)||stationFallbackMask(feature,tile);
   const measureOverlay=flatMeasureAdapter(canvas,schedule);
@@ -476,6 +480,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     const zoom=Math.max(FLAT_MIN_ZOOM,Math.min(FLAT_MAX_ZOOM,camera.zoom+delta));
     if (zoom===camera.zoom) return;
     setCamera(camera.zoomAt(zoom,anchor??[camera.width/2,camera.height/2]),true);
+    return true;
   }
   listen('wheel',e=>{
     // A classic 120-pixel wheel notch keeps its quarter step; small
@@ -488,7 +493,11 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     e.preventDefault();
     const rect=canvas.getBoundingClientRect();
     const delta=-Math.max(-0.25,Math.min(0.25,pixels/480));
-    zoomBy(delta,[e.clientX-rect.left,e.clientY-rect.top]);
+    if(zoomBy(delta,[e.clientX-rect.left,e.clientY-rect.top])){
+      const now=window.performance.now();
+      if(now-wheelAt<=wheelQuietMS)wheelMotionUntil=now+wheelQuietMS;
+      wheelAt=now;
+    }
   },{passive:false});
   const keyboardPan=flatKeyboardPan(window,{
     size:()=>Math.min(camera.width,camera.height),
@@ -542,7 +551,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     for(const entry of metadata.values()) entry.controller.abort();
     queue.close();canvas.remove();boxOverlay.remove();
   };
-  window.addEventListener('blur',()=>{cancelBoxZoom();cancelMouseRotation();keyboardPan.stop();},{signal});
+  window.addEventListener('blur',()=>{clearWheelMotion();cancelBoxZoom();cancelMouseRotation();keyboardPan.stop();},{signal});
   window.addEventListener('online',()=>recover(true),{signal});
   window.addEventListener('offline',clearWake,{signal});
   document.addEventListener('visibilitychange',()=>recover(false),{signal});
@@ -552,6 +561,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     if(disposed) return;
     // This view replaces the pan. Persisting the interrupted movement could
     // also clear a newly followed link before it is applied.
+    clearWheelMotion();
     keyboardPan.cancel();
     gesture.cancel();
     cancelBoxZoom();
@@ -630,7 +640,9 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     if(frame)window.cancelAnimationFrame(frame);
     render();
   };
-  return {close,invalidateLabels:schedule,moveTo,zoomBy,setDetail,resetNorth,showLocation,followLocation,setStyle,readSourcePoints,platformCandidates,
+  const isMoving=()=>!disposed&&(gesture.moving||keyboardPan.moving||
+    Boolean(mouseRotation?.turned)||window.performance.now()<wheelMotionUntil);
+  return {close,isMoving,invalidateLabels:schedule,moveTo,zoomBy,setDetail,resetNorth,showLocation,followLocation,setStyle,readSourcePoints,platformCandidates,
     inspectionAt:location=>inspectionHits(camera.project(location)),
     getPlatformLayer:id=>platformLayers.has(id),
     platformProjection:{getContainer:()=>mount,project:lngLat=>{const [x,y]=camera.project(lngLat);return {x,y};},
