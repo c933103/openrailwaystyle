@@ -12,9 +12,11 @@ const packed=layers=>Buffer.from(encode.fromGeojsonVt(Object.fromEntries(
   Object.entries(layers).map(([name,features])=>[name,{features}])),{version:2,extent:4096}));
 const track={type:2,tags:{id:'a',feature:'rail'},geometry:[[[-64,2000],[2048,2000],[4160,2000]]]};
 const rails=packed({railway_line_high:[track,{...track,tags:{...track.tags,id:'b'},geometry:[[[-64,2008],[2048,2008],[4160,2008]]]}]});
+// Keep the whole station footprint in the visible part of the 512 px tile.
+// Track counting may place its label at the widest point, not the station point.
 const stations=packed({
   standard_railway_text_stations:[{type:1,tags:{id:'node-1',name:'Alpha',feature:'station',station:'train'},geometry:[[2048,2000]]}],
-  standard_railway_grouped_station_areas:[{type:3,tags:{id:'relation-1'},geometry:[[[0,1900],[4096,1900],[4096,2100],[0,2100],[0,1900]]]}],
+  standard_railway_grouped_station_areas:[{type:3,tags:{id:'relation-1'},geometry:[[[1600,1900],[2600,1900],[2600,2100],[1600,2100],[1600,1900]]]}],
 });
 const vendor=await readFile('styles/vendor/maplibre-gl-5.24.0-atlas.5.js');
 const labelBundle=process.env.ATLAS_TRACK_TEST_LABEL_BUNDLE||'styles/vendor/tile-labels.js';
@@ -100,9 +102,10 @@ try{
     // A later renderer fix may legitimately recover this earlier.
     const recoveredWhileRetained=retained.rendered.some(f=>f.station);
     await page.evaluate(()=>window.countFixture.phase('pressure'));
-    // More distinct visible, fully settled tiles than the production cache
-    // cap; four-tile strides keep the failed central input out of their halos.
-    for(let i=1;i<=100;i++)await pan(8192+4*i);
+    // This fixture renders one tile at once. Move enough to evict MapLibre’s
+    // view-dependent cache, not Atlas’s 64-entry result cache. Four-tile
+    // strides keep the central input out of those dependency halos.
+    for(let i=1;i<=32;i++)await pan(8192+4*i);
     await page.evaluate(()=>window.countFixture.phase('reentry'));
     returned=await pan(8192);
     assert.equal(returned.targetJobs.length,retained.targetJobs.length+1,'normal renderer must reissue the evicted tile');
