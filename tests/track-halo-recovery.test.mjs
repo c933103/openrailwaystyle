@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import encode from 'vt-pbf';
+import {installLabelProtocols,readTile} from '../styles/tile-labels.mjs';
+import {countTile} from '../styles/track-tiles.mjs';
+
+const rail='railway_line_high', station='standard_railway_text_stations', area='standard_railway_grouped_station_areas';
+const bytes=layers=>{
+ const b=encode.fromGeojsonVt(Object.fromEntries(Object.entries(layers).map(([name,features])=>[name,{features}])),{version:2,extent:4096});
+ return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+};
+const way=(id,y)=>({type:2,tags:{id,feature:'rail'},geometry:[[[-64,y],[2048,y],[4160,y]]]});
+const rails=bytes({[rail]:[way('a',2000),way('b',2008)]});
+const stations=bytes({
+ [station]:[{type:1,tags:{id:'node-1',name:'Alpha',feature:'station',station:'train'},geometry:[[2048,2000]]}],
+ [area]:[{type:3,tags:{id:'relation-1'},geometry:[[[0,1900],[4096,1900],[4096,2100],[0,2100],[0,1900]]]}],
+});
+async function measure(failure){
+ const protocols={}, calls=[], counts=[], were=globalThis.Worker;
+ let recovered=false, adapters;
+ globalThis.Worker=class{
+  terminate(){}
+  postMessage(message,transfer){
+   const job=structuredClone(message,{transfer});
+   counts.push([job.tiles.length,job.stations.length]);
+   queueMicrotask(()=>this.onmessage({data:{id:job.id,result:countTile(job,job.y)}}));
+  }
+ };
+ try{
+  adapters=installLabelProtocols({addProtocol:(n,f)=>protocols[n]=f},{},async(url,{signal})=>{
+   signal.throwIfAborted();
+   const p=new URL(url).pathname;
+   const layers=p.split('/')[1].split(',');
+   const center=p.endsWith('/14/8192/8192');
+   const east=p.endsWith('/14/8193/8192');
+   const line=layers.includes(rail);
+   assert.ok(line||layers.includes(station),'Only fixture railway or station requests are permitted');
+   const failed=!recovered&&((failure==='station'&&center&&!line)||(failure==='empty-rail-neighbour'&&east&&line));
+   const payload=center&&!['blank','empty-rail-neighbour'].includes(failure)?(line?rails:stations):new ArrayBuffer(0);
+   calls.push([p,failed?503:200]);
+   return {status:failed?503:200,ok:!failed,headers:new Headers(),arrayBuffer:async()=>payload.slice(0)};
+  },{tileRetries:[]});
+  const load=async()=>{
+   const {data}=await protocols.atlastracks({url:'atlastracks://14/8192/8192'},{signal:new AbortController().signal});
+   const layer=readTile(data).layers.atlas_track_counts;
+   return Array.from({length:layer?.length??0},(_,i)=>layer.feature(i).properties);
+  };
+  const first=await load(), firstCount=calls.length;
+  recovered=true;
+  const second=await load(), repeatCount=calls.length-firstCount;
+  const third=await load();
+  return {first,second,third,firstCount,repeatCount,finalCount:calls.length,counts,failed:calls.filter(([,s])=>s===503).length};
+ }finally{adapters?.dispose();globalThis.Worker=were;}
+}
+
+test('a failed station input keeps useful current counts but does not poison the next tile request',async()=>{
+ const m=await measure('station');
+ assert.ok(m.first.some(p=>p.tracks===2)&&!m.first.some(p=>p.station),'running counts remain available on the degraded frame');
+ assert.deepEqual(m.second.map(p=>[p.tracks,p.station]),[[2,true]],'the next request sees the recovered station badge');
+ assert.deepEqual(m.third,m.second);
+ assert.deepEqual([m.failed,m.firstCount,m.repeatCount,m.finalCount],[1,18,1,19],'only the failed physical input is reacquired');
+ assert.deepEqual(m.counts,[[9,8],[9,9]]);
+});
+
+test('a missing railway neighbour is not proof of a permanently empty track halo',async()=>{
+ const m=await measure('empty-rail-neighbour');
+ assert.deepEqual([m.first,m.second,m.third],[[],[],[]]);
+ assert.deepEqual([m.failed,m.firstCount,m.repeatCount,m.finalCount],[1,9,1,10]);
+ assert.deepEqual(m.counts,[[8,0],[9,0]],'one missing input can recover as genuinely empty without fetching station halos');
+});
+
+test('complete occupied and legitimately empty results still cache without provider traffic',async()=>{
+ const occupied=await measure(null), empty=await measure('blank');
+ assert.deepEqual(occupied.first.map(p=>[p.tracks,p.station]),[[2,true]]);
+ assert.deepEqual(occupied.second,occupied.first);
+ assert.equal(occupied.repeatCount,0);
+ assert.deepEqual(occupied.counts,[[9,9]]);
+ assert.deepEqual(empty.first,[]);
+ assert.equal(empty.repeatCount,0);
+ assert.deepEqual(empty.counts,[[9,0]]);
+});
