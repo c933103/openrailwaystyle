@@ -1,44 +1,44 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261206-canvas-frame-plan-1';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261206-canvas-frame-plan-1';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261206-canvas-frame-plan-1';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261206-canvas-frame-plan-1';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261206-canvas-frame-plan-1';
-import {updateMapStatus} from './status-ui.mjs?v=20261206-canvas-frame-plan-1';
-import {renderLegendUI} from './legend-ui.mjs?v=20261206-canvas-frame-plan-1';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261206-canvas-frame-plan-1';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261206-station-search-more-1';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261206-station-search-more-1';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261206-station-search-more-1';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261206-station-search-more-1';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261206-station-search-more-1';
+import {updateMapStatus} from './status-ui.mjs?v=20261206-station-search-more-1';
+import {renderLegendUI} from './legend-ui.mjs?v=20261206-station-search-more-1';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261206-station-search-more-1';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261206-canvas-frame-plan-1';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261206-canvas-frame-plan-1';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261206-canvas-frame-plan-1';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261206-canvas-frame-plan-1';
-import {createWorldFonts} from './world-font.mjs?v=20261206-canvas-frame-plan-1';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261206-canvas-frame-plan-1';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261206-station-search-more-1';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261206-station-search-more-1';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261206-station-search-more-1';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261206-station-search-more-1';
+import {createWorldFonts} from './world-font.mjs?v=20261206-station-search-more-1';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261206-station-search-more-1';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261206-canvas-frame-plan-1';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261206-canvas-frame-plan-1';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261206-station-search-more-1';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261206-station-search-more-1';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261206-canvas-frame-plan-1';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261206-canvas-frame-plan-1';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261206-canvas-frame-plan-1';
-import {departureItem} from './departures-ui.mjs?v=20261206-canvas-frame-plan-1';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261206-canvas-frame-plan-1';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261206-canvas-frame-plan-1';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261206-canvas-frame-plan-1';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261206-canvas-frame-plan-1';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261206-canvas-frame-plan-1';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261206-canvas-frame-plan-1';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261206-canvas-frame-plan-1';
-import {installWatchGesture} from './watch-map.mjs?v=20261206-canvas-frame-plan-1';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261206-canvas-frame-plan-1';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261206-canvas-frame-plan-1';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261206-canvas-frame-plan-1';
-import {createBundleReader} from './tile-bundles.mjs?v=20261206-canvas-frame-plan-1';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261206-canvas-frame-plan-1';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261206-canvas-frame-plan-1';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261206-canvas-frame-plan-1';
-import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261206-canvas-frame-plan-1';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261206-canvas-frame-plan-1';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261206-canvas-frame-plan-1';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261206-station-search-more-1';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261206-station-search-more-1';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261206-station-search-more-1';
+import {departureItem} from './departures-ui.mjs?v=20261206-station-search-more-1';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261206-station-search-more-1';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261206-station-search-more-1';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261206-station-search-more-1';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261206-station-search-more-1';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261206-station-search-more-1';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261206-station-search-more-1';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261206-station-search-more-1';
+import {installWatchGesture} from './watch-map.mjs?v=20261206-station-search-more-1';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261206-station-search-more-1';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261206-station-search-more-1';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261206-station-search-more-1';
+import {createBundleReader} from './tile-bundles.mjs?v=20261206-station-search-more-1';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261206-station-search-more-1';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261206-station-search-more-1';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261206-station-search-more-1';
+import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261206-station-search-more-1';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261206-station-search-more-1';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261206-station-search-more-1';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -105,7 +105,7 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261206-canvas-frame-plan-1';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261206-station-search-more-1';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -3174,15 +3174,24 @@ $('search-form').addEventListener('submit', async e => {
     const items = await response.json(); if (!Array.isArray(items)) throw new Error('Unexpected search response');
     return searchResponse(items, url.href.startsWith(SEARCH_API) ? 'facility' : 'place');
   };
-  let chosen=false;
+  // Keep a small per-query working set, but don't use the initial display
+  // size to discard valid matches from an already downloaded station pack.
+  const railwayPageSize=8, atlasResultLimit=32, moreKey='more-railway-results';
+  let chosen=false, shownRail=railwayPageSize;
   const centre=()=>{
     if(useFlat&&flatSourceContext) return flatSourceContext.getCenter();
     const current=ready?map?.getCenter?.():null;
     return current?.toArray?.() ?? (Number.isFinite(current?.lng)&&Number.isFinite(current?.lat)?[current.lng,current.lat]:[0,0]);
   };
-  const render=(rail,other)=>{
+  const render=(rail,other,firstNew=null)=>{
     const results = $('search-results');
-    const focused = results.contains(document.activeElement) ? document.activeElement.dataset.resultKey : null;
+    const focused = firstNew===null
+      ? (results.contains(document.activeElement) ? document.activeElement.dataset.resultKey : null)
+      : searchResultKey('rail',rail[firstNew]);
+    if(focused?.startsWith('["rail",')){
+      const position=rail.findIndex(item=>searchResultKey('rail',item)===focused);
+      if(position>=shownRail)shownRail=Math.ceil((position+1)/railwayPageSize)*railwayPageSize;
+    }
     results.replaceChildren();
     let restoreFocus = null;
     const narrow = () => { chosen=true; controller.abort(); results.hidden = true; $('search-status').hidden = true; if (matchMedia('(max-width: 650px)').matches && !$('controls').hidden) $('collapse').click(); };
@@ -3211,13 +3220,28 @@ $('search-form').addEventListener('submit', async e => {
     for (const item of rail) {
       try { Object.assign(item, locate(item.longitude,item.latitude)); } catch {}
     }
-    for (const {item, title, detail} of railwaySearchRows(rail, item => displayName(item,settings.language))) {
+    for (const {item, title, detail} of railwaySearchRows(rail, item => displayName(item,settings.language)).slice(0,shownRail)) {
       entry(searchResultKey('rail',item), title, detail, () => {
           const coordinates = [item.longitude, item.latitude];
           // Before the map has loaded, go there as soon as it has.
           navigate(coordinates,14);
           showDetails({ kind: 'station', properties: item, geometry: { type: 'Point', coordinates } });
         });
+    }
+    if (rail.length>shownRail) {
+      const next=Math.min(rail.length-shownRail,railwayPageSize);
+      const button=textNode('button','Show '+next+' more railway '+(next===1?'result':'results'));
+      button.type='button';
+      button.dataset.resultKey=moreKey;
+      if(focused===moreKey)restoreFocus=button;
+      button.addEventListener('click',()=>{
+        if(controller!==searchController||chosen)return;
+        const previous=shownRail;
+        shownRail+=next;
+        render(rail,other,previous);
+      });
+      const li=document.createElement('li');
+      li.append(button); results.append(li);
     }
     if (other.length) {
       const heading = textNode('li', 'Places · Nominatim / © OpenStreetMap contributors', 'search-heading'); heading.setAttribute('role', 'presentation'); results.append(heading);
@@ -3231,7 +3255,7 @@ $('search-form').addEventListener('submit', async e => {
       }
     }
     results.hidden=!(rail.length+other.length);
-    restoreFocus?.focus({preventScroll:true});
+    restoreFocus?.focus({preventScroll:firstNew===null});
   };
   const drawnStations=()=>{
     // Stations the map has drawn whose name the search matches, for those
@@ -3253,11 +3277,15 @@ $('search-form').addEventListener('submit', async e => {
             : map.getSource(source) ? map.querySourceFeatures(source,{sourceLayer,filter}) : []) : [];
   };
   const drawnAtSubmit=drawnStations();
+  const rankedLocal=(drawn,features,facilities)=>{
+    const ranked=tileStations([...drawn,...features],q,centre(),facilities,atlasResultLimit+1);
+    return {rows:ranked.slice(0,atlasResultLimit),truncated:ranked.length>atlasResultLimit};
+  };
   const partial = {};
   const showPartial=()=>{
     if(controller!==searchController||chosen||Object.keys(partial).length===3)return;
     const facilities=partial.facilities?.items||[];
-    const indexed=tileStations([...drawnAtSubmit,...(partial.index?.features||[])],q,centre(),facilities);
+    const {rows:indexed}=rankedLocal(drawnAtSubmit,partial.index?.features||[],facilities);
     const {rail,places:other}=searchResults([...facilities,...indexed],partial.places?.items||[]);
     if(rail.length||other.length){
       render(rail,other);
@@ -3295,7 +3323,7 @@ $('search-form').addEventListener('submit', async e => {
       tracked('index',readStationIndex(q,controller.signal))]);
     if (controller !== searchController || chosen) return;
     const index = indexed.value;
-    const local = tileStations([...drawnStations(),...(index?.features||[])],q,centre(),facilities.value?.items||[]);
+    const {rows:local,truncated}=rankedLocal(drawnStations(),index?.features||[],facilities.value?.items||[]);
     const noSource=facilities.status==='rejected'&&places.status==='rejected'&&!local.length&&index?.status==='unavailable';
     if(facilities.status==='rejected'&&places.status==='rejected'&&!local.length&&(!index||index.status==='off'))throw facilities.reason;
     const {rail, places: other} = searchResults([...(facilities.value?.items || []), ...local], places.value?.items || []);
@@ -3308,7 +3336,8 @@ $('search-form').addEventListener('submit', async e => {
     // Keep usable rows, but make their incomplete source coverage explicit too.
     $('search-status').textContent = (count ? `${rail.length} railway ${rail.length === 1 ? 'result' : 'results'}, ${other.length} ${other.length === 1 ? 'place' : 'places'}`
       : noSource ? 'Search is unavailable.' : incomplete.length ? 'No matches from the available sources.' : 'No matching facility or place found. Try a local name or railway code.')
-      + (incomplete.length ? `${count ? '.' : ''} Search incomplete: ${incomplete.join('; ')}.` : '');
+      + (truncated ? '. More Atlas station matches exist; refine your search.' : '')
+      + (incomplete.length ? (count&&!truncated?'.':'') + ' Search incomplete: '+incomplete.join('; ')+'.' : '');
   } catch (error) {
     if (controller !== searchController || chosen) return;
     $('search-status').textContent = 'Search is unavailable. Try again, or browse by panning and zooming.';

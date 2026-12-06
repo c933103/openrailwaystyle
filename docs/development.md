@@ -218,6 +218,11 @@ read the generation-specific directory and range directly, without fetching
 the manifest first. Legacy shells without a descriptor still use the manifest.
 An expired generation or cached index miss revalidates the manifest once within
 the original query deadline; malformed or misranged content is still rejected.
+The station list starts with eight railway results. More pages reuse matches
+already returned by that query, without fetching another range or provider
+response. The client retains up to 32 ranked Atlas matches, in addition to
+provider matches, and asks for a narrower query when further local matches
+were left out.
 
 Canvas overview station labels give curated hubs first placement. Only a
 current-language curated name with a placed text box suppresses provider
