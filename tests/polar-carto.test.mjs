@@ -84,7 +84,7 @@ function renderingLayer() {
   layer.caps.south = {index:{units:{metric:[{n:1,tiles:['0-0']},{n:2,tiles:['0-0']},{n:4,tiles:['1-1']}]}, carto:{from:10,n:4,tiles:['1-1','3-3']}}};
   layer.loadTile=key=>{calls.push(key);return {loading:true};};
   layer.loadDetailTile=key=>{calls.push(key);return {loading:true};};
-  const render=()=>layer.renderCaps(gl,{defaultProjectionData:{projectionTransition:1},shaderData:{}});
+  const render=()=>{const options={defaultProjectionData:{projectionTransition:1},shaderData:{}};layer.prerender(gl,options);layer.render(gl,options);};
   return {layer, calls, labels, render, background:b=>background=b, zoom:z=>zoom=z, terrain:t=>terrain=t, view:v=>view=v};
 }
 test('Map, Carto and Hybrid use visible fine assets; Satellite cancels them', () => {
