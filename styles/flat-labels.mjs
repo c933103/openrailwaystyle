@@ -3,6 +3,11 @@ import {TRACK_BADGES} from './map-model.mjs';
 import {hasMongolian} from './mongolian-text.mjs';
 import {featureFilter,latest,normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
 
+const curatedOverview = id => /^station-major-[3-6]-names$/.test(id);
+const providerOverview = id => /^station-station(?:Low|Med)-[a-z-]+-names$/.test(id);
+const typedStationId = id => typeof id==='string' && /^(?:node|way|relation)-[1-9]\d*$/.test(id);
+export const flatLabelPriority = id => curatedOverview(id)?2:id.startsWith('station-')?1:0;
+
 const contextPoint = layer => layer.layout?.['symbol-placement'] == null &&
   /^context-(transport|destinations|constraints)-.+-label$/.test(layer.id) &&
   typeof layer.layout?.['icon-image'] === 'string' && layer.layout['icon-image'].startsWith('context-');
@@ -46,8 +51,8 @@ export function compileFlatTextLabel(layer) {
     const rotation=isArrow?expression('layout','icon-rotate'):null;
     const offset=isArrow?expression('layout','icon-offset'):null;
     return {sourceLayer:layer['source-layer'],placement,directed:isArrow,
-      resolve(global,feature,canonical,state={}){
-        if(feature.type!==(isArrow?2:1)||!filter(global,feature,canonical))return null;
+      resolve(global,feature,canonical,state={},filterGlobal=global){
+        if(feature.type!==(isArrow?2:1)||!filter(filterGlobal,feature,canonical))return null;
         const resolvedSize=size.evaluate(global,feature,state,canonical);
         const alpha=opacity.evaluate(global,feature,state,canonical);
         if(!(resolvedSize>0)||!(alpha>0))return null;
@@ -78,8 +83,8 @@ export function compileFlatTextLabel(layer) {
   }):[];
   return {
     sourceLayer:layer['source-layer'],placement,
-    resolve(global,feature,canonical,state={}) {
-      if((placement==='point'?feature.type!==1:feature.type!==2&&feature.type!==3)||!filter(global,feature,canonical)) return null;
+    resolve(global,feature,canonical,state={},filterGlobal=global) {
+      if((placement==='point'?feature.type!==1:feature.type!==2&&feature.type!==3)||!filter(filterGlobal,feature,canonical)) return null;
       const values=Object.fromEntries(expressions.map(([k,e])=>[k,e.evaluate(global,feature,state,canonical)]));
       // Only name text is rendered here. Formatted text, not icon/glyph
       // positioning data, comes from the same MVT property expression.
@@ -103,15 +108,17 @@ export function compileFlatTextLabel(layer) {
   };
 }
 
-export function flatLabelCandidates(compiled,features,tile,camera,global,featureState) {
+export function flatLabelCandidates(compiled,features,tile,camera,global,featureState,filterGlobal=global) {
   const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
   const {x,y,z}=tile,canonical={x,y,z};
+  // Equivalent render copies have the same wrap at every source tile zoom.
+  const worldCopy=Math.floor((tile.worldX??x)/(2**z));
   const candidates=[];
   for(const feature of features) {
     const {id,extent,paths}=feature;
     if(compiled.directed){
       if(feature.type!==2)continue;
-      const label=compiled.resolve(global,feature,canonical,featureState(id)??{});
+      const label=compiled.resolve(global,feature,canonical,featureState(id)??{},filterGlobal);
       if(label)for(const anchor of directedLineCentres(paths,extent,(u,v)=>[a*u+c*v+tx,b*u+d*v+ty]))
         candidates.push({...label,...anchor});
       continue;
@@ -120,7 +127,7 @@ export function flatLabelCandidates(compiled,features,tile,camera,global,feature
       if(feature.type!==2&&feature.type!==3)continue;
       const line=flatVisibleSegment(paths,(x,y)=>[a*x+c*y+tx,b*x+d*y+ty],extent,camera);
       if(line){
-        const label=compiled.resolve(global,feature,canonical,featureState(id)??{});
+        const label=compiled.resolve(global,feature,canonical,featureState(id)??{},filterGlobal);
         if(label)candidates.push({...label,...line});
       }
       continue;
@@ -133,8 +140,8 @@ export function flatLabelCandidates(compiled,features,tile,camera,global,feature
       if(u<0||u>=1||v<0||v>=1) continue;
       const px=a*u+c*v+tx,py=b*u+d*v+ty;
       if(px< -64||px>camera.width+64||py< -64||py>camera.height+64)continue;
-      if(label===undefined)label=compiled.resolve(global,feature,canonical,featureState(id)??{});
-      if(label)candidates.push({...label,px,py,feature});
+      if(label===undefined)label=compiled.resolve(global,feature,canonical,featureState(id)??{},filterGlobal);
+      if(label)candidates.push({...label,px,py,feature,worldCopy});
     }
   }
   return candidates;
@@ -279,7 +286,8 @@ function flatMeasuredLines(context,text,maxWidth) {
   return {lines,widths};
 }
 
-export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSymbol=()=>{},getMongolianFont=()=>null,getCjkFont=()=>null}={}) {
+export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSymbol=()=>{},getMongolianFont=()=>null,getCjkFont=()=>null,overviewLanguage}={}) {
+  const acceptedStationIdsByWorld=new Map();
   const cell=64,buckets=new Map(), counts=new Map(),drawn=[];
   const visit=(rect,fn)=>{
     const minX=Math.max(0,Math.floor(rect.left/cell)), maxX=Math.min(Math.floor(camera.width/cell),Math.floor(rect.right/cell));
@@ -300,8 +308,17 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
     const alpha=context.globalAlpha;
     context.textBaseline='middle';context.textAlign='left';
     for(const {id,candidates} of groups) {
+      const curated=curatedOverview(id), provider=providerOverview(id);
       let count=0;
       for(const label of candidates.sort((a,b)=>(a.sort??0)-(b.sort??0))){
+        const props=label.feature?.properties;
+        const objectId=props?.id;
+        // A current-language curated label claims aliases only when actual
+        // glyphs are placed. A pending font, clipped/colliding box, or missing
+        // name must leave the normal provider fallback available.
+        if(curated && overviewLanguage && props?.atlas_language && props.atlas_language!==overviewLanguage)continue;
+        const worldCopy=label.worldCopy??0;
+        if(provider && acceptedStationIdsByWorld.get(worldCopy)?.has(objectId))continue;
         const {label:text,size,px,py,haloWidth,padding=0}=label;
         if(label.arrow){
           const {size,offset,haloWidth}=label.arrow;
@@ -407,6 +424,15 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
           if(!label.ignore)for(const rect of rects)add(rect);
           drawn.push({label,lines,widths,width,x,y,lineHeight,font:context.font,layout});
           textRects=hits;
+          if(curated && overviewLanguage && props?.atlas_language===overviewLanguage &&
+             typeof props.atlas_name==='string' && props.atlas_name.trim() && hits.length){
+            let acceptedStationIds=acceptedStationIdsByWorld.get(worldCopy);
+            if(!acceptedStationIds)acceptedStationIdsByWorld.set(worldCopy,acceptedStationIds=new Set());
+            if(typedStationId(objectId))acceptedStationIds.add(objectId);
+            if(typeof props.osm_ids==='string')for(const alias of props.osm_ids.split(';')){
+              if(typedStationId(alias))acceptedStationIds.add(alias);
+            }
+          }
           if(!icon&&label.feature)onSymbol(id,label,hits);
           break;
         }

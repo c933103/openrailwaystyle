@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261205-rail-pilot-1';
+import {SEARCH_API} from './map-model.mjs?v=20261206-rail-pilot-main-1';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

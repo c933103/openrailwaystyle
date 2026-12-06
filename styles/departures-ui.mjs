@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261205-rail-pilot-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261206-rail-pilot-main-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261205-rail-pilot-1';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261206-rail-pilot-main-1';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
