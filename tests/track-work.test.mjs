@@ -135,3 +135,29 @@ test('shared inputs are privately copied per job; independently owned equal byte
  assert.deepEqual([...new Uint8Array(secondMessage.stations[0].data)],[1,2,3]);
  w.respond(w.messages[1]); await second;
 });
+test('atlastracks reports actionable coverage without changing the best-effort render payload',async()=>{
+ const protocols={},calls=new Map(),previous=globalThis.Worker;let adapters,seen=0;
+ globalThis.Worker=class{
+  terminate(){}
+  postMessage(message){seen++;queueMicrotask(()=>this.onmessage({data:{id:message.id,result:{extent:4096,points:[{x:25,y:35,tracks:2}]}}}));}
+ };
+ try{
+  adapters=installLabelProtocols({addProtocol:(n,f)=>protocols[n]=f},{},async url=>{
+   const path=new URL(url).pathname, rails=path.includes('railway_line_high');
+   const n=(calls.get(path)||0)+1;calls.set(path,n);
+   const status=!rails&&path.endsWith('/8192/8192')&&n===1?503
+    :!rails&&path.endsWith('/8200/8200')?404:200;
+   return new Response(status===200?(rails?fixtureRailTile.slice(0):new ArrayBuffer(0)):null,{status});
+  },{tileRetries:[]});
+  const get=(x,y)=>protocols.atlastracks({url:`atlastracks://14/${x}/${y}`},new AbortController());
+  const partial=await get(8192,8192);assert.equal(partial.atlasCoverage,'retryable-partial');
+  const fixed=await get(8192,8192);assert.equal(fixed.atlasCoverage,'complete');
+  assert.deepEqual(fixed.data,partial.data,'coverage does not alter byte encoding');
+  const cached=await get(8192,8192);assert.deepEqual(cached,fixed);assert.equal(seen,2);
+  const permanent=await get(8200,8200);assert.equal(permanent.atlasCoverage,'partial');
+  assert.deepEqual(permanent.data,fixed.data);
+  const checked=[...calls].filter(([path,n])=>n>1);
+  assert.equal(checked.length,1,'only the transiently failed input was fetched a second time');
+  assert.ok(checked[0][0].endsWith('/8192/8192'));
+ }finally{adapters?.dispose();globalThis.Worker=previous;}
+});

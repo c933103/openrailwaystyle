@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261206-track-halo-completeness-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261206-retained-track-coverage-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

@@ -7,9 +7,9 @@ const tile = (x, ...wraps) => ({key:`2/${x}/1`,canonical:{z:2,x,y:1},
   copies:(wraps.length ? wraps : [0]).map(wrap => ({z:2,x,y:1,wrap}))});
 const plans = (tiles, revision = 'public-v1') => new Map([['rail', {revision, tiles}]]);
 
-function harness(concurrency) {
+function harness(concurrency,now) {
   const pending = [], released = [], frames = [];
-  const queue = createFlatTileRequests({concurrency,
+  const queue = createFlatTileRequests({concurrency,now,
     load: request => new Promise((resolve,reject) => pending.push({...request,resolve,reject})),
     dispose: value => released.push(value),
     changed: () => frames.push(queue.snapshot()),
@@ -126,4 +126,30 @@ test('reconnect retries failed transport entries once without disturbing a ready
   assert.equal(queue.snapshot().errors.has('rail'),false);
   queue.update(new Map());queue.retryFailed(true);await tick();
   assert.equal(requests.length,5);assert.equal(requests[2].controller.signal.aborted,true);queue.close();
+});
+test('retained retryable tile rechecks once without flicker, outranks nothing new, and retires per revision', async()=>{
+  let time=0;
+  const {queue,pending,released}=harness(1,()=>time);
+  const partial={vector:{},atlasCoverage:'retryable-partial'},complete={vector:{},atlasCoverage:'complete'};
+  queue.update(plans([tile(0)]));await tick();
+  pending[0].resolve(partial);await tick();
+  const drawn=()=>queue.snapshot().frame.get('rail');
+  assert.equal(drawn()[0].vector,partial.vector);
+  time=queue.nextRetry()-1;queue.retryFailed(true);await tick();
+  assert.equal(pending.length,1,'reconnect cannot skip the partial cooldown');
+  queue.update(plans([tile(0),tile(1),tile(2)]));await tick();
+  time++;queue.retryFailed();await tick();
+  assert.deepEqual(pending.map(r=>r.canonical.x),[0,1]);
+  pending[1].resolve(complete);await tick();
+  assert.deepEqual(pending.map(r=>r.canonical.x),[0,1,2],'fresh viewport demand goes first');
+  pending[2].resolve({vector:{}});await tick();
+  assert.deepEqual(pending.map(r=>r.canonical.x),[0,1,2,0]);
+  assert.equal(drawn()[0].vector,partial.vector,'the recheck does not clear visible best-effort data');
+  pending[3].resolve({vector:{},atlasCoverage:'partial'});await tick();
+  assert.equal(drawn()[0].vector,partial.vector,'a second incomplete result does not replace the visible tile');
+  assert.equal(queue.nextRetry(),Infinity);
+  queue.retryFailed();await tick();assert.equal(pending.length,4);
+  queue.update(plans([tile(3)]));await tick();
+  assert.ok(released.includes(partial));
+  queue.close();
 });
