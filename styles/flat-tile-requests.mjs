@@ -2,14 +2,24 @@ import {flatFailure,flatRetryDue} from './flat-recovery.mjs';
 
 const PARTIAL_RECHECK_DELAY=5000;
 
+// Only derived counts use the viewport-settlement gate. A mixed or unknown
+// template remains primary so the extra bound cannot slow an ordinary layer.
+export const isDeferredFlatTileSource=(_source, revision)=>revision?.tiles?.length>0&&
+  revision.tiles.every(url=>url.startsWith('atlastracks://'));
+
 // Keep requests tied to the current Canvas viewport and source generation.
 // The caller owns source policy and decoding; an inactive/revoked source must
 // be omitted, and any change of URL, scope, or permissions gets a new revision.
-export function createFlatTileRequests({load, dispose = () => {}, changed = () => {}, concurrency = 8, now = Date.now}) {
+export function createFlatTileRequests({load, dispose = () => {}, changed = () => {}, concurrency = 8, now = Date.now, isAuxiliary = () => false}) {
   if (!Number.isInteger(concurrency) || concurrency < 1 || typeof load !== 'function')
     throw new TypeError('Invalid flat tile request options');
 
-  let sources = new Map(), running = 0, closed = false;
+  // A still-needed auxiliary promise can remain pending across a view update
+  // (e.g. vector keys don't change on a fractional zoom where raster does).
+  // Keep the same total capacity and don't cancel useful retained work, but
+  // never let such promises hold every lane at typical renderer concurrency.
+  const auxiliaryLimit=Math.max(1,Math.min(2,Math.floor(concurrency/2)));
+  let sources = new Map(), running = 0, auxiliaryRunning = 0, closed = false;
   const putAway = entry => {
     entry.active = false;
     entry.controller?.abort();
@@ -28,6 +38,7 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
     entry.status = 'loading';
     entry.controller = new AbortController();
     ++running;
+    if(entry.auxiliary)++auxiliaryRunning;
     try {
       let value;
       try {
@@ -67,17 +78,21 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
       }
     } finally {
       --running;
+      if(entry.auxiliary)--auxiliaryRunning;
       pump();
     }
   }
 
   function pump() {
     if (closed) return;
-    // New viewport tiles outrank a recheck for a tile already drawable.
-    for(const recheck of [false,true]){
+    // Prefer primary work, then auxiliary; within each class first-visible
+    // tiles outrank rechecks for tiles that the renderer can already draw.
+    for(const auxiliary of [false,true])for(const recheck of [false,true]){
       for (const {entries} of sources.values()) for (const entry of entries.values()) {
         if (running >= concurrency) return;
-        if (entry.status === 'queued'&&(entry.value!==undefined)===recheck) void run(entry);
+        if(auxiliary&&auxiliaryRunning>=auxiliaryLimit)return;
+        if (entry.auxiliary===auxiliary && entry.status === 'queued' &&
+            (entry.value!==undefined)===recheck) void run(entry);
       }
     }
   }
@@ -89,13 +104,14 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
     const next = new Map();
     for (const [source, {revision, tiles}] of plans) {
       if (revision == null) throw new TypeError('Flat tile sources require a revision');
+      const auxiliary=Boolean(isAuxiliary(source,revision));
       const previous = sources.get(source);
       const existing = previous?.revision === revision ? previous.entries : undefined;
       const entries = new Map(), positions = new Map();
       for (const {key, canonical, copies} of tiles) {
         if (entries.has(key)) throw new Error('Duplicate flat canonical tile');
         const entry = existing?.get(key) ?? {
-          source, revision, canonical, status: 'queued', active: true,
+          source, revision, canonical, auxiliary, status: 'queued', active: true,
         };
         entries.set(key, entry);
         positions.set(key, copies);
