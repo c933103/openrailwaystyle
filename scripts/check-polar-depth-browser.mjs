@@ -10,9 +10,10 @@ import {png, encodePolarDepth} from './polar-depth.mjs';
 import {depthFixturePng} from './bathymetry-browser-fixture.mjs';
 const demPng=depthFixturePng(10,0).toString('base64');
 
+const stateProbe=process.env.ATLAS_POLAR_DEPTH_STATE_PROBE==='1';
 const browser=await launchBrowser();
 try {
-  for(const cap of ['south','north']) for(const depth of [20,3000]) {
+  probe: for(const cap of stateProbe?['north']:['south','north']) for(const depth of stateProbe?[3000]:[20,3000]) {
     const page=await browser.newPage({viewport:{width:1000,height:700}});
     const errors=[],warnings=[],requests=[];
     page.on('pageerror',e=>errors.push(e.message));
@@ -61,6 +62,7 @@ try {
         const draw=layer.drawDepth.bind(layer);
         layer.drawDepth=(...args)=>{
           window.draws++;const result=draw(...args),gl=map.getCanvas().getContext('webgl2');
+          if(${stateProbe}) window.maplibreDepth={enabled:gl.isEnabled(gl.DEPTH_TEST),range:[...gl.getParameter(gl.DEPTH_RANGE)],func:gl.getParameter(gl.DEPTH_FUNC),mask:gl.getParameter(gl.DEPTH_WRITEMASK),opaqueCutoff:map.painter.opaquePassCutoff,layer:map.painter.currentLayer,rtt:!!map.painter.renderToTexture};
           const point=map.transform.locationToScreenPoint(map.getCenter()),pixel=new Uint8Array(4);
           gl.readPixels(Math.round(point.x),gl.drawingBufferHeight-1-Math.round(point.y),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
           window.depthDraw={pixel:[...pixel],depthTest:gl.isEnabled(gl.DEPTH_TEST),stencilTest:gl.isEnabled(gl.STENCIL_TEST),scissorTest:gl.isEnabled(gl.SCISSOR_TEST),scissor:[...gl.getParameter(gl.SCISSOR_BOX)],colourMask:gl.getParameter(gl.COLOR_WRITEMASK),viewport:[...gl.getParameter(gl.VIEWPORT)],
@@ -140,7 +142,7 @@ try {
     // A draw callback and a non-broken shader do not establish visible caps.
     // Check actual shared-palette framebuffer pixels with the real terrain
     // renderer enabled, at both sides of the former Mercator cutoff and pole.
-    for (const lat of [85.10,88.5,89.9,89.99999,90]) for (const pitch of [60,82,85]) {
+    for (const lat of stateProbe?[88.5]:[85.10,88.5,89.9,89.99999,90]) for (const pitch of stateProbe?[85]:[60,82,85]) {
       const before=await page.evaluate(()=>window.draws);
       const result=await page.evaluate(async ({lat,pitch,sign})=>{
         const map=window.map;
@@ -151,6 +153,35 @@ try {
           capPoint:window.capPoint(),terrainPoint:map.project(map.getCenter()),
           terrainElevation:map.queryTerrainElevation(map.getCenter()),depthDraw:window.depthDraw,errors:window.rendererErrors};
       },{lat,pitch,sign});
+      // Opt-in diagnostic. Never substitute it for the acceptance suite.
+      if(stateProbe) {
+        const report=await page.evaluate(async()=>{
+          await window.frame();
+          const gl=map.getCanvas().getContext('webgl2');
+          const samples=[];
+          for (const force of ['native','force-read-only-fixed','force-disabled']) {
+            const previous=window.layer.drawDepth;
+            let entry;
+            window.layer.drawDepth=(...args)=>{
+              const current={enabled:gl.isEnabled(gl.DEPTH_TEST),range:[...gl.getParameter(gl.DEPTH_RANGE)],func:gl.getParameter(gl.DEPTH_FUNC),mask:gl.getParameter(gl.DEPTH_WRITEMASK)};
+              entry=current;
+              if(force==='force-read-only-fixed'){
+                gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);const z=1-(1+map.painter.currentLayer)*map.painter.numSublayers*map.painter.depthEpsilon; gl.depthRange(z,z);gl.depthMask(false);
+              } else if(force==='force-disabled')gl.disable(gl.DEPTH_TEST);
+              try{return previous(...args);}
+              finally{
+                gl.depthFunc(current.func);gl.depthRange(...current.range);gl.depthMask(current.mask);if(current.enabled)gl.enable(gl.DEPTH_TEST);else gl.disable(gl.DEPTH_TEST);
+              }
+            };
+            try{await window.paintPolarState(force);samples.push({force,entry,pixel:window.pixel(),state:window.maplibreDepth,terrain:!!map.getTerrain()});}
+            finally{window.layer.drawDepth=previous;}
+          }
+          return samples;
+        });
+        await writeFile('browser-review/polar-depth-state-probe.json',JSON.stringify({firstFrame:result,expected,report},null,2)+'\n');
+        console.log(JSON.stringify({firstFrame:result.pixel,expected,report}));
+        break probe;
+      }
       await page.screenshot({path:`browser-review/polar-depth-${cap}-${depth}-lat${lat}-pitch${pitch}.png`});
       if(result.pixel.slice(0,3).some((value,i)=>Math.abs(value-expected[i])>5))result.probe=await page.evaluate(()=>window.probeDepth());
       await writeFile(`browser-review/polar-depth-${cap}-${depth}-lat${lat}-pitch${pitch}.json`,JSON.stringify(result,null,2)+'\n');

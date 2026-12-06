@@ -58,6 +58,7 @@ jobs:
           node scripts/serve.mjs &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
+          ATLAS_POLAR_DEPTH_STATE_PROBE=1 node scripts/check-polar-depth-browser.mjs
           node scripts/check-polar-depth-browser.mjs
           node scripts/check-polar-browser.mjs
           node scripts/check-terrain-3d-browser.mjs
