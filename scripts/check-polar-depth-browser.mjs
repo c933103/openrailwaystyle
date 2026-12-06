@@ -53,6 +53,42 @@ try {
             {id:'terrain-bathymetry',type:'fill',source:'empty',paint:{'fill-color':'#ffffff'}}]},
           canvasContextAttributes:{preserveDrawingBuffer:true}});
       allowPolarCentres(map,maplibregl.LngLat,()=>1);
+      // Record the natural painter order only in the opt-in probe, not in
+      // the normal pixel acceptance checks. Avoid per-layer GPU readbacks:
+      // samples are taken once per completed frame in the default framebuffer.
+      if(${stateProbe}){
+        const painter=map.painter, renderLayer=painter.renderLayer;
+        const gl=map.getCanvas().getContext('webgl2');
+        const selected=new Set(['background','water','terrain-bathymetry']);
+        let capture=null;
+        const depth=()=>({test:gl.isEnabled(gl.DEPTH_TEST),write:gl.getParameter(gl.DEPTH_WRITEMASK),
+          func:gl.getParameter(gl.DEPTH_FUNC),defaultFramebuffer:gl.getParameter(gl.FRAMEBUFFER_BINDING)===null,
+          terrain:Boolean(map.getTerrain()),rtt:Boolean(painter.renderToTexture),pass:painter.renderPass});
+        const observe=(kind,layer)=>{if(capture&&capture.steps.length<42)capture.steps.push({kind,layer,...depth()});};
+        painter.renderLayer=function(renderer,source,layer,...args){
+          const track=capture&&(selected.has(layer?.id)||layer?.type==='custom');
+          if(track)observe('enter',layer.id);
+          try{return renderLayer.call(this,renderer,source,layer,...args);}
+          finally{if(track)observe('leave',layer.id);}
+        };
+        const recordFrame=()=>{
+          if(!capture||capture.frames.length>=12)return;
+          const state=depth();
+          capture.frames.push({...state,pitch:map.getPitch(),draws:window.draws,
+            pixel:state.defaultFramebuffer?window.pixel():null,steps:capture.steps.splice(0)});
+        };
+        map.on('render',recordFrame);
+        window.traceNaturalPolarTransition=async({pitch,lat,sign})=>{
+          capture={frames:[],steps:[]};
+          try{
+            const before={pitch:map.getPitch(),...depth()};
+            map.jumpTo({center:[0,sign*lat],zoom:window.zoomForLatitude(12,0,sign*lat),pitch});
+            await window.paintPolarState('native-first-frame');
+            await window.frame();
+            return {before,frames:capture.frames,settled:window.pixel(),settledState:depth()};
+          }finally{capture=null;}
+        };
+      }
       window.rendererErrors=[];
       map.on('error',e=>window.rendererErrors.push(e.error?.message||String(e.error)));
       map.on('pitch',()=>{syncHighPitchTileBudget(map);syncTerrain3D(map,true,3);});
@@ -178,7 +214,17 @@ try {
           }
           return samples;
         });
-        await writeFile('browser-review/polar-depth-state-probe.json',JSON.stringify({firstFrame:result,expected,report},null,2)+'\n');
+        const naturalTransitions=[];
+        // Same fixed polar centre throughout. Compare the first and settled
+        // frames after a normal terrain re-entry with an already-3D change.
+        for(const samplePitch of [0,85,82,85]){
+          const trace=await page.evaluate(({samplePitch,lat,sign})=>
+            window.traceNaturalPolarTransition({pitch:samplePitch,lat,sign}),{samplePitch,lat,sign});
+          assert.ok(trace.frames.length > 0, 'natural transition emitted no recorded frame');
+          assert.equal(trace.settledState.terrain,samplePitch>0,'natural transition lost requested terrain state');
+          naturalTransitions.push({pitch:samplePitch,...trace});
+        }
+        await writeFile('browser-review/polar-depth-state-probe.json',JSON.stringify({firstFrame:result,expected,report,naturalTransitions},null,2)+'\n');
         console.log(JSON.stringify({firstFrame:result.pixel,expected,report}));
         break probe;
       }
