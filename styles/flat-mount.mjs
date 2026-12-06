@@ -8,7 +8,7 @@ import {flatReliefPaint,flatReliefPixels} from './flat-relief.mjs';
 import {flatFailure,flatRetryDue} from './flat-recovery.mjs';
 import {flatStyleZoom,planFlatSourceTiles} from './flat-source-plan.mjs';
 import {createFlatSourceLoader} from './flat-source-loader.mjs';
-import {createFlatTileRequests} from './flat-tile-requests.mjs';
+import {createFlatTileRequests,isDeferredFlatTileSource} from './flat-tile-requests.mjs';
 import {flatStationFallbackLayer,flatStationFallbackMask,compileFlatCuratedStations,compileFlatPointCollection} from './flat-station-fallback.mjs';
 import {createFlatGesture} from './flat-gesture.mjs';
 import {flatTextLabel} from './flat-labels.mjs';
@@ -105,6 +105,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     return icons.get(id);
   };
   const queue = createFlatTileRequests({
+    isAuxiliary:isDeferredFlatTileSource,
     async load({source,revision,canonical,controller}) {
       if (revision.type!=='raster-dem') return loader.load(revision,canonical,{pixelRatio,controller,rasterCredit:imageryCredit});
       const paint=reliefBySource.get(source);
