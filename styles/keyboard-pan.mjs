@@ -54,6 +54,7 @@ export function flatKeyboardPan(clock, {size, move, finish}) {
     direction = [0, 0];
   };
   return {
+    get moving() { return held.size > 0 && moved > 0 && panDirection(held.keys()).some(Boolean); },
     down(key) {
       if (!Object.hasOwn(DIRECTIONS, key)) return false;
       if (held.has(key)) return true;
