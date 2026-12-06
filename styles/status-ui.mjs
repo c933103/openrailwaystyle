@@ -1,5 +1,5 @@
-import {numericSpeed, referenceDetailEligible} from './map-model.mjs?v=20261206-station-search-more-1';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261206-station-search-more-1';
+import {numericSpeed, referenceDetailEligible} from './map-model.mjs?v=20261206-source-visibility-1';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261206-source-visibility-1';
 
 // Source-event reconciliation and the visible availability diagnostics.
 export function mapErrorMessage({railRecovery, stationFailures, errors, settings, terrain3DSelected}) {
