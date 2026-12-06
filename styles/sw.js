@@ -12,7 +12,7 @@
 // Their filenames pin the library version, so cached old/new app versions
 // cannot overwrite one another's dependency bytes. Map tiles and data files
 // are not handled here.
-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}111`, KEEP_VERSIONS = 2;
+const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}118`, KEEP_VERSIONS = 2;
 const FONT_CACHE='atlas-label-fonts-v1';
 // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
 // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
@@ -24,7 +24,7 @@ const FONT_CACHE='atlas-label-fonts-v1';
 // versioned assets and verified MapLibre attribution backport.
 // Stored user settings are not touched.
 // Keep in step with loadScript in app.mjs and the stylesheet in index.html.
-const LIBRARIES = ['vendor/maplibre-gl-5.24.0-atlas.4.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js'];
+const LIBRARIES = ['vendor/maplibre-gl-5.24.0-atlas.5.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js'];
 const LEGACY_LIBRARIES = {
   'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css': 'ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732',
   'https://cdn.jsdelivr.net/npm/pmtiles@4.2.1/dist/pmtiles.js': 'afc49d216fd24c0a3c0ff3cd2e0c62d6cdaf062854c3dced778dcab168824f79',
@@ -32,9 +32,10 @@ const LEGACY_LIBRARIES = {
 // Historical pages use plain script tags without SRI. Their v5 API remains
 // compatible, so future requests to either old JS URL receive verified fixed
 // bytes. Do not migrate original executable JS into the replacement cache.
-const MAPLIBRE_PATCHED = new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', self.registration.scope).href;
-const MAPLIBRE_PATCHED_SHA256 = 'd0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150';
+const MAPLIBRE_PATCHED = new URL('vendor/maplibre-gl-5.24.0-atlas.5.js', self.registration.scope).href;
+const MAPLIBRE_PATCHED_SHA256 = 'd8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c';
 const LEGACY_MAPLIBRE = new Set([
+  new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', self.registration.scope).href,
   new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', self.registration.scope).href,
   new URL('vendor/maplibre-gl-5.24.0-atlas.2.js', self.registration.scope).href,
   new URL('vendor/maplibre-gl-5.24.0-atlas.1.js', self.registration.scope).href,
@@ -45,7 +46,7 @@ const legacyMapLibre = url => LEGACY_MAPLIBRE.has(url.origin + url.pathname);
 const SHELL = /\/(app\.css|[\w-]+\.mjs|vendor\/[\w.-]+\.(?:js|css)|world\.style\.json|major-stations\.geojson|manifest\.webmanifest|atlas-icon[\w-]*\.(?:png|svg))$/;
 // Saved at installation, so an app installed on the first visit (before this
 // worker controlled the page) also opens offline.
-const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-fallback.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
+const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
 
 // Only the staged entry can open without WebGL. The released entry and
 // older pages still require the complete WebGL shell.
@@ -74,11 +75,21 @@ async function verifiedLegacyLibrary(cache, url, expected = LEGACY_LIBRARIES[url
 // Saves the required files of one version, all fetched now (so they match each
 // other), under both the plain and the versioned address; then drops the
 // files of other versions. Throws if any file fails, keeping what was there.
-async function saveVersion(cache, version, page, canvasEntry = false) {
+let shellSavePending = Promise.resolve();
+function saveVersion(cache, version, page, canvasEntry = false) {
+  // A concurrent navigation can otherwise prune an entry between reusing
+  // it and committing its HTML. Serialize reads through pruning; failed
+  // saves still reject to their caller without poisoning the next one.
+  const save = shellSavePending.then(() => writeShellVersion(cache, version, page, canvasEntry));
+  shellSavePending = save.catch(() => {});
+  return save;
+}
+async function writeShellVersion(cache, version, page, canvasEntry) {
+  const current = (await keptVersions(cache))[0] === version;
   const readAsset = async path => {
     const url = new URL(path, self.registration.scope), key = url.origin + url.pathname;
     const saved = await cache.match(versioned(key, version));
-    if (saved) return [key, saved];
+    if (saved) return [key, saved, true];
     const response = await fetch(versioned(key, version), {cache: 'no-cache'});
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
     // A fetch resolves at headers. Installing workers throttle outstanding
@@ -87,13 +98,18 @@ async function saveVersion(cache, version, page, canvasEntry = false) {
     // Response (including URL/type/headers) for cache.put below. A truncated
     // body rejects before any of this version's files are published.
     await response.clone().arrayBuffer();
-    return [key, response];
+    return [key, response, false];
   };
   const needed = PRECACHE.filter(path => path !== './' && !(canvasEntry && GL_SHELL.has(path)));
   const files = await Promise.all(needed.map(readAsset));
-  for (const [key, response] of files) {
-    await cache.put(versioned(key, version), response.clone());
-    await cache.put(key, response);
+  for (const [key, response, alreadyVersioned] of files) {
+    const pinned = versioned(key, version);
+    // A repeat visit should not copy identical shell bytes to storage. Only
+    // the current snapshot may reuse its aliases; transitions and cache misses
+    // still write both names. Unknown/migrated origins still take the safe path.
+    const unchanged = current && alreadyVersioned && response.url === pinned;
+    if (!unchanged) await cache.put(pinned, response.clone());
+    if (!unchanged || (await cache.match(key))?.url !== pinned) await cache.put(key, response);
   }
   if (page) await cache.put(new URL('./', self.registration.scope).href, page);
   // The two latest versions are kept: a page still open on the one before

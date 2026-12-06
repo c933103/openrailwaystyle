@@ -10,7 +10,10 @@ import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
 
 const root = new URL('../node_modules/maplibre-gl/', import.meta.url);
 const original = await readFile(new URL('dist/maplibre-gl.js', root));
-const patched = await backportMapLibre524(original, webcrypto.subtle);
+const patched = Buffer.from(await backportMapLibre524(original, webcrypto.subtle));
+// Independently pinned atlas.4 byte offsets and exact before/after hashes.
+// Never derive this scope from the production patch table at test time.
+const atlas5VectorAllowlist = JSON.parse(await readFile(new URL('./fixtures/maplibre-atlas5-vector-allowlist.json', import.meta.url), 'utf8'));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const fixtures = [
   ['<span onclick="void 0" onfocus="void 0" onblur="void 0" title="Safe">Credit</span>', '<span title="Safe">Credit</span>'],
@@ -38,7 +41,7 @@ function distributionSanitizer(bytes) {
   return {sanitize,close:()=>dom.window.close()};
 }
 
-test('MapLibre backport changes only the attribution loop, the GeoJSON parse method and the Mongolian shaping hooks, with no stale source map',async()=>{
+test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian and vector ownership byte changes, with no stale source map',async()=>{
   assert.equal(digest(original), MAPLIBRE_BACKPORT.upstreamSha256);
   assert.equal(digest(patched), MAPLIBRE_BACKPORT.sha256);
   let expected=original.toString('utf8').replace(
@@ -52,9 +55,28 @@ test('MapLibre backport changes only the attribution loop, the GeoJSON parse met
   assert.notEqual(workerMethod(expected),fixedMethod);
   expected=expected.replace(workerMethod(expected),fixedMethod);
   for(const [editOriginal,editReplacement] of MAPLIBRE_MONGOLIAN_EDITS)expected=expected.replace(editOriginal,editReplacement);
-  assert.equal(Buffer.from(patched).toString('utf8'),expected);
+  const atlas4 = Buffer.from(expected,'utf8');
+  assert.equal(digest(atlas4), MAPLIBRE_BACKPORT.atlas4Sha256,
+    'the original attribution, GeoJSON and Mongolian scope is unchanged');
+  const chunks=[];
+  let oldCursor=0, newCursor=0;
+  assert.equal(atlas5VectorAllowlist.length,10);
+  for(const [offset,oldLength,beforeHash,newLength,afterHash] of atlas5VectorAllowlist){
+    assert.ok(offset>=oldCursor && oldLength>0 && newLength>0);
+    const prefix=atlas4.subarray(oldCursor,offset);
+    newCursor+=prefix.length;
+    const before=atlas4.subarray(offset,offset+oldLength);
+    const after=patched.subarray(newCursor,newCursor+newLength);
+    assert.equal(digest(before),beforeHash,`old reviewed vector region at ${offset}`);
+    assert.equal(digest(after),afterHash,`new reviewed vector region at ${offset}`);
+    chunks.push(prefix,after);
+    oldCursor=offset+oldLength;
+    newCursor+=newLength;
+  }
+  chunks.push(atlas4.subarray(oldCursor));
+  assert.ok(patched.equals(Buffer.concat(chunks)),'bytes outside the reviewed vector edits must match atlas.4');
   assert.match(expected,/MapLibre/);
-  assert.ok(!expected.includes('sourceMappingURL='));
+  assert.ok(!patched.includes('sourceMappingURL='));
   const source=await verifyMapLibreBackportSource(new URL(root).pathname);
   const compiled=await build({stdin:{contents:source,loader:'ts',resolveDir:new URL('src/util/',root).pathname},
     bundle:true,write:false,format:'iife',globalName:'sourceDOM',platform:'browser'});

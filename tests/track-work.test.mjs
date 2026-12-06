@@ -58,20 +58,27 @@ const fixtureRailTile=(()=>{
  const b=encode.fromGeojsonVt({railway_line_high:{features:[{type:2,geometry:[[[0,2048],[4096,2048]]],tags:{id:'fixture'}}]}},{version:2,extent:4096});
  return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 })();
-async function measureAmplification(views,{empty=false}={}){
- const protocols={},requests=[],inputs=[];let active=0,peak=0,adapters;const previous=globalThis.Worker;
- globalThis.Worker=class{terminate(){} postMessage(message){inputs.push(message);queueMicrotask(()=>this.onmessage?.({data:{id:message.id,result:{extent:4096,points:[]}}}));}};
+const fixtureStationTile=(()=>{
+ const b=encode.fromGeojsonVt({
+  standard_railway_text_stations:{features:[{type:1,geometry:[[2048,2048]],tags:{id:'s1',name:'Example',station:'train'}}]},
+  standard_railway_grouped_station_areas:{features:[{type:3,geometry:[[[0,1900],[4096,1900],[4096,2200],[0,2200],[0,1900]]],tags:{id:'a1'}}]}
+ },{version:2,extent:4096});
+ return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+})();
+async function measureAmplification(views,{empty=false,withStations=false}={}){
+ const protocols={},requests=[],inputs=[],transfers=[];let active=0,peak=0,adapters;const previous=globalThis.Worker;
+ globalThis.Worker=class{terminate(){} postMessage(message,transfer){transfers.push({count:transfer.length,bytes:transfer.reduce((n,b)=>n+b.byteLength,0)});inputs.push(structuredClone(message,{transfer}));queueMicrotask(()=>this.onmessage?.({data:{id:message.id,result:{extent:4096,points:[]}}}));}};
  try{
   const data=empty?new ArrayBuffer(0):fixtureRailTile;
   adapters=installLabelProtocols({addProtocol:(n,f)=>protocols[n]=f},{},async(url,{signal}={})=>{
    signal?.throwIfAborted?.();requests.push(url);active++;peak=Math.max(peak,active);await tick();active--;
    const layers=new URL(url).pathname.split('/')[1].split(',');
    assert.ok(layers.length>1,'the fixture must exercise physical composite URLs');
-   return {ok:true,status:200,arrayBuffer:async()=>layers.includes('railway_line_high')?data.slice(0):new ArrayBuffer(0)};
+   return {ok:true,status:200,arrayBuffer:async()=>layers.includes('railway_line_high')?data.slice(0):withStations?fixtureStationTile.slice(0):new ArrayBuffer(0)};
   },{tileRetries:[]});
   const req=([x,y])=>protocols.atlastracks({url:`atlastracks://14/${x}/${y}`},{signal:new AbortController().signal});
   const totals=[];for(const view of views){await Promise.all(view.map(req));totals.push(requests.length);}
-  return {totals,peak,unique:new Set(requests).size,inputs};
+  return {totals,peak,unique:new Set(requests).size,inputs,transfers,stats:adapters.requestStats()};
  }finally{adapters?.dispose();globalThis.Worker=previous;}
 }
 test('z14 track-count request amplification is measured and deduplicated',async()=>{
@@ -89,4 +96,42 @@ test('z14 track-count request amplification is measured and deduplicated',async(
  const blank=await measureAmplification([first,east],{empty:true});
  assert.deepEqual(blank.totals,[16,20],'blank 2x2 skips station halos; east pan adds four');assert.equal(blank.peak,4);
  assert.ok(blank.inputs.every(input=>input.areas.length===0&&input.stations.length===0),'only definitely empty track bodies skip station inputs');
+});
+
+test('one raw composite station buffer crosses the worker boundary per halo coordinate',async()=>{
+ const source=await measureAmplification([[[8192,8192]]],{withStations:true});
+ const [job]=source.inputs;
+ assert.equal(job.areas.length,9);
+ assert.equal(job.stations.length,9);
+ assert.equal(source.transfers[0].count,18,
+  'nine rail and nine unlocalized composite station buffers, not 27 separate transfers');
+ assert.equal(source.stats.cacheHits+source.stats.coalesced,0,
+  'the two consumers must not create duplicate internal pool readers');
+ for(let i=0;i<9;i++)assert.equal(job.areas[i].data,job.stations[i].data,
+  'structured transfer should retain raw buffer identity across logical layer views');
+ const unique=new Set(job.tiles.concat(job.areas,job.stations).map(i=>i.data));
+ assert.equal(source.transfers[0].bytes,[...unique].reduce((n,b)=>n+b.byteLength,0));
+ assert.equal(source.transfers[0].bytes,9*(fixtureRailTile.byteLength+fixtureStationTile.byteLength));
+});
+
+test('shared inputs are privately copied per job; independently owned equal bytes stay independent',async()=>{
+ const w=workers(),signal=new AbortController().signal,original=new Uint8Array([1,2,3]).buffer;
+ const equalButDistinct=original.slice(0);
+ const tile=(data)=>({dx:0,dy:0,data});
+ const count=createTrackCounter(async(x,y)=>({
+  tiles:[tile(original)],areas:[tile(original)],stations:[tile(x===0?original:equalButDistinct)],y
+ }),w.create);
+ const first=count(0,10,signal); await tick();
+ const firstMessage=w.messages[0].message;
+ assert.equal(firstMessage.tiles[0].data,firstMessage.areas[0].data);
+ assert.equal(firstMessage.areas[0].data,firstMessage.stations[0].data);
+ assert.deepEqual([...new Uint8Array(original)],[1,2,3],'the request-pool original must not be transferred');
+ w.respond(w.messages[0]); await first;
+ const second=count(1,10,signal); await tick();
+ const secondMessage=w.messages[1].message;
+ assert.equal(secondMessage.tiles[0].data,secondMessage.areas[0].data);
+ assert.notEqual(secondMessage.tiles[0].data,firstMessage.tiles[0].data);
+ assert.notEqual(secondMessage.areas[0].data,secondMessage.stations[0].data);
+ assert.deepEqual([...new Uint8Array(secondMessage.stations[0].data)],[1,2,3]);
+ w.respond(w.messages[1]); await second;
 });

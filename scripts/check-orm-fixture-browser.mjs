@@ -16,7 +16,13 @@ const line={type:'Feature',properties:{id:'fixture-wuhan-mainline',feature:'rail
   geometry:{type:'LineString',coordinates:[[113.8,30.42],[114.35,30.58],[114.92,30.65]]}};
 const indexes=Object.fromEntries(['speed_railway_line_low','standard_railway_line_low','railway_line_high'].map(layer=>[layer,
   geojsonvt({type:'FeatureCollection',features:[line]},{maxZoom:16,indexMaxZoom:7,extent:4096,buffer:64})]));
-const browser=await launchBrowser({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
+// Count transport must exercise nonempty bytes with both logical station
+// layers; an empty response would not measure redundant payload copies.
+for(const [layer,feature] of [
+ ['standard_railway_text_stations',{type:'Feature',geometry:{type:'Point',coordinates:[114.4,30.586]},properties:{id:'fixture-station',name:'Fixture Wuhan',feature:'station',station:'train',state:'present'}}],
+ ['standard_railway_grouped_station_areas',{type:'Feature',geometry:{type:'Polygon',coordinates:[[[114.39,30.58],[114.41,30.58],[114.41,30.592],[114.39,30.592],[114.39,30.58]]]},properties:{id:'fixture-area'}}],
+])indexes[layer]=geojsonvt({type:'FeatureCollection',features:[feature]},{maxZoom:16,indexMaxZoom:7,extent:4096,buffer:64});
+const browser=await launchBrowser({executablePath:process.env.CHROMIUM_EXECUTABLE,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 const context=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block'});
 const outage={enabled:false,allowSuccess:false,path:null,otherPath:null,recoveredPaths:new Set()},ledger=[];
 const errors=[],requests={metadata:0,tiles:0,trackDependencies:[],localizedStationTiles:[],missingReferer:[],missingUserAgent:[]};
@@ -56,6 +62,20 @@ try {
   // This also fixtures fonts, imagery and the basemap, avoiding unrelated
   // external services during the browser integration check.
   await installEmptyMapProviders(context,base,{firstParty:process.env.MAP_BASE_URL?'network':'fixture'});
+  await context.addInitScript(()=>{
+    const post=Worker.prototype.postMessage;
+    const calls=window.__atlasTrackTransfer=[];
+    Worker.prototype.postMessage=function(message,transfer,...rest){
+      if(Array.isArray(message?.tiles)&&Array.isArray(message?.areas)&&Array.isArray(message?.stations)&&Array.isArray(transfer)){
+        const table=[...message.areas,...message.stations],unique=new Set(table.map(t=>t.data));
+        calls.push({entries:table.length,stationBuffers:unique.size,transferBuffers:transfer.length,
+          stationLogicalBytes:table.reduce((n,t)=>n+t.data.byteLength,0),
+          stationTransferredBytes:[...unique].reduce((n,data)=>n+data.byteLength,0),
+          totalBytes:transfer.reduce((n,data)=>n+data.byteLength,0)});
+      }
+      return post.call(this,message,transfer,...rest);
+    };
+  });
   const page=await context.newPage();
   const requiredLibraries=process.env.MAP_BASE_URL?observeRequiredBrowserLibraries(page,base):null;
   const outstanding=new Set(),firstPartyFailures=[];
@@ -217,6 +237,10 @@ try {
     }),{cause:error});
   }
   const afterPan=dependencySnapshot(),panAdded=afterPan.requests-initial.requests;
+  const workerTransfers=await page.evaluate(()=>window.__atlasTrackTransfer.filter(t=>t.entries>0));
+  assert.ok(workerTransfers.some(t=>t.stationTransferredBytes>0),'real worker must receive a nonempty composite station body');
+  console.log('TRACK_TRANSFER '+JSON.stringify({initial,afterPan,panAdded,workerTransfers}));
+  assert.ok(workerTransfers.every(t=>t.stationBuffers*2===t.entries),'each station halo offset must share one physical buffer');
   assert.equal(afterPan.requests,afterPan.unique,'one-tile pan must retain exact-URL request deduplication');
   assert.ok(panAdded<=9,`z14 one-tile pan amplification regressed: ${JSON.stringify({initial,afterPan,panAdded})}`);
   await page.screenshot({path:'browser-review/orm-fixture-wuhan-z14-track-count.png'});

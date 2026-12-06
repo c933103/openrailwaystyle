@@ -2,8 +2,8 @@
 // snapshot. Incomplete or missing acquisition never changes live station layers.
 // Source: station-points-data, built by station-overview.mjs and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {createBundleReader} from './tile-bundles.mjs?v=20261205-rail-pilot-1';
-import {stationMarkerDiameter} from './map-model.mjs?v=20261205-rail-pilot-1';
+import {createBundleReader} from './tile-bundles.mjs?v=20261206-rail-pilot-main-1';
+import {stationMarkerDiameter} from './map-model.mjs?v=20261206-rail-pilot-main-1';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';
@@ -20,10 +20,15 @@ export function createStationViewPaint() {
   return (layer, mode, zoom=7) => {
     if (layer.type !== 'circle' || !layer.id.startsWith('station-')) return null;
     const diameter=stationMarkerDiameter(mode,zoom);
+    const former=layer.id==='station-former-dots';
+    // At regional zooms the previous outline was about 0.17 CSS px.
+    // Spend more of the *same* diameter on the rim, retaining its open
+    // centre and the visual distinction of disused stations.
+    const stroke=former?diameter*.1:Math.min(diameter*.28,Math.max(diameter*.1,.6));
     return {'circle-color':'#fffef8',
-      'circle-stroke-color':layer.id==='station-former-dots'?'#8a8076':'#657571',
-      'circle-opacity':0,'circle-stroke-opacity':0.55,
-      'circle-radius':diameter*0.4,'circle-stroke-width':diameter*0.1,
+      'circle-stroke-color':former?'#8a8076':'#657571',
+      'circle-opacity':0,'circle-stroke-opacity':former?.55:.88,
+      'circle-radius':diameter/2-stroke,'circle-stroke-width':stroke,
       'circle-radius-transition':{duration:0,delay:0},
       'circle-stroke-width-transition':{duration:0,delay:0}};
   };

@@ -19,10 +19,16 @@ export function createTrackCounter(load, createWorker, {maxResults=64}={}) {
     current.onmessage=({data:{id,result,error}})=>{if(worker!==current||active?.id!==id)return;finish(active,error?new Error(error):null,result);};
     current.onerror=event=>{if(worker!==current)return;worker=undefined;current.terminate();if(active)finish(active,new Error(event.message||'Track worker failed'));};
    }
-   const copy=list=>list.filter(Boolean).map(t=>({...t,data:t.data.slice(0)}));
+   // Preserve shared physical buffers within this job. Transfer one private
+   // copy of each identity, not the pooled original or one copy per layer.
+   const transfers=new Map();
+   const copy=list=>list.filter(Boolean).map(t=>{
+    if(!transfers.has(t.data))transfers.set(t.data,t.data.slice(0));
+    return {...t,data:transfers.get(t.data)};
+   });
    const {tiles,areas,stations,y}=job.input;
    const message={id:job.id,tiles:copy(tiles),areas:copy(areas),stations:copy(stations),y};
-   worker.postMessage(message,[...message.tiles,...message.areas,...message.stations].map(t=>t.data));
+   worker.postMessage(message,[...transfers.values()]);
    // Avoid retaining the input buffers in the active queue entry after transfer.
    job.input=undefined;
   }catch(error){if(worker){const current=worker;worker=undefined;current.terminate();}finish(job,error);}
