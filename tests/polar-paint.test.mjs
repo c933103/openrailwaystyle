@@ -107,7 +107,7 @@ function polarFixture() {
       {kind:'roads',class:'',subclass:'',mesh:{key:'unclassified'}}]]]));
   layer.fill=(mesh,_,__,color)=>calls.push(['fill',mesh?.key,color]);
   layer.line=(mesh,_,__,color,width)=>calls.push(['line',mesh?.key,color,width]);
-  const draw=()=>{calls.length=0;layer.renderCaps(gl,{defaultProjectionData:{projectionTransition:1},shaderData:{}});return calls.slice();};
+  const draw=()=>{calls.length=0;const options={defaultProjectionData:{projectionTransition:1},shaderData:{}};layer.prerender(gl,options);layer.render(gl,options);return calls.slice();};
   return {paint,draw,layer,map,background:value=>background=value,airports:value=>airports=value};
 }
 
@@ -467,4 +467,23 @@ test('Hybrid polar paint uses production settings independently of hidden Mercat
   settings={...settings,relief:false,transport:false};paint=polarStylePaint(map,14,visibility);
   assert.equal(paint.landContour({ele:100,level:1}).visible,false);assert.equal(paint.apronVisible,false);
   assert.equal(polarStylePaint(map,14).buildingVisible,false,'ordinary Map paint still respects actual visibility');
+});
+
+test('polar caps sample only in the offscreen custom hook and never reuse a stale frame', () => {
+  const layer = new PolarLayer({});
+  let projection='globe', samples=0;
+  const drawn=[];
+  layer.map={getProjection:()=>({type:projection})};
+  layer.visible=()=>({north:[++samples,-2,2,2],south:null});
+  layer.renderCaps=(_gl,_options,view)=>drawn.push(view);
+  const opts={defaultProjectionData:{projectionTransition:1}};
+  const globeOut={defaultProjectionData:{projectionTransition:0}};
+  layer.prerender(null,opts);layer.render(null,opts);
+  layer.render(null,opts); // no corresponding offscreen frame
+  layer.prerender(null,opts);layer.render(null,opts);
+  projection='mercator';layer.prerender(null,opts);layer.render(null,opts);
+  projection='globe';layer.prerender(null,globeOut);layer.render(null,globeOut);
+  assert.equal(samples,2);
+  assert.deepEqual(drawn,[{north:[1,-2,2,2],south:null},undefined,
+    {north:[2,-2,2,2],south:null},undefined,undefined]);
 });
