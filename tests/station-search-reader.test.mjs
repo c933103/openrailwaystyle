@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {gzipSync} from 'node:zlib';
 import {stageStationSearchDescriptor} from '../scripts/build-station-search-packs.mjs';
+import {stationSearchPreviewEntry} from '../scripts/station-search-preview-entry.mjs';
 import {createStationSearchReader} from '../styles/station-search-reader.mjs';
 import {stationKeyPack,stationQueryKey,stationExactKey} from '../styles/station-search-keys.mjs';
 const generation='a'.repeat(64), root='https://atlas.example/rail/data/station-search/';
@@ -129,4 +130,16 @@ test('staged HTML contains one strict descriptor, not scripts, preloads or URLs'
   '<head><meta name="atlas-station-search" content="1:'+generation+':98304"></head>');
  for(const html of ['',marker+marker])assert.throws(()=>stageStationSearchDescriptor(html,seed));
  assert.throws(()=>stageStationSearchDescriptor(marker,{...seed,generation:'"><script>'}));
+});
+
+test('the hosted browser fixture replaces an already populated Pages descriptor',()=>{
+ const empty='<meta name="atlas-station-search" content="">';
+ const staged=stageStationSearchDescriptor('<head>'+empty+'</head>',{schema:1,generation,cap:98304});
+ const fixture={schema:1,generation:'b'.repeat(64),cap:90000};
+ assert.throws(()=>stageStationSearchDescriptor(staged,fixture),/exactly one empty/);
+ assert.equal(stationSearchPreviewEntry(staged,fixture),stageStationSearchDescriptor('<head>'+empty+'</head>',fixture));
+ assert.equal(stationSearchPreviewEntry(staged,null),'<head>'+empty+'</head>');
+ assert.equal(stationSearchPreviewEntry('<head>'+empty+'</head>',fixture),stationSearchPreviewEntry(staged,fixture));
+ for(const broken of ['<head></head>',staged+staged,staged+staged.replace(generation,'bad'),staged.replace(generation,'bad')])
+  assert.throws(()=>stationSearchPreviewEntry(broken,fixture));
 });
