@@ -1,43 +1,43 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261206-canvas-station-label-identity-2';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261206-canvas-station-label-identity-2';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261206-canvas-station-label-identity-2';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261206-canvas-station-label-identity-2';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261206-canvas-station-label-identity-2';
-import {updateMapStatus} from './status-ui.mjs?v=20261206-canvas-station-label-identity-2';
-import {renderLegendUI} from './legend-ui.mjs?v=20261206-canvas-station-label-identity-2';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261206-canvas-station-label-identity-2';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261206-rail-pilot-main-1';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261206-rail-pilot-main-1';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261206-rail-pilot-main-1';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261206-rail-pilot-main-1';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261206-rail-pilot-main-1';
+import {updateMapStatus} from './status-ui.mjs?v=20261206-rail-pilot-main-1';
+import {renderLegendUI} from './legend-ui.mjs?v=20261206-rail-pilot-main-1';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261206-rail-pilot-main-1';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261206-canvas-station-label-identity-2';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261206-canvas-station-label-identity-2';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261206-canvas-station-label-identity-2';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261206-canvas-station-label-identity-2';
-import {createWorldFonts} from './world-font.mjs?v=20261206-canvas-station-label-identity-2';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261206-canvas-station-label-identity-2';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261206-rail-pilot-main-1';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261206-rail-pilot-main-1';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261206-rail-pilot-main-1';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261206-rail-pilot-main-1';
+import {createWorldFonts} from './world-font.mjs?v=20261206-rail-pilot-main-1';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261206-rail-pilot-main-1';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261206-canvas-station-label-identity-2';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261206-canvas-station-label-identity-2';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261206-rail-pilot-main-1';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261206-rail-pilot-main-1';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261206-canvas-station-label-identity-2';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261206-canvas-station-label-identity-2';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261206-canvas-station-label-identity-2';
-import {departureItem} from './departures-ui.mjs?v=20261206-canvas-station-label-identity-2';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261206-canvas-station-label-identity-2';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261206-canvas-station-label-identity-2';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261206-canvas-station-label-identity-2';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261206-canvas-station-label-identity-2';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261206-canvas-station-label-identity-2';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261206-canvas-station-label-identity-2';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261206-canvas-station-label-identity-2';
-import {installWatchGesture} from './watch-map.mjs?v=20261206-canvas-station-label-identity-2';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261206-canvas-station-label-identity-2';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261206-canvas-station-label-identity-2';
-import {createBundleReader} from './tile-bundles.mjs?v=20261206-canvas-station-label-identity-2';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261206-canvas-station-label-identity-2';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261206-canvas-station-label-identity-2';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261206-canvas-station-label-identity-2';
-import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261206-canvas-station-label-identity-2';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261206-canvas-station-label-identity-2';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261206-canvas-station-label-identity-2';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261206-rail-pilot-main-1';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261206-rail-pilot-main-1';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261206-rail-pilot-main-1';
+import {departureItem} from './departures-ui.mjs?v=20261206-rail-pilot-main-1';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261206-rail-pilot-main-1';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261206-rail-pilot-main-1';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261206-rail-pilot-main-1';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261206-rail-pilot-main-1';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261206-rail-pilot-main-1';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261206-rail-pilot-main-1';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261206-rail-pilot-main-1';
+import {installWatchGesture} from './watch-map.mjs?v=20261206-rail-pilot-main-1';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261206-rail-pilot-main-1';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261206-rail-pilot-main-1';
+import {createBundleReader} from './tile-bundles.mjs?v=20261206-rail-pilot-main-1';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261206-rail-pilot-main-1';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261206-rail-pilot-main-1';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261206-rail-pilot-main-1';
+import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261206-rail-pilot-main-1';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261206-rail-pilot-main-1';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261206-rail-pilot-main-1';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -104,7 +104,7 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261206-canvas-station-label-identity-2';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261206-rail-pilot-main-1';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -646,7 +646,7 @@ function saveSettings() {
   }
 }
 // Build a link on demand rather than writing each map position into history.
-let flatCurrentView, flatNavigation, flatRefreshStyle, flatSourceContext, pendingFlatNavigation;
+let railPilot, flatCurrentView, flatNavigation, flatRefreshStyle, flatSourceContext, pendingFlatNavigation;
 let flatServiceFeatures=[], flatExpiryQueued=false;
 function shareURL() {
   const url = new URL(location.href);
@@ -1610,6 +1610,7 @@ function applyDetail(from = settings.detail) {
     detailButton.title=`More detail: ${level===0?'normal':level===1?'high':'highest'} tile detail. Click for ${next===0?'normal':next===1?'high':'highest'}.`;
     detailButton.setAttribute('aria-label',detailButton.title);
     flatSourceContext?.setDetail(level);
+    if (flatCurrentView) railPilot?.camera(flatCurrentView.c,flatCurrentView.z+level);
     adminController?.onViewportChange(true);
     updateReadout();
     return;
@@ -1913,7 +1914,21 @@ async function initialize() {
   // Protocol.tile() to create an untimed default FetchSource for that URL.
   const requestRefresh=createReferenceRefresh(()=>{if(ready)applyRailReferenceState();});
   worldGlyphFallback = labelCode.createGlyphFallback({worldFonts, language: () => settings.language});
-  const labelProtocols = installLabelProtocols(tileProtocols,protocol,fetch,{dataRoot:new URL('./data/', import.meta.url), basemapArchive, rareGlyphs:rareHanFonts.ensure, glyphFallback: worldGlyphFallback,
+  if (new URL(location.href).searchParams.get('railPilot') === 'tokyo') {
+    const notice = textNode('span', 'Tokyo rail pilot · loading', 'rail-pilot-status');
+    notice.setAttribute('role', 'status');
+    document.querySelector('.map-status').append(notice);
+    let storage;
+    try { storage = localStorage; } catch {}
+    railPilot = labelCode.createRailPilot({root:new URL('./data/rail-pilot/',import.meta.url), storage,
+      makeArchive:source=>new pmtiles.PMTiles(labelCode.timedSource(source,12000)),
+      notify:message=>{if (notice.textContent !== message) notice.textContent = message;}});
+    for (const source of Object.values(style.sources)) {
+      if (source.url?.startsWith(ORM + '/') || source === style.sources.trackCounts)
+        source.attribution = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="data/rail-pilot/current.json">Atlas rail pilot (ODbL)</a>';
+    }
+  }
+  const labelProtocols = installLabelProtocols(tileProtocols,protocol,fetch,{railPilot, dataRoot:new URL('./data/', import.meta.url), basemapArchive, rareGlyphs:rareHanFonts.ensure, glyphFallback: worldGlyphFallback,
     onRequestChange:requestRefresh.notify, isMoving:() => Boolean(map?.isMoving() || map?.isZooming())});
   const reference=createReferenceReader({root:new URL('./data/mainline-reference/',import.meta.url)});
   tileProtocols.addProtocol('mainlinetiles',async(params,controller)=>({
@@ -2303,6 +2318,7 @@ async function initialize() {
       },
       onCamera({center,zoom,bearing}) {
         flatCurrentView={c:center,z:zoom,b:bearing,p:0,g:false,t:false};
+        railPilot?.camera(center,zoom+settings.detail);
         needle.style.transform=`rotate(${-bearing}deg)`;
         zoomIn.disabled=zoom>=FLAT_MAX_ZOOM;
         zoomOut.disabled=zoom<=FLAT_MIN_ZOOM;
@@ -2362,7 +2378,7 @@ async function initialize() {
       getLayer:flat.getPlatformLayer,
       queryRenderedFeatures:({layers})=>flat.platformCandidates(layers),
     },{
-      active:()=>settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',
+      active:()=>!railPilot&&settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',
       edgeGeometry:edgeGeometryFor(()=>flat.getTileTemplate('platformEdges')),
       geometry:platformGeometryFor(()=>flat.getTileTemplate('platforms'),'standard_railway_platforms'),
       onPlatform:id=>{
@@ -2613,6 +2629,10 @@ async function initialize() {
   map.addControl({onAdd: () => readout, onRemove: () => readout.remove()}, 'bottom-left');
   map.on('mousemove', event => { readoutPoint = event.point; updateReadout(); });
   map.getCanvasContainer().addEventListener('mouseleave', () => { readoutPoint = null; updateReadout(); });
+  if (railPilot) {
+    const pilotCamera = () => railPilot.camera(map.getCenter().toArray(),map.getZoom());
+    map.on('moveend',pilotCamera); pilotCamera();
+  }
   map.on('move', updateReadout); updateReadout();
   scale = createAtlasScaleControl({document, unit: settings.units, detail: settings.detail});
   map.addControl(scale, 'bottom-left');
@@ -2754,7 +2774,7 @@ async function initialize() {
   // Cached tiles can re-enter the inventory after moveend without a source
   // event. Recheck retry demand once that render has settled, as well as status.
   map.on('idle', wakeRailRecovery);
-  platformLengths=createPlatformLengths(map,{edgeGeometry:edgeGeometryFor(()=>map.getSource('platformEdges')?.tiles?.[0]),geometry:createPlatformTileGeometry({tileURL:()=>{const url=map.getSource('platforms')?.tiles?.[0];return url&&unwrap(url);},decode:async data=>(await labels).platformTilePieces(data,'standard_railway_platforms')}),active:()=>ready&&settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',onLength:(id,length)=>{if(length>0&&['platformEdges','platformLengths'].includes(currentFeature?.source)&&String(osmObject(currentFeature)?.id)===id)showDetails(currentFeature);},onPlatform:(id)=>{if(['platforms','platformNumbers'].includes(currentFeature?.source)&&String(currentFeature.properties.id)===id)showDetails(currentFeature);}});
+  platformLengths=createPlatformLengths(map,{edgeGeometry:edgeGeometryFor(()=>map.getSource('platformEdges')?.tiles?.[0]),geometry:createPlatformTileGeometry({tileURL:()=>{const url=map.getSource('platforms')?.tiles?.[0];return url&&unwrap(url);},decode:async data=>(await labels).platformTilePieces(data,'standard_railway_platforms')}),active:()=>!railPilot&&ready&&settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',onLength:(id,length)=>{if(length>0&&['platformEdges','platformLengths'].includes(currentFeature?.source)&&String(osmObject(currentFeature)?.id)===id)showDetails(currentFeature);},onPlatform:(id)=>{if(['platforms','platformNumbers'].includes(currentFeature?.source)&&String(currentFeature.properties.id)===id)showDetails(currentFeature);}});
   map.on('moveend',()=>platformLengths.update());
   map.on('remove',()=>platformLengths.destroy());
   let platformFramePending=false;
