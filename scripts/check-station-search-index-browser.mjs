@@ -5,7 +5,8 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
-import {buildStationSearchPacks,stageStationSearchDescriptor} from './build-station-search-packs.mjs';
+import {buildStationSearchPacks} from './build-station-search-packs.mjs';
+import {stationSearchPreviewEntry} from './station-search-preview-entry.mjs';
 import {launchBrowser} from './browser.mjs';
 import {createPreviewServer} from './serve.mjs';
 
@@ -29,7 +30,7 @@ const sourceBytes=gzipSync(JSON.stringify({schema:1,
  {id:'way-2',version:1,labels:{'name:en':'Taoyuan HSR Station'},context:{operator:'THSR'}}]}));
 const info=await buildStationSearchPacks({recordsBytes,sourceBytes,manifest:{schema:1,complete:true,stations:2,source:'OpenStreetMap via the Geofabrik extracts',generated:'2026-12-04T00:00:00Z',extract:{index}},out:packRoot});
 const entry=await readFile(new URL('../styles/index.html',import.meta.url),'utf8');
-const stagedEntry=legacyShell?entry:stageStationSearchDescriptor(entry,info);
+const stagedEntry=stationSearchPreviewEntry(entry,legacyShell?null:info);
 const styles=createPreviewServer().listeners('request')[0];
 const packs=createPreviewServer({root:packRoot}).listeners('request')[0];
 const reads=[], unrelatedData=[];
