@@ -19,7 +19,7 @@ const certDir=await mkdtemp(join(tmpdir(),'atlas-local-tls-'));
 const key=join(certDir,'key.pem'),cert=join(certDir,'cert.pem');
 const assetPattern=/\/vendor\/maplibre-gl-5\.24\.0(?:-atlas\.4\.js|\.css)$/;
 const preview=createPreviewServer().listeners('request')[0];
-const requests=[];
+const requests=[], failures=[], pageErrors=[];
 let browser,server;
 try {
   execFileSync('openssl',['req','-x509','-nodes','-days','1','-newkey','rsa:2048','-keyout',key,'-out',cert,
@@ -46,7 +46,8 @@ try {
     };
   });
   let page=await context.newPage();
-  page.on('pageerror',error=>console.error(error.message));
+  page.on('pageerror',error=>{pageErrors.push(error.message);console.error(error.message);});
+  page.on('requestfailed',request=>{const url=new URL(request.url());failures.push({path:url.pathname,error:request.failure()?.errorText});});
   await page.goto(origin);
   let canvas=page.locator('canvas.atlas-flat-preview');
   await canvas.waitFor({timeout:10000}).catch(async error=>{console.error(await page.locator('#map-status').textContent(),requests.slice(-20));throw error;});
@@ -75,6 +76,12 @@ try {
     assert.ok(cached.includes('/'+path+'?v='+version),path+' has its exact version in Cache Storage');
   assert.ok(!cached.some(path=>assetPattern.test(path.split('?')[0])));
   assert.ok(!requests.some(path=>assetPattern.test(path)),'a Canvas page and its real worker must not request either available WebGL asset');
+  const workerBefore=await page.evaluate(async()=>{
+    const registration=await navigator.serviceWorker.getRegistration();
+    const shell=await caches.match(new URL('./',location.href));
+    return {controlled:Boolean(navigator.serviceWorker.controller),active:registration?.active?.state,
+      cachedPageVersion:shell?(await shell.text()).match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1]:null};
+  });
   const before=requests.length;
   // Turn off the origin itself. Firefox's DevTools offline emulation can
   // also deny top-level navigation before the Service Worker sees it.
@@ -88,8 +95,21 @@ try {
     socket.once('connect',()=>{socket.destroy();resolve();});
     socket.once('error',reject);
   }),{code:'ECONNREFUSED'},'verify the origin cannot be reached');
-  await page.reload({waitUntil:'domcontentloaded'});
-  await page.locator('canvas.atlas-flat-preview').waitFor();
+  try{
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('canvas.atlas-flat-preview').waitFor();
+  }catch(error){
+    const after=await page.evaluate(()=>({
+      localOrigin:location.origin===new URL(document.baseURI).origin&&isSecureContext,
+      controller:Boolean(navigator.serviceWorker?.controller), ready:document.readyState,
+      rendererStatus:document.getElementById('map-status')?.textContent?.trim(),
+      appStarted:document.body?.dataset.appStarted??null,
+      appScript:document.querySelector('script[type=module][src]')?.getAttribute('src')??null,
+    })).catch(()=>null);
+    console.error('Offline Canvas diagnostic',JSON.stringify({workerBefore,after,
+      pageErrors:pageErrors.slice(-8),failed:failures.slice(-20),fixtureRequests:requests.slice(-16)}));
+    throw error; // Retain the original mandatory offline acceptance failure.
+  }
   assert.equal(await page.evaluate(()=>window.glAttempts),0);
   await page.close();
   page=await context.newPage();
