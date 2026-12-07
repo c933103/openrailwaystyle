@@ -119,12 +119,20 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
       if (validate && !entry.validate) entry.validate = validate;
     }
     const result = new Promise((resolve, reject) => {
-      const reader = {resolve, reject, signal};
+      const reader = {resolve, reject, signal, priority};
       reader.abort = () => {
         if (!entry.readers.delete(reader)) return;
         signal?.removeEventListener('abort', reader.abort);
         reject(signal?.reason || abortError());
         if (!entry.readers.size) { stats.cancelled++; detach(entry); entry.controller?.abort(abortError()); drain(); }
+        else if (reader.priority === entry.priority) {
+          // Readers sharing bytes can have different purposes. An obsolete
+          // visible reader must not keep the surviving derived request at
+          // foreground priority, but the shared read itself remains valid.
+          let livePriority = Infinity;
+          for (const survivor of entry.readers) livePriority = Math.min(livePriority, survivor.priority);
+          entry.priority = livePriority;
+        }
       };
       entry.readers.add(reader);
       signal?.addEventListener('abort', reader.abort, {once: true});
