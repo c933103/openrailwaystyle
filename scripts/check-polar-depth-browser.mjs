@@ -4,12 +4,14 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchBrowser} from './browser.mjs';
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {DEPTH_COLOURS, depthColour} from '../styles/bathymetry.mjs';
 import {CAP_RADIUS, POLAR_DEPTH_FORMAT} from '../styles/polar.mjs';
 import {png, encodePolarDepth} from './polar-depth.mjs';
 import {depthFixturePng} from './bathymetry-browser-fixture.mjs';
 const demPng=depthFixturePng(10,0).toString('base64');
 
+const {script:mapLibreScript}=await readPackagedMapLibreAssets();
 const browser=await launchBrowser();
 try {
   for(const cap of ['south','north']) for(const depth of [20,3000]) {
@@ -33,7 +35,7 @@ try {
     });
     const sign=cap==='north'?1:-1, latitude=sign*88.5;
     await page.route('**/polar-depth-check.html',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><body style="margin:0"><div id="map" style="height:100vh;width:100vw"></div>
-      <script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script><script type="module">
+      <script src="${mapLibreScript}"></script><script type="module">
       import {PolarLayer} from './vendor/polar-layer.js';
       import {allowPolarCentres,zoomForLatitude} from './globe-drag.mjs';
       import {syncTerrain3D,syncHighPitchTileBudget} from './terrain-3d.mjs';
