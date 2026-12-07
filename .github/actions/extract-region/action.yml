@@ -8,6 +8,10 @@ inputs:
   region:
     description: The region's matrix entry, as JSON
     required: true
+  anchor-pilot:
+    description: Build and retain bounded station-anchor evidence when enabled
+    required: false
+    default: "false"
 runs:
   using: composite
   steps:
@@ -18,6 +22,15 @@ runs:
     - name: Verify Node 26 security baseline
       shell: bash
       run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+    - name: Install optional station anchor dependencies
+      if: inputs.anchor-pilot == 'true'
+      shell: bash
+      run: |
+        if npm ci --ignore-scripts --no-audit --no-fund; then
+          echo STATION_ANCHOR_PILOT=1 >> "$GITHUB_ENV"
+        else
+          echo "::warning::Station-anchor dependencies unavailable; acquiring rail extract without station anchors"
+        fi
     - name: Install osmium
       shell: bash
       run: |
