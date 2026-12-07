@@ -65,7 +65,7 @@ export function usableIndex(names, readIndex) {
   const present = new Set(names);
   for (const name of names.filter(name => INDEX.test(name)).sort().reverse()) {
     const index = readIndex(name);
-    if (Object.values(index.regions || {}).every(entry => fileAssets(entry).every(asset => present.has(asset)))) return {name, index};
+    if (Object.values(index.regions || {}).every(entry => present.has(entry.asset))) return {name, index};
   }
   return null;
 }
@@ -96,7 +96,7 @@ export const withGaps = (plan, gaps) => !gaps?.tiles?.length ? plan
 // Without this run's gap tiles, the stored ones stay planned, so they are
 // kept, never dropped as no longer planned.
 export const planWithGaps = (plan, gaps, previous) => withGaps(plan, gaps
-  ?? {tiles: Object.keys(previous?.regions || {}).filter(id => id.startsWith('gap/')).map(id => ({key: id.slice(4), polygon: null}))});
+  ?? {tiles: Object.keys(previous?.regions || {}).filter(id => id.startsWith('gap/')).map(id => ({key: id.slice(4), polygon: previous?.polygons?.[id] ?? null}))});
 
 export function nextIndex(plan, previous, outputs, generation, {hashFile = sha256File} = {}) {
   if (!GENERATION.test(generation)) throw new Error(`Invalid generation ${generation}`);
@@ -175,7 +175,14 @@ export function nextIndex(plan, previous, outputs, generation, {hashFile = sha25
     .map(id => [id, current(id) ? planPolygons.get(id) ?? null : previous?.polygons?.[id] ?? null]).filter(([, polygon]) => polygon));
   const stamps = Object.values(regions).map(entry => entry.sourceTimestamp).sort();
   const coverage = anchorCoverageDigest(plan);
-  const index = {schema: 1, generation, ...(coverage ? {stationAnchorCoverageSha256:coverage} : {}), planSourceDate: plan.sourceDate, filter: FILTER_HASH,
+  // Carry the exact authority only for extractions with optional evidence.
+  // Index consumers never fetch a separate latest plan to interpret it.
+  const coveragePlan = coverage && Object.values(regions).some(region => region.anchors)
+    ? {valid:true, sourceDate:plan.sourceDate,
+       regions:plan.regions.map(({id,polygon})=>({id,polygon:polygon??null}))}
+    : null;
+  const index = {schema: 1, generation, ...(coverage ? {stationAnchorCoverageSha256:coverage} : {}),
+    ...(coveragePlan ? {stationAnchorCoveragePlan:coveragePlan} : {}), planSourceDate: plan.sourceDate, filter: FILTER_HASH,
     oldestTimestamp: stamps[0] || null, newestTimestamp: stamps.at(-1) || null,
     olderFilter: Object.values(regions).filter(entry => entry.filter !== currentFilter(entry.region)).map(entry => entry.region).sort(),
     missing: [...planned].filter(id => !regions[id]).sort(),
@@ -251,14 +258,20 @@ export function publish(plan, outputsDir, generation, gaps = null) {
     if (present.has(asset)) continue; // the same content, already uploaded by a run that stopped before its index
     const named = join(work, asset);
     writeFileSync(named, bytes ?? readFileSync(file));
-    gh('release', 'upload', RELEASE, named);
+    try { gh('release', 'upload', RELEASE, named); present.add(asset); }
+    catch (error) {
+      // Optional anchor upload failure must never roll back valid rail.
+      if (!ANCHORS.test(asset)) throw error;
+      for (const region of Object.values(index.regions)) if (region.anchors?.asset === asset) delete region.anchors;
+      console.log(`::warning::Optional station anchor not uploaded: ${asset}`);
+    }
   }
   const indexName = `index-${generation}.json`;
   writeFileSync(join(work, indexName), JSON.stringify(index));
   gh('release', 'upload', RELEASE, join(work, indexName));
   console.log(`Published ${indexName}`);
   // Keep this index and the previous usable one; delete the rest.
-  const all = [...names, ...uploads.map(upload => upload.asset), indexName];
+  const all = [...present, indexName];
   const keep = [indexName, ...(previous ? [previous.name] : [])];
   const readAny = name => name === indexName ? index : read(name);
   for (const name of obsoleteAssets([...new Set(all)], keep, readAny)) deleteAsset(name);

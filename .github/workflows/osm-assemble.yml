@@ -194,8 +194,22 @@ jobs:
       - name: Build station points from the extract
         # The world in a local run (2026-11-10 index): 193,416 stations,
         # about 3 minutes, mostly the one read of every tagged object.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          node --max-old-space-size=6144 scripts/build-extract-station-points.mjs assembled.osm.pbf assembled.osm.pbf.json station-points-extract | tee station-points-extract.json
+          set -euo pipefail
+          anchor_dir="$(mktemp -d)"
+          trap 'rm -rf "$anchor_dir"' EXIT
+          build=(node --max-old-space-size=6144 scripts/build-extract-station-points.mjs assembled.osm.pbf assembled.osm.pbf.json station-points-extract)
+          if node scripts/station-anchors/stage-assembly-inputs.mjs index.json "$anchor_dir" && [[ -s "$anchor_dir/coverage.json" ]]; then
+            if ! "${build[@]}" --station-track-anchors index.json "$anchor_dir/coverage.json" "$anchor_dir" | tee station-points-extract.json; then
+              echo "::warning::Optional served-track stage failed; rebuilding the canonical stations without optional anchors"
+              rm -f station-points-extract/station-track-anchors.json.gz
+              "${build[@]}" | tee station-points-extract.json
+            fi
+          else
+            "${build[@]}" | tee station-points-extract.json
+          fi
           { echo '# Station points from the extract'; echo; echo '```json'; cat station-points-extract/manifest.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish station-points-extract-data
         if: github.ref == 'refs/heads/main'
