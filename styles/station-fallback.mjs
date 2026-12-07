@@ -314,8 +314,14 @@ export function shouldRefreshCuratedStationSource({ready,stationsEnabled,backgro
 
 const TRACK_SOURCES = ['network','speed','electric','control','gaugeLow','loadingLow','axleLow','ownerLow','railway','ownerRail','axleRail'];
 export function createRailReferenceState(map, settings, {sourcePaused = () => false} = {}) {
-  const sourceAtZoom = zoom => map.getStyle()?.layers?.find(layer =>
-    layer.id === `${settings.mode}-${zoom < 7 ? 'overview' : 'tracks'}`)?.source;
+  const sourceAtZoom = zoom => {
+    const layerId = `${settings.mode}-${zoom < 7 ? 'overview' : 'tracks'}`;
+    // Only the selected live layer's source is needed here. Serializing the
+    // whole style on every fallback query repeats work during viewport motion.
+    // Do not cache the lookup across a mode, zoom or style replacement.
+    if (typeof map.getLayer === 'function') return map.getLayer(layerId)?.source;
+    return map.getStyle?.()?.layers?.find(layer => layer.id === layerId)?.source;
+  };
   const failures = createStationFallbackState(map, {sourceIds: TRACK_SOURCES, sourceAtZoom});
   const pausedTiles=new WeakMap();
   return {...failures, area(zoom) {
