@@ -149,3 +149,37 @@ test('JSON and binary reads cannot collide; invalid JSON and disposal remain fai
   await assert.rejects(pool.get('https://rail.example/bad', undefined, {json: true}), SyntaxError);
   pool.dispose(); await assert.rejects(pool.get('https://rail.example/x'), {name: 'AbortError'});
 });
+
+test('canonical handoff pins only an active transport; aborts when last owner departs',async()=>{
+  const gate={};
+  let starts=0,aborts=0;
+  const pool=createRequestPool({retries:[],fetcher:(url,{signal})=>{
+    starts++;
+    return new Promise((resolve,reject)=>{
+      gate.respond=()=>resolve(new Response(new Uint8Array([42])));
+      signal.addEventListener('abort',()=>{aborts++;reject(signal.reason);},{once:true});
+    });
+  }});
+  const address='https://fixture.test/track/9/1/2';
+  assert.equal(pool.retainActive(address),undefined);
+  assert.equal(starts,0);
+  const old=new AbortController(),oldReader=pool.get(address,old.signal);
+  const hold=pool.retainActive(address);
+  assert.equal(typeof hold,'function');
+  old.abort();
+  await assert.rejects(oldReader,{name:'AbortError'});
+  assert.equal(aborts,0);
+  const next=pool.get(address);
+  hold();
+  gate.respond();
+  assert.deepEqual([...new Uint8Array(await next)],[42]);
+  assert.equal(starts,1);
+  const current=new AbortController(),awayAddress=address+'?away';
+  const interrupted=pool.get(awayAddress,current.signal),drop=pool.retainActive(awayAddress);
+  current.abort();
+  await assert.rejects(interrupted,{name:'AbortError'});
+  assert.equal(aborts,0);
+  drop();drop();
+  assert.equal(aborts,1,'abandon the transport if the replacement leaves before joining');
+  pool.dispose();
+});

@@ -13,7 +13,7 @@ const original = await readFile(new URL('dist/maplibre-gl.js', root));
 const patched = Buffer.from(await backportMapLibre524(original, webcrypto.subtle));
 // Independently pinned atlas.4 byte offsets and exact before/after hashes.
 // Never derive this scope from the production patch table at test time.
-const atlas5VectorAllowlist = JSON.parse(await readFile(new URL('./fixtures/maplibre-atlas5-vector-allowlist.json', import.meta.url), 'utf8'));
+const atlas6VectorAllowlist = JSON.parse(await readFile(new URL('./fixtures/maplibre-atlas6-vector-allowlist.json', import.meta.url), 'utf8'));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const fixtures = [
   ['<span onclick="void 0" onfocus="void 0" onblur="void 0" title="Safe">Credit</span>', '<span title="Safe">Credit</span>'],
@@ -60,8 +60,8 @@ test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian an
     'the original attribution, GeoJSON and Mongolian scope is unchanged');
   const chunks=[];
   let oldCursor=0, newCursor=0;
-  assert.equal(atlas5VectorAllowlist.length,10);
-  for(const [offset,oldLength,beforeHash,newLength,afterHash] of atlas5VectorAllowlist){
+  assert.equal(atlas6VectorAllowlist.length,11);
+  for(const [offset,oldLength,beforeHash,newLength,afterHash] of atlas6VectorAllowlist){
     assert.ok(offset>=oldCursor && oldLength>0 && newLength>0);
     const prefix=atlas4.subarray(oldCursor,offset);
     newCursor+=prefix.length;
