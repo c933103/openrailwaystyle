@@ -657,3 +657,286 @@ try {
  await writeFile('browser-review/canvas-held-reversal-20261207.json',JSON.stringify(out,null,2)+'\n');
 } finally {await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 ```
+
+## Full-app WebGL follow-through
+
+Matched the Canvas native mouse reversal and provider gate at both viewport sizes. All three genuinely unseen signal reads aborted during reversal before responses were released, and no reads repeated on return/release. The station badge with tracks=2 was rendered at cold startup and on return in both sizes. The previous trace queried only `infrastructure-track-count`, which intentionally excludes station counts. The actual checked layer is `infrastructure-station-tracks`; the earlier zero did not demonstrate a collision or missing symbol. No production change. These cases still do not cover mixed overlap at zoom/detail thresholds or hardware frame pacing.
+
+```json
+[
+  {
+    "width": 1024,
+    "height": 720,
+    "heldBeforeRelease": [
+      "/railway_signals/14/8190/8192",
+      "/railway_signals/14/8190/8193",
+      "/railway_signals/14/8190/8191"
+    ],
+    "abortedBeforeRelease": [
+      {
+        "path": "/railway_signals/14/8190/8192",
+        "phase": "fast-back",
+        "cause": "net::ERR_ABORTED"
+      },
+      {
+        "path": "/railway_signals/14/8190/8193",
+        "phase": "fast-back",
+        "cause": "net::ERR_ABORTED"
+      },
+      {
+        "path": "/railway_signals/14/8190/8191",
+        "phase": "fast-back",
+        "cause": "net::ERR_ABORTED"
+      }
+    ],
+    "coldText": 1,
+    "fastCounts": {
+      "fast-away": {
+        "halo": 0,
+        "primary": 3
+      },
+      "fast-back": {
+        "halo": 0,
+        "primary": 0
+      },
+      "fast-release": {
+        "halo": 0,
+        "primary": 0
+      }
+    },
+    "fastFrame": {
+      "labels": 1,
+      "visible": 6,
+      "frameDeltas": [
+        18.8,
+        12.6,
+        16.5,
+        18.5,
+        17.5,
+        24.2,
+        10.5,
+        14.8,
+        16.8,
+        15,
+        16.7,
+        16.5,
+        16.3,
+        16.9,
+        16.5,
+        18.2,
+        17,
+        17.8,
+        14.5,
+        19.2
+      ]
+    },
+    "errors": []
+  },
+  {
+    "width": 450,
+    "height": 800,
+    "heldBeforeRelease": [
+      "/railway_signals/14/8191/8192",
+      "/railway_signals/14/8191/8193",
+      "/railway_signals/14/8191/8191"
+    ],
+    "abortedBeforeRelease": [
+      {
+        "path": "/railway_signals/14/8191/8192",
+        "phase": "fast-back",
+        "cause": "net::ERR_ABORTED"
+      },
+      {
+        "path": "/railway_signals/14/8191/8193",
+        "phase": "fast-back",
+        "cause": "net::ERR_ABORTED"
+      },
+      {
+        "path": "/railway_signals/14/8191/8191",
+        "phase": "fast-back",
+        "cause": "net::ERR_ABORTED"
+      }
+    ],
+    "coldText": 1,
+    "fastCounts": {
+      "fast-away": {
+        "halo": 0,
+        "primary": 3
+      },
+      "fast-back": {
+        "halo": 0,
+        "primary": 0
+      },
+      "fast-release": {
+        "halo": 0,
+        "primary": 0
+      }
+    },
+    "fastFrame": {
+      "labels": 1,
+      "visible": 2,
+      "frameDeltas": [
+        17.7,
+        15.6,
+        16.2,
+        16.1,
+        17.6,
+        15.8,
+        16.8,
+        16.8,
+        16.7,
+        16.8,
+        16.3,
+        17.3,
+        15.9,
+        16.9,
+        16.6,
+        17.1,
+        15.9,
+        17.9
+      ]
+    },
+    "errors": []
+  }
+]
+```
+
+### atlas-webgl-held-full-app.mjs
+
+Save to scripts/ and run `CHROMIUM_EXECUTABLE=/path/to/chromium node scripts/atlas-webgl-held-full-app.mjs` with the same published asset fixtures.
+
+```js
+// Full application, real Canvas gesture lifecycle, synthetic providers only.
+import assert from 'node:assert/strict';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import geojsonvt from 'geojson-vt';
+import {launchBrowser} from './browser.mjs';
+import {createPreviewServer} from './serve.mjs';
+import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
+import {ormVectorFixture} from './orm-vector-fixture.mjs';
+const server=createPreviewServer();
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const base='http://127.0.0.1:'+server.address().port+'/';
+const point=(x,y)=>[x,y], feature=(type,coordinates,properties)=>({type:'Feature',geometry:{type,coordinates},properties});
+const tile=features=>geojsonvt({type:'FeatureCollection',features},{maxZoom:18,extent:4096,buffer:64});
+const station=[.011,-.011], rails=Array.from({length:2},(_,i)=>feature('LineString',[point(-.2,-.011+i*.00004),point(.4,-.011+i*.00004)],{osm_id:i+487,feature:'rail',railway:'rail',state:'present',usage:'main'}));
+const vector={
+ railway_line_high:tile(rails),
+ standard_railway_text_stations:tile([feature('Point',station,{osm_id:542,feature:'station',railway:'station',state:'present',station:'train',station_size:'large',name:'MotionStop'})]),
+ standard_railway_grouped_station_areas:tile([feature('Polygon',[[[.01,-.012],[.012,-.012],[.012,-.010],[.01,-.010],[.01,-.012]]],{osm_id:630})])
+};
+const browser=await launchBrowser({executablePath:process.env.CHROMIUM_EXECUTABLE});
+const out=[];
+try {
+ for(const [width,height] of [[1024,720],[450,800]]){
+  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce',serviceWorkers:'block'});
+  const phase={name:'cold'}, reads=[], errors=[], failed=[], held=[];
+  let release;
+  const hold=new Promise(resolve=>release=resolve);
+  await installEmptyMapProviders(ctx,base);
+  await ctx.route('https://openrailwaymap.app/**',async route=>{
+   const path=new URL(route.request().url()).pathname;
+   if(/\/\d+\/\d+\/\d+$/.test(path))reads.push({phase:phase.name,path,group:path.includes('standard_railway_grouped_station_areas')});
+   if(phase.name==='fast-away'&&/\/\d+\/\d+\/\d+$/.test(path)){held.push(path);await hold;}
+   try{return await route.fulfill(ormVectorFixture(path,vector,undefined,{emptyLayers:true})??{status:404,body:''});}
+   catch(error){ if(!held.includes(path))throw error; }
+
+  });
+  for (const path of ['vendor/tile-labels.js','vendor/track-worker.js','app.mjs','track-coverage-recovery.mjs']) {
+   const body=await readFile('live-'+path.split('/').at(-1));
+   await ctx.route(url=>url.origin===new URL(base).origin&&url.pathname==='/'+path, route=>route.fulfill({status:200,contentType:'text/javascript',body}));
+  }
+  await ctx.addInitScript(()=>localStorage.setItem('atlas_disable_webgl','0'));
+  const page=await ctx.newPage();
+  page.on('requestfailed',r=>{const u=new URL(r.url());if(u.hostname==='openrailwaymap.app')failed.push({path:u.pathname,phase:phase.name,cause:r.failure()?.errorText});});
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'?background=plain&mode=infrastructure&language=en&relief=0&trackCounts=1&detail=0&stations=0&names=0&transport=0&destinations=0&constraints=0#14/-.011/.011',{waitUntil:'domcontentloaded'});
+  const canvas=page.locator('canvas.maplibregl-canvas');
+  await canvas.waitFor({timeout:20000});
+  await page.evaluate(async()=>{
+    window.fixtureMap=(await import(document.querySelector('script[type="module"]').src)).map;
+    const map=window.fixtureMap;
+    window.motionFrames=[];window.motionLabels=0;window.motionTextInFrame=0;
+    window.readVisible=()=>map.getLayer('infrastructure-tracks')?map.queryRenderedFeatures({layers:['infrastructure-tracks']}).length:0;
+    window.readCounts=()=>map.queryRenderedFeatures({layers:['infrastructure-station-tracks'].filter(id=>map.getLayer(id))}).filter(f=>f.properties.station===true&&Number(f.properties.tracks)===2).length;
+    map.on('render',()=>{if(window.markMotion)window.motionFrames.push(performance.now());});
+    map.dragPan.disable();map.dragPan.enable({linearity:0});
+  });
+  const center=()=>page.evaluate(()=>{const p=window.fixtureMap.getCenter();return [p.lng,p.lat].join(',');});
+  await page.waitForFunction(()=>window.readVisible()>0,null,{timeout:15000});
+  await page.waitForFunction(()=>window.readCounts()>0,null,{timeout:9000});
+  const coldText=await page.evaluate(()=>window.readCounts());
+  const from=await center();
+  const [sx,ex,sy]=await canvas.evaluate(el=>{
+    const r=el.getBoundingClientRect();let best=null;
+    for(const fy of [.38,.45,.53,.62,.70]) {
+      const y=Math.round(r.top+r.height*fy),xs=[];
+      for(let i=2;i<=18;i++){
+        const x=Math.round(r.left+r.width*i/20);
+        if(document.elementFromPoint(x,y)===el)xs.push(x);
+      }
+      if(xs.length>1&&(!best||xs.at(-1)-xs[0]>best[0]-best[1]))best=[xs.at(-1),xs[0],y];
+    }
+    if(!best||best[0]-best[1]<r.width*.45)throw Error('Could not find two unobstructed native map drag points');
+    return best;
+  });
+  await page.waitForTimeout(300);
+  phase.name='drag';await page.evaluate(()=>{window.markMotion=true;});
+  await page.mouse.move(sx,sy);await page.mouse.down();await page.mouse.move(ex,sy,{steps:26});await page.evaluate(()=>{window.markMotion=false;});await page.waitForTimeout(240);
+  const freshGroups=()=>reads.filter(x=>x.phase==='drag'&&x.group).length;
+  const duringMotionHalo=freshGroups();
+
+  phase.name='after drag';await page.mouse.up();
+  await page.waitForTimeout(600);
+
+  const panned=await center();assert.notEqual(panned,from);
+  phase.name='return';await page.mouse.move(ex,sy);await page.mouse.down();await page.mouse.move(sx,sy,{steps:26});await page.mouse.up();
+  await page.waitForFunction(()=>window.readVisible()>0,null,{timeout:6000});
+  await page.waitForTimeout(500);
+  const finalCounts=await page.evaluate(()=>({total:window.readCounts(),inFrame:window.readVisible(),frameDeltas:window.motionFrames.slice(1).map((t,i)=>+(t-window.motionFrames[i]).toFixed(2))}));
+  const end=await center();
+  assert.ok(end.split(',').every((v,i)=>Math.abs(Number(v)-Number(from.split(',')[i]))<3e-4));
+  assert.ok(finalCounts.inFrame>0);assert.deepEqual(errors,[]);
+  const counts=Object.fromEntries(Object.entries(Object.groupBy(reads,r=>r.phase)).map(([k,a])=>[k,{derivedGroups:a.filter(x=>x.group).length,other:a.filter(x=>!x.group).length}]));
+
+  // Same input gesture reverses direction without release. The farther
+  // excursion is cold, unlike the ordinary pan-and-return above.
+  phase.name='fast-away';
+  const distance=Math.abs(sx-ex), far=Math.round(Math.min(width-14,sx+distance*.48));
+  await page.evaluate(()=>{window.motionFrames=[];window.markMotion=true;});
+  await page.mouse.move(ex,sy); await page.mouse.down();
+  await page.mouse.move(far,sy,{steps:11});
+  for(let i=0;i<24&&!held.length;i++)await page.evaluate(()=>new Promise(requestAnimationFrame));
+  assert.ok(held.length>0,'provider actually began unseen work before reversing');
+  const fastAway=await center();
+  phase.name='fast-back';
+  await page.mouse.move(ex,sy,{steps:7});
+  const fastBack=await center();
+  phase.name='fast-release'; await page.mouse.up();
+  await page.evaluate(()=>{window.markMotion=false;});
+  await page.waitForFunction(()=>window.readVisible()>0,null,{timeout:6000});
+  const fastEnd=await center();
+  const fastFrame=await page.evaluate(()=>({labels:window.readCounts(),visible:window.readVisible(),frameDeltas:window.motionFrames.slice(1).map((t,i)=>+(t-window.motionFrames[i]).toFixed(2))}));
+  assert.notEqual(fastAway,end,'same-gesture reversal must actually leave the original viewport');
+  assert.ok(fastEnd.split(',').every((v,i)=>Math.abs(Number(v)-Number(end.split(',')[i]))<3e-4),'same-gesture return restores the original camera');
+
+  assert.ok(reads.some(x=>!x.group&&x.phase==='fast-away'),'opposite excursion must request genuinely unseen primary tiles');
+  assert.ok(fastFrame.visible>0,'primary rail still paints after an interrupted drag');
+  assert.deepEqual(errors,[]);
+  const fastCounts=Object.fromEntries(['fast-away','fast-back','fast-release'].map(label=>[label,
+    {halo:reads.filter(x=>x.phase===label&&x.group).length,primary:reads.filter(x=>x.phase===label&&!x.group).length}]));
+  await page.evaluate(async()=>{for(let i=0;i<20;i++)await new Promise(requestAnimationFrame);});
+  const heldBeforeRelease=[...held];
+  const abortedBeforeRelease=failed.filter(r=>heldBeforeRelease.includes(r.path));
+  assert.ok(fastFrame.labels>0,'the two-track station badge paints on the warm return');
+  assert.ok(heldBeforeRelease.every(path=>abortedBeforeRelease.some(e=>e.path===path&&e.cause==='net::ERR_ABORTED')),'obsolete browser reads abort without releasing fixture responses');
+  assert.equal(fastCounts['fast-back'].primary+fastCounts['fast-release'].primary,0,'no duplicate reads on warm return');
+  release();
+  out.push({heldBeforeRelease,abortedBeforeRelease,width,height,counts,coldText,finalCounts,errors,duringMotionHalo,from,panned,end,fastAway,fastBack,fastEnd,fastFrame,fastCounts,reads});
+  await ctx.close();
+ }
+ console.log(JSON.stringify(out.map(({reads,...r})=>r),null,2));
+ await mkdir('browser-review',{recursive:true});
+ await writeFile('browser-review/webgl-held-full-app-20261207.json',JSON.stringify(out,null,2)+'\n');
+} finally {await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+```
