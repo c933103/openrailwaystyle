@@ -840,14 +840,25 @@ export function createMapLibreTileDemand(){
   let sequence=0;
   // Invocations can settle transformRequest out of order. Keep the order
   // before any await, independently of admitted/queued worker reads.
-  function enter(tile){const token={};entries.set(tile,token);return token;}
+  function enter(tile,retain,url){
+    const previous=entries.get(tile),token={release:retain?.(url)};
+    entries.set(tile,token);
+    if(previous&&!previous.admitted) release(tile,previous);
+    return token;
+  }
+  function release(tile,token){
+    if(entries.get(tile)===token) entries.delete(tile);
+    token?.release?.();
+    if(token) token.release=undefined;
+  }
   function entryCurrent(tile,token){return entries.get(tile)===token && !evictedTiles.has(tile);}
-  function begin(tile){
+  function begin(tile,entry){
+    if(entry)entry.admitted=true;
     const id=++sequence;
     const controller=new AbortController();
     if(!owners.has(tile))owners.set(tile,new Set());
     owners.get(tile).add(id);
-    active.set(id,{provider:controller,native:null});
+    active.set(id,{provider:controller,native:null,entry});
     latest.set(tile,id);
     return {atlasTileDemand:id};
   }
@@ -861,13 +872,14 @@ export function createMapLibreTileDemand(){
     const ids=owners.get(tile);
     if(!ids?.delete(id))return false;
     if(ids.size===0)owners.delete(tile);
+    release(tile,active.get(id)?.entry);
     active.delete(id);
     return true;
   }
   function retire(tile){
     const ids=owners.get(tile);
     latest.delete(tile);
-    entries.delete(tile);
+    release(tile,entries.get(tile));
     if(!ids?.size)return false;
     for(const id of [...ids]){
       const entry=active.get(id);
@@ -895,18 +907,20 @@ export function createMapLibreTileDemand(){
     try{return await delegate(params,controller);}
     finally{local.removeEventListener('abort',abortLocal);worker.removeEventListener('abort',abortWorker);}
   }
-  return {tracks,read,enter,entryCurrent,begin,attach,current,finish,retire,evict,evicted};
+  return {tracks,read,enter,release,entryCurrent,begin,attach,current,finish,retire,evict,evicted};
 }
 
 const MAPLIBRE_DEMAND_EDITS = [
   ['function B(){return L||(L=new k(F(),t.M),L.registerMessageHandler("GR",((e,i,o)=>t.m(i,o)))),L}',
     `const atlasTileDemand=(${createMapLibreTileDemand})();function B(){return L||(L=new k(F(),t.M),L.registerMessageHandler("GR",((e,i,o)=>atlasTileDemand.read(i,o,t.m)))),L}`],
   ['const t=e.tileID.canonical.url(this.tiles,this.map.getPixelRatio(),this.scheme),i={request:yield this.map._requestManager.transformRequest(t,"Tile"),uid:e.uid,',
-    'const t=e.tileID.canonical.url(this.tiles,this.map.getPixelRatio(),this.scheme),entered=atlasTileDemand.tracks(t)?atlasTileDemand.enter(e):null;let i;try{i={request:yield this.map._requestManager.transformRequest(t,"Tile"),uid:e.uid,'],
+    'const t=e.tileID.canonical.url(this.tiles,this.map.getPixelRatio(),this.scheme),entered=atlasTileDemand.tracks(t)?atlasTileDemand.enter(e,(!this.map._requestManager._transformRequestFn&&e.tileID.canonical.z<=this.maxzoom)?this.map._atlasRetainTileRead:null,t):null;let i;try{i={request:yield this.map._requestManager.transformRequest(t,"Tile"),uid:e.uid,'],
   ['overzoomParameters:yield this._getOverzoomParameters(e),etag:e.etag};i.request.collectResourceTiming=this._collectResourceTiming;let o="RT"',
-    'overzoomParameters:yield this._getOverzoomParameters(e),etag:e.etag}}catch(error){if(entered&&!atlasTileDemand.entryCurrent(e,entered))return{atlasObsolete:true};throw error}if(entered&&!atlasTileDemand.entryCurrent(e,entered))return{atlasObsolete:true};i.request.collectResourceTiming=this._collectResourceTiming;let o="RT"'],
+    'overzoomParameters:yield this._getOverzoomParameters(e),etag:e.etag}}catch(error){const stale=entered&&!atlasTileDemand.entryCurrent(e,entered);if(entered)atlasTileDemand.release(e,entered);if(stale)return{atlasObsolete:true};throw error}if(entered&&!atlasTileDemand.entryCurrent(e,entered)){atlasTileDemand.release(e,entered);return{atlasObsolete:true}}i.request.collectResourceTiming=this._collectResourceTiming;let o="RT"'],
   ['e.abortController=new AbortController;try{const t=yield e.actor.sendAsync({type:o,data:i},e.abortController);if(delete e.abortController,e.aborted)return;this._afterTileLoadWorkerResponse(e,t);const a={};return (null==t?void 0:t.etagUnmodified)&&(a.unmodified=!0),a}catch(t){if(delete e.abortController,e.aborted)return;if(t&&404!==t.status)throw t;this._afterTileLoadWorkerResponse(e,null);}',
-    'const requested=i.overzoomParameters?.overzoomRequest??i.request,tracked=atlasTileDemand.tracks(requested.url);if(tracked&&(e.aborted||atlasTileDemand.evicted(e)))return{atlasObsolete:true};const lease=tracked?atlasTileDemand.begin(e):null,native=new AbortController;if(lease){Object.assign(requested,lease);atlasTileDemand.attach(lease,native)}e.abortController=native;try{const t=yield e.actor.sendAsync({type:o,data:i},native);if(e.abortController===native)delete e.abortController;if(lease&&!atlasTileDemand.current(e,lease))return{atlasObsolete:true};if(e.aborted)return;this._afterTileLoadWorkerResponse(e,t);const a={};return (null==t?void 0:t.etagUnmodified)&&(a.unmodified=!0),a}catch(t){if(e.abortController===native)delete e.abortController;if(lease&&!atlasTileDemand.current(e,lease))return{atlasObsolete:true};if(e.aborted)return;if(t&&404!==t.status)throw t;this._afterTileLoadWorkerResponse(e,null)}finally{if(lease)atlasTileDemand.finish(e,lease)}'],
+    'const requested=i.overzoomParameters?.overzoomRequest??i.request,tracked=atlasTileDemand.tracks(requested.url);if(tracked&&(e.aborted||atlasTileDemand.evicted(e))){if(entered)atlasTileDemand.release(e,entered);return{atlasObsolete:true}}if(!tracked&&entered)atlasTileDemand.release(e,entered);const lease=tracked?atlasTileDemand.begin(e,entered):null,native=new AbortController;if(lease){Object.assign(requested,lease);atlasTileDemand.attach(lease,native)}e.abortController=native;try{const t=yield e.actor.sendAsync({type:o,data:i},native);if(e.abortController===native)delete e.abortController;if(lease&&!atlasTileDemand.current(e,lease))return{atlasObsolete:true};if(e.aborted)return;this._afterTileLoadWorkerResponse(e,t);const a={};return (null==t?void 0:t.etagUnmodified)&&(a.unmodified=!0),a}catch(t){if(e.abortController===native)delete e.abortController;if(lease&&!atlasTileDemand.current(e,lease))return{atlasObsolete:true};if(e.aborted)return;if(t&&404!==t.status)throw t;this._afterTileLoadWorkerResponse(e,null)}finally{if(lease)atlasTileDemand.finish(e,lease)}'],
+  ['if("loading"===e.state)return new Promise(((t,i)=>{e.reloadPromise={resolve:t,reject:i};}))}',
+    'if("loading"===e.state){if(entered)atlasTileDemand.release(e,entered);return new Promise(((t,i)=>{e.reloadPromise={resolve:t,reject:i};}))}}'],
   ['e.abortController&&(e.abortController.abort(),delete e.abortController),e.actor&&(yield e.actor.sendAsync({type:"AT",data:{uid:e.uid,type:this.type,source:this.id}}));',
     'atlasTileDemand.retire(e);e.abortController&&(e.abortController.abort(),delete e.abortController),e.actor&&(yield e.actor.sendAsync({type:"AT",data:{uid:e.uid,type:this.type,source:this.id}}));'],
   ['e.unloadVectorData(),e.actor&&(yield e.actor.sendAsync({type:"RMT",data:{uid:e.uid,type:this.type,source:this.id}}));',
@@ -931,8 +945,8 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   upstreamSha256: '45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb',
   previousSha256: 'a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed',
   atlas4Sha256: 'd0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150',
-  sha256: 'd8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.5.js',
+  sha256: '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.6.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');

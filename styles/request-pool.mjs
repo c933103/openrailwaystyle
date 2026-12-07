@@ -141,9 +141,18 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
     drain();
     return result;
   }
+  // Pin an already running transport while an equivalent visible reader
+  // enters asynchronously. Announcing work must never start a fetch.
+  function retainActive(url) {
+    const entry = entries.get(keyFor(url, false));
+    if (!entry?.running || !entry.controller || entry.controller.signal.aborted) return;
+    const control = new AbortController();
+    void get(url, control.signal).catch(() => {});
+    return () => control.abort();
+  }
   function dispose() {
     disposed = true; clearTimeout(wakeTimer);
     for (const entry of [...entries.values()]) { entry.controller?.abort(abortError()); finish(entry, abortError()); }
   }
-  return {get, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
+  return {get, retainActive, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
 }
