@@ -60,7 +60,7 @@ export function sealRegional(manifest,result) {
  const bytes=jsonBytes({schema:1,authority:authority(manifest),stations});
  return {bytes,sha256:bytesHash(bytes),count:stations.length};
 }
-function verifiedRegion(indexEntry,sidecar) {
+export function verifiedRegion(indexEntry,sidecar) {
  const want=authority(indexEntry);
  const hash=indexEntry.anchors?.sha256;
  if(!Buffer.isBuffer(sidecar)||!SHA256.test(hash??'')||!timingSafeEqual(Buffer.from(hash),Buffer.from(bytesHash(sidecar))))

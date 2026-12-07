@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="synthetic-local-test">
+  <node id="44" version="3" lat="5.0002" lon="5.0000"><tag k="railway" v="halt"/><tag k="name" v="Fixture Halt"/></node>
+  <node id="51" version="1" lat="5.0000" lon="4.9990"/>
+  <node id="52" version="1" lat="5.0000" lon="5.0010"/>
+  <node id="53" version="1" lat="5.0001" lon="4.9990"/>
+  <node id="54" version="1" lat="5.0001" lon="5.0010"/>
+  <node id="55" version="2" lat="5.0001" lon="5.0000"><tag k="public_transport" v="stop_position"/><tag k="train" v="yes"/></node>
+  <node id="56" version="2" lat="5.0000" lon="5.0000"><tag k="public_transport" v="stop_position"/><tag k="train" v="yes"/></node>
+  <way id="66" version="2"><nd ref="53"/><nd ref="55"/><nd ref="54"/><tag k="railway" v="rail"/><tag k="service" v="siding"/></way>
+  <way id="67" version="2"><nd ref="51"/><nd ref="56"/><nd ref="52"/><tag k="railway" v="rail"/><tag k="usage" v="main"/></way>
+  <relation id="70" version="1"><member type="node" ref="44" role="station"/><member type="node" ref="55" role="stop"/><tag k="type" v="public_transport"/><tag k="public_transport" v="stop_area"/></relation>
+</osm>

@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - '.github/workflows/station-anchor-fixtures.yml'
+      - '.github/actions/extract-region/action.yml'
+      - '.github/workflows/osm-extract.yml'
+      - 'scripts/acquire-region-extract.mjs'
+      - 'scripts/extract-release.mjs'
+      - 'tests/fixtures/station-anchors/**'
       - 'scripts/build-extract-station-points.mjs'
       - 'scripts/build-extract-branch-lines.mjs'
       - 'scripts/extract-elements.mjs'
@@ -20,7 +25,7 @@ concurrency:
 jobs:
   offline-station-anchors:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,3 +48,13 @@ jobs:
           tests/station-anchor-coverage.test.mjs
           tests/station-anchor-output.test.mjs
           tests/station-builder-hook.test.mjs
+      - name: Install local fixture tools
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+          osmium --version
+      - name: Check real PBF acquisition without upstream traffic
+        env:
+          REQUIRE_OSMIUM: '1'
+        run: node --test tests/station-anchor-acquisition.test.mjs tests/extract-release.test.mjs
