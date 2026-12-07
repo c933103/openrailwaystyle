@@ -57,4 +57,4 @@ jobs:
       - name: Check real PBF acquisition without upstream traffic
         env:
           REQUIRE_OSMIUM: '1'
-        run: node --test tests/station-anchor-acquisition.test.mjs tests/extract-release.test.mjs
+        run: node --test tests/station-anchor-acquisition.test.mjs tests/station-anchor-assembly-handoff.test.mjs tests/extract-release.test.mjs
