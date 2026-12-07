@@ -64,3 +64,23 @@ test('request refresh coalesces and retires queued work before map removal',asyn
  refresh.notify();refresh.dispose();await Promise.resolve();assert.equal(calls,1);
  refresh.notify();await Promise.resolve();assert.equal(calls,1);
 });
+
+test('selected reference source uses live layer metadata without serializing style on pan, zoom or replacement',()=>{
+ const f=fixture();
+ const snapshot=f.map.getStyle;
+ const layers=new Map(snapshot().layers.map(l=>[l.id,l]));
+ let serializations=0;
+ f.map.getStyle=()=>{serializations++;return {layers:[...layers.values()].map(l=>({...l}))}};
+ f.map.getLayer=id=>layers.get(id);
+ f.state.noteError({sourceId:'speed',error:{status:503}});
+ assert.equal(f.shown(),true);
+ f.move(-85,-10);assert.equal(f.shown(),true);
+ f.zoom(8);assert.equal(f.shown(),false);
+ f.state.noteError({sourceId:'railway',error:{status:503}});assert.equal(f.shown(),true);
+ layers.set('speed-tracks',{id:'speed-tracks',source:'electric'});
+ assert.equal(f.shown(),false,'style replacement changes the selected live source');
+ f.state.noteError({sourceId:'electric',error:{status:503}});
+ assert.equal(f.shown(),true);
+ layers.delete('speed-tracks');assert.equal(f.shown(),false,'missing live layer is not a stale snapshot');
+ assert.equal(serializations,0);
+});
