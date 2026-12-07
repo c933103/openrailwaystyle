@@ -150,7 +150,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     setMaxZoom(z) { this.maxZoom = z; this.zoom = Math.min(this.zoom, z); }
     jumpTo(options) { this.lastJump=options;this.jumpCalls=(this.jumpCalls||0)+1;this.zoom = Math.min(Math.max(options.zoom, this.minZoom ?? -Infinity), this.maxZoom ?? Infinity); if (Number.isFinite(options.pitch)) this.setPitch(options.pitch); }
     easeTo(options) { this.lastEase=options; if (Number.isFinite(options.zoom)) this.zoom=options.zoom; if (Number.isFinite(options.pitch)) this.setPitch(options.pitch); }
-    getLayer() {}
+    getLayer(id) { return this.options.style.layers.find(layer => layer.id === id); }
     addLayer(layer) { (this.added ||= []).push(layer.id); }
     addSource() {}
     getCanvas() { return this.canvas ||= {style:{}}; }
