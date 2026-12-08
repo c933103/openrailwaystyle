@@ -2117,7 +2117,6 @@ async function initialize() {
     if(note)note.hidden=false;
     // Include asynchronous WebGL asset and constructor fallbacks in the reset.
     applyDetail();
-    applyInitialVisibility(style,true);
     const {FLAT_MIN_ZOOM,FLAT_MAX_ZOOM,mountFlatMap,connectFlatLocation,appendFlatCredits,canvasMapStatus}=await import(`./vendor/flat-browser.js?v=${assetVersion}`);
     const requestedView={
       center:linked?linkedView.center:validCenter?start.c:[15,23],
@@ -2271,8 +2270,25 @@ async function initialize() {
       };
       await Promise.all(Array.from({length:Math.min(4,wanted.length)},lookup));
     }
+    const composeFlatStyle=zoom=>{
+      const next=structuredClone(flatTemplate);
+      flatStationOverlay?.installStyle(next);
+      localizeStyle(next);
+      if(next.sources[GOOGLE_TILE_SOURCE_ID]) next.sources[GOOGLE_TILE_SOURCE_ID].tiles=[googleTileProtocolUrl(googleVariantForSettings(settings),settings.language)];
+      next.sources.relief.tiles=[dem.sharedDemProtocolUrl];
+      applyInitialVisibility(next,true);
+      for(const layer of next.layers){
+        const paint=stationViewPaint(layer,settings.mode,zoom);
+        if(paint)Object.assign(layer.paint,paint);
+      }
+      return next;
+    };
+    // Config/session restoration can finish while the Canvas bundle imports.
+    // Apply the current settings at mount, and track the same rendered state.
+    const initialFlatStyle=composeFlatStyle(requestedView.zoom);
+    let applied=JSON.stringify(settings);
     const flat=mountFlatMap({
-      mount:$('map'),style,styleURL,protocols:tileProtocols,requestedView,initialDetail:settings.detail,
+      mount:$('map'),style:initialFlatStyle,styleURL,protocols:tileProtocols,requestedView,initialDetail:settings.detail,
       curatedStationData:majorStationData,onCuratedOverview:requestCuratedOverview,getMongolianFont,getCjkFont,
       getOverviewLanguage:()=>settings.language,
       stationPaint:(layer,zoom)=>stationViewPaint(layer,settings.mode,zoom),
@@ -2452,21 +2468,10 @@ async function initialize() {
     restoreRendererWork(flat.inspectionAt);
     const action=pendingDraw;pendingDraw=undefined;action?.();
     updateDrawing();
-    let applied=JSON.stringify(settings);
     flatRefreshStyle=(force=false)=>{
       const signature=JSON.stringify(settings);
       if(!force&&applied===signature)return;
-      const next=structuredClone(flatTemplate);
-      flatStationOverlay?.installStyle(next);
-      localizeStyle(next);
-      if (next.sources[GOOGLE_TILE_SOURCE_ID]) next.sources[GOOGLE_TILE_SOURCE_ID].tiles = [googleTileProtocolUrl(googleVariantForSettings(settings),settings.language)];
-      next.sources.relief.tiles=[dem.sharedDemProtocolUrl];
-      applyInitialVisibility(next,true);
-      for(const layer of next.layers){
-        const paint=stationViewPaint(layer,settings.mode,flat.getZoom());
-        if(paint)Object.assign(layer.paint,paint);
-      }
-      flat.setStyle(next);
+      flat.setStyle(composeFlatStyle(flat.getZoom()));
       if(force)return; // Timer refresh does not change interactive tools or other datasets.
       refreshFlatPower();
       drawing.refresh();
