@@ -106,6 +106,61 @@ try {
     }finally{release({});await context.close();}
   }
 
+  // A returning administrator can restore the tile session while Canvas is
+  // still loading. No station-overlay refresh should mask the first style.
+  {
+    const backend='https://atlas-fixture-admin.example';
+    let releaseCanvas;
+    const hold=new Promise(resolve=>{releaseCanvas=resolve;});
+    const {page,context,errors}=await open({config:{authBackendOrigin:backend,adminRepo:'c933103/openrailwaystyle'},flat:true});
+    const tilePaths=[];
+    try{
+      await page.addInitScript(()=>{
+        sessionStorage.setItem('atlas_admin_session',JSON.stringify({
+          token:'fixture-canvas-session',login:'owner',repo:'c933103/openrailwaystyle',expiresAt:Date.now()+3600000,
+        }));
+        sessionStorage.setItem('atlas_admin_prefs',JSON.stringify({mapSource:'google',googleTheme:'terrain'}));
+      });
+      // Hold the entry module itself. Suppress station overlay so only initial
+      // style can admit a provider tile, even on a fast CI runner.
+      await page.route('**/vendor/flat-browser.js?*', async route=>{await hold;await route.continue();});
+      await page.route('**/data/station-points/**',route=>route.fulfill({status:404,body:''}));
+      await page.route(backend+'/**',route=>{
+        const headers={'access-control-allow-origin':new URL(base).origin,
+          'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};
+        const request=route.request(),path=new URL(request.url()).pathname;
+        if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+        if(path==='/api/auth/session')return route.fulfill({headers,json:{authenticated:true,admin:true}});
+        if(path==='/api/gmaps/session')return route.fulfill({headers,json:{unlocked:true,mode:'tiles'}});
+        if(path.startsWith('/api/gmaps/tiles/')){
+          tilePaths.push(path);
+          return route.fulfill({headers,contentType:'image/png',body:RED});
+        }
+        return route.fulfill({headers,json:{copyright:'Canvas fixture attribution'}});
+      });
+      const requested=page.waitForRequest(request=>new URL(request.url()).pathname.endsWith('/vendor/flat-browser.js'),{timeout:12000});
+      const session=page.waitForResponse(response=>response.url()===backend+'/api/gmaps/session'&&response.request().method()==='POST',{timeout:12000});
+      await page.goto(base+'?background=map&relief=0&stations=0&names=0#15/35.68/139.76',{waitUntil:'commit'});
+      const [, accepted]=await Promise.all([requested,session]);
+      assert.equal(accepted.ok(),true);
+      await page.waitForSelector('body[data-gmaps-active="true"]',{state:'attached',timeout:12000});
+      assert.equal(await page.locator('#admin-map-source').inputValue(),'google');
+      assert.equal(await page.locator('canvas.atlas-flat-preview').count(),0);
+      assert.deepEqual(tilePaths,[]);
+      releaseCanvas();
+      await page.locator('canvas.atlas-flat-preview').waitFor({timeout:12000});
+      await page.waitForFunction(()=>{
+        const c=document.querySelector('canvas.atlas-flat-preview');
+        const [r,g,b]=c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data;
+        return r>=247&&g<=8&&b<=8;
+      },null,{timeout:12000});
+      assert.ok(tilePaths.length>0,'restored administrator raster rendered without a settings change');
+      assert.ok(tilePaths.every(path=>path.startsWith('/api/gmaps/tiles/terrain/')),'the first requests use the restored theme');
+      assert.deepEqual(errors,[]);
+      console.log('PASS: Canvas paints the restored Google terrain provider on its initial mount.');
+    }finally{releaseCanvas();await context.close();}
+  }
+
   // Where EOX has native detail (z12 at Tokyo) it draws without any Esri
   // request; beyond it (z15) Esri draws.
   const healthy = await open({config: {esriKey: KEY}, esri: 'ok'});
