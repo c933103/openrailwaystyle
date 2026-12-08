@@ -1,0 +1,16 @@
+{
+  "renderer": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+  "nativeSources": [
+    "81097b90f9bc8358d409e00d736511fc2140b632e1e098bcedcf21c2fbc2e6ac",
+    "0c3f1d9393c7181abb9b6526986a57e5b9cd2f85a93f2d2b98e0e902b9eeb782",
+    "b37281e271b147ac69b7565f0597d9489c2d7b8f8cb6d3b74350f6f69b6c1ecc"
+  ],
+  "cases": 720,
+  "oldShifted": 632,
+  "originOnlyShifted": 520,
+  "referenceOnlyShifted": 720,
+  "bothWithLostAnchor": 0,
+  "layouts": 40,
+  "layoutsNeedingInkUnion": 40,
+  "layoutsWhereReferenceBoxMissesInk": 40
+}
