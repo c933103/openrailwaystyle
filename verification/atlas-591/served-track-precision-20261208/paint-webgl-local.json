@@ -1,0 +1,91 @@
+{
+  "renderer": "webgl",
+  "engine": "chromium",
+  "version": "140.0.7339.0",
+  "receipts": [
+    {
+      "mx": 429.5,
+      "my": 313,
+      "railError": 6.466804979253141,
+      "parallelError": 23.491829805821396,
+      "counts": {
+        "station": 16,
+        "rail": 962,
+        "parallel": 976
+      },
+      "webgl": 2,
+      "stage": "initial",
+      "scenario": "platform-z16"
+    },
+    {
+      "mx": 429.4,
+      "my": 319.6,
+      "railError": 0.13343772019106837,
+      "parallelError": 16.891256006035803,
+      "counts": {
+        "station": 15,
+        "rail": 950,
+        "parallel": 976
+      },
+      "webgl": 2,
+      "stage": "initial",
+      "scenario": "typed-stop-z16"
+    },
+    {
+      "mx": 502.5,
+      "my": 348.2857142857143,
+      "railError": 0.16693512552762968,
+      "parallelError": 16.813293796578137,
+      "counts": {
+        "station": 14,
+        "rail": 953,
+        "parallel": 1001
+      },
+      "webgl": 2,
+      "stage": "pan",
+      "scenario": "typed-stop-z16"
+    },
+    {
+      "mx": 428.8666666666667,
+      "my": 317.53333333333336,
+      "railError": 8.666003866335302,
+      "parallelError": 18.735570659869722,
+      "counts": {
+        "station": 15,
+        "rail": 974,
+        "parallel": 988
+      },
+      "webgl": 2,
+      "stage": "initial",
+      "scenario": "typed-stop-simplified-z12"
+    },
+    {
+      "mx": 428.8666666666667,
+      "my": 317.53333333333336,
+      "railError": 0.13800874537503205,
+      "parallelError": 18.735570659869722,
+      "counts": {
+        "station": 15,
+        "rail": 968,
+        "parallel": 988
+      },
+      "webgl": 2,
+      "stage": "initial",
+      "scenario": "typed-stop-protected-z12"
+    },
+    {
+      "mx": 510.375,
+      "my": 349.75,
+      "railError": 0.06008919961425363,
+      "parallelError": 18.645903559976944,
+      "counts": {
+        "station": 16,
+        "rail": 952,
+        "parallel": 990
+      },
+      "webgl": 2,
+      "stage": "pan",
+      "scenario": "typed-stop-protected-z12"
+    }
+  ]
+}
