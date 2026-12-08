@@ -36,3 +36,20 @@ test('both evidence histories are bounded and discard by identity',()=>{
  const s=witness.snapshot();assert.equal(s.droppedPending,1);assert.equal(s.droppedEvents,1);
  assert.deepEqual(s.pending.map(x=>x.asset),['b','c']);assert.deepEqual(s.events.map(x=>x.asset),['b','c']);
 });
+test('worker-route liveness survives eviction from the tile timeline',()=>{
+ const {witness,page,set}=harness(2);
+ const pending=witness.workerBegin();set(103);
+ const completed=witness.workerBegin();set(107);witness.workerEnd(completed,'fulfilled');
+ for(let i=0;i<4;i++){const asset=request();page.emit('request',asset);page.emit('requestfinished',asset)}
+ set(135);const s=witness.snapshot();
+ assert.ok(s.events.every(x=>x.kind.startsWith('asset-')));
+ assert.deepEqual(s.workerRoutes,{started:2,settled:1,failed:0,dropped:0,pending:[{id:pending,elapsedMs:35}]});
+ witness.workerEnd(pending,'failed');
+ assert.deepEqual(witness.snapshot().workerRoutes,{started:2,settled:2,failed:1,dropped:0,pending:[]});
+});
+test('worker route tracking bounds independent pending storage',()=>{
+ const {witness}=harness(2);const ids=[witness.workerBegin(),witness.workerBegin(),witness.workerBegin()];
+ witness.workerEnd(ids[0],'closing');
+ const s=witness.snapshot().workerRoutes;
+ assert.deepEqual(s,{started:3,settled:1,failed:0,dropped:1,pending:[{id:ids[1],elapsedMs:0},{id:ids[2],elapsedMs:0}]});
+});

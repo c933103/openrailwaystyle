@@ -1,7 +1,9 @@
 // Node-side evidence that never asks a stalled page to evaluate JavaScript.
 export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) {
  const root=new URL('data/mainline-reference/',base);
- const events=[],inFlight=new Map();let sequence=0,droppedEvents=0,droppedPending=0;
+ const events=[],inFlight=new Map(),workers=new Map();
+ let sequence=0,droppedEvents=0,droppedPending=0;
+ let workerStarted=0,workerSettled=0,workerFailed=0,workerDropped=0;
  const append=(kind,details={})=>{
   if(events.length===max){events.shift();droppedEvents++}
   events.push({kind,at:now(),...details});
@@ -43,9 +45,18 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
    page.on('close',()=>append('page-closed'));
    browser.on('disconnected',()=>append('browser-disconnected'));
   },
-  workerBegin(){const id=++sequence;append('blob-worker-start',{id});return id},
-  workerEnd(id,outcome){append('blob-worker-end',{id,outcome})},
+  workerBegin(){
+   const id=++sequence;workerStarted++;
+   if(workers.size===max){workers.delete(workers.keys().next().value);workerDropped++}
+   workers.set(id,now());append('blob-worker-start',{id});return id;
+  },
+  workerEnd(id,outcome){
+   workerSettled++;if(outcome==='failed')workerFailed++;
+   workers.delete(id);append('blob-worker-end',{id,outcome});
+  },
   snapshot(){return {profile,droppedEvents,droppedPending,events:[...events],
+   ...(workerStarted?{workerRoutes:{started:workerStarted,settled:workerSettled,failed:workerFailed,dropped:workerDropped,
+    pending:[...workers].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}),
    pending:[...inFlight.values()].map(({id,asset,at})=>({id,asset,elapsedMs:Math.max(0,now()-at)}))}}
  };
 }
