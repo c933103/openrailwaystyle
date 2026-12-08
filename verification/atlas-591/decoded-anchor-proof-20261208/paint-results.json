@@ -1,0 +1,297 @@
+{
+  "localOnly": true,
+  "webgl": {
+    "renderer": "webgl",
+    "engine": "chromium",
+    "version": "140.0.7339.0",
+    "receipts": [
+      {
+        "mx": 429.5,
+        "my": 313,
+        "railError": 6.466804979253141,
+        "parallelError": 23.491829805821396,
+        "counts": {
+          "station": 16,
+          "rail": 962,
+          "parallel": 976
+        },
+        "webgl": 2,
+        "stage": "initial",
+        "scenario": "platform-z16"
+      },
+      {
+        "mx": 429.4,
+        "my": 319.6,
+        "railError": 0.13343772019106837,
+        "parallelError": 16.891256006035803,
+        "counts": {
+          "station": 15,
+          "rail": 950,
+          "parallel": 976
+        },
+        "webgl": 2,
+        "stage": "initial",
+        "scenario": "typed-stop-z16"
+      },
+      {
+        "mx": 503.2857142857143,
+        "my": 348.5,
+        "railError": 0.03371509098434444,
+        "parallelError": 16.99866696289712,
+        "counts": {
+          "station": 14,
+          "rail": 967,
+          "parallel": 994
+        },
+        "webgl": 2,
+        "stage": "pan",
+        "scenario": "typed-stop-z16"
+      },
+      {
+        "mx": 428.8666666666667,
+        "my": 317.53333333333336,
+        "railError": 8.666003866335302,
+        "parallelError": 18.735570659869722,
+        "counts": {
+          "station": 15,
+          "rail": 974,
+          "parallel": 988
+        },
+        "webgl": 2,
+        "stage": "initial",
+        "scenario": "typed-stop-simplified-z12"
+      },
+      {
+        "mx": 428.8666666666667,
+        "my": 317.53333333333336,
+        "railError": 0.13800874537503205,
+        "parallelError": 18.735570659869722,
+        "counts": {
+          "station": 15,
+          "rail": 968,
+          "parallel": 988
+        },
+        "webgl": 2,
+        "stage": "initial",
+        "scenario": "typed-stop-protected-z12"
+      },
+      {
+        "mx": 497.4,
+        "my": 344.6,
+        "railError": 0.11306554039686034,
+        "parallelError": 18.48725841088043,
+        "counts": {
+          "station": 15,
+          "rail": 953,
+          "parallel": 992
+        },
+        "webgl": 2,
+        "stage": "pan",
+        "scenario": "typed-stop-protected-z12"
+      },
+      {
+        "mx": 428.875,
+        "my": 312.6875,
+        "railError": 4.983917759838562,
+        "parallelError": 23.58151019541208,
+        "counts": {
+          "station": 16,
+          "rail": 978,
+          "parallel": 988
+        },
+        "webgl": 2,
+        "stage": "initial",
+        "scenario": "protected-but-stale-z12"
+      },
+      {
+        "mx": 508.6,
+        "my": 344.4,
+        "railError": 4.6916964924839135,
+        "parallelError": 23.49335347432026,
+        "counts": {
+          "station": 15,
+          "rail": 974,
+          "parallel": 993
+        },
+        "webgl": 2,
+        "stage": "pan",
+        "scenario": "protected-but-stale-z12"
+      },
+      {
+        "mx": 428.875,
+        "my": 312.6875,
+        "railError": 3.8200082850041213,
+        "parallelError": 23.58151019541208,
+        "counts": {
+          "station": 16,
+          "rail": 974,
+          "parallel": 988
+        },
+        "webgl": 2,
+        "stage": "initial",
+        "scenario": "gated-simplified-z12"
+      },
+      {
+        "mx": 504.2857142857143,
+        "my": 342.5,
+        "railError": 4.035731487698797,
+        "parallelError": 23.503111148994208,
+        "counts": {
+          "station": 14,
+          "rail": 960,
+          "parallel": 992
+        },
+        "webgl": 2,
+        "stage": "pan",
+        "scenario": "gated-simplified-z12"
+      }
+    ]
+  },
+  "canvas": {
+    "renderer": "canvas",
+    "engine": "chromium",
+    "version": "140.0.7339.0",
+    "receipts": [
+      {
+        "mx": 429.57142857142856,
+        "my": 313.0952380952381,
+        "railError": 6.377717700014443,
+        "parallelError": 23.397001567573,
+        "counts": {
+          "station": 21,
+          "rail": 952,
+          "parallel": 977
+        },
+        "webgl": 0,
+        "stage": "initial",
+        "scenario": "platform-z16"
+      },
+      {
+        "mx": 429.3809523809524,
+        "my": 319.76190476190476,
+        "railError": 0.28947707782577936,
+        "parallelError": 16.729241948933804,
+        "counts": {
+          "station": 21,
+          "rail": 940,
+          "parallel": 977
+        },
+        "webgl": 0,
+        "stage": "initial",
+        "scenario": "typed-stop-z16"
+      },
+      {
+        "mx": 493.3809523809524,
+        "my": 344.76190476190476,
+        "railError": 0.28947707782577936,
+        "parallelError": 16.729241948933804,
+        "counts": {
+          "station": 21,
+          "rail": 958,
+          "parallel": 984
+        },
+        "webgl": 0,
+        "stage": "pan",
+        "scenario": "typed-stop-z16"
+      },
+      {
+        "mx": 428.85714285714283,
+        "my": 317.8095238095238,
+        "railError": 8.942379768808905,
+        "parallelError": 18.459258809726123,
+        "counts": {
+          "station": 21,
+          "rail": 975,
+          "parallel": 991
+        },
+        "webgl": 0,
+        "stage": "initial",
+        "scenario": "typed-stop-simplified-z12"
+      },
+      {
+        "mx": 428.85714285714283,
+        "my": 317.8095238095238,
+        "railError": 0.13826822353564694,
+        "parallelError": 18.474108194514542,
+        "counts": {
+          "station": 21,
+          "rail": 957,
+          "parallel": 987
+        },
+        "webgl": 0,
+        "stage": "initial",
+        "scenario": "typed-stop-protected-z12"
+      },
+      {
+        "mx": 492.85714285714283,
+        "my": 342.8095238095238,
+        "railError": 0.12311084683614126,
+        "parallelError": 18.459258809726123,
+        "counts": {
+          "station": 21,
+          "rail": 949,
+          "parallel": 980
+        },
+        "webgl": 0,
+        "stage": "pan",
+        "scenario": "typed-stop-protected-z12"
+      },
+      {
+        "mx": 428.90909090909093,
+        "my": 312.90909090909093,
+        "railError": 4.762636455371023,
+        "parallelError": 23.37516061676837,
+        "counts": {
+          "station": 22,
+          "rail": 971,
+          "parallel": 987
+        },
+        "webgl": 0,
+        "stage": "initial",
+        "scenario": "protected-but-stale-z12"
+      },
+      {
+        "mx": 492.90909090909093,
+        "my": 337.90909090909093,
+        "railError": 4.777835587929189,
+        "parallelError": 23.360353749903425,
+        "counts": {
+          "station": 22,
+          "rail": 963,
+          "parallel": 980
+        },
+        "webgl": 0,
+        "stage": "pan",
+        "scenario": "protected-but-stale-z12"
+      },
+      {
+        "mx": 428.90909090909093,
+        "my": 312.90909090909093,
+        "railError": 4.040935452285964,
+        "parallelError": 23.360353749903425,
+        "counts": {
+          "station": 22,
+          "rail": 975,
+          "parallel": 991
+        },
+        "webgl": 0,
+        "stage": "initial",
+        "scenario": "gated-simplified-z12"
+      },
+      {
+        "mx": 492.90909090909093,
+        "my": 337.90909090909093,
+        "railError": 4.040935452285964,
+        "parallelError": 23.360353749903425,
+        "counts": {
+          "station": 22,
+          "rail": 976,
+          "parallel": 984
+        },
+        "webgl": 0,
+        "stage": "pan",
+        "scenario": "gated-simplified-z12"
+      }
+    ]
+  }
+}
