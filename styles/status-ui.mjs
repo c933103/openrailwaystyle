@@ -1,5 +1,26 @@
-import {numericSpeed, referenceDetailEligible} from './map-model.mjs?v=20261208-optional-imagery-startup-1';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261208-optional-imagery-startup-1';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261208-live-style-diagnostics-1';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261208-live-style-diagnostics-1';
+
+import {layerVisibility} from './layer-semantics.mjs?v=20261208-live-style-diagnostics-1';
+
+// Snapshot only the ordered IDs, then read the actual live matching layers.
+// getStyle serializes every paint, filter and source; a timer or stale
+// allowlist is not needed to avoid that work here.
+export function* liveLayersMatching(map, include) {
+  for (const id of map.getLayersOrder()) {
+    if (!include(id)) continue;
+    const layer = map.getLayer(id);
+    if (layer) yield layer;
+  }
+}
+
+export function reconcileRailReference(map, settings, failed) {
+  for (const layer of liveLayersMatching(map, id => isNeutralRailReference({id}))) {
+    const visibility = failed && layerVisibility(layer,settings) ? 'visible' : 'none';
+    if (map.getLayoutProperty(layer.id,'visibility') !== visibility)
+      map.setLayoutProperty(layer.id,'visibility',visibility);
+  }
+}
 
 // Source-event reconciliation and the visible availability diagnostics.
 export function mapErrorMessage({railRecovery, stationFailures, errors, settings, terrain3DSelected}) {
@@ -51,7 +72,11 @@ export function updateMapStatus(context) {
   // Visible diagnostics make source availability inspectable without exposing
   // internal map objects or relying on a generic "loaded" flag.
   const features = map.queryRenderedFeatures();
-  const trackLayer = map.getStyle().layers.find(layer => layer.id === `${settings.mode}-tracks`);
+  const trackId = `${settings.mode}-tracks`, liveTrack = map.getLayer(trackId);
+  const trackLayer = liveTrack && {
+    type: liveTrack.type, minzoom: liveTrack.minzoom, maxzoom: liveTrack.maxzoom,
+    layout: {visibility: map.getLayoutProperty(trackId, 'visibility')},
+  };
   const reference = features.some(f => ['rail-basemap-reference','infrastructure-basemap-reference'].includes(f.layer?.id) && referenceDetailEligible(f, map.getZoom(), trackLayer));
   const detailed = features.some(f => f.layer?.id === `${settings.mode}-tracks` || f.layer?.id === `${settings.mode}-metro-overview` || settings.mode === 'service' && f.layer?.id === 'service-routes');
   const detailSource = settings.mode === 'owner' ? 'ownerRail' : settings.mode === 'axle' ? 'axleRail' : 'railway';
