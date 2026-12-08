@@ -1,6 +1,7 @@
 // Boundary/overlap regression with the real renderer and production polar bundle.
 // Ordinary-side GeoJSON and cap-side static tiles describe the same synthetic
 // features. No provider requests, acquisition or geographic coverage claim.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {launchBrowser} from './browser.mjs';
@@ -11,6 +12,7 @@ import {CAP_RADIUS, MERCATOR_LIMIT, encodeLine, toPolar} from '../styles/polar.m
 
 const world=JSON.parse(await readFile(new URL('../styles/world.style.json',import.meta.url),'utf8'));
 const ids=['background','water','context-transport-airport-area','building-footprints','building-outlines','context-transport-airport-runways','waterway','road-local'];
+const {script:mapLibreScript}=await readPackagedMapLibreAssets();
 const browser=await launchBrowser();
 const receipts=[];
 try {
@@ -59,7 +61,7 @@ try {
     });
     const style={version:8,transition:{duration:0,delay:0},projection:{type:'globe'},sources:{fixture:{type:'geojson',data:{type:'FeatureCollection',features},tolerance:0,maxzoom:22}},layers};
     await page.route('**/polar-parity.html',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><body style="margin:0"><div id="map" style="width:100vw;height:100vh"></div>
-      <script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script><script type="module">
+      <script src="${mapLibreScript}"></script><script type="module">
       import {PolarLayer} from './vendor/polar-layer.js';
       import {allowPolarCentres} from './globe-drag.mjs';
       window.background='map';window.terrain=false;
