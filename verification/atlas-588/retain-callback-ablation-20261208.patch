@@ -1,0 +1,40 @@
+--- scripts/check-atlas-first-rail-frame-browser.mjs
++++ scripts/check-atlas-first-rail-frame-browser.mjs
+@@ -56,7 +56,7 @@
+  const page=await ctx.newPage();
+  for(const [event,action] of [['requestfailed','failed'],['requestfinished','finished']])page.on(event,r=>{
+   const u=new URL(r.url());
+-  if(u.hostname==='openrailwaymap.app'&&primary(u.pathname))events.push({action,path:u.pathname,phase,at:performance.now(),cause:r.failure()?.errorText});
++  if(u.hostname==='openrailwaymap.app'&&primary(u.pathname))events.push({action,path:u.pathname,phase,at:performance.now(), timing:r.timing(), cause:r.failure()?.errorText});
+  });
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(mapURL,{waitUntil:'domcontentloaded'});
+@@ -79,7 +79,7 @@
+ const widths=[{width:1024,height:720},{width:450,height:800}];
+ const observation=[];
+ try{
+- for(const viewport of widths)for(const renderer of ['webgl','canvas'])for(let repeat=1;repeat<=Number(process.env.STARTUP_REPEATS??'1');repeat++){
++ for(const viewport of widths)for(const renderer of ['webgl'])for(let repeat=1;repeat<=Number(process.env.STARTUP_REPEATS??'1');repeat++){
+    // Derive the exact centre URL rather than guessing layer order.
+    const control=await open(renderer,viewport);
+    await waitUntil(()=>control.events.some(e=>e.action==='start'&&rail(e.path)&&e.path.endsWith('/16/32768/32768')),'centre source missing',13000);
+@@ -99,7 +99,7 @@
+    await trial.page.waitForFunction(()=>window.__firstRailFrame!==null,null,{timeout:12000});
+    const sample=await trial.page.evaluate(()=>{
+      const {release,raf,longTasks}=window.__baseline;
+-     return {release,first:window.__firstRailFrame,raf:raf.filter(t=>t>=release),longTasks:longTasks.filter(t=>t.start>=release)};
++     return {timeOrigin:performance.timeOrigin,release,first:window.__firstRailFrame,raf:raf.filter(t=>t>=release),longTasks:longTasks.filter(t=>t.start>=release)};
+    });
+    const png=await trial.page.locator(renderer==='canvas'?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas').screenshot();
+    const raster=spawnSync('python3',['-c',`import io,sys
+@@ -112,7 +112,9 @@
+    assert.ok(railInk>25,'the presented canvas must have rail-colored pixels');
+    assert.ok(sample.first>=sample.release);
+    assert.deepEqual(trial.errors,[]);
+-   const row={renderer,viewport,repeat,pre,target,railInk,sample,releaseToRailMs:sample.first-sample.release,
++   const targetTiming=trial.events.find(e=>e.action==='finished'&&e.path===target)?.timing;
++   const delivered=targetTiming?.responseEnd>=0?targetTiming.startTime+targetTiming.responseEnd-sample.timeOrigin:null;
++   const row={renderer,viewport,repeat,pre,targetTiming,responseToFirstMs:delivered===null?null:sample.first-delivered,target,railInk,sample,releaseToRailMs:sample.first-sample.release,
+      providerStarts:trial.events.filter(e=>e.action==='start').length,physicalTargetStarts:trial.events.filter(e=>e.action==='start'&&e.path===target).length,
+      physicalTargetFinishes:trial.events.filter(e=>e.action==='finished'&&e.path===target).length,browser:browser.version()};
+    observation.push(row);console.log(JSON.stringify(row));
