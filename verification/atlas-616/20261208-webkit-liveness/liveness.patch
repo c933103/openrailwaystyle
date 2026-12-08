@@ -1,0 +1,123 @@
+--- a/scripts/check-mainline-reference-browser.mjs
++++ b/scripts/check-mainline-reference-browser.mjs
+@@ -1,3 +1,4 @@
++import {execFile} from 'node:child_process';
+ import {withinDeadline,closeBrowser,armWatchdog} from './mainline-browser-deadlines.mjs';
+ import {mainlineRunnerWitness} from './mainline-runner-witness.mjs';
+ import {mainlineAtlasSample} from './mainline-atlas-sample.mjs';
+@@ -55,12 +56,37 @@
+ await mkdir('browser-review',{recursive:true});
+ // Compact world viewports permit an actual negative Mercator camera zoom;
+ // taller-than-world Mercator viewports clamp zoom upward in MapLibre.
+-for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
+- {name:'android',engine:'chromium',width:360,height:450},
+- {name:'safari',engine:'webkit',width:390,height:450}]){
++for(const profile of [{name:'safari',engine:'webkit',width:390,height:450}]){
+  checkpoint={phase:'profile setup',profile:profile.name};
+  const browser=await launchBrowser({engine:profile.engine}),page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});
+  const witness=mainlineRunnerWitness({base,profile:profile.name});witness.observe({browser,page});
++ const life=(type,data={})=>console.log('LIVENESS',JSON.stringify({type,at:new Date().toISOString(),checkpoint,...data}));
++ const neutralContext=await browser.newContext({viewport:{width:100,height:100}});
++ const neutral=await neutralContext.newPage();
++ await neutral.goto('data:text/html,<title>Atlas neutral process probe</title>');
++ for(const [kind,tab] of [['neutral',neutral],['map',page]]){
++  tab.on('console',msg=>{const t=msg.text();if(t.startsWith('ATLAS_LIVE '))life(kind+'-promoted',{value:t.slice(11)});});
++  tab.on('crash',()=>life(kind+'-crashed'));
++ }
++ await neutral.evaluate(()=>setInterval(()=>console.log('ATLAS_LIVE timer'),1000));
++ let neutralWaiting=false;
++ let mapWaiting=false;
++ const probe=setInterval(()=>{
++  life('node-heartbeat');
++  if(!neutralWaiting){
++   neutralWaiting=true;
++   neutral.evaluate(()=>document.title).then(value=>life('neutral-roundtrip',{value}),e=>life('neutral-error',{reason:e.name})).finally(()=>neutralWaiting=false);
++  }
++  if(!mapWaiting){
++   mapWaiting=true;
++   page.evaluate(()=>document.readyState).then(value=>life('map-roundtrip',{value}),e=>life('map-error',{reason:e.name})).finally(()=>mapWaiting=false);
++  }
++  execFile('ps',['-eo','pid,ppid,state,comm,wchan:28,time','--no-headers'],{timeout:800},(err,out)=>{
++   if(err){life('process-error',{reason:err.code});return;}
++   life('processes',{rows:out.split('\n').filter(row=>/MiniBrowser|WebKit|WebProcess|NetworkProcess|GPUProcess/i.test(row)).map(row=>row.trim())});
++  });
++ },1000);
++ probe.unref();
+  let closing=false,primaryError;
+  if(!published)await page.route(library,route=>route.fulfill(renderer.get(library)));
+  if(profile.engine==='webkit'){
+@@ -87,6 +113,7 @@
+  await page.route(new URL('mainline-test.html',base).href,route=>route.fulfill({contentType:'text/html',body:'<html><body></body></html>'}));
+  try{
+   await page.goto(new URL('mainline-test.html',base).href);
++  await page.evaluate(()=>setInterval(()=>console.log('ATLAS_LIVE timer'),1000));
+   await page.setContent(`<html><body style="margin:0"><div id="test-map" style="width:${profile.width}px;height:${profile.height}px"></div></body></html>`);
+   await page.addScriptTag({url:library});
+   await evaluate(page,async({layers,base,module})=>{
+@@ -160,64 +187,6 @@
+   await writeFile('browser-review/mainline-profile-failure.json',JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot()},null,2)+'\n');
+   await screenshot(page,{path:'browser-review/mainline-profile-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
+   throw error;
+- }finally{closing=true;await closeBrowser(page.context(),browser,{primaryError})}
+-}
+-const latencies=samples.map(s=>s.latencyMs).sort((a,b)=>a-b);
+-// Exercise the actual Atlas module and theme selection too. This catches a
+-// missing protocol registration or a runtime visibility override that the
+-// isolated renderer test cannot detect. External providers stay fixtures.
+-{
+- let primaryError;
+- checkpoint={phase:'actual Atlas setup'};
+- const browser=await launchBrowser(),context=await browser.newContext({viewport:{width:1000,height:700}});
+- await installEmptyMapProviders(context,base,{firstParty:'network'});
+- const page=await context.newPage(),c=controls.find(c=>c.name==='Japan–Tokyo');
+- const witness=mainlineRunnerWitness({base,profile:'actual-atlas'});witness.observe({browser,page});
+- const browserErrors=[];
+- page.on('console',message=>{if(message.type()==='error'){browserErrors.push(message.text().slice(0,2000));if(browserErrors.length>50)browserErrors.shift();}});
+- page.on('pageerror',error=>{browserErrors.push(error.message.slice(0,2000));if(browserErrors.length>50)browserErrors.shift();});
+- if(!published)await page.route(new URL('data/mainline-reference/**',base).href,route=>{
+-  const key=route.request().url().split('/data/mainline-reference/')[1],body=paths.get(key);
+-  return body?route.fulfill({body,contentType:key.endsWith('.gz')?'application/octet-stream':'application/json'}):route.fulfill({status:404,body:''});
+- });
+- await page.route('https://openrailwaymap.app/**',route=>route.fulfill({status:503,body:'explicit thematic-provider outage'}));
+- try{
+-  await page.goto(base+'?language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#6/35.68/139.75');
+-  await page.waitForSelector('body[data-map-ready="true"]',{timeout:90000});
+-  await evaluate(page,async()=>{window.atlasMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+-  for(const mode of ['infrastructure','speed','electrification','control','gauge','loading','axle','owner','service'])for(const zoom of [6,7]){
+-   checkpoint={phase:'actual Atlas mode',mode,zoom};
+-   await page.locator(`[data-mode="${mode}"]`).click();
+-   await evaluate(page,({center,zoom})=>{atlasMap.setProjection({type:'mercator'});atlasMap.jumpTo({center,zoom});},{center:c.center,zoom});
+-   // The Infrastructure view draws the reference in its own mapped-tag
+-   // colours; every other view draws the neutral strokes. Never both.
+-   const prefix=mode==='infrastructure'?'infrastructure-reference-':'rail-reference-';
+-   const shown=[`${prefix}main`,`${prefix}unknown`],hidden=[prefix==='rail-reference-'?'infrastructure-reference-main':'rail-reference-main'];
+-   const handle=await page.waitForFunction(mainlineAtlasSample,
+-    {ids:c.chainIdsByZoom[6],shown,hidden,zoom,settleMs:3000,token:`${mode}:${zoom}`},{timeout:30000});
+-   const sample=await handle.jsonValue();await handle.dispose();
+-   checkpoint.sample=sample;
+-   assert.deepEqual(sample.unstableDrops,[],`${mode} z${zoom}: reference disappeared after initial settling`);
+-   assert.deepEqual(sample.hidden,['none'],`${mode} z${zoom}: ${hidden[0]} must not draw in this view`);
+-   appSamples.push({mode,zoom,...sample});
+-  }
+-  await page.waitForFunction(mainlineOutageVisible,null,{timeout:30000});
+-  await screenshot(page,{path:'browser-review/mainline-actual-atlas-outage.png'});
+- }catch(error){
+-  primaryError=error;
+-  console.error('MAINLINE_ATLAS_FAILURE',JSON.stringify(checkpoint),error.stack||error.message);
+-  const runtime=await withinDeadline(()=>evaluate(page,mainlineAtlasDiagnostics),'Atlas failure diagnostics',5000)
+-   .catch(diagnosticError=>({diagnosticError:diagnosticError.message}));
+-  console.error('MAINLINE_ATLAS_STATE',JSON.stringify({runtime,browserErrors,runner:witness.snapshot()}));
+-  await writeFile('browser-review/mainline-atlas-failure.json',JSON.stringify({...checkpoint,message:error.message,stack:error.stack,runtime,browserErrors,runner:witness.snapshot()},null,2)+'\n');
+-  await screenshot(page,{path:'browser-review/mainline-atlas-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
+-  throw error;
+- }finally{await closeBrowser(context,browser,{primaryError})}
++ }finally{closing=true;await closeBrowser(page.context(),browser,{primaryError});clearInterval(probe)}
+ }
+-const report={scope:published?'Actual OSM generation; exact chain identities':'Synthetic renderer fixtures; no OSM completeness claim',assetBase:base,
+- generation:manifest.generation,samples,appSamples,profiles,assetRequests:profiles.reduce((n,p)=>n+p.assetRequests,0),
+- requestBytes:profiles.reduce((n,p)=>n+p.assetBytes,0),
+- timing:{medianMs:latencies[Math.floor(latencies.length*.5)],p95Ms:latencies[Math.floor(latencies.length*.95)]},providerRequests:0};
+-await writeFile('browser-review/mainline-reference.json',JSON.stringify(report,null,2)+'\n');
+-stopWatchdog();
+-console.log('PASS: independent reference with unavailable thematic provider',JSON.stringify({samples:samples.length,timing:report.timing,generation:manifest.generation}));
++console.log('WEBKIT_ISOLATED_COMPLETE',JSON.stringify({samples:samples.length,profiles}));stopWatchdog();

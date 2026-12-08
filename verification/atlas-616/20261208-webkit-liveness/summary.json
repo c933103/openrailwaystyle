@@ -1,0 +1,232 @@
+{
+  "two_page_probe_1": {
+    "complete": [
+      {
+        "samples": 280,
+        "profiles": [
+          {
+            "name": "safari",
+            "engine": "webkit",
+            "width": 390,
+            "height": 450,
+            "assetRequests": 465,
+            "assetBytes": 113997855,
+            "decodedTileBytes": 324202845,
+            "cachedTileBytes": 16415313
+          }
+        ]
+      }
+    ],
+    "exit": 0,
+    "last_started_case": {
+      "phase": "source readiness",
+      "profile": "safari",
+      "projection": "globe",
+      "name": "Sparse Australia–Kalgoorlie",
+      "zoom": 7,
+      "at": "2026-12-08T10:44:14.472Z"
+    },
+    "passed_cases": 280,
+    "case_latency": {
+      "mercator": {
+        "n": 140,
+        "median_ms": 358.0,
+        "p95_ms": 519,
+        "max_ms": 671
+      },
+      "globe": {
+        "n": 140,
+        "median_ms": 366.0,
+        "p95_ms": 936,
+        "max_ms": 1156
+      }
+    },
+    "last_success": {
+      "name": "Sparse Australia–Kalgoorlie",
+      "projection": "globe",
+      "zoom": 7,
+      "latencyMs": 86
+    },
+    "liveness": {
+      "node-heartbeat": 100,
+      "neutral-promoted": 100,
+      "neutral-roundtrip": 100,
+      "processes": 100,
+      "map-roundtrip": 100,
+      "map-promoted": 99
+    },
+    "failure": null,
+    "failure_evidence": {},
+    "case_log_sha256": "80a0fd901e86e0fb96e7383c2db38ebf6ac1b28e27e54f69bfb9d4eff0cfcc56"
+  },
+  "two_page_probe_2": {
+    "complete": [
+      {
+        "samples": 280,
+        "profiles": [
+          {
+            "name": "safari",
+            "engine": "webkit",
+            "width": 390,
+            "height": 450,
+            "assetRequests": 463,
+            "assetBytes": 113791611,
+            "decodedTileBytes": 323674769,
+            "cachedTileBytes": 16415313
+          }
+        ]
+      }
+    ],
+    "exit": 0,
+    "last_started_case": {
+      "phase": "source readiness",
+      "profile": "safari",
+      "projection": "globe",
+      "name": "Sparse Australia–Kalgoorlie",
+      "zoom": 7,
+      "at": "2026-12-08T10:46:09.257Z"
+    },
+    "passed_cases": 280,
+    "case_latency": {
+      "mercator": {
+        "n": 140,
+        "median_ms": 353.0,
+        "p95_ms": 508,
+        "max_ms": 723
+      },
+      "globe": {
+        "n": 140,
+        "median_ms": 366.0,
+        "p95_ms": 970,
+        "max_ms": 1043
+      }
+    },
+    "last_success": {
+      "name": "Sparse Australia–Kalgoorlie",
+      "projection": "globe",
+      "zoom": 7,
+      "latencyMs": 65
+    },
+    "liveness": {
+      "node-heartbeat": 99,
+      "neutral-promoted": 98,
+      "neutral-roundtrip": 99,
+      "processes": 99,
+      "map-roundtrip": 99,
+      "map-promoted": 97
+    },
+    "failure": null,
+    "failure_evidence": {},
+    "case_log_sha256": "9e021df464418ccf2e3d36ac7a79d076e33d0df9ebf514bb1f257cad6215ce2f"
+  },
+  "process_only_probe": {
+    "complete": [
+      {
+        "samples": 280,
+        "profiles": [
+          {
+            "name": "safari",
+            "engine": "webkit",
+            "width": 390,
+            "height": 450,
+            "assetRequests": 465,
+            "assetBytes": 114118049,
+            "decodedTileBytes": 324568760,
+            "cachedTileBytes": 16415313
+          }
+        ]
+      }
+    ],
+    "exit": 0,
+    "last_started_case": {
+      "phase": "source readiness",
+      "profile": "safari",
+      "projection": "globe",
+      "name": "Sparse Australia–Kalgoorlie",
+      "zoom": 7,
+      "at": "2026-12-08T10:47:51.622Z"
+    },
+    "passed_cases": 280,
+    "case_latency": {
+      "mercator": {
+        "n": 140,
+        "median_ms": 358.0,
+        "p95_ms": 504,
+        "max_ms": 651
+      },
+      "globe": {
+        "n": 140,
+        "median_ms": 363.0,
+        "p95_ms": 938,
+        "max_ms": 1118
+      }
+    },
+    "last_success": {
+      "name": "Sparse Australia–Kalgoorlie",
+      "projection": "globe",
+      "zoom": 7,
+      "latencyMs": 62
+    },
+    "liveness": {
+      "os": 98
+    },
+    "failure": null,
+    "failure_evidence": {},
+    "case_log_sha256": "e1b028a4b59432e7102b4cb0e66f99166f52f1c4085c338b54954dde988de56b"
+  },
+  "process_only_repeat": {
+    "complete": [
+      {
+        "samples": 280,
+        "profiles": [
+          {
+            "name": "safari",
+            "engine": "webkit",
+            "width": 390,
+            "height": 450,
+            "assetRequests": 464,
+            "assetBytes": 113894733,
+            "decodedTileBytes": 323938807,
+            "cachedTileBytes": 16415313
+          }
+        ]
+      }
+    ],
+    "exit": 0,
+    "last_started_case": {
+      "phase": "source readiness",
+      "profile": "safari",
+      "projection": "globe",
+      "name": "Sparse Australia–Kalgoorlie",
+      "zoom": 7,
+      "at": "2026-12-08T10:49:34.117Z"
+    },
+    "passed_cases": 280,
+    "case_latency": {
+      "mercator": {
+        "n": 140,
+        "median_ms": 353.0,
+        "p95_ms": 494,
+        "max_ms": 613
+      },
+      "globe": {
+        "n": 140,
+        "median_ms": 367.5,
+        "p95_ms": 932,
+        "max_ms": 1052
+      }
+    },
+    "last_success": {
+      "name": "Sparse Australia–Kalgoorlie",
+      "projection": "globe",
+      "zoom": 7,
+      "latencyMs": 96
+    },
+    "liveness": {
+      "os": 99
+    },
+    "failure": null,
+    "failure_evidence": {},
+    "case_log_sha256": "8ca2e6051034810a9623f0d27acb5fafe56c27fec30f1c072e4161962d99d3f5"
+  }
+}
