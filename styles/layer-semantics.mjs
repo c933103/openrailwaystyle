@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261208-live-style-diagnostics-1';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261208-visible-rail-first-1';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
