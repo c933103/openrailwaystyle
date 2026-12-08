@@ -1,0 +1,247 @@
+[
+  {
+    "scenario": 0,
+    "stage": "initial",
+    "counts": {
+      "marker": {
+        "n": 32,
+        "x": 13424,
+        "y": 8816,
+        "minX": 417,
+        "minY": 273,
+        "maxX": 422,
+        "maxY": 278
+      },
+      "rail": {
+        "n": 2068,
+        "x": 874004,
+        "y": 570042,
+        "minX": 160,
+        "minY": 274,
+        "maxX": 784,
+        "maxY": 297
+      },
+      "traditional": {
+        "n": 123,
+        "x": 49879,
+        "y": 41917,
+        "minX": 399,
+        "minY": 320,
+        "maxX": 413,
+        "maxY": 362
+      },
+      "horizontal": {
+        "n": 0,
+        "x": 0,
+        "y": 0,
+        "minX": 820,
+        "minY": 550,
+        "maxX": -1,
+        "maxY": -1
+      }
+    },
+    "mx": 419.5,
+    "my": 275.5,
+    "dx": -13.979674796747986,
+    "dy": 65.28861788617888,
+    "verticalHeight": 42,
+    "verticalWidth": 14,
+    "onRail": true
+  },
+  {
+    "scenario": 1,
+    "stage": "initial",
+    "counts": {
+      "marker": {
+        "n": 32,
+        "x": 13424,
+        "y": 8816,
+        "minX": 417,
+        "minY": 273,
+        "maxX": 422,
+        "maxY": 278
+      },
+      "rail": {
+        "n": 2068,
+        "x": 874004,
+        "y": 570042,
+        "minX": 160,
+        "minY": 274,
+        "maxX": 784,
+        "maxY": 297
+      },
+      "traditional": {
+        "n": 119,
+        "x": 51659,
+        "y": 40604,
+        "minX": 428,
+        "minY": 320,
+        "maxX": 442,
+        "maxY": 362
+      },
+      "horizontal": {
+        "n": 131,
+        "x": 51843,
+        "y": 41074,
+        "minX": 369,
+        "minY": 307,
+        "maxX": 417,
+        "maxY": 318
+      }
+    },
+    "mx": 419.5,
+    "my": 275.5,
+    "dx": 14.609243697478973,
+    "dy": 65.71008403361344,
+    "verticalHeight": 42,
+    "verticalWidth": 14,
+    "onRail": true
+  },
+  {
+    "scenario": 2,
+    "stage": "initial",
+    "counts": {
+      "marker": {
+        "n": 32,
+        "x": 13424,
+        "y": 8816,
+        "minX": 417,
+        "minY": 273,
+        "maxX": 422,
+        "maxY": 278
+      },
+      "rail": {
+        "n": 2068,
+        "x": 874004,
+        "y": 570042,
+        "minX": 160,
+        "minY": 274,
+        "maxX": 784,
+        "maxY": 297
+      },
+      "traditional": {
+        "n": 118,
+        "x": 54674,
+        "y": 43136,
+        "minX": 457,
+        "minY": 344,
+        "maxX": 471,
+        "maxY": 386
+      },
+      "horizontal": {
+        "n": 451,
+        "x": 184850,
+        "y": 147027,
+        "minX": 342,
+        "minY": 307,
+        "maxX": 464,
+        "maxY": 346
+      }
+    },
+    "mx": 419.5,
+    "my": 275.5,
+    "dx": 43.838983050847446,
+    "dy": 90.0593220338983,
+    "verticalHeight": 42,
+    "verticalWidth": 14,
+    "onRail": true
+  },
+  {
+    "scenario": 3,
+    "stage": "initial",
+    "counts": {
+      "marker": {
+        "n": 32,
+        "x": 13424,
+        "y": 8816,
+        "minX": 417,
+        "minY": 273,
+        "maxX": 422,
+        "maxY": 278
+      },
+      "rail": {
+        "n": 2068,
+        "x": 874004,
+        "y": 570042,
+        "minX": 160,
+        "minY": 274,
+        "maxX": 784,
+        "maxY": 297
+      },
+      "traditional": {
+        "n": 117,
+        "x": 41681,
+        "y": 38507,
+        "minX": 350,
+        "minY": 308,
+        "maxX": 364,
+        "maxY": 350
+      },
+      "horizontal": {
+        "n": 438,
+        "x": 189123,
+        "y": 137700,
+        "minX": 368,
+        "minY": 295,
+        "maxX": 490,
+        "maxY": 334
+      }
+    },
+    "mx": 419.5,
+    "my": 275.5,
+    "dx": -63.25213675213678,
+    "dy": 53.61965811965814,
+    "verticalHeight": 42,
+    "verticalWidth": 14,
+    "onRail": true
+  },
+  {
+    "scenario": 4,
+    "stage": "initial",
+    "counts": {
+      "marker": {
+        "n": 32,
+        "x": 13424,
+        "y": 8816,
+        "minX": 417,
+        "minY": 273,
+        "maxX": 422,
+        "maxY": 278
+      },
+      "rail": {
+        "n": 2068,
+        "x": 874004,
+        "y": 570042,
+        "minX": 160,
+        "minY": 274,
+        "maxX": 784,
+        "maxY": 297
+      },
+      "traditional": {
+        "n": 123,
+        "x": 49879,
+        "y": 47821,
+        "minX": 399,
+        "minY": 368,
+        "maxX": 413,
+        "maxY": 410
+      },
+      "horizontal": {
+        "n": 543,
+        "x": 228987,
+        "y": 172770,
+        "minX": 317,
+        "minY": 306,
+        "maxX": 522,
+        "maxY": 342
+      }
+    },
+    "mx": 419.5,
+    "my": 275.5,
+    "dx": -13.979674796747986,
+    "dy": 113.28861788617888,
+    "verticalHeight": 42,
+    "verticalWidth": 14,
+    "onRail": true
+  }
+]
