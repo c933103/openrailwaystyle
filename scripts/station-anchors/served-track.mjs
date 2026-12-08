@@ -12,6 +12,7 @@ const modesForWay = new Map([
 ]);
 export const activeTrack = e => e.type==='way' && modesForWay.has(e.tags?.railway) && active(e);
 const taggedRailModes = tags => railModes.filter(k => tags?.[k]==='yes');
+const knownVersion = v => Number.isSafeInteger(v) && v > 0;
 const coordinate = e => Number.isFinite(e.lat) && Math.abs(e.lat)<=90 && Number.isFinite(e.lon) && Math.abs(e.lon)<=180;
 export async function buildServedTrack(stations, rawAreas, readStopNodes, readWays) {
  const inventory = new Map();
@@ -35,7 +36,11 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
   for(const id of new Set(e.nodes??[])) {
    if(!refs.has(id))continue;
    const ways=waysByStop.get(id)??new Map();
-   ways.set(e.id,e.tags.railway); waysByStop.set(id,ways);
+   const current=ways.get(e.id);
+   // Duplicate records cannot establish an exact serving version.
+   if(current) current.conflicting=true;
+   else ways.set(e.id,{kind:e.tags.railway,version:e.version,conflicting:false});
+   waysByStop.set(id,ways);
   }
  }
  const findings = new Map();
@@ -52,10 +57,13 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
    const railModes=taggedRailModes(stop.tags);
    if(!railModes.length && ['bus','trolleybus','ferry','aerialway'].some(k=>stop.tags?.[k]==='yes'))continue;
    if(!active(stop))continue;
-   const paths=[...(waysByStop.get(s.ref)??[])].filter(([,kind]) => !railModes.length || railModes.some(mode=>modesForWay.get(kind).includes(mode)));
-   if(stop.tags?.public_transport==='stop_position' && coordinate(stop) && paths.length) {
+   const paths=[...(waysByStop.get(s.ref)??[])].filter(([,way]) => !railModes.length || railModes.some(mode=>modesForWay.get(way.kind).includes(mode)))
+    .sort(([a],[b])=>a-b);
+   if(paths.some(([,way])=>way.conflicting||!knownVersion(way.version))) {f.incomplete=true;continue;}
+   if(stop.tags?.public_transport==='stop_position' && coordinate(stop) && knownVersion(stop.version) && paths.length) {
     f.stops.set(s.ref,{stopId:'node-'+s.ref,coordinates:[stop.lon,stop.lat],
-      railWayIds:paths.map(([id])=>id).sort((a,b)=>a-b).map(id=>'way-'+id)});
+      stopVersion:stop.version,railWayIds:paths.map(([id])=>'way-'+id),
+      wayVersions:Object.fromEntries(paths.map(([id,way])=>['way-'+id,way.version]))});
    } else if(railModes.length||stop.tags?.railway==='stop'||paths.length) f.incomplete=true;
   }
  }

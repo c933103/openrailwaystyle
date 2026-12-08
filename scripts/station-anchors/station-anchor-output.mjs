@@ -59,11 +59,13 @@ export async function buildStationAnchorOutput({index,plan,report,directory,stat
  const stations=[];
  for(const [id,a] of [...verified.anchors].sort(([a],[b])=>cmp(a,b))){
   const source=staged.anchors.get(id);
-  if(!source||source.stopId!==a.stopId||source.coordinates.some((x,i)=>x!==a.coordinates[i])
-   ||!a.railWayIds.length||a.railWayIds.some(w=>!source.railWayIds.includes(w))) throw Error('Final graph proof changed anchor identity');
-  stations.push({id,coordinates:a.coordinates,stop:a.stopId,ways:[...a.railWayIds].sort(cmp)});
+  if(!source||source.sourceVersion!==a.sourceVersion||source.stopId!==a.stopId||source.stopVersion!==a.stopVersion||source.coordinates.some((x,i)=>x!==a.coordinates[i])
+   ||!a.railWayIds.length||a.railWayIds.some(w=>!source.railWayIds.includes(w)||source.wayVersions[w]!==a.wayVersions?.[w])) throw Error('Final graph proof changed anchor identity');
+  const ways=[...a.railWayIds].sort(cmp);
+  stations.push({id,stationVersion:a.sourceVersion,coordinates:a.coordinates,stop:a.stopId,stopVersion:a.stopVersion,
+    ways,wayVersions:Object.fromEntries(ways.map(w=>[w,a.wayVersions[w]]))});
  }
  if(!stations.length)return {data:null,count:0,skipped,reason:'no-final-track-proof'};
- const json=JSON.stringify({schema:1,assembly:report.index,stationSha256:hash(stationSnapshot),stations})+'\n';
+ const json=JSON.stringify({schema:2,assembly:report.index,stationSha256:hash(stationSnapshot),stations})+'\n';
  return {data:gzipSync(json,{level:6}),count:stations.length,skipped};
 }

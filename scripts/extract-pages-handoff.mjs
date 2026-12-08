@@ -26,7 +26,7 @@ export function inputIdentity(index, builder, polar, stationAnchors = null) {
 // not require a new Pages deployment. Added, removed or changed proof does.
 export function stationAnchorIdentity(bytes) {
   const {schema,stationSha256,stations}=JSON.parse(gunzipSync(bytes,{maxOutputLength:96*1024*1024}));
-  if(schema!==1||!sha256.test(stationSha256)||!Array.isArray(stations))throw Error('Invalid station anchor output');
+  if(schema!==2||!sha256.test(stationSha256)||!Array.isArray(stations))throw Error('Invalid station anchor output');
   return hash({schema,stationSha256,stations});
 }
 
