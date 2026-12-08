@@ -1,0 +1,98 @@
+{
+  "sw-first-path": [
+    {
+      "leg": "drag-out",
+      "region_sha256": "60ec469f906e198220a57e83950accce64bc68f97879f5b7b65cf5c0815ad65f",
+      "rail_ink": 4092,
+      "provider_requests": 15
+    },
+    {
+      "leg": "drag-back",
+      "region_sha256": "4662036138b30c1a88972d6aaece3b7ed503b2c3662625e64cfe5e1768f21e46",
+      "rail_ink": 4091,
+      "provider_requests": 0
+    },
+    {
+      "leg": "fractional-zoom",
+      "region_sha256": "aa897f0fd0e9d085f983fa98e02a6694275d25d1d88eebcdacfb39e3c78d21e4",
+      "rail_ink": 4090,
+      "provider_requests": 0
+    },
+    {
+      "leg": "threshold-zoom",
+      "region_sha256": "5c343fc9b63247f390287731a42ae39935aae6038ef1e990994d5d1aa5c3dfb2",
+      "rail_ink": 4909,
+      "provider_requests": 16
+    },
+    {
+      "leg": "detail-plus-one",
+      "region_sha256": "5c343fc9b63247f390287731a42ae39935aae6038ef1e990994d5d1aa5c3dfb2",
+      "rail_ink": 4909,
+      "provider_requests": 64
+    }
+  ],
+  "sw-repeat-path": [
+    {
+      "leg": "drag-out",
+      "region_sha256": "60ec469f906e198220a57e83950accce64bc68f97879f5b7b65cf5c0815ad65f",
+      "rail_ink": 4092,
+      "provider_requests": 0
+    },
+    {
+      "leg": "drag-back",
+      "region_sha256": "4662036138b30c1a88972d6aaece3b7ed503b2c3662625e64cfe5e1768f21e46",
+      "rail_ink": 4091,
+      "provider_requests": 0
+    },
+    {
+      "leg": "fractional-zoom",
+      "region_sha256": "aa897f0fd0e9d085f983fa98e02a6694275d25d1d88eebcdacfb39e3c78d21e4",
+      "rail_ink": 4090,
+      "provider_requests": 0
+    },
+    {
+      "leg": "threshold-zoom",
+      "region_sha256": "5c343fc9b63247f390287731a42ae39935aae6038ef1e990994d5d1aa5c3dfb2",
+      "rail_ink": 4909,
+      "provider_requests": 0
+    },
+    {
+      "leg": "detail-plus-one",
+      "region_sha256": "5c343fc9b63247f390287731a42ae39935aae6038ef1e990994d5d1aa5c3dfb2",
+      "rail_ink": 4909,
+      "provider_requests": 0
+    }
+  ],
+  "sw-shell-connection-drop": [
+    {
+      "leg": "drag-out",
+      "region_sha256": "60ec469f906e198220a57e83950accce64bc68f97879f5b7b65cf5c0815ad65f",
+      "rail_ink": 4092,
+      "provider_requests": 15
+    },
+    {
+      "leg": "drag-back",
+      "region_sha256": "4662036138b30c1a88972d6aaece3b7ed503b2c3662625e64cfe5e1768f21e46",
+      "rail_ink": 4091,
+      "provider_requests": 0
+    },
+    {
+      "leg": "fractional-zoom",
+      "region_sha256": "aa897f0fd0e9d085f983fa98e02a6694275d25d1d88eebcdacfb39e3c78d21e4",
+      "rail_ink": 4090,
+      "provider_requests": 0
+    },
+    {
+      "leg": "threshold-zoom",
+      "region_sha256": "5c343fc9b63247f390287731a42ae39935aae6038ef1e990994d5d1aa5c3dfb2",
+      "rail_ink": 4909,
+      "provider_requests": 16
+    },
+    {
+      "leg": "detail-plus-one",
+      "region_sha256": "5c343fc9b63247f390287731a42ae39935aae6038ef1e990994d5d1aa5c3dfb2",
+      "rail_ink": 4909,
+      "provider_requests": 64
+    }
+  ]
+}

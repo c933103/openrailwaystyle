@@ -1,0 +1,88 @@
+[
+  {
+    "stage": "install",
+    "http": 200,
+    "startup_roi_sha256": "f8dc0403d62fc317d05d649c95806938404d83628766e7dbddbf588aabc065a0",
+    "rail_ink": 2634,
+    "station_observed": true,
+    "with_ui": {
+      "bounds": [
+        38,
+        414,
+        208,
+        642
+      ],
+      "pixels": 144
+    },
+    "map_only": {
+      "bounds": null,
+      "pixels": 0
+    },
+    "drops": []
+  },
+  {
+    "stage": "sw-online",
+    "http": 200,
+    "startup_roi_sha256": "57ec7c05018ec8c41401f1cc7ffc6bbf722df394e9c37a5322603fe7875c35f5",
+    "rail_ink": 2634,
+    "station_observed": true,
+    "with_ui": {
+      "bounds": null,
+      "pixels": 0
+    },
+    "map_only": {
+      "bounds": null,
+      "pixels": 0
+    },
+    "drops": []
+  },
+  {
+    "stage": "sw-drop-nav",
+    "http": 200,
+    "startup_roi_sha256": "57ec7c05018ec8c41401f1cc7ffc6bbf722df394e9c37a5322603fe7875c35f5",
+    "rail_ink": 2634,
+    "station_observed": true,
+    "with_ui": {
+      "bounds": null,
+      "pixels": 0
+    },
+    "map_only": {
+      "bounds": null,
+      "pixels": 0
+    },
+    "drops": [
+      "/"
+    ]
+  },
+  {
+    "stage": "sw-drop-all",
+    "http": 200,
+    "startup_roi_sha256": "f8dc0403d62fc317d05d649c95806938404d83628766e7dbddbf588aabc065a0",
+    "rail_ink": 2634,
+    "station_observed": true,
+    "with_ui": {
+      "bounds": [
+        38,
+        414,
+        652,
+        705
+      ],
+      "pixels": 8234
+    },
+    "map_only": {
+      "bounds": null,
+      "pixels": 0
+    },
+    "drops": [
+      "/",
+      "/data/aerialways/index.json",
+      "/data/conveying/index.json",
+      "/data/service-routes/frequency-manifest.json",
+      "/data/station-points/manifest.json",
+      "/data/street-running/index.json",
+      "/data/traction/signals/index.json",
+      "/imagery-config.json",
+      "/sw.js"
+    ]
+  }
+]
