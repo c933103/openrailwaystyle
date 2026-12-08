@@ -153,9 +153,9 @@ try {
     };
     return {context,page,button,expectProjection,go,errors};
   };
-  const same = await open();
-  await same.expectProjection(true);
-  const sampleMatrix = await same.page.evaluate(async () => {
+  const probe = await open();
+  await probe.expectProjection(true);
+  const sampleMatrix = await probe.page.evaluate(async () => {
     const {map} = await import(document.querySelector('script[type="module"]').src);
     const sample = map.unproject;
     const cases = [
@@ -189,6 +189,13 @@ try {
   assert.equal(sampleMatrix.at(-1).samples,0,'world zoom does not sample the viewport');
   for (const row of sampleMatrix.slice(1,-1)) assert.ok(row.samples>=61&&row.samples<=121,JSON.stringify(row));
   console.log('PASS: viewport sample parity and call counts',JSON.stringify(sampleMatrix));
+  // The viewport probes jump through pitched and polar cameras and enqueue
+  // terrain/provider work. Don't keep that renderer (or its persisted camera)
+  // in the separate test of a new browsing session's manual choice.
+  assert.deepEqual(probe.errors,[]);
+  await probe.context.close();
+  const same = await open();
+  await same.expectProjection(true);
   await same.go(6);
   await same.expectProjection(false);
   await same.go(2);
