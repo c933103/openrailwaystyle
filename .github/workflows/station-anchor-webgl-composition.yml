@@ -1,0 +1,42 @@
+name: Compare native station composition in WebGL
+on:
+  push:
+    branches: [evidence-591-webgl-paint-result-20261208]
+    paths:
+      - '.github/workflows/station-anchor-webgl-composition.yml'
+      - 'verification/atlas-591/webgl-anchor-cause-20261208/native-station-compose.mjs'
+      - 'verification/atlas-591/webgl-anchor-cause-20261208/check-composed-station-browser.mjs'
+permissions:
+  contents: read
+jobs:
+  paired-station-paint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Compare untouched and trial MapLibre with identical fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir=verification/atlas-591/webgl-anchor-cause-20261208
+          mkdir -p label-evidence/{stock,patched}
+          git rev-parse HEAD > label-evidence/commit.txt
+          sha256sum styles/vendor/maplibre-gl-5.24.0-atlas.7.js > label-evidence/browser-sha256.txt
+          node "$dir/check-station-compose-native.mjs" styles/vendor/maplibre-gl-5.24.0-atlas.7.js | tee label-evidence/native.json
+          node "$dir/check-native-anchor-bridge.mjs" styles/vendor/maplibre-gl-5.24.0-atlas.7.js | tee label-evidence/bridge.json
+          ATLAS_LABEL_EVIDENCE_DIR=label-evidence/stock node "$dir/check-composed-station-browser.mjs" | tee label-evidence/stock.json
+          ATLAS_LABEL_EVIDENCE_DIR=label-evidence/patched node "$dir/check-composed-station-browser.mjs" --patched | tee label-evidence/patched.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-composition-paired-fixture
+          path: label-evidence/
