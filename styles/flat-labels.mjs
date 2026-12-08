@@ -1,6 +1,6 @@
 import {flatMongolianLayout} from './flat-mongolian-label.mjs';
 import {TRACK_BADGES} from './map-model.mjs';
-import {hasMongolian} from './mongolian-text.mjs';
+import {hasMongolian,mongolianSegments} from './mongolian-text.mjs';
 import {featureFilter,latest,normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
 
 const curatedOverview = id => /^station-major-[3-6]-names$/.test(id);
@@ -286,6 +286,39 @@ function flatMeasuredLines(context,text,maxWidth) {
   return {lines,widths};
 }
 
+// Station scripts share the stop reference rather than the outer text box.
+// Position the traditional column first as if it stood on its own. Other
+// script runs grow away from it on the selected side and cannot move it.
+function flatStationScriptPlacement(context,text,label,font,mongolianFont){
+  const {size,maxWidth}=label,lineHeight=size*1.2;
+  const blocks=text.split(/\r?\n/).map(line=>mongolianSegments(line));
+  const collect=vertical=>blocks.map(parts=>parts.filter(part=>part.mongolian===vertical)
+    .map(part=>part.text.trim()).filter(Boolean).join(' ')).filter(Boolean).join('\n');
+  const traditional=collect(true), horizontal=collect(false);
+  if(!traditional||!horizontal)return null;
+  const vertical=flatMongolianLayout(context,traditional,size,font,mongolianFont,maxWidth);
+  if(!vertical)return null;
+  const {lines,widths}=flatMeasuredLines(context,horizontal,maxWidth*size);
+  const width=Math.max(...widths),height=lines.length*lineHeight;
+  if(!(width>0))return null;
+  return {vertical,width,height,lines,widths,lineHeight,font};
+}
+
+function placeStationScripts(split,x,y,sideX,sideY,size){
+  const {vertical,width,height,lines,widths,lineHeight,font}=split;
+  const gap=size*.35;
+  const onRight=sideX>0;
+  const horizontalX=onRight?vertical.width+gap:-width-gap;
+  const horizontalY=sideY<0?vertical.height-height:sideY>0?0:(vertical.height-height)/2;
+  const pieces=[...vertical.pieces,...lines.map((text,i)=>{
+    const left=horizontalX+(onRight?0:width-widths[i]),top=horizontalY+i*lineHeight;
+    return {text,x:left,y:top+lineHeight/2,font,rotated:false,
+      rect:{left,right:left+widths[i],top,bottom:top+lineHeight}};
+  })];
+  return {layout:{pieces},left:x+Math.min(0,horizontalX),right:x+Math.max(vertical.width,horizontalX+width),
+    top:y+Math.min(0,horizontalY),bottom:y+Math.max(vertical.height,horizontalY+height)};
+}
+
 export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSymbol=()=>{},getMongolianFont=()=>null,getCjkFont=()=>null,overviewLanguage}={}) {
   const acceptedStationIdsByWorld=new Map();
   const cell=64,buckets=new Map(), counts=new Map(),drawn=[];
@@ -372,8 +405,11 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
           continue;
         }
         const mongolian=hasMongolian(text);
-        const layout=mongolian?flatMongolianLayout(context,text,size,context.font,
-          getMongolianFont(text,size),label.maxWidth):null;
+        const mongolianFont=mongolian?getMongolianFont(text,size):null;
+        const stationPoint=mongolianFont&&label.angle===undefined&&/^station-.+-names$/.test(id)&&typedStationId(objectId);
+        const scriptSplit=stationPoint?flatStationScriptPlacement(context,text,label,context.font,mongolianFont):null;
+        const layout=scriptSplit?.vertical??(mongolian?flatMongolianLayout(context,text,size,context.font,
+          mongolianFont,label.maxWidth):null);
         // Don't flash a horizontally rendered Mongolian label while its
         // font loads. Icons and non-Mongolian labels need not wait.
         if(mongolian&&!layout){if(icon){pushIcon();count++;}continue;}
@@ -415,14 +451,17 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
           const radial=!onLine&&label.variable?.length?(label.radial??0)*size:0;
           const x=px+(ox*cs-oy*sn)*size+(sideX-1)*width/2+sideX*radial;
           const y=py+(ox*sn+oy*cs)*size+(sideY-1)*height/2+sideY*radial;
-          if(x+width<=0||x>=camera.width||y+height<=0||y>=camera.height) continue;
-          const hits=layout?layout.pieces.filter(piece=>piece.text.trim()).map(({rect})=>({
+          const splitPlacement=scriptSplit?placeStationScripts(scriptSplit,x,y,sideX,sideY,size):null;
+          const actualLayout=splitPlacement?.layout??layout;
+          const extent=splitPlacement??{left:x,right:x+width,top:y,bottom:y+height};
+          if(extent.right<=0||extent.left>=camera.width||extent.bottom<=0||extent.top>=camera.height)continue;
+          const hits=actualLayout?actualLayout.pieces.filter(piece=>piece.text.trim()).map(({rect})=>({
             left:x+rect.left,right:x+rect.right,top:y+rect.top,bottom:y+rect.bottom,
           })):[{left:x,right:x+width,top:y,bottom:y+height}];
           const rects=hits.map(rect=>({left:rect.left-margin,right:rect.right+margin,top:rect.top-margin,bottom:rect.bottom+margin}));
           if(!label.allow&&rects.some(collides))continue;
           if(!label.ignore)for(const rect of rects)add(rect);
-          drawn.push({label,lines,widths,width,x,y,lineHeight,font:context.font,layout});
+          drawn.push({label,lines,widths,width,x,y,lineHeight,font:context.font,layout:actualLayout});
           textRects=hits;
           if(curated && overviewLanguage && props?.atlas_language===overviewLanguage &&
              typeof props.atlas_name==='string' && props.atlas_name.trim() && hits.length){
