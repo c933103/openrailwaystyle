@@ -1,8 +1,8 @@
 # MapLibre bounded runtime repairs
 
-Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.6.js`: the official MapLibre GL
-JS 5.24.0 distribution with ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
-label shaping repair described at the end of this document, and the attribution fix from upstream commit
+Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.7.js`: the official MapLibre GL
+JS 5.24.0 distribution with symbol retirement invalidation, ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
+label shaping repair described below, and the attribution fix from upstream commit
 [`1da69f3cd913a39fa948708e01478663bf48bc27`](https://github.com/maplibre/maplibre-gl-js/commit/1da69f3cd913a39fa948708e01478663bf48bc27).
 This is a locally patched 5.24.0 runtime, **not** the official 6.4.1 release.
 The public upstream advisory is
@@ -36,7 +36,7 @@ is installed by the application on its own painter instance. It does not change
 these bounded distribution repairs.
 
 The shared `backportMapLibre524` helper checks both hashes and the unique
-replacement count. Only the exact upstream, atlas.3, atlas.4 and atlas.5 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
+replacement count. Only the exact upstream, atlas.3, atlas.4, atlas.5 and atlas.6 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
 binary. Generated vendor files remain uncommitted. A successful build removes
 the obsolete original JavaScript artifact from reused output directories.
 
@@ -46,7 +46,8 @@ the obsolete original JavaScript artifact from reused output directories.
 | Previous atlas.3 JavaScript | `a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed` |
 | Previous atlas.4 JavaScript | `d0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150` |
 | Previous atlas.5 JavaScript | `d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c` |
-| Current atlas.6 JavaScript | `8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70` |
+| Previous atlas.6 JavaScript | `8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70` |
+| Current atlas.7 JavaScript | `270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038` |
 | Original `src/source/geojson_worker_source.ts` | `ede54a37fe4e9a5ba5a80941127ed5942d0d9d77ad921af3138c46d488b3cb14` |
 | Original `src/util/dom.ts` | `185a0ae3e1f09e40d3cfa2b40fa863be7b814526cea45479e89e38545c932364` |
 | Original distribution source map | `a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901` |
@@ -85,7 +86,7 @@ previous complete shell available, following the existing recovery policy.
 
 If a previous worker admits the new page but replacement installation fails,
 the new app may find the original 5.24.0 in the same application's old cache,
-either at its first-party or CDN key, or a supported exact earlier Atlas distribution under its original key. In particular atlas.5 is verified and upgraded to the exact current bundle before execution. It verifies the saved bytes, performs
+either at its first-party or CDN key, or a supported exact earlier Atlas distribution under its original key. In particular atlas.5 and atlas.6 are verified and upgraded to the exact current bundle before execution. It verifies the saved bytes, performs
 the same backport and verifies the result **before** creating an executable
 blob. This does not request a CDN or mutate the original cache entry. Already
 patched cached bytes are accepted only after matching the patched hash. Missing
@@ -168,3 +169,26 @@ PR; listing these checks here does not assert that a particular run passed.
 ## Ordered Atlas vector reads
 
 Each Atlas rail/text tile load is ordered before the asynchronous request transform. Only a currently needed generation may start its provider read, update the main-thread tile, or change the worker’s decoded tile cache. Tile removal retires that tile’s reads, not other tiles sharing the same URL in the request pool. This uses no viewport timer and does not modify Canvas. The mounted Chrome fixture in `scripts/check-maplibre-vector-demand-browser.mjs` exercises two out-of-order transforms, a rejected stale transform, and two already-admitted replies followed by a layout-only reload. It checks both the reported features and actual WebGL pixels because the rendered-query data alone can conceal a stale worker repaint.
+
+### atlas.7: repaint after retiring symbol-only tiles
+
+After a zoom transition, placement can still choose a tile retained only for
+symbol fading. The last frame paints that tile, then releases it after painting.
+The former completion check could announce idle even though the surviving
+tile had been suppressed as a duplicate. The stale station pixels then remained
+until an unrelated repaint. See the [pinned fixture and trace](https://github.com/c933103/openrailwaystyle/tree/8e692c0285f0405e485b3442ae7597c3af018334/verification/atlas-588/20261208-reset-paint).
+
+Report whether release actually detached any symbol tiles. Such a release
+schedules one replacement frame and starts a placement generation without
+reusing the retired generation's recency window. It does not force full
+synchronous placement, add a timer, change station sizing, or fetch tiles.
+When no symbol tile was retired, the existing idle and scheduling behavior
+is unchanged. The test exercises the unmodified atlas.6 scheduler as a
+sensitivity control. The pinned TypeScript and distribution still come from
+MapLibre GL JS 5.24.0; this is an Atlas backport, not a new upstream release.
+
+The immutable asset is `vendor/maplibre-gl-5.24.0-atlas.7.js` with SHA-256
+`270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038`.
+An intact atlas.6 cached renderer upgrades to these exact bytes for a new
+page. Previously installed atlas.5 and atlas.6 tabs keep only verified cached
+copies; a fresh Canvas shell still doesn't require the renderer.

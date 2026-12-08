@@ -1,0 +1,793 @@
+[
+  {
+    "repeat": 1,
+    "beforeProbeRestored": true,
+    "released_at": 5314.5,
+    "replacement_after_ms": 22.599999994039536,
+    "returnInk": 3046,
+    "normal_camera": 16,
+    "held": 8,
+    "aborted": 8,
+    "retired_tiles": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": false
+      },
+      {
+        "id": "zikq9sgh",
+        "z": 17,
+        "instance": 2,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": true
+      },
+      {
+        "id": "zikq9sgi",
+        "z": 18,
+        "instance": 3,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": true
+      }
+    ],
+    "replacement": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": false
+      }
+    ]
+  },
+  {
+    "repeat": 2,
+    "beforeProbeRestored": true,
+    "released_at": 4963.0999999940395,
+    "replacement_after_ms": 4.799999997019768,
+    "returnInk": 3046,
+    "normal_camera": 16,
+    "held": 8,
+    "aborted": 8,
+    "retired_tiles": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": false
+      },
+      {
+        "id": "zikq9sgh",
+        "z": 17,
+        "instance": 2,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": true
+      },
+      {
+        "id": "zikq9sgi",
+        "z": 18,
+        "instance": 3,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": true
+      }
+    ],
+    "replacement": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": false
+      }
+    ]
+  },
+  {
+    "repeat": 3,
+    "beforeProbeRestored": true,
+    "released_at": 5297.100000008941,
+    "replacement_after_ms": 23.399999991059303,
+    "returnInk": 3046,
+    "normal_camera": 16,
+    "held": 8,
+    "aborted": 8,
+    "retired_tiles": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": false
+      },
+      {
+        "id": "zikq9sgh",
+        "z": 17,
+        "instance": 2,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": true
+      },
+      {
+        "id": "zikq9sgi",
+        "z": 18,
+        "instance": 3,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": true
+      }
+    ],
+    "replacement": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": false
+      }
+    ]
+  },
+  {
+    "repeat": 4,
+    "beforeProbeRestored": true,
+    "released_at": 5209.399999991059,
+    "replacement_after_ms": 21.200000002980232,
+    "returnInk": 3046,
+    "normal_camera": 16,
+    "held": 8,
+    "aborted": 8,
+    "retired_tiles": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": false
+      },
+      {
+        "id": "zikq9sgh",
+        "z": 17,
+        "instance": 2,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": true
+      },
+      {
+        "id": "zikq9sgi",
+        "z": 18,
+        "instance": 3,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": true
+      }
+    ],
+    "replacement": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": false
+      }
+    ]
+  },
+  {
+    "repeat": 5,
+    "beforeProbeRestored": true,
+    "released_at": 5009.4000000059605,
+    "replacement_after_ms": 18.599999994039536,
+    "returnInk": 3046,
+    "normal_camera": 16,
+    "held": 8,
+    "aborted": 8,
+    "retired_tiles": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": false
+      },
+      {
+        "id": "zikq9sgh",
+        "z": 17,
+        "instance": 2,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": true
+      },
+      {
+        "id": "zikq9sgi",
+        "z": 18,
+        "instance": 3,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": true
+      }
+    ],
+    "replacement": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": false
+      }
+    ]
+  },
+  {
+    "repeat": 6,
+    "beforeProbeRestored": true,
+    "released_at": 5126.0999999940395,
+    "replacement_after_ms": 21.700000002980232,
+    "returnInk": 3046,
+    "normal_camera": 16,
+    "held": 8,
+    "aborted": 8,
+    "retired_tiles": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": false
+      },
+      {
+        "id": "zikq9sgh",
+        "z": 17,
+        "instance": 2,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": true
+      },
+      {
+        "id": "zikq9sgi",
+        "z": 18,
+        "instance": 3,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": true
+      }
+    ],
+    "replacement": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": false
+      }
+    ]
+  },
+  {
+    "repeat": 7,
+    "beforeProbeRestored": true,
+    "released_at": 5145.79999999702,
+    "replacement_after_ms": 21.0,
+    "returnInk": 3046,
+    "normal_camera": 16,
+    "held": 8,
+    "aborted": 8,
+    "retired_tiles": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": false
+      },
+      {
+        "id": "zikq9sgh",
+        "z": 17,
+        "instance": 2,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": true
+      },
+      {
+        "id": "zikq9sgi",
+        "z": 18,
+        "instance": 3,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": true
+      }
+    ],
+    "replacement": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": false
+      }
+    ]
+  },
+  {
+    "repeat": 8,
+    "beforeProbeRestored": true,
+    "released_at": 5086.199999988079,
+    "replacement_after_ms": 28.30000001192093,
+    "returnInk": 3046,
+    "normal_camera": 16,
+    "held": 8,
+    "aborted": 8,
+    "retired_tiles": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": false
+      },
+      {
+        "id": "zikq9sgh",
+        "z": 17,
+        "instance": 2,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": true
+      },
+      {
+        "id": "zikq9sgi",
+        "z": 18,
+        "instance": 3,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": true
+      }
+    ],
+    "replacement": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": false
+      }
+    ]
+  },
+  {
+    "repeat": 9,
+    "beforeProbeRestored": true,
+    "released_at": 6008.300000011921,
+    "replacement_after_ms": 70.69999998807907,
+    "returnInk": 3046,
+    "normal_camera": 16,
+    "held": 8,
+    "aborted": 8,
+    "retired_tiles": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": false,
+        "opacity": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "symbolOnly": false
+      },
+      {
+        "id": "zikq9sgi",
+        "z": 18,
+        "instance": 3,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": true
+      }
+    ],
+    "replacement": [
+      {
+        "id": "zikq9sgg",
+        "z": 16,
+        "instance": 1,
+        "hasVisible": true,
+        "opacity": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "symbolOnly": false
+      }
+    ]
+  }
+]
