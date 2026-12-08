@@ -136,7 +136,6 @@ try {
  for(idx=0;idx<scenario.length;idx++){
   await page.goto(origin+'/?fixture='+idx+'&mode=infrastructure&relief=0&names=0&stations=1&transport=0&destinations=0&constraints=0#17.3/'+lat+'/'+lon);
   const canvas=page.locator(selector);await canvas.waitFor({timeout:16000});
-  if(await page.locator('#controls').isVisible())await page.locator('#collapse').click();
   receipts.push(await measure(canvas,'initial'));
   if(idx===1||idx===3){
    await page.mouse.move(440,320);await page.mouse.down();await page.mouse.move(504,345,{steps:6});await page.mouse.up();
