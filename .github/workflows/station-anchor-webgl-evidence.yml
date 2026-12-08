@@ -1,11 +1,17 @@
 name: Reproduce station script anchoring in WebGL
 on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "verification/atlas-591/webgl-anchor-cause-20261208/**"
+      - ".github/workflows/station-anchor-webgl-evidence.yml"
   push:
     branches: [evidence-591-webgl-anchor-baseline-20261208]
 permissions:
   contents: read
 jobs:
   station-anchor-baseline:
+    if: github.event_name == 'push' || (github.head_ref == 'evidence-591-webgl-anchor-baseline-20261208' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
