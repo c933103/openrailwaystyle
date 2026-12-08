@@ -30,6 +30,7 @@ const stockBundle=await readFile(bundlePath,'utf8');
 const expected='270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038';
 assert.equal(createHash('sha256').update(stockBundle).digest('hex'),expected);
 const patched=process.argv.includes('--patched');
+const motion=process.argv.includes('--motion');
 const experiment=patched?patchStationComposition(stockBundle):null;
 const rendererDigest=experiment&&createHash('sha256').update(experiment).digest('hex');
 const fixtureControls=patched&&(await readFile('styles/map-controls.mjs','utf8')).replace(expected,rendererDigest);
@@ -79,10 +80,17 @@ try{
  page.on("pageerror",e=>errors.push(e.message));
  const url=origin+'/?mode=infrastructure&relief=0&names=1&stations=1&transport=0&destinations=0&constraints=0#'+zoom+'/'+center[1]+'/'+center[0];
  async function sample(stage){
+  const expected = await page.evaluate(c => {
+    const p=window.stationFixtureMap.project(c);
+    return {x:p.x,y:p.y};
+  },coordinate);
+  const current = v => v.onRail && v.counts.marker.n >= 12 && v.counts.rail.n >= 100 &&
+    v.counts.traditional.n >= 30 && v.verticalHeight > v.verticalWidth &&
+    Math.abs(v.mx-expected.x)<2.1 && Math.abs(v.my-expected.y)<2.1;
+  let screenshot;
   let m;
   for(let attempt=0;attempt<12;attempt++){
-   const screenshot=await page.locator('canvas.maplibregl-canvas').screenshot({timeout:5000});
-   if(process.env.ATLAS_LABEL_EVIDENCE_DIR)await writeFile(join(process.env.ATLAS_LABEL_EVIDENCE_DIR,"station-"+scenario+".png"),screenshot);
+   screenshot=await page.locator('canvas.maplibregl-canvas').screenshot({timeout:5000});
    m=await page.evaluate(async url=>{
     const img=new Image();img.src=url;await img.decode();
     const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
@@ -106,32 +114,68 @@ try{
       verticalHeight:traditional.maxY-traditional.minY,verticalWidth:traditional.maxX-traditional.minX,
       onRail:railAt(-1)&&railAt(1)};
    },'data:image/png;base64,'+screenshot.toString('base64'));
-   if(m.onRail&&m.counts.marker.n>=12&&m.counts.rail.n>=100&&m.counts.traditional.n>=30&&m.verticalHeight>m.verticalWidth)break;
+   if(current(m))break;
    await page.waitForTimeout(300);
   }
-  assert.ok(m.onRail&&m.counts.marker.n>=12&&m.counts.rail.n>=100&&m.counts.traditional.n>=30&&m.verticalHeight>m.verticalWidth,JSON.stringify(m));
+  assert.ok(current(m),JSON.stringify({scenario,stage,expected,m}));
+  if(process.env.ATLAS_LABEL_EVIDENCE_DIR)
+   await writeFile(join(process.env.ATLAS_LABEL_EVIDENCE_DIR,`station-${scenario}-${stage}.png`),screenshot);
   assert.ok(scenario===0||m.counts.horizontal.n>=20,'horizontal companion did not paint');
-  return {scenario,stage,...m};
+  return {scenario,stage,expected,inkCenterX:(m.counts.traditional.minX+m.counts.traditional.maxX)/2-m.mx,...m};
  }
  for(scenario=0;scenario<texts.length;scenario++){
   await page.goto(url.replace('/?', '/?probe='+scenario+'&'));
   const canvas=page.locator('canvas.maplibregl-canvas');
   await canvas.waitFor({timeout:14000}).catch(async e=>{ console.error("status",await page.locator("#map-status").textContent({timeout:2500}).catch(()=>""),await page.url());throw e; });
   if(await page.locator('#collapse').isVisible())await page.locator('#collapse').click();
+  await page.evaluate(async()=>{
+   window.stationFixtureMap=(await import(document.querySelector('script[type="module"]').src)).map;
+  });
   receipts.push(await sample('initial'));
+  if(motion){
+   const shifted=camera.unproject([Math.round(width/2)+53,Math.round(height/2)+32]);
+   async function remap(stage,operation){
+    await page.evaluate(async({operation,center,shifted,zoom})=>{
+     const map=window.stationFixtureMap;
+     if(operation==='pan') map.jumpTo({center:shifted,zoom});
+     if(operation==='zoom') map.jumpTo({center:shifted,zoom:zoom+.55});
+     if(operation==='reverse'){
+      map.jumpTo({center:shifted,zoom:zoom+.82});
+      map.jumpTo({center,zoom:zoom+.12});
+      map.jumpTo({center,zoom});
+     }
+     await new Promise(resolve=>{
+      map.once('render',resolve);map.triggerRepaint();
+     });
+    },{operation,center,shifted,zoom});
+    receipts.push(await sample(stage));
+   }
+   await remap('pan','pan');
+   await remap('fractional','zoom');
+   await remap('rapid-return','reverse');
+  }
  }
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify(receipts,null,2));
- const baseline=receipts[0],shift=receipts.slice(1).map(r=>[r.dx-baseline.dx,r.dy-baseline.dy]);
+ const initial=receipts.filter(r=>r.stage==='initial');
+ const baseline=initial[0],shift=initial.slice(1).map(r=>[r.dx-baseline.dx,r.dy-baseline.dy]);
+ const perStage=Object.groupBy(receipts,r=>r.stage);
+ const deviations=Object.fromEntries(Object.entries(perStage).map(([stage,r])=>[stage,
+  Math.max(...r.map(x=>Math.max(Math.abs(x.dx-r[0].dx),Math.abs(x.dy-r[0].dy))))]));
  if(patched){
   assert.ok(shift.every(([x,y])=>Math.abs(x)<=1.5&&Math.abs(y)<=1.5),
     'a horizontal companion must not shift the Mongolian column: '+JSON.stringify(shift));
-  for(const {counts:{traditional,horizontal}} of receipts.slice(1)){
+  assert.ok(Object.values(deviations).every(d=>d<=1.5),'bilingual motion drift: '+JSON.stringify(deviations));
+  // The visibility test above also rules out a blank or incorrectly
+  // projected station scoring well on alignment.
+  assert.ok(receipts.every(r=>Math.abs(r.inkCenterX)<=2.5),
+   'strict station-relative column center: '+JSON.stringify(receipts.map(r=>[r.scenario,r.stage,r.inkCenterX])));
+  for(const {counts:{traditional,horizontal}} of receipts.filter(r=>r.scenario>0)){
    assert.ok(horizontal.minX>traditional.maxX,'bilingual text columns must not intersect');
   }
  } else assert.ok(shift.some(pair=>Math.abs(pair[0])>10)&&shift.some(pair=>Math.abs(pair[1])>8),
     'stock packed WebGL must reproduce x and y label drift on this baseline, '+JSON.stringify(shift));
- console.error(JSON.stringify({patched,rendererDigest,shift}));
+ console.error(JSON.stringify({patched,rendererDigest,shift,deviations}));
 }finally{
  await browser?.close();await rm(profile,{recursive:true,force:true});server.closeAllConnections();
  await new Promise(resolve=>server.close(resolve));
