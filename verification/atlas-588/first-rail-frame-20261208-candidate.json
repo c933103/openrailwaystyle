@@ -1,0 +1,383 @@
+[
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 1,
+    "pre": {
+      "ready": "true",
+      "visible": 0,
+      "nav": 1125.2999999970198,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 624,
+    "sample": {
+      "release": 1140,
+      "first": 1238.7999999970198,
+      "raf": [
+        1154.5,
+        1171.1,
+        1187.8,
+        1204.4,
+        1221.1,
+        1237.8
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 98.79999999701977,
+    "providerStarts": 18,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 2,
+    "pre": {
+      "ready": "true",
+      "visible": 0,
+      "nav": 998.7999999970198,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 624,
+    "sample": {
+      "release": 1011,
+      "first": 1113.8999999910593,
+      "raf": [
+        1043.8,
+        1060.4,
+        1077.1,
+        1093.8,
+        1110.4
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 102.8999999910593,
+    "providerStarts": 18,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 3,
+    "pre": {
+      "ready": "true",
+      "visible": 0,
+      "nav": 1009.5,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 624,
+    "sample": {
+      "release": 1042.6000000089407,
+      "first": 1123,
+      "raf": [
+        1043.2,
+        1059.9,
+        1076.6,
+        1093.2,
+        1109.9,
+        1126.5
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 80.3999999910593,
+    "providerStarts": 18,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 1,
+    "pre": {
+      "ready": null,
+      "visible": 0,
+      "nav": 505.20000000298023,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 622,
+    "sample": {
+      "release": 507.20000000298023,
+      "first": 538.4000000059605,
+      "raf": [
+        519.2,
+        535.9
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 31.200000002980232,
+    "providerStarts": 18,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 2,
+    "pre": {
+      "ready": null,
+      "visible": 0,
+      "nav": 436.5,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 622,
+    "sample": {
+      "release": 440.90000000596046,
+      "first": 459.1000000089407,
+      "raf": [
+        457
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 18.200000002980232,
+    "providerStarts": 18,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 3,
+    "pre": {
+      "ready": null,
+      "visible": 0,
+      "nav": 388.29999999701977,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 622,
+    "sample": {
+      "release": 389.70000000298023,
+      "first": 417.70000000298023,
+      "raf": [
+        398.9,
+        415.6,
+        432.3
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 28,
+    "providerStarts": 18,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 450,
+      "height": 800
+    },
+    "repeat": 1,
+    "pre": {
+      "ready": "true",
+      "visible": 0,
+      "nav": 903.7000000029802,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 532,
+    "sample": {
+      "release": 915.2999999970198,
+      "first": 1000.2999999970198,
+      "raf": [
+        915.8,
+        932.4,
+        949.1,
+        965.7,
+        982.4,
+        999.1
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 85,
+    "providerStarts": 6,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 450,
+      "height": 800
+    },
+    "repeat": 2,
+    "pre": {
+      "ready": "true",
+      "visible": 0,
+      "nav": 865.5,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 532,
+    "sample": {
+      "release": 880,
+      "first": 949.0999999940395,
+      "raf": [
+        882.8,
+        899.4,
+        916.1,
+        932.7,
+        949.4
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 69.09999999403954,
+    "providerStarts": 6,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 450,
+      "height": 800
+    },
+    "repeat": 3,
+    "pre": {
+      "ready": "true",
+      "visible": 0,
+      "nav": 935.1000000089407,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 532,
+    "sample": {
+      "release": 945.2999999970198,
+      "first": 1056.1000000089407,
+      "raf": [
+        960.4,
+        977,
+        993.7,
+        1010.4,
+        1043.7
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 110.80000001192093,
+    "providerStarts": 6,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 450,
+      "height": 800
+    },
+    "repeat": 1,
+    "pre": {
+      "ready": null,
+      "visible": 0,
+      "nav": 524.6000000089407,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 530,
+    "sample": {
+      "release": 527.1000000089407,
+      "first": 553.9000000059605,
+      "raf": [
+        534.7,
+        551.4,
+        568.1
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 26.799999997019768,
+    "providerStarts": 6,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 450,
+      "height": 800
+    },
+    "repeat": 2,
+    "pre": {
+      "ready": null,
+      "visible": 0,
+      "nav": 432.5,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 530,
+    "sample": {
+      "release": 436.29999999701977,
+      "first": 459.70000000298023,
+      "raf": [
+        451
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 23.400000005960464,
+    "providerStarts": 6,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 450,
+      "height": 800
+    },
+    "repeat": 3,
+    "pre": {
+      "ready": null,
+      "visible": 0,
+      "nav": 387.79999999701977,
+      "version": "20261207-canonical-tile-handoff-1"
+    },
+    "target": "/railway_line_high,railway_text_km/16/32768/32768",
+    "railInk": 530,
+    "sample": {
+      "release": 390.59999999403954,
+      "first": 413.8999999910593,
+      "raf": [
+        395.5,
+        412.2
+      ],
+      "longTasks": []
+    },
+    "releaseToRailMs": 23.299999997019768,
+    "providerStarts": 6,
+    "physicalTargetStarts": 1,
+    "physicalTargetFinishes": 1,
+    "browser": "158.0.8127.0"
+  }
+]
