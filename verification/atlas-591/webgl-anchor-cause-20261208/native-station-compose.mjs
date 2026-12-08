@@ -22,7 +22,7 @@ function atlasComposeNativeStation(layer, feature, nativeShape, ...args) {
     return first<0 ? [] : seq.slice(first,last+1);
   };
   const head = trim(units.slice(0,a)), tail = trim(units.slice(b+1));
-  if (!head.length && !tail.length) return regular();
+  const hasHorizontal = head.length || tail.length;
   // Keep section objects and their style; consolidate adjacent characters
   // from the same original section. Keep a separation when the companion
   // text brackets the Mongolian column.
@@ -43,8 +43,25 @@ function atlasComposeNativeStation(layer, feature, nativeShape, ...args) {
     return result;
   }
   const mongolian = formatted(units.slice(a,b+1));
-  const horizontal = formatted([...head,...(head.length&&tail.length?[{i:tail[0].i,ch:'\n'}]:[]),...tail]);
-  if (!mongolian || !horizontal) return regular();
+  const horizontal = hasHorizontal
+    ? formatted([...head,...(head.length&&tail.length?[{i:tail[0].i,ch:'\n'}]:[]),...tail])
+    : null;
+  if (!mongolian || (hasHorizontal && !horizontal)) return regular();
+  // Native advance widths describe how to lay glyphs out, not the visible
+  // center of this rotated font. Derive its independent horizontal reference
+  // from the outline bearings, before adding the companion. SDF padding is
+  // symmetric and is not part of the visible ink. Preserve the original
+  // justification/candidate offset and vertical clearance.
+  const glyphs = mongolian.positionedLines.flatMap(line => line.positionedGlyphs);
+  const visible = glyphs.filter(g => g.metrics.width > 0 && g.metrics.height > 0);
+  if (!visible.length || visible.some(g => g.vertical || g.imageName)) return regular();
+  const inkLeft = Math.min(...visible.map(g => g.x+g.metrics.left*g.scale));
+  const inkRight = Math.max(...visible.map(g => g.x+(g.metrics.left+g.metrics.width)*g.scale));
+  const correction = -(inkLeft+inkRight)*.5;
+  if (!Number.isFinite(correction)) return regular();
+  for (const g of glyphs) g.x += correction;
+  mongolian.left += correction;
+  mongolian.right += correction;
   function ink(shape) {
     const box=[shape.left,shape.top,shape.right,shape.bottom];
     for(const line of shape.positionedLines)for(const g of line.positionedGlyphs) {
@@ -57,7 +74,14 @@ function atlasComposeNativeStation(layer, feature, nativeShape, ...args) {
     }
     return box;
   }
-  const base=ink(mongolian), companion=ink(horizontal);
+  const base=ink(mongolian);
+  const reference=[mongolian.left,mongolian.top,mongolian.right,mongolian.bottom];
+  if (!horizontal) return {
+    ...mongolian,text:feature.toString(),
+    left:base[0],top:base[1],right:base[2],bottom:base[3],
+    atlasStationReference:reference,
+  };
+  const companion=ink(horizontal);
   // Native station candidates share some justifications (including top and
   // bottom). A lateral companion keeps its clearance from the traditional
   // column without depending on the selected candidate's vertical direction.
@@ -76,7 +100,7 @@ function atlasComposeNativeStation(layer, feature, nativeShape, ...args) {
     bottom: Math.max(base[3],companion[3]+dy),
     // Match native shift for a pure station label. Collision bounds are
     // formed from both shaped boxes and glyph ink and are not replaced.
-    atlasStationReference:[mongolian.left,mongolian.top,mongolian.right,mongolian.bottom],
+    atlasStationReference:reference,
   };
 }
 

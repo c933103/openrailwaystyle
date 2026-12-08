@@ -22,7 +22,7 @@ const result = JSON.parse(vm.runInContext(`(() => {
  const glyphs=shape=>shape.positionedLines.flatMap(x=>x.positionedGlyphs);
  const mg=s=>glyphs(s).filter(g=>isForm(g.glyph)).map(g=>[g.glyph,g.x,g.y,g.sectionIndex]);
  const media=[];
- let originalMoved=0, newMoved=0, protectedSections=0, checks=0;
+ let originalMoved=0, newMoved=0, protectedSections=0, checks=0, centersChanged=0;
  for(const word of ['ᠲᠠᠪᠠᠨ','ᠤᠯᠠᠭᠠᠨᠪᠠᠭᠠᠲᠤᠷ'])for(const fontScale of [1,1.2])
    for(const max of [72,168,300])for(const justify of ['left','center','right']){
      const native=forms(word);
@@ -42,14 +42,20 @@ const result = JSON.parse(vm.runInContext(`(() => {
        }
        const params=[{fixture:font},{},{},'fixture',max,26,'center',justify,0,[0,0],1,false,24,24];
        const base=new Formatted([text.sections.find(x=>x.text===native)]);
-       const pure=shape(base,...params), old=shape(text,...params), fixed=compose(station,text,shape,...params), nonStation=compose(other,text,shape,...params);
+       const pure=shape(base,...params), normalized=compose(station,base,shape,...params), old=shape(text,...params), fixed=compose(station,text,shape,...params), nonStation=compose(other,text,shape,...params);
        const ref=s=>JSON.stringify(mg(s).map(g=>g.slice(0,3)));
        if(ref(old)!==ref(pure))originalMoved++;
-       if(ref(fixed)!==ref(pure))newMoved++;
+       if(ref(fixed)!==ref(normalized))newMoved++;
+       const extrema=s=>{
+         const list=glyphs(s).filter(g=>isForm(g.glyph)&&g.metrics.width>0);
+         return [(Math.min(...list.map(g=>g.x+g.metrics.left*g.scale))+Math.max(...list.map(g=>g.x+(g.metrics.left+g.metrics.width)*g.scale)))/2,list.length];
+       };
+       if(Math.abs(extrema(pure)[0])>1e-7)centersChanged++;
+       if(Math.abs(extrema(fixed)[0])>1e-7||extrema(fixed)[1]!==extrema(pure)[1])throw Error('wrong visual center or lost a glyph');
        if(ref(nonStation)!==ref(old)||!!nonStation.atlasStationReference)throw Error('unchanged non-station control');
        if(fixed.text!==text.toString())throw Error('changed worker text key');
        if(p||s){
-         const expected=[pure.left,pure.top,pure.right,pure.bottom];
+         const expected=normalized.atlasStationReference;
          if(JSON.stringify(fixed.atlasStationReference)!==JSON.stringify(expected))throw Error('wrong independent reference frame');
          const traditional=glyphs(fixed).filter(g=>isForm(g.glyph));
          const ordinary=glyphs(fixed).filter(g=>!isForm(g.glyph)&&g.metrics.width>0);
@@ -68,10 +74,11 @@ const result = JSON.parse(vm.runInContext(`(() => {
        checks++;
      }
    }
- return JSON.stringify({checks,oldMoved:originalMoved,newMoved,protectedSections});
+ return JSON.stringify({checks,oldMoved:originalMoved,newMoved,protectedSections,centersChanged});
 })()`,context));
 assert.equal(result.checks,180);
 assert.ok(result.oldMoved>0);
 assert.equal(result.newMoved,0);
+assert.ok(result.centersChanged>0);
 assert.equal(result.protectedSections,144);
 console.log(JSON.stringify(result,null,2));
