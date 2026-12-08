@@ -1,0 +1,9 @@
+{
+  "inputSha256": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+  "cases": 270,
+  "oldStationDrifts": 48,
+  "patchedStationDrifts": 0,
+  "collisionChanged": 0,
+  "replayChangedRelativeToPlacement": 0,
+  "identityChanged": 0
+}
