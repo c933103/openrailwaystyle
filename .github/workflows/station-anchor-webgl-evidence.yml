@@ -1,0 +1,34 @@
+name: Reproduce station script anchoring in WebGL
+on:
+  push:
+    branches: [evidence-591-webgl-anchor-baseline-20261208]
+permissions:
+  contents: read
+jobs:
+  station-anchor-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.x'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Measure the packaged WebGL renderer
+        shell: bash
+        env:
+          ATLAS_LABEL_EVIDENCE_DIR: label-evidence
+        run: |
+          mkdir -p label-evidence
+          node verification/atlas-591/webgl-anchor-cause-20261208/probe.mjs | tee label-evidence/layout.json
+          node verification/atlas-591/webgl-anchor-cause-20261208/local-webgl-fixture.mjs | tee label-evidence/paint.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-anchor-baseline
+          path: label-evidence/
