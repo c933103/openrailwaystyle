@@ -5,7 +5,7 @@ import {waitForViewport} from './viewport-settle.mjs';
 import {createRequestPool} from './request-pool.mjs';
 import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs';
 export {createMetadataRetries} from './provider-retry.mjs';
-import {railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL} from './rail-source-catalog.mjs';
+import {railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
 import {createTrackCounter} from './track-work.mjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
@@ -304,7 +304,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     }
     // MapLibre transfers this buffer to its worker, detaching it. Keep the
     // cache's original for language changes, return visits and track counts.
-    const data = (await get(url, controller.signal)).slice(0);
+    const data = (await get(url, controller.signal, false, visibleRailTilePriority(url, ORM))).slice(0);
     return {data: markStoredMongolianLines(await storedGlyphs(data,url))};
   });
   // Overview tiles (zoom 0–6) carry way IDs but no loading gauge: add it
