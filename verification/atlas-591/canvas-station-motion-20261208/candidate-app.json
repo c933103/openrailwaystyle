@@ -1,0 +1,182 @@
+[
+  {
+    "scenario": 0,
+    "stage": "initial",
+    "mx": 692.2,
+    "my": 341.5,
+    "ink": {
+      "text": "ᠲᠠᠪᠠᠨ",
+      "x": 691.7890014648438,
+      "y": 357.9994812011719,
+      "vertical": true
+    },
+    "dx": -0.4109985351562955,
+    "dy": 16.499481201171875,
+    "markPixels": 40,
+    "railPixels": 2048,
+    "glyphPixels": 120,
+    "columnInk": 82,
+    "alignedRail": true,
+    "webgl": 0
+  },
+  {
+    "scenario": 0,
+    "stage": "pan",
+    "mx": 801.2,
+    "my": 389.5,
+    "ink": {
+      "text": "ᠲᠠᠪᠠᠨ",
+      "x": 800.7890014648438,
+      "y": 405.9994812011719,
+      "vertical": true
+    },
+    "dx": -0.4109985351562955,
+    "dy": 16.499481201171875,
+    "markPixels": 40,
+    "railPixels": 2048,
+    "glyphPixels": 120,
+    "columnInk": 82,
+    "alignedRail": true,
+    "webgl": 0
+  },
+  {
+    "scenario": 0,
+    "stage": "zoom",
+    "mx": 857.625,
+    "my": 404.9,
+    "ink": {
+      "text": "ᠲᠠᠪᠠᠨ",
+      "x": 856.9608764648438,
+      "y": 421.17413330078125,
+      "vertical": true
+    },
+    "dx": -0.66412353515625,
+    "dy": 16.274133300781273,
+    "markPixels": 40,
+    "railPixels": 1811,
+    "glyphPixels": 123,
+    "columnInk": 91,
+    "alignedRail": true,
+    "webgl": 0
+  },
+  {
+    "scenario": 1,
+    "stage": "initial",
+    "mx": 692.2,
+    "my": 341.5,
+    "ink": {
+      "text": "ᠲᠠᠪᠠᠨ",
+      "x": 691.7890014648438,
+      "y": 357.9994812011719,
+      "vertical": true
+    },
+    "dx": -0.4109985351562955,
+    "dy": 16.499481201171875,
+    "markPixels": 40,
+    "railPixels": 2048,
+    "glyphPixels": 255,
+    "columnInk": 82,
+    "alignedRail": true,
+    "webgl": 0
+  },
+  {
+    "scenario": 2,
+    "stage": "initial",
+    "mx": 692.2,
+    "my": 341.5,
+    "ink": {
+      "text": "ᠲᠠᠪᠠᠨ",
+      "x": 691.7890014648438,
+      "y": 357.9994812011719,
+      "vertical": true
+    },
+    "dx": -0.4109985351562955,
+    "dy": 16.499481201171875,
+    "markPixels": 40,
+    "railPixels": 2048,
+    "glyphPixels": 669,
+    "columnInk": 82,
+    "alignedRail": true,
+    "webgl": 0
+  },
+  {
+    "scenario": 3,
+    "stage": "initial",
+    "mx": 692.2,
+    "my": 341.5,
+    "ink": {
+      "text": "ᠲᠠᠪᠠᠨ",
+      "x": 691.7890014648438,
+      "y": 357.9994812011719,
+      "vertical": true
+    },
+    "dx": -0.4109985351562955,
+    "dy": 16.499481201171875,
+    "markPixels": 40,
+    "railPixels": 2048,
+    "glyphPixels": 669,
+    "columnInk": 82,
+    "alignedRail": true,
+    "webgl": 0
+  },
+  {
+    "scenario": 4,
+    "stage": "initial",
+    "mx": 692.2,
+    "my": 341.5,
+    "ink": {
+      "text": "ᠲᠠᠪᠠᠨ",
+      "x": 691.7890014648438,
+      "y": 357.9994812011719,
+      "vertical": true
+    },
+    "dx": -0.4109985351562955,
+    "dy": 16.499481201171875,
+    "markPixels": 40,
+    "railPixels": 2048,
+    "glyphPixels": 804,
+    "columnInk": 82,
+    "alignedRail": true,
+    "webgl": 0
+  },
+  {
+    "scenario": 4,
+    "stage": "pan",
+    "mx": 801.2,
+    "my": 389.5,
+    "ink": {
+      "text": "ᠲᠠᠪᠠᠨ",
+      "x": 800.7890014648438,
+      "y": 405.9994812011719,
+      "vertical": true
+    },
+    "dx": -0.4109985351562955,
+    "dy": 16.499481201171875,
+    "markPixels": 40,
+    "railPixels": 2048,
+    "glyphPixels": 804,
+    "columnInk": 82,
+    "alignedRail": true,
+    "webgl": 0
+  },
+  {
+    "scenario": 4,
+    "stage": "zoom",
+    "mx": 857.625,
+    "my": 404.9,
+    "ink": {
+      "text": "ᠲᠠᠪᠠᠨ",
+      "x": 856.9608764648438,
+      "y": 421.17413330078125,
+      "vertical": true
+    },
+    "dx": -0.66412353515625,
+    "dy": 16.274133300781273,
+    "markPixels": 40,
+    "railPixels": 1811,
+    "glyphPixels": 807,
+    "columnInk": 91,
+    "alignedRail": true,
+    "webgl": 0
+  }
+]
