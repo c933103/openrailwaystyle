@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261207-canonical-tile-handoff-1';
+import {SEARCH_API} from './map-model.mjs?v=20261208-optional-imagery-startup-1';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
