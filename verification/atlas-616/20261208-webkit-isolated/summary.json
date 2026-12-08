@@ -1,0 +1,113 @@
+{
+  "passed": 240,
+  "paris": [
+    {
+      "projection": "mercator",
+      "latencyMs": 454,
+      "painted": 6
+    },
+    {
+      "projection": "globe",
+      "latencyMs": 460,
+      "painted": 6
+    }
+  ],
+  "lastPass": {
+    "name": "Poland–Warsaw",
+    "zoom": 0,
+    "projection": "globe",
+    "latencyMs": 66,
+    "at": "2026-12-08T10:38:04.685Z"
+  },
+  "failure": {
+    "name": "Poland–Warsaw",
+    "zoom": 3,
+    "projection": "globe",
+    "diagnostic": {
+      "unavailable": "source failure diagnostics exceeded 5000 ms"
+    }
+  },
+  "newEvents": [
+    {
+      "kind": "asset-start",
+      "at": 1796726284706,
+      "id": 389,
+      "asset": "generations/b0bbe9ea2e5243c366465d72/3/4/2.pbf.gz"
+    },
+    {
+      "kind": "asset-start",
+      "at": 1796726284706,
+      "id": 390,
+      "asset": "generations/b0bbe9ea2e5243c366465d72/3/4/3.pbf.gz"
+    },
+    {
+      "kind": "asset-start",
+      "at": 1796726284706,
+      "id": 391,
+      "asset": "generations/b0bbe9ea2e5243c366465d72/3/5/2.pbf.gz"
+    },
+    {
+      "kind": "asset-start",
+      "at": 1796726284706,
+      "id": 392,
+      "asset": "generations/b0bbe9ea2e5243c366465d72/3/3/2.pbf.gz"
+    },
+    {
+      "kind": "asset-response",
+      "at": 1796726284744,
+      "id": 390,
+      "status": 200
+    },
+    {
+      "kind": "asset-finished",
+      "at": 1796726284744,
+      "id": 390,
+      "elapsedMs": 38
+    },
+    {
+      "kind": "asset-response",
+      "at": 1796726284745,
+      "id": 391,
+      "status": 200
+    },
+    {
+      "kind": "asset-finished",
+      "at": 1796726284745,
+      "id": 391,
+      "elapsedMs": 39
+    },
+    {
+      "kind": "asset-response",
+      "at": 1796726284746,
+      "id": 392,
+      "status": 200
+    },
+    {
+      "kind": "asset-finished",
+      "at": 1796726284746,
+      "id": 392,
+      "elapsedMs": 40
+    },
+    {
+      "kind": "asset-response",
+      "at": 1796726284798,
+      "id": 389,
+      "status": 200
+    },
+    {
+      "kind": "asset-finished",
+      "at": 1796726284799,
+      "id": 389,
+      "elapsedMs": 93
+    }
+  ],
+  "pending": [],
+  "shaFailure": "13323606422950d5d8e7b03bc56591fd07d272afe47011705492cd05620672e3",
+  "harnessSha": "4976fb1ba40e458ba10c9be86cb36056b86e6189b30dea422525f6ddf1e9cdbc",
+  "hostPackagesSHA": {
+    "lzo.deb": "f3032201fe2928a87e13f05ce256ff3ac2a7860c7e594dc51ae6d7348a4466ce",
+    "cairo.deb": "52b45eb6e49c53c0a35ef45555a9457b094482eafef27d27cd777b916a2f06de",
+    "graphene.deb": "ddcf98f17f6c0a7c76974d7238be1468e59c186034c1b806638d32d9f446ea6e",
+    "gtk.deb": "51ab1114a57702e703cce745c24caf5bd31ec1d2a900c72fd15fe47c6c030e68"
+  }
+}
