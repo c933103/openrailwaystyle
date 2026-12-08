@@ -68,7 +68,7 @@ try {
  assert.equal(anchorIdentity,stationAnchorIdentity(sameWithAnotherGeneration));
  const releaseIndex=pos.release.index,builder='a'.repeat(64);
  assert.notEqual(inputIdentity(releaseIndex,builder,null),inputIdentity(releaseIndex,builder,null,anchorIdentity));
- const expected={id:'node-44',coordinates:[5,5.0001],stop:'node-55',ways:['way-66']};
+ const expected={id:'node-44',stationVersion:3,coordinates:[5,5.0001],stop:'node-55',stopVersion:2,ways:['way-66'],wayVersions:{'way-66':2}};
  assert.deepEqual(JSON.parse(gunzipSync(pos.output.data)).stations,[expected]);
  const rawOpl=execFileSync('osmium',['cat',pos.raw,'-f','opl']).toString();assert.match(rawOpl,/^r70 /m);
  const reducedOpl=execFileSync('osmium',['cat',pos.reduced,'-f','opl']).toString();assert.doesNotMatch(reducedOpl,/^r70 /m);assert.match(reducedOpl,/^w67 /m);
@@ -77,6 +77,21 @@ try {
  const omitted=join(dir,'no-siding.osm.pbf');execFileSync('osmium',['removeid',pos.pbf,'w66','-o',omitted]);
  const noSiding=await buildStationAnchorOutput({index:pos.release.index,plan,report:pos.report,directory:pos.w,assembledPbf:omitted,stationSnapshot:pos.snapshot,proveFinalTracks:requireFinalTrackMembership});
  assert.equal(noSiding.reason,'no-final-track-proof');
+ const finalOPL=execFileSync('osmium',['cat',pos.pbf,'-f','opl']).toString();
+ for(const [id,from,to] of [['w66',2,3],['n55',2,3]]){
+  // Real PBF path: keep the shared stop coordinate and way membership, but
+  // represent an overlapping source providing a different object revision.
+  const changed=finalOPL.replace(new RegExp('^'+id+' v'+from+' ', 'm'),id+' v'+to+' ');
+  assert.notEqual(changed,finalOPL);
+  const opl=join(dir,id+'.opl'), pbf=join(dir,id+'.osm.pbf');
+  await writeFile(opl,changed);
+  execFileSync('osmium',['cat',opl,'-o',pbf]);
+  const mixed=await buildStationAnchorOutput({index:pos.release.index,plan,report:pos.report,directory:pos.w,assembledPbf:pbf,stationSnapshot:pos.snapshot,proveFinalTracks:requireFinalTrackMembership});
+  assert.equal(mixed.reason,'no-final-track-proof',id+' different revision must withhold the old station placement');
+ }
+ const differentWay=gzipSync(JSON.stringify({...doc,stations:[{...doc.stations[0],wayVersions:{'way-66':3}}]}));
+ assert.notEqual(anchorIdentity,stationAnchorIdentity(differentWay));
+
  await assert.rejects(buildRegionalSidecar({raw:pos.raw,reduced:pos.reduced,manifest:{...pos.m,pbfSha256:'0'.repeat(64)}}),/hashes disagree/);
  console.log(JSON.stringify({oldFilterLosesStopArea:true,explicitServedSiding:expected,parallelMainNotUsed:true,ambiguousWithheld:true,missingWithheld:true,wrongRawHashRejected:true,missingFinalSidingWithheld:true,proof: 'actual local raw and filtered PBF, official osmium, release-index candidate, real assembly and production station build, exact station snapshot, independent final graph validator'},null,2));
 } finally {await rm(dir,{recursive:true,force:true});}

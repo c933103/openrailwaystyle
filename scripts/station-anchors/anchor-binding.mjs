@@ -9,6 +9,10 @@ const WAY=/^way-[1-9][0-9]*$/;
 const goodCoordinates=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90;
 const pairsEqual=(a,b)=>goodCoordinates(a)&&goodCoordinates(b)&&a[0]===b[0]&&a[1]===b[1];
 const version=v=>Number.isSafeInteger(v)&&v>0;
+// Schema 2 retains the exact OSM stop/way revisions the relation proved.
+const validWayVersions=(ids,versions)=>versions&&typeof versions==='object'&&!Array.isArray(versions)
+  &&Object.keys(versions).length===new Set(ids).size
+  &&ids.every(id=>Object.hasOwn(versions,id)&&version(versions[id]));
 const finiteTimestamp=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(v)&&Number.isFinite(Date.parse(v))
   &&new Date(v).toISOString().replace('.000','')===v;
 const fields=['region','sourceTimestamp','pbfSha256','filteredSha256','filter'];
@@ -46,7 +50,8 @@ export function sealRegional(manifest,result) {
      !['explicit','ambiguous','incomplete','unverified'].includes(row.state))
     throw Error('Invalid station anchor evidence');
   if(row.state==='explicit'&&(!STOP.test(row.stopId??'')||!goodCoordinates(row.coordinates)||
-       !Array.isArray(row.railWayIds)||!row.railWayIds.length||!row.railWayIds.every(id=>WAY.test(id))))
+       !version(row.stopVersion)||!Array.isArray(row.railWayIds)||!row.railWayIds.length||!row.railWayIds.every(id=>WAY.test(id))
+       ||!validWayVersions(row.railWayIds,row.wayVersions)))
     throw Error('Invalid explicit station anchor');
   rows.set(row.stationId,row);
  }
@@ -54,10 +59,11 @@ export function sealRegional(manifest,result) {
   const e=rows.get(s.stationId);
   if(e?.state!=='explicit'||!version(s.sourceVersion))
     return {...s,state:e?.state==='explicit'?'unverified':(e?.state??'unverified')};
-  return {...s,state:e.state,stopId:e.stopId,coordinates:e.coordinates,
-    railWayIds:[...new Set(e.railWayIds)].sort()};
+  const railWayIds=[...new Set(e.railWayIds)].sort();
+  return {...s,state:e.state,stopId:e.stopId,stopVersion:e.stopVersion,coordinates:e.coordinates,railWayIds,
+    wayVersions:Object.fromEntries(railWayIds.map(id=>[id,e.wayVersions[id]]))};
  });
- const bytes=jsonBytes({schema:1,authority:authority(manifest),stations});
+ const bytes=jsonBytes({schema:2,authority:authority(manifest),stations});
  return {bytes,sha256:bytesHash(bytes),count:stations.length};
 }
 export function verifiedRegion(indexEntry,sidecar) {
@@ -66,7 +72,7 @@ export function verifiedRegion(indexEntry,sidecar) {
  if(!Buffer.isBuffer(sidecar)||!SHA256.test(hash??'')||!timingSafeEqual(Buffer.from(hash),Buffer.from(bytesHash(sidecar))))
    throw Error('Missing or unverified anchor sidecar');
  const p=JSON.parse(sidecar.toString('utf8'));
- if(p?.schema!==1||fields.some(f=>p.authority?.[f]!==want[f])||!Array.isArray(p.stations))
+ if(p?.schema!==2||fields.some(f=>p.authority?.[f]!==want[f])||!Array.isArray(p.stations))
    throw Error('Anchor sidecar comes from another regional generation');
  const seen=new Set();
  for(const s of p.stations){
@@ -74,7 +80,8 @@ export function verifiedRegion(indexEntry,sidecar) {
     !(s.sourceVersion===null||version(s.sourceVersion))||!['explicit','ambiguous','incomplete','unverified'].includes(s.state))
      throw Error('Invalid or duplicate anchor row');
   if(s.state==='explicit'&&(!version(s.sourceVersion)||!STOP.test(s.stopId??'')||!goodCoordinates(s.coordinates)||
-      !Array.isArray(s.railWayIds)||!s.railWayIds.length||!s.railWayIds.every(id=>WAY.test(id))))
+      !version(s.stopVersion)||!Array.isArray(s.railWayIds)||!s.railWayIds.length||!s.railWayIds.every(id=>WAY.test(id))
+      ||!validWayVersions(s.railWayIds,s.wayVersions)))
       throw Error('Invalid explicit anchor row');
   seen.add(s.stationId);
  }
@@ -127,13 +134,14 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
     withheld.set(stationId,'not-explicit-in-all-matching-regions');continue;
   }
   const a=eligible[0];
-  if(eligible.some(x=>x.stopId!==a.stopId||!pairsEqual(x.coordinates,a.coordinates))){
+  if(eligible.some(x=>x.stopId!==a.stopId||x.stopVersion!==a.stopVersion||!pairsEqual(x.coordinates,a.coordinates))){
     withheld.set(stationId,'anchor-conflict');continue;
   }
-  const matching=a.railWayIds.filter(id=>eligible.every(x=>x.railWayIds.includes(id)));
+  const matching=a.railWayIds.filter(id=>eligible.every(x=>x.wayVersions[id]===a.wayVersions[id]));
   if(!matching.length){withheld.set(stationId,'track-conflict');continue;}
-  anchors.set(stationId,{stationId,sourceCoordinates:c.sourceCoordinates,coordinates:a.coordinates,
-    stopId:a.stopId,railWayIds:matching,regions:eligible.map(x=>x.region).sort()});
+  anchors.set(stationId,{stationId,sourceVersion:c.sourceVersion,sourceCoordinates:c.sourceCoordinates,coordinates:a.coordinates,
+    stopId:a.stopId,stopVersion:a.stopVersion,railWayIds:matching,
+    wayVersions:Object.fromEntries(matching.map(id=>[id,a.wayVersions[id]])),regions:eligible.map(x=>x.region).sort()});
  }
  return {anchors,withheld,verified,pending,rejected};
 }
