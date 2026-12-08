@@ -12,3 +12,14 @@ Apply the [temporary trace changes](retain-callback-ablation-20261208.patch) onl
 | 450 × 800 | 76.2; 72.2–88.2 | 93.4; 63.1–108.7 |
 
 All 16 tests showed no rail before release, one physical target start and finish, and the expected final painted line. There is no evidence in this experiment that disabling the callback recovers the earlier latency gap; the small sample does not establish a speed improvement with it enabled. The remaining useful comparison is to vary the broader native admission/worker changes independently while tracing parse and renderer scheduling. See [raw measurements](retain-callback-ablation-20261208.json). No live tiles, patch, deploy or issue closure.
+
+## Isolating the native renderer bundle
+
+Using the same trace, also compare exact #611 candidate packages differing only in the one loaded vendor file. A temporary local copy serves the exact preceding atlas.5 bytes (SHA-256 `d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c`) at the fixture's expected atlas.6 path; the unchanged candidate serves exact atlas.6 (`8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70`). The test disables service workers and is not a suggested fallback or a production deployment. Confirm the packaged directory diff lists that single vendor file. Sequence: current/previous/previous/current/current/previous/previous/current, one fresh trial per screen size per batch.
+
+| View | Previous native bundle: response to first rail, median (range) ms | Current native bundle: response to first rail, median (range) ms |
+| --- | ---: | ---: |
+| 1,024 × 720 | 76.3 (61.6–81.2) | 83.8 (44.2–108.1) |
+| 450 × 800 | 72.4 (65.3–81.8) | 73.6 (68.6–75.8) |
+
+All 16 arms again showed no rail before release, one response for the held tile, and unchanged rail pixel counts by viewport. The phone-size group's previous 11–14 ms version-level delta is not reproduced as a native-bundle-only gap here (1.2 ms in this small sample). The desktop distributions are widely overlapping and the candidate median remains 7.5 ms higher. Neither differences nor overlap establish equivalence; these are four samples per arm/size. The data narrows what can be claimed, and support staged tracing rather than blaming the new callback, or proposing its removal. [Raw native-bundle samples](native-bundle-ablation-20261208.json).
