@@ -1,0 +1,958 @@
+{
+  "gitCommit": "4dc33063cbf0c2199f297f89594fb44f641663c2",
+  "results": [
+    {
+      "variant": "all",
+      "renderer": "webgl",
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "browser": "158.0.8127.0",
+      "h17": true,
+      "h18": true,
+      "held": 8,
+      "uniqueHeld": 8,
+      "canceledBeforeRelease": 8,
+      "heldByZ": {
+        "17": 4,
+        "18": 4
+      },
+      "heldBySource": {
+        "standard_railway_platforms,standard_railway_platform_edges": 8
+      },
+      "networkCoreRailAfterInitial": 0,
+      "baseInk": 3046,
+      "resetInk": 3046,
+      "settledInk": 3046,
+      "baseCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "resetCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "settledCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "panCenters": null,
+      "baseRoiSha256": "83407868d742526c70b57bd2e25f3b99804ed750975c8105450c72a5891acb3e",
+      "resetRoiSha256": "0cda3db4e4b64f1997cd51ac4054d3fa1574ae625c4e5327b375a24f9b077fd4",
+      "settledRoiSha256": "0cda3db4e4b64f1997cd51ac4054d3fa1574ae625c4e5327b375a24f9b077fd4",
+      "sameRoi": false,
+      "finalControl": "More detail: map drawn at 100%. Click for 50%.",
+      "holds": [
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65537/65537",
+          "phase": "webgl:1024:1:high",
+          "arrivedAt": 7338.338017,
+          "closedAt": 7711.563899,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65536/65537",
+          "phase": "webgl:1024:1:high",
+          "arrivedAt": 7347.077932,
+          "closedAt": 7711.48953,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65537/65536",
+          "phase": "webgl:1024:1:high",
+          "arrivedAt": 7347.20598,
+          "closedAt": 7711.391576,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65536/65536",
+          "phase": "webgl:1024:1:high",
+          "arrivedAt": 7347.270535,
+          "closedAt": 7711.148999,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131074",
+          "phase": "webgl:1024:1:highest",
+          "arrivedAt": 7754.174159,
+          "closedAt": 8216.406761,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131074",
+          "phase": "webgl:1024:1:highest",
+          "arrivedAt": 7754.944381,
+          "closedAt": 8217.116986,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131073",
+          "phase": "webgl:1024:1:highest",
+          "arrivedAt": 7755.275779,
+          "closedAt": 8217.04513,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131073",
+          "phase": "webgl:1024:1:highest",
+          "arrivedAt": 7755.67752,
+          "closedAt": 8217.642689,
+          "releasedAt": null
+        }
+      ],
+      "rejectedOutboundAttempts": 0,
+      "controlledStartup": true,
+      "baseRailProviderRequestsPerPhase": {
+        "install": 9
+      }
+    },
+    {
+      "variant": "all",
+      "renderer": "canvas",
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "browser": "158.0.8127.0",
+      "h17": true,
+      "h18": true,
+      "held": 8,
+      "uniqueHeld": 8,
+      "canceledBeforeRelease": 8,
+      "heldByZ": {
+        "17": 4,
+        "18": 4
+      },
+      "heldBySource": {
+        "railway_signals": 4,
+        "standard_railway_platforms,standard_railway_platform_edges": 4
+      },
+      "networkCoreRailAfterInitial": 0,
+      "baseInk": 3052,
+      "resetInk": 3052,
+      "settledInk": 3052,
+      "baseCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "resetCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "settledCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "panCenters": null,
+      "baseRoiSha256": "2cf1f4a8ba2e38c6f45496c535347ca4b935c64283015cdcdcbdea361797c65e",
+      "resetRoiSha256": "2cf1f4a8ba2e38c6f45496c535347ca4b935c64283015cdcdcbdea361797c65e",
+      "settledRoiSha256": "2cf1f4a8ba2e38c6f45496c535347ca4b935c64283015cdcdcbdea361797c65e",
+      "sameRoi": true,
+      "finalControl": "More detail: normal tile detail. Click for high.",
+      "holds": [
+        {
+          "path": "/railway_signals/17/65535/65535",
+          "phase": "canvas:1024:1:high",
+          "arrivedAt": 14614.848188,
+          "closedAt": 14671.423843,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65536/65535",
+          "phase": "canvas:1024:1:high",
+          "arrivedAt": 14615.003557,
+          "closedAt": 14673.277739,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65537/65535",
+          "phase": "canvas:1024:1:high",
+          "arrivedAt": 14615.057736,
+          "closedAt": 14673.206955,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65538/65535",
+          "phase": "canvas:1024:1:high",
+          "arrivedAt": 14615.08749,
+          "closedAt": 14673.137323,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131070/131071",
+          "phase": "canvas:1024:1:highest",
+          "arrivedAt": 14662.221368,
+          "closedAt": 14714.764006,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131071/131071",
+          "phase": "canvas:1024:1:highest",
+          "arrivedAt": 14662.736936,
+          "closedAt": 14715.237222,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131072/131071",
+          "phase": "canvas:1024:1:reset",
+          "arrivedAt": 14715.056836,
+          "closedAt": 14715.565434,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131071",
+          "phase": "canvas:1024:1:reset",
+          "arrivedAt": 14715.418849,
+          "closedAt": 14715.767051,
+          "releasedAt": null
+        }
+      ],
+      "rejectedOutboundAttempts": 0,
+      "controlledStartup": true,
+      "baseRailProviderRequestsPerPhase": {
+        "install": 9
+      }
+    },
+    {
+      "variant": "all",
+      "renderer": "webgl",
+      "viewport": {
+        "width": 390,
+        "height": 700
+      },
+      "browser": "158.0.8127.0",
+      "h17": true,
+      "h18": true,
+      "held": 8,
+      "uniqueHeld": 8,
+      "canceledBeforeRelease": 8,
+      "heldByZ": {
+        "17": 4,
+        "18": 4
+      },
+      "heldBySource": {
+        "standard_railway_platforms,standard_railway_platform_edges": 8
+      },
+      "networkCoreRailAfterInitial": 0,
+      "baseInk": 1598,
+      "resetInk": 1598,
+      "settledInk": 1598,
+      "baseCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "resetCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "settledCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "panCenters": null,
+      "baseRoiSha256": "b695be0d8c345ba994f04a3fea2793ae311ed811461fe843e3ee52b669f41556",
+      "resetRoiSha256": "b695be0d8c345ba994f04a3fea2793ae311ed811461fe843e3ee52b669f41556",
+      "settledRoiSha256": "b695be0d8c345ba994f04a3fea2793ae311ed811461fe843e3ee52b669f41556",
+      "sameRoi": true,
+      "finalControl": "More detail: map drawn at 100%. Click for 50%.",
+      "holds": [
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65537/65537",
+          "phase": "webgl:390:1:high",
+          "arrivedAt": 20899.005883,
+          "closedAt": 21168.60143,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65536/65537",
+          "phase": "webgl:390:1:high",
+          "arrivedAt": 20899.076456,
+          "closedAt": 21168.903745,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65537/65536",
+          "phase": "webgl:390:1:high",
+          "arrivedAt": 20900.57448,
+          "closedAt": 21168.857797,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65536/65536",
+          "phase": "webgl:390:1:high",
+          "arrivedAt": 20900.697581,
+          "closedAt": 21169.268611,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131074",
+          "phase": "webgl:390:1:highest",
+          "arrivedAt": 21197.187334,
+          "closedAt": 21365.759814,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131074",
+          "phase": "webgl:390:1:highest",
+          "arrivedAt": 21197.297586,
+          "closedAt": 21366.179712,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131073",
+          "phase": "webgl:390:1:highest",
+          "arrivedAt": 21197.594683,
+          "closedAt": 21366.145441,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131073",
+          "phase": "webgl:390:1:highest",
+          "arrivedAt": 21197.872581,
+          "closedAt": 21366.102558,
+          "releasedAt": null
+        }
+      ],
+      "rejectedOutboundAttempts": 0,
+      "controlledStartup": true,
+      "baseRailProviderRequestsPerPhase": {
+        "install": 3
+      }
+    },
+    {
+      "variant": "all",
+      "renderer": "canvas",
+      "viewport": {
+        "width": 390,
+        "height": 700
+      },
+      "browser": "158.0.8127.0",
+      "h17": true,
+      "h18": true,
+      "held": 8,
+      "uniqueHeld": 8,
+      "canceledBeforeRelease": 8,
+      "heldByZ": {
+        "17": 4,
+        "18": 4
+      },
+      "heldBySource": {
+        "railway_signals": 4,
+        "standard_railway_platforms,standard_railway_platform_edges": 4
+      },
+      "networkCoreRailAfterInitial": 0,
+      "baseInk": 1558,
+      "resetInk": 1558,
+      "settledInk": 1558,
+      "baseCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "resetCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "settledCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "panCenters": null,
+      "baseRoiSha256": "8877b399d737a01ee27274a7eab24787dea7b4ca54279d448c32311441f448d4",
+      "resetRoiSha256": "8877b399d737a01ee27274a7eab24787dea7b4ca54279d448c32311441f448d4",
+      "settledRoiSha256": "8877b399d737a01ee27274a7eab24787dea7b4ca54279d448c32311441f448d4",
+      "sameRoi": true,
+      "finalControl": "More detail: normal tile detail. Click for high.",
+      "holds": [
+        {
+          "path": "/railway_signals/17/65536/65535",
+          "phase": "canvas:390:1:high",
+          "arrivedAt": 25880.621043,
+          "closedAt": 25937.093428,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65537/65535",
+          "phase": "canvas:390:1:high",
+          "arrivedAt": 25880.67983,
+          "closedAt": 25938.06716,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65536/65536",
+          "phase": "canvas:390:1:high",
+          "arrivedAt": 25880.804644,
+          "closedAt": 25938.015224,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65537/65536",
+          "phase": "canvas:390:1:high",
+          "arrivedAt": 25880.841037,
+          "closedAt": 25938.439498,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131071",
+          "phase": "canvas:390:1:highest",
+          "arrivedAt": 25930.133269,
+          "closedAt": 25990.116403,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131071",
+          "phase": "canvas:390:1:highest",
+          "arrivedAt": 25939.423355,
+          "closedAt": 25990.076284,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131072/131071",
+          "phase": "canvas:390:1:reset",
+          "arrivedAt": 25972.578609,
+          "closedAt": 25989.80217,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131075/131071",
+          "phase": "canvas:390:1:reset",
+          "arrivedAt": 25980.529045,
+          "closedAt": 25990.035454,
+          "releasedAt": null
+        }
+      ],
+      "rejectedOutboundAttempts": 0,
+      "controlledStartup": true,
+      "baseRailProviderRequestsPerPhase": {
+        "install": 3
+      }
+    },
+    {
+      "variant": "pan",
+      "renderer": "webgl",
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "browser": "158.0.8127.0",
+      "h17": true,
+      "h18": true,
+      "held": 8,
+      "uniqueHeld": 8,
+      "canceledBeforeRelease": 8,
+      "heldByZ": {
+        "17": 4,
+        "18": 4
+      },
+      "heldBySource": {
+        "standard_railway_platforms,standard_railway_platform_edges": 8
+      },
+      "networkCoreRailAfterInitial": 0,
+      "baseInk": 3046,
+      "resetInk": 3046,
+      "settledInk": 3046,
+      "baseCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "resetCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "settledCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "panCenters": [
+        [
+          0.006483634961455209,
+          -0.0027500000136910785
+        ],
+        [
+          0.002750000022047061,
+          -0.0027500000136910785
+        ]
+      ],
+      "baseRoiSha256": "83407868d742526c70b57bd2e25f3b99804ed750975c8105450c72a5891acb3e",
+      "resetRoiSha256": "83407868d742526c70b57bd2e25f3b99804ed750975c8105450c72a5891acb3e",
+      "settledRoiSha256": "83407868d742526c70b57bd2e25f3b99804ed750975c8105450c72a5891acb3e",
+      "sameRoi": true,
+      "finalControl": "More detail: map drawn at 100%. Click for 50%.",
+      "holds": [
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65537/65537",
+          "phase": "webgl:1024:1:high",
+          "arrivedAt": 7264.053609,
+          "closedAt": 7489.311458,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65536/65537",
+          "phase": "webgl:1024:1:high",
+          "arrivedAt": 7264.378377,
+          "closedAt": 7488.656022,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65537/65536",
+          "phase": "webgl:1024:1:high",
+          "arrivedAt": 7267.588608,
+          "closedAt": 7490.916353,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65536/65536",
+          "phase": "webgl:1024:1:high",
+          "arrivedAt": 7267.837375,
+          "closedAt": 7490.794774,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131074",
+          "phase": "webgl:1024:1:highest",
+          "arrivedAt": 7522.544219,
+          "closedAt": 9495.828731,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131073",
+          "phase": "webgl:1024:1:highest",
+          "arrivedAt": 7523.082062,
+          "closedAt": 9496.265275,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131073",
+          "phase": "webgl:1024:1:highest",
+          "arrivedAt": 7523.261326,
+          "closedAt": 9496.626036,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131074",
+          "phase": "webgl:1024:1:highest",
+          "arrivedAt": 7566.161659,
+          "closedAt": 9496.330671,
+          "releasedAt": null
+        }
+      ],
+      "rejectedOutboundAttempts": 0,
+      "controlledStartup": true,
+      "imageSize": [
+        1024,
+        720
+      ],
+      "wholeScreenshotDifferenceBox": [
+        974,
+        165,
+        1004,
+        195
+      ],
+      "heldVsReleasedDifferenceBox": null,
+      "baseRailProviderRequestsPerPhase": {
+        "install": 9
+      }
+    },
+    {
+      "variant": "pan",
+      "renderer": "canvas",
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "browser": "158.0.8127.0",
+      "h17": true,
+      "h18": true,
+      "held": 10,
+      "uniqueHeld": 10,
+      "canceledBeforeRelease": 10,
+      "heldByZ": {
+        "17": 4,
+        "18": 6
+      },
+      "heldBySource": {
+        "railway_signals": 4,
+        "standard_railway_platforms,standard_railway_platform_edges": 6
+      },
+      "networkCoreRailAfterInitial": 0,
+      "baseInk": 3052,
+      "resetInk": 3052,
+      "settledInk": 3052,
+      "baseCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "resetCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "settledCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "panCenters": [
+        [
+          0.006483634621304191,
+          -0.002749999999981352
+        ],
+        [
+          0.0027499999999918145,
+          -0.002749999999981352
+        ]
+      ],
+      "baseRoiSha256": "2cf1f4a8ba2e38c6f45496c535347ca4b935c64283015cdcdcbdea361797c65e",
+      "resetRoiSha256": "2cf1f4a8ba2e38c6f45496c535347ca4b935c64283015cdcdcbdea361797c65e",
+      "settledRoiSha256": "2cf1f4a8ba2e38c6f45496c535347ca4b935c64283015cdcdcbdea361797c65e",
+      "sameRoi": true,
+      "finalControl": "More detail: normal tile detail. Click for high.",
+      "holds": [
+        {
+          "path": "/railway_signals/17/65535/65535",
+          "phase": "canvas:1024:1:high",
+          "arrivedAt": 15589.52339,
+          "closedAt": 15647.510008,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65536/65535",
+          "phase": "canvas:1024:1:high",
+          "arrivedAt": 15590.418437,
+          "closedAt": 15649.238451,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65537/65535",
+          "phase": "canvas:1024:1:high",
+          "arrivedAt": 15590.524413,
+          "closedAt": 15649.188908,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65538/65535",
+          "phase": "canvas:1024:1:high",
+          "arrivedAt": 15590.567246,
+          "closedAt": 15649.123232,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131072/131071",
+          "phase": "canvas:1024:1:highest",
+          "arrivedAt": 15651.417969,
+          "closedAt": 16135.089583,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131071",
+          "phase": "canvas:1024:1:highest",
+          "arrivedAt": 15651.687906,
+          "closedAt": 16135.579954,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131071/131071",
+          "phase": "canvas:1024:1:highest-drag-out",
+          "arrivedAt": 15682.002884,
+          "closedAt": 15816.78708,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131070/131071",
+          "phase": "canvas:1024:1:highest-drag-out",
+          "arrivedAt": 15682.064886,
+          "closedAt": 15750.22945,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131071",
+          "phase": "canvas:1024:1:highest-drag-out",
+          "arrivedAt": 15794.120056,
+          "closedAt": 16136.056926,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131075/131071",
+          "phase": "canvas:1024:1:highest-drag-out",
+          "arrivedAt": 15862.058519,
+          "closedAt": 16136.007053,
+          "releasedAt": null
+        }
+      ],
+      "rejectedOutboundAttempts": 0,
+      "controlledStartup": true,
+      "imageSize": [
+        1024,
+        720
+      ],
+      "wholeScreenshotDifferenceBox": [
+        974,
+        165,
+        1004,
+        195
+      ],
+      "heldVsReleasedDifferenceBox": null,
+      "baseRailProviderRequestsPerPhase": {
+        "install": 9
+      }
+    },
+    {
+      "variant": "pan",
+      "renderer": "webgl",
+      "viewport": {
+        "width": 390,
+        "height": 700
+      },
+      "browser": "158.0.8127.0",
+      "h17": true,
+      "h18": true,
+      "held": 8,
+      "uniqueHeld": 8,
+      "canceledBeforeRelease": 8,
+      "heldByZ": {
+        "17": 4,
+        "18": 4
+      },
+      "heldBySource": {
+        "standard_railway_platforms,standard_railway_platform_edges": 8
+      },
+      "networkCoreRailAfterInitial": 0,
+      "baseInk": 1598,
+      "resetInk": 1598,
+      "settledInk": 1598,
+      "baseCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "resetCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "settledCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "panCenters": [
+        [
+          0.004176935198870524,
+          -0.0027500000011571046
+        ],
+        [
+          0.002750000010109943,
+          -0.0027500000011571046
+        ]
+      ],
+      "baseRoiSha256": "b695be0d8c345ba994f04a3fea2793ae311ed811461fe843e3ee52b669f41556",
+      "resetRoiSha256": "b695be0d8c345ba994f04a3fea2793ae311ed811461fe843e3ee52b669f41556",
+      "settledRoiSha256": "b695be0d8c345ba994f04a3fea2793ae311ed811461fe843e3ee52b669f41556",
+      "sameRoi": true,
+      "finalControl": "More detail: map drawn at 100%. Click for 50%.",
+      "holds": [
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65537/65537",
+          "phase": "webgl:390:1:high",
+          "arrivedAt": 21686.075844,
+          "closedAt": 21858.797853,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65536/65537",
+          "phase": "webgl:390:1:high",
+          "arrivedAt": 21695.297774,
+          "closedAt": 21859.256999,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65537/65536",
+          "phase": "webgl:390:1:high",
+          "arrivedAt": 21695.568082,
+          "closedAt": 21859.826977,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/17/65536/65536",
+          "phase": "webgl:390:1:high",
+          "arrivedAt": 21695.731412,
+          "closedAt": 21859.760149,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131074",
+          "phase": "webgl:390:1:highest",
+          "arrivedAt": 21892.673867,
+          "closedAt": 22722.835101,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131074",
+          "phase": "webgl:390:1:highest",
+          "arrivedAt": 21894.711664,
+          "closedAt": 22723.559166,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131073",
+          "phase": "webgl:390:1:highest",
+          "arrivedAt": 21894.88527,
+          "closedAt": 22724.544876,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131073",
+          "phase": "webgl:390:1:highest",
+          "arrivedAt": 21895.204399,
+          "closedAt": 22724.407864,
+          "releasedAt": null
+        }
+      ],
+      "rejectedOutboundAttempts": 0,
+      "controlledStartup": true,
+      "imageSize": [
+        390,
+        700
+      ],
+      "wholeScreenshotDifferenceBox": [
+        340,
+        165,
+        370,
+        195
+      ],
+      "heldVsReleasedDifferenceBox": null,
+      "baseRailProviderRequestsPerPhase": {
+        "install": 3
+      }
+    },
+    {
+      "variant": "pan",
+      "renderer": "canvas",
+      "viewport": {
+        "width": 390,
+        "height": 700
+      },
+      "browser": "158.0.8127.0",
+      "h17": true,
+      "h18": true,
+      "held": 9,
+      "uniqueHeld": 9,
+      "canceledBeforeRelease": 9,
+      "heldByZ": {
+        "17": 4,
+        "18": 5
+      },
+      "heldBySource": {
+        "railway_signals": 4,
+        "standard_railway_platforms,standard_railway_platform_edges": 5
+      },
+      "networkCoreRailAfterInitial": 0,
+      "baseInk": 1558,
+      "resetInk": 1558,
+      "settledInk": 1558,
+      "baseCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "resetCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "settledCenter": [
+        0.00275,
+        -0.00275
+      ],
+      "panCenters": [
+        [
+          0.004176935195914666,
+          -0.002749999999981352
+        ],
+        [
+          0.0027499999999918145,
+          -0.002749999999981352
+        ]
+      ],
+      "baseRoiSha256": "8877b399d737a01ee27274a7eab24787dea7b4ca54279d448c32311441f448d4",
+      "resetRoiSha256": "8877b399d737a01ee27274a7eab24787dea7b4ca54279d448c32311441f448d4",
+      "settledRoiSha256": "8877b399d737a01ee27274a7eab24787dea7b4ca54279d448c32311441f448d4",
+      "sameRoi": true,
+      "finalControl": "More detail: normal tile detail. Click for high.",
+      "holds": [
+        {
+          "path": "/railway_signals/17/65536/65535",
+          "phase": "canvas:390:1:high",
+          "arrivedAt": 27642.24783,
+          "closedAt": 27696.436179,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65537/65535",
+          "phase": "canvas:390:1:high",
+          "arrivedAt": 27642.609762,
+          "closedAt": 27697.36839,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65536/65536",
+          "phase": "canvas:390:1:high",
+          "arrivedAt": 27642.64925,
+          "closedAt": 27697.327079,
+          "releasedAt": null
+        },
+        {
+          "path": "/railway_signals/17/65537/65536",
+          "phase": "canvas:390:1:high",
+          "arrivedAt": 27642.830897,
+          "closedAt": 27697.280721,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131074/131071",
+          "phase": "canvas:390:1:highest",
+          "arrivedAt": 27699.589828,
+          "closedAt": 28182.614865,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131075/131071",
+          "phase": "canvas:390:1:highest",
+          "arrivedAt": 27699.813297,
+          "closedAt": 28183.140178,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131071",
+          "phase": "canvas:390:1:highest-drag-out",
+          "arrivedAt": 27737.965264,
+          "closedAt": 28182.282546,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131072/131071",
+          "phase": "canvas:390:1:highest-drag-out",
+          "arrivedAt": 27738.016169,
+          "closedAt": 27834.41199,
+          "releasedAt": null
+        },
+        {
+          "path": "/standard_railway_platforms,standard_railway_platform_edges/18/131073/131072",
+          "phase": "canvas:390:1:highest-drag-out",
+          "arrivedAt": 27834.980837,
+          "closedAt": 28183.090505,
+          "releasedAt": null
+        }
+      ],
+      "rejectedOutboundAttempts": 0,
+      "controlledStartup": true,
+      "imageSize": [
+        390,
+        700
+      ],
+      "wholeScreenshotDifferenceBox": [
+        340,
+        165,
+        370,
+        195
+      ],
+      "heldVsReleasedDifferenceBox": null,
+      "baseRailProviderRequestsPerPhase": {
+        "install": 3
+      }
+    }
+  ]
+}
