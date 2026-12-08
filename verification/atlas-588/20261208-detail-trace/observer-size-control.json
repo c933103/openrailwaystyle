@@ -1,0 +1,118 @@
+{
+  "controls": [
+    {
+      "view": {
+        "width": 1024,
+        "height": 720
+      },
+      "state": {
+        "backing": [
+          1061,
+          749
+        ],
+        "viewport": [
+          1061,
+          749
+        ],
+        "css": [
+          2122,
+          1498
+        ],
+        "transform": [
+          2122,
+          1498
+        ],
+        "events": [
+          {
+            "observed": false,
+            "same": false,
+            "target": [
+              2048,
+              1440
+            ],
+            "ratio": 0.5,
+            "suppressed": false
+          },
+          {
+            "observed": true,
+            "same": true,
+            "target": [
+              2048,
+              1440
+            ],
+            "ratio": 0.5,
+            "suppressed": true
+          },
+          {
+            "observed": true,
+            "same": false,
+            "target": [
+              2122,
+              1498
+            ],
+            "ratio": 0.5,
+            "suppressed": false
+          }
+        ],
+        "explicitEqualResizePreserved": true
+      }
+    },
+    {
+      "view": {
+        "width": 390,
+        "height": 700
+      },
+      "state": {
+        "backing": [
+          427,
+          729
+        ],
+        "viewport": [
+          427,
+          729
+        ],
+        "css": [
+          854,
+          1458
+        ],
+        "transform": [
+          854,
+          1458
+        ],
+        "events": [
+          {
+            "observed": false,
+            "same": false,
+            "target": [
+              780,
+              1400
+            ],
+            "ratio": 0.5,
+            "suppressed": false
+          },
+          {
+            "observed": true,
+            "same": true,
+            "target": [
+              780,
+              1400
+            ],
+            "ratio": 0.5,
+            "suppressed": true
+          },
+          {
+            "observed": true,
+            "same": false,
+            "target": [
+              854,
+              1458
+            ],
+            "ratio": 0.5,
+            "suppressed": false
+          }
+        ],
+        "explicitEqualResizePreserved": true
+      }
+    }
+  ]
+}

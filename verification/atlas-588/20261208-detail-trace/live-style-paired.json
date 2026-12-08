@@ -1,0 +1,76 @@
+[
+  {
+    "view": {
+      "width": 1024,
+      "height": 720
+    },
+    "old": {
+      "reads": 131,
+      "callers": {
+        "at applyRailReferenceState": 127,
+        "at updateMapStatus": 3,
+        "at ds.<anonymous>": 1
+      },
+      "raf_gap": 100.1
+    },
+    "new": {
+      "reads": 0,
+      "raf_gap": 33.3
+    },
+    "rail_roi": "f4b0fbdebd12a43e2addf08d767c1912dea59f074266b7f7579273d991203c9e",
+    "cache_hits": 64,
+    "state": {
+      "px": [
+        1024,
+        720
+      ],
+      "css": [
+        1024,
+        720
+      ],
+      "zoom": 18.062695364454726,
+      "labels": [
+        "station-detail-large-names",
+        "station-stations-dots",
+        "infrastructure-tracks"
+      ]
+    }
+  },
+  {
+    "view": {
+      "width": 390,
+      "height": 700
+    },
+    "old": {
+      "reads": 79,
+      "callers": {
+        "at applyRailReferenceState": 75,
+        "at updateMapStatus": 3,
+        "at ds.<anonymous>": 1
+      },
+      "raf_gap": 83.4
+    },
+    "new": {
+      "reads": 0,
+      "raf_gap": 33.3
+    },
+    "rail_roi": "01c85307fee71e3605f7c18e2e83a839909f1a4707b6d1b3dc5e87669182203e",
+    "cache_hits": 32,
+    "state": {
+      "px": [
+        390,
+        700
+      ],
+      "css": [
+        390,
+        700
+      ],
+      "zoom": 18.062695364454726,
+      "labels": [
+        "station-detail-large-names",
+        "station-stations-dots",
+        "infrastructure-tracks"
+      ]
+    }
+  }
+]
