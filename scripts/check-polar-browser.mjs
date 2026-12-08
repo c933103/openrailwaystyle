@@ -1,6 +1,7 @@
 // Deterministic WebGL coverage: both caps, live Atlas paint changes,
 // Map/Carto detail, imagery gating, units and older snapshots. No public
 // providers are needed; fixtures exercise the production bundled custom layer.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {launchBrowser} from './browser.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -14,6 +15,7 @@ const contourLayers=world.layers.filter(layer=>['terrain-contours','terrain-seab
   .map(({id,type,paint,minzoom,maxzoom,layout,filter})=>({id,type,source:'empty',paint,minzoom,maxzoom,layout,filter}));
 
 const demPng=depthFixturePng(10,0).toString('base64');
+const {script:mapLibreScript}=await readPackagedMapLibreAssets();
 const browser = await launchBrowser({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 try {
   for (const cap of ['south','north']) {
@@ -40,7 +42,7 @@ try {
       await route.fulfill({status:value?200:404,contentType:'application/json',body:JSON.stringify(value||{})});
     });
     await page.route('**/polar-check.html',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html><body style="margin:0"><div id="map" style="width:100vw;height:100vh"></div>
-      <script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script>
+      <script src="${mapLibreScript}"></script>
       <script type="module">
       import {PolarLayer} from './vendor/polar-layer.js';
       import {allowPolarCentres} from './globe-drag.mjs';

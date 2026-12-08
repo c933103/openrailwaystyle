@@ -7,13 +7,14 @@ import {build} from 'esbuild';
 import {MAPLIBRE_BACKPORT,MAPLIBRE_MONGOLIAN_EDITS,backportMapLibre524} from '../styles/map-controls.mjs';
 import {verifyMapLibreBackportSource} from '../scripts/maplibre-backport.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
+import {buildAtlas5Text} from './fixtures/atlas5-maplibre.mjs';
 
 const root = new URL('../node_modules/maplibre-gl/', import.meta.url);
 const original = await readFile(new URL('dist/maplibre-gl.js', root));
 const patched = Buffer.from(await backportMapLibre524(original, webcrypto.subtle));
 // Independently pinned atlas.4 byte offsets and exact before/after hashes.
 // Never derive this scope from the production patch table at test time.
-const atlas5VectorAllowlist = JSON.parse(await readFile(new URL('./fixtures/maplibre-atlas5-vector-allowlist.json', import.meta.url), 'utf8'));
+const atlas6VectorAllowlist = JSON.parse(await readFile(new URL('./fixtures/maplibre-atlas6-vector-allowlist.json', import.meta.url), 'utf8'));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const fixtures = [
   ['<span onclick="void 0" onfocus="void 0" onblur="void 0" title="Safe">Credit</span>', '<span title="Safe">Credit</span>'],
@@ -60,8 +61,8 @@ test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian an
     'the original attribution, GeoJSON and Mongolian scope is unchanged');
   const chunks=[];
   let oldCursor=0, newCursor=0;
-  assert.equal(atlas5VectorAllowlist.length,10);
-  for(const [offset,oldLength,beforeHash,newLength,afterHash] of atlas5VectorAllowlist){
+  assert.equal(atlas6VectorAllowlist.length,11);
+  for(const [offset,oldLength,beforeHash,newLength,afterHash] of atlas6VectorAllowlist){
     assert.ok(offset>=oldCursor && oldLength>0 && newLength>0);
     const prefix=atlas4.subarray(oldCursor,offset);
     newCursor+=prefix.length;
@@ -93,6 +94,13 @@ test('the exact prior atlas.3 cache is upgraded to the same current distribution
   const previous=Buffer.from(buildAtlas3Text(original.toString('utf8'),Buffer.from(patched).toString('utf8')));
   assert.equal(digest(previous),MAPLIBRE_BACKPORT.previousSha256);
   assert.deepEqual(Buffer.from(await backportMapLibre524(previous,webcrypto.subtle)),Buffer.from(patched));
+  await assert.rejects(backportMapLibre524(Buffer.concat([previous,Buffer.from(' ')]),webcrypto.subtle),/Unexpected MapLibre input/);
+});
+
+test('verified atlas.5 cache is upgraded byte-for-byte before execution',async()=>{
+  const previous=Buffer.from(buildAtlas5Text(patched.toString('utf8')));
+  assert.equal(digest(previous),MAPLIBRE_BACKPORT.atlas5Sha256);
+  assert.deepEqual(Buffer.from(await backportMapLibre524(previous,webcrypto.subtle)),patched);
   await assert.rejects(backportMapLibre524(Buffer.concat([previous,Buffer.from(' ')]),webcrypto.subtle),/Unexpected MapLibre input/);
 });
 

@@ -1,6 +1,6 @@
 # MapLibre bounded runtime repairs
 
-Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.5.js`: the official MapLibre GL
+Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.6.js`: the official MapLibre GL
 JS 5.24.0 distribution with ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
 label shaping repair described at the end of this document, and the attribution fix from upstream commit
 [`1da69f3cd913a39fa948708e01478663bf48bc27`](https://github.com/maplibre/maplibre-gl-js/commit/1da69f3cd913a39fa948708e01478663bf48bc27).
@@ -36,7 +36,7 @@ is installed by the application on its own painter instance. It does not change
 these bounded distribution repairs.
 
 The shared `backportMapLibre524` helper checks both hashes and the unique
-replacement count. Only the exact upstream, atlas.3 and atlas.4 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
+replacement count. Only the exact upstream, atlas.3, atlas.4 and atlas.5 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
 binary. Generated vendor files remain uncommitted. A successful build removes
 the obsolete original JavaScript artifact from reused output directories.
 
@@ -45,7 +45,8 @@ the obsolete original JavaScript artifact from reused output directories.
 | Upstream 5.24.0 JavaScript | `45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb` |
 | Previous atlas.3 JavaScript | `a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed` |
 | Previous atlas.4 JavaScript | `d0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150` |
-| Current atlas.5 JavaScript | `d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c` |
+| Previous atlas.5 JavaScript | `d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c` |
+| Current atlas.6 JavaScript | `8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70` |
 | Original `src/source/geojson_worker_source.ts` | `ede54a37fe4e9a5ba5a80941127ed5942d0d9d77ad921af3138c46d488b3cb14` |
 | Original `src/util/dom.ts` | `185a0ae3e1f09e40d3cfa2b40fa863be7b814526cea45479e89e38545c932364` |
 | Original distribution source map | `a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901` |
@@ -84,7 +85,7 @@ previous complete shell available, following the existing recovery policy.
 
 If a previous worker admits the new page but replacement installation fails,
 the new app may find the original 5.24.0 in the same application's old cache,
-either at its first-party or CDN key, or exact atlas.2 bytes under their original key. It verifies the saved bytes, performs
+either at its first-party or CDN key, or a supported exact earlier Atlas distribution under its original key. In particular atlas.5 is verified and upgraded to the exact current bundle before execution. It verifies the saved bytes, performs
 the same backport and verifies the result **before** creating an executable
 blob. This does not request a CDN or mutate the original cache entry. Already
 patched cached bytes are accepted only after matching the patched hash. Missing

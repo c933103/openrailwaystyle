@@ -1,10 +1,12 @@
 // Exercise the production drag/constrain code with the same MapLibre version
 // as the app, independently of remote tiles and fonts.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {launchBrowser} from './browser.mjs';
 import assert from 'node:assert/strict';
 import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 
+const {script:mapLibreScript}=await readPackagedMapLibreAssets();
 const browser = await launchBrowser({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 try {
   const page = await browser.newPage({viewport:{width:1000,height:900},hasTouch:true}), errors=[];
@@ -12,7 +14,7 @@ try {
   page.on('requestfailed',r=>console.log('Failed request',r.url(),r.failure()));
   page.on('console',m=>{if(m.type()==='error')console.log(m.text());});
   await page.route('**/globe-check.html',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html><body style="margin:0"><div id="map" style="width:100vw;height:100vh;touch-action:none"></div>
-    <script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script>
+    <script src="${mapLibreScript}"></script>
     <script type="module">
     import {allowPolarCentres,installGlobeDrag,zoomForLatitude,globeGroundZoom} from './globe-drag.mjs';
     window.zoomForLatitude=zoomForLatitude;window.globeGroundZoom=globeGroundZoom;
@@ -151,9 +153,9 @@ try {
     };
     return {context,page,button,expectProjection,go,errors};
   };
-  const same = await open();
-  await same.expectProjection(true);
-  const sampleMatrix = await same.page.evaluate(async () => {
+  const probe = await open();
+  await probe.expectProjection(true);
+  const sampleMatrix = await probe.page.evaluate(async () => {
     const {map} = await import(document.querySelector('script[type="module"]').src);
     const sample = map.unproject;
     const cases = [
@@ -187,6 +189,13 @@ try {
   assert.equal(sampleMatrix.at(-1).samples,0,'world zoom does not sample the viewport');
   for (const row of sampleMatrix.slice(1,-1)) assert.ok(row.samples>=61&&row.samples<=121,JSON.stringify(row));
   console.log('PASS: viewport sample parity and call counts',JSON.stringify(sampleMatrix));
+  // The viewport probes jump through pitched and polar cameras and enqueue
+  // terrain/provider work. Don't keep that renderer (or its persisted camera)
+  // in the separate test of a new browsing session's manual choice.
+  assert.deepEqual(probe.errors,[]);
+  await probe.context.close();
+  const same = await open();
+  await same.expectProjection(true);
   await same.go(6);
   await same.expectProjection(false);
   await same.go(2);

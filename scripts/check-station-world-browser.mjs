@@ -1,5 +1,6 @@
 // Real MapLibre exercise of a *complete* OSM station snapshot. Every remote
 // response is synthetic and explicitly routed; no OSM/ORM or public tile calls.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
@@ -13,7 +14,7 @@ import {MODES,stationMarkerDiameter} from '../styles/map-model.mjs';
 import {serviceFrequencyPaint} from '../styles/service-frequency.mjs';
 
 const server=await serveAtlasAppFixture(),base=server.origin+'/',assets=await rendererFixture(base);
-const renderer=[...assets.keys()].find(url=>url.endsWith('maplibre-gl-5.24.0-atlas.5.js'));
+const renderer=new URL((await readPackagedMapLibreAssets()).script,base).href;
 assert.ok(renderer);
 const center=[15,15],points=Array.from({length:8},(_,i)=>({
  type:'Feature',id:i+1,properties:{id:`node-${i+1}`,osm_id:String(i+1),osm_type:'node',
