@@ -1,0 +1,85 @@
+--- scripts/measure-atlas-reset-symbol-fades-0740.mjs
++++ scripts/measure-atlas-reset-gl-frame-0840.mjs
+@@ -248,6 +248,62 @@
+   const paint=await p.evaluate(()=>{const m=window.fixtureMap;return m?{loaded:m.loaded(),tiles:m.areTilesLoaded(),ratio:m.getPixelRatio?.(),bounds:[m.getCanvas().width,m.getCanvas().height,m.getCanvas().clientWidth,m.getCanvas().clientHeight],project:m.project([.00275,-.00275]),buckets:(()=>{const t=m.style.tileManagers?.stations;return t?.getRenderableIds?.(true).map(id=>{const x=t._inViewTiles?.getTileById?.(id);const b=x?.buckets?.['station-detail-large-names'];const file=(arr)=>{if(!arr?.arrayBuffer)return null;const a=new Uint8Array(arr.arrayBuffer,0,Math.min(arr.length*arr.bytesPerElement,arr.arrayBuffer.byteLength));let h=2166136261;for(const y of a)h=Math.imul(h^y,16777619);return [a.length,h>>>0];};return [id,x?.tileID?.overscaledZ,x?.tileID?.canonical?.z,b?.zoom,b?.textSizeData?.minZoom,b?.textSizeData?.maxZoom,b?{layout:file(b.text.layoutVertexArray),dynamic:file(b.text.dynamicLayoutVertexArray),placed:file(b.text.placedSymbolArray),opa:file(b.text.opacityVertexArray),glyphOffset:file(b.glyphOffsetArray),fadeUntil:x?.symbolFadeFinished?.()??null,justSymbol:!t.getRenderableIds().includes(id),atlas:x?.glyphAtlasImage?[x.glyphAtlasImage.width,x.glyphAtlasImage.height]:null}:null]})??[]})(),features:m.queryRenderedFeatures().filter(f=>f.properties?.name==='MotionStop').map(f=>[f.layer.id,f.id,f.properties.name])}:null});
+   return {railInk,roiHash,...camera,paint};
+  }
++ // Read only the small station box in the renderer's own frame, before
++ // compositor submission. Keep normal DOM screenshots as an independent check.
++ if(renderer==='webgl')await p.evaluate(()=>{
++   const m=window.fixtureMap, painter=m.painter, gl=painter.context.gl;
++   const renderLayer=painter.renderLayer, render=painter.render;
++   const state=window.__frameProbe={segments:[],last:null,arm:false, traceMode:false};
++   const box=()=>{
++     const c=m.getCanvas(), point=m.project([.00275,-.00275]);
++     const sx=c.width/c.clientWidth, sy=c.height/c.clientHeight;
++     const x=Math.round((point.x-72)*sx), top=Math.round((point.y+6)*sy);
++     const width=Math.round(150*sx), height=Math.round(54*sy);
++     return {x,top,width,height,readY:gl.drawingBufferHeight-top-height};
++   };
++   const grab=()=>{
++     const b=box();
++     if(b.x<0||b.readY<0||b.x+b.width>gl.drawingBufferWidth) return null;
++     const fb=gl.getParameter(gl.FRAMEBUFFER_BINDING);
++     if(fb!==null) return {offscreen:true};
++     const a=new Uint8Array(b.width*b.height*4);
++     gl.readPixels(b.x,b.readY,b.width,b.height,gl.RGBA,gl.UNSIGNED_BYTE,a);
++     return {...b,alphaNonzero:a.filter((v,i)=>i%4===3&&v!==0).length,bytes:btoa(String.fromCharCode(...a))};
++   };
++   painter.renderLayer=function(...args){
++     const [,,layer,coords]=args;
++     if(!state.arm||layer.type!=='symbol'||!layer.id.includes('station')||!coords?.length) return renderLayer.apply(this,args);
++     const before=state.traceMode?grab():null;
++     let drawCount=0;
++     const elements=gl.drawElements, arrays=gl.drawArrays;
++     gl.drawElements=function(...a){drawCount++;return elements.apply(this,a);};
++     gl.drawArrays=function(...a){drawCount++;return arrays.apply(this,a);};
++     try{return renderLayer.apply(this,args);}
++     finally{
++       gl.drawElements=elements;gl.drawArrays=arrays;
++       state.segments.push({layer:layer.id,coords:coords.length,drawCount,before,after:state.traceMode?grab():null});
++     }
++   };
++   painter.render=function(...args){
++     if(state.arm)state.segments=[];
++     try{return render.apply(this,args);}
++     finally{if(state.arm){state.last={final:grab(),segments:state.segments,at:performance.now()}; state.arm=false;}}
++   };
++ });
++ async function probe() {
++   if(renderer!=='webgl')return null;
++   return p.evaluate(async()=>{
++     const m=window.fixtureMap,s=window.__frameProbe;
++     s.last=null;s.arm=true;s.traceMode=true;
++     let forced=false;
++     await new Promise(r=>setTimeout(r,110));
++     if(s.arm){forced=true;m.triggerRepaint();}
++     const started=performance.now();
++     while(s.arm&&performance.now()-started<800)await new Promise(r=>setTimeout(r,15));
++     if(s.arm){s.arm=false;return {forced,miss:'no completed painter frame'};}
++     return {forced,...s.last};
++   });
++ }
+  const hit=await p.evaluate(([x,y,d])=>[x,x-d].map(cx=>({tag:document.elementFromPoint(cx,y)?.tagName,classes:document.elementFromPoint(cx,y)?.className})),[x,y,d]);
+  assert.ok(hit.every(e=>e.tag==='CANVAS'),JSON.stringify({viewport,hit}));
+  if(process.env.ATLAS_FIXED_SYMBOL==='1'){
+@@ -257,6 +313,8 @@
+  const snapshots=[await capture('immediate')];
+  await p.waitForTimeout(1100);
+  const preCycle=await capture('baseline-settled');
++ const glBaseline=await probe();
++ const postBaselineProbe=await capture('post-baseline-gl-probe');
+  const center=o=>o.center??o.canvasCenter.split(',').map(Number);
+  const seen=new Set(requests.filter(r=>r.phase===[renderer,viewport.width,repeat,stage].join(':')&&r.host==='openrailwaymap.app'&&/\/\d+\/\d+\/\d+$/.test(r.path)).map(r=>r.path));
+  async function leg(label,gesture){
+@@ -304,7 +362,9 @@
+  const rails=requests.filter(r=>r.phase.startsWith(prefix)&&r.path.startsWith('/railway_line_high,'));
+  await p.waitForTimeout(900);
+  const later=await capture('after-1600ms');
+- const settled={renderer,viewport,repeat,old,preCycle,returnRead,last,later,h17,h18,button:await detailButton.getAttribute('title'),held:detailHold.filter(t=>t.phase.startsWith(prefix)).map(({release,...rest})=>rest),rails,browserTiles:[...networkRows.values()]};
++ const glReturned=await probe();
++ const postProbe=await capture('post-gl-probe');
++ const settled={renderer,viewport,repeat,old,preCycle,returnRead,last,later,glBaseline,postBaselineProbe,glReturned,postProbe,h17,h18,button:await detailButton.getAttribute('title'),held:detailHold.filter(t=>t.phase.startsWith(prefix)).map(({release,...rest})=>rest),rails,browserTiles:[...networkRows.values()]};
+  motions.push(settled);
+  console.log(JSON.stringify({renderer,view:viewport.width,h17,h18,held: settled.held.length,preReleaseAborts:settled.held.filter(x=>x.closedAt!==null&&x.releasedAt===null).length,oldInk:old.railInk,resetInk:returnRead?.railInk,postInk:last.railInk,identical:old.roiHash===last.roiHash,button:settled.button,starts:rails.length}));
+  assert.ok(last.railInk>25,'returned map must paint rails');
