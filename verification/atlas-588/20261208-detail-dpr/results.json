@@ -1,0 +1,978 @@
+[
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "deviceScaleFactor": 1,
+    "stages": [
+      {
+        "level": "normal",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          97,
+          17
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          1024,
+          720
+        ],
+        "zoom": 16,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "a68b29db39e487718cd59658eb3ac106049d5862b20ee52cae3daf1d90b35de5"
+      },
+      {
+        "level": "high",
+        "cssPx": 2.0,
+        "range": [
+          2,
+          2
+        ],
+        "labelInkBox": [
+          49,
+          8
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          1024,
+          720
+        ],
+        "zoom": 17,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 17.0 (drawn at 50%)",
+        "providerReads": 80,
+        "newRailReads": 0,
+        "providerBytes": 10592,
+        "screenSha256": "896c61ebab62c0756bc3ef531364df8ec5418fe89e68f26e37b10cfcf36f4ec9"
+      },
+      {
+        "level": "highest",
+        "cssPx": 2.0,
+        "range": [
+          2,
+          2
+        ],
+        "labelInkBox": [
+          25,
+          4
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          1024,
+          720
+        ],
+        "zoom": 18,
+        "tilesLoaded": false,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 18.0 (drawn at 25%)",
+        "providerReads": 216,
+        "newRailReads": 0,
+        "providerBytes": 27592,
+        "screenSha256": "79161388568b4974a67d2f4eb6732972b5fed9c63009b6513dc9d310ab37cf64"
+      },
+      {
+        "level": "reset",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          97,
+          17
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          1024,
+          720
+        ],
+        "zoom": 16,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "e55f2ef1dbe7c76150962f0604ea526a2a361305aea7c2e7df4aa255be987a68"
+      }
+    ]
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "deviceScaleFactor": 1,
+    "stages": [
+      {
+        "level": "normal",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          17
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          1024,
+          720
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "ce95ac0712c03c4743b1f087acd6361f289a1d0462be82542d3e76f29408f99a"
+      },
+      {
+        "level": "high",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          17
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          1024,
+          720
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 17.0 (drawn at 50%)",
+        "providerReads": 80,
+        "newRailReads": 0,
+        "providerBytes": 10592,
+        "screenSha256": "b2eff5e1499e417c01f413c6d200b1c35185bca68cc98984af44372f1bc7067f"
+      },
+      {
+        "level": "highest",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          17
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          1024,
+          720
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 18.0 (drawn at 25%)",
+        "providerReads": 216,
+        "newRailReads": 0,
+        "providerBytes": 27592,
+        "screenSha256": "da8726316813763afc4f0e70c10afd05c30017bb2060c7edcc93a5c36746bd39"
+      },
+      {
+        "level": "reset",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          17
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          1024,
+          720
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "d9617f89152316dd7787c7cb0493b82c9e1a756beb2e4c36a7f51cc1070ae495"
+      }
+    ]
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 390,
+      "height": 700
+    },
+    "deviceScaleFactor": 1,
+    "stages": [
+      {
+        "level": "normal",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          97,
+          17
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          390,
+          700
+        ],
+        "zoom": 16,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "0568e7a947600fc3c46543943c3b3ebfd3330ff00668c646f2739d3e95236cd3"
+      },
+      {
+        "level": "high",
+        "cssPx": 2.0,
+        "range": [
+          2,
+          2
+        ],
+        "labelInkBox": [
+          49,
+          8
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          390,
+          700
+        ],
+        "zoom": 17,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 17.0 (drawn at 50%)",
+        "providerReads": 32,
+        "newRailReads": 0,
+        "providerBytes": 4592,
+        "screenSha256": "8231b922d8d5b4a306e23cb94daef12a3ee9ba6fb657c119212c5f40fa00001a"
+      },
+      {
+        "level": "highest",
+        "cssPx": 2.0,
+        "range": [
+          2,
+          2
+        ],
+        "labelInkBox": [
+          25,
+          4
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          390,
+          700
+        ],
+        "zoom": 18,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 18.0 (drawn at 25%)",
+        "providerReads": 96,
+        "newRailReads": 0,
+        "providerBytes": 12592,
+        "screenSha256": "4d622a5bdade213890e2bb048b91d5d24c9cd078c5b9caed563999c3917b360d"
+      },
+      {
+        "level": "reset",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          97,
+          17
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          390,
+          700
+        ],
+        "zoom": 16,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "084b2b536e7561fb97320000162a9126c41c7435343dd8543ee7602a5bd1eaa7"
+      }
+    ]
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 390,
+      "height": 700
+    },
+    "deviceScaleFactor": 1,
+    "stages": [
+      {
+        "level": "normal",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          17
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          390,
+          700
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "0d3396aafaf3c1d7308275078d94c2042568d95b764be4f3be9e34fd1ca89d02"
+      },
+      {
+        "level": "high",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          17
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          390,
+          700
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 17.0 (drawn at 50%)",
+        "providerReads": 32,
+        "newRailReads": 0,
+        "providerBytes": 4592,
+        "screenSha256": "df1392398ee28777b4967a75b521be98e36e039647606a97104a674ef1443f5f"
+      },
+      {
+        "level": "highest",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          17
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          390,
+          700
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 18.0 (drawn at 25%)",
+        "providerReads": 96,
+        "newRailReads": 0,
+        "providerBytes": 12592,
+        "screenSha256": "5da9aed0b5e34ecdf171ce15aa6b67d66d24a856b25bdf9c2a3411c1feb9ba6f"
+      },
+      {
+        "level": "reset",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          17
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          390,
+          700
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "da0818bbd8277c550115dbac83b39974f3200b7c6b8271aed3d324e7f937c955"
+      }
+    ]
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "deviceScaleFactor": 2.625,
+    "stages": [
+      {
+        "level": "normal",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          97,
+          17
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          2688,
+          1890
+        ],
+        "zoom": 16,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "247607f215bc7bdc7cb51d0ad582271fe3b47968c551b84ac06090a921d01433"
+      },
+      {
+        "level": "high",
+        "cssPx": 2.0,
+        "range": [
+          2,
+          2
+        ],
+        "labelInkBox": [
+          49,
+          9
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          2688,
+          1890
+        ],
+        "zoom": 17,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 17.0 (drawn at 50%)",
+        "providerReads": 80,
+        "newRailReads": 0,
+        "providerBytes": 10592,
+        "screenSha256": "3a702c464e1925227b6c8edbb27cb3a0b217a3f2fc2dcf867911867f950d0d47"
+      },
+      {
+        "level": "highest",
+        "cssPx": 2.0,
+        "range": [
+          2,
+          2
+        ],
+        "labelInkBox": [
+          24,
+          4
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          2688,
+          1890
+        ],
+        "zoom": 18,
+        "tilesLoaded": false,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 18.0 (drawn at 25%)",
+        "providerReads": 216,
+        "newRailReads": 0,
+        "providerBytes": 27592,
+        "screenSha256": "2e24d8c02d5dac6ab7a7ffe651deebc7ff46eaf64bf58f1b32bef8ae0b757da2"
+      },
+      {
+        "level": "reset",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          97,
+          17
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          2688,
+          1890
+        ],
+        "zoom": 16,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "4dfca7349fc6d8d6e952e32a988004558794fb8eeae8c1e0d1fedc6cb3e987af"
+      }
+    ]
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "deviceScaleFactor": 2.625,
+    "stages": [
+      {
+        "level": "normal",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          16
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          2688,
+          1890
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "df59fbcffbdfbf529ae1274d26b277fd16fd86df8b70f8f3a93511f3d569cdec"
+      },
+      {
+        "level": "high",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          16
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          2688,
+          1890
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 17.0 (drawn at 50%)",
+        "providerReads": 80,
+        "newRailReads": 0,
+        "providerBytes": 10592,
+        "screenSha256": "b9f09a01df536f4dad345a75112806ead50c988c5ff03628eb35b65b4d4fcd21"
+      },
+      {
+        "level": "highest",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          16
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          2688,
+          1890
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 18.0 (drawn at 25%)",
+        "providerReads": 216,
+        "newRailReads": 0,
+        "providerBytes": 27592,
+        "screenSha256": "5ae2b46880cfcfa3b00345375fb28073fafa93c31a4850cb28bab882cd952ef9"
+      },
+      {
+        "level": "reset",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          94,
+          16
+        ],
+        "screen": [
+          1024,
+          720
+        ],
+        "backing": [
+          2688,
+          1890
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "6abfc491b8d8fe1c139a18ffbd753ea532013240e4b03fb85a1cfb121d90d75f"
+      }
+    ]
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 390,
+      "height": 700
+    },
+    "deviceScaleFactor": 2.625,
+    "stages": [
+      {
+        "level": "normal",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          97,
+          17
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          1023,
+          1837
+        ],
+        "zoom": 16,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "5683b454ac9ebde18542dce165bff557897dd28b71e1f77ce4daab469945da3b"
+      },
+      {
+        "level": "high",
+        "cssPx": 2.0,
+        "range": [
+          2,
+          2
+        ],
+        "labelInkBox": [
+          49,
+          8
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          1023,
+          1837
+        ],
+        "zoom": 17,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 17.0 (drawn at 50%)",
+        "providerReads": 32,
+        "newRailReads": 0,
+        "providerBytes": 4592,
+        "screenSha256": "bd22404dd1c4f14e10cf628b376cb985ebcc7c9cbf559e7957860219036852f8"
+      },
+      {
+        "level": "highest",
+        "cssPx": 2.0,
+        "range": [
+          2,
+          2
+        ],
+        "labelInkBox": [
+          25,
+          3
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          1023,
+          1837
+        ],
+        "zoom": 18,
+        "tilesLoaded": false,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 18.0 (drawn at 25%)",
+        "providerReads": 96,
+        "newRailReads": 0,
+        "providerBytes": 12592,
+        "screenSha256": "ab755be5c927b58eab3610ee573d60602cf32b50466b4f03fd66a35598569d87"
+      },
+      {
+        "level": "reset",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          97,
+          17
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          1023,
+          1837
+        ],
+        "zoom": 16,
+        "tilesLoaded": true,
+        "hash": "",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "4709b1330ea0d00525b5d85a231d408676f129dada2d887e34904f35333ea1fe"
+      }
+    ]
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 390,
+      "height": 700
+    },
+    "deviceScaleFactor": 2.625,
+    "stages": [
+      {
+        "level": "normal",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          95,
+          16
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          1024,
+          1838
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "4bf603df0806b1ab0b7a685d1e63cdf85105547b5d2e1932626ddd59857416b3"
+      },
+      {
+        "level": "high",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          95,
+          16
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          1024,
+          1838
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 17.0 (drawn at 50%)",
+        "providerReads": 32,
+        "newRailReads": 0,
+        "providerBytes": 4592,
+        "screenSha256": "516032406d0223160153655596cfb50218beeeb53c7835cb7537e96ce2d12e21"
+      },
+      {
+        "level": "highest",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          95,
+          16
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          1024,
+          1838
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 18.0 (drawn at 25%)",
+        "providerReads": 96,
+        "newRailReads": 0,
+        "providerBytes": 12592,
+        "screenSha256": "ee061aa71f1f82d446015b5c456fab68585496979508844034535c52c4633257"
+      },
+      {
+        "level": "reset",
+        "cssPx": 5.0,
+        "range": [
+          5,
+          5
+        ],
+        "labelInkBox": [
+          95,
+          16
+        ],
+        "screen": [
+          390,
+          700
+        ],
+        "backing": [
+          1024,
+          1838
+        ],
+        "zoom": null,
+        "tilesLoaded": null,
+        "hash": "#16/-0.00275/0.00275",
+        "view": "0.00275\u00b0 S, 0.00275\u00b0 E \u00b7 zoom 16.0",
+        "providerReads": 0,
+        "newRailReads": 0,
+        "providerBytes": 0,
+        "screenSha256": "8c923f5055251e945b4e1a46534b5b3d2d0af957d95981a4d6adca34cac0242f"
+      }
+    ]
+  }
+]
