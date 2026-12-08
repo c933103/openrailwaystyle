@@ -12,7 +12,7 @@
 // Their filenames pin the library version, so cached old/new app versions
 // cannot overwrite one another's dependency bytes. Map tiles and data files
 // are not handled here.
-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}123`, KEEP_VERSIONS = 2;
+const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}124`, KEEP_VERSIONS = 2;
 const FONT_CACHE='atlas-label-fonts-v1';
 // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
 // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
@@ -24,7 +24,7 @@ const FONT_CACHE='atlas-label-fonts-v1';
 // versioned assets and verified MapLibre attribution backport.
 // Stored user settings are not touched.
 // Keep in step with loadScript in app.mjs and the stylesheet in index.html.
-const LIBRARIES = ['vendor/maplibre-gl-5.24.0-atlas.5.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js'];
+const LIBRARIES = ['vendor/maplibre-gl-5.24.0-atlas.6.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js'];
 const LEGACY_LIBRARIES = {
   'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css': 'ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732',
   'https://cdn.jsdelivr.net/npm/pmtiles@4.2.1/dist/pmtiles.js': 'afc49d216fd24c0a3c0ff3cd2e0c62d6cdaf062854c3dced778dcab168824f79',
@@ -32,9 +32,12 @@ const LEGACY_LIBRARIES = {
 // Historical pages use plain script tags without SRI. Their v5 API remains
 // compatible, so future requests to either old JS URL receive verified fixed
 // bytes. Do not migrate original executable JS into the replacement cache.
-const MAPLIBRE_PATCHED = new URL('vendor/maplibre-gl-5.24.0-atlas.5.js', self.registration.scope).href;
-const MAPLIBRE_PATCHED_SHA256 = 'd8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c';
+const MAPLIBRE_PATCHED = new URL('vendor/maplibre-gl-5.24.0-atlas.6.js', self.registration.scope).href;
+const MAPLIBRE_PATCHED_SHA256 = '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70';
+const MAPLIBRE_PREVIOUS = new URL('vendor/maplibre-gl-5.24.0-atlas.5.js', self.registration.scope).href;
+const MAPLIBRE_PREVIOUS_SHA256 = 'd8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c';
 const LEGACY_MAPLIBRE = new Set([
+  MAPLIBRE_PREVIOUS,
   new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', self.registration.scope).href,
   new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', self.registration.scope).href,
   new URL('vendor/maplibre-gl-5.24.0-atlas.2.js', self.registration.scope).href,
@@ -140,6 +143,15 @@ async function migrate(cache, version) {
     keep = [...new Set([version, ...keep, ...(await versions(old)), ...(pageOf ? [pageOf] : [])])].slice(0, KEEP_VERSIONS);
     for (const request of await old.keys()) {
       const url = new URL(request.url), v = url.searchParams.get('v');
+      if (url.origin + url.pathname === MAPLIBRE_PREVIOUS) {
+        // The preceding WebGL shell remains usable offline after a Canvas
+        // install that legitimately did not download its optional renderer.
+        if (!await verifiedLegacyLibrary(cache, MAPLIBRE_PREVIOUS, MAPLIBRE_PREVIOUS_SHA256)) {
+          const response = await verifiedLegacyLibrary(old, request.url, MAPLIBRE_PREVIOUS_SHA256);
+          if (response) await cache.put(MAPLIBRE_PREVIOUS, response);
+        }
+        continue;
+      }
       if (legacyMapLibre(url)) continue;
       // Older tabs may still request original CSS/PMTiles CDN URLs after the
       // new worker claims it. Transfer only copies already saved; CDN access
@@ -201,8 +213,13 @@ self.addEventListener('message', event => {
 self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
   if (request.method === 'GET' && legacyMapLibre(url)) {
-    event.respondWith(caches.open(CACHE).then(async cache =>
-      await verifiedLegacyLibrary(cache, MAPLIBRE_PATCHED, MAPLIBRE_PATCHED_SHA256) || Response.error()));
+    event.respondWith(caches.open(CACHE).then(async cache => {
+      if (url.origin + url.pathname === MAPLIBRE_PREVIOUS) {
+        const previous = await verifiedLegacyLibrary(cache, MAPLIBRE_PREVIOUS, MAPLIBRE_PREVIOUS_SHA256);
+        if (previous) return previous;
+      }
+      return await verifiedLegacyLibrary(cache, MAPLIBRE_PATCHED, MAPLIBRE_PATCHED_SHA256) || Response.error();
+    }));
     return;
   }
   if (request.method === 'GET' && Object.hasOwn(LEGACY_LIBRARIES, request.url)) {

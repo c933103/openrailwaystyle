@@ -508,5 +508,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const found = new Set();
     return {data:await withGlyphs(await stationTile(url,lang,controller.signal,found),found)};
   });
-  return {axleTile, stationTile, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
+  function retainTileRead(protocolURL) {
+    const [,url] = /^(?:atlasrail|atlastext):\/\/(https?:\/\/.+)$/i.exec(protocolURL) || [];
+    if (!url || !tileCoordinates(url)) return;
+    return pool.retainActive(railProviderTileURL(url, ORM));
+  }
+  return {axleTile, stationTile, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
 }

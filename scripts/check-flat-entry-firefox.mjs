@@ -3,6 +3,7 @@ import {createServer} from 'node:http';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {firefox} from 'playwright';
 import {launchBrowser} from './browser.mjs';
+import {packagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {waitUntil} from './wait-until.mjs';
 import {gzipSync} from 'node:zlib';
 import {electricitySignalsGeoJSON} from './electricity-signal-data.mjs';
@@ -483,7 +484,8 @@ try {
     assert.ok(await current.page.evaluate(()=>JSON.parse(localStorage.getItem('atlas_view')).c[0]>10));
     await current.context.close();
 
-    for(const missing of ['/vendor/maplibre-gl-5.24.0-atlas.5.js','/vendor/maplibre-gl-5.24.0.css']){
+    const {script,css}=packagedMapLibreAssets(standardPage);
+    for(const missing of [script,css].map(asset=>'/'+asset)){
       missingWebGLAsset=missing;
       current=await fresh(false,false,true);
       const start=paths.length;

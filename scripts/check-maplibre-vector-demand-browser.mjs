@@ -10,7 +10,7 @@ const fixture = rev => vtpbf.fromGeojsonVt({fixture:{features:[{
 }]}});
 const baseline=process.env.ATLAS_VECTOR_BASELINE;
 const current=!baseline;
-const body=await readFile(baseline||'styles/vendor/maplibre-gl-5.24.0-atlas.5.js');
+const body=await readFile(baseline||'styles/vendor/maplibre-gl-5.24.0-atlas.6.js');
 const hosted=[], held=new Map();
 const holdVersions=new Set(['current3','obsolete3','already-old','already-new']);
 const wait=async(predicate)=>{for(let i=0;!predicate();i++){if(i>=120)throw Error('fixture did not reach its controlled state');await new Promise(r=>setTimeout(r,20));}};
