@@ -1,0 +1,53 @@
+name: Station anchor precision paint fixture
+on:
+  push:
+    branches:
+      - evidence/591-served-track-precision-20261208
+    paths:
+      - '.github/workflows/station-anchor-precision-fixture.yml'
+      - 'verification/atlas-591/served-track-precision-20261208/**'
+permissions:
+  contents: read
+jobs:
+  paint:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - renderer: webgl
+            browser: chromium
+            arguments: ''
+          - renderer: canvas
+            browser: firefox
+            arguments: '--canvas --firefox'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PROBE_DIR: verification/atlas-591/served-track-precision-20261208
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.12.1
+      - run: |
+          npm ci --ignore-scripts
+          npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Check exact geometry and renderer pixels
+        env:
+          ATLAS_STATION_PAINT_DIR: painted
+        run: |
+          mkdir -p painted
+          git rev-parse HEAD > painted/head.txt
+          test "$(cat painted/head.txt)" = "$GITHUB_SHA"
+          sha256sum styles/vendor/flat-browser.js styles/vendor/maplibre-gl-5.24.0-atlas.7.js > painted/browser-assets.sha256
+          node "$PROBE_DIR/replay.mjs" "$PROBE_DIR/tavan-public-receipt.json" > painted/geometry.json
+          node "$PROBE_DIR/paint-browser.mjs" ${{ matrix.arguments }} > painted/pixels.json 2> >(tee painted/runner-errors.txt >&2)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: served-track-precision-${{ matrix.renderer }}
+          path: painted
