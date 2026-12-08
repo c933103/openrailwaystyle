@@ -60,15 +60,20 @@ try {
     await page.waitForFunction(()=>detailFrame.station,{},{timeout:12000});
     assert.equal(await page.evaluate(()=>detailFrame.signal),false);
     assert.equal(admitted.length,0,'a below-threshold layer must not activate its provider');
+    const readout=page.locator('.map-readout');
+    assert.match(await readout.textContent(),/zoom 12\.3$/);
     await detail.click();
+    assert.match(await readout.textContent(),/zoom 12\.3 · tile detail: high$/);
     await page.waitForFunction(()=>detailFrame.station&&detailFrame.signal,{},{timeout:12000});
     assert.ok(admitted.length>0,'the canvas must actually read the newly visible layer');
     await detail.click();
     await page.waitForFunction(()=>/highest tile detail/.test(document.querySelector('[aria-label^="More detail:"]')?.ariaLabel));
+    assert.match(await readout.textContent(),/zoom 12\.3 · tile detail: highest$/);
     const oldFrame=await page.evaluate(()=>detailFrame.painted);
     await detail.click();
     await page.waitForFunction(n=>detailFrame.painted>n&&detailFrame.station&&!detailFrame.signal,oldFrame,{timeout:12000});
     assert.match(await detail.getAttribute('aria-label'),/normal tile detail/);
+    assert.match(await readout.textContent(),/zoom 12\.3$/);
     await page.goto(base+'?mode=infrastructure&language=en&relief=0&trackCounts=0&detail=0#6.3/'+center[1]+'/'+center[0],
       {waitUntil:'domcontentloaded',timeout:20000});
     await page.waitForFunction(()=>detailFrame.painted>0,{},{timeout:12000});
