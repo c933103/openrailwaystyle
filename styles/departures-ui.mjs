@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261208-live-style-diagnostics-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261208-visible-rail-first-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
