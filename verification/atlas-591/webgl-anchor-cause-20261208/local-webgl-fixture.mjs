@@ -25,9 +25,11 @@ const baseStyle=JSON.parse(await readFile('styles/world.style.json','utf8'));
 const html=await readFile('styles/index.html');
 const preview=createPreviewServer({root:'styles'});
 const layer={type:'symbol',id:'station-integration-fixture-names',source:'stationScriptFixture','source-layer':'fixture_labels',
- layout:{'text-field':['format',['get','prefix'],{'text-color':'#8053ee'},['get','native'],{'text-color':'#27ff7a'},['get','suffix'],{'text-color':'#8053ee'}],'text-size':20,'text-variable-anchor':['top'],'text-radial-offset':.8,'text-padding':0,'text-halo-width':0},
+ // The app ordinarily replaces station text fields with its language expression.
+ // This fixture supplies already localized sections to distinguish actual ink.
+ metadata:{'atlas:semantics-version':1,'atlas:localize':false,'atlas:group':'stations','atlas:settings':['stations']},
+ layout:{'text-field':['format',['get','prefix'],{'text-color':'#8053ee'},['get','native'],{'text-color':'#27ff7a'},['get','suffix'],{'text-color':'#8053ee'}],'text-font':['Noto Sans Regular'],'text-size':20,'text-variable-anchor':['top'],'text-radial-offset':.8,'text-padding':0},
  filter:['==',['get','role'],'station'],paint:{'text-color':'#27ff7a'}};
-delete layer.layout['text-halo-width'];
 const rail={type:'line',id:'fixture-rail',source:'stationScriptFixture','source-layer':'fixture_labels',
  filter:['==',['get','role'],'rail'],paint:{'line-color':'#13b9f1','line-width':4}};
 const point={type:'circle',id:'fixture-stop',source:'stationScriptFixture','source-layer':'fixture_labels',
