@@ -21,6 +21,29 @@ export function rareHanBlocks(text, into = new Set()) {
 const hex = value => value.toString(16).toUpperCase();
 export const rareHanRange = block => `U+${hex(block << 8)}-${hex((block << 8) + 255)}`;
 
+// A viewport tile can stop needing the font without cancelling a load
+// shared by other tiles. Release that tile's wait at the abort signal.
+export async function waitForTileGlyphs(ensure, blocks, signal) {
+  signal.throwIfAborted();
+  if (!blocks.size || !ensure) return;
+  let abort;
+  const cancelled = new Promise((_, reject) => {
+    abort = () => reject(signal.reason);
+    signal.addEventListener('abort', abort, {once: true});
+  });
+  // A synchronous loader error must still remove the abort listener.
+  const load = Promise.resolve().then(() => {
+    signal.throwIfAborted();
+    return ensure(blocks);
+  });
+  try {
+    await Promise.race([load, cancelled]);
+    signal.throwIfAborted();
+  } finally {
+    signal.removeEventListener('abort', abort);
+  }
+}
+
 // ensure(blocks) resolves once those slices are loaded, after `wait` ms
 // (the index included), or at once for blocks without a slice; it never
 // rejects, so a missing font cannot hold back the map. A failed slice or
