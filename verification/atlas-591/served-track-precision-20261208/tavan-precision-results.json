@@ -1,0 +1,174 @@
+{
+  "data": "28747760112d746931776f698a029ad2f2da98392c0601a9fbe7cdc78b033ae7",
+  "native": {
+    "haltToServedM": 2.067,
+    "stopToServedM": 0,
+    "haltToMainM": 7.553,
+    "stopToMainM": 5.485,
+    "sourceToStopM": 2.068
+  },
+  "rows": [
+    {
+      "z": 7,
+      "kind": "exact Atlas worldwide tile builder",
+      "reportedStation": [
+        4011,
+        2224
+      ],
+      "verifiedStop": [
+        4011,
+        2224
+      ],
+      "extent": 4096,
+      "representedShiftM": 0,
+      "haltErrorM": 8.402,
+      "stopErrorM": 7.851,
+      "anchorToServingRailM": 0.933,
+      "anchorToParallelMainM": 4.591
+    },
+    {
+      "z": 12,
+      "kind": "local detail MVT candidate, not provider payload",
+      "reportedStation": [
+        1371,
+        1534
+      ],
+      "verifiedStop": [
+        1371,
+        1535
+      ],
+      "extent": 4096,
+      "representedShiftM": 1.599,
+      "haltErrorM": 0.213,
+      "stopErrorM": 0.616,
+      "anchorToServingRailM": 0.574,
+      "anchorToParallelMainM": 6.059
+    },
+    {
+      "z": 14,
+      "kind": "local detail MVT candidate, not provider payload",
+      "reportedStation": [
+        1388,
+        2040
+      ],
+      "verifiedStop": [
+        1389,
+        2045
+      ],
+      "extent": 4096,
+      "representedShiftM": 2.039,
+      "haltErrorM": 0.213,
+      "stopErrorM": 0.258,
+      "anchorToServingRailM": 0.18,
+      "anchorToParallelMainM": 5.666
+    },
+    {
+      "z": 16,
+      "kind": "local detail MVT candidate, not provider payload",
+      "reportedStation": [
+        1458,
+        4065
+      ],
+      "verifiedStop": [
+        1458,
+        4086
+      ],
+      "extent": 4096,
+      "representedShiftM": 2.099,
+      "haltErrorM": 0.019,
+      "stopErrorM": 0.025,
+      "anchorToServingRailM": 0.022,
+      "anchorToParallelMainM": 5.463
+    }
+  ],
+  "detailPair": [
+    {
+      "z": 12,
+      "split": [
+        {
+          "tolerance": 0,
+          "reportedToServingM": 1.599,
+          "verifiedToServingM": 0,
+          "verifiedToParallelM": 6.396,
+          "verifiedVertices": 3,
+          "lockedToServingM": 0,
+          "lockedParts": 1,
+          "reportedToServingCssPxAtZ173": 4.924,
+          "verifiedToServingCssPxAtZ173": 0
+        },
+        {
+          "tolerance": 3,
+          "reportedToServingM": 1.295,
+          "verifiedToServingM": 2.894,
+          "verifiedToParallelM": 6.046,
+          "verifiedVertices": 2,
+          "lockedToServingM": 0,
+          "lockedParts": 1,
+          "reportedToServingCssPxAtZ173": 3.988,
+          "verifiedToServingCssPxAtZ173": 8.912
+        }
+      ]
+    },
+    {
+      "z": 14,
+      "split": [
+        {
+          "tolerance": 0,
+          "reportedToServingM": 1.992,
+          "verifiedToServingM": 0,
+          "verifiedToParallelM": 5.604,
+          "verifiedVertices": 3,
+          "lockedToServingM": 0,
+          "lockedParts": 1,
+          "reportedToServingCssPxAtZ173": 6.133,
+          "verifiedToServingCssPxAtZ173": 0
+        },
+        {
+          "tolerance": 3,
+          "reportedToServingM": 1.992,
+          "verifiedToServingM": 0,
+          "verifiedToParallelM": 5.205,
+          "verifiedVertices": 3,
+          "lockedToServingM": 0,
+          "lockedParts": 1,
+          "reportedToServingCssPxAtZ173": 6.133,
+          "verifiedToServingCssPxAtZ173": 0
+        }
+      ]
+    },
+    {
+      "z": 16,
+      "split": [
+        {
+          "tolerance": 0,
+          "reportedToServingM": 2.099,
+          "verifiedToServingM": 0,
+          "verifiedToParallelM": 5.5,
+          "verifiedVertices": 3,
+          "lockedToServingM": 0,
+          "lockedParts": 1,
+          "reportedToServingCssPxAtZ173": 6.462,
+          "verifiedToServingCssPxAtZ173": 0
+        },
+        {
+          "tolerance": 3,
+          "reportedToServingM": 2.099,
+          "verifiedToServingM": 0,
+          "verifiedToParallelM": 5.5,
+          "verifiedVertices": 3,
+          "lockedToServingM": 0,
+          "lockedParts": 1,
+          "reportedToServingCssPxAtZ173": 6.462,
+          "verifiedToServingCssPxAtZ173": 0
+        }
+      ]
+    }
+  ],
+  "provenance": "Exact Tavan Shar local geometry, recorded explicit OSM stop-area membership; 4096-extent independent detail MVT trial, not served ORM.",
+  "style": {
+    "overviewMax": 12,
+    "overviewNativeMax": 7,
+    "providerNativeMax": 16,
+    "detailMin": 12
+  }
+}

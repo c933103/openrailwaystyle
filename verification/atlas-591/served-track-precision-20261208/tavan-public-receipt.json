@@ -1,0 +1,99 @@
+{
+  "source": "https://api.openstreetmap.org/api/0.6/map?bbox=106.811,47.906,106.820,47.911",
+  "retrievedDate": "2026-12-08",
+  "sourceXmlSha256": "28747760112d746931776f698a029ad2f2da98392c0601a9fbe7cdc78b033ae7",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0",
+  "station": {
+    "id": "node-10073768618",
+    "coordinates": [
+      106.8165303,
+      47.9090061
+    ],
+    "version": 3
+  },
+  "stop": {
+    "id": "node-10073768619",
+    "coordinates": [
+      106.8165307,
+      47.9089875
+    ],
+    "version": 4
+  },
+  "stopArea": {
+    "id": "relation-14655401",
+    "version": 1,
+    "members": [
+      {
+        "type": "way",
+        "ref": "1100703485",
+        "role": "platform"
+      },
+      {
+        "type": "node",
+        "ref": "10073768618",
+        "role": ""
+      },
+      {
+        "type": "node",
+        "ref": "10073768619",
+        "role": "stop"
+      }
+    ]
+  },
+  "ways": {
+    "way-591658179": {
+      "version": 12,
+      "service": "siding",
+      "localOrderedNodes": [
+        [
+          "5648330732",
+          [
+            106.8278031,
+            47.9089019
+          ]
+        ],
+        [
+          "10073768619",
+          [
+            106.8165307,
+            47.9089875
+          ]
+        ],
+        [
+          "5648255850",
+          [
+            106.8018338,
+            47.9091665
+          ]
+        ]
+      ]
+    },
+    "way-910015052": {
+      "version": 10,
+      "service": "main",
+      "localOrderedNodes": [
+        [
+          "57675754",
+          [
+            106.825564,
+            47.9088395
+          ]
+        ],
+        [
+          "10073741333",
+          [
+            106.8165275,
+            47.9089382
+          ]
+        ],
+        [
+          "479096133",
+          [
+            106.8017862,
+            47.9091141
+          ]
+        ]
+      ]
+    }
+  }
+}
