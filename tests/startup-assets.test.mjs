@@ -32,17 +32,17 @@ test('first-party startup inputs begin before libraries and labels resolve, once
   }finally{await close(state);}
 });
 
-for(const input of ['style','imagery'])test(`map waits for the ${input} body even when libraries are ready`,async()=>{
+test('map still waits for the required style body even when libraries are ready',async()=>{
   let release;const body=new Promise(resolve=>{release=resolve;});
-  const requests=[],state=await start({fetcher:fixture(requests,input==='style'?{styleBody:body}:{imageryBody:body})});
+  const requests=[],state=await start({fetcher:fixture(requests,{styleBody:body})});
   try{
     assert.equal(requests.filter(url=>url.pathname.endsWith('/world.style.json')).length,1);
     assert.equal(requests.filter(url=>url.pathname.endsWith('/imagery-config.json')).length,1);
     assert.equal(state.maps.length,0);
-    release(input==='style'?structuredClone(style):{});await wait();
+    release(structuredClone(style));await wait();
     assert.equal(state.maps.length,1);
     assert.deepEqual(state.errors,[]);
-  }finally{release(input==='style'?structuredClone(style):{});await close(state);}
+  }finally{release(structuredClone(style));await close(state);}
 });
 
 for(const failure of ['http','json'])test(`early style ${failure} failure reaches the startup error handler while libraries are pending`,async()=>{
@@ -74,4 +74,35 @@ test('early imagery configuration failure retains keyless imagery',async()=>{
     assert.equal(typeof state.maps.protocols.atlasimagery,'function');
     assert.deepEqual(state.errors,[]);
   }finally{await close(state);}
+});
+
+test('held imagery config never gates the map, only a still-needed imagery request',async()=>{
+  let release; const body=new Promise(resolve=>{release=resolve;});
+  const requests=[];
+  const app=await start({styleLoaded:true,fetcher:async(input,options)=>{
+    const url=new URL(input);
+    if(url.hostname==='ibasemaps-api.arcgis.com'){
+      requests.push(url);
+      return new Response(new Uint8Array([1,2,3]),{headers:{'Content-Type':'image/png'}});
+    }
+    return fixture(requests,{imageryBody:body})(input,options);
+  }});
+  try{
+    assert.equal(app.maps.length,1,'A held optional response must not prevent construction');
+    const provider=app.maps.protocols.atlasimagery;
+    const cancelled=new AbortController(),live=new AbortController();
+    const first=provider({url:'atlasimagery://17/65536/65536'},cancelled);
+    const rejection=assert.rejects(first,{name:'AbortError'});
+    const active=provider({url:'atlasimagery://17/65537/65536'},live);
+    assert.equal(requests.filter(u=>u.hostname==='ibasemaps-api.arcgis.com').length,0);
+    cancelled.abort();
+    await rejection;
+    release({esriKey:'synthetic-test-key-00000'});
+    assert.deepEqual(new Uint8Array((await active).data),new Uint8Array([1,2,3]));
+    const esri=requests.filter(u=>u.hostname==='ibasemaps-api.arcgis.com');
+    assert.equal(esri.length,1,'departure while waiting never reaches the provider');
+    assert.equal(esri[0].searchParams.get('token'),'synthetic-test-key-00000');
+    assert.equal(requests.filter(u=>u.pathname.endsWith('/imagery-config.json')).length,1);
+    assert.equal(app.maps.length,1);
+  }finally{release({}); await close(app);}
 });
