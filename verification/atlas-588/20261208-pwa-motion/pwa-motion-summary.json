@@ -1,0 +1,478 @@
+[
+  {
+    "renderer": "webgl",
+    "width": 1024,
+    "stage": "sw-first-path",
+    "requests": [
+      15,
+      0,
+      0,
+      16,
+      64
+    ],
+    "cache": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 1769.7000000029802,
+    "startup": "0d0d975f46ab01326d050977d2d2fd379ae79a73b4523572290091127f04b02b",
+    "drops": 0,
+    "shell_sw": 60,
+    "longest_raf_by_leg": [
+      16.8,
+      16.8,
+      16.7,
+      33.3,
+      116.7
+    ]
+  },
+  {
+    "renderer": "webgl",
+    "width": 1024,
+    "stage": "sw-repeat-path",
+    "requests": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "cache": [
+      15,
+      0,
+      0,
+      16,
+      64
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 1421.5999999940395,
+    "startup": "0d0d975f46ab01326d050977d2d2fd379ae79a73b4523572290091127f04b02b",
+    "drops": 0,
+    "shell_sw": 60,
+    "longest_raf_by_leg": [
+      16.8,
+      16.7,
+      16.7,
+      16.8,
+      116.7
+    ]
+  },
+  {
+    "renderer": "webgl",
+    "width": 1024,
+    "stage": "sw-shell-connection-drop",
+    "requests": [
+      15,
+      0,
+      0,
+      16,
+      64
+    ],
+    "cache": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 1529.5999999940395,
+    "startup": "0d0d975f46ab01326d050977d2d2fd379ae79a73b4523572290091127f04b02b",
+    "drops": 18,
+    "shell_sw": 60,
+    "longest_raf_by_leg": [
+      83.4,
+      16.7,
+      16.8,
+      16.8,
+      133.4
+    ],
+    "gesture_roi_equal_to_online": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "startup_roi_equal_to_online": true
+  },
+  {
+    "renderer": "webgl",
+    "width": 390,
+    "stage": "sw-first-path",
+    "requests": [
+      15,
+      0,
+      0,
+      16,
+      32
+    ],
+    "cache": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 1143.5,
+    "startup": "81d03415d8cd3f2a4ec38e3629d629771f60c690ee4c60153ee09135fc5398f7",
+    "drops": 0,
+    "shell_sw": 60,
+    "longest_raf_by_leg": [
+      16.8,
+      16.7,
+      16.7,
+      16.8,
+      83.4
+    ]
+  },
+  {
+    "renderer": "webgl",
+    "width": 390,
+    "stage": "sw-repeat-path",
+    "requests": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "cache": [
+      15,
+      0,
+      0,
+      16,
+      32
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 1020.7000000029802,
+    "startup": "81d03415d8cd3f2a4ec38e3629d629771f60c690ee4c60153ee09135fc5398f7",
+    "drops": 0,
+    "shell_sw": 60,
+    "longest_raf_by_leg": [
+      16.8,
+      16.7,
+      16.7,
+      16.7,
+      100
+    ]
+  },
+  {
+    "renderer": "webgl",
+    "width": 390,
+    "stage": "sw-shell-connection-drop",
+    "requests": [
+      15,
+      0,
+      0,
+      16,
+      32
+    ],
+    "cache": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 1063.5,
+    "startup": "81d03415d8cd3f2a4ec38e3629d629771f60c690ee4c60153ee09135fc5398f7",
+    "drops": 17,
+    "shell_sw": 60,
+    "longest_raf_by_leg": [
+      16.8,
+      16.7,
+      16.7,
+      33.4,
+      133.4
+    ],
+    "gesture_roi_equal_to_online": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "startup_roi_equal_to_online": true
+  },
+  {
+    "renderer": "canvas",
+    "width": 1024,
+    "stage": "sw-first-path",
+    "requests": [
+      15,
+      0,
+      0,
+      16,
+      64
+    ],
+    "cache": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 552.5,
+    "startup": "57ec7c05018ec8c41401f1cc7ffc6bbf722df394e9c37a5322603fe7875c35f5",
+    "drops": 0,
+    "shell_sw": 58,
+    "longest_raf_by_leg": [
+      16.7,
+      16.7,
+      16.7,
+      16.7,
+      16.6
+    ]
+  },
+  {
+    "renderer": "canvas",
+    "width": 1024,
+    "stage": "sw-repeat-path",
+    "requests": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "cache": [
+      15,
+      0,
+      0,
+      16,
+      64
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 482,
+    "startup": "57ec7c05018ec8c41401f1cc7ffc6bbf722df394e9c37a5322603fe7875c35f5",
+    "drops": 0,
+    "shell_sw": 58,
+    "longest_raf_by_leg": [
+      16.8,
+      16.7,
+      16.7,
+      16.7,
+      16.6
+    ]
+  },
+  {
+    "renderer": "canvas",
+    "width": 1024,
+    "stage": "sw-shell-connection-drop",
+    "requests": [
+      15,
+      0,
+      0,
+      16,
+      64
+    ],
+    "cache": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 456.79999999701977,
+    "startup": "f8dc0403d62fc317d05d649c95806938404d83628766e7dbddbf588aabc065a0",
+    "drops": 12,
+    "shell_sw": 58,
+    "longest_raf_by_leg": [
+      16.8,
+      16.8,
+      16.7,
+      16.6,
+      16.7
+    ],
+    "gesture_roi_equal_to_online": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "startup_roi_equal_to_online": false
+  },
+  {
+    "renderer": "canvas",
+    "width": 390,
+    "stage": "sw-first-path",
+    "requests": [
+      15,
+      0,
+      0,
+      16,
+      32
+    ],
+    "cache": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 432.1000000089407,
+    "startup": "01db3177a979c73f884a660d9539c95b140687a3c9e0fa1856477f095cf7ca1d",
+    "drops": 0,
+    "shell_sw": 58,
+    "longest_raf_by_leg": [
+      16.8,
+      16.8,
+      16.7,
+      16.7,
+      16.7
+    ]
+  },
+  {
+    "renderer": "canvas",
+    "width": 390,
+    "stage": "sw-repeat-path",
+    "requests": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "cache": [
+      15,
+      0,
+      0,
+      16,
+      32
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 418.19999998807907,
+    "startup": "01db3177a979c73f884a660d9539c95b140687a3c9e0fa1856477f095cf7ca1d",
+    "drops": 0,
+    "shell_sw": 58,
+    "longest_raf_by_leg": [
+      16.7,
+      16.8,
+      16.7,
+      16.7,
+      16.6
+    ]
+  },
+  {
+    "renderer": "canvas",
+    "width": 390,
+    "stage": "sw-shell-connection-drop",
+    "requests": [
+      15,
+      0,
+      0,
+      16,
+      32
+    ],
+    "cache": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "worker": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "station": 438.3999999910593,
+    "startup": "01db3177a979c73f884a660d9539c95b140687a3c9e0fa1856477f095cf7ca1d",
+    "drops": 10,
+    "shell_sw": 58,
+    "longest_raf_by_leg": [
+      16.7,
+      16.8,
+      16.7,
+      16.7,
+      16.7
+    ],
+    "gesture_roi_equal_to_online": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "startup_roi_equal_to_online": true
+  }
+]
