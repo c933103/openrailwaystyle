@@ -46,7 +46,7 @@ function interior(point,polygons) {
 let regionData;
 export async function regionalImagery(z,x,y) {
   if(z<15 || z>IMAGERY_MAX_ZOOM)return null;
-  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261207-canonical-tile-handoff-1'));
+  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261208-optional-imagery-startup-1'));
   const w=x/2**z*360-180,e=(x+1)/2**z*360-180,n=tileLatitude(z,y),s=tileLatitude(z,y+1);
   for(const provider of REGIONAL) {
     const [west,south,east,north]=provider.bounds;
@@ -133,6 +133,22 @@ function waitForSignal(promise, signal) {
     signal.addEventListener('abort',abort,{once:true});
     Promise.resolve(promise).then(value=>{signal.removeEventListener('abort',abort);resolve(value);},error=>{signal.removeEventListener('abort',abort);reject(error);});
   });
+}
+
+// Wait for optional deployment config at tile admission, not map creation.
+// One cancelled viewport must not cancel shared config or make a stale network call.
+export function createDeferredImageryProtocol(config, options) {
+  let protocol;
+  const initialized = Promise.resolve(config).then(({esriKey} = {}) =>
+    (protocol = createImageryProtocol({...options, esriKey})));
+  return {
+    tile: async (params, controller) => {
+      const current = await waitForSignal(initialized, controller?.signal);
+      controller?.signal?.throwIfAborted();
+      return current.tile(params, controller);
+    },
+    providerFor: tile => protocol?.providerFor(tile),
+  };
 }
 
 export function createImageryProtocol({esriKey = '', fetcher = fetch, storage, now = Date.now, monotonic = () => performance.now(), timeoutSignal = () => AbortSignal.timeout(15000), resample = resampleTile} = {}) {

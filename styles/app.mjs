@@ -1,44 +1,44 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261207-canonical-tile-handoff-1';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261207-canonical-tile-handoff-1';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261207-canonical-tile-handoff-1';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261207-canonical-tile-handoff-1';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261207-canonical-tile-handoff-1';
-import {updateMapStatus} from './status-ui.mjs?v=20261207-canonical-tile-handoff-1';
-import {renderLegendUI} from './legend-ui.mjs?v=20261207-canonical-tile-handoff-1';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261207-canonical-tile-handoff-1';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261208-optional-imagery-startup-1';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261208-optional-imagery-startup-1';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261208-optional-imagery-startup-1';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261208-optional-imagery-startup-1';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261208-optional-imagery-startup-1';
+import {updateMapStatus} from './status-ui.mjs?v=20261208-optional-imagery-startup-1';
+import {renderLegendUI} from './legend-ui.mjs?v=20261208-optional-imagery-startup-1';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261208-optional-imagery-startup-1';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261207-canonical-tile-handoff-1';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261207-canonical-tile-handoff-1';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261207-canonical-tile-handoff-1';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261207-canonical-tile-handoff-1';
-import {createWorldFonts} from './world-font.mjs?v=20261207-canonical-tile-handoff-1';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261207-canonical-tile-handoff-1';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261208-optional-imagery-startup-1';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261208-optional-imagery-startup-1';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261208-optional-imagery-startup-1';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261208-optional-imagery-startup-1';
+import {createWorldFonts} from './world-font.mjs?v=20261208-optional-imagery-startup-1';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261208-optional-imagery-startup-1';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261207-canonical-tile-handoff-1';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261207-canonical-tile-handoff-1';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261208-optional-imagery-startup-1';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261208-optional-imagery-startup-1';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261207-canonical-tile-handoff-1';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261207-canonical-tile-handoff-1';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261207-canonical-tile-handoff-1';
-import {departureItem} from './departures-ui.mjs?v=20261207-canonical-tile-handoff-1';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261207-canonical-tile-handoff-1';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261207-canonical-tile-handoff-1';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261207-canonical-tile-handoff-1';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261207-canonical-tile-handoff-1';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261207-canonical-tile-handoff-1';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261207-canonical-tile-handoff-1';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261207-canonical-tile-handoff-1';
-import {installWatchGesture} from './watch-map.mjs?v=20261207-canonical-tile-handoff-1';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261207-canonical-tile-handoff-1';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261207-canonical-tile-handoff-1';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261207-canonical-tile-handoff-1';
-import {createBundleReader} from './tile-bundles.mjs?v=20261207-canonical-tile-handoff-1';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261207-canonical-tile-handoff-1';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261207-canonical-tile-handoff-1';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261207-canonical-tile-handoff-1';
-import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261207-canonical-tile-handoff-1';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261207-canonical-tile-handoff-1';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261207-canonical-tile-handoff-1';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261208-optional-imagery-startup-1';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261208-optional-imagery-startup-1';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261208-optional-imagery-startup-1';
+import {departureItem} from './departures-ui.mjs?v=20261208-optional-imagery-startup-1';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261208-optional-imagery-startup-1';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261208-optional-imagery-startup-1';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261208-optional-imagery-startup-1';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261208-optional-imagery-startup-1';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261208-optional-imagery-startup-1';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261208-optional-imagery-startup-1';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261208-optional-imagery-startup-1';
+import {installWatchGesture} from './watch-map.mjs?v=20261208-optional-imagery-startup-1';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261208-optional-imagery-startup-1';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261208-optional-imagery-startup-1';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261208-optional-imagery-startup-1';
+import {createBundleReader} from './tile-bundles.mjs?v=20261208-optional-imagery-startup-1';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261208-optional-imagery-startup-1';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261208-optional-imagery-startup-1';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261208-optional-imagery-startup-1';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261208-optional-imagery-startup-1';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261208-optional-imagery-startup-1';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261208-optional-imagery-startup-1';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -105,7 +105,7 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261207-canonical-tile-handoff-1';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261208-optional-imagery-startup-1';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1873,8 +1873,9 @@ let pendingDraw;
 let locate = () => ({});
 async function initialize() {
   // First-party inputs do not depend on the rendering libraries. Fetch them
-  // while those scripts and the label bundle load, but create no map until
-  // all four inputs are ready. Promise.all also observes early fetch errors.
+  // while those scripts and the label bundle load. Only dependencies needed
+  // by both normal map renderers gate creation; optional imagery and admin
+  // each consume their configuration when they need it.
   const styleURL = new URL(`world.style.json?v=${encodeURIComponent(assetVersion)}`, import.meta.url);
   const styleResponse = fetch(styleURL).then(async response => {
     if (!response.ok) throw new Error('The map style could not load. Reload to try again.');
@@ -1889,10 +1890,7 @@ async function initialize() {
       sourceURL:style.sources.openmaptiles?.url, background:settings.background,
     });
   });
-  const [, labelCode, style, imagery, basemapArchive] = await Promise.all([libraries, labels, styleResponse, imageryConfig, prepareBasemap]);
-  // Keep the explicitly locked Pages placeholder until an OAuth backend is configured.
-  // The complete provider implementation is built regardless of credentials.
-  if (imagery.authBackendOrigin) configureAdminProvider(imagery);
+  const [, labelCode, style, basemapArchive] = await Promise.all([libraries, labels, styleResponse, prepareBasemap]);
   const {installLabelProtocols, localizeTile, tileTextBlocks, markStoredMongolianLines} = labelCode;
   locate = labelCode.locate;
   servedBuild = labelCode.buildInfo;
@@ -1907,11 +1905,18 @@ async function initialize() {
   const protocol = new pmtiles.Protocol();
   protocol.tile = shareArchiveRequests(protocol.tile.bind(protocol));
   tileProtocols.addProtocol('pmtiles', protocol.tile);
-  if (adminController) {
-    tileProtocols.addProtocol(GOOGLE_PROTOCOL, (params, controller) => adminController.fetchTile(params, controller));
-    appliedGoogleTileUrl = googleTileProtocolUrl(googleVariantForSettings(settings), settings.language);
-    installGoogleTileLayer(style, {variant:googleVariantForSettings(settings), language:settings.language});
-  }
+  // A hidden slot can be enabled after an administrator session restores,
+  // without replacing the map, resetting its camera, or accessing Google
+  // for a locked/standard session. Only configured deployments bind the UI.
+  tileProtocols.addProtocol(GOOGLE_PROTOCOL, (params, controller) => {
+    if (!adminController) throw new Error('Google Maps requires a configured administrator session.');
+    return adminController.fetchTile(params, controller);
+  });
+  appliedGoogleTileUrl = googleTileProtocolUrl(googleVariantForSettings(settings), settings.language);
+  installGoogleTileLayer(style, {variant:googleVariantForSettings(settings), language:settings.language});
+  void imageryConfig.then(config => {
+    if (config.authBackendOrigin) configureAdminProvider(config);
+  }).catch(error => console.warn('Administrator settings could not start:', error.message));
   // Both the labelled basemap and bathymetry read the same PMTiles archive.
   // Create it with the timeout wrapper once, before either consumer can ask
   // Protocol.tile() to create an untimed default FetchSource for that URL.
@@ -1987,9 +1992,10 @@ async function initialize() {
   });
   installSovietStyle(style);
   tileProtocols.addProtocol('atlassoviet', sovietTile);
-  const imageryProtocol=createImageryProtocol({esriKey:imagery.esriKey}),eoxAttribution=style.sources.satellite.attribution;
+  const imageryProtocol=createDeferredImageryProtocol(imageryConfig,{fetcher:fetch}),eoxAttribution=style.sources.satellite.attribution;
   tileProtocols.addProtocol('atlasimagery',imageryProtocol.tile);
-  applyImageryConfig(style.sources.satellite, imagery);
+  // Actual tile attribution comes from the provider that served that tile.
+  applyImageryConfig(style.sources.satellite);
   // Independent fallback uses only existing basemap tiles and vetted hubs.
   // It is not a complete replacement for a worldwide station inventory.
   addStationFallbackLayers(style,{annotateLayers,labelExpression});
@@ -2111,7 +2117,6 @@ async function initialize() {
     if(note)note.hidden=false;
     // Include asynchronous WebGL asset and constructor fallbacks in the reset.
     applyDetail();
-    applyInitialVisibility(style,true);
     const {FLAT_MIN_ZOOM,FLAT_MAX_ZOOM,mountFlatMap,connectFlatLocation,appendFlatCredits,canvasMapStatus}=await import(`./vendor/flat-browser.js?v=${assetVersion}`);
     const requestedView={
       center:linked?linkedView.center:validCenter?start.c:[15,23],
@@ -2265,8 +2270,25 @@ async function initialize() {
       };
       await Promise.all(Array.from({length:Math.min(4,wanted.length)},lookup));
     }
+    const composeFlatStyle=zoom=>{
+      const next=structuredClone(flatTemplate);
+      flatStationOverlay?.installStyle(next);
+      localizeStyle(next);
+      if(next.sources[GOOGLE_TILE_SOURCE_ID]) next.sources[GOOGLE_TILE_SOURCE_ID].tiles=[googleTileProtocolUrl(googleVariantForSettings(settings),settings.language)];
+      next.sources.relief.tiles=[dem.sharedDemProtocolUrl];
+      applyInitialVisibility(next,true);
+      for(const layer of next.layers){
+        const paint=stationViewPaint(layer,settings.mode,zoom);
+        if(paint)Object.assign(layer.paint,paint);
+      }
+      return next;
+    };
+    // Config/session restoration can finish while the Canvas bundle imports.
+    // Apply the current settings at mount, and track the same rendered state.
+    const initialFlatStyle=composeFlatStyle(requestedView.zoom);
+    let applied=JSON.stringify(settings);
     const flat=mountFlatMap({
-      mount:$('map'),style,styleURL,protocols:tileProtocols,requestedView,initialDetail:settings.detail,
+      mount:$('map'),style:initialFlatStyle,styleURL,protocols:tileProtocols,requestedView,initialDetail:settings.detail,
       curatedStationData:majorStationData,onCuratedOverview:requestCuratedOverview,getMongolianFont,getCjkFont,
       getOverviewLanguage:()=>settings.language,
       stationPaint:(layer,zoom)=>stationViewPaint(layer,settings.mode,zoom),
@@ -2446,21 +2468,10 @@ async function initialize() {
     restoreRendererWork(flat.inspectionAt);
     const action=pendingDraw;pendingDraw=undefined;action?.();
     updateDrawing();
-    let applied=JSON.stringify(settings);
     flatRefreshStyle=(force=false)=>{
       const signature=JSON.stringify(settings);
       if(!force&&applied===signature)return;
-      const next=structuredClone(flatTemplate);
-      flatStationOverlay?.installStyle(next);
-      localizeStyle(next);
-      if (next.sources[GOOGLE_TILE_SOURCE_ID]) next.sources[GOOGLE_TILE_SOURCE_ID].tiles = [googleTileProtocolUrl(googleVariantForSettings(settings),settings.language)];
-      next.sources.relief.tiles=[dem.sharedDemProtocolUrl];
-      applyInitialVisibility(next,true);
-      for(const layer of next.layers){
-        const paint=stationViewPaint(layer,settings.mode,flat.getZoom());
-        if(paint)Object.assign(layer.paint,paint);
-      }
-      flat.setStyle(next);
+      flat.setStyle(composeFlatStyle(flat.getZoom()));
       if(force)return; // Timer refresh does not change interactive tools or other datasets.
       refreshFlatPower();
       drawing.refresh();

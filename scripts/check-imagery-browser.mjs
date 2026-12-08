@@ -14,13 +14,27 @@ const RED = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const BLUE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPj/HwADBwIAMCbHYQAAAABJRU5ErkJggg==', 'base64');
 const browser = await launchBrowser({args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-webgl', '--ignore-gpu-blocklist']});
 
-async function open({config, esri}) {
+async function open({config, esri, flat=false, holdConfig=false}) {
   const context = await browser.newContext({viewport: {width: 800, height: 600}, serviceWorkers: 'block'});
   await installEmptyMapProviders(context, base);
   const requests = {esri: [], eox: 0, gibs: 0, regional: []}, errors = [];
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
-  await page.route(`${base}imagery-config.json`, route => route.fulfill({json: config}));
+  if(flat||holdConfig) await page.addInitScript(({flat,holdConfig})=>{
+    if(flat)localStorage.setItem('atlas_disable_webgl','1');
+    // Make the isolated fixture's hold event-driven, not dependent on how
+    // fast the browser host renders. Production timeout is unchanged.
+    if(holdConfig){
+      const fetch=window.fetch.bind(window);
+      window.fetch=(input,init)=>new URL(input,location.href).pathname.endsWith('/imagery-config.json')
+        ? fetch(input,{...init,signal:undefined}) : fetch(input,init);
+    }
+  },{flat,holdConfig});
+  let requested=0;
+  await page.route(`${base}imagery-config.json`, async route =>{
+    requested++;
+    await route.fulfill({json:await config});
+  });
   await page.route('https://ibasemaps-api.arcgis.com/**', route => {
     requests.esri.push(route.request().url());
     return esri === 'ok' ? route.fulfill({contentType: 'image/png', body: RED}) : route.fulfill({status: 403, contentType: 'application/json', body: '{"error":{"code":403}}'});
@@ -28,7 +42,7 @@ async function open({config, esri}) {
   await page.route('https://tiles.maps.eox.at/**', route => { requests.eox++; return route.fulfill({contentType: 'image/png', body: BLUE}); });
   for(const pattern of ['https://wmts.geo.admin.ch/**','https://data.geopf.fr/**','https://basemap.nationalmap.gov/**'])await page.route(pattern,route=>{requests.regional.push(route.request().url());return route.fulfill({contentType:'image/png',body:RED});});
   await page.route('https://gibs.earthdata.nasa.gov/**', route=>{requests.gibs++;return route.fulfill({contentType:'image/png',body:RED});});
-  return {context, page, requests, errors};
+  return {context, page, requests, errors, configRequests:()=>requested};
 }
 async function centre(page) {
   return page.evaluate(() => new Promise(resolve => {
@@ -52,6 +66,101 @@ async function load(page, zoom) {
 const near = (pixel, rgb, label) => assert.ok(rgb.every((v, i) => Math.abs(pixel[i] - v) <= 8), `${label}: ${JSON.stringify(pixel)}`);
 
 try {
+  for(const flat of [false,true])for(const [initial,after] of [['map','hybrid'],['carto','satellite']]){
+    let release;
+    const config=new Promise(resolve=>{release=resolve;});
+    const test=await open({config,esri:'ok',flat,holdConfig:true});
+    const {page,context,requests,errors}=test;
+    try{
+      await page.goto(`${base}?background=${initial}&relief=0&stations=0&names=0#16/35.68/139.76`,
+        {waitUntil:'domcontentloaded'});
+      await page.locator(flat?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas').waitFor({timeout:12000});
+      if(!flat) await page.waitForSelector('body[data-map-ready="true"]',{timeout:12000});
+      assert.equal(test.configRequests(),1);
+      assert.deepEqual([requests.esri.length,requests.eox,requests.gibs,requests.regional.length],[0,0,0,0]);
+      await page.locator(`[data-background="${after}"]`).first().click();
+      assert.equal(await page.locator(`[data-background="${after}"]`).first().getAttribute('aria-pressed'),'true');
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      assert.deepEqual([requests.esri.length,requests.eox,requests.gibs,requests.regional.length],[0,0,0,0],
+        'no premature fallback while the requested imagery waits for its configuration');
+      const served=page.waitForResponse(response=>response.url().startsWith('https://ibasemaps-api.arcgis.com/') && response.ok(),{timeout:15000});
+      release({esriKey:KEY});
+      assert.ok((await served).url().endsWith(`?token=${KEY}`));
+      if(flat) await page.waitForFunction(()=>{
+        const c=document.querySelector('canvas.atlas-flat-preview');
+        const [r,g,b]=c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data;
+        return r>=247&&g<=8&&b<=8;
+      },null,{timeout:15000});
+      else {
+        await page.evaluate(async()=>{
+          window.imageryMap=(await import(document.querySelector('script[type="module"]').src)).map;
+          const map=window.imageryMap;
+          if(!map.areTilesLoaded())await new Promise(resolve=>map.once('idle',resolve));
+        });
+        near(await centre(page),[255,0,0],'configured imagery actually paints after the switch');
+      }
+      await page.waitForFunction(()=>document.querySelector('.maplibregl-ctrl-attrib')?.textContent.includes('Powered by Esri'),null,{timeout:10000});
+      assert.equal(test.configRequests(),1,'the first imagery request uses the already-running config');
+      assert.deepEqual(errors,[]);
+      console.log(`PASS: ${flat?'Canvas':'WebGL'} paints from ${initial} before held config and switches to ${after} using the configured imagery provider.`);
+    }finally{release({});await context.close();}
+  }
+
+  // A returning administrator can restore the tile session while Canvas is
+  // still loading. No station-overlay refresh should mask the first style.
+  {
+    const backend='https://atlas-fixture-admin.example';
+    let releaseCanvas;
+    const hold=new Promise(resolve=>{releaseCanvas=resolve;});
+    const {page,context,errors}=await open({config:{authBackendOrigin:backend,adminRepo:'c933103/openrailwaystyle'},flat:true});
+    const tilePaths=[];
+    try{
+      await page.addInitScript(()=>{
+        sessionStorage.setItem('atlas_admin_session',JSON.stringify({
+          token:'fixture-canvas-session',login:'owner',repo:'c933103/openrailwaystyle',expiresAt:Date.now()+3600000,
+        }));
+        sessionStorage.setItem('atlas_admin_prefs',JSON.stringify({mapSource:'google',googleTheme:'terrain'}));
+      });
+      // Hold the entry module itself. Suppress station overlay so only initial
+      // style can admit a provider tile, even on a fast CI runner.
+      await page.route('**/vendor/flat-browser.js?*', async route=>{await hold;await route.continue();});
+      await page.route('**/data/station-points/**',route=>route.fulfill({status:404,body:''}));
+      await page.route(backend+'/**',route=>{
+        const headers={'access-control-allow-origin':new URL(base).origin,
+          'access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};
+        const request=route.request(),path=new URL(request.url()).pathname;
+        if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+        if(path==='/api/auth/session')return route.fulfill({headers,json:{authenticated:true,admin:true}});
+        if(path==='/api/gmaps/session')return route.fulfill({headers,json:{unlocked:true,mode:'tiles'}});
+        if(path.startsWith('/api/gmaps/tiles/')){
+          tilePaths.push(path);
+          return route.fulfill({headers,contentType:'image/png',body:RED});
+        }
+        return route.fulfill({headers,json:{copyright:'Canvas fixture attribution'}});
+      });
+      const requested=page.waitForRequest(request=>new URL(request.url()).pathname.endsWith('/vendor/flat-browser.js'),{timeout:12000});
+      const session=page.waitForResponse(response=>response.url()===backend+'/api/gmaps/session'&&response.request().method()==='POST',{timeout:12000});
+      await page.goto(base+'?background=map&relief=0&stations=0&names=0#15/35.68/139.76',{waitUntil:'commit'});
+      const [, accepted]=await Promise.all([requested,session]);
+      assert.equal(accepted.ok(),true);
+      await page.waitForSelector('body[data-gmaps-active="true"]',{state:'attached',timeout:12000});
+      assert.equal(await page.locator('#admin-map-source').inputValue(),'google');
+      assert.equal(await page.locator('canvas.atlas-flat-preview').count(),0);
+      assert.deepEqual(tilePaths,[]);
+      releaseCanvas();
+      await page.locator('canvas.atlas-flat-preview').waitFor({timeout:12000});
+      await page.waitForFunction(()=>{
+        const c=document.querySelector('canvas.atlas-flat-preview');
+        const [r,g,b]=c.getContext('2d').getImageData(c.width>>1,c.height>>1,1,1).data;
+        return r>=247&&g<=8&&b<=8;
+      },null,{timeout:12000});
+      assert.ok(tilePaths.length>0,'restored administrator raster rendered without a settings change');
+      assert.ok(tilePaths.every(path=>path.startsWith('/api/gmaps/tiles/terrain/')),'the first requests use the restored theme');
+      assert.deepEqual(errors,[]);
+      console.log('PASS: Canvas paints the restored Google terrain provider on its initial mount.');
+    }finally{releaseCanvas();await context.close();}
+  }
+
   // Where EOX has native detail (z12 at Tokyo) it draws without any Esri
   // request; beyond it (z15) Esri draws.
   const healthy = await open({config: {esriKey: KEY}, esri: 'ok'});
