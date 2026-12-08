@@ -1,5 +1,6 @@
 // Regression for a content blocker rejecting public code CDNs. This exercises
 // real MapLibre and PMTiles with synthetic providers; no public tiles are read.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -10,6 +11,7 @@ import {observeRequiredBrowserLibraries} from './required-browser-libraries.mjs'
 import {MAPLIBRE_BACKPORT} from '../styles/map-controls.mjs';
 import {BROWSER_LIBRARIES} from './browser-libraries.mjs';
 import {buildAtlas3Text} from '../tests/fixtures/atlas3-maplibre.mjs';
+import {buildAtlas5Text} from '../tests/fixtures/atlas5-maplibre.mjs';
 
 // Exercise the public attribution control with inert local markup. No event
 // handler is invoked. Assert the DOM before and after a real style reload.
@@ -39,6 +41,7 @@ async function checkAttribution(page) {
   return result;
 }
 
+const {script:mapLibreScript,css:mapLibreCss}=await readPackagedMapLibreAssets();
 const server=await serveAtlasAppFixture(),browser=await launchBrowser();
 const report=[];
 try {
@@ -74,8 +77,8 @@ try {
         archiveVersion:header.specVersion,archiveEntries:header.numTileEntries};
     });
     assert.deepEqual(actual,{version:'5.24.0',realMap:true,canvas:true,stylesheet:'absolute',archiveVersion:3,archiveEntries:1});
-    for(const name of ['maplibre-gl-5.24.0-atlas.5.js','maplibre-gl-5.24.0.css','pmtiles-4.2.1.js']){
-      assert.ok(codeRequests.some(url=>new URL(url).pathname===path+'vendor/'+name),name+' must load from the actual project path');
+    for(const name of [mapLibreScript,mapLibreCss,'vendor/pmtiles-4.2.1.js']){
+      assert.ok(codeRequests.some(url=>new URL(url).pathname===path+name),name+' must load from the actual project path');
     }
     assert.deepEqual(blocked,[],'the app must make zero requests to code CDNs');
     assert.deepEqual(errors,[],'app startup must have no unhandled script error');
@@ -87,9 +90,10 @@ try {
   // Exercise native Web Crypto and actual cached upstream scripts. Seed only
   // the old Cache Storage keys, without warming HTTP/stylesheet caches for
   // the new first-party URLs. Cache keys must not become network requests.
-  for(const mode of ['exact-cache','first-party-cache','patched-cache','previous-patched-cache','tampered-cache','crypto-unavailable']){
+  for(const mode of ['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache','tampered-atlas5-cache','tampered-cache','crypto-unavailable']){
     const base=server.origin+'/atlas-project/',context=await browser.newContext({viewport:{width:1000,height:720}});
     const page=await context.newPage(),cdnRequests=[],blocked=[];
+    const isAtlas5=mode==='atlas5-cache'||mode==='tampered-atlas5-cache';
     const assets=await Promise.all(BROWSER_LIBRARIES.map(async library=>{
       let bytes=await readFile(new URL(mode==='patched-cache'&&library.sourceSha256?`../styles/${library.target}`:`../node_modules/${library.package}/${library.source}`,import.meta.url));
       if(mode==='previous-patched-cache'&&library.sourceSha256){
@@ -102,7 +106,12 @@ try {
         bytes=Buffer.from(buildAtlas3Text(bytes.toString('utf8'),current));
         assert.equal(createHash('sha256').update(bytes).digest('hex'),MAPLIBRE_BACKPORT.previousSha256,'previous cache fixture must be exact atlas.3');
       }
-      const legacy=mode==='previous-patched-cache'?new URL(library.sourceSha256?'vendor/maplibre-gl-5.24.0-atlas.3.js':library.target,base).href
+      if(isAtlas5&&library.sourceSha256){
+        const current=await readFile(new URL(`../styles/${library.target}`,import.meta.url),'utf8');
+        bytes=Buffer.from(buildAtlas5Text(current));
+        assert.equal(createHash('sha256').update(bytes).digest('hex'),MAPLIBRE_BACKPORT.atlas5Sha256,'immediate predecessor fixture is exact');
+      }
+      const legacy=isAtlas5?new URL(library.sourceSha256?MAPLIBRE_BACKPORT.atlas5Target:library.target,base).href:mode==='previous-patched-cache'?new URL(library.sourceSha256?'vendor/maplibre-gl-5.24.0-atlas.3.js':library.target,base).href
         :mode==='patched-cache'?new URL(library.target,base).href:mode==='first-party-cache'?new URL(library.sourceSha256?'vendor/maplibre-gl-5.24.0.js':library.target,base).href
         :`https://cdn.jsdelivr.net/npm/${library.package}@${library.version}/${library.source}`;
       return {...library,body:bytes.toString('base64'),legacy};
@@ -129,11 +138,11 @@ try {
     await page.route('https://cdn.jsdelivr.net/**',route=>{cdnRequests.push(route.request().url());return route.abort('blockedbyclient');});
     await page.goto(base+'__legacy-cache-check');
     await page.evaluate(async({base,assets,mode})=>{
-      const cache=await caches.open(mode==='previous-patched-cache'?'atlas-shell-69':mode==='first-party-cache'?'atlas-shell-23':mode==='patched-cache'?'atlas-shell-24':'atlas-shell-22');
+      const cache=await caches.open(mode.endsWith('atlas5-cache')?'atlas-shell-123':mode==='previous-patched-cache'?'atlas-shell-69':mode==='first-party-cache'?'atlas-shell-23':mode==='patched-cache'?'atlas-shell-24':'atlas-shell-22');
       await cache.put(base,new Response('previous installed app',{headers:{'content-type':'text/html'}}));
       for(const asset of assets){
         let body=Uint8Array.from(atob(asset.body),character=>character.charCodeAt(0));
-        if(mode==='tampered-cache'){
+        if(mode==='tampered-cache'||mode==='tampered-atlas5-cache'){
           const changed=new Uint8Array(body.byteLength+1);changed.set(body);changed[body.byteLength]=32;body=changed;
         }
         await cache.put(asset.legacy,new Response(body,{status:200,
@@ -142,7 +151,7 @@ try {
     },{base,assets,mode});
     await page.route(url=>targets.has(url.href),route=>{blocked.push(route.request().url());return route.abort('blockedbyclient');});
     await page.goto(base+'?language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#5/30/114',{waitUntil:'domcontentloaded'});
-    if(['exact-cache','first-party-cache','patched-cache','previous-patched-cache'].includes(mode))await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
+    if(['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache'].includes(mode))await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
     else await page.waitForFunction(()=>document.getElementById('map-status').textContent.includes('Map libraries could not load'),null,{timeout:10000});
     await page.waitForFunction(()=>window.__legacyPending===0);
     const actual=await page.evaluate(()=>{
@@ -155,13 +164,14 @@ try {
     });
     assert.equal(blocked.length,3,'all new library paths fail in this upgrade scenario');
     assert.deepEqual(cdnRequests,[],'legacy cache recovery must never download from the CDN');
-    if(['exact-cache','first-party-cache','patched-cache','previous-patched-cache'].includes(mode)){
+    if(['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache'].includes(mode)){
       assert.equal(actual.ready,true);assert.equal(actual.version,'5.24.0');assert.equal(actual.pmtiles,'function');
       assert.equal(actual.blobScripts,2);assert.equal(actual.recoveredCss,true,JSON.stringify(actual));assert.equal(actual.cssBeforeApp,true);
-      assert.deepEqual(actual.digests.map(row=>row.sha256).sort(),assets.flatMap(row=>row.sourceSha256&&mode!=='patched-cache'?[mode==='previous-patched-cache'?MAPLIBRE_BACKPORT.previousSha256:row.sourceSha256,mode==='previous-patched-cache'?MAPLIBRE_BACKPORT.previousSha256:row.sourceSha256,row.sha256]:[row.sha256]).sort());
+      const expectedSource=lib=>mode==='atlas5-cache'?MAPLIBRE_BACKPORT.atlas5Sha256:mode==='previous-patched-cache'?MAPLIBRE_BACKPORT.previousSha256:lib.sourceSha256;
+      assert.deepEqual(actual.digests.map(row=>row.sha256).sort(),assets.flatMap(row=>row.sourceSha256&&mode!=='patched-cache'?[expectedSource(row),expectedSource(row),row.sha256]:[row.sha256]).sort());
     }else{
       assert.equal(actual.ready,false);assert.equal(actual.blobScripts,0);assert.equal(actual.recoveredCss,false);
-      assert.equal(actual.digests.length,mode==='tampered-cache'?3:0);
+      assert.equal(actual.digests.length,mode.startsWith('tampered-')?3:0);
       assert.ok(actual.digests.every(row=>!assets.some(asset=>(asset.sourceSha256||asset.sha256)===row.sha256)));
     }
     const attribution=actual.ready?await checkAttribution(page):null;

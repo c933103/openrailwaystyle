@@ -1,10 +1,12 @@
 // Exercise the production drag/constrain code with the same MapLibre version
 // as the app, independently of remote tiles and fonts.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {launchBrowser} from './browser.mjs';
 import assert from 'node:assert/strict';
 import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 
+const {script:mapLibreScript}=await readPackagedMapLibreAssets();
 const browser = await launchBrowser({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 try {
   const page = await browser.newPage({viewport:{width:1000,height:900},hasTouch:true}), errors=[];
@@ -12,7 +14,7 @@ try {
   page.on('requestfailed',r=>console.log('Failed request',r.url(),r.failure()));
   page.on('console',m=>{if(m.type()==='error')console.log(m.text());});
   await page.route('**/globe-check.html',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html><body style="margin:0"><div id="map" style="width:100vw;height:100vh;touch-action:none"></div>
-    <script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script>
+    <script src="${mapLibreScript}"></script>
     <script type="module">
     import {allowPolarCentres,installGlobeDrag,zoomForLatitude,globeGroundZoom} from './globe-drag.mjs';
     window.zoomForLatitude=zoomForLatitude;window.globeGroundZoom=globeGroundZoom;

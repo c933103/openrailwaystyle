@@ -941,9 +941,37 @@ const workerEdits=[
 ];
 MAPLIBRE_DEMAND_EDITS.push(...workerEdits);
 
+// Only these four demand call sites and the local tracker changed after
+// atlas.5. Recover the same current build from an authenticated cached input.
+export const MAPLIBRE_ATLAS5_HANDOFF_EDITS=Object.freeze([
+  ['atlasTileDemand.enter(e):null',
+    'atlasTileDemand.enter(e,(!this.map._requestManager._transformRequestFn&&e.tileID.canonical.z<=this.maxzoom)?this.map._atlasRetainTileRead:null,t):null'],
+  ['catch(error){if(entered&&!atlasTileDemand.entryCurrent(e,entered))return{atlasObsolete:true};throw error}if(entered&&!atlasTileDemand.entryCurrent(e,entered))return{atlasObsolete:true};',
+    'catch(error){const stale=entered&&!atlasTileDemand.entryCurrent(e,entered);if(entered)atlasTileDemand.release(e,entered);if(stale)return{atlasObsolete:true};throw error}if(entered&&!atlasTileDemand.entryCurrent(e,entered)){atlasTileDemand.release(e,entered);return{atlasObsolete:true}}'],
+  ['if(tracked&&(e.aborted||atlasTileDemand.evicted(e)))return{atlasObsolete:true};const lease=tracked?atlasTileDemand.begin(e):null',
+    'if(tracked&&(e.aborted||atlasTileDemand.evicted(e))){if(entered)atlasTileDemand.release(e,entered);return{atlasObsolete:true}}if(!tracked&&entered)atlasTileDemand.release(e,entered);const lease=tracked?atlasTileDemand.begin(e,entered):null'],
+  ['if("loading"===e.state)return new Promise(((t,i)=>{e.reloadPromise={resolve:t,reject:i};}))}',
+    'if("loading"===e.state){if(entered)atlasTileDemand.release(e,entered);return new Promise(((t,i)=>{e.reloadPromise={resolve:t,reject:i};}))}}'],
+]);
+
+function upgradeAtlas5Demand(source){
+  const begin='const atlasTileDemand=(',end=')();function B()';
+  const startAt=source.indexOf(begin),endAt=source.indexOf(end,startAt+begin.length);
+  if(startAt<0||endAt<0||source.split(begin).length!==2||source.split(end).length!==2)
+    throw new Error('Unexpected cached MapLibre demand tracker');
+  let result=source.slice(0,startAt+begin.length)+createMapLibreTileDemand.toString()+source.slice(endAt);
+  for(const [before,after] of MAPLIBRE_ATLAS5_HANDOFF_EDITS){
+    if(result.split(before).length!==2)throw new Error('Unexpected cached MapLibre request route');
+    result=result.replace(before,()=>after);
+  }
+  return result;
+}
+
 export const MAPLIBRE_BACKPORT = Object.freeze({
   upstreamSha256: '45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb',
   previousSha256: 'a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed',
+  atlas5Target: 'vendor/maplibre-gl-5.24.0-atlas.5.js',
+  atlas5Sha256: 'd8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c',
   atlas4Sha256: 'd0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150',
   sha256: '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70',
   target: 'vendor/maplibre-gl-5.24.0-atlas.6.js',
@@ -953,6 +981,12 @@ export async function backportMapLibre524(bytes, subtle) {
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
+  if (inputHash === MAPLIBRE_BACKPORT.atlas5Sha256) {
+    const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    const patched=new TextEncoder().encode(upgradeAtlas5Demand(source));
+    if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
+    return patched;
+  }
   if (![MAPLIBRE_BACKPORT.upstreamSha256, MAPLIBRE_BACKPORT.previousSha256, MAPLIBRE_BACKPORT.atlas4Sha256].includes(inputHash)) throw new Error('Unexpected MapLibre input');
   const original = 'static removeAttributes(e){for(const{name:t,value:i}of e.attributes)d.isPossiblyDangerous(t,i)&&e.removeAttribute(t);}';
   const replacement = original.replace('of e.attributes', 'of Array.from(e.attributes)');
