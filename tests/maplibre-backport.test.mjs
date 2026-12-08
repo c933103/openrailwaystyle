@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash,webcrypto} from 'node:crypto';
 import {JSDOM} from 'jsdom';
 import {build} from 'esbuild';
-import {MAPLIBRE_BACKPORT,MAPLIBRE_MONGOLIAN_EDITS,backportMapLibre524} from '../styles/map-controls.mjs';
+import {MAPLIBRE_BACKPORT,MAPLIBRE_MONGOLIAN_EDITS,MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS,backportMapLibre524} from '../styles/map-controls.mjs';
 import {verifyMapLibreBackportSource} from '../scripts/maplibre-backport.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
 import {buildAtlas5Text} from './fixtures/atlas5-maplibre.mjs';
@@ -16,6 +16,14 @@ const patched = Buffer.from(await backportMapLibre524(original, webcrypto.subtle
 // Never derive this scope from the production patch table at test time.
 const atlas6VectorAllowlist = JSON.parse(await readFile(new URL('./fixtures/maplibre-atlas6-vector-allowlist.json', import.meta.url), 'utf8'));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+let atlas6Text=patched.toString('utf8');
+for(const [before,after] of MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS){
+  assert.equal(atlas6Text.split(after).length,2);
+  atlas6Text=atlas6Text.replace(after,()=>before);
+}
+const atlas6=Buffer.from(atlas6Text);
+assert.equal(digest(atlas6),'8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70');
+
 const fixtures = [
   ['<span onclick="void 0" onfocus="void 0" onblur="void 0" title="Safe">Credit</span>', '<span title="Safe">Credit</span>'],
   ['<a href="javascript:void 0" onclick="void 0">Credit</a>', '<a>Credit</a>'],
@@ -67,7 +75,7 @@ test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian an
     const prefix=atlas4.subarray(oldCursor,offset);
     newCursor+=prefix.length;
     const before=atlas4.subarray(offset,offset+oldLength);
-    const after=patched.subarray(newCursor,newCursor+newLength);
+    const after=atlas6.subarray(newCursor,newCursor+newLength);
     assert.equal(digest(before),beforeHash,`old reviewed vector region at ${offset}`);
     assert.equal(digest(after),afterHash,`new reviewed vector region at ${offset}`);
     chunks.push(prefix,after);
@@ -75,7 +83,7 @@ test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian an
     newCursor+=newLength;
   }
   chunks.push(atlas4.subarray(oldCursor));
-  assert.ok(patched.equals(Buffer.concat(chunks)),'bytes outside the reviewed vector edits must match atlas.4');
+  assert.ok(atlas6.equals(Buffer.concat(chunks)),'bytes outside the reviewed vector edits must match atlas.4');
   assert.match(expected,/MapLibre/);
   assert.ok(!patched.includes('sourceMappingURL='));
   const source=await verifyMapLibreBackportSource(new URL(root).pathname);
@@ -98,7 +106,7 @@ test('the exact prior atlas.3 cache is upgraded to the same current distribution
 });
 
 test('verified atlas.5 cache is upgraded byte-for-byte before execution',async()=>{
-  const previous=Buffer.from(buildAtlas5Text(patched.toString('utf8')));
+  const previous=Buffer.from(buildAtlas5Text(atlas6Text));
   assert.equal(digest(previous),MAPLIBRE_BACKPORT.atlas5Sha256);
   assert.deepEqual(Buffer.from(await backportMapLibre524(previous,webcrypto.subtle)),patched);
   await assert.rejects(backportMapLibre524(Buffer.concat([previous,Buffer.from(' ')]),webcrypto.subtle),/Unexpected MapLibre input/);
@@ -120,4 +128,79 @@ test('backport refuses altered, repeated, truncated, already patched or unverifi
   let count=0;
   const badDigest={digest:async(...args)=>++count===1?webcrypto.subtle.digest(...args):new Uint8Array(32).buffer};
   await assert.rejects(backportMapLibre524(original,badDigest),/Unexpected MapLibre output/);
+});
+
+
+test('atlas.7 changes only five reviewed symbol-retirement regions and upgrades verified atlas.6',async()=>{
+  const allow=JSON.parse(await readFile(new URL('./fixtures/maplibre-atlas7-symbol-fade-allowlist.json',import.meta.url),'utf8'));
+  let a=0,b=0; const chunks=[];
+  assert.equal(allow.length,5);
+  for(const [off,len,h,plen,ph] of allow){
+    const prefix=atlas6.subarray(a,off);
+    b+=prefix.length;
+    const next=patched.subarray(b,b+plen);
+    assert.equal(digest(atlas6.subarray(off,off+len)),h);
+    assert.equal(digest(next),ph);
+    chunks.push(prefix,next);a=off+len;b+=plen;
+  }
+  chunks.push(atlas6.subarray(a));
+  assert.deepEqual(Buffer.concat(chunks),patched);
+  assert.deepEqual(Buffer.from(await backportMapLibre524(atlas6,webcrypto.subtle)),patched);
+  await assert.rejects(backportMapLibre524(Buffer.concat([atlas6,Buffer.from(' ')]),webcrypto.subtle),/Unexpected MapLibre input/);
+});
+
+test('retiring a painted symbol generation schedules one replacement frame, not an idle repaint loop',()=>{
+  for(const [bytes,fixed] of [[atlas6,false],[patched,true]]){
+    const dom=new JSDOM('',{runScripts:'outside-only'});
+    dom.window.URL.createObjectURL=()=>'blob:unused-worker';
+    dom.window.TextDecoder=TextDecoder;dom.window.TextEncoder=TextEncoder;
+    try{
+      const text=bytes.toString('utf8');
+      dom.window.eval(text);
+      const render=dom.window.maplibregl.Map.prototype._render;
+      const compile=(name,next)=> {
+        const start=text.indexOf(name+'(){');
+        assert.ok(start>=0);
+        const end=text.indexOf(next+'(',start);
+        assert.ok(end>start);
+        return dom.window.eval('({'+text.slice(start,end)+'})')[name];
+      };
+      const managerRelease=compile('releaseSymbolFadeTiles','_updateRetainedTiles');
+      const styleRelease=compile('_releaseSymbolFadeTiles','getImages');
+      const fixture=(heldBySource)=>{
+        const paints=[], events=[];
+        let scheduled=0;
+        const keep=heldBySource.map((n)=>new Set(Array.from({length:n},(_,i)=>i)));
+        const style={
+          _updatePlacement:()=>false,hasTransitions:()=>false,
+          _releaseSymbolFadeTiles:styleRelease,
+          tileManagers:keep.map(ids=>({
+            _inViewTiles:{getAllIds:()=>['current',...ids],getTileById:id=>({holdingForSymbolFade:()=>ids.has(id)})},
+            _removeTile:id=>{assert.ok(ids.delete(id));},releaseSymbolFadeTiles:managerRelease,
+          })),
+        };
+        const map={style,transform:{setTransitionState(){},setMinElevationForCurrentTile(){}},
+          painter:{context:{setDirty(){}},setBaseState(){},render(){paints.push(keep.some(x=>x.size)?'retained':'current');}},
+          _renderTaskQueue:{run(){}},isMoving:()=>false,isRotating:()=>false,isZooming:()=>false,
+          loaded:()=>true,getAnisotropicFilterPitch:()=>0,fire:e=>events.push(e.type),triggerRepaint:()=>scheduled++,_loaded:true};
+        render.call(map,0);
+        const first={scheduled,flag:style._atlasSymbolFadeRelease,lastEvent:events.at(-1)};
+        if(scheduled)render.call(map,1);
+        return {first,paints,scheduled,events};
+      };
+      for(const held of [[0],[1],[2,1]]){
+        const r=fixture(held), retire=held.some(Boolean);
+        assert.equal(r.first.scheduled,retire&&fixed?1:0);
+        assert.equal(r.scheduled,retire&&fixed?1:0,'no additional redraw once the retired sources drain');
+        if(retire&&fixed){
+          assert.equal(r.first.flag,true);
+          assert.deepEqual(r.paints,['retained','current']);
+          assert.equal(r.events.at(-1),'idle');
+        }else if(retire){
+          assert.deepEqual(r.paints,['retained'],'the old shipped build leaves the retired frame visible');
+          assert.equal(r.first.lastEvent,'idle');
+        }else assert.deepEqual(r.paints,['current']);
+      }
+    }finally{dom.window.close();}
+  }
 });

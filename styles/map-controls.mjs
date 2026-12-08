@@ -967,23 +967,51 @@ function upgradeAtlas5Demand(source){
   return result;
 }
 
+// Placement and painting happen before the renderer drops retired symbol
+// tiles. A removed tile can have won the final placement, hiding the still
+// visible tile until an unrelated paint. Carry that actual retirement into
+// one new placement generation, bypassing only the previous-generation
+// recency test. No retirement means no added frame or work.
+export const MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS = Object.freeze([
+  ["releaseSymbolFadeTiles(){for(const e of this._inViewTiles.getAllIds())this._inViewTiles.getTileById(e).holdingForSymbolFade()&&this._removeTile(e);}",
+    "releaseSymbolFadeTiles(){let r=false;for(const e of this._inViewTiles.getAllIds())if(this._inViewTiles.getTileById(e).holdingForSymbolFade()){this._removeTile(e);r=true;}return r;}"],
+  ["_releaseSymbolFadeTiles(){for(const e in this.tileManagers)this.tileManagers[e].releaseSymbolFadeTiles();}",
+    "_releaseSymbolFadeTiles(){let r=false;for(const e in this.tileManagers)if(this.tileManagers[e].releaseSymbolFadeTiles())r=true;return this._atlasSymbolFadeRelease=r;}"],
+  ["this.pauseablePlacement.isDone()&&!this.placement.stillRecent(c(),e.zoom)",
+    "this.pauseablePlacement.isDone()&&(this._atlasSymbolFadeRelease||!this.placement.stillRecent(c(),e.zoom))"],
+  ["this._layerOrderChanged=!1),this.pauseablePlacement.isDone()",
+    "this._layerOrderChanged=!1,this._atlasSymbolFadeRelease=false),this.pauseablePlacement.isDone()"],
+  ["(this._styleDirty=!0),this.style&&!this._placementDirty&&this.style._releaseSymbolFadeTiles();const _=this._sourcesDirty||this._styleDirty||this._placementDirty;",
+    "(this._styleDirty=!0);const atlasFadeRelease=this.style&&!this._placementDirty&&this.style._releaseSymbolFadeTiles();const _=this._sourcesDirty||this._styleDirty||this._placementDirty||atlasFadeRelease;"],
+]);
+
+function repairSymbolFadeRelease(source){
+  for(const [before,after] of MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS){
+    if(source.split(before).length!==2)throw new Error('Unexpected MapLibre symbol retirement path');
+    source=source.replace(before,()=>after);
+  }
+  return source;
+}
+
 export const MAPLIBRE_BACKPORT = Object.freeze({
   upstreamSha256: '45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb',
   previousSha256: 'a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed',
   atlas5Target: 'vendor/maplibre-gl-5.24.0-atlas.5.js',
   atlas5Sha256: 'd8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c',
   atlas4Sha256: 'd0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150',
-  sha256: '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.6.js',
+  atlas6Sha256: '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70',
+  atlas6Target: 'vendor/maplibre-gl-5.24.0-atlas.6.js',
+  sha256: '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.7.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
-  if (inputHash === MAPLIBRE_BACKPORT.atlas5Sha256) {
+  if ([MAPLIBRE_BACKPORT.atlas5Sha256, MAPLIBRE_BACKPORT.atlas6Sha256].includes(inputHash)) {
     const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-    const patched=new TextEncoder().encode(upgradeAtlas5Demand(source));
+    const patched=new TextEncoder().encode(repairSymbolFadeRelease(inputHash===MAPLIBRE_BACKPORT.atlas5Sha256?upgradeAtlas5Demand(source):source));
     if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
     return patched;
   }
@@ -1025,7 +1053,7 @@ export async function backportMapLibre524(bytes, subtle) {
     if (patchedSource.split(before).length !== 2) throw new Error('Unexpected MapLibre tile demand code');
     patchedSource = patchedSource.replace(before, () => after);
   }
-  const patched = new TextEncoder().encode(patchedSource.replace('//# sourceMappingURL=maplibre-gl.js.map\n', ''));
+  const patched = new TextEncoder().encode(repairSymbolFadeRelease(patchedSource.replace('//# sourceMappingURL=maplibre-gl.js.map\n', '')));
   if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
   return patched;
 }
