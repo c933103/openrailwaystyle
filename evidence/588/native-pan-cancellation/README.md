@@ -1,0 +1,15 @@
+# #588 wire cancellation control (2026-12-09)
+Exact runtime base: `411aa6980763c8e6c7e43b7482050b28d07af191`, atlas.7 renderer SHA-256 `270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038`, request pool blob `3be4a77a024b5280dcb8b2d5f752092951bf502e`. Chromium 140.0.7339.0, 480×240 at DPR 1, z4, artificial two-slot loopback provider. Only controlled origin with no redirects, own CSP, blocked other requests and sockets. No upstream requests. Use a Chromium with SwiftShader and these pinned sources, not public ORM.
+
+From repository root after installing the repository's Node dependencies, run:
+```sh
+CHROMIUM_EXECUTABLE=/absolute/path/to/chromium node evidence/588/native-pan-cancellation/pan-transport.mjs
+# Also set RENDERER=canvas, INTERCEPTED=1 for the repository fixture proxy,
+# or RETAINED=1 for a separate still-needed reader of tile 11.
+```
+
+Rail proxy receives synthetic vector tile dots. Real pinned WebGL runs normal z4 camera transitions; Canvas uses the pinned flat camera, visible tile planner, request scheduler and vector decoder, plus a tiny fixture paint callback (not full application Canvas mount). Raw per-run admission, renderer, socket, and paint evidence is in paired-results.json: two passes of both renderers × three variants, 12/12. The sequence is seed x8.5 → outbound x10.99 → overlapping x11.55 → unseen x9.5. Two outbound replies intentionally held; x10 retires at the middle view, x11 remains, x12 enters; then x11 and x12 retire when x9 enters. Return tile x9 is drawn at its known pixel position (WebGL 216 green pixels; Canvas 288); those pixel counts are not image parity metrics. No transit time comparison or live/network deployment claim.
+
+With native loopback transport each renderer aborted three readers, giving three server-side early closes in both trials. With the repository browser helper both still cancelled three readers and drew the same return geometry, but the transport lifecycle belongs to the separate route.fetch / fulfill client; none of those three sockets had closed at the observation point. With a genuine second reader of x11, native transport closed only x10/x12, kept a single read for x11, and delivered its 41 bytes to the survivor while x9 still painted. Socket-close event ordering is not treated as invariant. The fixture warnings on intercepted browser teardown arise because its response supplier still outlives browser abort; no page errors or security-policy failures occurred.
+
+Earlier separate native WebGL checks at the same z4 geometry also passed with archived atlas.5 (SHA-256 d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c) and pristine npm MapLibre (45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb). This comparison does not show atlas.7 uniquely fixed normal pan; it identifies a test observation problem, not the explanation for every prior result or live production cancellation. The proxy's redirect guard remains unchanged. Next run this observation method in a full-app controlled fixture with real pointer reversal, varied zoom/detail and real tests of served features; #588 remains open.

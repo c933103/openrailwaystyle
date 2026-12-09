@@ -1,0 +1,2162 @@
+{
+  "verified-canvas-native-1": {
+    "renderer": "canvas",
+    "retained": false,
+    "shared11": null,
+    "transport": "native",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": true,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 288,
+      "stats": {
+        "started": 5,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 3,
+        "retried": 0,
+        "peak": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "closed",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-canvas-native-2": {
+    "renderer": "canvas",
+    "retained": false,
+    "shared11": null,
+    "transport": "native",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": true,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 288,
+      "stats": {
+        "started": 5,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 3,
+        "retried": 0,
+        "peak": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "closed",
+        "tile": 12
+      },
+      {
+        "type": "closed",
+        "tile": 11
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-canvas-proxy-1": {
+    "renderer": "canvas",
+    "retained": false,
+    "shared11": null,
+    "transport": "intercepted",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": false,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 288,
+      "stats": {
+        "started": 5,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 3,
+        "retried": 0,
+        "peak": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-canvas-proxy-2": {
+    "renderer": "canvas",
+    "retained": false,
+    "shared11": null,
+    "transport": "intercepted",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": false,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 288,
+      "stats": {
+        "started": 5,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 3,
+        "retried": 0,
+        "peak": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-canvas-retained-1": {
+    "renderer": "canvas",
+    "retained": true,
+    "shared11": 41,
+    "transport": "native",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": true,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 288,
+      "stats": {
+        "started": 5,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 2,
+        "retried": 0,
+        "peak": 2,
+        "active": 1,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "closed",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 11
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-canvas-retained-2": {
+    "renderer": "canvas",
+    "retained": true,
+    "shared11": 41,
+    "transport": "native",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": true,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 288,
+      "stats": {
+        "started": 5,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 2,
+        "retried": 0,
+        "peak": 2,
+        "active": 1,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "closed",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 11
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-webgl-native-1": {
+    "renderer": "webgl",
+    "retained": false,
+    "shared11": null,
+    "transport": "native",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": true,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 216,
+      "stats": {
+        "started": 5,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 3,
+        "retried": 0,
+        "peak": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "closed",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-webgl-native-2": {
+    "renderer": "webgl",
+    "retained": false,
+    "shared11": null,
+    "transport": "native",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": true,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 216,
+      "stats": {
+        "started": 5,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 3,
+        "retried": 0,
+        "peak": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "closed",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-webgl-proxy-1": {
+    "renderer": "webgl",
+    "retained": false,
+    "shared11": null,
+    "transport": "intercepted",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": false,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 216,
+      "stats": {
+        "started": 5,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 3,
+        "retried": 0,
+        "peak": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-webgl-proxy-2": {
+    "renderer": "webgl",
+    "retained": false,
+    "shared11": null,
+    "transport": "intercepted",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": false,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 216,
+      "stats": {
+        "started": 5,
+        "coalesced": 0,
+        "cacheHits": 0,
+        "cancelled": 3,
+        "retried": 0,
+        "peak": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-webgl-retained-1": {
+    "renderer": "webgl",
+    "retained": true,
+    "shared11": 41,
+    "transport": "native",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": true,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 216,
+      "stats": {
+        "started": 5,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 2,
+        "retried": 0,
+        "peak": 2,
+        "active": 1,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "closed",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 11
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  },
+  "verified-webgl-retained-2": {
+    "renderer": "webgl",
+    "retained": true,
+    "shared11": 41,
+    "transport": "native",
+    "browser": "140.0.7339.0",
+    "vendor": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+    "first": {
+      "visible": [],
+      "stats": {
+        "started": 3,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 0,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        }
+      ]
+    },
+    "overlap": {
+      "visible": [],
+      "stats": {
+        "started": 4,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 1,
+        "retried": 0,
+        "peak": 2,
+        "active": 2,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        }
+      ]
+    },
+    "overlappedAbort": true,
+    "returnAdmission": true,
+    "returnFrame": true,
+    "beforeCleanup": {
+      "visible": [
+        9
+      ],
+      "greenPixels": 216,
+      "stats": {
+        "started": 5,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 2,
+        "retried": 0,
+        "peak": 2,
+        "active": 1,
+        "queued": 0
+      },
+      "reads": [
+        {
+          "type": "enter",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/8/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/10/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/12/6"
+        },
+        {
+          "type": "abort",
+          "path": "tile/4/11/6"
+        },
+        {
+          "type": "enter",
+          "path": "tile/4/9/6"
+        },
+        {
+          "type": "end",
+          "path": "tile/4/9/6"
+        }
+      ],
+      "errors": []
+    },
+    "wire": [
+      {
+        "type": "start",
+        "tile": 8
+      },
+      {
+        "type": "response",
+        "tile": 8
+      },
+      {
+        "type": "start",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 11
+      },
+      {
+        "type": "closed",
+        "tile": 10
+      },
+      {
+        "type": "start",
+        "tile": 12
+      },
+      {
+        "type": "closed",
+        "tile": 12
+      },
+      {
+        "type": "start",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 9
+      },
+      {
+        "type": "response",
+        "tile": 11
+      }
+    ],
+    "jsErrors": [],
+    "blocked": []
+  }
+}
