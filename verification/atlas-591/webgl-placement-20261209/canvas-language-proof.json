@@ -1,0 +1,1034 @@
+{
+  "inputBlobs": {
+    "flat-frame.mjs": "93d893ecb8539dce19e45335dd4166243e8dce50",
+    "flat-labels.mjs": "d2da05bb42422149d944854426a2572f46e0c706"
+  },
+  "casesPerVariant": 15,
+  "wrongStockCases": 6,
+  "rows": {
+    "stock": [
+      {
+        "lang": "en",
+        "scenario": "missing feature",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "en",
+        "scenario": "old locale",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "en",
+        "scenario": "no assigned language",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary",
+          "Unowned locale"
+        ]
+      },
+      {
+        "lang": "en",
+        "scenario": "raw caption without assigned name",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary",
+          "Raw caption"
+        ]
+      },
+      {
+        "lang": "en",
+        "scenario": "current curated name",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 2,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Current curated"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "missing feature",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "old locale",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "no assigned language",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary",
+          "Unowned locale"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "raw caption without assigned name",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary",
+          "Raw caption"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "current curated name",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 2,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Current curated"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "missing feature",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "old locale",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "no assigned language",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary",
+          "Unowned locale"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "raw caption without assigned name",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary",
+          "Raw caption"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "current curated name",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 2,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Current curated"
+        ]
+      }
+    ],
+    "candidate": [
+      {
+        "lang": "en",
+        "scenario": "missing feature",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "en",
+        "scenario": "old locale",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "en",
+        "scenario": "no assigned language",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "en",
+        "scenario": "raw caption without assigned name",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "en",
+        "scenario": "current curated name",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 2,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Current curated"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "missing feature",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "old locale",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "no assigned language",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "raw caption without assigned name",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "fr",
+        "scenario": "current curated name",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 2,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Current curated"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "missing feature",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "old locale",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "no assigned language",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "raw caption without assigned name",
+        "counts": {
+          "station-major-3-names": 0,
+          "station-stationMed-normal-names": 3,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-stationMed-normal-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Provider primary"
+        ]
+      },
+      {
+        "lang": "mn-Mong",
+        "scenario": "current curated name",
+        "counts": {
+          "station-major-3-names": 1,
+          "station-stationMed-normal-names": 2,
+          "settlement-names": 1
+        },
+        "hits": [
+          [
+            "station-major-3-names",
+            "node-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "way-41"
+          ],
+          [
+            "station-stationMed-normal-names",
+            "node-42"
+          ],
+          [
+            "settlement-names",
+            "node-41"
+          ]
+        ],
+        "paint": [
+          "City caption",
+          "Provider primary",
+          "Distinct type",
+          "Current curated"
+        ]
+      }
+    ]
+  }
+}
