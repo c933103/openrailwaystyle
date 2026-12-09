@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "reference": "b0bbe9ea2e5243c366465d72",
+  "immutableDataCommit": "8d83c3d8f0873a5b81f3b0a4593e37ee63ff0791",
+  "manifestSha256": "f839ce3a43ef8c52277db169a394846d99342dd54b48e04b0f1d5364a3e55b49",
+  "cases": [
+    {
+      "label": "Berlin",
+      "tiles": [
+        {
+          "key": "6/34/20",
+          "sha256": "f93defcae2ee664ce32be1683fbfa47a745500c82beb500b28e2655bac4c6670",
+          "compressed": 211032,
+          "uncompressed": 632559,
+          "lineRecords": 4485,
+          "points": 123306,
+          "expectedFound": [
+            "chain-03134d82728c1",
+            "chain-06eedd737932e",
+            "chain-2173fa1c04dcb",
+            "chain-224a01834b25d",
+            "chain-6569f95ecfb39",
+            "chain-741be076c2436",
+            "chain-9ad7b650fe480",
+            "chain-a773b66d28b10",
+            "chain-b89fd73e3f8d4"
+          ]
+        },
+        {
+          "key": "6/34/21",
+          "sha256": "23fa15057f9d1ad76d2135e6368efbcf79e94bbd8c074f61dedc12a63a62b45a",
+          "compressed": 786699,
+          "uncompressed": 2582872,
+          "lineRecords": 16983,
+          "points": 564362,
+          "expectedFound": [
+            "chain-06eedd737932e",
+            "chain-150941b0f1f01",
+            "chain-2173fa1c04dcb",
+            "chain-224a01834b25d",
+            "chain-360730f50f8ca",
+            "chain-57254fad0668d",
+            "chain-5d60cdb290ec0",
+            "chain-6569f95ecfb39",
+            "chain-9ad7b650fe480",
+            "chain-b1b175e911cf7",
+            "chain-ca7780d74c32d",
+            "chain-e048a6bf6910b"
+          ]
+        }
+      ],
+      "expected": 16,
+      "present": 16,
+      "missing": [],
+      "run": 48207265526,
+      "archive": 16239059630,
+      "archiveSha256": "b32980505459ab897a5476ee7c5c725be1bf60d62c72cf2f0cc6a7a9a308dc51",
+      "browserTransferMsByListedTile": [
+        15,
+        25
+      ],
+      "serverTransferMsByListedTile": [
+        2,
+        2
+      ],
+      "scope": "Data payload decode only. No visibility/readiness claim. Geometry overlap not deduplicated."
+    },
+    {
+      "label": "Paris",
+      "tiles": [
+        {
+          "key": "6/32/21",
+          "sha256": "92fe5c78e4926a688b5ad1bac98c07e55e0d0610d2d738fdeca63854c9730285",
+          "compressed": 850532,
+          "uncompressed": 2919388,
+          "lineRecords": 20932,
+          "points": 513398,
+          "expectedFound": [
+            "chain-44ba2ee6f2fe0",
+            "chain-86699faf70122",
+            "chain-936a0930f78ae",
+            "chain-955220e8b9a4b",
+            "chain-ba603c3bf8d86",
+            "chain-ed65ecd2290d8",
+            "chain-f743a59abf8b8"
+          ]
+        },
+        {
+          "key": "6/32/22",
+          "sha256": "924fafbc6d294c2823978e733a2baf126d36c1a17e339352c41e4195735b473b",
+          "compressed": 830319,
+          "uncompressed": 2679845,
+          "lineRecords": 22812,
+          "points": 365778,
+          "expectedFound": [
+            "chain-0b8b27ada78b3",
+            "chain-26f2bafa75238",
+            "chain-29a57fddc4ed4",
+            "chain-2abc68ccf7c01",
+            "chain-44ba2ee6f2fe0",
+            "chain-7c6d6a7df72a9",
+            "chain-86699faf70122",
+            "chain-86dc7f3489274",
+            "chain-87dbe689e8555",
+            "chain-936a0930f78ae",
+            "chain-955220e8b9a4b",
+            "chain-a557f273dfe3c",
+            "chain-ba603c3bf8d86",
+            "chain-ed65ecd2290d8",
+            "chain-f6ef17f29bd11",
+            "chain-f743a59abf8b8"
+          ]
+        }
+      ],
+      "expected": 16,
+      "present": 16,
+      "missing": [],
+      "run": 48199294952,
+      "archive": 16235048830,
+      "archiveSha256": "7f88c83d16212a28883c132669bf6bbfb93ab270b2fd8cf26a76118911f9b375",
+      "browserTransferMsByListedTile": [
+        42,
+        33
+      ],
+      "serverTransferMsByListedTile": [
+        2,
+        2
+      ],
+      "scope": "Data payload decode only. No visibility/readiness claim. Geometry overlap not deduplicated."
+    }
+  ]
+}
