@@ -3,12 +3,12 @@ import {createHash} from 'node:crypto';
 
 // Experimental browser-only patch of the exact pinned runtime. It is not imported
 // by the application, package build, deployed style or service worker.
-export function stationPlacementPrototype(source, expectedDigest){
+export function stationPlacementPrototype(source, expectedDigest, {atomic=false}={}){
  assert.equal(createHash('sha256').update(source).digest('hex'),expectedDigest);
  const seams=[
   ['z=(e,d,b)=>{var P,z;if(i[e.crossTileID])return;',
    `z=(e,d,b)=>{var P,z;if(i[e.crossTileID])return;
-let aiP,aiKeys=[],aiKey="",aiCurated=a.sourceID==="stationMajor"&&/^station-major-[3-6]-names$/.test(a.layerIds[0]),aiProvider=a.sourceID==="stationLow"&&/^station-stationLow-[a-z-]+-names$/.test(a.layerIds[0]);
+let aiP,aiKeys=[],aiKey="",aiTypedScope="",aiCurated=a.sourceID==="stationMajor"&&/^station-major-[3-6]-names$/.test(a.layerIds[0]),aiProvider=a.sourceID==="stationLow"&&/^station-stationLow-[a-z-]+-names$/.test(a.layerIds[0]);
 if((aiCurated||aiProvider)&&!u&&(e.numHorizontalGlyphVertices||e.numVerticalGlyphVertices)){
  const aiQ=this.retainedQueryData[a.bucketInstanceId],aiF=aiQ.featureIndex;
  const aiLayers=aiF.loadVTLayers(),aiL=aiLayers[aiF.sourceLayerCoder.decode(aiQ.sourceLayerIndex)];
@@ -21,7 +21,10 @@ if((aiCurated||aiProvider)&&!u&&(e.numHorizontalGlyphVertices||e.numVerticalGlyp
    aiKeys=[...new Set([aiKey,...aiAliases])].filter(k=>/^(node|way|relation)-[1-9][0-9]*$/.test(k));
   }
   const aiScope=I.wrap+"/"+aiP.atlas_language+"/";
-  if(aiProvider&&aiKey&&this.atlasPlacedStationClaims?.has(aiScope+aiKey)){
+  if(aiProvider&&aiKey)aiTypedScope=aiScope+aiKey;
+  const aiOwner=aiTypedScope?this.atlasPlacedStationClaims?.get(aiTypedScope):undefined;
+  if(aiOwner!==undefined){
+   (this.atlasStationHandoffs??=new Map()).set(aiTypedScope,[e.crossTileID,aiOwner]);
    (this.atlasSupersededStationLabels??=new Set()).add(e.crossTileID);
    this.placements[e.crossTileID]=new dt(!1,!1,!0);
    i[e.crossTileID]=!0;
@@ -33,11 +36,36 @@ if((aiCurated||aiProvider)&&!u&&(e.numHorizontalGlyphVertices||e.numVerticalGlyp
   ['const q=D&&j.placeable;if(R&&B.placeable&&this.collisionIndex.insertCollisionBox',
    `const q=D&&j.placeable;
 if(aiCurated&&aiKeys.length&&R&&B?.placeable&&!B.occluded&&!B.offscreen){
- const claims=(this.atlasPlacedStationClaims??=new Set());
- for(const key of aiKeys)claims.add(key);
+ const claims=(this.atlasPlacedStationClaims??=new Map());
+ for(const key of aiKeys)if(!claims.has(key))claims.set(key,e.crossTileID);
 }
+if(aiProvider&&aiTypedScope&&R&&B?.placeable&&!B.occluded&&!B.offscreen)
+ (this.atlasVisibleProviderStationLabels??=new Map()).set(aiTypedScope,e.crossTileID);
 if(R&&B.placeable&&this.collisionIndex.insertCollisionBox`],
  ];
+ if(atomic)seams.push(['for(const e in r)this.variableOffsets[e]||',
+  `{
+   const next=this.atlasStationHandoffs,prev=t?.atlasStationHandoffs;
+   const setText=(id,on)=>{
+    if(!this.opacities[id])return;
+    this.opacities[id].text=new ht(null,0,on,true);
+   };
+   for(const [scope,[provider,curated]] of next??[]){
+    const oldProvider=a[provider]?.text,oldOwner=prev?.get(scope)?.[1];
+    setText(provider,false);
+    if(oldOwner!==undefined&&oldOwner!==curated)setText(oldOwner,false);
+    if(oldProvider?.placed||oldProvider?.opacity>0||oldOwner!==undefined)setText(curated,true);
+   }
+   for(const [scope,[,lastCurated]] of prev??[]){
+    if(next?.has(scope))continue;
+    const provider=this.atlasVisibleProviderStationLabels?.get(scope);
+    if(provider!==undefined&&!this.placements[lastCurated]?.text){
+     setText(lastCurated,false);
+     setText(provider,true);
+    }
+   }
+  }
+  for(const e in r)this.variableOffsets[e]||`]);
  for(const [before,after] of seams){assert.equal(source.split(before).length,2,before);source=source.replace(before,after);}
  return source;
 }

@@ -11,6 +11,8 @@ npx playwright install chromium
 node verification/atlas-591/webgl-placement-20261209/verify.mjs --evidence
 node verification/atlas-591/webgl-placement-20261209/verify.mjs --prototype
 node verification/atlas-591/webgl-placement-20261209/verify.mjs --prototype --native-fade
+node verification/atlas-591/webgl-placement-20261209/verify.mjs --atomic-prototype --native-fade
+node verification/atlas-591/webgl-placement-20261209/verify.mjs --atomic-prototype
 ```
 
 Without arguments the old runtime fails the single-label assertion; the
@@ -30,12 +32,20 @@ independent world point remains throughout. A stale-language curated entry
 does not claim the provider label; stale curated text itself still needs the
 active-language style/data fence.
 
-This is **not complete with production animation**. With nonzero native fade,
-a newly suppressed provider's placement is false but its previous drawn opacity
-is still 1 at the handoff. Native fade can overlap even if placement ownership
-was correctly decided. Next develop one per-identity transfer of draw ownership
-at commit (with reversals), rather than shortening all symbol fades. Also still
-needed: same-view wrapped-copy controls, current-language integration, pan/zoom,
-map/globe and Safari validation and representative main-app samples. The fixture
-does not change station position, independent markers, provider policies, or
-the separate density work.
+Native fade still retains the outgoing text at opacity 1 with the first
+prototype, in both directions. The second prototype transfers draw-state
+ownership at native placement commit for the qualifying typed identity only.
+At 600 ms native fade, the unchanged placement-only prototype reports
+provider/curated opacities 1/0 forward and 0/1 in reverse; the atomic version
+reports 0/1 and 1/0. It also passes the settled controls. This leaves
+default fade durations and unrelated symbol states alone. These are live
+placement/draw state and rendered feature queries, not a pixel-level audit
+of every intervening frame.
+
+Still needed: a current-language paint fence, mixed provider-tile replacement,
+simultaneously visible world wraps, pan/zoom transitions and actual painted
+pixels, Safari/globe and representative main-app samples. Typed aliases and
+production input availability need review; the prototype deliberately works at
+the real placement boundary but its recognition seams are evidence, not
+production readiness. The fixture does not change station position, independent
+markers, provider policies, or the separate density work.
