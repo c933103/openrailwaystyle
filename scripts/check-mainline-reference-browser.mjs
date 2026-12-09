@@ -67,13 +67,16 @@ if(observationMode){
  assert.equal(sha256(rawManifest),'f839ce3a43ef8c52277db169a394846d99342dd54b48e04b0f1d5364a3e55b49');
 }
 const observation=observationMode?await startMainlineReplayObservation({base,mode:observationMode,sha256}):null;
+const leadingProfiles=observation&&process.env.MAINLINE_REPLAY_INCLUDE_LEADING_PROFILES==='1';
 const lastObserved=controls.findIndex(c=>c.name==='Germany–Berlin');
 if(observation)assert.ok(lastObserved>=0);
 // Compact world viewports permit an actual negative Mercator camera zoom;
 // taller-than-world Mercator viewports clamp zoom upward in MapLibre.
 for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
  {name:'android',engine:'chromium',width:360,height:450},
- {name:'safari',engine:'webkit',width:390,height:450}].filter(p=>!observation||p.engine==='webkit')){
+ {name:'safari',engine:'webkit',width:390,height:450}].filter(p=>!observation||leadingProfiles||p.engine==='webkit')){
+ const witnessed=Boolean(observation&&profile.engine==='webkit');
+ if(observation)observation.mark('profile-start',{profile:profile.name,witnessed});
  checkpoint={phase:'profile setup',profile:profile.name};
  const browser=await launchBrowser({engine:profile.engine}),page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});
  const witness=mainlineRunnerWitness({base,profile:profile.name});witness.observe({browser,page});
@@ -109,7 +112,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
   await page.goto(new URL('mainline-test.html',base).href);
   await page.setContent(`<html><body style="margin:0"><div id="test-map" style="width:${profile.width}px;height:${profile.height}px"></div></body></html>`);
   await page.addScriptTag({url:library});
-  if(observation){
+  if(witnessed){
    await observation.installPage(page,evaluate);
    if(observationMode==='native-witness'){
     const workerBody=await evaluate(page,async()=>{const blobs=[...referenceBlobs.values()];if(blobs.length!==1)throw Error('Expected one original MapLibre Blob');return blobs[0].text();});
@@ -131,7 +134,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
    window.sourceErrors=[];testMap.on('error',e=>sourceErrors.push({source:e.sourceId,message:e.error?.message}));
   },{layers,base,module:readerModule});
   await page.waitForFunction(()=>testMap.isStyleLoaded(),null,{timeout:30000});
-  for(const projection of observation?['mercator']:['mercator','globe'])for(const c of observation?controls.slice(0,lastObserved+1):controls)for(const zoom of [-.1,0,3,4,5,6,7]){
+  for(const projection of witnessed?['mercator']:['mercator','globe'])for(const c of witnessed?controls.slice(0,lastObserved+1):controls)for(const zoom of [-.1,0,3,4,5,6,7]){
    checkpoint={phase:'source readiness',profile:profile.name,projection,name:c.name,zoom};
    observation?.mark('case-start',checkpoint);
     console.log('MAINLINE_CASE_START',JSON.stringify({...checkpoint,at:new Date().toISOString()}));
@@ -194,16 +197,16 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
   await writeFile('browser-review/mainline-profile-failure.json',JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot()},null,2)+'\n');
   await screenshot(page,{path:'browser-review/mainline-profile-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
   throw error;
- }finally{closing=true;try{await closeBrowser(page.context(),browser,{primaryError})}finally{observation?.close();}}
+ }finally{closing=true;try{await closeBrowser(page.context(),browser,{primaryError})}finally{if(witnessed||primaryError)observation?.close();}}
 }
 if(observation){
- const expectedCases=(lastObserved+1)*7;
+ const expectedCases=(lastObserved+1)*7+(leadingProfiles?2*2*controls.length*7:0);
  assert.equal(samples.length,expectedCases);
  const trace=(await readFile('browser-review/mainline-replay-witness.jsonl','utf8')).trim().split('\n').map(JSON.parse);
  assert.ok(!trace.some(r=>r.type==='trace-overflow'));
  if(observationMode!=='legacy-control')for(const kind of ['page','raf','worker'])
   assert.ok(trace.some(r=>r.type==='clock'&&r.kind===kind),`Missing diagnostic clock: ${kind}`);
- await writeFile('browser-review/mainline-replay-success.json',JSON.stringify({mode:observationMode,generation:manifest.generation,samples},null,2)+'\n');
+ await writeFile('browser-review/mainline-replay-success.json',JSON.stringify({mode:observationMode,leadingProfiles:Boolean(leadingProfiles),generation:manifest.generation,samples},null,2)+'\n');
  stopWatchdog();
  process.exit(0); // Never produce a publisher acceptance report for a diagnostic subset.
 }

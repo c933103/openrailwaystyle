@@ -1,4 +1,4 @@
-name: Atlas mainline archived WebKit witness
+name: Atlas mainline archived sequence with leading Chromium profiles
 on:
   push:
     branches: [evidence/588-archived-berlin-webkit-20261209]
@@ -11,7 +11,7 @@ permissions:
 jobs:
   observed-replay:
     runs-on: ubuntu-24.04
-    timeout-minutes: 24
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,8 +41,8 @@ jobs:
           npm run build
           mkdir -p styles/data/mainline-reference
           cp -a archived-reference/. styles/data/mainline-reference/
-          npx playwright install --with-deps webkit
-      - name: Run the Mercator prefix through Berlin three ways
+          npx playwright install --with-deps chromium webkit
+      - name: Run both original Chromium profiles before WebKit
         shell: bash
         run: |
           set -euo pipefail
@@ -56,7 +56,7 @@ jobs:
             if [ -n "$observer" ]; then kill "$observer" 2>/dev/null || true; wait "$observer" 2>/dev/null || true; observer=; fi
           }
           trap stop EXIT
-          for mode in legacy-control legacy-witness native-witness; do
+          for mode in legacy-control legacy-witness; do
             mkdir -p "replay-results/$mode"
             rm -rf browser-review
             mkdir browser-review
@@ -65,7 +65,7 @@ jobs:
           import {observeMainlinePreview} from './scripts/observe-mainline-preview.mjs';
           import {renameSync,writeFileSync} from 'node:fs';
           const snapshotFile='browser-review/mainline-preview-http.json';
-          const server=createPreviewServer(), state=observeMainlinePreview(server,{max:900});
+          const server=createPreviewServer(), state=observeMainlinePreview(server,{max:1500});
           const save=()=>{
             writeFileSync(snapshotFile+'.part',JSON.stringify(state(),null,2)+'\n');
             renameSync(snapshotFile+'.part',snapshotFile);
@@ -82,7 +82,7 @@ jobs:
             done
             test "$ready" -eq 1
             status=0
-            MAINLINE_REPLAY_DIAGNOSTIC="$mode" node scripts/check-mainline-reference-browser.mjs --published > "replay-results/$mode/harness.log" 2>&1 || status=$?
+            MAINLINE_REPLAY_INCLUDE_LEADING_PROFILES=1 MAINLINE_REPLAY_DIAGNOSTIC="$mode" node scripts/check-mainline-reference-browser.mjs --published > "replay-results/$mode/harness.log" 2>&1 || status=$?
             stop
             printf '%s\n' "$status" | tee "replay-results/$mode/exit.txt"
             cp -a browser-review/. "replay-results/$mode/"
@@ -93,6 +93,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mainline-webkit-archived-berlin-witness
+          name: mainline-webkit-archived-leading-profiles
           path: replay-results
           retention-days: 14
