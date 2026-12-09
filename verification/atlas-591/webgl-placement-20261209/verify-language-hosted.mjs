@@ -50,6 +50,26 @@ try{
  await installEmptyMapProviders(context,base,{rendererAssets:assets});
  await context.addInitScript(()=>{
   window.stationFixtureErrors=[];
+  window.stationFixtureWorkers=[];
+  const NativeWorker=window.Worker;
+  window.Worker=new Proxy(NativeWorker,{construct(target,args,newTarget){
+   const instance=Reflect.construct(target,args,newTarget);
+   const url=new URL(args[0],location.href);
+   const state={kind:url.protocol==='blob:'?'blob':url.pathname,received:0,sent:0,errors:[]};
+   window.stationFixtureWorkers.push(state);
+   instance.addEventListener('message',()=>{state.received++;});
+   const postMessage=instance.postMessage;
+   instance.postMessage=function(...args){state.sent++;return postMessage.apply(this,args);};
+   instance.addEventListener('error',e=>state.errors.push({message:e.message,lineno:e.lineno,colno:e.colno}));
+   if(url.protocol==='blob:')void fetch(url).then(r=>r.text()).then(source=>{
+    state.length=source.length;
+    state.preamble=source.startsWith('var sharedModule = {}; (')?'MapLibre':null;
+    if(!state.preamble)return;
+    try{new Function(source);state.pageSyntax='accepted';}
+    catch(e){state.pageSyntax=String(e);}
+   },e=>{state.sourceError=String(e);});
+   return instance;
+  }});
   window.addEventListener('error',event=>{
    const source=event.filename||event.target?.src;
    const cleanSource=source?.split(/[?#]/,1)[0];
@@ -115,7 +135,7 @@ try{
      camera:m?.getCenter?.(),zoom:m?.getZoom?.(),states,
      styleMetadata:raw?._loaded,pendingSources:Object.keys(raw?._updatedSources??{}),
      imagesLoaded:raw?.imageManager?.isLoaded?.(),
-     windowErrors:window.stationFixtureErrors?.slice(-12),
+     windowErrors:window.stationFixtureErrors?.slice(-12),workers:window.stationFixtureWorkers,
      sources:Object.keys(style?.sources??{}).length
     };
    }).catch(e=>({snapshotError:String(e)}));
