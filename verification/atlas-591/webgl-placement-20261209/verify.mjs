@@ -10,7 +10,8 @@ import vtpbf from 'vt-pbf';
 
 const base='http://127.0.0.1:4173/',assets=await rendererFixture(base);
 const lib=new URL((await readPackagedMapLibreAssets()).script,base).href;
-const prototype=process.argv.includes('--prototype');
+const atomic=process.argv.includes('--atomic-prototype');
+const prototype=process.argv.includes('--prototype')||atomic;
 const nativeFade=process.argv.includes('--native-fade');
 const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
 const centre=[106.91,47.9],z=6.7,width=930,height=650;
@@ -31,7 +32,7 @@ const otherAtProvider=point([566997280,'node'],[624,210],{...props([566997280,'n
 const browser=await launchBrowser({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-zygote','--single-process','--in-process-gpu']});
 try {
  const page=await browser.newPage({viewport:{width,height}}); page.on('pageerror',error=>console.error(error));
- await page.route(lib,r=>{const a=assets.get(lib);return r.fulfill(prototype?{...a,body:stationPlacementPrototype(a.body.toString('utf8'),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038')}:a);});
+ await page.route(lib,r=>{const a=assets.get(lib);return r.fulfill(prototype?{...a,body:stationPlacementPrototype(a.body.toString('utf8'),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',{atomic})}:a);});
  const glyphs=await readFile('tests/fixtures/browser-glyphs/0-255.pbf');
  await page.route('https://glyph-fixture.invalid/**',r=>r.fulfill({contentType:'application/x-protobuf',body:glyphs}));
  await page.route('https://station-fixture.invalid/**',r=>{
@@ -77,12 +78,23 @@ try {
  await page.waitForFunction(()=>labelWitness().some(([s])=>s==='stationMajor'),null,{timeout:10000});
  if(nativeFade&&prototype){
   await page.waitForFunction(()=>testMap.style.placement?.atlasSupersededStationLabels?.size>0);
-  const retained=await page.evaluate(()=>{
+  const probe=(ids)=>page.evaluate(ids=>{
    const p=testMap.style.placement;
-   return [...p.atlasSupersededStationLabels].map(id=>({placed:p.placements[id]?.text??null,retainedOpacity:p.opacities[id]?.text.opacity??null}));
-  });
-  assert.ok(retained.length);
-  console.log(JSON.stringify({nativeFadeMs:600,retained,preventsPreviousTextFade:retained.every(x=>x.retainedOpacity===0)}));
+   const values=id=>({placed:p.placements[id]?.text??null,opacity:p.opacities[id]?.text.opacity??null});
+   return [values(ids[0]),values(ids[1])];
+  },ids);
+  const owners=await page.evaluate(()=>[...testMap.style.placement.atlasStationHandoffs.values()][0]);
+  assert.equal(owners.length,2);
+  const [forwardProvider,forwardCurated]=await probe(owners);
+  await page.evaluate(()=>testMap.getSource('stationMajor').setData({type:'FeatureCollection',features:[window.unnamed]}));
+  await page.waitForFunction(()=>!testMap.style.placement?.atlasStationHandoffs?.size&&testMap.style.placement?.atlasVisibleProviderStationLabels?.size>0);
+  const [reverseProvider,reverseCurated]=await probe(owners);
+  const preventsPreviousTextFade=forwardProvider.opacity===0&&reverseProvider.opacity===1&&!reverseCurated.opacity;
+  console.log(JSON.stringify({nativeFadeMs:600,forwardProvider,forwardCurated,reverseProvider,reverseCurated,preventsPreviousTextFade}));
+  if(atomic){
+   assert.ok(preventsPreviousTextFade,'draw ownership must transfer in both directions without double fading');
+   assert.equal(forwardCurated.opacity,1);
+  }
  } else {
  const b=await page.evaluate(()=>labelWitness());
  const witnessPosition=async()=>await page.evaluate(()=>testMap.queryRenderedFeatures({layers:['independent-collision-witness']}).length);
