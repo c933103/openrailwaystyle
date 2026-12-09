@@ -1,0 +1,36 @@
+{
+  "browser": "Playwright-pinned Firefox, native worker",
+  "worker": "ff7c0d46edaecc54c87f335f9741fac429cbd874218cf0f155277bdfc39e98fa",
+  "before": "32aa7c21e8ca090a86c993ffed1c14f7b8fd05988cee9172df0c69e7b53fc21c",
+  "after": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+  "rows": [
+    {
+      "case": "same token",
+      "fresh": "32aa7c21e8ca090a86c993ffed1c14f7b8fd05988cee9172df0c69e7b53fc21c",
+      "offlineCurrent": "32aa7c21e8ca090a86c993ffed1c14f7b8fd05988cee9172df0c69e7b53fc21c",
+      "offlineOldTab": "32aa7c21e8ca090a86c993ffed1c14f7b8fd05988cee9172df0c69e7b53fc21c",
+      "bundleRequests": [
+        {
+          "published": false,
+          "path": "/vendor/flat-browser.js?v=20261209-curated-station-caption-1"
+        }
+      ]
+    },
+    {
+      "case": "new token",
+      "fresh": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+      "offlineCurrent": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+      "offlineOldTab": "32aa7c21e8ca090a86c993ffed1c14f7b8fd05988cee9172df0c69e7b53fc21c",
+      "bundleRequests": [
+        {
+          "published": false,
+          "path": "/vendor/flat-browser.js?v=20261209-curated-station-caption-1"
+        },
+        {
+          "published": true,
+          "path": "/vendor/flat-browser.js?v=20261209-canvas-retention-1"
+        }
+      ]
+    }
+  ]
+}
