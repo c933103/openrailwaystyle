@@ -49,6 +49,18 @@ try{
  }
  const providerRoutes={blob:0,http:0,https:0,other:0};
  const legacyCatchAll=process.argv.includes('--legacy-provider-route');
+ const replayBlobs=engine==='webkit'&&!legacyCatchAll;
+ let fulfilledWorkerBlobs=0;
+ if(replayBlobs)await context.addInitScript(()=>{
+  const create=URL.createObjectURL.bind(URL),objects=new Map();
+  window.fixtureRendererBlobs=objects;
+  URL.createObjectURL=function(value){
+   const url=create(value);
+   if(value instanceof Blob&&value.size>0&&value.size<=2*1024*1024)
+    objects.set(url,value);
+   return url;
+  };
+ });
  await installEmptyMapProviders(context,base,{rendererAssets:assets,legacyCatchAll,onRoute:protocol=>{
   const key=protocol.slice(0,-1);
   if(['http','https','blob'].includes(key))providerRoutes[key]++;
@@ -83,6 +95,14 @@ try{
   },true);
  },JSON.stringify(syntheticProviderTileJson));
  const page=await context.newPage(), errors=[], pageErrorStacks=[], tileRequests=new Set(), recentFailures=[];
+ // WebKit exposes local worker Blob requests to Playwright. Fulfill only
+ // exact objects registered by this page; never allow network transport.
+ if(replayBlobs)await context.route(url=>url.protocol==='blob:'&&url.origin===server.origin,async route=>{
+  const body=await page.evaluate(url=>window.fixtureRendererBlobs?.get(url)?.text()??null,route.request().url());
+  if(typeof body!=='string'||!body.startsWith('var sharedModule = {}; ('))return route.abort('blockedbyclient');
+  fulfilledWorkerBlobs++;
+  return route.fulfill({body,contentType:'text/javascript'});
+ });
  page.on('requestfailed',request=>{
   const url=new URL(request.url());
   recentFailures.push([url.origin+url.pathname,request.resourceType(),request.failure()?.errorText]);
@@ -145,7 +165,7 @@ try{
     };
    }).catch(e=>({snapshotError:String(e)}));
    console.error('station-language-readiness '+JSON.stringify({
-    engine,fence,place,pixels,lang,state,providerRoutes,pageErrors:errors,pageErrorStacks,recentFailures,tileRequests:tileRequests.size
+    engine,fence,place,pixels,lang,state,providerRoutes,fulfilledWorkerBlobs,pageErrors:errors,pageErrorStacks,recentFailures,tileRequests:tileRequests.size
    }));
    throw error;
   }
@@ -230,7 +250,7 @@ try{
   samples.push(await stage('current localized payload',{atlas_language:'en',atlas_name:'Steppe Central'},'en'));
  }
  const workers=await page.evaluate(()=>window.stationFixtureWorkers);
- console.log(JSON.stringify({engine,fence,place,samples,errors,workers,providerRoutes,recentFailures},null,2));
+ console.log(JSON.stringify({engine,fence,place,samples,errors,workers,providerRoutes,fulfilledWorkerBlobs,recentFailures},null,2));
  for(const row of samples){
   assert.equal(row.otherName,row.lang,'independent provider label remains current');
   assert.ok(row.equalIdOtherType,'equal numeric ID, different OSM type remains');
