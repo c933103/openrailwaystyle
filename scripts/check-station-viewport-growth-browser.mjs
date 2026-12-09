@@ -11,7 +11,11 @@ import {stationMarkerDiameter} from '../styles/map-model.mjs';
 const dpr=Number(process.env.ATLAS_DPR||1);
 const engine=process.argv.includes('--firefox')?'firefox':'chromium';
 const canvas=process.argv.includes('--canvas'),baseline=process.argv.includes('--baseline');
-const label='station-stations-dots',source='fixtureDensity',z=17.15,viewport={width:860,height:640};
+// Preserve the production stationMed source ID while denying the world
+// archive. Otherwise this fixture would not exercise fallback admission.
+const provider=process.argv.includes('--healthy-midzoom');
+const label=provider?'station-stationMed-dots':'station-stations-dots';
+const source=provider?'stationMed':'fixtureDensity',z=provider?7.5:17.15,viewport={width:860,height:640};
 const worlds=[
  {name:'dense',center:[1.5,8],pixels:[[214,220],[221,223],[430,320],[640,415]]},
  {name:'sparse',center:[4.5,8],pixels:[[214,220],[430,320],[640,415]]},
@@ -32,21 +36,26 @@ const geometry=[...worlds,partial].flatMap(({center,pixels},j)=>{
   geometry:{type:'Point',coordinates:camera.unproject(pixel)}
  }));
 });
-const layer='standard_railway_text_stations';
+const layer=provider?'standard_railway_text_stations_med':'standard_railway_text_stations';
 const index=geojsonvt({type:'FeatureCollection',features:geometry.filter(f=>f.id!==1060&&f.id!==1061)},{maxZoom:16,indexMaxZoom:8,indexMaxPoints:0,buffer:64});
 const root=process.env.ATLAS_STATION_STYLE_DIR||'styles';
 const style=JSON.parse(await readFile(root+'/world.style.json','utf8'));
 const preview=createPreviewServer({root});
+let providerTiles=0,worldUnavailable=0;
 style.layers.find(l=>l.id===label).source=source;
 let failureCount=0;
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://127.0.0.1/').pathname;
  if(path==='/world.style.json'){
-  style.sources[source]={type:'vector',tiles:[origin+'/'+layer+'/{z}/{x}/{y}'],minzoom:12,maxzoom:16};
+  if(provider)style.sources[source].url=origin+'/station-med-fixture.json';
+  else style.sources[source]={type:'vector',tiles:[origin+'/'+layer+'/{z}/{x}/{y}'],minzoom:12,maxzoom:16};
   return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(style));
  }
+ if(path==='/station-med-fixture.json')return res.writeHead(200,{'content-type':'application/json'}).end(
+  JSON.stringify({tilejson:'3.0.0',minzoom:6,maxzoom:8,tiles:[origin+'/'+layer+'/{z}/{x}/{y}']}));
  if(path.startsWith('/'+layer+'/')){
-  if(path.startsWith('/'+layer+'/'+failedTile)){
+  providerTiles++;
+  if(!provider&&path.startsWith('/'+layer+'/'+failedTile)){
    failureCount++;
    return res.writeHead(503,{'content-type':'text/plain'}).end('synthetic required tile failure');
   }
@@ -65,6 +74,10 @@ try{
   ...(process.env.ATLAS_LOCAL_CHROMIUM&&engine==='chromium'?{args:['--no-zygote','--single-process','--in-process-gpu']}:{} )});
  const ctx=await browser.newContext({viewport,deviceScaleFactor:dpr});
  await installEmptyMapProviders(ctx,origin+'/',{firstParty:'network'});
+ if(provider)await ctx.route('**/data/station-points/manifest.json*',route=>{
+  worldUnavailable++;
+  return route.fulfill({json:{complete:false}});
+ });
  await ctx.addInitScript(useCanvas=>{
   if(useCanvas)localStorage.setItem('atlas_disable_webgl','1');
   const frames=[];window.stationDensityFrames=frames;
@@ -110,7 +123,7 @@ try{
   if(!(sample?.found>=w.pixels.length&&sample.dots.every(x=>x!=null&&Math.abs(x-expected)<.12))){
    const view=await page.evaluate(()=>({fragment:location.hash,
     canvases:[...document.querySelectorAll('#map canvas')].map(c=>c.className),
-    style:window.densityFixtureMap?.isStyleLoaded(),zoom:window.densityFixtureMap?.getZoom()}));
+    body:document.body.innerText.slice(0,350),style:window.densityFixtureMap?.isStyleLoaded(),zoom:window.densityFixtureMap?.getZoom()}));
    assert.fail(JSON.stringify({w:w.name,sample,expected,errors,view}));
   }
   return sample;
@@ -155,60 +168,66 @@ try{
   assert.ok(pixel.ink>0&&pixel.width>0,JSON.stringify({w:w.name,pixel}));
   results.push({view:w.name,expected,...sample,pixel});
  }
- // Same-page camera navigation: move the close pair beyond the 48px
- // halo while keeping all three widely spaced stations visible. Returning
- // must shrink them back to the same diameter even with retained tiles.
- const mixedWorld=worlds.find(w=>w.name==='mixed');
- const mixedCamera=flatCamera({center:mixedWorld.center,zoom:z,...viewport});
- const panPixels=300;
- const shiftedCenter=mixedCamera.unproject([viewport.width/2+panPixels,viewport.height/2]);
- const shifted={name:'pan-away',pixels:mixedWorld.pixels.slice(2).map(([x,y])=>[x-panPixels,y])};
- await navigate(shiftedCenter);
- const away=await waitWidth(shifted,targetWidth(baseline?1:1.8));
- panResults.push({view:'pan-away',...away});
- await navigate(mixedWorld.center);
- const back=await waitWidth(mixedWorld,targetWidth(1));
- panResults.push({view:'pan-back',...back});
- // Exercise the ordinary pointer path separately from explicit links.
- await page.mouse.move(700,270);
- await page.mouse.down();
- await page.mouse.move(400,270,{steps:24});
- await page.waitForTimeout(220); // discard motion velocity before releasing
- await page.mouse.up();
- const drag=await waitWidth({...shifted,name:'drag-away',positionTolerance:14},targetWidth(baseline?1:1.8));
- panResults.push({view:'drag-away',...drag});
- await navigate(shiftedCenter); // leave a distinct fragment before returning
- await navigate(mixedWorld.center);
- const dragReturn=await waitWidth(mixedWorld,targetWidth(1));
- panResults.push({view:'drag-back',...dragReturn});
- // An "idle"/loaded signal with missing tiles is not full coverage. The
- // surviving authoritative points must keep their line-width marker paint.
- await navigate(partial.center);
- await page.waitForFunction(()=>location.hash.includes('/10/'));
- for(let n=0;!failureCount&&n<100;n++)await page.waitForTimeout(100);
- assert.ok(failureCount>0,'the unavailable required detail tile was not requested');
- const expectedPartial={...partial,pixels:partial.pixels.slice(2),expectedIds:partialIds};
- await waitWidth(expectedPartial,targetWidth(1));
- // Continue observing after the first compact frame: the regression only
- // expands once the renderer reports the errored tile as settled.
- let partialReceipt;
- for(let i=0;i<16;i++){
-  await page.waitForTimeout(80);
-  partialReceipt=await read(expectedPartial);
-  assert.ok(partialReceipt?.dots.every(x=>x!=null&&Math.abs(x-targetWidth(1))<.12),
-   JSON.stringify({view:'terminal-tile-must-not-grow',failureCount,partialReceipt}));
- }
- panResults.push({view:'failed-coverage',failureCount,...partialReceipt});
- const sparseWorld=worlds.find(w=>w.name==='sparse');
- await navigate(sparseWorld.center);
- const recovered=await waitWidth({...sparseWorld,expectedIds:sparseWorld.pixels.map((_,i)=>'node-'+(1020+i))},targetWidth(baseline?1:1.8));
- panResults.push({view:'failed-tile-no-longer-required',...recovered});
+ if(provider){
+  assert.ok(providerTiles>0&&worldUnavailable>0,'exercise healthy medium tiles with the world archive unavailable');
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({renderer:canvas?'canvas':'webgl',healthyMidzoom:true,providerTiles,worldUnavailable,results},null,2));
+ } else {
+  // Same-page camera navigation: move the close pair beyond the 48px
+  // halo while keeping all three widely spaced stations visible. Returning
+  // must shrink them back to the same diameter even with retained tiles.
+  const mixedWorld=worlds.find(w=>w.name==='mixed');
+  const mixedCamera=flatCamera({center:mixedWorld.center,zoom:z,...viewport});
+  const panPixels=300;
+  const shiftedCenter=mixedCamera.unproject([viewport.width/2+panPixels,viewport.height/2]);
+  const shifted={name:'pan-away',pixels:mixedWorld.pixels.slice(2).map(([x,y])=>[x-panPixels,y])};
+  await navigate(shiftedCenter);
+  const away=await waitWidth(shifted,targetWidth(baseline?1:1.8));
+  panResults.push({view:'pan-away',...away});
+  await navigate(mixedWorld.center);
+  const back=await waitWidth(mixedWorld,targetWidth(1));
+  panResults.push({view:'pan-back',...back});
+  // Exercise the ordinary pointer path separately from explicit links.
+  await page.mouse.move(700,270);
+  await page.mouse.down();
+  await page.mouse.move(400,270,{steps:24});
+  await page.waitForTimeout(220); // discard motion velocity before releasing
+  await page.mouse.up();
+  const drag=await waitWidth({...shifted,name:'drag-away',positionTolerance:14},targetWidth(baseline?1:1.8));
+  panResults.push({view:'drag-away',...drag});
+  await navigate(shiftedCenter); // leave a distinct fragment before returning
+  await navigate(mixedWorld.center);
+  const dragReturn=await waitWidth(mixedWorld,targetWidth(1));
+  panResults.push({view:'drag-back',...dragReturn});
+  // An "idle"/loaded signal with missing tiles is not full coverage. The
+  // surviving authoritative points must keep their line-width marker paint.
+  await navigate(partial.center);
+  await page.waitForFunction(()=>location.hash.includes('/10/'));
+  for(let n=0;!failureCount&&n<100;n++)await page.waitForTimeout(100);
+  assert.ok(failureCount>0,'the unavailable required detail tile was not requested');
+  const expectedPartial={...partial,pixels:partial.pixels.slice(2),expectedIds:partialIds};
+  await waitWidth(expectedPartial,targetWidth(1));
+  // Continue observing after the first compact frame: the regression only
+  // expands once the renderer reports the errored tile as settled.
+  let partialReceipt;
+  for(let i=0;i<16;i++){
+   await page.waitForTimeout(80);
+   partialReceipt=await read(expectedPartial);
+   assert.ok(partialReceipt?.dots.every(x=>x!=null&&Math.abs(x-targetWidth(1))<.12),
+    JSON.stringify({view:'terminal-tile-must-not-grow',failureCount,partialReceipt}));
+  }
+  panResults.push({view:'failed-coverage',failureCount,...partialReceipt});
+  const sparseWorld=worlds.find(w=>w.name==='sparse');
+  await navigate(sparseWorld.center);
+  const recovered=await waitWidth({...sparseWorld,expectedIds:sparseWorld.pixels.map((_,i)=>'node-'+(1020+i))},targetWidth(baseline?1:1.8));
+  panResults.push({view:'failed-tile-no-longer-required',...recovered});
 
- const [dense,sparse,mixed]=results.map(r=>r.pixel.width);
- assert.ok(Math.abs(mixed-dense)<=1,JSON.stringify(results));
- assert.ok(baseline?Math.abs(sparse-dense)<=1:sparse-dense>=2,JSON.stringify(results));
- assert.deepEqual(errors,[]);
- console.log(JSON.stringify({renderer:canvas?'canvas':'webgl',engine,version:browser.version(),baseline,dpr,zoom:z,results,panResults},null,2));
+  const [dense,sparse,mixed]=results.map(r=>r.pixel.width);
+  assert.ok(Math.abs(mixed-dense)<=1,JSON.stringify(results));
+  assert.ok(baseline?Math.abs(sparse-dense)<=1:sparse-dense>=2,JSON.stringify(results));
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({renderer:canvas?'canvas':'webgl',engine,version:browser.version(),baseline,dpr,zoom:z,results,panResults},null,2));
+ }
 }finally{
  await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
 }
