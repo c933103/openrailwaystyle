@@ -1,0 +1,1773 @@
+{
+  "rendererSha256": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+  "all": [
+    {
+      "engine": "chromium",
+      "browserVersion": "140.0.7339.0",
+      "transport": "native",
+      "interceptLoopback": true,
+      "protocol": "delegated",
+      "originalHash": "2dba8f9e167c26172adeac6e4180fb2923a5541d8eef3231e6af924b46790e83",
+      "painted": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 6,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-and-delivery"
+      },
+      "workerHold": {
+        "page": 6,
+        "worker": 0,
+        "raf": 6
+      },
+      "networkHold": {
+        "page": 6,
+        "worker": 6,
+        "raf": 5,
+        "tile-finish": 0
+      },
+      "routeCount": 0
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "140.0.7339.0",
+      "transport": "native",
+      "interceptLoopback": false,
+      "protocol": "delegated",
+      "originalHash": "2dba8f9e167c26172adeac6e4180fb2923a5541d8eef3231e6af924b46790e83",
+      "painted": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 6,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-and-delivery"
+      },
+      "workerHold": {
+        "page": 6,
+        "worker": 0,
+        "raf": 6
+      },
+      "networkHold": {
+        "page": 6,
+        "worker": 6,
+        "raf": 6,
+        "tile-finish": 0
+      },
+      "routeCount": 0
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "140.0.7339.0",
+      "transport": "blob",
+      "interceptLoopback": false,
+      "protocol": "delegated",
+      "originalHash": "2dba8f9e167c26172adeac6e4180fb2923a5541d8eef3231e6af924b46790e83",
+      "painted": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 6,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-and-delivery"
+      },
+      "workerHold": {
+        "page": 6,
+        "worker": 0,
+        "raf": 6
+      },
+      "networkHold": {
+        "page": 5,
+        "worker": 6,
+        "raf": 5,
+        "tile-finish": 0
+      },
+      "routeCount": 0
+    }
+  ],
+  "records": [
+    {
+      "id": "chromium-native-routed",
+      "kind": "native-worker-request",
+      "t": 1014
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 1027
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker-ready",
+      "t": 1087
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-start",
+      "t": 1094,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-finish",
+      "t": 1094,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 1095
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 1122
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 1186
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 1192
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 1218
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 1285
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 1293
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 1316
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 1385
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 1392
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 1414
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 1485
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 1493
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 1585
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 1686
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 1792
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 1886
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 1986
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 2085
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 2185
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 2286
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 2386
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 2485
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 2587
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 2595
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 2595
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 2681
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 2684
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 2692
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 2781
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 2785
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 2791
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 2881
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 2884
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 2892
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker-local-report",
+      "t": 2896,
+      "count": 18
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page-hold-observation",
+      "t": 2923,
+      "windowEpochMs": [
+        1796791677959.0999,
+        1796791679059.0999
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 6,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-and-delivery"
+      }
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker-hold-start",
+      "t": 2926
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 2983
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 2991
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3081
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3092
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3181
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3192
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3281
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3299
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3381
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3392
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3481
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3492
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3581
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3592
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3681
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3692
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3782
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3792
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3881
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3892
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 3981
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 3992
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker-hold-end",
+      "t": 4030
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4031
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4085
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4345
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 4346
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-start",
+      "t": 4346,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-start",
+      "t": 4346,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-start",
+      "t": 4347,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-start",
+      "t": 4347,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4347
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4347
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 4348
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4348
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4348
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 4349
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4385
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4391
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 4414
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4485
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4492
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 4514
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4585
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4592
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 4614
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4685
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4692
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 4715
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4785
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4792
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 4813
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4885
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4892
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 4913
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 4985
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "page",
+      "t": 4992
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "raf",
+      "t": 5014
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-finish",
+      "t": 5050,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-finish",
+      "t": 5050,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-finish",
+      "t": 5050,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "tile-finish",
+      "t": 5050,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "chromium-native-routed",
+      "kind": "worker",
+      "t": 5087
+    },
+    {
+      "id": "chromium-native",
+      "kind": "native-worker-request",
+      "t": 5248
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 5260
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker-ready",
+      "t": 5282
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-start",
+      "t": 5289,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-finish",
+      "t": 5289,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 5333
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 5348
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 5384
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 5434
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 5449
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 5482
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 5534
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 5549
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 5588
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 5631
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 5646
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 5682
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 5783
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 5882
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 5982
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6082
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6182
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6282
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6382
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6485
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6582
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6682
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6806
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 6806
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 6806
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 6831
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 6881
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6882
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 6931
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 6981
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 6983
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7032
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7082
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 7082
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker-local-report",
+      "t": 7104,
+      "count": 18
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7131
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page-hold-observation",
+      "t": 7132,
+      "windowEpochMs": [
+        1796791682154.9001,
+        1796791683255.7002
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 6,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-and-delivery"
+      }
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker-hold-start",
+      "t": 7135
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7184
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7231
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7280
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7331
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7380
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7431
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7481
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7532
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7581
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7632
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7681
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7732
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7781
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7831
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7881
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 7932
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 7981
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8031
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8081
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8132
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8181
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8232
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker-hold-end",
+      "t": 8237
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 8238
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 8282
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8403
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-start",
+      "t": 8404,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-start",
+      "t": 8404,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-start",
+      "t": 8404,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-start",
+      "t": 8404,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8405
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 8405
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8405
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8431
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 8482
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8497
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8532
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 8583
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8597
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8631
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 8682
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8697
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8731
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 8783
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8797
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8831
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 8882
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8896
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 8932
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 8982
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 8997
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 9031
+    },
+    {
+      "id": "chromium-native",
+      "kind": "worker",
+      "t": 9082
+    },
+    {
+      "id": "chromium-native",
+      "kind": "raf",
+      "t": 9097
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-finish",
+      "t": 9111,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-finish",
+      "t": 9111,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-finish",
+      "t": 9111,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "tile-finish",
+      "t": 9111,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "chromium-native",
+      "kind": "page",
+      "t": 9134
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 9345
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker-ready",
+      "t": 9379
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-start",
+      "t": 9385,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-finish",
+      "t": 9385,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 9416
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 9432
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 9481
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 9517
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 9532
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 9579
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 9616
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 9632
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 9678
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 9716
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 9730
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 9779
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 9881
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 9979
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10079
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10180
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10279
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10379
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10479
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10579
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10679
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10785
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10879
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 10914
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 10915
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 10979
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11014
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11016
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 11079
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11113
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11116
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 11179
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11214
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker-local-report",
+      "t": 11216,
+      "count": 18
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11216
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page-hold-observation",
+      "t": 11245,
+      "windowEpochMs": [
+        1796791686278.4,
+        1796791687378.4
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 6,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-and-delivery"
+      }
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker-hold-start",
+      "t": 11248
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11314
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11316
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11414
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11416
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11514
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11517
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11614
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11616
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11714
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11717
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11814
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11817
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 11914
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 11916
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12015
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12016
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12114
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12116
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12214
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12217
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12316
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12317
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker-hold-end",
+      "t": 12351
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 12352
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 12378
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-start",
+      "t": 12452,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-start",
+      "t": 12452,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-start",
+      "t": 12452,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-start",
+      "t": 12452,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12452
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12452
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 12478
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12514
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12516
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 12579
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12613
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12615
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 12678
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12713
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12715
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 12778
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12816
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12818
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 12879
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 12913
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 12915
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 12978
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 13014
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 13016
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 13078
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "raf",
+      "t": 13113
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "page",
+      "t": 13116
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-finish",
+      "t": 13155,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-finish",
+      "t": 13155,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-finish",
+      "t": 13155,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "tile-finish",
+      "t": 13155,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "chromium-blob",
+      "kind": "worker",
+      "t": 13178
+    }
+  ],
+  "workerLocalTicks": [
+    [
+      "chromium-native-routed",
+      [
+        1796791677650.4001,
+        1796791677750.2,
+        1796791677850.3,
+        1796791677950.2,
+        1796791678050.3,
+        1796791678150.3,
+        1796791678250.3,
+        1796791678350.3,
+        1796791678450.2,
+        1796791678550.2,
+        1796791678650.3,
+        1796791678750.2,
+        1796791678850.2,
+        1796791678950.2,
+        1796791679050.3,
+        1796791679150.2,
+        1796791679250.2,
+        1796791679350.2
+      ]
+    ],
+    [
+      "chromium-native",
+      [
+        1796791681849.4,
+        1796791681947.2998,
+        1796791682048.2,
+        1796791682147.2998,
+        1796791682247.2998,
+        1796791682347.2998,
+        1796791682447.2998,
+        1796791682547.2998,
+        1796791682647.2998,
+        1796791682747.2998,
+        1796791682847.2998,
+        1796791682947.4,
+        1796791683047.2998,
+        1796791683147.2998,
+        1796791683250.5999,
+        1796791683347.2,
+        1796791683447.2998,
+        1796791683547.2998
+      ]
+    ],
+    [
+      "chromium-blob",
+      [
+        1796791685943.9001,
+        1796791686043.7002,
+        1796791686143.7002,
+        1796791686243.9001,
+        1796791686343.8,
+        1796791686443.8,
+        1796791686543.9001,
+        1796791686643.7002,
+        1796791686743.9001,
+        1796791686843.9001,
+        1796791686943.9001,
+        1796791687043.7002,
+        1796791687143.8,
+        1796791687244.9001,
+        1796791687343.8,
+        1796791687443.7002,
+        1796791687543.7002,
+        1796791687643.8
+      ]
+    ]
+  ]
+}
