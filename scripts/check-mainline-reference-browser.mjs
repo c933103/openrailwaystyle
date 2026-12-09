@@ -12,12 +12,18 @@ import {rendererFixture,installEmptyMapProviders} from './browser-renderer-fixtu
 import {BROWSER_LIBRARIES} from './browser-libraries.mjs';
 import {MAINLINE_CONTROLS,MAINLINE_REGIONS,sha256} from './mainline-coverage.mjs';
 import {mainlineRegion,mainlineTiles} from './mainline-overview.mjs';
+import {startMainlineReplayObservation} from './mainline-replay-observation.mjs';
 let checkpoint={phase:'preparation'};
 const stopWatchdog=armWatchdog(()=>checkpoint);
 const evaluate=(page,fn,arg)=>withinDeadline(()=>page.evaluate(fn,arg),`browser evaluation ${JSON.stringify(checkpoint)}`);
 const screenshot=(page,options)=>withinDeadline(()=>page.screenshot({...options,timeout:5000}),'failure/snapshot capture',5000);
 const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
 const published=process.argv.includes('--published');
+const observationMode=process.env.MAINLINE_REPLAY_DIAGNOSTIC;
+if(observationMode){
+ assert.ok(published,'Replay requires the reviewed archived reference data');
+ assert.equal(new URL(base).origin,'http://127.0.0.1:4173');
+}
 const style=published?await (await fetch(new URL('world.style.json',base))).json():JSON.parse(await readFile('styles/world.style.json'));
 // One neutral and one Infrastructure layer per mapped classification; the
 // compiled style starts with only the Infrastructure strokes visible.
@@ -53,27 +59,41 @@ if(published){
  controls=MAINLINE_CONTROLS.map((c,i)=>({...c,chainIdsByZoom:Object.fromEntries(Array.from({length:7},(_,z)=>[z,[`way-${1000+i}`]]))}));
 }
 await mkdir('browser-review',{recursive:true});
+if(observationMode){
+ assert.equal(manifest.generation,'b0bbe9ea2e5243c366465d72');
+ assert.equal(manifest.indexSha256,'4b49aeb763808b100cbafa3e08584ab1475b2a0332f82a527eff9d64353f97d4');
+ assert.equal(manifest.coverageAuditSha256,'de191e1baebd01e9a8d5e3913ec4e1488ced84e7d9b116b88ae2b5d82bb1f015');
+ const rawManifest=Buffer.from(await (await fetch(new URL('data/mainline-reference/manifest.json',base))).arrayBuffer());
+ assert.equal(sha256(rawManifest),'f839ce3a43ef8c52277db169a394846d99342dd54b48e04b0f1d5364a3e55b49');
+}
+const observation=observationMode?await startMainlineReplayObservation({base,mode:observationMode,sha256}):null;
+const lastObserved=controls.findIndex(c=>c.name==='Germany–Berlin');
+if(observation)assert.ok(lastObserved>=0);
 // Compact world viewports permit an actual negative Mercator camera zoom;
 // taller-than-world Mercator viewports clamp zoom upward in MapLibre.
 for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
  {name:'android',engine:'chromium',width:360,height:450},
- {name:'safari',engine:'webkit',width:390,height:450}]){
+ {name:'safari',engine:'webkit',width:390,height:450}].filter(p=>!observation||p.engine==='webkit')){
  checkpoint={phase:'profile setup',profile:profile.name};
  const browser=await launchBrowser({engine:profile.engine}),page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});
  const witness=mainlineRunnerWitness({base,profile:profile.name});witness.observe({browser,page});
  let closing=false,primaryError;
  if(!published)await page.route(library,route=>route.fulfill(renderer.get(library)));
+ if(observation)await page.context().route(url=>['http:','https:'].includes(url.protocol)&&
+   url.origin!==new URL(base).origin&&url.origin!==new URL(observation.endpoint).origin,route=>route.abort());
  if(profile.engine==='webkit'){
   await page.addInitScript(()=>{
    window.referenceBlobs=new Map();const create=URL.createObjectURL.bind(URL);
    URL.createObjectURL=blob=>{const url=create(blob);referenceBlobs.set(url,blob);return url};
   });
-  await page.context().route(`blob:${new URL(base).origin}/**`,async route=>{
+  if(observationMode!=='native-witness')await page.context().route(`blob:${new URL(base).origin}/**`,async route=>{
    const id=witness.workerBegin();let outcome='failed';
    try{
     const body=await evaluate(page,async url=>referenceBlobs.get(url)?.text()??null,route.request().url());
     assert.notEqual(body,null,'Only actual recorded renderer Blob workers can be replayed');
-    const result=await route.fulfill({body,contentType:'text/javascript'});outcome='fulfilled';return result;
+    const checked=observationMode==='legacy-witness'?observation.workerContent(body):body;
+    observation?.mark('legacy-blob-replayed',{rawSha256:sha256(body)});
+    const result=await route.fulfill({body:checked,contentType:'text/javascript'});outcome='fulfilled';return result;
    }catch(error){if(closing&&/closed/i.test(error.message)){outcome='closing';return route.abort().catch(()=>{})}throw error}
    finally{witness.workerEnd(id,outcome)}
   });
@@ -89,6 +109,15 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
   await page.goto(new URL('mainline-test.html',base).href);
   await page.setContent(`<html><body style="margin:0"><div id="test-map" style="width:${profile.width}px;height:${profile.height}px"></div></body></html>`);
   await page.addScriptTag({url:library});
+  if(observation){
+   await observation.installPage(page,evaluate);
+   if(observationMode==='native-witness'){
+    const workerBody=await evaluate(page,async()=>{const blobs=[...referenceBlobs.values()];if(blobs.length!==1)throw Error('Expected one original MapLibre Blob');return blobs[0].text();});
+    await writeFile('styles/atlas-replay-native-worker.js',observation.workerContent(workerBody));
+    observation.mark('native-worker-ready',{rawSha256:sha256(workerBody)});
+    await evaluate(page,workerUrl=>maplibregl.setWorkerUrl(workerUrl),new URL('atlas-replay-native-worker.js',base).href);
+   }
+  }
   await evaluate(page,async({layers,base,module})=>{
    const {createReferenceReader}=await import(module),reader=createReferenceReader({root:new URL('data/mainline-reference/',base)});
    window.referenceReader=reader;window.referenceLayers=layers;
@@ -102,8 +131,9 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
    window.sourceErrors=[];testMap.on('error',e=>sourceErrors.push({source:e.sourceId,message:e.error?.message}));
   },{layers,base,module:readerModule});
   await page.waitForFunction(()=>testMap.isStyleLoaded(),null,{timeout:30000});
-  for(const projection of ['mercator','globe'])for(const c of controls)for(const zoom of [-.1,0,3,4,5,6,7]){
+  for(const projection of observation?['mercator']:['mercator','globe'])for(const c of observation?controls.slice(0,lastObserved+1):controls)for(const zoom of [-.1,0,3,4,5,6,7]){
    checkpoint={phase:'source readiness',profile:profile.name,projection,name:c.name,zoom};
+   observation?.mark('case-start',checkpoint);
     console.log('MAINLINE_CASE_START',JSON.stringify({...checkpoint,at:new Date().toISOString()}));
    const expected=c.chainIdsByZoom[Math.min(6,Math.max(0,Math.floor(zoom)))],started=Date.now();
    await evaluate(page,({center,zoom,projection,expected})=>{
@@ -116,6 +146,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
     testMap.querySourceFeatures('railReference',{sourceLayer:'atlas_mainline_overview',filter:['in',['get','id'],['literal',expected]]}).length,
     expected,{timeout:30000}),`source readiness ${JSON.stringify(checkpoint)}`,35000)}
    catch(error){
+    observation?.mark('source-timeout',checkpoint);
     let diagnostic;
     try{diagnostic=await withinDeadline(()=>evaluate(page,()=>({zoom:testMap.getZoom(),center:testMap.getCenter(),loaded:testMap.loaded(),
      sourceLoaded:testMap.isSourceLoaded('railReference'),errorCount:sourceErrors.length,errors:sourceErrors.filter(e=>e.source!=='missingLive').slice(-10),
@@ -126,6 +157,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
     await writeFile('browser-review/mainline-failure.json',JSON.stringify(failure,null,2)+'\n');
     await screenshot(page,{path:'browser-review/mainline-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));throw error;
    }
+   observation?.mark('source-ready',checkpoint);
    checkpoint={...checkpoint,phase:'render and pixel evidence'};
    const result=await evaluate(page,async expected=>{
     await new Promise(resolve=>{testMap.once('render',resolve);testMap.triggerRepaint()});
@@ -149,6 +181,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
    assert.ok(Math.abs(result.zoom-zoom)<.001,`${profile.name} ${projection}: verify the actual camera zoom, not a clamped request`);
    const sample={profile:profile.name,projection,name:c.name,zoom,cameraZoom:result.zoom,latencyMs:Date.now()-started,ids:result.ids,painted:result.painted};
     samples.push(sample);
+    observation?.mark('case-painted',sample);
     console.log('MAINLINE_CASE_END',JSON.stringify({...sample,at:new Date().toISOString()}));
   }
   assert.ok(await evaluate(page,()=>sourceErrors.some(e=>e.source==='missingLive')),'reference success cannot conceal live provider outage');
@@ -156,11 +189,23 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
   await screenshot(page,{path:`browser-review/mainline-${profile.name}.png`});
  }catch(error){
   primaryError=error;
+  observation?.mark('profile-failure',{...checkpoint,message:error.message});
   console.error('MAINLINE_PROFILE_FAILURE',profile.name,error.stack||error.message);
   await writeFile('browser-review/mainline-profile-failure.json',JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot()},null,2)+'\n');
   await screenshot(page,{path:'browser-review/mainline-profile-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
   throw error;
- }finally{closing=true;await closeBrowser(page.context(),browser,{primaryError})}
+ }finally{closing=true;try{await closeBrowser(page.context(),browser,{primaryError})}finally{observation?.close();}}
+}
+if(observation){
+ const expectedCases=(lastObserved+1)*7;
+ assert.equal(samples.length,expectedCases);
+ const trace=(await readFile('browser-review/mainline-replay-witness.jsonl','utf8')).trim().split('\n').map(JSON.parse);
+ assert.ok(!trace.some(r=>r.type==='trace-overflow'));
+ if(observationMode!=='legacy-control')for(const kind of ['page','raf','worker'])
+  assert.ok(trace.some(r=>r.type==='clock'&&r.kind===kind),`Missing diagnostic clock: ${kind}`);
+ await writeFile('browser-review/mainline-replay-success.json',JSON.stringify({mode:observationMode,generation:manifest.generation,samples},null,2)+'\n');
+ stopWatchdog();
+ process.exit(0); // Never produce a publisher acceptance report for a diagnostic subset.
 }
 const latencies=samples.map(s=>s.latencyMs).sort((a,b)=>a-b);
 // Exercise the actual Atlas module and theme selection too. This catches a

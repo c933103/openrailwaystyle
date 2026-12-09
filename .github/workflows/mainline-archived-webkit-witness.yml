@@ -1,0 +1,98 @@
+name: Atlas mainline archived WebKit witness
+on:
+  push:
+    branches: [evidence/588-archived-berlin-webkit-20261209]
+    paths:
+      - '.github/workflows/mainline-archived-webkit-witness.yml'
+      - 'scripts/check-mainline-reference-browser.mjs'
+      - 'scripts/mainline-replay-observation.mjs'
+permissions:
+  contents: read
+jobs:
+  observed-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.12.1'
+      - name: Restore the exact first-party generation from the failed run
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=8d83c3d8f0873a5b81f3b0a4593e37ee63ff0791
+          generation=b0bbe9ea2e5243c366465d72
+          git fetch --no-tags --depth=1 origin "$ref"
+          test "$(git rev-parse FETCH_HEAD)" = "$ref"
+          mkdir archived-reference
+          git archive "$ref" manifest.json "generations/$generation" | tar -x -C archived-reference
+          (
+            cd archived-reference
+            printf '%s  %s\n' \
+              f839ce3a43ef8c52277db169a394846d99342dd54b48e04b0f1d5364a3e55b49 manifest.json \
+              4b49aeb763808b100cbafa3e08584ab1475b2a0332f82a527eff9d64353f97d4 "generations/$generation/index.json" \
+              de191e1baebd01e9a8d5e3913ec4e1488ced84e7d9b116b88ae2b5d82bb1f015 "generations/$generation/coverage-audit.json" | sha256sum --check
+          )
+          npm ci
+          node scripts/verify-mainline-snapshot.mjs archived-reference
+          npm run build
+          mkdir -p styles/data/mainline-reference
+          cp -a archived-reference/. styles/data/mainline-reference/
+          npx playwright install --with-deps webkit
+      - name: Run the Mercator prefix through Berlin three ways
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p replay-results
+          node -v > replay-results/versions.txt
+          npx playwright --version >> replay-results/versions.txt
+          git rev-parse HEAD >> replay-results/versions.txt
+          g=0
+          observer=
+          stop() {
+            if [ -n "$observer" ]; then kill "$observer" 2>/dev/null || true; wait "$observer" 2>/dev/null || true; observer=; fi
+          }
+          trap stop EXIT
+          for mode in legacy-control legacy-witness native-witness; do
+            mkdir -p "replay-results/$mode"
+            rm -rf browser-review
+            mkdir browser-review
+            node --input-type=module <<'SERVE' > "replay-results/$mode/preview.log" 2>&1 &
+          import {createPreviewServer} from './scripts/serve.mjs';
+          import {observeMainlinePreview} from './scripts/observe-mainline-preview.mjs';
+          import {renameSync,writeFileSync} from 'node:fs';
+          const snapshotFile='browser-review/mainline-preview-http.json';
+          const server=createPreviewServer(), state=observeMainlinePreview(server,{max:900});
+          const save=()=>{
+            writeFileSync(snapshotFile+'.part',JSON.stringify(state(),null,2)+'\n');
+            renameSync(snapshotFile+'.part',snapshotFile);
+          };
+          setInterval(save,1000).unref();
+          process.on('SIGTERM',()=>{save();process.exit(0);});
+          server.listen(4173,'127.0.0.1',save);
+          SERVE
+            observer=$!
+            ready=0
+            for i in {1..20}; do
+              if curl -fsS -o /dev/null http://127.0.0.1:4173/world.style.json; then ready=1; break; fi
+              sleep .25
+            done
+            test "$ready" -eq 1
+            status=0
+            MAINLINE_REPLAY_DIAGNOSTIC="$mode" node scripts/check-mainline-reference-browser.mjs --published > "replay-results/$mode/harness.log" 2>&1 || status=$?
+            stop
+            printf '%s\n' "$status" | tee "replay-results/$mode/exit.txt"
+            cp -a browser-review/. "replay-results/$mode/"
+            tail -10 "replay-results/$mode/harness.log"
+            if [ "$status" -ne 0 ]; then g=1; fi
+          done
+          exit "$g"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mainline-webkit-archived-berlin-witness
+          path: replay-results
+          retention-days: 14
