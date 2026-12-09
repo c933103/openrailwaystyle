@@ -1,3 +1,4 @@
+import {nextStationGrowth} from './station-viewport-growth.mjs';
 import {flatKeyboardPan} from './keyboard-pan.mjs';
 import {isNeutralRailReference} from './railway-visibility.mjs';
 import {flatRailReferenceClip} from './flat-rail-reference.mjs';
@@ -183,6 +184,14 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     recoveryWake=Boolean(recoveryWake||reconnect);
     schedule();
   }
+  let paintedStationGrowth=1,previousGrowthAt;
+  function animateStationGrowth(target){
+    const now=performance.now();
+    paintedStationGrowth=nextStationGrowth(paintedStationGrowth,target,previousGrowthAt==null?16:now-previousGrowthAt);
+    if(paintedStationGrowth!==target){previousGrowthAt=now;schedule();}
+    else previousGrowthAt=undefined;
+    return paintedStationGrowth;
+  }
   function render() {
     frame=0;
     // Reconcile the current camera/settings before dispatching a recovery
@@ -254,6 +263,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     const railClip=flatRailReferenceClip(camera,{metadataFailed:railError,failed:tiles.errors.get(railSource),planned:plans.get(railSource)?.tiles});
     const targets=legendLayers?.(), legendFeatures=[];
     const rendered=draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
+      stationCoverage:source=>sourceFrame.get(source)?.state==='ready',stationGrowthFrame:animateStationGrowth,
       onLegendFeature:targets?.size?properties=>legendFeatures.push({properties}):undefined,allowFeature:fallbackLayers?allowFeature:undefined,
       layerClip:id=>isNeutralRailReference({id})?railClip:null,onSymbol:({id,source,sourceLayer},label,bounds)=>{
       if(!interactiveLayer?.(id))return;
