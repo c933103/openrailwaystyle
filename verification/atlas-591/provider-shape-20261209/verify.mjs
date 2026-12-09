@@ -18,6 +18,8 @@ const server=createServer((req,res)=>{
 await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port+'/',assets=await rendererFixture(base);
 const lib=new URL((await readPackagedMapLibreAssets()).script,base).href;
+const viewportCopy=process.argv.includes('--viewport-copy');
+const wraps=process.argv.includes('--world-wrap');
 const refresh=process.argv.includes('--held-refresh');
 const atomic=process.argv.includes('--atomic-prototype');
 const prototype=process.argv.includes('--prototype')||atomic;
@@ -30,12 +32,16 @@ const conflict=process.argv.includes('--conflict');
 const alias=process.argv.includes('--alias');
 const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
 const secondViewport=process.argv.includes('--second-viewport');
-const centre=secondViewport?[139.77,35.68]:[106.91,47.9],z=secondViewport?6.05:6.7,width=930,height=650;
+const centre=wraps?[179.85,47.9]:secondViewport?[139.77,35.68]:[106.91,47.9],z=secondViewport?6.05:6.7,width=930,height=650;
 const cam=flatCamera({center:centre,zoom:z,width,height});
 const exact=[566997277,'node'],other=[566997277,'way'],sameName=[566997278,'node'];
 const props=([id,type])=>({id:type+'-'+id+'-train-station',osm_id:String(id),osm_type:type,
     feature:'station',station:'train',state:'present',station_size:'normal',name:'Ulaanbaatar',atlas_name:'Ulaanbaatar',atlas_language:'en'});
-const point=(id,xy,p=props(id))=>({type:'Feature',geometry:{type:'Point',coordinates:cam.unproject(xy)},properties:p});
+const wrappedCoordinate=xy=>{
+ const [lng,lat]=cam.unproject(xy);
+ return [wraps?((lng+180)%360+360)%360-180:lng,lat];
+};
+const point=(id,xy,p=props(id))=>({type:'Feature',geometry:{type:'Point',coordinates:wrappedCoordinate(xy)},properties:p});
 const fc=features=>({type:'FeatureCollection',features});
 const providerPrimary=alias?[566997279,'node']:exact;
 const curated=point(exact,[275,215],{...props(exact),id:'node-'+exact[0],tier:3,rank:1,osm_ids:'node-'+exact[0]+(alias?';node-'+providerPrimary[0]:'')});
@@ -50,10 +56,10 @@ function providerProps(id,primary=false){
 const provider=fc([point(providerPrimary,[624,210],providerProps(providerPrimary,true)),point(other,[646,440],providerProps(other)),point(sameName,[240,441],providerProps(sameName))]);
 const tiles=geojsonvt(provider,{maxZoom:8,indexMaxZoom:8,indexMaxPoints:0,extent:4096,buffer:64});
 const world=point(exact,[430,332],{...props(exact),station:'train'});
-const offscreen={...curated,geometry:{type:'Point',coordinates:cam.unproject([-71,215])}};
+const offscreen={...curated,geometry:{type:'Point',coordinates:wrappedCoordinate([-71,215])}};
 const otherAtProvider=point([566997280,'node'],[624,210],{...props([566997280,'node']),name:'Separate stop'});
 
-const shapes=[];
+const shapes=[],tileKeys=new Set();
 let resumeRefresh,refreshStarts=0,refreshCompletes=0;
 const heldRefresh=new Promise(resolve=>{resumeRefresh=resolve;});
 const engine=process.argv.find(v=>v.startsWith('--engine='))?.slice(9)||'chromium';
@@ -81,13 +87,14 @@ try {
   workerBlobs++;
   return route.fulfill({body,contentType:'text/javascript'});
  });
- await page.route(lib,r=>{const a=assets.get(lib);return r.fulfill(prototype?{...a,body:stationPlacementPrototype(a.body.toString('utf8'),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',{atomic,canonical})}:a);});
+ await page.route(lib,r=>{const a=assets.get(lib);return r.fulfill(prototype?{...a,body:stationPlacementPrototype(a.body.toString('utf8'),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',{atomic,canonical,viewportCopy})}:a);});
  const glyphs=await readFile('tests/fixtures/browser-glyphs/0-255.pbf');
  await page.route('https://glyph-fixture.invalid/**',r=>r.fulfill({contentType:'application/x-protobuf',body:glyphs}));
  await page.route('https://station-fixture.invalid/**',async r=>{
   const revision=new URL(r.request().url()).searchParams.get('revision');
   if(revision==='2'){refreshStarts++;await heldRefresh;refreshCompletes++;}
   const [z,x,y]=new URL(r.request().url()).pathname.slice(1).split('/').map(Number);
+  tileKeys.add([z,x,y].join('/'));
   const tile=tiles.getTile(z,x,y);
   const layer='standard_railway_text_stations_low';
   const withRevision=revision==='2'&&tile?{...tile,features:tile.features.map(f=>({...f,tags:{...f.tags,fixture_revision:'2'}}))}:tile;
@@ -186,7 +193,27 @@ try {
  } else {
  const b=await page.evaluate(()=>labelWitness()),hydratedInk=await ink();
  let afterReturn=null;
- let refreshEvidence=null;
+ let refreshEvidence=null,wrapEvidence=null;
+ if(wraps){
+  assert.ok(curated.geometry.coordinates[0]>0&&provider.features[0].geometry.coordinates[0]<0,'fixture places the two matching named sources on opposite canonical sides of the seam');
+  const bothSides=()=>[...tileKeys].some(k=>k.split('/')[1]==='0')&&[...tileKeys].some(k=>{const [z,x]=k.split('/').map(Number);return x===2**z-1;});
+  assert.ok(bothSides(),'native renderer must actually request canonical tiles on both sides of the seam');
+  const seamSamples=[];
+  async function sample(lng,zoom){
+   await page.evaluate(({lng,lat,zoom})=>testMap.jumpTo({center:[lng,lat],zoom}),{lng,lat:centre[1],zoom});
+   await settle();
+   const positions=await page.evaluate(()=>({lng:testMap.getCenter().lng,zoom:testMap.getZoom(),rows:labelWitness(),dot:testMap.queryRenderedFeatures({layers:['station-world-dots']}).length}));
+   assert.ok(positions.dot>0);
+   assert.deepEqual(positions.rows,b);
+   seamSamples.push({requested:[lng,zoom],...positions});
+  }
+  await sample(180.15,z+0.13);
+  await sample(-179.85,z+0.13);
+  await sample(centre[0],z);
+  const returned=await ink();
+  assert.deepEqual(returned,hydratedInk);
+  wrapEvidence={canonicalSourceLongitudes:[curated.geometry.coordinates[0],provider.features[0].geometry.coordinates[0]],tileKeys:[...tileKeys].sort(),seamSamples,returned};
+ }
  if(refresh){
   await page.evaluate(()=>testMap.getSource('stationLow').setTiles(['https://station-fixture.invalid/{z}/{x}/{y}?revision=2']));
   const startsDeadline=Date.now()+8000;
@@ -269,7 +296,7 @@ try {
  await page.waitForFunction(id=>!labelWitness().some(([,t,i])=>t==='node'&&i===id),primary,{timeout:10000});
  const staticSuppression=await page.evaluate(()=>({names:labelWitness(),independentPoint:testMap.queryRenderedFeatures({layers:['station-world-dots']}).length}));
  assert.ok(staticSuppression.independentPoint>0);
- console.log(JSON.stringify({prerequisite:'only packaged MapLibre plus exact production style filters, not full app',canonical,explicit,conflict,alias,engine,workerBlobs,shapes,zoom:z,pendingInk,hydratedInk,afterReturn,refreshEvidence,pending:a,hydrated:b,rollback:c,
+ console.log(JSON.stringify({prerequisite:'only packaged MapLibre plus exact production style filters, not full app',canonical,explicit,conflict,alias,engine,workerBlobs,shapes,zoom:z,pendingInk,hydratedInk,afterReturn,refreshEvidence,wrapEvidence,pending:a,hydrated:b,rollback:c,
   worldMarkerRendered:circles,stale,blocked,hydratedWitness,offscreenWitness,staticSuppression}));
  if(!process.argv.includes('--evidence')){
   assert.equal(b.filter(([s,t,id])=>samePhysical(t,id)).length,conflict||expectDuplicate?2:1,

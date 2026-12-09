@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 
 // Experimental browser-only patch of the exact pinned runtime. It is not imported
 // by the application, package build, deployed style or service worker.
-export function stationPlacementPrototype(source, expectedDigest, {atomic=false,canonical=false}={}){
+export function stationPlacementPrototype(source, expectedDigest, {atomic=false,canonical=false,viewportCopy=false}={}){
  assert.equal(createHash('sha256').update(source).digest('hex'),expectedDigest);
  const seams=[
   ['z=(e,d,b)=>{var P,z;if(i[e.crossTileID])return;',
@@ -26,7 +26,14 @@ ${canonical?`  const aiWire=/^(node|way|relation)-([1-9][0-9]*)(?:-|$)/.exec(Str
    const aiAliases=typeof aiP.osm_ids==="string"?aiP.osm_ids.split(";"):[];
    aiKeys=[...new Set([aiKey,...aiAliases])].filter(k=>/^(node|way|relation)-[1-9][0-9]*$/.test(k));
   }
-  const aiScope=I.wrap+"/"+aiP.atlas_language+"/";
+  ${viewportCopy?`const aiCenterX=(this.transform.center.lng+180)/360;
+  const aiAnchorX=I.wrap+(I.canonical.x+e.anchorX/8192)/2**I.canonical.z;
+  // Bucket wrap changes at the date line even within one visible world.
+  // Classify each symbol's unwrapped horizontal position relative to the
+  // current camera; a different full copy remains a different claim.
+  const aiCopy=Number.isFinite(aiCenterX)&&Number.isFinite(aiAnchorX)
+   ?Math.round(aiAnchorX-aiCenterX):I.wrap;
+  const aiScope=aiCopy+"/"+aiP.atlas_language+"/";`:`const aiScope=I.wrap+"/"+aiP.atlas_language+"/";`}
   if(aiProvider&&aiKey)aiTypedScope=aiScope+aiKey;
   const aiOwner=aiTypedScope?this.atlasPlacedStationClaims?.get(aiTypedScope):undefined;
   if(aiOwner!==undefined){

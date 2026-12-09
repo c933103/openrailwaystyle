@@ -63,6 +63,12 @@ jobs:
           case_run held-refresh-exact --atomic-prototype --canonical --held-refresh
           case_run held-refresh-alias --atomic-prototype --canonical --alias --held-refresh
           case_run held-refresh-fade --atomic-prototype --canonical --native-fade --held-refresh
+          case_run seam-stock --expect-duplicate --world-wrap
+          case_run seam-native-tile-wrap --expect-duplicate --atomic-prototype --canonical --world-wrap
+          case_run seam-viewport-copy --atomic-prototype --canonical --viewport-copy --world-wrap
+          case_run seam-viewport-copy-alias --atomic-prototype --canonical --viewport-copy --world-wrap --alias
+          case_run seam-viewport-copy-held --atomic-prototype --canonical --viewport-copy --world-wrap --held-refresh
+          case_run viewport-copy-nonseam --atomic-prototype --canonical --viewport-copy
       - uses: actions/upload-artifact@v4
         if: always()
         with:
