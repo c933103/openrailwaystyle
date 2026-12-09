@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import geojsonvt from 'geojson-vt';
+import {launchBrowser} from './browser.mjs';
+import {createPreviewServer} from './serve.mjs';
+import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
+import {ormVectorFixture} from './orm-vector-fixture.mjs';
+import {flatCamera} from '../styles/flat-camera.mjs';
+import {stationMarkerDiameter} from '../styles/map-model.mjs';
+const dpr=Number(process.env.ATLAS_DPR||1);
+const engine=process.argv.includes('--firefox')?'firefox':'chromium';
+const canvas=process.argv.includes('--canvas'),baseline=process.argv.includes('--baseline');
+const label='station-stations-dots',source='fixtureDensity',z=17.15,viewport={width:860,height:640};
+const worlds=[
+ {name:'dense',center:[1.5,8],pixels:[[214,220],[221,223],[430,320],[640,415]]},
+ {name:'sparse',center:[4.5,8],pixels:[[214,220],[430,320],[640,415]]},
+ {name:'mixed',center:[7.5,8],pixels:[[214,220],[221,223],[430,320],[640,415],[750,450]]},
+];
+const geometry=worlds.flatMap(({center,pixels},j)=>{
+ const camera=flatCamera({center,zoom:z,...viewport});
+ return pixels.map((pixel,i)=>({
+  type:'Feature',id:1000+j*20+i,properties:{id:'node-'+(1000+j*20+i),feature:'station',name:'fixture'},
+  geometry:{type:'Point',coordinates:camera.unproject(pixel)}
+ }));
+});
+const layer='standard_railway_text_stations';
+const index=geojsonvt({type:'FeatureCollection',features:geometry},{maxZoom:16,indexMaxZoom:8,indexMaxPoints:0,buffer:64});
+const root=process.env.ATLAS_STATION_STYLE_DIR||'styles';
+const style=JSON.parse(await readFile(root+'/world.style.json','utf8'));
+const preview=createPreviewServer({root});
+style.layers.find(l=>l.id===label).source=source;
+const server=createServer((req,res)=>{
+ const path=new URL(req.url,'http://127.0.0.1/').pathname;
+ if(path==='/world.style.json'){
+  style.sources[source]={type:'vector',tiles:[origin+'/'+layer+'/{z}/{x}/{y}'],minzoom:12,maxzoom:16};
+  return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(style));
+ }
+ if(path.startsWith('/'+layer+'/')){
+  const tile=ormVectorFixture(path,{[layer]:index});
+  return res.writeHead(200,{'content-type':tile.contentType}).end(tile.body);
+ }
+ preview.emit('request',req,res);
+});
+await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+const origin='http://127.0.0.1:'+server.address().port;
+let browser;
+const results=[];
+try{
+ const path=engine==='firefox'?process.env.FIREFOX_EXECUTABLE:process.env.CHROMIUM_EXECUTABLE;
+ browser=await launchBrowser({engine,executablePath:path,
+  ...(process.env.ATLAS_LOCAL_CHROMIUM&&engine==='chromium'?{args:['--no-zygote','--single-process','--in-process-gpu']}:{} )});
+ const ctx=await browser.newContext({viewport,deviceScaleFactor:dpr});
+ await installEmptyMapProviders(ctx,origin+'/',{firstParty:'network'});
+ await ctx.addInitScript(useCanvas=>{
+  if(useCanvas)localStorage.setItem('atlas_disable_webgl','1');
+  const frames=[];window.stationDensityFrames=frames;
+  const p=CanvasRenderingContext2D.prototype,o={arc:p.arc,stroke:p.stroke,clearRect:p.clearRect};
+  p.clearRect=function(...v){
+   if(this.canvas.classList.contains('atlas-flat-preview')){
+    frames.push([]);if(frames.length>48)frames.shift();
+   }
+   return o.clearRect.apply(this,v);
+  };
+  p.arc=function(...v){if(this.canvas.classList.contains('atlas-flat-preview'))this.__stationDensityArc=v;return o.arc.apply(this,v)};
+  p.stroke=function(...v){
+   if(this.canvas.classList.contains('atlas-flat-preview')&&this.__stationDensityArc){
+    const [x,y,r]=this.__stationDensityArc;
+    if(this.strokeStyle==='#657571'&&frames.length)frames.at(-1).push([x,y,2*r+this.lineWidth]);
+    this.__stationDensityArc=null;
+   }
+   return o.stroke.apply(this,v);
+  };
+ },canvas);
+ const page=await ctx.newPage(),errors=[],panResults=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const read=macro=>page.evaluate(([useCanvas,label,w])=>{
+  if(useCanvas){
+   const frame=window.stationDensityFrames.at(-1)??[];
+   return {dots:w.pixels.map(([x,y])=>frame.find(p=>Math.hypot(p[0]-x,p[1]-y)<(w.positionTolerance??2))?.[2]??null),found:frame.length};
+  }
+  const m=window.densityFixtureMap;
+  if(!m||!m.getLayer(label))return null;
+  const found=new Set(m.queryRenderedFeatures({layers:[label]}).map(v=>v.properties.id)).size;
+  return {dots:Array(found).fill(2*(m.getPaintProperty(label,'circle-radius')+m.getPaintProperty(label,'circle-stroke-width'))),found};
+ },[canvas,label,macro]);
+ const targetWidth=growth=>stationMarkerDiameter('infrastructure',z)*growth;
+ const waitWidth=async(w,expected)=>{
+  let sample;
+  for(let tries=0;tries<100;tries++){
+   sample=await read(w);
+   if(sample?.found>=w.pixels.length&&sample.dots.every(x=>x!=null&&Math.abs(x-expected)<.12))break;
+   await page.waitForTimeout(100);
+  }
+  if(!(sample?.found>=w.pixels.length&&sample.dots.every(x=>x!=null&&Math.abs(x-expected)<.12))){
+   const view=await page.evaluate(()=>({fragment:location.hash,
+    canvases:[...document.querySelectorAll('#map canvas')].map(c=>c.className),
+    style:window.densityFixtureMap?.isStyleLoaded(),zoom:window.densityFixtureMap?.getZoom()}));
+   assert.fail(JSON.stringify({w:w.name,sample,expected,errors,view}));
+  }
+  return sample;
+ };
+ const readPixels=async()=>{
+  const img=await page.locator(canvas?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas').screenshot({timeout:9000});
+  return page.evaluate(async uri=>{
+   const image=new Image();image.src=uri;await image.decode();
+   const surface=document.createElement('canvas');
+   surface.width=image.naturalWidth;surface.height=image.naturalHeight;
+   const ctx=surface.getContext('2d');ctx.drawImage(image,0,0);
+   const d=ctx.getImageData(0,0,surface.width,surface.height).data;
+   const sx=surface.width/860,sy=surface.height/640, cx=430*sx,cy=320*sy;
+   const at=(x,y)=>[...d.slice((y*surface.width+x)*4,(y*surface.width+x)*4+4)];
+   const back=at(Math.floor(cx-10*sx),Math.floor(cy-10*sy));
+   const points=[];
+   for(let y=Math.floor(cy-9*sy);y<cy+9*sy;y++)
+    for(let x=Math.floor(cx-9*sx);x<cx+9*sx;x++){
+     const q=at(x,y);
+     if(q[3]>210&&q.slice(0,3).reduce((sum,c,i)=>sum+Math.abs(c-back[i]),0)>42)points.push([x,y]);
+    }
+   if(!points.length)return {ink:0,width:0,height:0};
+   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+   return {ink:points.length,width:(Math.max(...xs)-Math.min(...xs)+1)/sx,height:(Math.max(...ys)-Math.min(...ys)+1)/sy};
+  },'data:image/png;base64,'+img.toString('base64'));
+ };
+ const navigate=async(center)=>{
+  const hash='#'+z+'/'+center[1]+'/'+center[0];
+  await page.evaluate(next=>{location.hash=next},hash);
+ };
+ const start=worlds[0];
+ await page.goto(origin+'/?mode=infrastructure&relief=0&inactive=0&labels=0&trackCounts=0&destinations=0&constraints=0#'+z+'/'+start.center[1]+'/'+start.center[0],{waitUntil:'domcontentloaded'});
+ if(!canvas)await page.evaluate(async()=>{
+  const app=await import(document.querySelector('script[type="module"]').src);
+  Object.defineProperty(window,'densityFixtureMap',{get:()=>app.map});
+ });
+ for(const w of worlds){
+  if(w!==start)await navigate(w.center);
+  const expected=targetWidth(w.name==='sparse'&&!baseline?1.8:1);
+  const sample=await waitWidth(w,expected);
+  const pixel=await readPixels();
+  assert.ok(pixel.ink>0&&pixel.width>0,JSON.stringify({w:w.name,pixel}));
+  results.push({view:w.name,expected,...sample,pixel});
+ }
+ // Same-page camera navigation: move the close pair beyond the 48px
+ // halo while keeping all three widely spaced stations visible. Returning
+ // must shrink them back to the same diameter even with retained tiles.
+ const mixedWorld=worlds.find(w=>w.name==='mixed');
+ const mixedCamera=flatCamera({center:mixedWorld.center,zoom:z,...viewport});
+ const panPixels=300;
+ const shiftedCenter=mixedCamera.unproject([viewport.width/2+panPixels,viewport.height/2]);
+ const shifted={name:'pan-away',pixels:mixedWorld.pixels.slice(2).map(([x,y])=>[x-panPixels,y])};
+ await navigate(shiftedCenter);
+ const away=await waitWidth(shifted,targetWidth(baseline?1:1.8));
+ panResults.push({view:'pan-away',...away});
+ await navigate(mixedWorld.center);
+ const back=await waitWidth(mixedWorld,targetWidth(1));
+ panResults.push({view:'pan-back',...back});
+ // Exercise the ordinary pointer path separately from explicit links.
+ await page.mouse.move(700,270);
+ await page.mouse.down();
+ await page.mouse.move(400,270,{steps:24});
+ await page.waitForTimeout(220); // discard motion velocity before releasing
+ await page.mouse.up();
+ const drag=await waitWidth({...shifted,name:'drag-away',positionTolerance:14},targetWidth(baseline?1:1.8));
+ panResults.push({view:'drag-away',...drag});
+ await navigate(shiftedCenter); // leave a distinct fragment before returning
+ await navigate(mixedWorld.center);
+ const dragReturn=await waitWidth(mixedWorld,targetWidth(1));
+ panResults.push({view:'drag-back',...dragReturn});
+ const [dense,sparse,mixed]=results.map(r=>r.pixel.width);
+ assert.ok(Math.abs(mixed-dense)<=1,JSON.stringify(results));
+ assert.ok(baseline?Math.abs(sparse-dense)<=1:sparse-dense>=2,JSON.stringify(results));
+ assert.deepEqual(errors,[]);
+ console.log(JSON.stringify({renderer:canvas?'canvas':'webgl',engine,version:browser.version(),baseline,dpr,zoom:z,results,panResults},null,2));
+}finally{
+ await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
+}

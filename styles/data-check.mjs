@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261208-cancel-obsolete-tile-glyphs-1';
+import {SEARCH_API} from './map-model.mjs?v=20261209-viewport-station-growth-1';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

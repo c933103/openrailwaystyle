@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261208-cancel-obsolete-tile-glyphs-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261209-viewport-station-growth-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

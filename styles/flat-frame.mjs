@@ -1,3 +1,4 @@
+import {STATION_GROWTH_LAYERS,GROWTH_HALO,stationGrowthIdentity,viewportStationGrowth} from './station-viewport-growth.mjs';
 import {latest, normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
 import {drawFlatRasterLayer} from './flat-raster.mjs';
 import {flatReliefPaint} from './flat-relief.mjs';
@@ -36,7 +37,8 @@ export function compileFlatFrame(layers) {
     if (type==='symbol') compiled.label=compileFlatTextLabel(layer);
     return compiled;
   });
-  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,styleZoom=camera.zoom} = {}) {
+  let priorDensity;
+  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,stationCoverage,stationGrowthFrame,styleZoom=camera.zoom} = {}) {
     const unsupported = [];
     // Keep paint and layout sizes on the ground camera. A style filter
     // determines feature membership at the same zoom as its layer.
@@ -45,6 +47,51 @@ export function compileFlatFrame(layers) {
     // Shared within one frame so repeated layers reuse the MVT decoding
     // for each canonical source layer and all its wrapped copies.
     const decoded = new Map();
+    const decodedLayer=(vector,name)=>{
+      if(!decoded.has(vector))decoded.set(vector,new Map());
+      const cache=decoded.get(vector);
+      if(!cache.has(name))cache.set(name,vector.layer(name));
+      return cache.get(name);
+    };
+    let stationGrowth=1;
+    if(stationCoverage){
+      const expected=ordered.filter(l=>l.geometry&&l.visibleAt(styleZoom)&&STATION_GROWTH_LAYERS.has(l.id));
+      const complete=expected.length&&expected.every(l=>stationCoverage(l.source));
+      if(complete){
+        // The target depends on the camera, style and actual selected decoded
+        // tiles, not the animation frame. Do not walk all station points again
+        // for each paint of the same settled growth transition.
+        const cacheable=!expected.some(l=>l.id.includes('-fallback-'));
+        const signature=cacheable?expected.flatMap(l=>(sources.get(l.source)??[]).flatMap(({tile,vector})=>
+          [l.id,vector,tile.z,tile.x,tile.y,tile.worldX])):null;
+        const old=priorDensity;
+        if(cacheable&&old?.camera===camera&&old.styleZoom===styleZoom&&old.signature.length===signature.length
+          && signature.every((value,i)=>value===old.signature[i]))stationGrowth=old.stationGrowth;
+        else {
+          const points=[];
+          scan: for(const l of expected)for(const {tile,vector} of sources.get(l.source)??[]){
+            if(!vector)continue;
+            const canonical={z:tile.z,x:tile.x,y:tile.y};
+            const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
+            const candidates=decodedLayer(vector,l.geometry.sourceLayer);
+            for(const f of candidates){
+              if(f.type!==1||allowFeature&&!allowFeature(l.id,f,tile))continue;
+              if(!l.geometry.includes(filterGlobal,f,canonical))continue;
+              for(const path of f.paths)for(const p of path){
+                const u=p.x/f.extent,v=p.y/f.extent;
+                const x=a*u+c*v+tx,y=b*u+d*v+ty;
+                if(x < -GROWTH_HALO||x>camera.width+GROWTH_HALO||y < -GROWTH_HALO||y>camera.height+GROWTH_HALO)continue;
+                points.push({id:stationGrowthIdentity({...f,source:l.source},x,y),x,y});
+                if(points.length>4096)break scan;
+              }
+            }
+          }
+          stationGrowth=viewportStationGrowth(points,camera.width,camera.height);
+          priorDensity=cacheable?{camera,styleZoom,signature,stationGrowth}:undefined;
+        }
+      } else priorDensity=undefined;
+    }
+    if(stationGrowthFrame)stationGrowth=stationGrowthFrame(stationGrowth);
     context.save();
     try {
       context.clearRect(0,0,camera.width,camera.height);
@@ -67,17 +114,15 @@ export function compileFlatFrame(layers) {
           const candidates=[];
           for (const {tile,vector} of tiles){
             if(!vector)continue;
-            if(!decoded.has(vector))decoded.set(vector,new Map());
-            const cached=decoded.get(vector),name=layer.label.sourceLayer;
-            if(!cached.has(name))cached.set(name,vector.layer(name));
-            const features=allowFeature?cached.get(name).filter(feature=>allowFeature(id,feature,tile)):cached.get(name);
+            const name=layer.label.sourceLayer, decodedFeatures=decodedLayer(vector,name);
+            const features=allowFeature?decodedFeatures.filter(feature=>allowFeature(id,feature,tile)):decodedFeatures;
             for(const candidate of flatLabelCandidates(layer.label,features,tile,camera,global,
               featureId=>featureState(source,name,featureId),filterGlobal)) candidates.push(candidate);
           }
           labels.push({id,candidates,source,sourceLayer:layer.label.sourceLayer});
           continue;
         } else if (geometry) {
-          const currentStationPaint=type==='circle'&&id.startsWith('station-')?stationPaint?.(layer,camera.zoom):null;
+          const currentStationPaint=type==='circle'&&id.startsWith('station-')?stationPaint?.(layer,camera.zoom,stationGrowth):null;
           const observe=type==='line'&&legendLayers?.has(id)&&onLegendFeature;
           const clip=layerClip?.(id);
           if(clip===false)continue;
@@ -88,12 +133,9 @@ export function compileFlatFrame(layers) {
               if (!vector) continue;
               const {z,x,y}=tile;
               const canonical={z,x,y};
-              if (!decoded.has(vector)) decoded.set(vector,new Map());
-              const cached = decoded.get(vector);
-              const name = geometry.sourceLayer;
-              if (!cached.has(name)) cached.set(name,vector.layer(name));
+              const name = geometry.sourceLayer,features=decodedLayer(vector,name);
               drawFlatVectorTile(context,camera,tile,drawFeature=>{
-                for (const feature of flatGeometryOrder(geometry,cached.get(name),global,canonical)) {
+                for (const feature of flatGeometryOrder(geometry,features,global,canonical)) {
                   if(allowFeature&&!allowFeature(id,feature,tile))continue;
                   const paint = geometry.resolve(global,feature,featureState(source,name,feature.id) ?? {},canonical,filterGlobal);
                   if (!paint)continue;
