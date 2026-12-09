@@ -1,0 +1,2195 @@
+{
+  "rendererSha256": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+  "all": [
+    {
+      "engine": "webkit",
+      "browserVersion": "27.2",
+      "transport": "native",
+      "interceptLoopback": true,
+      "protocol": "delegated",
+      "originalHash": "2dba8f9e167c26172adeac6e4180fb2923a5541d8eef3231e6af924b46790e83",
+      "painted": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 0,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-with-delayed-http"
+      },
+      "workerHold": {
+        "page": 6,
+        "worker": 0,
+        "raf": 6
+      },
+      "networkHold": {
+        "page": 5,
+        "worker": 6,
+        "raf": 6,
+        "tile-finish": 0
+      },
+      "routeCount": 0
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "27.2",
+      "transport": "native",
+      "interceptLoopback": false,
+      "protocol": "delegated",
+      "originalHash": "2dba8f9e167c26172adeac6e4180fb2923a5541d8eef3231e6af924b46790e83",
+      "painted": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 0,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-with-delayed-http"
+      },
+      "workerHold": {
+        "page": 6,
+        "worker": 0,
+        "raf": 6
+      },
+      "networkHold": {
+        "page": 6,
+        "worker": 5,
+        "raf": 6,
+        "tile-finish": 0
+      },
+      "routeCount": 0
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "27.2",
+      "transport": "cached-replay",
+      "interceptLoopback": false,
+      "protocol": "delegated",
+      "originalHash": "2dba8f9e167c26172adeac6e4180fb2923a5541d8eef3231e6af924b46790e83",
+      "painted": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 0,
+        "raf": 0,
+        "workerLocal": 0,
+        "workerTiming": "fewer-than-three-local-ticks-during-page-hold"
+      },
+      "workerHold": {
+        "page": 6,
+        "worker": 0,
+        "raf": 6
+      },
+      "networkHold": {
+        "page": 5,
+        "worker": 6,
+        "raf": 6,
+        "tile-finish": 0
+      },
+      "routeCount": 1
+    },
+    {
+      "engine": "webkit",
+      "browserVersion": "27.2",
+      "transport": "replay",
+      "interceptLoopback": false,
+      "protocol": "delegated",
+      "originalHash": "2dba8f9e167c26172adeac6e4180fb2923a5541d8eef3231e6af924b46790e83",
+      "painted": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 0,
+        "raf": 0,
+        "workerLocal": 0,
+        "workerTiming": "fewer-than-three-local-ticks-during-page-hold"
+      },
+      "workerHold": {
+        "page": 6,
+        "worker": 0,
+        "raf": 6
+      },
+      "networkHold": {
+        "page": 5,
+        "worker": 6,
+        "raf": 6,
+        "tile-finish": 0
+      },
+      "routeCount": 1
+    }
+  ],
+  "records": [
+    {
+      "id": "webkit-native-routed",
+      "kind": "native-worker-request",
+      "t": 2037
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker-ready",
+      "t": 2061
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 2108
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 2161
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 2208
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 2256
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 2260
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 2309
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 2445
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 2446
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 2448
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-start",
+      "t": 2449,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-finish",
+      "t": 2449,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 2461
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 2552
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 2556
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 2561
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 2577
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 2652
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 2662
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 3769
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3775
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3777
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3778
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3778
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3779
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3780
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3781
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3782
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3782
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3783
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3783
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 3784
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 3861
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3862
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 3865
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 3957
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 3961
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 3969
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4053
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 4061
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker-local-report",
+      "t": 4065,
+      "count": 20
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 4073
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page-hold-observation",
+      "t": 4094,
+      "windowEpochMs": [
+        1796791771703,
+        1796791772803
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 0,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-with-delayed-http"
+      }
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker-hold-start",
+      "t": 4096
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4149
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 4177
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4246
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 4281
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4342
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 4385
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4439
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 4489
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4535
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 4593
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4631
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 4697
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4728
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 4801
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4824
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 4906
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 4921
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5009
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5017
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5115
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5115
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker-hold-end",
+      "t": 5198
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 5198
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5278
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5279
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-start",
+      "t": 5279,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-start",
+      "t": 5279,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-start",
+      "t": 5279,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-start",
+      "t": 5279,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 5297
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5322
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5332
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 5397
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5419
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5437
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 5497
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5515
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5541
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 5597
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5611
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5645
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 5697
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5708
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5748
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 5797
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5804
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5852
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 5897
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 5900
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "page",
+      "t": 5957
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-finish",
+      "t": 5986,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-finish",
+      "t": 5986,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-finish",
+      "t": 5986,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "tile-finish",
+      "t": 5986,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "raf",
+      "t": 6000
+    },
+    {
+      "id": "webkit-native-routed",
+      "kind": "worker",
+      "t": 6001
+    },
+    {
+      "id": "webkit-native",
+      "kind": "native-worker-request",
+      "t": 6248
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 6279
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker-ready",
+      "t": 6284
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-start",
+      "t": 6284,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-finish",
+      "t": 6284,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 6319
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 6370
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 6372
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 6418
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 6466
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 6472
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 6519
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 6562
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 6572
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 6618
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 6657
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 6672
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 7806
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7807
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7807
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7807
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7807
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7807
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7808
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7808
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7809
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7809
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7810
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7810
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 7810
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7874
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 7905
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 7911
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 7974
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8005
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8007
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 8073
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8105
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker-local-report",
+      "t": 8106,
+      "count": 18
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8109
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page-hold-observation",
+      "t": 8135,
+      "windowEpochMs": [
+        1796791775744,
+        1796791776844
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 0,
+        "raf": 0,
+        "workerLocal": 6,
+        "workerTiming": "ticks-with-delayed-http"
+      }
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker-hold-start",
+      "t": 8136
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8201
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8213
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8298
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8317
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8395
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8421
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8490
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8525
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8586
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8629
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8682
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8733
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8779
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8838
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8876
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 8942
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 8972
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9045
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9068
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9149
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9165
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker-hold-end",
+      "t": 9238
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 9238
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9368
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9369
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-start",
+      "t": 9370,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-start",
+      "t": 9370,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-start",
+      "t": 9370,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-start",
+      "t": 9371,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 9372
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9373
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9376
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 9438
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9457
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9477
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 9538
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9553
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9581
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 9638
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9649
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9685
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 9738
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9746
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9789
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 9838
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9842
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9893
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 9938
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 9939
+    },
+    {
+      "id": "webkit-native",
+      "kind": "page",
+      "t": 9997
+    },
+    {
+      "id": "webkit-native",
+      "kind": "raf",
+      "t": 10035
+    },
+    {
+      "id": "webkit-native",
+      "kind": "worker",
+      "t": 10038
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-finish",
+      "t": 10073,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-finish",
+      "t": 10073,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-finish",
+      "t": 10073,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "webkit-native",
+      "kind": "tile-finish",
+      "t": 10073,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "blob-route-open",
+      "t": 10351
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "blob-route-fulfilled",
+      "t": 10365
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 10367
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker-ready",
+      "t": 10398
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-start",
+      "t": 10401,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-finish",
+      "t": 10401,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 10424
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 10461
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 10494
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 10528
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 10558
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 10593
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 10626
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 10659
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 10693
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 10725
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 10750
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 10793
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 11914
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 11914
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 11914
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 11914
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 12013
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12013
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12019
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 12113
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12116
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12116
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12213
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 12213
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker-local-report",
+      "t": 12214,
+      "count": 9
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12219
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page-hold-observation",
+      "t": 12242,
+      "windowEpochMs": [
+        1796791779853,
+        1796791780953
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 0,
+        "raf": 0,
+        "workerLocal": 0,
+        "workerTiming": "fewer-than-three-local-ticks-during-page-hold"
+      }
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker-hold-start",
+      "t": 12244
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12308
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12323
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12405
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12427
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12501
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12531
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12598
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12635
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12694
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12739
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12790
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12843
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12887
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 12947
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 12983
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 13051
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13080
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 13155
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13176
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 13259
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13273
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker-hold-end",
+      "t": 13345
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 13346
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13410
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 13410
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-start",
+      "t": 13410,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-start",
+      "t": 13411,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-start",
+      "t": 13411,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-start",
+      "t": 13411,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 13445
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13481
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 13483
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 13545
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13578
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 13587
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 13648
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13674
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 13693
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 13745
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13771
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 13795
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 13845
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13868
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 13899
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 13945
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 13964
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 14005
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "worker",
+      "t": 14045
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "raf",
+      "t": 14061
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "page",
+      "t": 14107
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-finish",
+      "t": 14119,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-finish",
+      "t": 14119,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-finish",
+      "t": 14119,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "webkit-cached-replay",
+      "kind": "tile-finish",
+      "t": 14119,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "blob-route-open",
+      "t": 14374
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "blob-route-fulfilled",
+      "t": 14415
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 14416
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker-ready",
+      "t": 14435
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-start",
+      "t": 14439,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-finish",
+      "t": 14439,
+      "name": "/tile/0/0/0"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 14458
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 14497
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 14535
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 14557
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 14593
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 14635
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 14658
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 14690
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 14735
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 14757
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 14784
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 14835
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 14858
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 15964
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 15964
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 15964
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 15965
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 16062
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 16065
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16070
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 16163
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16167
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 16169
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 16266
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16273
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker-local-report",
+      "t": 16274,
+      "count": 9
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 16277
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page-hold-observation",
+      "t": 16295,
+      "windowEpochMs": [
+        1796791783902,
+        1796791785002
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 0,
+        "raf": 0,
+        "workerLocal": 0,
+        "workerTiming": "fewer-than-three-local-ticks-during-page-hold"
+      }
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker-hold-start",
+      "t": 16298
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16360
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 16377
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16456
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 16481
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16553
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 16585
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16649
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 16689
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16745
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 16795
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16842
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 16897
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 16938
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17001
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17035
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17105
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17131
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17209
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17228
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17313
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17324
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker-hold-end",
+      "t": 17400
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 17401
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17466
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17466
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-start",
+      "t": 17466,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-start",
+      "t": 17467,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-start",
+      "t": 17467,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-start",
+      "t": 17467,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 17499
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17533
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17541
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 17599
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17630
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17645
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 17699
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17726
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17749
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 17799
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17822
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17853
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 17900
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 17919
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 17957
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 18000
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 18015
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 18061
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 18100
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 18111
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "page",
+      "t": 18165
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-finish",
+      "t": 18174,
+      "name": "/tile/3/4/3"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-finish",
+      "t": 18174,
+      "name": "/tile/3/4/4"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-finish",
+      "t": 18174,
+      "name": "/tile/3/3/3"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "tile-finish",
+      "t": 18174,
+      "name": "/tile/3/3/4"
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "worker",
+      "t": 18200
+    },
+    {
+      "id": "webkit-replay",
+      "kind": "raf",
+      "t": 18208
+    }
+  ],
+  "workerLocalTicks": [
+    [
+      "webkit-native-routed",
+      [
+        1796791771199,
+        1796791771299,
+        1796791771399,
+        1796791771499,
+        1796791771600,
+        1796791771700,
+        1796791771800,
+        1796791771900,
+        1796791772000,
+        1796791772100,
+        1796791772200,
+        1796791772300,
+        1796791772400,
+        1796791772501,
+        1796791772601,
+        1796791772701,
+        1796791772801,
+        1796791772901,
+        1796791773001,
+        1796791773101
+      ]
+    ],
+    [
+      "webkit-native",
+      [
+        1796791775412,
+        1796791775512,
+        1796791775612,
+        1796791775712,
+        1796791775812,
+        1796791775913,
+        1796791776013,
+        1796791776113,
+        1796791776213,
+        1796791776313,
+        1796791776413,
+        1796791776513,
+        1796791776613,
+        1796791776713,
+        1796791776813,
+        1796791776913,
+        1796791777013,
+        1796791777113
+      ]
+    ],
+    [
+      "webkit-cached-replay",
+      [
+        1796791779534,
+        1796791779634,
+        1796791779734,
+        1796791779834,
+        1796791779934,
+        1796791780953,
+        1796791781053,
+        1796791781154,
+        1796791781254
+      ]
+    ],
+    [
+      "webkit-replay",
+      [
+        1796791783575,
+        1796791783675,
+        1796791783775,
+        1796791783875,
+        1796791783975,
+        1796791785003,
+        1796791785103,
+        1796791785203,
+        1796791785303
+      ]
+    ]
+  ]
+}
