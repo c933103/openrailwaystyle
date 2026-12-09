@@ -1,0 +1,429 @@
+{
+  "engine": "chromium",
+  "fence": false,
+  "place": false,
+  "samples": [
+    {
+      "scenario": "stale localized payload",
+      "lang": "en",
+      "ink": 0,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "fr",
+          "Wrong language name"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "raw caption without owned translation",
+      "lang": "en",
+      "ink": 219,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "en",
+          ""
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "current localized payload",
+      "lang": "en",
+      "ink": 219,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "stale localized payload",
+      "lang": "fr",
+      "ink": 0,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "fr",
+          "Gare des steppes"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "en",
+          "Wrong language name"
+        ]
+      ],
+      "otherName": "fr",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "raw caption without owned translation",
+      "lang": "fr",
+      "ink": 248,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "fr",
+          "Gare des steppes"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "fr",
+          ""
+        ]
+      ],
+      "otherName": "fr",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "current localized payload",
+      "lang": "fr",
+      "ink": 248,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "fr",
+          "Gare des steppes"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "fr",
+          "Gare des steppes"
+        ]
+      ],
+      "otherName": "fr",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "stale localized payload",
+      "lang": "en",
+      "ink": 0,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "fr",
+          "Wrong language name"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "raw caption without owned translation",
+      "lang": "en",
+      "ink": 219,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "en",
+          ""
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "current localized payload",
+      "lang": "en",
+      "ink": 219,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "stale localized payload",
+      "lang": "en",
+      "ink": 358,
+      "zoom": 6.27,
+      "centre": 107.06,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "fr",
+          "Wrong language name"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "current localized payload",
+      "lang": "en",
+      "ink": 255,
+      "zoom": 6.27,
+      "centre": 107.06,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "stale localized payload",
+      "lang": "en",
+      "ink": 383,
+      "zoom": 6.55,
+      "centre": 466.84,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "fr",
+          "Wrong language name"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "current localized payload",
+      "lang": "en",
+      "ink": 246,
+      "zoom": 6.55,
+      "centre": 466.84,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "stale localized payload",
+      "lang": "en",
+      "ink": 328,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "fr",
+          "Wrong language name"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    },
+    {
+      "scenario": "current localized payload",
+      "lang": "en",
+      "ink": 219,
+      "zoom": 6.5,
+      "centre": 106.9,
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "9898901",
+          "en",
+          "Steppe Central"
+        ]
+      ],
+      "otherName": "en",
+      "equalIdOtherType": true,
+      "dot": true
+    }
+  ],
+  "errors": [],
+  "workers": [
+    {
+      "kind": "/vendor/dem-worker.js",
+      "received": 1,
+      "sent": 2,
+      "errors": []
+    },
+    {
+      "kind": "/vendor/terrain-3d-worker.js",
+      "received": 0,
+      "sent": 0,
+      "errors": []
+    },
+    {
+      "kind": "blob",
+      "received": 733,
+      "sent": 733,
+      "errors": [],
+      "length": 495851,
+      "preamble": "MapLibre",
+      "tileJsonMatch": false
+    }
+  ],
+  "providerRoutes": {
+    "blob": 0,
+    "http": 67,
+    "https": 4,
+    "other": 0
+  },
+  "fulfilledWorkerBlobs": 0,
+  "recentFailures": []
+}
