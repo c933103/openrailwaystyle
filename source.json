@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "dataset": "lifecycle",
+  "source": "extract",
+  "complete": true,
+  "osmTimestamp": "2026-11-24T07:34:34Z",
+  "inputSha256": "dddb2df9029d3febdb21bf6e4b6b11181c1c160833f4e657d88bfddabd316085"
+}
