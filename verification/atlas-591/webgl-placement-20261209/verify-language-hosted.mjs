@@ -48,13 +48,22 @@ try{
     '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',{atomic:true}))});
  }
  await installEmptyMapProviders(context,base,{rendererAssets:assets});
- const page=await context.newPage(), errors=[], tileRequests=new Set(), recentFailures=[];
+ await context.addInitScript(()=>{
+  window.stationFixtureErrors=[];
+  window.addEventListener('error',event=>{
+   const source=event.filename||event.target?.src;
+   const cleanSource=source?.split(/[?#]/,1)[0];
+   window.stationFixtureErrors.push({message:event.message,source:cleanSource,line:event.lineno,
+    column:event.colno,stack:event.error?.stack});
+  },true);
+ });
+ const page=await context.newPage(), errors=[], pageErrorStacks=[], tileRequests=new Set(), recentFailures=[];
  page.on('requestfailed',request=>{
   const url=new URL(request.url());
   recentFailures.push([url.origin+url.pathname,request.resourceType(),request.failure()?.errorText]);
   if(recentFailures.length>24)recentFailures.shift();
  });
- page.on('pageerror',e=>errors.push(String(e)));
+ page.on('pageerror',e=>{errors.push(String(e));pageErrorStacks.push(e.stack);});
  const fullStyle=JSON.parse(await readFile('styles/world.style.json','utf8'));
  fullStyle.sources.stationMajor.data=hubs;
 
@@ -90,11 +99,12 @@ try{
   }catch(error){
    const state=await page.evaluate(()=>{
     const m=window.stationMap,style=m?.getStyle(),raw=m?.style;
-    const states=Object.entries(raw?._sourceCaches??{}).map(([id,cache])=>({
-     id,used:cache.used,loaded:cache.loaded?.(),tiles:Object.values(cache._tiles??{}).reduce((counts,tile)=>{
+    const states=Object.entries(raw?.tileManagers??{}).map(([id,cache])=>({
+     id,used:cache.used,metadata:cache._sourceLoaded,loaded:cache.loaded?.(),
+     tiles:(cache._inViewTiles?.getAllTiles?.()??[]).reduce((counts,tile)=>{
       counts[tile.state]=(counts[tile.state]??0)+1;return counts;
      },{})
-    })).filter(s=>s.used||Object.keys(s.tiles).length);
+    })).filter(s=>s.loaded===false || Object.keys(s.tiles).length);
     return {
      selection:document.querySelector('#language')?.value,
      ready:document.body.dataset.mapReady,
@@ -103,11 +113,14 @@ try{
      languageURL:style?.sources?.openmaptiles?.url,
      styleLoaded:m?.isStyleLoaded?.(),tilesLoaded:m?.areTilesLoaded?.(),
      camera:m?.getCenter?.(),zoom:m?.getZoom?.(),states,
+     styleMetadata:raw?._loaded,pendingSources:Object.keys(raw?._updatedSources??{}),
+     imagesLoaded:raw?.imageManager?.isLoaded?.(),
+     windowErrors:window.stationFixtureErrors?.slice(-12),
      sources:Object.keys(style?.sources??{}).length
     };
    }).catch(e=>({snapshotError:String(e)}));
    console.error('station-language-readiness '+JSON.stringify({
-    engine,fence,place,pixels,lang,state,pageErrors:errors,recentFailures,tileRequests:tileRequests.size
+    engine,fence,place,pixels,lang,state,pageErrors:errors,pageErrorStacks,recentFailures,tileRequests:tileRequests.size
    }));
    throw error;
   }
