@@ -1,0 +1,16 @@
+browser-atlas1640-131072.json 131072 c677265890d5e4509e7e6ab8c87f00f76c841afcb164499a485ee431f7d19dc9 sentinel pixels: 80 80 fresh response bytes: 82365 obsolete socket closed: True
+start 10 4042 [(0, 7), (504, 1), (1611, 1), (1927, 1)] 250.0
+away 12 252 [(0, 11), (252, 1)] 66.7
+return 14 2863 [(0, 12), (1431, 1), (1432, 1)] 83.3
+browser-atlas1640-65536.json 65536 d2201b13bb3f0f44f9d15e74c26e832f7b53b6eb92b633aca4726a06047465cc sentinel pixels: 80 80 fresh response bytes: 82365 obsolete socket closed: True
+start 11 15916 [(0, 5), (648, 1), (963, 1), (2179, 1), (4042, 3)] 250.1
+away 14 52961 [(2863, 5), (4294, 9)] 133.3
+return 14 52964 [(2863, 5), (4294, 6), (4295, 3)] 133.3
+reverse-browser-atlas1640-131072.json 131072 c677265890d5e4509e7e6ab8c87f00f76c841afcb164499a485ee431f7d19dc9 sentinel pixels: 80 80 fresh response bytes: 82365 obsolete socket closed: True
+start 11 4042 [(0, 7), (252, 1), (648, 1), (963, 1), (2179, 1)] 266.6
+away 14 252 [(0, 13), (252, 1)] 100.0
+return 13 2863 [(0, 11), (1431, 1), (1432, 1)] 100.1
+reverse-browser-atlas1640-65536.json 65536 d2201b13bb3f0f44f9d15e74c26e832f7b53b6eb92b633aca4726a06047465cc sentinel pixels: 80 80 fresh response bytes: 82365 obsolete socket closed: True
+start 10 12126 [(0, 5), (964, 1), (1467, 1), (1611, 1), (4042, 2)] 266.7
+away 12 45300 [(2863, 4), (4042, 2), (4294, 6)] 100.1
+return 15 54827 [(2863, 5), (3079, 2), (4294, 6), (4295, 2)] 133.4

@@ -1,0 +1,84 @@
+v3-atlas1640-A-canvas-dense.json cold 1902.9 center-wire 1822.43 startbytes 30883 startn 9 returnbytes 10359 paint {'blue': 80, 'x': 982} closed True
+  raf start n 50 p95 250 max 333.4
+  raf away n 29 p95 50.0 max 50.0
+  raf return n 36 p95 116.7 max 116.7
+  render start n 13 p95 369.1 max 369.1
+  render away n 9 p95 95.1 max 95.1
+  render return n 12 p95 228.3 max 228.3
+v3-atlas1640-A-canvas-sparse.json cold 2334.5 center-wire 2173.25 startbytes 549 startn 9 returnbytes 149 paint {'blue': 80, 'x': 982} closed True
+  raf start n 61 p95 199.9 max 433.3
+  raf away n 19 p95 216.6 max 216.6
+  raf return n 24 p95 200.0 max 200.0
+  render start n 14 p95 374.8 max 374.8
+  render away n 12 p95 220.3 max 220.3
+  render return n 10 p95 376.2 max 376.2
+v3-atlas1640-A-webgl-dense.json cold 2281.6 center-wire 2515.71 startbytes 21956 startn 5 returnbytes 10359 paint {'osm_id': 488, 'feature': 'rail', 'railway': 'rail', 'state': 'present', 'usage': 'main'} closed True
+  raf start n 74 p95 133.3 max 849.9
+  raf away n 19 p95 16.7 max 16.7
+  raf return n 29 p95 83.3 max 133.3
+  render start n 23 p95 227.5 max 326.5
+  render away n 17 p95 31.5 max 31.5
+  render return n 15 p95 58.8 max 58.8
+v3-atlas1640-A-webgl-sparse.json cold 1619.1 center-wire 1605.16 startbytes 499 startn 8 returnbytes 149 paint {'osm_id': 488, 'feature': 'rail', 'railway': 'rail', 'state': 'present', 'usage': 'main'} closed True
+  raf start n 71 p95 33.3 max 616.7
+  raf away n 21 p95 16.8 max 16.8
+  raf return n 29 p95 83.4 max 300.0
+  render start n 18 p95 314.4 max 314.4
+  render away n 19 p95 35.6 max 35.6
+  render return n 14 p95 97.6 max 97.6
+v3-atlas1640-B-canvas-dense.json cold 1714.1 center-wire 1710.43 startbytes 30883 startn 9 returnbytes 10359 paint {'blue': 80, 'x': 982} closed True
+  raf start n 65 p95 116.7 max 233.4
+  raf away n 29 p95 33.4 max 50.0
+  raf return n 55 p95 16.7 max 16.8
+  render start n 16 p95 364.4 max 364.4
+  render away n 10 p95 76.6 max 76.6
+  render return n 12 p95 232.5 max 232.5
+v3-atlas1640-B-canvas-sparse.json cold 1750.8 center-wire 1752.38 startbytes 549 startn 9 returnbytes 149 paint {'blue': 80, 'x': 982} closed True
+  raf start n 70 p95 100.0 max 300.0
+  raf away n 23 p95 16.7 max 16.7
+  raf return n 50 p95 16.8 max 16.8
+  render start n 12 p95 367.5 max 367.5
+  render away n 10 p95 44.2 max 44.2
+  render return n 12 p95 238.2 max 238.2
+v3-atlas1640-B-webgl-dense.json cold 2124.9 center-wire 2069.37 startbytes 28658 startn 8 returnbytes 10359 paint {'osm_id': 488, 'feature': 'rail', 'railway': 'rail', 'state': 'present', 'usage': 'main'} closed True
+  raf start n 72 p95 133.2 max 783.3
+  raf away n 23 p95 16.8 max 16.8
+  raf return n 39 p95 116.6 max 150.1
+  render start n 24 p95 314.1 max 325.4
+  render away n 22 p95 33.7 max 40.2
+  render return n 15 p95 146.1 max 146.1
+v3-atlas1640-B-webgl-sparse.json cold 1971.6 center-wire 1925.57 startbytes 499 startn 8 returnbytes 149 paint {'osm_id': 488, 'feature': 'rail', 'railway': 'rail', 'state': 'present', 'usage': 'main'} closed True
+  raf start n 72 p95 116.7 max 650.0
+  raf away n 23 p95 16.7 max 16.7
+  raf return n 28 p95 100.0 max 116.7
+  render start n 22 p95 315.0 max 348.1
+  render away n 21 p95 28.4 max 34.9
+  render return n 13 p95 81.1 max 81.1
+v3-atlas1640-C-canvas-dense.json cold 1711.8 center-wire 1696.26 startbytes 30883 startn 9 returnbytes 10359 paint {'blue': 80, 'x': 982} closed True
+  raf start n 70 p95 100.0 max 250.0
+  raf away n 27 p95 33.4 max 33.4
+  raf return n 57 p95 16.8 max 33.3
+  render start n 14 p95 361.3 max 361.3
+  render away n 11 p95 51.2 max 51.2
+  render return n 13 p95 218.3 max 218.3
+v3-atlas1640-C-canvas-sparse.json cold 1749.5 center-wire 1742.73 startbytes 549 startn 9 returnbytes 149 paint {'blue': 80, 'x': 982} closed True
+  raf start n 74 p95 99.9 max 266.6
+  raf away n 26 p95 16.8 max 16.8
+  raf return n 52 p95 16.8 max 16.8
+  render start n 8 p95 372.3 max 372.3
+  render away n 14 p95 36.2 max 36.2
+  render return n 13 p95 204.2 max 204.2
+v3-atlas1640-C-webgl-dense.json cold 2089.7 center-wire 2044.26 startbytes 28658 startn 8 returnbytes 10359 paint {'osm_id': 488, 'feature': 'rail', 'railway': 'rail', 'state': 'present', 'usage': 'main'} closed True
+  raf start n 74 p95 116.7 max 733.3
+  raf away n 22 p95 16.7 max 16.7
+  raf return n 31 p95 100.0 max 116.7
+  render start n 22 p95 310.2 max 320.2
+  render away n 20 p95 27.6 max 31.5
+  render return n 14 p95 125.1 max 125.1
+v3-atlas1640-C-webgl-sparse.json cold 2209.3 center-wire 2174.5 startbytes 499 startn 8 returnbytes 149 paint {'osm_id': 488, 'feature': 'rail', 'railway': 'rail', 'state': 'present', 'usage': 'main'} closed True
+  raf start n 68 p95 116.7 max 916.7
+  raf away n 19 p95 16.8 max 16.8
+  raf return n 32 p95 66.6 max 83.4
+  render start n 20 p95 285.8 max 350.2
+  render away n 17 p95 28.1 max 28.1
+  render return n 15 p95 58.0 max 58.0

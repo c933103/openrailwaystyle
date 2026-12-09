@@ -1,0 +1,121 @@
+{
+  "smallPair": {
+    "count": 200,
+    "tileCount": 2,
+    "bytes": [
+      13365,
+      13765
+    ],
+    "frames": [
+      {
+        "decodes": 400,
+        "strokes": 800
+      },
+      {
+        "decodes": 0,
+        "strokes": 800
+      },
+      {
+        "decodes": 0,
+        "strokes": 800
+      },
+      {
+        "decodes": 0,
+        "strokes": 800
+      },
+      {
+        "decodes": 0,
+        "strokes": 800
+      }
+    ]
+  },
+  "highSingle": {
+    "count": 1300,
+    "tileCount": 1,
+    "bytes": [
+      87066
+    ],
+    "frames": [
+      {
+        "decodes": 1300,
+        "strokes": 2600
+      },
+      {
+        "decodes": 0,
+        "strokes": 2600
+      },
+      {
+        "decodes": 0,
+        "strokes": 2600
+      },
+      {
+        "decodes": 0,
+        "strokes": 2600
+      },
+      {
+        "decodes": 0,
+        "strokes": 2600
+      }
+    ]
+  },
+  "highPair": {
+    "count": 1300,
+    "tileCount": 2,
+    "bytes": [
+      87066,
+      89666
+    ],
+    "frames": [
+      {
+        "decodes": 2600,
+        "strokes": 5200
+      },
+      {
+        "decodes": 2600,
+        "strokes": 5200
+      },
+      {
+        "decodes": 2600,
+        "strokes": 5200
+      },
+      {
+        "decodes": 2600,
+        "strokes": 5200
+      },
+      {
+        "decodes": 2600,
+        "strokes": 5200
+      }
+    ]
+  },
+  "highPairDiagnosticExtraBudget": {
+    "count": 1300,
+    "tileCount": 2,
+    "bytes": [
+      87066,
+      89666
+    ],
+    "frames": [
+      {
+        "decodes": 2600,
+        "strokes": 5200
+      },
+      {
+        "decodes": 0,
+        "strokes": 5200
+      },
+      {
+        "decodes": 0,
+        "strokes": 5200
+      },
+      {
+        "decodes": 0,
+        "strokes": 5200
+      },
+      {
+        "decodes": 0,
+        "strokes": 5200
+      }
+    ]
+  }
+}
