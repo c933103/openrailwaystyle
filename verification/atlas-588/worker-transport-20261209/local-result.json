@@ -1,0 +1,67 @@
+{
+  "base": "13fb486f4334f29c233d3815a76bb75712c59ff1",
+  "rendererSha256": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+  "runtime": "packaged Chromium and synthetic fixture only",
+  "receipts": [
+    {
+      "engine": "chromium",
+      "browserVersion": "140.0.7339.0",
+      "transport": "native",
+      "originalHash": "2dba8f9e167c26172adeac6e4180fb2923a5541d8eef3231e6af924b46790e83",
+      "painted": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 6,
+        "raf": 0
+      },
+      "workerHold": {
+        "page": 6,
+        "worker": 0,
+        "raf": 6
+      },
+      "networkHold": {
+        "page": 6,
+        "worker": 6,
+        "raf": 6,
+        "tile-finish": 0
+      },
+      "routeCount": 0
+    },
+    {
+      "engine": "chromium",
+      "browserVersion": "140.0.7339.0",
+      "transport": "blob",
+      "originalHash": "2dba8f9e167c26172adeac6e4180fb2923a5541d8eef3231e6af924b46790e83",
+      "painted": [
+        19,
+        19,
+        19,
+        255
+      ],
+      "pageHold": {
+        "page": 0,
+        "worker": 6,
+        "raf": 0
+      },
+      "workerHold": {
+        "page": 6,
+        "worker": 0,
+        "raf": 6
+      },
+      "networkHold": {
+        "page": 6,
+        "worker": 6,
+        "raf": 6,
+        "tile-finish": 0
+      },
+      "routeCount": 0
+    }
+  ],
+  "eventCount": 186,
+  "fullReceiptSha256": "ec118d747aca3f771003bedd76da4da576b6e225d3404c8b3a96f308d847b10b"
+}

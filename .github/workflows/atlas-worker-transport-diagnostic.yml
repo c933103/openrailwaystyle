@@ -1,0 +1,50 @@
+name: Atlas renderer liveness controls
+on:
+  push:
+    branches: [evidence/588-worker-transport-20261209]
+    paths: [verification/atlas-588/worker-transport-20261209/**, .github/workflows/atlas-worker-transport-diagnostic.yml]
+permissions:
+  contents: read
+jobs:
+  controlled-liveness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    name: loopback / ${{ matrix.engine }}
+    env:
+      WITNESS_ENGINE: ${{ matrix.engine }}
+      WITNESS_OUTPUT: worker-witness-${{ matrix.engine }}.json
+      BASE_REVISION: 13fb486f4334f29c233d3815a76bb75712c59ff1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Confirm this branch changes evidence and workflow only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$BASE_REVISION" HEAD
+          git diff --name-only "$BASE_REVISION" HEAD |
+            awk '!/^verification\/atlas-588\/worker-transport-20261209\// && $0 != ".github/workflows/atlas-worker-transport-diagnostic.yml" { print; bad=1 } END { exit bad }'
+      - name: Build the pinned renderer and install the browser
+        run: |
+          npm ci
+          node scripts/build-browser.mjs
+          npx playwright install --with-deps "$WITNESS_ENGINE"
+      - name: Read independent page, worker and tile clocks
+        run: timeout 65s node verification/atlas-588/worker-transport-20261209/atlas-worker-witness.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-worker-witness-${{ matrix.engine }}
+          path: worker-witness-${{ matrix.engine }}.json
+          if-no-files-found: warn
