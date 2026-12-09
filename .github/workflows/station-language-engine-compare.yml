@@ -32,6 +32,31 @@ jobs:
           npm ci
           npm run build
           npx playwright install --with-deps "$ATLAS_ENGINE"
+      - name: Compare legacy catch-all with HTTP-only provider interception
+        id: legacy
+        continue-on-error: true
+        if: matrix.engine == 'webkit'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p language-results
+          script=verification/atlas-591/webgl-placement-20261209/verify-language-hosted.mjs
+          failed=0
+          node "$script" --engine=webkit --placement --pixels --legacy-provider-route > language-results/legacy-route.json 2> language-results/legacy-route.stderr || failed=$?
+          test "$failed" -eq 1
+          node --input-type=module <<'CHECK'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const line=readFileSync('language-results/legacy-route.stderr','utf8').split('\n')
+            .find(s=>s.startsWith('station-language-readiness '));
+          assert.ok(line,'legacy route must fail specifically before paint');
+          const report=JSON.parse(line.slice('station-language-readiness '.length));
+          assert.equal(report.state.styleLoaded,false);
+          assert.ok(report.providerRoutes.blob>=1,'fixture actually intercepted a blob URL');
+          assert.ok(report.state.workers.some(w=>w.tileJsonMatch && w.sent>0 && w.received===0),
+            'worker URL returned the exact synthetic TileJSON body and received no reply');
+          assert.ok(report.pageErrors.some(s=>s.includes('SyntaxError')));
+          CHECK
       - name: Verify original failure, new paint, and camera states
         shell: bash
         run: |
@@ -51,6 +76,8 @@ jobs:
           const control=JSON.parse(readFileSync('language-results/control.json','utf8'));
           assert.equal(control.engine,process.env.ATLAS_ENGINE);
           assert.equal(control.fence,false);
+          assert.equal(control.providerRoutes.blob,0);
+          assert.ok(control.workers.some(w=>w.preamble==='MapLibre' && w.received>0));
           assert.deepEqual(control.errors,[]);
           assert.equal(control.samples.length,9);
           const unowned=control.samples.filter(s=>s.scenario!=='current localized payload');
@@ -67,10 +94,17 @@ jobs:
             const result=JSON.parse(readFileSync('language-results/candidate-'+kind+'.json','utf8'));
             assert.equal(result.engine,process.env.ATLAS_ENGINE);
             assert.ok(result.fence);
+            assert.equal(result.providerRoutes.blob,0);
+            assert.ok(result.workers.some(w=>w.preamble==='MapLibre' && w.received>0));
             assert.equal(result.samples.length,length);
             assert.deepEqual(result.errors,[]);
           }
           CHECK
+      - name: Require the WebKit legacy control to reproduce
+        if: matrix.engine == 'webkit'
+        env:
+          LEGACY_OUTCOME: ${{ steps.legacy.outcome }}
+        run: test "$LEGACY_OUTCOME" = success
       - uses: actions/upload-artifact@v4
         if: always()
         with:
