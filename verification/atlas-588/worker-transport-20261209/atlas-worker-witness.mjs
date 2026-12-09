@@ -94,11 +94,14 @@ function workerTail(id){return `\n;(() => {
 })();`;}
 function pulses(id,lane,start,end){return records.filter(x=>x.id===id&&x.kind===lane&&x.t>=start&&x.t<=end).length;}
 try {
- for(const transport of (engine==='webkit'?['native','cached-replay','replay']:['native','blob'])) {
-  const id=engine+'-'+transport;
+ for(const variant of (engine==='webkit'
+   ?[{transport:'native',interceptLoopback:true},{transport:'native',interceptLoopback:false},{transport:'cached-replay',interceptLoopback:false},{transport:'replay',interceptLoopback:false}]
+   :[{transport:'native',interceptLoopback:true},{transport:'native',interceptLoopback:false},{transport:'blob',interceptLoopback:false}])) {
+  const {transport,interceptLoopback}=variant;
+  const id=engine+'-'+transport+(interceptLoopback?'-routed':'');
   const context=await browser.newContext({viewport:{width:390,height:450},serviceWorkers:'block'});
   const attempted=[];
-  await context.route(/^https?:\/\//,route=>{
+  await context.route(url=>/^https?:$/.test(url.protocol)&&(interceptLoopback||url.origin!==origin),route=>{
     const url=new URL(route.request().url());
     if(url.origin===origin)return route.continue();
     attempted.push(url.origin);return route.abort();
@@ -200,7 +203,7 @@ try {
   assert.ok(records.some(x=>x.id===id&&x.kind==='tile-finish'));
   assert.equal(routeCount,transport.endsWith('replay')?1:0);
   assert.equal(pulses(id,'native-worker-request',0,Infinity),transport==='native'?1:0);
-  const result={engine,browserVersion:browser.version(),transport,protocol,originalHash,painted,pageHold,workerHold,networkHold,routeCount};
+  const result={engine,browserVersion:browser.version(),transport,interceptLoopback,protocol,originalHash,painted,pageHold,workerHold,networkHold,routeCount};
   all.push(result);console.log(JSON.stringify(result));await context.close();
  }
  assert.equal(new Set(all.map(r=>r.originalHash)).size,1);
