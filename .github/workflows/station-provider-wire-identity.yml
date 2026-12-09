@@ -5,6 +5,7 @@ on:
     paths:
       - 'verification/atlas-591/provider-shape-20261209/prototype.mjs'
       - 'verification/atlas-591/provider-shape-20261209/verify.mjs'
+      - 'verification/atlas-591/provider-shape-20261209/multiworld.mjs'
 permissions:
   contents: read
 jobs:
@@ -69,6 +70,15 @@ jobs:
           case_run seam-viewport-copy-alias --atomic-prototype --canonical --viewport-copy --world-wrap --alias
           case_run seam-viewport-copy-held --atomic-prototype --canonical --viewport-copy --world-wrap --held-refresh
           case_run viewport-copy-nonseam --atomic-prototype --canonical --viewport-copy
+          case_run nearest-nominal --atomic-prototype --canonical --nearest-world
+          case_run nearest-alias --atomic-prototype --canonical --nearest-world --alias
+          case_run nearest-shape-conflict --atomic-prototype --canonical --nearest-world --conflict
+          case_run nearest-seam-held --atomic-prototype --canonical --nearest-world --world-wrap --held-refresh
+          case_run nearest-native-fade --atomic-prototype --canonical --nearest-world --native-fade
+          world_fixture=verification/atlas-591/provider-shape-20261209/multiworld.mjs
+          for mode in stock viewport nearest; do
+            node "$world_fixture" "$mode" > "provider-shape-results/multiworld-$mode.json" 2> "provider-shape-results/multiworld-$mode.stderr"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
