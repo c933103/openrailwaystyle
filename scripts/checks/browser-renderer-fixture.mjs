@@ -40,7 +40,11 @@ export async function rendererFixture(base = 'http://127.0.0.1:4173/') {
 // Real MapLibre rendering with empty external providers for layout/gesture tests.
 const latinGlyphs = readFile(new URL('../../tests/fixtures/browser-glyphs/0-255.pbf', import.meta.url));
 
-export async function installEmptyMapProviders(context, base, {firstParty = 'fixture', rendererAssets, basemapTile = null} = {}) {
+// Shared fingerprint for the negative control; these are synthetic values.
+export const syntheticProviderTileJson={tilejson:'3.0.0',minzoom:0,maxzoom:16,
+  tiles:['https://fixture.invalid/{z}/{x}/{y}']};
+
+export async function installEmptyMapProviders(context, base, {firstParty = 'fixture', rendererAssets, basemapTile = null, legacyCatchAll = false, onRoute = null} = {}) {
   if (basemapTile !== null && (!(basemapTile instanceof Uint8Array) || basemapTile.byteLength > 1024*1024))
     throw new TypeError('Synthetic basemap vector tile must be a bounded byte buffer');
   if (!['fixture', 'network'].includes(firstParty)) throw new Error(`Unknown first-party fixture mode: ${firstParty}`);
@@ -54,8 +58,12 @@ export async function installEmptyMapProviders(context, base, {firstParty = 'fix
     // live provider responses or expose the fixture through the site itself.
     await context.addInitScript(bytes=>{window.pmtiles={Protocol:class{tiles=new Map();tile=async params=>({data:params.type==='json'?{tilejson:'3.0.0',minzoom:0,maxzoom:14,tiles:['pmtiles://fixture/{z}/{x}/{y}']}:bytes ? Uint8Array.from(bytes).buffer : new ArrayBuffer(0)});},FetchSource:class{getKey(){return 'fixture';}},PMTiles:class{}};}, basemapTile ? Array.from(basemapTile) : null);
   }
-  await context.route('**/*',async route=>{
+  // Only intercept HTTP(S) providers. In WebKit a catch-all may fulfill a
+  // MapLibre blob worker's script load with the fallback TileJSON response.
+  const providerMatcher=legacyCatchAll?'**/*':/^https?:\/\//;
+  await context.route(providerMatcher,async route=>{
     const url=new URL(route.request().url()),path=url.pathname,asset=renderer.get(url.href);
+    onRoute?.(url.protocol);
     if(asset)return route.fulfill(asset);
     if(url.href.startsWith(base)){
       // A deployment smoke test must exercise the published style, PMTiles
@@ -72,6 +80,6 @@ export async function installEmptyMapProviders(context, base, {firstParty = 'fix
     if(/\.(png|jpg|jpeg)$/.test(path))return route.fulfill({contentType:'image/png',body:png});
     if(path.includes('/fonts/'))return route.fulfill({contentType:'application/x-protobuf',body:await latinGlyphs});
     if(/\/\d+\/\d+\/\d+(?:\.pbf)?$|\/fonts\//.test(path))return route.fulfill({contentType:'application/x-protobuf',body:Buffer.alloc(0)});
-    return route.fulfill({json:{tilejson:'3.0.0',minzoom:0,maxzoom:16,tiles:['https://fixture.invalid/{z}/{x}/{y}']}});
+    return route.fulfill({json:syntheticProviderTileJson});
   });
 }

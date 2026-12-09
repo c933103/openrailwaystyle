@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {launchBrowser} from '../../../scripts/browser.mjs';
-import {installEmptyMapProviders, rendererFixture} from '../../../scripts/browser-renderer-fixture.mjs';
+import {installEmptyMapProviders, rendererFixture, syntheticProviderTileJson} from '../../../scripts/browser-renderer-fixture.mjs';
 import {serveAtlasAppFixture} from '../../../scripts/atlas-app-browser-fixture.mjs';
 import {ormVectorFixture} from '../../../scripts/orm-vector-fixture.mjs';
 import {stationLanguageStyleReady} from '../../../scripts/rail-fixture-readiness.mjs';
@@ -47,8 +47,14 @@ try{
   assets.set(key,{...a,body:Buffer.from(stationPlacementPrototype(a.body.toString('utf8'),
     '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',{atomic:true}))});
  }
- await installEmptyMapProviders(context,base,{rendererAssets:assets});
- await context.addInitScript(()=>{
+ const providerRoutes={blob:0,http:0,https:0,other:0};
+ const legacyCatchAll=process.argv.includes('--legacy-provider-route');
+ await installEmptyMapProviders(context,base,{rendererAssets:assets,legacyCatchAll,onRoute:protocol=>{
+  const key=protocol.slice(0,-1);
+  if(['http','https','blob'].includes(key))providerRoutes[key]++;
+  else providerRoutes.other++;
+ }});
+ await context.addInitScript(tileJson=>{
   window.stationFixtureErrors=[];
   window.stationFixtureWorkers=[];
   const NativeWorker=window.Worker;
@@ -64,9 +70,8 @@ try{
    if(url.protocol==='blob:')void fetch(url).then(r=>r.text()).then(source=>{
     state.length=source.length;
     state.preamble=source.startsWith('var sharedModule = {}; (')?'MapLibre':null;
-    if(!state.preamble)return;
-    try{new Function(source);state.pageSyntax='accepted';}
-    catch(e){state.pageSyntax=String(e);}
+    state.tileJsonMatch=source===tileJson;
+    if(!state.tileJsonMatch)try{state.tileJsonMatch=JSON.stringify(JSON.parse(source))===tileJson;}catch{}
    },e=>{state.sourceError=String(e);});
    return instance;
   }});
@@ -76,7 +81,7 @@ try{
    window.stationFixtureErrors.push({message:event.message,source:cleanSource,line:event.lineno,
     column:event.colno,stack:event.error?.stack});
   },true);
- });
+ },JSON.stringify(syntheticProviderTileJson));
  const page=await context.newPage(), errors=[], pageErrorStacks=[], tileRequests=new Set(), recentFailures=[];
  page.on('requestfailed',request=>{
   const url=new URL(request.url());
@@ -140,7 +145,7 @@ try{
     };
    }).catch(e=>({snapshotError:String(e)}));
    console.error('station-language-readiness '+JSON.stringify({
-    engine,fence,place,pixels,lang,state,pageErrors:errors,pageErrorStacks,recentFailures,tileRequests:tileRequests.size
+    engine,fence,place,pixels,lang,state,providerRoutes,pageErrors:errors,pageErrorStacks,recentFailures,tileRequests:tileRequests.size
    }));
    throw error;
   }
@@ -224,7 +229,8 @@ try{
   samples.push(await stage('stale localized payload',{atlas_language:'fr',atlas_name:'Wrong language name'},'en'));
   samples.push(await stage('current localized payload',{atlas_language:'en',atlas_name:'Steppe Central'},'en'));
  }
- console.log(JSON.stringify({engine,fence,place,samples,errors},null,2));
+ const workers=await page.evaluate(()=>window.stationFixtureWorkers);
+ console.log(JSON.stringify({engine,fence,place,samples,errors,workers,providerRoutes,recentFailures},null,2));
  for(const row of samples){
   assert.equal(row.otherName,row.lang,'independent provider label remains current');
   assert.ok(row.equalIdOtherType,'equal numeric ID, different OSM type remains');
