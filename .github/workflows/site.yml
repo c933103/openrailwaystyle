@@ -707,7 +707,9 @@ jobs:
         if: contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
         env:
           ATLAS_DPR: '2'
-        run: node scripts/check-station-viewport-growth-browser.mjs --canvas --firefox
+        run: |
+          node scripts/check-station-viewport-growth-browser.mjs --canvas --firefox
+          node scripts/check-station-viewport-growth-browser.mjs --canvas --firefox --healthy-midzoom
       - name: Run browser checks
         run: node scripts/run-browser-checks.mjs --concurrency 1 --label "$GROUP" $CHECKS
       - name: Save browser review

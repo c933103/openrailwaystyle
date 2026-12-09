@@ -38,7 +38,7 @@ export function compileFlatFrame(layers) {
     return compiled;
   });
   let priorDensity;
-  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,stationCoverage,stationGrowthFrame,styleZoom=camera.zoom} = {}) {
+  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,stationCoverage,stationLayerSelected,stationGrowthFrame,styleZoom=camera.zoom} = {}) {
     const unsupported = [];
     // Keep paint and layout sizes on the ground camera. A style filter
     // determines feature membership at the same zoom as its layer.
@@ -58,7 +58,8 @@ export function compileFlatFrame(layers) {
     };
     let stationGrowth=1;
     if(stationCoverage){
-      const expected=ordered.filter(l=>l.geometry&&l.visibleAt(styleZoom)&&STATION_GROWTH_LAYERS.has(l.id));
+      const expected=ordered.filter(l=>l.geometry&&l.visibleAt(styleZoom)
+        &&STATION_GROWTH_LAYERS.has(l.id)&&(!stationLayerSelected||stationLayerSelected(l.id)));
       const complete=expected.length&&expected.every(l=>stationCoverage(l.source));
       if(complete){
         // The target depends on the camera, style and actual selected decoded
