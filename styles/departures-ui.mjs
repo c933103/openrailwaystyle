@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261209-canvas-retention-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261209-touch-pan-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

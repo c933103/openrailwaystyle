@@ -993,6 +993,21 @@ function repairSymbolFadeRelease(source){
   return source;
 }
 
+// Only the initial motion should be classified as a tap. Once accepted,
+// preserve every relative move until the vendor's existing gesture reset.
+export const MAPLIBRE_TOUCH_PAN_EDITS = Object.freeze([
+  ['this._touches={},this._sum=new t.P(0,0)','this._touches={},this._sum=new t.P(0,0),this._atlasTouchPanMoved=false'],
+  ['this._sum._add(l),this._sum.mag()<this._clickTolerance?void 0:{around:r.div(n),panDelta:l}',
+   'this._sum._add(l),!this._atlasTouchPanMoved&&this._sum.mag()<this._clickTolerance?void 0:(this._atlasTouchPanMoved=true,{around:r.div(n),panDelta:l})'],
+]);
+function repairTouchPan(source) {
+  for(const [before,after] of MAPLIBRE_TOUCH_PAN_EDITS){
+    if(source.split(before).length!==2)throw new Error('Unexpected MapLibre touch pan path');
+    source=source.replace(before,()=>after);
+  }
+  return source;
+}
+
 export const MAPLIBRE_BACKPORT = Object.freeze({
   upstreamSha256: '45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb',
   previousSha256: 'a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed',
@@ -1001,17 +1016,20 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   atlas4Sha256: 'd0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150',
   atlas6Sha256: '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70',
   atlas6Target: 'vendor/maplibre-gl-5.24.0-atlas.6.js',
-  sha256: '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.7.js',
+  atlas7Sha256: '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',
+  atlas7Target: 'vendor/maplibre-gl-5.24.0-atlas.7.js',
+  sha256: '0a7df329c6638977194a0b8b342cd841c874876be3d0086e55a90a5eed8411e1',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.8.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
-  if ([MAPLIBRE_BACKPORT.atlas5Sha256, MAPLIBRE_BACKPORT.atlas6Sha256].includes(inputHash)) {
+  if ([MAPLIBRE_BACKPORT.atlas5Sha256, MAPLIBRE_BACKPORT.atlas6Sha256, MAPLIBRE_BACKPORT.atlas7Sha256].includes(inputHash)) {
     const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-    const patched=new TextEncoder().encode(repairSymbolFadeRelease(inputHash===MAPLIBRE_BACKPORT.atlas5Sha256?upgradeAtlas5Demand(source):source));
+    const atlas7=inputHash===MAPLIBRE_BACKPORT.atlas7Sha256?source:repairSymbolFadeRelease(inputHash===MAPLIBRE_BACKPORT.atlas5Sha256?upgradeAtlas5Demand(source):source);
+    const patched=new TextEncoder().encode(repairTouchPan(atlas7));
     if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
     return patched;
   }
@@ -1053,7 +1071,7 @@ export async function backportMapLibre524(bytes, subtle) {
     if (patchedSource.split(before).length !== 2) throw new Error('Unexpected MapLibre tile demand code');
     patchedSource = patchedSource.replace(before, () => after);
   }
-  const patched = new TextEncoder().encode(repairSymbolFadeRelease(patchedSource.replace('//# sourceMappingURL=maplibre-gl.js.map\n', '')));
+  const patched = new TextEncoder().encode(repairTouchPan(repairSymbolFadeRelease(patchedSource.replace('//# sourceMappingURL=maplibre-gl.js.map\n', ''))));
   if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
   return patched;
 }

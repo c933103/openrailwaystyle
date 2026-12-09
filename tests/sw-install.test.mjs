@@ -21,6 +21,12 @@ const legacyDistributions=new Map(BROWSER_LIBRARIES.map(library=>[
 
 const patchedMapLibre=Buffer.from(await backportMapLibre524(
   legacyDistributions.get('https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js').body,webcrypto.subtle));
+// Exact prior atlas.7 cache files are only accepted at their old URL.
+const atlas7MapLibre=Buffer.from(patchedMapLibre.toString('utf8')
+ .replace('this._touches={},this._sum=new t.P(0,0),this._atlasTouchPanMoved=false','this._touches={},this._sum=new t.P(0,0)')
+ .replace('this._sum._add(l),!this._atlasTouchPanMoved&&this._sum.mag()<this._clickTolerance?void 0:(this._atlasTouchPanMoved=true,{around:r.div(n),panDelta:l})',
+   'this._sum._add(l),this._sum.mag()<this._clickTolerance?void 0:{around:r.div(n),panDelta:l}'));
+assert.equal(createHash('sha256').update(atlas7MapLibre).digest('hex'),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038');
 const previousMapLibre=Buffer.from(legacyDistributions.get('https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js').body.toString('utf8')
   .replace('of e.attributes)d.isPossiblyDangerous','of Array.from(e.attributes))d.isPossiblyDangerous').replace('//# sourceMappingURL=maplibre-gl.js.map\n',''));
 // atlas.2 = atlas.1 plus the GeoJSON worker repair the current backport
@@ -88,6 +94,7 @@ function startWorker({version = 'new', fail = '', stores = new Map(), code = sou
     else counts.active++;
     counts.started++; counts.peak = Math.max(counts.peak, counts.active);
     const legacy=new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.7.js')
+      ? {body:atlas7MapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.8.js')
       ? {body:patchedMapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.3.js')
       ? {body:atlas3MapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.2.js')
       ? {body:priorMapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.1.js')
@@ -177,12 +184,12 @@ test('a staged Canvas renderer is available from the exact warm shell version of
 });
 
 test('a staged Canvas shell installs without either half of the WebGL pair but keeps common inputs strict',async()=>{
-  const worker = startWorker({canvasEntry:true,fail:'maplibre-gl-5.24.0-atlas.7.js'});
+  const worker = startWorker({canvasEntry:true,fail:'maplibre-gl-5.24.0-atlas.8.js'});
   await bounded(worker.lifecycle('install'));await worker.lifecycle('activate');
   worker.setOffline();
   assert.match(await (await worker.request('./',true)).text(),/data-flat-entry="staged"/);
   assert.match(await (await worker.request('vendor/flat-browser.js?v=new')).text(),/flat-browser/);
-  await assert.rejects(worker.request('vendor/maplibre-gl-5.24.0-atlas.7.js'));
+  await assert.rejects(worker.request('vendor/maplibre-gl-5.24.0-atlas.8.js'));
   await assert.rejects(worker.request('vendor/maplibre-gl-5.24.0.css'));
   const missing = startWorker({canvasEntry:true,fail:'pmtiles-4.2.1.js'});
   await assert.rejects(bounded(missing.lifecycle('install')), /truncated response/);
@@ -200,12 +207,12 @@ test('Canvas installation and navigation never fetch WebGL; an active WebGL page
   await bounded(worker.message('atlas:cache-webgl'));
   assert.equal(worker.requests.filter(url=>url.includes('maplibre-gl-')).length,2);
   worker.setOffline();
-  for(const asset of ['vendor/maplibre-gl-5.24.0-atlas.7.js','vendor/maplibre-gl-5.24.0.css']){
+  for(const asset of ['vendor/maplibre-gl-5.24.0-atlas.8.js','vendor/maplibre-gl-5.24.0.css']){
     assert.ok((await worker.request(asset)).ok,asset);
   }
 });
 
-for (const fail of ['map-model.mjs', 'flat-browser.js', 'maplibre-gl-5.24.0-atlas.7.js', 'maplibre-gl-5.24.0.css', 'pmtiles-4.2.1.js']) {
+for (const fail of ['map-model.mjs', 'flat-browser.js', 'maplibre-gl-5.24.0-atlas.8.js', 'maplibre-gl-5.24.0.css', 'pmtiles-4.2.1.js']) {
   test(`a truncated ${fail} response cannot publish or activate an incomplete shell`, async () => {
     const worker = startWorker({fail});
     await assert.rejects(bounded(worker.lifecycle('install')), /truncated response/);
@@ -490,8 +497,8 @@ test('first-party libraries install together and remain available offline with e
   await worker.lifecycle('activate');
   assert.ok(worker.requests.every(url => new URL(url).origin === new URL(scope).origin));
   worker.setOffline();
-  for (const path of ['vendor/maplibre-gl-5.24.0-atlas.7.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js']) {
-    const expected=path.endsWith('-atlas.7.js')?patchedMapLibre.toString('utf8'):`new: ${scope}${path}?v=new`;
+  for (const path of ['vendor/maplibre-gl-5.24.0-atlas.8.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js']) {
+    const expected=path.endsWith('-atlas.8.js')?patchedMapLibre.toString('utf8'):`new: ${scope}${path}?v=new`;
     assert.equal(await (await worker.request(path)).text(), expected);
     assert.equal(await (await worker.request(path+'?v=new')).text(), expected);
   }
@@ -550,7 +557,7 @@ for(const mode of ['tampered-bytes','crypto-unavailable'])test(`legacy cache mig
     else assert.equal(servedResponse.type,'error','serving must validate again before exposing the response');
   }
   next.setOffline();
-  assert.deepEqual(Buffer.from(await(await next.request('vendor/maplibre-gl-5.24.0-atlas.7.js')).arrayBuffer()),patchedMapLibre,'first-party installation remains independent of legacy recovery');
+  assert.deepEqual(Buffer.from(await(await next.request('vendor/maplibre-gl-5.24.0-atlas.8.js')).arrayBuffer()),patchedMapLibre,'first-party installation remains independent of legacy recovery');
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
 });
 
@@ -569,7 +576,7 @@ test('actual first-party worker migration serves fixed bytes to delayed old tabs
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
   const cache=next.stores.get(`atlas-shell-${generation}`);
   assert.ok(![...cache.keys()].some(url=>url.startsWith(scope+'vendor/maplibre-gl-5.24.0.js')),'original executable JS is not migrated');
-  cache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.7.js',new Response(Buffer.concat([patchedMapLibre,Buffer.from(' ')]),{headers:{'content-type':'text/javascript'}}));
+  cache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.8.js',new Response(Buffer.concat([patchedMapLibre,Buffer.from(' ')]),{headers:{'content-type':'text/javascript'}}));
   assert.equal((await next.request('vendor/maplibre-gl-5.24.0.js')).type,'error','modified legacy first-party bytes must not execute');
 });
 
@@ -1240,17 +1247,18 @@ test('warm reuse is serialized with two newer snapshots and never commits after 
 for(const [oldVersion,digest,oldCacheGeneration] of [
   [5,'d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c',123],
   [6,'8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70',125],
+  [7,'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',129],
 ])test(`a new Canvas shell preserves verified atlas.${oldVersion} for an offline old tab`,async()=>{
   const path=`vendor/maplibre-gl-5.24.0-atlas.${oldVersion}.js`,key=scope+path;
-  const oldBytes=Buffer.from('fixture: already-verified old WebGL renderer');
-  // Re-pin only the fixture renderer; the real prior digests stay fixed.
-  const code=source.replace(digest,
-    createHash('sha256').update(oldBytes).digest('hex'));
-  assert.notEqual(code,source);
+  const oldBytes=oldVersion===7?atlas7MapLibre:Buffer.from('fixture: already-verified old WebGL renderer');
+  // Use the exact currently deployed prior renderer in the atlas.7 case.
+  const fixtureDigest=createHash('sha256').update(oldBytes).digest('hex');
+  if(oldVersion===7)assert.equal(fixtureDigest,digest);
+  const code=oldVersion===7?source:source.replace(digest,fixtureDigest);
   const oldCache=new Map([[key,new Response(oldBytes,{headers:{'content-type':'application/javascript'}})]]);
   const worker=startWorker({code,stores:new Map([[`atlas-shell-${oldCacheGeneration}`,oldCache]]),canvasEntry:true});
   await bounded(worker.lifecycle('install'));await worker.lifecycle('activate');
-  assert.ok(!worker.requests.includes(scope+'vendor/maplibre-gl-5.24.0-atlas.7.js'),
+  assert.ok(!worker.requests.includes(scope+'vendor/maplibre-gl-5.24.0-atlas.8.js'),
     'a Canvas cold install must not fetch the optional newer renderer');
   worker.setOffline();
   assert.deepEqual(Buffer.from(await(await worker.request(path)).arrayBuffer()),oldBytes);
