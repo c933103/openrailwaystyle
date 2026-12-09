@@ -18,6 +18,7 @@ const server=createServer((req,res)=>{
 await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port+'/',assets=await rendererFixture(base);
 const lib=new URL((await readPackagedMapLibreAssets()).script,base).href;
+const refresh=process.argv.includes('--held-refresh');
 const atomic=process.argv.includes('--atomic-prototype');
 const prototype=process.argv.includes('--prototype')||atomic;
 const nativeFade=process.argv.includes('--native-fade');
@@ -53,6 +54,8 @@ const offscreen={...curated,geometry:{type:'Point',coordinates:cam.unproject([-7
 const otherAtProvider=point([566997280,'node'],[624,210],{...props([566997280,'node']),name:'Separate stop'});
 
 const shapes=[];
+let resumeRefresh,refreshStarts=0,refreshCompletes=0;
+const heldRefresh=new Promise(resolve=>{resumeRefresh=resolve;});
 const engine=process.argv.find(v=>v.startsWith('--engine='))?.slice(9)||'chromium';
 assert.ok(['chromium','webkit'].includes(engine));
 const errors=[];
@@ -81,11 +84,14 @@ try {
  await page.route(lib,r=>{const a=assets.get(lib);return r.fulfill(prototype?{...a,body:stationPlacementPrototype(a.body.toString('utf8'),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',{atomic,canonical})}:a);});
  const glyphs=await readFile('tests/fixtures/browser-glyphs/0-255.pbf');
  await page.route('https://glyph-fixture.invalid/**',r=>r.fulfill({contentType:'application/x-protobuf',body:glyphs}));
- await page.route('https://station-fixture.invalid/**',r=>{
+ await page.route('https://station-fixture.invalid/**',async r=>{
+  const revision=new URL(r.request().url()).searchParams.get('revision');
+  if(revision==='2'){refreshStarts++;await heldRefresh;refreshCompletes++;}
   const [z,x,y]=new URL(r.request().url()).pathname.slice(1).split('/').map(Number);
   const tile=tiles.getTile(z,x,y);
   const layer='standard_railway_text_stations_low';
-  const bytes=tile?.features.length?vtpbf.fromGeojsonVt({[layer]:tile}):new Uint8Array();
+  const withRevision=revision==='2'&&tile?{...tile,features:tile.features.map(f=>({...f,tags:{...f.tags,fixture_revision:'2'}}))}:tile;
+  const bytes=withRevision?.features.length?vtpbf.fromGeojsonVt({[layer]:withRevision}):new Uint8Array();
   const data=localizeTile(bytes,'en',{z,x,y});
   if(bytes.length)Object.values(readTile(data).layers).forEach(l=>{
    for(let n=0;n<l.length;n++){
@@ -151,10 +157,10 @@ try {
  const primary=String(providerPrimary[0]);
  const samePhysical=(t,id)=>t==='node'&&(id==='566997277'||id===primary);
  assert.equal(a.filter(([s,t,id])=>samePhysical(t,id)).length,1);
- async function change(data){await page.evaluate(name=>testMap.getSource('stationMajor').setData({type:'FeatureCollection',features:Array.isArray(window[name])?window[name]:[window[name]]}),data);await settle();}
+ async function change(data){await page.evaluate(name=>testMap.getSource('stationMajor').setData({type:'FeatureCollection',features:Array.isArray(window[name])?window[name]:[window[name]]}),data);await settle();if(nativeFade&&refresh)await page.waitForTimeout(700);}
  await change('curated');
  await page.waitForFunction(()=>labelWitness().some(([s])=>s==='stationMajor'),null,{timeout:10000});
- if(nativeFade&&prototype){
+ if(nativeFade&&prototype&&!refresh){
   await page.waitForFunction(()=>testMap.style.placement?.atlasSupersededStationLabels?.size>0);
   const probe=(ids)=>page.evaluate(ids=>{
    const p=testMap.style.placement;
@@ -180,6 +186,46 @@ try {
  } else {
  const b=await page.evaluate(()=>labelWitness()),hydratedInk=await ink();
  let afterReturn=null;
+ let refreshEvidence=null;
+ if(refresh){
+  await page.evaluate(()=>testMap.getSource('stationLow').setTiles(['https://station-fixture.invalid/{z}/{x}/{y}?revision=2']));
+  const startsDeadline=Date.now()+8000;
+  while(refreshStarts===0&&Date.now()<startsDeadline)await new Promise(resolve=>setTimeout(resolve,20));
+  assert.ok(refreshStarts>0,'the renderer must request the replacement vector tile, not reuse its existing tile');
+  assert.equal(refreshCompletes,0);
+  const during=await ink();
+  let pendingFallback=null,pendingRestored=null;
+  try{
+   assert.ok(during.curated>12&&(expectDuplicate?during.provider>12:during.provider===0),JSON.stringify(during));
+   await page.evaluate(()=>testMap.getSource('stationMajor').setData({type:'FeatureCollection',features:[window.unnamed]}));
+   await page.waitForFunction(id=>labelWitness().some(([s,t,i])=>s==='stationLow'&&t==='node'&&i===id)&&!labelWitness().some(([s])=>s==='stationMajor'),primary,{timeout:5000});
+   if(nativeFade)await page.waitForTimeout(700);
+   pendingFallback=await ink();
+   assert.ok(pendingFallback.provider>12&&pendingFallback.curated===0,JSON.stringify(pendingFallback));
+   await page.evaluate(()=>testMap.getSource('stationMajor').setData({type:'FeatureCollection',features:[window.curated]}));
+   await page.waitForFunction(()=>labelWitness().some(([s])=>s==='stationMajor'),null,{timeout:5000});
+   if(nativeFade)await page.waitForTimeout(700);
+   pendingRestored=await ink();
+   assert.ok(pendingRestored.curated>12&&(expectDuplicate?pendingRestored.provider>12:pendingRestored.provider===0),JSON.stringify(pendingRestored));
+   assert.equal(refreshCompletes,0);
+  }finally{resumeRefresh();}
+  await settle();
+  const replacementFeatures=await page.evaluate(()=>testMap.querySourceFeatures('stationLow',{sourceLayer:'standard_railway_text_stations_low'}).filter(f=>f.properties.fixture_revision==='2').length);
+  assert.ok(replacementFeatures>0,'distinct replacement PBF was decoded by the renderer');
+  const after=await ink(), refreshed=await page.evaluate(()=>labelWitness());
+  assert.ok(refreshCompletes>0);
+  assert.ok(after.curated>12&&(expectDuplicate?after.provider>12:after.provider===0),JSON.stringify(after));
+  assert.equal(refreshed.filter(([,t,id])=>samePhysical(t,id)).length,expectDuplicate?2:1);
+  assert.ok(refreshed.some(([,t,id])=>t==='way'&&id==='566997277'));
+  assert.ok(refreshed.some(([,t,id])=>t==='node'&&id==='566997278'));
+  await change('unnamed');
+  await page.waitForFunction(id=>labelWitness().some(([s,t,i])=>s==='stationLow'&&t==='node'&&i===id),primary);
+  if(nativeFade)await page.waitForTimeout(700);
+  const restored=await ink();
+  assert.ok(restored.provider>12&&restored.curated===0,JSON.stringify(restored));
+  await change('curated');
+  refreshEvidence={refreshStarts,refreshCompletes,replacementFeatures,during,pendingFallback,pendingRestored,after,restored,refreshed};
+ }
  if(secondViewport){
   // Cross the actual normal-provider label threshold before returning.
   await page.evaluate(()=>{const c=testMap.getCenter();testMap.jumpTo({center:[c.lng+0.45,c.lat+0.12],zoom:5.75});});
@@ -223,7 +269,7 @@ try {
  await page.waitForFunction(id=>!labelWitness().some(([,t,i])=>t==='node'&&i===id),primary,{timeout:10000});
  const staticSuppression=await page.evaluate(()=>({names:labelWitness(),independentPoint:testMap.queryRenderedFeatures({layers:['station-world-dots']}).length}));
  assert.ok(staticSuppression.independentPoint>0);
- console.log(JSON.stringify({prerequisite:'only packaged MapLibre plus exact production style filters, not full app',canonical,explicit,conflict,alias,engine,workerBlobs,shapes,zoom:z,pendingInk,hydratedInk,afterReturn,pending:a,hydrated:b,rollback:c,
+ console.log(JSON.stringify({prerequisite:'only packaged MapLibre plus exact production style filters, not full app',canonical,explicit,conflict,alias,engine,workerBlobs,shapes,zoom:z,pendingInk,hydratedInk,afterReturn,refreshEvidence,pending:a,hydrated:b,rollback:c,
   worldMarkerRendered:circles,stale,blocked,hydratedWitness,offscreenWitness,staticSuppression}));
  if(!process.argv.includes('--evidence')){
   assert.equal(b.filter(([s,t,id])=>samePhysical(t,id)).length,conflict||expectDuplicate?2:1,
@@ -235,4 +281,4 @@ try {
  }
  assert.deepEqual(errors,[],'browser must paint without page errors');
  if(engine==='webkit')assert.ok(workerBlobs>0,'WebKit isolated worker bytes were exercised');
-} finally {try{await browser?.close();}finally{await new Promise(resolve=>server.close(resolve));}}
+} finally {resumeRefresh();try{await browser?.close();}finally{await new Promise(resolve=>server.close(resolve));}}

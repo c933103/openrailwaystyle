@@ -59,6 +59,10 @@ jobs:
           case_run native-fade --atomic-prototype --canonical --native-fade
           case_run explicit-control --atomic-prototype --explicit
           case_run threshold-return --atomic-prototype --canonical --second-viewport
+          case_run held-refresh-stock --expect-duplicate --held-refresh
+          case_run held-refresh-exact --atomic-prototype --canonical --held-refresh
+          case_run held-refresh-alias --atomic-prototype --canonical --alias --held-refresh
+          case_run held-refresh-fade --atomic-prototype --canonical --native-fade --held-refresh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
