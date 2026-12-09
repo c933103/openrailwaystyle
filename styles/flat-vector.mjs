@@ -8,18 +8,35 @@ export function createFlatVectorLayerCache(maxUnits = 65536) {
   if (!Number.isSafeInteger(maxUnits) || maxUnits < 0)
     throw new RangeError('Invalid Canvas vector cache budget');
   const lru = new Set();
-  let used = 0;
+  let used=0, frameIdentity;
+  let current=new Set(), previous=new Set(), currentUnits=0, previousUnits=0;
+  const markPaint = entry => {
+    if(current.has(entry))return;
+    if(previous.delete(entry))previousUnits-=entry.units;
+    current.add(entry);
+    currentUnits+=entry.units;
+  };
   const drop = entry => {
     lru.delete(entry);
     entry.layers.delete(entry.name);
     used -= entry.units;
+    if(current.delete(entry))currentUnits-=entry.units;
+    if(previous.delete(entry))previousUnits-=entry.units;
   };
   return {
-    read(layers, name, decode) {
+    read(layers, name, decode, frame) {
+      if(frame!==undefined&&frame!==frameIdentity) {
+        frameIdentity=frame;
+        previous=current;
+        previousUnits=currentUnits;
+        current=new Set();
+        currentUnits=0;
+      }
       const prior = layers.get(name);
       if (prior) {
         lru.delete(prior);
         lru.add(prior);
+        if(frame!==undefined)markPaint(prior);
         return prior.features;
       }
       const features = decode();
@@ -34,11 +51,27 @@ export function createFlatVectorLayerCache(maxUnits = 65536) {
         if (units > maxUnits) return features;
       }
       if (!features.length || units > maxUnits) return features;
-      while (used + units > maxUnits) drop(lru.values().next().value);
+      if(used+units>maxUnits) {
+        // A repeating draw is an ordered scan, not a series of independent
+        // reads. In an over-budget view, strict LRU can evict every resident
+        // layer before its next draw. Protect current/previous-frame ink;
+        // inspector reads do not refresh a paint epoch or evict warm ink.
+        // Plan eviction before committing it: a miss that still cannot fit
+        // must not evict a cold entry as a side effect.
+        // Check fit before iterating, even if there are many warm entries;
+        // a bypass cannot evict a fraction of an insufficient cold set.
+        if(currentUnits+previousUnits+units>maxUnits)return features;
+        for(const entry of lru) {
+          if(current.has(entry)||previous.has(entry))continue;
+          drop(entry);
+          if(used+units<=maxUnits)break;
+        }
+      }
       const entry = {layers,name,features,units};
       layers.set(name,entry);
       lru.add(entry);
       used += units;
+      if(frame!==undefined)markPaint(entry);
       return features;
     },
     clear(layers) {
@@ -55,7 +88,7 @@ export function flatVectorTile(data, cache) {
   const cached = new Map();
   let retired = false;
   return {
-    layer(name) {
+    layer(name,frame) {
       const layer = Object.hasOwn(tile?.layers ?? {}, name) ? tile.layers[name] : null;
       if (!layer) return [];
       const decode = () => Array.from({length: layer.length}, (_, index) => {
@@ -63,7 +96,7 @@ export function flatVectorTile(data, cache) {
         return {id: feature.id, type: feature.type, properties: feature.properties,
           extent: feature.extent, paths: feature.loadGeometry()};
       });
-      return cache && !retired ? cache.read(cached,name,decode) : decode();
+      return cache && !retired ? cache.read(cached,name,decode,frame) : decode();
     },
     release() {
       retired = true;
