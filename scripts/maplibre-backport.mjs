@@ -15,6 +15,7 @@ export async function verifyMapLibreBackportSource(root = 'node_modules/maplibre
     'a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901');
   const map = JSON.parse(mapBytes), index = map.sources.indexOf('../src/util/dom.ts');
   const demandSources = [
+    ['src/ui/handler/touch_pan.ts', '84eb2ada1ea6bc247fbd1afcaaf8138024b3108a78b10bc061d13d4aa8898f6d'],
     ['src/source/vector_tile_source.ts', '56c194decefe9278c8ad7d12529ce505b06730ee7ce79d83c4ad17b8a64966e5'],
     ['src/source/vector_tile_worker_source.ts', 'abf4253185c46ed604b46d6ffc7e499a2997d091a3a848e8b5d942b1047d30ef'],
     ['src/style/style.ts', 'd7c145463897f3a07cb379c5d29df18c2793ffa359eccf70ee8b03e7f83816d8'],
