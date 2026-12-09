@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261209-curated-station-caption-1';
+import {SEARCH_API} from './map-model.mjs?v=20261209-canvas-retention-1';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
