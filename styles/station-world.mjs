@@ -3,6 +3,7 @@
 // Source: station-points-data, built by station-overview.mjs and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
 import {createBundleReader} from './tile-bundles.mjs?v=20261209-viewport-station-growth-1';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261209-viewport-station-growth-1';
 import {stationMarkerDiameter} from './map-model.mjs?v=20261209-viewport-station-growth-1';
 import {STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './station-viewport-growth.mjs';
 export {nextStationGrowth} from './station-viewport-growth.mjs';
@@ -40,7 +41,16 @@ export function measureWebglStationGrowth(map, layers, zoom) {
   const present=Array.from(layers).filter(l=>l.type==='circle'&&STATION_GROWTH_LAYERS.has(l.id)
     && map.getLayoutProperty(l.id,'visibility')!=='none'
     && (l.minzoom??-Infinity)<=zoom&&zoom<(l.maxzoom??Infinity));
-  if(!present.length||present.some(l=>!map.isSourceLoaded(l.source)))return 1;
+  if(!present.length)return 1;
+  for(const source of new Set(present.map(l=>l.source))){
+    if(!map.isSourceLoaded(source))return 1;
+    // MapLibre's public loaded flag means there are no outstanding requests;
+    // a terminal tile error also counts as loaded. Never infer low density
+    // from missing coverage or substitute/retained detail.
+    const inventory=activeWebglSourceTiles(map,source);
+    if(!inventory?.length||inventory.some(tile=>!tile
+      ||!tile.holdingForSymbolFade?.()&&(tile.aborted||tile.state!=='loaded')))return 1;
+  }
   const canvas=map.getCanvas(), rect=canvas.getBoundingClientRect();
   if(!rect.width||!rect.height||!canvas.clientWidth||!canvas.clientHeight)return 1;
   const sx=rect.width/canvas.clientWidth,sy=rect.height/canvas.clientHeight;

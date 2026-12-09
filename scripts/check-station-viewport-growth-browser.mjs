@@ -17,7 +17,15 @@ const worlds=[
  {name:'sparse',center:[4.5,8],pixels:[[214,220],[430,320],[640,415]]},
  {name:'mixed',center:[7.5,8],pixels:[[214,220],[221,223],[430,320],[640,415],[750,450]]},
 ];
-const geometry=worlds.flatMap(({center,pixels},j)=>{
+// A required detail tile at the western edge is unavailable. Its close
+// pair is also absent from the stale coarser fallback, not an empty tile.
+const partial={name:'partial',center:[7.5,10],pixels:[[28,220],[35,223],[430,320],[640,415],[750,450]]};
+const camera=flatCamera({center:partial.center,zoom:z,...viewport});
+const [failureLon,failureLat]=camera.unproject(partial.pixels[0]);
+const failedTile=[16,Math.floor((failureLon+180)*65536/360),
+ Math.floor((1-Math.asinh(Math.tan(failureLat*Math.PI/180))/Math.PI)*32768)].join('/');
+const partialIds=partial.pixels.slice(2).map((_,i)=>'node-'+(1062+i));
+const geometry=[...worlds,partial].flatMap(({center,pixels},j)=>{
  const camera=flatCamera({center,zoom:z,...viewport});
  return pixels.map((pixel,i)=>({
   type:'Feature',id:1000+j*20+i,properties:{id:'node-'+(1000+j*20+i),feature:'station',name:'fixture'},
@@ -25,11 +33,12 @@ const geometry=worlds.flatMap(({center,pixels},j)=>{
  }));
 });
 const layer='standard_railway_text_stations';
-const index=geojsonvt({type:'FeatureCollection',features:geometry},{maxZoom:16,indexMaxZoom:8,indexMaxPoints:0,buffer:64});
+const index=geojsonvt({type:'FeatureCollection',features:geometry.filter(f=>f.id!==1060&&f.id!==1061)},{maxZoom:16,indexMaxZoom:8,indexMaxPoints:0,buffer:64});
 const root=process.env.ATLAS_STATION_STYLE_DIR||'styles';
 const style=JSON.parse(await readFile(root+'/world.style.json','utf8'));
 const preview=createPreviewServer({root});
 style.layers.find(l=>l.id===label).source=source;
+let failureCount=0;
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://127.0.0.1/').pathname;
  if(path==='/world.style.json'){
@@ -37,6 +46,10 @@ const server=createServer((req,res)=>{
   return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(style));
  }
  if(path.startsWith('/'+layer+'/')){
+  if(path.startsWith('/'+layer+'/'+failedTile)){
+   failureCount++;
+   return res.writeHead(503,{'content-type':'text/plain'}).end('synthetic required tile failure');
+  }
   const tile=ormVectorFixture(path,{[layer]:index});
   return res.writeHead(200,{'content-type':tile.contentType}).end(tile.body);
  }
@@ -81,7 +94,9 @@ try{
   }
   const m=window.densityFixtureMap;
   if(!m||!m.getLayer(label))return null;
-  const found=new Set(m.queryRenderedFeatures({layers:[label]}).map(v=>v.properties.id)).size;
+  const ids=[...new Set(m.queryRenderedFeatures({layers:[label]}).map(v=>v.properties.id))];
+  const found=ids.length;
+  if(w.expectedIds&&(!w.expectedIds.every(id=>ids.includes(id))||!m.isSourceLoaded('fixtureDensity')))return null;
   return {dots:Array(found).fill(2*(m.getPaintProperty(label,'circle-radius')+m.getPaintProperty(label,'circle-stroke-width'))),found};
  },[canvas,label,macro]);
  const targetWidth=growth=>stationMarkerDiameter('infrastructure',z)*growth;
@@ -166,6 +181,29 @@ try{
  await navigate(mixedWorld.center);
  const dragReturn=await waitWidth(mixedWorld,targetWidth(1));
  panResults.push({view:'drag-back',...dragReturn});
+ // An "idle"/loaded signal with missing tiles is not full coverage. The
+ // surviving authoritative points must keep their line-width marker paint.
+ await navigate(partial.center);
+ await page.waitForFunction(()=>location.hash.includes('/10/'));
+ for(let n=0;!failureCount&&n<100;n++)await page.waitForTimeout(100);
+ assert.ok(failureCount>0,'the unavailable required detail tile was not requested');
+ const expectedPartial={...partial,pixels:partial.pixels.slice(2),expectedIds:partialIds};
+ await waitWidth(expectedPartial,targetWidth(1));
+ // Continue observing after the first compact frame: the regression only
+ // expands once the renderer reports the errored tile as settled.
+ let partialReceipt;
+ for(let i=0;i<16;i++){
+  await page.waitForTimeout(80);
+  partialReceipt=await read(expectedPartial);
+  assert.ok(partialReceipt?.dots.every(x=>x!=null&&Math.abs(x-targetWidth(1))<.12),
+   JSON.stringify({view:'terminal-tile-must-not-grow',failureCount,partialReceipt}));
+ }
+ panResults.push({view:'failed-coverage',failureCount,...partialReceipt});
+ const sparseWorld=worlds.find(w=>w.name==='sparse');
+ await navigate(sparseWorld.center);
+ const recovered=await waitWidth({...sparseWorld,expectedIds:sparseWorld.pixels.map((_,i)=>'node-'+(1020+i))},targetWidth(baseline?1:1.8));
+ panResults.push({view:'failed-tile-no-longer-required',...recovered});
+
  const [dense,sparse,mixed]=results.map(r=>r.pixel.width);
  assert.ok(Math.abs(mixed-dense)<=1,JSON.stringify(results));
  assert.ok(baseline?Math.abs(sparse-dense)<=1:sparse-dense>=2,JSON.stringify(results));
