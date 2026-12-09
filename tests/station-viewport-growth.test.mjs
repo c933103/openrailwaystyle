@@ -49,12 +49,24 @@ test('zoom/additional-detail scale is converted to CSS before density is sampled
    {properties:{id:'node-1'},geometry:{type:'Point',coordinates:[30/scale,20/scale]}},
    {properties:{id:'node-2'},geometry:{type:'Point',coordinates:[46/scale,20/scale]}},
   ];
+  const source={}; let tiles=[{state:'loaded'}];
+  const manager={getSource:()=>source,getIds:()=>tiles.map((_,i)=>i),getTileByID:i=>tiles[i]};
   const map={
+   style:{tileManagers:{stations:manager}},getSource:()=>source,
    getLayoutProperty:()=>'visible',isSourceLoaded:()=>true,
    getCanvas:()=>({clientWidth:W/scale,clientHeight:H/scale,getBoundingClientRect:()=>({width:W,height:H})}),
    project:([x,y])=>({x,y}),queryRenderedFeatures:()=>fixture,
   };
   assert.equal(measureWebglStationGrowth(map,[paint],14),g([p('node/1',30,20),p('node/2',46,20)]));
+  for(const unavailable of [{state:'errored'},{state:'loading'},{state:'loaded',aborted:true},undefined]){
+   tiles=[{state:'loaded'},unavailable];
+   assert.equal(measureWebglStationGrowth(map,[paint],14),1);
+  }
+  // Retiring the failed tile changes the applicable selection, not the source.
+  tiles=[{state:'loaded'}];
+  assert.equal(measureWebglStationGrowth(map,[paint],14),g([p('node/1',30,20),p('node/2',46,20)]));
+  manager.getSource=()=>({});
+  assert.equal(measureWebglStationGrowth(map,[paint],14),1,'a replaced source is not coverage evidence');
   map.isSourceLoaded=()=>false;
   assert.equal(measureWebglStationGrowth(map,[paint],14),1);
  }

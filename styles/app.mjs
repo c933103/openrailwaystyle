@@ -2547,8 +2547,16 @@ async function initialize() {
   updateWatchedStationSources();
   map.on('moveend',refreshAfterStationRender);
   map.on('style.load',updateWatchedStationSources);
-  map.on('sourcedata',e=>{
+  const refreshChangedStationTiles=e=>{
     if(watchedStationSources.has(e.sourceId))refreshAfterStationRender();
+  };
+  map.on('sourcedata',refreshChangedStationTiles);
+  map.on('sourcedataloading',refreshChangedStationTiles);
+  map.on('error',e=>{
+    if(watchedStationSources.has(e.sourceId)&&e.error?.name!=='AbortError'){
+      refreshAfterStationRender();
+      map.triggerRepaint();
+    }
   });
   map.on('remove',()=>{if(stationGrowthFrame)cancelAnimationFrame(stationGrowthFrame);});
   // MapLibre replaces the painter when WebGL recovers. Its public event is
