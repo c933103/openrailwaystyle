@@ -1,0 +1,1651 @@
+{
+ "stock": {
+  "mode": "stock",
+  "engine": "chromium",
+  "samples": [
+   {
+    "centre": 40,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 299,
+      "right": 338,
+      "ink": 144
+     },
+     {
+      "left": 887,
+      "right": 927,
+      "ink": 150
+     }
+    ],
+    "provider": [
+     {
+      "left": 342,
+      "right": 381,
+      "ink": 142
+     },
+     {
+      "left": 930,
+      "right": 969,
+      "ink": 150
+     }
+    ],
+    "providers": [],
+    "claims": [],
+    "handoffs": []
+   },
+   {
+    "centre": 0,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 364,
+      "right": 404,
+      "ink": 141
+     },
+     {
+      "left": 952,
+      "right": 992,
+      "ink": 142
+     }
+    ],
+    "provider": [
+     {
+      "left": 407,
+      "right": 446,
+      "ink": 140
+     },
+     {
+      "left": 995,
+      "right": 1034,
+      "ink": 143
+     }
+    ],
+    "providers": [],
+    "claims": [],
+    "handoffs": []
+   },
+   {
+    "centre": -40,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 430,
+      "right": 469,
+      "ink": 149
+     },
+     {
+      "left": 1018,
+      "right": 1057,
+      "ink": 152
+     }
+    ],
+    "provider": [
+     {
+      "left": 472,
+      "right": 512,
+      "ink": 146
+     },
+     {
+      "left": 1060,
+      "right": 1100,
+      "ink": 138
+     }
+    ],
+    "providers": [],
+    "claims": [],
+    "handoffs": []
+   },
+   {
+    "centre": 180,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 70,
+      "right": 110,
+      "ink": 138
+     },
+     {
+      "left": 658,
+      "right": 698,
+      "ink": 140
+     },
+     {
+      "left": 1247,
+      "right": 1286,
+      "ink": 140
+     }
+    ],
+    "provider": [
+     {
+      "left": 113,
+      "right": 152,
+      "ink": 151
+     },
+     {
+      "left": 701,
+      "right": 740,
+      "ink": 134
+     },
+     {
+      "left": 1289,
+      "right": 1328,
+      "ink": 143
+     }
+    ],
+    "providers": [],
+    "claims": [],
+    "handoffs": []
+   },
+   {
+    "centre": 40,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 299,
+      "right": 338,
+      "ink": 144
+     },
+     {
+      "left": 887,
+      "right": 927,
+      "ink": 150
+     }
+    ],
+    "provider": [
+     {
+      "left": 342,
+      "right": 381,
+      "ink": 142
+     },
+     {
+      "left": 930,
+      "right": 969,
+      "ink": 150
+     }
+    ],
+    "providers": [],
+    "claims": [],
+    "handoffs": []
+   }
+  ],
+  "fallback": {
+   "centre": 0,
+   "zoom": 0.2,
+   "worldWidth": 588.133557758482,
+   "curated": [],
+   "provider": [
+    {
+     "left": 407,
+     "right": 446,
+     "ink": 140
+    },
+    {
+     "left": 995,
+     "right": 1034,
+     "ink": 143
+    }
+   ],
+   "providers": [],
+   "claims": [],
+   "handoffs": []
+  },
+  "restored": {
+   "centre": 0,
+   "zoom": 0.2,
+   "worldWidth": 588.133557758482,
+   "curated": [
+    {
+     "left": 364,
+     "right": 404,
+     "ink": 141
+    },
+    {
+     "left": 952,
+     "right": 992,
+     "ink": 142
+    }
+   ],
+   "provider": [
+    {
+     "left": 407,
+     "right": 446,
+     "ink": 140
+    },
+    {
+     "left": 995,
+     "right": 1034,
+     "ink": 143
+    }
+   ],
+   "providers": [],
+   "claims": [],
+   "handoffs": []
+  },
+  "requests": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "viewport": {
+  "mode": "viewport",
+  "engine": "chromium",
+  "samples": [
+   {
+    "centre": 40,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 299,
+      "right": 338,
+      "ink": 144
+     },
+     {
+      "left": 887,
+      "right": 927,
+      "ink": 150
+     }
+    ],
+    "provider": [],
+    "providers": [],
+    "claims": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ],
+    "handoffs": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ]
+   },
+   {
+    "centre": 0,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 364,
+      "right": 404,
+      "ink": 141
+     },
+     {
+      "left": 952,
+      "right": 992,
+      "ink": 142
+     }
+    ],
+    "provider": [
+     {
+      "left": 995,
+      "right": 1034,
+      "ink": 143
+     }
+    ],
+    "providers": [
+     "1/en/node-566997277"
+    ],
+    "claims": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ],
+    "handoffs": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ]
+   },
+   {
+    "centre": -40,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 430,
+      "right": 469,
+      "ink": 149
+     },
+     {
+      "left": 1018,
+      "right": 1057,
+      "ink": 152
+     }
+    ],
+    "provider": [],
+    "providers": [],
+    "claims": [
+     "0/en/node-566997277",
+     "1/en/node-566997277"
+    ],
+    "handoffs": [
+     "0/en/node-566997277",
+     "1/en/node-566997277"
+    ]
+   },
+   {
+    "centre": 180,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 70,
+      "right": 110,
+      "ink": 138
+     },
+     {
+      "left": 658,
+      "right": 698,
+      "ink": 140
+     },
+     {
+      "left": 1247,
+      "right": 1286,
+      "ink": 140
+     }
+    ],
+    "provider": [],
+    "providers": [],
+    "claims": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277",
+     "1/en/node-566997277"
+    ],
+    "handoffs": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277",
+     "1/en/node-566997277"
+    ]
+   },
+   {
+    "centre": 40,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 299,
+      "right": 338,
+      "ink": 144
+     },
+     {
+      "left": 887,
+      "right": 927,
+      "ink": 150
+     }
+    ],
+    "provider": [],
+    "providers": [],
+    "claims": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ],
+    "handoffs": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ]
+   }
+  ],
+  "fallback": {
+   "centre": 0,
+   "zoom": 0.2,
+   "worldWidth": 588.133557758482,
+   "curated": [],
+   "provider": [
+    {
+     "left": 407,
+     "right": 446,
+     "ink": 140
+    },
+    {
+     "left": 995,
+     "right": 1034,
+     "ink": 143
+    }
+   ],
+   "providers": [
+    "0/en/node-566997277",
+    "1/en/node-566997277"
+   ],
+   "claims": [],
+   "handoffs": []
+  },
+  "restored": {
+   "centre": 0,
+   "zoom": 0.2,
+   "worldWidth": 588.133557758482,
+   "curated": [
+    {
+     "left": 364,
+     "right": 404,
+     "ink": 141
+    },
+    {
+     "left": 952,
+     "right": 992,
+     "ink": 142
+    }
+   ],
+   "provider": [
+    {
+     "left": 995,
+     "right": 1034,
+     "ink": 143
+    }
+   ],
+   "providers": [
+    "1/en/node-566997277"
+   ],
+   "claims": [
+    "-1/en/node-566997277",
+    "0/en/node-566997277"
+   ],
+   "handoffs": [
+    "-1/en/node-566997277",
+    "0/en/node-566997277"
+   ]
+  },
+  "requests": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "nearest": {
+  "mode": "nearest",
+  "engine": "chromium",
+  "samples": [
+   {
+    "centre": 40,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 299,
+      "right": 338,
+      "ink": 144
+     },
+     {
+      "left": 887,
+      "right": 927,
+      "ink": 150
+     }
+    ],
+    "provider": [],
+    "providers": [],
+    "claims": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ],
+    "handoffs": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ]
+   },
+   {
+    "centre": 0,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 364,
+      "right": 404,
+      "ink": 141
+     },
+     {
+      "left": 952,
+      "right": 992,
+      "ink": 142
+     }
+    ],
+    "provider": [],
+    "providers": [],
+    "claims": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ],
+    "handoffs": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ]
+   },
+   {
+    "centre": -40,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 430,
+      "right": 469,
+      "ink": 149
+     },
+     {
+      "left": 1018,
+      "right": 1057,
+      "ink": 152
+     }
+    ],
+    "provider": [],
+    "providers": [],
+    "claims": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ],
+    "handoffs": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ]
+   },
+   {
+    "centre": 180,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 70,
+      "right": 110,
+      "ink": 138
+     },
+     {
+      "left": 658,
+      "right": 698,
+      "ink": 140
+     },
+     {
+      "left": 1247,
+      "right": 1286,
+      "ink": 140
+     }
+    ],
+    "provider": [],
+    "providers": [],
+    "claims": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277",
+     "1/en/node-566997277"
+    ],
+    "handoffs": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277",
+     "1/en/node-566997277"
+    ]
+   },
+   {
+    "centre": 40,
+    "zoom": 0.2,
+    "worldWidth": 588.133557758482,
+    "curated": [
+     {
+      "left": 299,
+      "right": 338,
+      "ink": 144
+     },
+     {
+      "left": 887,
+      "right": 927,
+      "ink": 150
+     }
+    ],
+    "provider": [],
+    "providers": [],
+    "claims": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ],
+    "handoffs": [
+     "-1/en/node-566997277",
+     "0/en/node-566997277"
+    ]
+   }
+  ],
+  "fallback": {
+   "centre": 0,
+   "zoom": 0.2,
+   "worldWidth": 588.133557758482,
+   "curated": [],
+   "provider": [
+    {
+     "left": 407,
+     "right": 446,
+     "ink": 140
+    },
+    {
+     "left": 995,
+     "right": 1034,
+     "ink": 143
+    }
+   ],
+   "providers": [],
+   "claims": [],
+   "handoffs": []
+  },
+  "restored": {
+   "centre": 0,
+   "zoom": 0.2,
+   "worldWidth": 588.133557758482,
+   "curated": [
+    {
+     "left": 364,
+     "right": 404,
+     "ink": 141
+    },
+    {
+     "left": 952,
+     "right": 992,
+     "ink": 142
+    }
+   ],
+   "provider": [],
+   "providers": [],
+   "claims": [
+    "-1/en/node-566997277",
+    "0/en/node-566997277"
+   ],
+   "handoffs": [
+    "-1/en/node-566997277",
+    "0/en/node-566997277"
+   ]
+  },
+  "requests": [
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0
+   ]
+  ]
+ },
+ "stationRegression": {
+  "exact": {
+   "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+   "canonical": true,
+   "explicit": false,
+   "conflict": false,
+   "alias": false,
+   "engine": "chromium",
+   "workerBlobs": 0,
+   "shapes": [
+    {
+     "id": "node-566997277-train-station",
+     "typedFields": [
+      null,
+      null
+     ],
+     "language": "en"
+    }
+   ],
+   "zoom": 6.7,
+   "pendingInk": {
+    "provider": 263,
+    "curated": 0
+   },
+   "hydratedInk": {
+    "provider": 0,
+    "curated": 252
+   },
+   "afterReturn": null,
+   "refreshEvidence": null,
+   "wrapEvidence": null,
+   "pending": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "hydrated": [
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ],
+    [
+     "stationMajor",
+     "node",
+     "566997277"
+    ],
+    [
+     "witness",
+     "node",
+     "566997280"
+    ]
+   ],
+   "rollback": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "worldMarkerRendered": 1,
+   "stale": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ]
+   ],
+   "blocked": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ]
+   ],
+   "hydratedWitness": 1,
+   "offscreenWitness": 0,
+   "staticSuppression": {
+    "names": [
+     [
+      "stationLow",
+      "node",
+      "566997278"
+     ],
+     [
+      "stationLow",
+      "way",
+      "566997277"
+     ],
+     [
+      "witness",
+      "node",
+      "566997280"
+     ]
+    ],
+    "independentPoint": 1
+   }
+  },
+  "alias": {
+   "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+   "canonical": true,
+   "explicit": false,
+   "conflict": false,
+   "alias": true,
+   "engine": "chromium",
+   "workerBlobs": 0,
+   "shapes": [
+    {
+     "id": "node-566997279-train-station",
+     "typedFields": [
+      null,
+      null
+     ],
+     "language": "en"
+    }
+   ],
+   "zoom": 6.7,
+   "pendingInk": {
+    "provider": 263,
+    "curated": 0
+   },
+   "hydratedInk": {
+    "provider": 0,
+    "curated": 252
+   },
+   "afterReturn": null,
+   "refreshEvidence": null,
+   "wrapEvidence": null,
+   "pending": [
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997279"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "hydrated": [
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ],
+    [
+     "stationMajor",
+     "node",
+     "566997277"
+    ],
+    [
+     "witness",
+     "node",
+     "566997280"
+    ]
+   ],
+   "rollback": [
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997279"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "worldMarkerRendered": 1,
+   "stale": [
+    [
+     "stationLow",
+     "node",
+     "566997279"
+    ]
+   ],
+   "blocked": [
+    [
+     "stationLow",
+     "node",
+     "566997279"
+    ]
+   ],
+   "hydratedWitness": 1,
+   "offscreenWitness": 0,
+   "staticSuppression": {
+    "names": [
+     [
+      "stationLow",
+      "node",
+      "566997278"
+     ],
+     [
+      "stationLow",
+      "way",
+      "566997277"
+     ],
+     [
+      "witness",
+      "node",
+      "566997280"
+     ]
+    ],
+    "independentPoint": 1
+   }
+  },
+  "seam": {
+   "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+   "canonical": true,
+   "explicit": false,
+   "conflict": false,
+   "alias": false,
+   "engine": "chromium",
+   "workerBlobs": 0,
+   "shapes": [
+    {
+     "id": "node-566997277-train-station",
+     "typedFields": [
+      null,
+      null
+     ],
+     "language": "en"
+    }
+   ],
+   "zoom": 6.7,
+   "pendingInk": {
+    "provider": 251,
+    "curated": 0
+   },
+   "hydratedInk": {
+    "provider": 0,
+    "curated": 256
+   },
+   "afterReturn": null,
+   "refreshEvidence": null,
+   "wrapEvidence": {
+    "canonicalSourceLongitudes": [
+     178.56505313304456,
+     -179.07470235870568
+    ],
+    "tileKeys": [
+     "6/0/21",
+     "6/0/22",
+     "6/63/21",
+     "6/63/22"
+    ],
+    "seamSamples": [
+     {
+      "requested": [
+       180.15,
+       6.83
+      ],
+      "lng": 180.15,
+      "zoom": 6.83,
+      "rows": [
+       [
+        "stationLow",
+        "node",
+        "566997278"
+       ],
+       [
+        "stationLow",
+        "way",
+        "566997277"
+       ],
+       [
+        "stationMajor",
+        "node",
+        "566997277"
+       ],
+       [
+        "witness",
+        "node",
+        "566997280"
+       ]
+      ],
+      "dot": 1
+     },
+     {
+      "requested": [
+       -179.85,
+       6.83
+      ],
+      "lng": -179.85,
+      "zoom": 6.83,
+      "rows": [
+       [
+        "stationLow",
+        "node",
+        "566997278"
+       ],
+       [
+        "stationLow",
+        "way",
+        "566997277"
+       ],
+       [
+        "stationMajor",
+        "node",
+        "566997277"
+       ],
+       [
+        "witness",
+        "node",
+        "566997280"
+       ]
+      ],
+      "dot": 1
+     },
+     {
+      "requested": [
+       179.85,
+       6.7
+      ],
+      "lng": 179.85,
+      "zoom": 6.7,
+      "rows": [
+       [
+        "stationLow",
+        "node",
+        "566997278"
+       ],
+       [
+        "stationLow",
+        "way",
+        "566997277"
+       ],
+       [
+        "stationMajor",
+        "node",
+        "566997277"
+       ],
+       [
+        "witness",
+        "node",
+        "566997280"
+       ]
+      ],
+      "dot": 1
+     }
+    ],
+    "returned": {
+     "provider": 0,
+     "curated": 256
+    }
+   },
+   "pending": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "hydrated": [
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ],
+    [
+     "stationMajor",
+     "node",
+     "566997277"
+    ],
+    [
+     "witness",
+     "node",
+     "566997280"
+    ]
+   ],
+   "rollback": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "worldMarkerRendered": 1,
+   "stale": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ]
+   ],
+   "blocked": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ]
+   ],
+   "hydratedWitness": 1,
+   "offscreenWitness": 0,
+   "staticSuppression": {
+    "names": [
+     [
+      "stationLow",
+      "node",
+      "566997278"
+     ],
+     [
+      "stationLow",
+      "way",
+      "566997277"
+     ],
+     [
+      "witness",
+      "node",
+      "566997280"
+     ]
+    ],
+    "independentPoint": 1
+   }
+  },
+  "seamheld": {
+   "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+   "canonical": true,
+   "explicit": false,
+   "conflict": false,
+   "alias": false,
+   "engine": "chromium",
+   "workerBlobs": 0,
+   "shapes": [
+    {
+     "id": "node-566997277-train-station",
+     "typedFields": [
+      null,
+      null
+     ],
+     "language": "en"
+    },
+    {
+     "id": "node-566997277-train-station",
+     "typedFields": [
+      null,
+      null
+     ],
+     "language": "en"
+    }
+   ],
+   "zoom": 6.7,
+   "pendingInk": {
+    "provider": 251,
+    "curated": 0
+   },
+   "hydratedInk": {
+    "provider": 0,
+    "curated": 256
+   },
+   "afterReturn": null,
+   "refreshEvidence": {
+    "refreshStarts": 4,
+    "refreshCompletes": 4,
+    "replacementFeatures": 3,
+    "during": {
+     "provider": 0,
+     "curated": 256
+    },
+    "pendingFallback": {
+     "provider": 251,
+     "curated": 0
+    },
+    "pendingRestored": {
+     "provider": 0,
+     "curated": 256
+    },
+    "after": {
+     "provider": 0,
+     "curated": 256
+    },
+    "restored": {
+     "provider": 251,
+     "curated": 0
+    },
+    "refreshed": [
+     [
+      "stationLow",
+      "node",
+      "566997278"
+     ],
+     [
+      "stationLow",
+      "way",
+      "566997277"
+     ],
+     [
+      "stationMajor",
+      "node",
+      "566997277"
+     ],
+     [
+      "witness",
+      "node",
+      "566997280"
+     ]
+    ]
+   },
+   "wrapEvidence": {
+    "canonicalSourceLongitudes": [
+     178.56505313304456,
+     -179.07470235870568
+    ],
+    "tileKeys": [
+     "6/0/21",
+     "6/0/22",
+     "6/63/21",
+     "6/63/22"
+    ],
+    "seamSamples": [
+     {
+      "requested": [
+       180.15,
+       6.83
+      ],
+      "lng": 180.15,
+      "zoom": 6.83,
+      "rows": [
+       [
+        "stationLow",
+        "node",
+        "566997278"
+       ],
+       [
+        "stationLow",
+        "way",
+        "566997277"
+       ],
+       [
+        "stationMajor",
+        "node",
+        "566997277"
+       ],
+       [
+        "witness",
+        "node",
+        "566997280"
+       ]
+      ],
+      "dot": 1
+     },
+     {
+      "requested": [
+       -179.85,
+       6.83
+      ],
+      "lng": -179.85,
+      "zoom": 6.83,
+      "rows": [
+       [
+        "stationLow",
+        "node",
+        "566997278"
+       ],
+       [
+        "stationLow",
+        "way",
+        "566997277"
+       ],
+       [
+        "stationMajor",
+        "node",
+        "566997277"
+       ],
+       [
+        "witness",
+        "node",
+        "566997280"
+       ]
+      ],
+      "dot": 1
+     },
+     {
+      "requested": [
+       179.85,
+       6.7
+      ],
+      "lng": 179.85,
+      "zoom": 6.7,
+      "rows": [
+       [
+        "stationLow",
+        "node",
+        "566997278"
+       ],
+       [
+        "stationLow",
+        "way",
+        "566997277"
+       ],
+       [
+        "stationMajor",
+        "node",
+        "566997277"
+       ],
+       [
+        "witness",
+        "node",
+        "566997280"
+       ]
+      ],
+      "dot": 1
+     }
+    ],
+    "returned": {
+     "provider": 0,
+     "curated": 256
+    }
+   },
+   "pending": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "hydrated": [
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ],
+    [
+     "stationMajor",
+     "node",
+     "566997277"
+    ],
+    [
+     "witness",
+     "node",
+     "566997280"
+    ]
+   ],
+   "rollback": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "worldMarkerRendered": 1,
+   "stale": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ]
+   ],
+   "blocked": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ]
+   ],
+   "hydratedWitness": 1,
+   "offscreenWitness": 0,
+   "staticSuppression": {
+    "names": [
+     [
+      "stationLow",
+      "node",
+      "566997278"
+     ],
+     [
+      "stationLow",
+      "way",
+      "566997277"
+     ],
+     [
+      "witness",
+      "node",
+      "566997280"
+     ]
+    ],
+    "independentPoint": 1
+   }
+  },
+  "fade": {
+   "nativeFadeMs": 600,
+   "forwardProvider": {
+    "placed": false,
+    "opacity": 0
+   },
+   "forwardCurated": {
+    "placed": true,
+    "opacity": 1
+   },
+   "reverseProvider": {
+    "placed": true,
+    "opacity": 1
+   },
+   "reverseCurated": {
+    "placed": null,
+    "opacity": 0
+   },
+   "preventsPreviousTextFade": true,
+   "shapes": [
+    {
+     "id": "node-566997277-train-station",
+     "typedFields": [
+      null,
+      null
+     ],
+     "language": "en"
+    }
+   ],
+   "explicit": false,
+   "canonical": true,
+   "alias": false,
+   "engine": "chromium",
+   "workerBlobs": 0,
+   "pendingInk": {
+    "provider": 263,
+    "curated": 0
+   },
+   "forwardInk": {
+    "provider": 0,
+    "curated": 252
+   },
+   "reverseInk": {
+    "provider": 263,
+    "curated": 0
+   }
+  },
+  "conflict": {
+   "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+   "canonical": true,
+   "explicit": false,
+   "conflict": true,
+   "alias": false,
+   "engine": "chromium",
+   "workerBlobs": 0,
+   "shapes": [
+    {
+     "id": "node-566997277-train-station",
+     "typedFields": [
+      "way",
+      "566997277"
+     ],
+     "language": "en"
+    }
+   ],
+   "zoom": 6.7,
+   "pendingInk": {
+    "provider": 263,
+    "curated": 0
+   },
+   "hydratedInk": {
+    "provider": 263,
+    "curated": 252
+   },
+   "afterReturn": null,
+   "refreshEvidence": null,
+   "wrapEvidence": null,
+   "pending": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "hydrated": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ],
+    [
+     "stationMajor",
+     "node",
+     "566997277"
+    ]
+   ],
+   "rollback": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ],
+    [
+     "stationLow",
+     "node",
+     "566997278"
+    ],
+    [
+     "stationLow",
+     "way",
+     "566997277"
+    ]
+   ],
+   "worldMarkerRendered": 1,
+   "stale": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ]
+   ],
+   "blocked": [
+    [
+     "stationLow",
+     "node",
+     "566997277"
+    ]
+   ],
+   "hydratedWitness": 0,
+   "offscreenWitness": 0,
+   "staticSuppression": {
+    "names": [
+     [
+      "stationLow",
+      "node",
+      "566997278"
+     ],
+     [
+      "stationLow",
+      "way",
+      "566997277"
+     ],
+     [
+      "witness",
+      "node",
+      "566997280"
+     ]
+    ],
+    "independentPoint": 1
+   }
+  }
+ }
+}

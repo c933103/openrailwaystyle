@@ -87,7 +87,7 @@ try {
   workerBlobs++;
   return route.fulfill({body,contentType:'text/javascript'});
  });
- await page.route(lib,r=>{const a=assets.get(lib);return r.fulfill(prototype?{...a,body:stationPlacementPrototype(a.body.toString('utf8'),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',{atomic,canonical,viewportCopy})}:a);});
+ await page.route(lib,r=>{const a=assets.get(lib);return r.fulfill(prototype?{...a,body:stationPlacementPrototype(a.body.toString('utf8'),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',{atomic,canonical,viewportCopy,nearest:process.argv.includes('--nearest-world')})}:a);});
  const glyphs=await readFile('tests/fixtures/browser-glyphs/0-255.pbf');
  await page.route('https://glyph-fixture.invalid/**',r=>r.fulfill({contentType:'application/x-protobuf',body:glyphs}));
  await page.route('https://station-fixture.invalid/**',async r=>{
@@ -178,7 +178,7 @@ try {
   assert.equal(owners.length,2);
   const [forwardProvider,forwardCurated]=await probe(owners),forwardInk=await ink();
   await page.evaluate(()=>testMap.getSource('stationMajor').setData({type:'FeatureCollection',features:[window.unnamed]}));
-  await page.waitForFunction(()=>!testMap.style.placement?.atlasStationHandoffs?.size&&testMap.style.placement?.atlasVisibleProviderStationLabels?.size>0);
+  await page.waitForFunction(()=>!testMap.style.placement?.atlasStationHandoffs?.size&&(testMap.style.placement?.atlasVisibleProviderStationLabels?.size>0||testMap.style.placement?.atlasProvidersByIdentity?.size>0));
   const [reverseProvider,reverseCurated]=await probe(owners),reverseInk=await ink();
   const preventsPreviousTextFade=forwardProvider.opacity===0&&reverseProvider.opacity===1&&!reverseCurated.opacity;
   console.log(JSON.stringify({nativeFadeMs:600,forwardProvider,forwardCurated,reverseProvider,reverseCurated,preventsPreviousTextFade,shapes,explicit,canonical,alias,engine,workerBlobs,pendingInk,forwardInk,reverseInk}));
