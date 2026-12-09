@@ -1,0 +1,133 @@
+{
+  "environment": "native Firefox, same loopback origin and one installed service worker, external network disabled; exact live HTML/app/bundle/worker replayed; fixture registers the worker explicitly because app auto-registration requires HTTPS",
+  "hashes": [
+    [
+      "index.live.html",
+      "6048a939790e1d233e3b703ff00b09c3e93d887c22aea8f7f8c2843a5100b7ef"
+    ],
+    [
+      "sw.live.js",
+      "ff7c0d46edaecc54c87f335f9741fac429cbd874218cf0f155277bdfc39e98fa"
+    ],
+    [
+      "app.live.mjs",
+      "3c76ed3d8441133f9b979e5cac0d1bb7c2b16ef9d90bbe528dbaa2f595e532f0"
+    ],
+    [
+      "flat.live.js",
+      "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6"
+    ]
+  ],
+  "oldBundle": "32aa7c21e8ca090a86c993ffed1c14f7b8fd05988cee9172df0c69e7b53fc21c",
+  "browserRequests": [
+    [
+      "old",
+      "?v=20261209-curated-station-caption-1",
+      "script"
+    ],
+    [
+      "old",
+      "?v=20261209-curated-station-caption-1",
+      "fetch"
+    ],
+    [
+      "online-return",
+      "?v=20261209-canvas-retention-1",
+      "script"
+    ],
+    [
+      "online-return",
+      "?v=20261209-canvas-retention-1",
+      "fetch"
+    ],
+    [
+      "offline-return",
+      "?v=20261209-canvas-retention-1",
+      "script"
+    ],
+    [
+      "offline-return",
+      "?v=20261209-canvas-retention-1",
+      "fetch"
+    ],
+    [
+      "old",
+      "?v=20261209-curated-station-caption-1",
+      "fetch"
+    ]
+  ],
+  "requests": [
+    [
+      "before",
+      "/index.html",
+      "?mode=infrastructure&background=plain&language=en&relief=0&transport=0&stations=0&names=0"
+    ],
+    [
+      "before",
+      "/app.mjs",
+      "?v=20261209-curated-station-caption-1"
+    ],
+    [
+      "before",
+      "/vendor/flat-browser.js",
+      "?v=20261209-curated-station-caption-1"
+    ],
+    [
+      "before",
+      "/sw.js",
+      ""
+    ],
+    [
+      "before",
+      "/index.html",
+      ""
+    ],
+    [
+      "before",
+      "/app.mjs",
+      "?v=20261209-curated-station-caption-1"
+    ],
+    [
+      "before",
+      "/vendor/flat-browser.js",
+      "?v=20261209-curated-station-caption-1"
+    ],
+    [
+      "after",
+      "/index.html",
+      "?mode=infrastructure&background=plain&language=en&relief=0&transport=0&stations=0&names=0"
+    ],
+    [
+      "after",
+      "/app.mjs",
+      "?v=20261209-canvas-retention-1"
+    ],
+    [
+      "after",
+      "/vendor/flat-browser.js",
+      "?v=20261209-canvas-retention-1"
+    ],
+    [
+      "after",
+      "/sw.js",
+      ""
+    ],
+    [
+      "after",
+      "/index.html",
+      "?mode=infrastructure&background=plain&language=en&relief=0&transport=0&stations=0&names=0"
+    ],
+    [
+      "after",
+      "/sw.js",
+      ""
+    ]
+  ],
+  "missing": [],
+  "consoleErrors": [],
+  "old": "32aa7c21e8ca090a86c993ffed1c14f7b8fd05988cee9172df0c69e7b53fc21c",
+  "online": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+  "offline": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+  "oldStillOpen": "32aa7c21e8ca090a86c993ffed1c14f7b8fd05988cee9172df0c69e7b53fc21c",
+  "passed": true
+}
