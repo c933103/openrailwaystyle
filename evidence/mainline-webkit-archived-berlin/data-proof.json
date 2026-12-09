@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "scope": "Independent offline decode of the two new first-party data requests in the archived WebKit failure, not a browser render result.",
+  "failure": {
+    "run": 48207265526,
+    "artifact": 16239059630,
+    "archiveSha256": "b32980505459ab897a5476ee7c5c725be1bf60d62c72cf2f0cc6a7a9a308dc51",
+    "case": "390x450 WebKit, Germany–Berlin, Mercator, z6"
+  },
+  "data": {
+    "ref": "8d83c3d8f0873a5b81f3b0a4593e37ee63ff0791",
+    "generation": "b0bbe9ea2e5243c366465d72",
+    "manifestSha256": "f839ce3a43ef8c52277db169a394846d99342dd54b48e04b0f1d5364a3e55b49",
+    "indexSha256": "4b49aeb763808b100cbafa3e08584ab1475b2a0332f82a527eff9d64353f97d4"
+  },
+  "out": [
+    {
+      "tile": "6/34/20",
+      "gzip": 211032,
+      "pbf": 632559,
+      "sha256": "f93defcae2ee664ce32be1683fbfa47a745500c82beb500b28e2655bac4c6670",
+      "mappedFeatures": 4485,
+      "lineFeatures": 4485,
+      "pts": 123306,
+      "found": [
+        "chain-03134d82728c1",
+        "chain-06eedd737932e",
+        "chain-2173fa1c04dcb",
+        "chain-224a01834b25d",
+        "chain-6569f95ecfb39",
+        "chain-741be076c2436",
+        "chain-9ad7b650fe480",
+        "chain-a773b66d28b10",
+        "chain-b89fd73e3f8d4"
+      ]
+    },
+    {
+      "tile": "6/34/21",
+      "gzip": 786699,
+      "pbf": 2582872,
+      "sha256": "23fa15057f9d1ad76d2135e6368efbcf79e94bbd8c074f61dedc12a63a62b45a",
+      "mappedFeatures": 16983,
+      "lineFeatures": 16983,
+      "pts": 564362,
+      "found": [
+        "chain-06eedd737932e",
+        "chain-150941b0f1f01",
+        "chain-2173fa1c04dcb",
+        "chain-224a01834b25d",
+        "chain-360730f50f8ca",
+        "chain-57254fad0668d",
+        "chain-5d60cdb290ec0",
+        "chain-6569f95ecfb39",
+        "chain-9ad7b650fe480",
+        "chain-b1b175e911cf7",
+        "chain-ca7780d74c32d",
+        "chain-e048a6bf6910b"
+      ]
+    }
+  ],
+  "expected": 16,
+  "present": 16,
+  "missing": [],
+  "originalNetwork": {
+    "browserElapsedMs": [
+      15,
+      25
+    ],
+    "serverElapsedMs": [
+      2,
+      2
+    ],
+    "status": [
+      200,
+      200
+    ],
+    "pendingAtLastHostReceipt": 0
+  },
+  "decoder": {
+    "vectorTile": "@mapbox/vector-tile@1.3.1",
+    "pbf": "pbf@3.3.0",
+    "gzip": "node:zlib.gunzipSync",
+    "method": "Read atlas_mainline_overview from hash-matched index entries. For each record collect properties.id if listed in the archived failure's expected IDs, count line features and geometry points. Union the two sets before counting expected coverage."
+  }
+}
