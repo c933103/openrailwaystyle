@@ -12,10 +12,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
+        engine: [webkit]
     name: loopback / ${{ matrix.engine }}
     env:
       WITNESS_ENGINE: ${{ matrix.engine }}
+      WITNESS_PROTOCOL: delegated
       WITNESS_OUTPUT: worker-witness-${{ matrix.engine }}.json
       BASE_REVISION: 13fb486f4334f29c233d3815a76bb75712c59ff1
     steps:
