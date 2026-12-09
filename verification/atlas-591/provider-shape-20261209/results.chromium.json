@@ -1,0 +1,939 @@
+{
+  "application": "411aa6980763c8e6c7e43b7482050b28d07af191",
+  "maplibre": "270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038",
+  "engine": "Chromium 140.0.7339.0 (software GL)",
+  "samples": [
+    {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": true,
+      "explicit": false,
+      "conflict": false,
+      "alias": true,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997279-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "pendingInk": {
+        "provider": 263,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 0,
+        "curated": 252
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997279"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997279"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997279"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997279"
+        ]
+      ],
+      "hydratedWitness": 1,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": true,
+      "explicit": false,
+      "conflict": true,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            "way",
+            "566997277"
+          ],
+          "language": "en"
+        }
+      ],
+      "pendingInk": {
+        "provider": 263,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 263,
+        "curated": 252
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 0,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    {
+      "nativeFadeMs": 600,
+      "forwardProvider": {
+        "placed": false,
+        "opacity": 0
+      },
+      "forwardCurated": {
+        "placed": true,
+        "opacity": 1
+      },
+      "reverseProvider": {
+        "placed": true,
+        "opacity": 1
+      },
+      "reverseCurated": {
+        "placed": null,
+        "opacity": 0
+      },
+      "preventsPreviousTextFade": true,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "explicit": false,
+      "canonical": true,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "pendingInk": {
+        "provider": 263,
+        "curated": 0
+      },
+      "forwardInk": {
+        "provider": 0,
+        "curated": 252
+      },
+      "reverseInk": {
+        "provider": 263,
+        "curated": 0
+      }
+    },
+    {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": true,
+      "explicit": false,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "pendingInk": {
+        "provider": 263,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 0,
+        "curated": 252
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 1,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": false,
+      "explicit": false,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "pendingInk": {
+        "provider": 263,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 263,
+        "curated": 252
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 0,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": false,
+      "explicit": true,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            "node",
+            "566997277"
+          ],
+          "language": "en"
+        }
+      ],
+      "pendingInk": {
+        "provider": 263,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 0,
+        "curated": 252
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 1,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": false,
+      "explicit": false,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "pendingInk": {
+        "provider": 263,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 263,
+        "curated": 252
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 0,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": true,
+      "explicit": false,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        },
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        },
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "zoom": 6.05,
+      "pendingInk": {
+        "provider": 227,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 0,
+        "curated": 233
+      },
+      "afterReturn": {
+        "rows": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "stationMajor",
+            "node",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "ink": {
+          "provider": 0,
+          "curated": 233
+        }
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 1,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    }
+  ]
+}
