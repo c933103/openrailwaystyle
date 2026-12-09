@@ -1,0 +1,1355 @@
+{
+  "scope": "Only local synthetic renderer/browser, at the antimeridian, no public tile requests or app patch",
+  "target": "411aa6980763c8e6c7e43b7482050b28d07af191",
+  "browser": "Chromium 140.0.7339.0",
+  "captures": {
+    "stock": {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": false,
+      "explicit": false,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "zoom": 6.7,
+      "pendingInk": {
+        "provider": 251,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 251,
+        "curated": 256
+      },
+      "afterReturn": null,
+      "refreshEvidence": null,
+      "wrapEvidence": {
+        "canonicalSourceLongitudes": [
+          178.56505313304456,
+          -179.07470235870568
+        ],
+        "tileKeys": [
+          "6/0/21",
+          "6/0/22",
+          "6/63/21",
+          "6/63/22"
+        ],
+        "seamSamples": [
+          {
+            "requested": [
+              180.15,
+              6.83
+            ],
+            "lng": 180.15,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997277"
+              ],
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              -179.85,
+              6.83
+            ],
+            "lng": -179.85,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997277"
+              ],
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              179.85,
+              6.7
+            ],
+            "lng": 179.85,
+            "zoom": 6.7,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997277"
+              ],
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ]
+            ],
+            "dot": 1
+          }
+        ],
+        "returned": {
+          "provider": 251,
+          "curated": 256
+        }
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 0,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    "prior": {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": true,
+      "explicit": false,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "zoom": 6.7,
+      "pendingInk": {
+        "provider": 251,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 251,
+        "curated": 256
+      },
+      "afterReturn": null,
+      "refreshEvidence": null,
+      "wrapEvidence": {
+        "canonicalSourceLongitudes": [
+          178.56505313304456,
+          -179.07470235870568
+        ],
+        "tileKeys": [
+          "6/0/21",
+          "6/0/22",
+          "6/63/21",
+          "6/63/22"
+        ],
+        "seamSamples": [
+          {
+            "requested": [
+              180.15,
+              6.83
+            ],
+            "lng": 180.15,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997277"
+              ],
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              -179.85,
+              6.83
+            ],
+            "lng": -179.85,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997277"
+              ],
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              179.85,
+              6.7
+            ],
+            "lng": 179.85,
+            "zoom": 6.7,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997277"
+              ],
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ]
+            ],
+            "dot": 1
+          }
+        ],
+        "returned": {
+          "provider": 251,
+          "curated": 256
+        }
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 0,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    "exact": {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": true,
+      "explicit": false,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "zoom": 6.7,
+      "pendingInk": {
+        "provider": 251,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 0,
+        "curated": 256
+      },
+      "afterReturn": null,
+      "refreshEvidence": null,
+      "wrapEvidence": {
+        "canonicalSourceLongitudes": [
+          178.56505313304456,
+          -179.07470235870568
+        ],
+        "tileKeys": [
+          "6/0/21",
+          "6/0/22",
+          "6/63/21",
+          "6/63/22"
+        ],
+        "seamSamples": [
+          {
+            "requested": [
+              180.15,
+              6.83
+            ],
+            "lng": 180.15,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ],
+              [
+                "witness",
+                "node",
+                "566997280"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              -179.85,
+              6.83
+            ],
+            "lng": -179.85,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ],
+              [
+                "witness",
+                "node",
+                "566997280"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              179.85,
+              6.7
+            ],
+            "lng": 179.85,
+            "zoom": 6.7,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ],
+              [
+                "witness",
+                "node",
+                "566997280"
+              ]
+            ],
+            "dot": 1
+          }
+        ],
+        "returned": {
+          "provider": 0,
+          "curated": 256
+        }
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 1,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    "alias": {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": true,
+      "explicit": false,
+      "conflict": false,
+      "alias": true,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997279-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "zoom": 6.7,
+      "pendingInk": {
+        "provider": 251,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 0,
+        "curated": 256
+      },
+      "afterReturn": null,
+      "refreshEvidence": null,
+      "wrapEvidence": {
+        "canonicalSourceLongitudes": [
+          178.56505313304456,
+          -179.07470235870568
+        ],
+        "tileKeys": [
+          "6/0/21",
+          "6/0/22",
+          "6/63/21",
+          "6/63/22"
+        ],
+        "seamSamples": [
+          {
+            "requested": [
+              180.15,
+              6.83
+            ],
+            "lng": 180.15,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ],
+              [
+                "witness",
+                "node",
+                "566997280"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              -179.85,
+              6.83
+            ],
+            "lng": -179.85,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ],
+              [
+                "witness",
+                "node",
+                "566997280"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              179.85,
+              6.7
+            ],
+            "lng": 179.85,
+            "zoom": 6.7,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ],
+              [
+                "witness",
+                "node",
+                "566997280"
+              ]
+            ],
+            "dot": 1
+          }
+        ],
+        "returned": {
+          "provider": 0,
+          "curated": 256
+        }
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997279"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997279"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997279"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997279"
+        ]
+      ],
+      "hydratedWitness": 1,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    "held": {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": true,
+      "explicit": false,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        },
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "zoom": 6.7,
+      "pendingInk": {
+        "provider": 251,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 0,
+        "curated": 256
+      },
+      "afterReturn": null,
+      "refreshEvidence": {
+        "refreshStarts": 4,
+        "refreshCompletes": 4,
+        "replacementFeatures": 3,
+        "during": {
+          "provider": 0,
+          "curated": 256
+        },
+        "pendingFallback": {
+          "provider": 251,
+          "curated": 0
+        },
+        "pendingRestored": {
+          "provider": 0,
+          "curated": 256
+        },
+        "after": {
+          "provider": 0,
+          "curated": 256
+        },
+        "restored": {
+          "provider": 251,
+          "curated": 0
+        },
+        "refreshed": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "stationMajor",
+            "node",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ]
+      },
+      "wrapEvidence": {
+        "canonicalSourceLongitudes": [
+          178.56505313304456,
+          -179.07470235870568
+        ],
+        "tileKeys": [
+          "6/0/21",
+          "6/0/22",
+          "6/63/21",
+          "6/63/22"
+        ],
+        "seamSamples": [
+          {
+            "requested": [
+              180.15,
+              6.83
+            ],
+            "lng": 180.15,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ],
+              [
+                "witness",
+                "node",
+                "566997280"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              -179.85,
+              6.83
+            ],
+            "lng": -179.85,
+            "zoom": 6.83,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ],
+              [
+                "witness",
+                "node",
+                "566997280"
+              ]
+            ],
+            "dot": 1
+          },
+          {
+            "requested": [
+              179.85,
+              6.7
+            ],
+            "lng": 179.85,
+            "zoom": 6.7,
+            "rows": [
+              [
+                "stationLow",
+                "node",
+                "566997278"
+              ],
+              [
+                "stationLow",
+                "way",
+                "566997277"
+              ],
+              [
+                "stationMajor",
+                "node",
+                "566997277"
+              ],
+              [
+                "witness",
+                "node",
+                "566997280"
+              ]
+            ],
+            "dot": 1
+          }
+        ],
+        "returned": {
+          "provider": 0,
+          "curated": 256
+        }
+      },
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 1,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    },
+    "nominal": {
+      "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+      "canonical": true,
+      "explicit": false,
+      "conflict": false,
+      "alias": false,
+      "engine": "chromium",
+      "workerBlobs": 0,
+      "shapes": [
+        {
+          "id": "node-566997277-train-station",
+          "typedFields": [
+            null,
+            null
+          ],
+          "language": "en"
+        }
+      ],
+      "zoom": 6.7,
+      "pendingInk": {
+        "provider": 263,
+        "curated": 0
+      },
+      "hydratedInk": {
+        "provider": 0,
+        "curated": 252
+      },
+      "afterReturn": null,
+      "refreshEvidence": null,
+      "wrapEvidence": null,
+      "pending": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "hydrated": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "stationMajor",
+          "node",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "rollback": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ],
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ]
+      ],
+      "worldMarkerRendered": 1,
+      "stale": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "blocked": [
+        [
+          "stationLow",
+          "node",
+          "566997277"
+        ]
+      ],
+      "hydratedWitness": 1,
+      "offscreenWitness": 0,
+      "staticSuppression": {
+        "names": [
+          [
+            "stationLow",
+            "node",
+            "566997278"
+          ],
+          [
+            "stationLow",
+            "way",
+            "566997277"
+          ],
+          [
+            "witness",
+            "node",
+            "566997280"
+          ]
+        ],
+        "independentPoint": 1
+      }
+    }
+  }
+}
