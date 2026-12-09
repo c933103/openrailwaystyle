@@ -1,0 +1,22 @@
+{
+  "generated": "2026-12-09T15:28:48.586Z",
+  "osmBase": "2026-11-24T07:34:34Z",
+  "update": "full",
+  "features": 16031,
+  "tiles": 560,
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "query": "[out:json][timeout:600][maxsize:536870912];(way[embedded=yes];way[embedded_rails];);out tags geom;",
+  "license": "ODbL-1.0",
+  "description": "Explicit OSM embedded / embedded_rails tags. Not inferred from tram type or proximity. Missing tags imply unknown coverage.",
+  "complete": true,
+  "oldestSource": "2026-11-24T07:34:34Z",
+  "newestSource": "2026-12-09T13:40:01Z",
+  "extract": {
+    "index": "20261209T144257Z-48296867049",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 65841923,
+    "kept": 17188,
+    "waysWithoutGeometry": 0
+  }
+}
