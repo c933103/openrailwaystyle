@@ -49,3 +49,8 @@ production input availability need review; the prototype deliberately works at
 the real placement boundary but its recognition seams are evidence, not
 production readiness. The fixture does not change station position, independent
 markers, provider policies, or the separate density work.
+
+The separate [current-language paint experiment](LANGUAGE.md) now exercises
+that boundary in the actual packaged app, including a loop through language
+changes and a wrapped camera. It is evidence toward integration, not a
+production implementation of the fence.
