@@ -48,7 +48,12 @@ try{
     '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',{atomic:true}))});
  }
  await installEmptyMapProviders(context,base,{rendererAssets:assets});
- const page=await context.newPage(), errors=[], tileRequests=new Set();
+ const page=await context.newPage(), errors=[], tileRequests=new Set(), recentFailures=[];
+ page.on('requestfailed',request=>{
+  const url=new URL(request.url());
+  recentFailures.push([url.origin+url.pathname,request.resourceType(),request.failure()?.errorText]);
+  if(recentFailures.length>24)recentFailures.shift();
+ });
  page.on('pageerror',e=>errors.push(String(e)));
  const fullStyle=JSON.parse(await readFile('styles/world.style.json','utf8'));
  fullStyle.sources.stationMajor.data=hubs;
@@ -80,7 +85,32 @@ try{
    await page.evaluate(()=>{window.fixturePinned=null;});
    await page.selectOption('#language',lang);
   }
-  await page.waitForFunction(stationLanguageStyleReady,lang,{timeout:20000});
+  try{
+   await page.waitForFunction(stationLanguageStyleReady,lang,{timeout:20000});
+  }catch(error){
+   const state=await page.evaluate(()=>{
+    const m=window.stationMap,style=m?.getStyle(),raw=m?.style;
+    const states=Object.entries(raw?._sourceCaches??{}).map(([id,cache])=>({
+     id,used:cache.used,loaded:cache.loaded?.(),tiles:Object.values(cache._tiles??{}).reduce((counts,tile)=>{
+      counts[tile.state]=(counts[tile.state]??0)+1;return counts;
+     },{})
+    })).filter(s=>s.used||Object.keys(s.tiles).length);
+    return {
+     selection:document.querySelector('#language')?.value,
+     ready:document.body.dataset.mapReady,
+     status:document.querySelector('#map-status')?.textContent,
+     renderer:m?.constructor?.name,webgl:!!m?.painter?.context?.gl,
+     languageURL:style?.sources?.openmaptiles?.url,
+     styleLoaded:m?.isStyleLoaded?.(),tilesLoaded:m?.areTilesLoaded?.(),
+     camera:m?.getCenter?.(),zoom:m?.getZoom?.(),states,
+     sources:Object.keys(style?.sources??{}).length
+    };
+   }).catch(e=>({snapshotError:String(e)}));
+   console.error('station-language-readiness '+JSON.stringify({
+    engine,fence,place,pixels,lang,state,pageErrors:errors,recentFailures,tileRequests:tileRequests.size
+   }));
+   throw error;
+  }
   await page.waitForFunction(([lang,id])=>rendered().some(([src,type,k,g])=>src==='stationLow'&&type==='node'&&k===id&&g===lang),[lang,other],{timeout:5000}).catch(async error=>{
    console.error([...tileRequests].slice(-24));
    console.error(await page.evaluate(()=>{
