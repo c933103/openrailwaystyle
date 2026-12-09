@@ -1,0 +1,175 @@
+✔ curated local paints only the current accepted caption (5.473393ms)
+✔ curated en paints only the current accepted caption (0.651309ms)
+✔ curated fr paints only the current accepted caption (0.801169ms)
+✔ curated mn-Mong paints only the current accepted caption (0.50278ms)
+✔ curated zh-Hant paints only the current accepted caption (0.493797ms)
+✔ provider and basemap still apply their own fallback names (2.021725ms)
+✔ Canvas identifies the existing station fallback layers (1.322616ms)
+✔ Canvas station fallback follows failed canonical tiles, not the whole viewport (0.565061ms)
+✔ metadata failure alone allows the whole visible coverage while loading does not (1.938612ms)
+✔ curated GeoJSON maps into canonical Canvas tiles for normal and wrapped copies (1.18905ms)
+✔ collapse the same typed OSM object while preserving distinct nearby nodes (3.618273ms)
+✔ absent IDs do not deduplicate unrelated rows and different typed IDs do not compare exactly equal (1.92381ms)
+✔ nearby cross-source station areas with conflicting network or reference remain separate (6.234031ms)
+✔ ambiguous station labels use a supplied code, network or street, then coordinates (11.699573ms)
+(node:25) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ all views keep hollow stations sized to line width before the first frame and throughout zoom changes (618.741653ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ curated hub names with rare Han wait for their slices before reaching the map (269.591553ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ visible station-basemap-fallback-dots supports hover and station details through settings and recovery (313.69768ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ visible station-curated-fallback-dots supports hover and station details through settings and recovery (356.124742ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ visible station-basemap-fallback-names supports hover and station details through settings and recovery (373.364515ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ anonymous curated fallback clicks retain the exact selected OSM identity (214.079861ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ station fallback tracks actual source errors and settings at Paris zoom 9 (287.211762ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ station fallback tracks actual source errors and settings at Paris zoom 9.8 (294.665939ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ station fallback tracks actual source errors and settings at Paris zoom 10 (282.757449ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ station fallback tracks actual source errors and settings at Paris zoom 11 (457.496213ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ station fallback tracks actual source errors and settings at Paris zoom 12 (400.729224ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ curated fallback repopulates on cold load and pan at raw zoom 22 (305.321961ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ station fallback keeps the failed tile mask through neighboring success, recovery and pan (208.419858ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ healthy descendant success immediately masks retained ancestor failures without clearing status (191.698546ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ descendant expired immediately restores installed station fallback masks without idle (155.363136ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ descendant reloading immediately restores installed station fallback masks without idle (170.861465ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ descendant errored immediately restores installed station fallback masks without idle (193.039554ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ descendant unloaded immediately restores installed station fallback masks without idle (132.033331ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ descendant aborted immediately restores installed station fallback masks without idle (154.275106ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ descendant removed immediately restores installed station fallback masks without idle (228.072223ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ descendant content-reloading immediately restores installed station fallback masks without idle (158.418787ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ descendant content-expired immediately restores installed station fallback masks without idle (165.085431ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ descendant native-abort immediately restores installed station fallback masks without idle (137.383313ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ ordinary failed world copies retain fallback and status until all copies recover (155.130038ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ source-data inventory pruning immediately updates the remaining station mask (216.530627ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ coordinate-only station failure clears presentation and status after a healthy pan (202.331721ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ coordinate-only parent station failures retire when healthy higher-zoom tiles replace them (227.640924ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ late coordinate-only station error cannot replace healthy zoom selection (inventory false) (203.770497ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ late coordinate-only station error cannot replace healthy zoom selection (inventory true) (173.155054ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ owner low-zoom HTTP 403 remains an ORM railway outage (198.714239ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ axle low-zoom HTTP 403 remains an ORM railway outage (154.112246ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ curated dots survive an unavailable name dependency: metadata (187.156204ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ curated dots survive an unavailable name dependency: stationProtocol (200.976812ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ a selected deferred dot is named when missing provider metadata later becomes available (245.103337ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ curated locations publish before an eligible provider name request settles (197.026476ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ opening a deferred curated dot loads its provider name and refreshes name-based departure matching (181.014317ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ failed selected-hub lookups stay bounded and preserve the anonymous point (234.120131ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ a deferred curated name cannot overwrite the panel after close (201.609153ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ a deferred curated name cannot overwrite the panel after select another station (222.368392ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ an open deferred hub follows the newest language and ignores its older pending name (203.230022ms)
+✔ stored service routes share rare Han glyph loads without retaining obsolete tiles (136.107806ms)
+✔ the rollback entry still reports a renderer initialization failure (112.474891ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ station inspection finds nearby interchanges and facility inspection avoids railway fields (293.275216ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ museum and theatre context does not offer a pointer or intercept railway inspection (238.062096ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ concurrent train-control systems use compact names with complete hover and native expandable descriptions (561.876851ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ railway energy supplies download once at facility zoom and relocalize existing data on language changes (319.453335ms)
+Railway energy supplies unavailable: response.arrayBuffer is not a function
+Conductor rails and railway charging unavailable: response.arrayBuffer is not a function
+Electrification signals unavailable: response.arrayBuffer is not a function
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ Power facilities inspect their supply type and source object without train speed or timetable fields (189.569984ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+▶ Power details keep train fuel, storage and generation sources distinct
+  ✔ fuel: {"fuel":"diesel","fuel:hydrogen":"yes"} (8.5162ms)
+  ✔ fuel: {"fuel":"yes","fuel:diesel":"yes"} (2.540188ms)
+  ✔ fuel: {"fuel":"no","fuel:diesel":"yes","fuel:hydrogen":"no"} (8.188968ms)
+  ✔ fuel: {} (1.317508ms)
+  ✔ fuel_tank: {"content":"diesel"} (1.238091ms)
+  ✔ water_tank: {"man_made":"storage_tank","content":"water","usage":"railway"} (1.414961ms)
+  ✔ water_tower: {"disused:man_made":"water_tower","usage":"railway"} (3.502413ms)
+  ✔ plant: {"plant:source":"hydro","generator:source":"solar"} (1.958802ms)
+  ✔ generator: {"generator:source":"wind"} (1.661925ms)
+  ✔ coaling_facility: {} (1.609959ms)
+✔ Power details keep train fuel, storage and generation sources distinct (244.798982ms)
+✔ Power help explains the facility drawing and retains the implemented coverage limits (165.616605ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ close infrastructure details follow the mode, labels and background on the initial frame and after switching (190.982716ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ signals and entrances inspect their mapped node and avoid track/timetable fields (206.34373ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ Carto shows railway overlays, honours terrain, hides duplicate basemap labels and keeps compact attribution (165.309798ms)
+✔ desktop brand announces collapse on its first activation (215.652481ms)
+✔ Power method legend keeps every stroke finite and inside its viewbox (221.730954ms)
+Polar caps unavailable: Unexpected import ./vendor/polar-layer.js?v=20261209-curated-station-caption-1
+✔ Power map clicks select energy context and each new method stroke (262.813567ms)
+✔ failed retained ancestors never extend station fallback into healthy descendants (14.503738ms)
+✔ healthy-descendant completion requests a mask refresh while failed ancestors remain (6.07691ms)
+✔ descendant lifecycle notifications stay scoped to source, geometry and world copy (1.142792ms)
+✔ source-level content changes refresh coverage without inventing recovery (1.627735ms)
+✔ mixed-LOD subtraction retains uncovered areas and finer failures (2.196291ms)
+✔ healthy descendants on another world copy cannot mask an independent failure (5.010952ms)
+✔ healthy-child masking introduces no subdivision seams in failed parent interiors (7.262695ms)
+✔ mixed station failures scope basemap dots, names and curated hubs to failed tiles (1.349125ms)
+✔ only metadata failures permit source-wide fallback; success, language and aborts retire it (0.386448ms)
+✔ failed-tile filters validate in the complete production style (541.04749ms)
+✔ fallback only accepts mapped rail station POIs, not entrances or road crossings (0.657897ms)
+✔ fallback is added once, above crossing marks but beneath detailed station markers (0.715853ms)
+✔ station fallback activation is scoped to the active zoom band and its actual source failures (0.693731ms)
+✔ entire deployed style plus fallback validates without new network sources (225.601073ms)
+✔ curated station fallback can populate after a cold load at maximum More detail zoom (0.384987ms)
+✔ coordinate-only failures retire after a pan without a tile lifecycle event (0.38094ms)
+✔ coordinate-only retirement handles wrapped bounds and latitude exclusion (0.303567ms)
+✔ unknown bounds do not invent offscreen evidence or clear metadata failure (0.149039ms)
+✔ coordinate-only failures expire when camera tile selection or station band changes (0.234916ms)
+✔ overzooming unchanged canonical source selection retains coord-only failures (0.545864ms)
+✔ tile-object failures retain explicit lifecycle authority across zoom changes (0.184161ms)
+✔ delayed coordinate-only parent failures cannot adopt a newer camera selection (0.128118ms)
+✔ active inventory preserves mixed LOD and retires removed or replaced coordinate-only tiles (0.534726ms)
+✔ inventory belonging to a replaced source cannot authorize obsolete coordinates (0.168207ms)
+✔ pinned renderer exposes active errored-tile inventory rather than renderable-only coordinates (10.383486ms)
+✔ malformed coordinate-bearing errors never become metadata outages (0.335854ms)
+✔ all failed wrapped instances survive an earlier loading copy and independent successes (0.38721ms)
+✔ ordinary tile errors retain each failed world copy and isolate success by identity (0.206694ms)
+✔ ordinary and coordinate-only events compose on the same active world copies (0.412186ms)
+✔ coordinate-only updates preserve previously failed world copies while they retry (0.334282ms)
+✔ source-data pruning reports geometry changes while another failure remains (0.283618ms)
+✔ metadata recovery notification survives an unrelated successful tile on the same event (0.21771ms)
+ℹ tests 111
+ℹ suites 0
+ℹ pass 111
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14274.569256

@@ -1,0 +1,115 @@
+name: Atlas caption-only package comparison
+on:
+  push:
+    branches: [evidence/591-language-engines-20261209]
+    paths: ['.github/workflows/station-caption-only-20261209.yml']
+permissions:
+  contents: read
+jobs:
+  caption:
+    name: Exact package / ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      ATLAS_ENGINE: ${{ matrix.engine }}
+      BASE_REVISION: 13fb486f4334f29c233d3815a76bb75712c59ff1
+      TARGET_REVISION: 6dc8991da8a8dd156da56c8c87963bfe9581df7e
+      FIXTURE_REVISION: e0941ae5191ba46af9984829e423a9ec12653f0b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.12.1'
+      - name: Run both independently built packages without either prototype
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/browsers"
+          fixture=verification/atlas-591/webgl-placement-20261209
+          files=(
+            scripts/checks/browser-renderer-fixture.mjs
+            scripts/checks/rail-fixture-readiness.mjs
+            "$fixture/verify-language-hosted.mjs"
+            "$fixture/language-fence.mjs"
+            "$fixture/prototype.mjs"
+          )
+          mkdir -p "$GITHUB_WORKSPACE/caption-results"
+          for lane in stock candidate; do
+            if [[ "$lane" == stock ]]; then rev="$BASE_REVISION"; else rev="$TARGET_REVISION"; fi
+            work="$RUNNER_TEMP/caption-$lane"
+            git worktree add --detach "$work" "$rev"
+            for file in "${files[@]}"; do
+              mkdir -p "$work/$(dirname "$file")"
+              git show "$FIXTURE_REVISION:$file" >"$work/$file"
+            done
+            (
+              cd "$work"
+              npm ci
+              npm run build
+              if [[ "$lane" == stock ]]; then npx playwright install --with-deps "$ATLAS_ENGINE"; fi
+              {
+                git rev-parse HEAD
+                git hash-object styles/app.mjs styles/map-model.mjs
+                npx playwright --version
+              } >"$GITHUB_WORKSPACE/caption-results/$lane.identity"
+              status=0
+              node "$fixture/verify-language-hosted.mjs" "--engine=$ATLAS_ENGINE" --pixels --camera >"$GITHUB_WORKSPACE/caption-results/$lane.json" 2>"$GITHUB_WORKSPACE/caption-results/$lane.stderr" || status=$?
+              echo "$status" >"$GITHUB_WORKSPACE/caption-results/$lane.status"
+            )
+          done
+      - name: Assert both the original paint defect and the caption-only invariant
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat caption-results/stock.status)" -eq 1
+          test "$(cat caption-results/candidate.status)" -eq 0
+          grep -E 'stale or unlocalized curated text leaves no silent ink|stale/raw curated label cannot replace or duplicate' caption-results/stock.stderr
+          node --input-type=module <<'CHECK'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const read=(lane,ext)=>readFileSync('caption-results/'+lane+'.'+ext,'utf8');
+          for(const [lane,sha] of [['stock',process.env.BASE_REVISION],['candidate',process.env.TARGET_REVISION]]){
+            const [head,app,model]=read(lane,'identity').split('\n');
+            assert.equal(head,sha);
+            assert.deepEqual([app,model],lane==='stock'
+              ? ['e477674d304152c33ad121cbe8c656da15c69767','31274ee60e0cb94d0286d344765d6cb3a50aeef8']
+              : ['4c78e20446b050aa97d6d1df98fdf8ae1ee6b899','efe2c25319c115f397fa750298651a697f539271']);
+            const r=JSON.parse(read(lane,'json'));
+            assert.equal(r.engine,process.env.ATLAS_ENGINE);
+            assert.equal(r.place,false); assert.equal(r.fence,false);
+            assert.equal(r.providerRoutes.blob,0);
+            assert.deepEqual(r.errors,[]); assert.deepEqual(r.recentFailures,[]);
+            assert.equal(r.samples.length,15);
+            assert.ok(r.workers.some(w=>w.preamble==='MapLibre'&&w.received>0));
+            for(const s of r.samples){
+              assert.equal(s.otherName,s.lang);
+              assert.ok(s.equalIdOtherType&&s.dot);
+            }
+            const unavailable=r.samples.filter(s=>s.scenario!=='current localized payload');
+            assert.equal(unavailable.length,9);
+            if(lane==='stock'){
+              assert.ok(unavailable.some(s=>s.ink>0));
+              assert.ok(unavailable.some(s=>s.names.length===2));
+            } else {
+              for(const s of unavailable){
+                assert.equal(s.ink,0);
+                assert.deepEqual(s.names.map(([src,,,lang])=>[src,lang]),[['stationLow',s.lang]]);
+              }
+              assert.ok(r.samples.some(s=>s.scenario==='current localized payload'&&s.names.length===2),
+                'this isolated change does not include the separate typed placement prototype');
+            }
+          }
+          CHECK
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-caption-only-${{ matrix.engine }}
+          path: caption-results/
+          retention-days: 14
