@@ -1,0 +1,214 @@
+{
+  "baseline": {
+    "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+    "pending": [
+      [
+        "stationLow",
+        "node",
+        "566997277"
+      ],
+      [
+        "stationLow",
+        "node",
+        "566997278"
+      ],
+      [
+        "stationLow",
+        "way",
+        "566997277"
+      ]
+    ],
+    "hydrated": [
+      [
+        "stationLow",
+        "node",
+        "566997277"
+      ],
+      [
+        "stationLow",
+        "node",
+        "566997278"
+      ],
+      [
+        "stationLow",
+        "way",
+        "566997277"
+      ],
+      [
+        "stationMajor",
+        "node",
+        "566997277"
+      ]
+    ],
+    "rollback": [
+      [
+        "stationLow",
+        "node",
+        "566997277"
+      ],
+      [
+        "stationLow",
+        "node",
+        "566997278"
+      ],
+      [
+        "stationLow",
+        "way",
+        "566997277"
+      ]
+    ],
+    "worldMarkerRendered": 1,
+    "stale": [
+      [
+        "stationLow",
+        "node",
+        "566997277"
+      ],
+      [
+        "stationMajor",
+        "node",
+        "566997277"
+      ]
+    ],
+    "blocked": [
+      [
+        "stationLow",
+        "node",
+        "566997277"
+      ]
+    ],
+    "hydratedWitness": 0,
+    "offscreenWitness": 0,
+    "staticSuppression": {
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "independentPoint": 1
+    }
+  },
+  "candidate": {
+    "prerequisite": "only packaged MapLibre plus exact production style filters, not full app",
+    "pending": [
+      [
+        "stationLow",
+        "node",
+        "566997277"
+      ],
+      [
+        "stationLow",
+        "node",
+        "566997278"
+      ],
+      [
+        "stationLow",
+        "way",
+        "566997277"
+      ]
+    ],
+    "hydrated": [
+      [
+        "stationLow",
+        "node",
+        "566997278"
+      ],
+      [
+        "stationLow",
+        "way",
+        "566997277"
+      ],
+      [
+        "stationMajor",
+        "node",
+        "566997277"
+      ],
+      [
+        "witness",
+        "node",
+        "566997280"
+      ]
+    ],
+    "rollback": [
+      [
+        "stationLow",
+        "node",
+        "566997277"
+      ],
+      [
+        "stationLow",
+        "node",
+        "566997278"
+      ],
+      [
+        "stationLow",
+        "way",
+        "566997277"
+      ]
+    ],
+    "worldMarkerRendered": 1,
+    "stale": [
+      [
+        "stationLow",
+        "node",
+        "566997277"
+      ],
+      [
+        "stationMajor",
+        "node",
+        "566997277"
+      ]
+    ],
+    "blocked": [
+      [
+        "stationLow",
+        "node",
+        "566997277"
+      ]
+    ],
+    "hydratedWitness": 1,
+    "offscreenWitness": 0,
+    "staticSuppression": {
+      "names": [
+        [
+          "stationLow",
+          "node",
+          "566997278"
+        ],
+        [
+          "stationLow",
+          "way",
+          "566997277"
+        ],
+        [
+          "witness",
+          "node",
+          "566997280"
+        ]
+      ],
+      "independentPoint": 1
+    }
+  },
+  "fade": {
+    "nativeFadeMs": 600,
+    "retained": [
+      {
+        "placed": false,
+        "retainedOpacity": 1
+      }
+    ],
+    "preventsPreviousTextFade": false
+  }
+}
