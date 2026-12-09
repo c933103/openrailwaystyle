@@ -1258,3 +1258,23 @@ for(const [oldVersion,digest,oldCacheGeneration] of [
   cache.set(key,new Response('not the verified renderer'));
   assert.equal((await worker.request(path)).type,'error','invalid old executable bytes must not run offline');
 });
+
+test('merged Canvas bundle gets a new offline generation and preserves the previous tab',async()=>{
+ const previous='20261209-curated-station-caption-1', html=readFileSync(new URL('../styles/index.html',import.meta.url),'utf8');
+ const version=html.match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
+ const path='vendor/flat-browser.js', url=new URL(path,scope).pathname;
+ // Distinct executable bytes at the same asset path exercise the deployed
+ // worker without depending on an untracked artifact in the unit test.
+ const before=`export const canvasBuild = 'before-retention';`;
+ const after=`export const canvasBuild = 'with-retention';`;
+ const old=startWorker({version:previous,canvasEntry:true,assetBodies:new Map([[url,before]]),rejectExternal:true});
+ await bounded(old.lifecycle('install')); await old.lifecycle('activate');
+ const next=startWorker({version,canvasEntry:true,stores:old.stores,assetBodies:new Map([[url,after]]),rejectExternal:true});
+ await bounded(next.request('./',true));
+ const current=await(await next.request(path+'?v='+version)).text();
+ assert.equal(createHash('sha256').update(current).digest('hex'),createHash('sha256').update(after).digest('hex'),'online installed user must receive the updated Canvas bytes');
+ next.setOffline();
+ assert.equal(await(await next.request(path+'?v='+version)).text(),after);
+ assert.equal(await(await next.request(path+'?v='+previous)).text(),before);
+ assert.ok(next.requests.every(t=>new URL(t).origin===new URL(scope).origin));
+});
