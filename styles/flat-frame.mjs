@@ -47,10 +47,13 @@ export function compileFlatFrame(layers) {
     // Shared within one frame so repeated layers reuse the MVT decoding
     // for each canonical source layer and all its wrapped copies.
     const decoded = new Map();
+    // One token per real draw; vector loaders use it for bounded admission.
+    // Wrap copies and repeated style layers still share one frame-local result.
+    const frame=Symbol();
     const decodedLayer=(vector,name)=>{
       if(!decoded.has(vector))decoded.set(vector,new Map());
       const cache=decoded.get(vector);
-      if(!cache.has(name))cache.set(name,vector.layer(name));
+      if(!cache.has(name))cache.set(name,vector.layer(name,frame));
       return cache.get(name);
     };
     let stationGrowth=1;
