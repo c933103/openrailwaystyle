@@ -1,0 +1,65 @@
+name: Atlas isolated station wire identity and painted handoff
+on:
+  push:
+    branches: [evidence/591-provider-wire-identity-20261209]
+    paths:
+      - '.github/workflows/station-provider-wire-identity.yml'
+      - 'verification/atlas-591/provider-shape-20261209/**'
+permissions:
+  contents: read
+jobs:
+  station-identity:
+    name: Station wire identity / ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      ATLAS_ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.12.1'
+      - name: Verify production files are exact and build the test browser package
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 411aa6980763c8e6c7e43b7482050b28d07af191
+          git diff --exit-code HEAD^ HEAD -- styles scripts tests
+          test "$(git rev-parse HEAD:styles/app.mjs)" = 4c78e20446b050aa97d6d1df98fdf8ae1ee6b899
+          test "$(git rev-parse HEAD:styles/map-model.mjs)" = efe2c25319c115f397fa750298651a697f539271
+          npm ci
+          npm run build
+          npx playwright install --with-deps "$ATLAS_ENGINE"
+      - name: Measure native pixels before, during and after station ownership changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p provider-shape-results
+          git rev-parse HEAD > provider-shape-results/source.txt
+          npx playwright --version > provider-shape-results/playwright.txt
+          fixture=verification/atlas-591/provider-shape-20261209/verify.mjs
+          case_run(){
+            local name=$1
+            shift
+            node "$fixture" "--engine=$ATLAS_ENGINE" --pixels "$@" > "provider-shape-results/$name.json" 2> "provider-shape-results/$name.stderr"
+          }
+          case_run stock --expect-duplicate
+          case_run former-prototype --atomic-prototype --expect-duplicate
+          case_run exact --atomic-prototype --canonical
+          case_run alias --atomic-prototype --canonical --alias
+          case_run conflict --atomic-prototype --canonical --conflict
+          case_run native-fade --atomic-prototype --canonical --native-fade
+          case_run explicit-control --atomic-prototype --explicit
+          case_run threshold-return --atomic-prototype --canonical --second-viewport
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-wire-identity-${{ matrix.engine }}
+          path: provider-shape-results
