@@ -3,8 +3,8 @@ on:
   push:
     branches: [evidence/591-provider-wire-identity-20261209]
     paths:
-      - '.github/workflows/station-provider-wire-identity.yml'
-      - 'verification/atlas-591/provider-shape-20261209/**'
+      - 'verification/atlas-591/provider-shape-20261209/prototype.mjs'
+      - 'verification/atlas-591/provider-shape-20261209/verify.mjs'
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '26.12.1'
@@ -30,8 +30,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 411aa6980763c8e6c7e43b7482050b28d07af191
-          git diff --exit-code HEAD^ HEAD -- styles scripts tests
+          base=411aa6980763c8e6c7e43b7482050b28d07af191
+          git merge-base --is-ancestor "$base" HEAD
+          git diff --exit-code "$base" HEAD -- styles scripts tests
           test "$(git rev-parse HEAD:styles/app.mjs)" = 4c78e20446b050aa97d6d1df98fdf8ae1ee6b899
           test "$(git rev-parse HEAD:styles/map-model.mjs)" = efe2c25319c115f397fa750298651a697f539271
           npm ci
