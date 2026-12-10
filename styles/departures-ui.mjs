@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261210-globe-angle-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261210-worker-hidden-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
