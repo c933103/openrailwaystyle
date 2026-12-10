@@ -1,0 +1,20 @@
+{
+  "baseline": {
+    "mixedFirstFour": "RRRR",
+    "onlyRailFirstFour": 4,
+    "abortedQueuedNeverFetched": true,
+    "coalescedReaderRetained": true,
+    "cacheDelivered": true,
+    "firstSendAfter429Ms": 52,
+    "unchangedPeak": 4
+  },
+  "candidate": {
+    "mixedFirstFour": "RSRS",
+    "onlyRailFirstFour": 4,
+    "abortedQueuedNeverFetched": true,
+    "coalescedReaderRetained": true,
+    "cacheDelivered": true,
+    "firstSendAfter429Ms": 51,
+    "unchangedPeak": 4
+  }
+}

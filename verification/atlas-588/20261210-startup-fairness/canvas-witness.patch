@@ -1,0 +1,15 @@
+--- a/styles/flat-frame.mjs
++++ b/styles/flat-frame.mjs
+@@ -107,6 +107,12 @@
+                   }
+                   const count=drawFeature(feature,paint);
+                   draws+=count;
++                  if (count && type === 'line' && globalThis.frames) {
++                    const f=globalThis.frames;
++                    (f.firstLines??={})[name]??={id, keys:Object.keys(feature.properties??{}),props:feature.properties, at:performance.now()};
++                    if (name === 'railway_line_high' || Number(feature.properties?.osm_id) === 541)
++                       f.firstCanvasRail ??= performance.now();
++                  }
+                   if(observe&&count&&flatLineIntersectsViewport(camera,tile,feature,
+                     paint.width+2*Math.abs(paint.offset)+(paint.gapWidth>0?paint.gapWidth+paint.width:0)))
+                     observe(feature.properties);
