@@ -21,6 +21,7 @@ export async function verifyMapLibreBackportSource(root = 'node_modules/maplibre
   assert.equal(angleSource.split('const angle = Math.acos(dot);').length,2);
 
   const demandSources = [
+    ['src/style/style_layer_index.ts', '8a33791b2c122a7fc6cd06e77a30d33f87e2a5d8c9ef7b9731cb6ba69be2b1d2'],
     ['src/source/vector_tile_source.ts', '56c194decefe9278c8ad7d12529ce505b06730ee7ce79d83c4ad17b8a64966e5'],
     ['src/source/vector_tile_worker_source.ts', 'abf4253185c46ed604b46d6ffc7e499a2997d091a3a848e8b5d942b1047d30ef'],
     ['src/style/style.ts', 'd7c145463897f3a07cb379c5d29df18c2793ffa359eccf70ee8b03e7f83816d8'],
@@ -31,7 +32,9 @@ export async function verifyMapLibreBackportSource(root = 'node_modules/maplibre
   for (const [path, sha256] of demandSources) {
     const raw = await readFile(`${root}/${path}`);
     assert.equal(createHash('sha256').update(raw).digest('hex'), sha256, path);
-    assert.equal(map.sourcesContent[map.sources.indexOf(`../${path}`)], raw.toString('utf8'), path);
+    const entries = map.sources.map((value, i) => value === '../' + path ? i : -1).filter(i => i >= 0);
+    assert.equal(entries.length, 1, path);
+    assert.equal(map.sourcesContent[entries[0]], raw.toString('utf8'), path);
   }
   assert.ok(index >= 0);
   assert.equal(map.sourcesContent[index], source.toString('utf8'));
