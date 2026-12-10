@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
-import {mainlineRunnerWitness} from '../scripts/mainline-runner-witness.mjs';
+import {mainlineRunnerWitness,mainlinePeerProbe} from '../scripts/mainline-runner-witness.mjs';
 const base='http://127.0.0.1:4173/';
 const request=(path='data/mainline-reference/manifest.json')=>({url:()=>new URL(path,base).href});
 function harness(max=80){
@@ -52,4 +52,43 @@ test('worker route tracking bounds independent pending storage',()=>{
  witness.workerEnd(ids[0],'closing');
  const s=witness.snapshot().workerRoutes;
  assert.deepEqual(s,{started:3,settled:1,failed:0,dropped:1,pending:[{id:ids[1],elapsedMs:0},{id:ids[2],elapsedMs:0}]});
+});
+
+test('blank peer is fully disabled by default',async()=>{
+ const peer=await mainlinePeerProbe({newContext(){throw new Error('unexpected setup')}});
+ assert.equal(peer.failure,undefined);
+});
+test('blank peer only evaluates on failure and deduplicates overlapping diagnostics',async()=>{
+ let calls=0;
+ const peer=await mainlinePeerProbe({newContext:async()=>({newPage:async()=>({
+  evaluate:async fn=>{calls++;return fn()},
+ })})},{enabled:true,now:()=>100});
+ assert.equal(calls,0);
+ const result=peer.failure();
+ assert.equal(result,peer.failure());
+ assert.deepEqual(await result,{status:'responded',elapsedMs:0});
+ assert.equal(calls,1);
+});
+test('blank peer timeout, rejected RPC, disconnect and unavailable setup are distinct',async()=>{
+ const setup=evaluate=>async()=>({newPage:async()=>({evaluate})});
+ const stuck=()=>new Promise(()=>{});
+ const options={enabled:true,timeout:20,setupTimeout:20};
+ const offline=()=>{throw new Error('browser closed')};
+ for(const [evaluate,isConnected,status] of [[stuck,true,'timed-out'],[offline,true,'rejected'],[offline,false,'disconnected']]){
+  const peer=await mainlinePeerProbe({newContext:setup(evaluate),isConnected:()=>isConnected},options);
+  assert.equal((await peer.failure()).status,status);
+ }
+ const unavailable=await mainlinePeerProbe({newContext:stuck},options);
+ assert.deepEqual(await unavailable.failure(),{status:'setup-unavailable',timedOut:true});
+});
+
+test('a late peer context never opens a tab after the setup budget',async()=>{
+ let finish,closed=0,tabs=0;
+ const late=new Promise(resolve=>{finish=resolve});
+ const peer=await mainlinePeerProbe({newContext:()=>late},{enabled:true,setupTimeout:15});
+ finish({newPage:()=>{tabs++},close:()=>{closed++}});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(await peer.failure(),{status:'setup-unavailable',timedOut:true});
+ assert.equal(tabs,0);
+ assert.equal(closed,1);
 });
