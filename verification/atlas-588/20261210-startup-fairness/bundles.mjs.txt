@@ -1,0 +1,14 @@
+import {build} from 'esbuild';
+import {copyFile} from 'node:fs/promises';
+const compile=(entry,out,define={})=>build({entryPoints:['styles/'+entry],outfile:out,bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,legalComments:'eof',define});
+const tag={__ATLAS_BUILD_INFO__:JSON.stringify({verification:'local-only',git:'7d7b5fd50b0d53a0a9a7c6960329fda61084a077'})};
+await compile('tile-labels.mjs','tile-labels-candidate.js',tag);
+await copyFile('flat-paint-witness.mjs','styles/flat-frame.mjs');
+try {
+  await compile('flat-browser.mjs','flat-browser-witness.js');
+  await copyFile('flat-roundrobin.mjs','styles/flat-tile-requests.mjs');
+  await compile('flat-browser.mjs','flat-browser-candidate.js');
+} finally {
+  await copyFile('flat-frame-original.mjs','styles/flat-frame.mjs');
+  await copyFile('flat-tile-requests-original.mjs','styles/flat-tile-requests.mjs');
+}

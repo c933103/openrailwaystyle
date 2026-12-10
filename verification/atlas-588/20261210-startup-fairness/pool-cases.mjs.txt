@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {createRequestPool as baseline} from './baseline.mjs';
+import {createRequestPool as candidate} from './styles/request-pool.mjs';
+const u=(role,t)=>'https://openrailwaymap.app/'+({
+  rail:'railway_line_high,railway_text_km', station:'standard_railway_text_stations', aux:'railway_signals'
+}[role])+'/12/'+t+'/409';
+const tick=()=>new Promise(r=>setImmediate(r));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function fixture(create, options={}){
+ let live=0,peak=0;const starts=[], pending=new Map();
+ const pool=create({...options,fetcher:(url,{signal})=>{
+   starts.push({url,t:performance.now()});peak=Math.max(peak,++live);
+   return new Promise((resolve,reject)=>{
+     const finish=(res,err)=>{live--;pending.delete(url);signal.removeEventListener('abort',stop);err?reject(err):resolve(res);};
+     function stop(){finish(null,signal.reason);}
+     signal.addEventListener('abort',stop,{once:true});
+     pending.set(url,(status=200,headers={})=>finish(new Response(status===200?'tile':null,{status,headers})));
+   });
+ }});
+ return {pool,starts,pending,peak:()=>peak,async finish(){for(let i=0;i<15&&pool.stats().active+pool.stats().queued;i++){for(const end of [...pending.values()])end();await tick();}}};
+}
+let result={};
+for(const [name,create] of Object.entries({baseline,candidate})){
+ const mixed=fixture(create);
+ const reads=Array.from({length:4},(_,i)=>mixed.pool.get(u('rail',i),null,{priority:-1})).concat(
+   Array.from({length:4},(_,i)=>mixed.pool.get(u('station',i))));
+ await tick();
+ const first=mixed.starts.map(({url})=>url.split('/')[3].startsWith('railway_line')?'R':'S').join('');
+ assert.equal(first,name==='baseline'?'RRRR':'RSRS');
+ assert.equal(mixed.peak(),4);
+ await mixed.finish(); await Promise.all(reads); assert.equal(mixed.starts.length,8);
+ const only=fixture(create);
+ const four=Array.from({length:4},(_,i)=>only.pool.get(u('rail',i),null,{priority:-1}));
+ await tick(); assert.equal(only.pool.stats().active,4,'no idle reserved slots');
+ await only.finish(); await Promise.all(four);
+ const shared=fixture(create,{perOrigin:1});
+ const r=new AbortController(),s=new AbortController(),c=new AbortController();
+ const prev=shared.pool.get(u('rail',0),r.signal,{priority:-1}).catch(e=>e.name);
+ const keep=shared.pool.get(u('rail',0),s.signal);
+ const stale=shared.pool.get(u('station',1),c.signal).catch(e=>e.name);
+ c.abort();await tick();r.abort();await tick();assert.equal(shared.starts.length,1);
+ await shared.finish();assert.equal(await prev,'AbortError');assert.equal(await stale,'AbortError');
+ assert.equal((await keep).byteLength,4);
+ assert.equal((await shared.pool.get(u('rail',0))).byteLength,4); assert.equal(shared.starts.length,1);
+ const paused=fixture(create,{perOrigin:1,retries:[10]});
+ const slow=paused.pool.get(u('rail',0),null,{priority:-1});const later=paused.pool.get(u('station',0));
+ await tick();const failedAt=performance.now();paused.pending.get(u('rail',0))(429,{'retry-after':'0.05'});
+ await wait(15);assert.equal(paused.starts.length,1,'no send during server cooldown');
+ await wait(55);assert.ok(paused.starts[1].t-failedAt>=47,'honour Retry-After');
+ await paused.finish();await Promise.all([slow,later]);
+ result[name]={mixedFirstFour:first,onlyRailFirstFour:only.starts.length,abortedQueuedNeverFetched:true,coalescedReaderRetained:true,cacheDelivered:true,firstSendAfter429Ms:Math.round(paused.starts[1].t-failedAt),unchangedPeak:mixed.peak()};
+}
+console.log(JSON.stringify(result,null,2));

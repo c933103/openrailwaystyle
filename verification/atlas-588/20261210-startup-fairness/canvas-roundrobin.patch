@@ -1,0 +1,22 @@
+--- a/styles/flat-tile-requests.mjs
++++ b/styles/flat-tile-requests.mjs
+@@ -88,11 +88,14 @@
+     // Prefer primary work, then auxiliary; within each class first-visible
+     // tiles outrank rechecks for tiles that the renderer can already draw.
+     for(const auxiliary of [false,true])for(const recheck of [false,true]){
+-      for (const {entries} of sources.values()) for (const entry of entries.values()) {
+-        if (running >= concurrency) return;
+-        if(auxiliary&&auxiliaryRunning>=auxiliaryLimit)return;
+-        if (entry.auxiliary===auxiliary && entry.status === 'queued' &&
+-            (entry.value!==undefined)===recheck) void run(entry);
++      const perSource = [...sources.values()].map(({entries}) => [...entries.values()].filter(entry =>
++        entry.auxiliary === auxiliary && entry.status === 'queued' && (entry.value !== undefined) === recheck));
++      for (let index = 0, max = Math.max(0, ...perSource.map(list => list.length)); index < max; index++) {
++        for (const list of perSource) {
++          if (running >= concurrency) return;
++          if (auxiliary && auxiliaryRunning >= auxiliaryLimit) return;
++          if (list[index]) void run(list[index]);
++        }
+       }
+     }
+   }

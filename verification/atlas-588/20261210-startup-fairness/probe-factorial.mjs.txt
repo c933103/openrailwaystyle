@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import geojsonvt from './node_modules/geojson-vt/src/index.js';
+import {launchBrowser} from './scripts/browser.mjs';
+import {installEmptyMapProviders} from './scripts/browser-renderer-fixture.mjs';
+import {ormVectorFixture} from './scripts/orm-vector-fixture.mjs';
+import {createPreviewServer} from './scripts/serve.mjs';
+
+// Same observable map through a detail change, on a synthetic provider.
+const center=[12.5683,55.6761], point=(dx,dy)=>[center[0]+dx,center[1]+dy];
+const feature=(type,coordinates,properties)=>({type:'Feature',geometry:{type,coordinates},properties});
+const tiles=features=>geojsonvt({type:'FeatureCollection',features},{maxZoom:18,extent:4096,buffer:64});
+const vector={
+  railway_line_high:tiles([feature('LineString',[point(-.035,0),point(.035,0)],
+    {osm_id:541,feature:'rail',railway:'rail',state:'present',usage:'main'})]),
+  standard_railway_text_stations:tiles([feature('Point',point(-.003,.001),
+    {osm_id:542,feature:'station',railway:'station',state:'present',station:'train',station_size:'large',name:'DetailStop'})]),
+  standard_railway_text_stations_med:tiles([feature('Point',point(.42,.1),
+    {osm_id:544,feature:'station',railway:'station',state:'present',station:'train',station_size:'normal',name:'HandoffStop'})]),
+  railway_signals:tiles([feature('Point',point(.004,-.002),{osm_id:543,railway:'signal',ref:'Fixture Detail Signal'})]),
+};
+const root=process.env.PROBE_ROOT;
+const delegate=createPreviewServer({root:root+'/styles'});
+const original=await readFile(root+'/tile-labels-baseline.js');
+const candidate=await readFile(root+'/tile-labels-candidate.js');
+const serve=delegate.listeners('request')[0];
+delegate.removeAllListeners('request');
+const flatA=await readFile(root+'/flat-browser-witness.js');
+const flatB=await readFile(root+'/flat-browser-candidate.js');
+const paint=await readFile(root+'/flat-paint-witness.mjs');
+let variant='baseline';
+delegate.on('request',(req,res)=>{
+  if(new URL(req.url,'http://localhost').pathname==='/vendor/tile-labels.js'){
+    res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(variant==='renderer+pool'?candidate:original);
+  }else if(new URL(req.url,'http://localhost').pathname==='/vendor/flat-browser.js'){
+    res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(variant!=='baseline'?flatB:flatA);
+  }else if(new URL(req.url,'http://localhost').pathname==='/flat-frame.mjs'){
+    res.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'}).end(paint);
+  }else serve(req,res);
+});
+const server=delegate;
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const base='http://127.0.0.1:'+server.address().port+'/';
+const browser=await launchBrowser({executablePath:process.env.CHROMIUM_EXECUTABLE});
+const result=[];
+try {
+ for (const policy of ['baseline','renderer-only','renderer+pool']) for (const [renderer, delayMs, holdCount] of [['Canvas',0,0],['WebGL',0,0],['Canvas',350,1],['WebGL',350,1],['Canvas',350,4],['WebGL',350,4]]) {
+   if (renderer==='WebGL' || holdCount===1) continue;
+   variant=policy;
+   const ctx=await browser.newContext({viewport:{width:1024,height:720},reducedMotion:'reduce'});
+   await installEmptyMapProviders(ctx,base);
+   const traffic=[], errors=[];let held=0;
+   await ctx.route('https://openrailwaymap.app/**',async route=>{
+     const path=new URL(route.request().url()).pathname;
+     const response=ormVectorFixture(path,vector,undefined,{emptyLayers:true})??{status:404,body:''};
+     const start=Date.now();
+     const willHold=held<holdCount && /railway_line_high(?:,[^/]*)?\/\d+\/\d+\/\d+$/.test(path);
+     if(willHold){held++;await new Promise(r=>setTimeout(r,delayMs));}
+     traffic.push({path,status:response.status,bytes:Buffer.byteLength(response.body??''),ms:Date.now()-start,start,release:Date.now(),willHold});
+     await route.fulfill(response).catch(err=>{ if(!/closed|already handled|Invalid Interception/.test(err.message))throw err; });
+   });
+   await ctx.addInitScript(r=>{
+     if(r==='Canvas')localStorage.setItem('atlas_disable_webgl','1');
+     window.frames={firstCanvasStroke:null,firstCanvasClear:null,firstStation:null,latestStation:null,lastCanvasClear:null,clears:0};
+     const p=CanvasRenderingContext2D.prototype,clear=p.clearRect,fill=p.fillText,stroke=p.stroke;
+     p.stroke=function(...args){const result=stroke.apply(this,args);
+       if(this.canvas.matches('canvas.atlas-flat-preview') && this.strokeStyle==='#444444'){
+         frames.firstCanvasStroke??=performance.now();
+       }return result;
+     };
+     p.clearRect=function(...args){if(this.canvas.matches('canvas.atlas-flat-preview')){
+       frames.firstCanvasClear??=performance.now();frames.lastCanvasClear=performance.now();frames.clears++;
+     }return clear.apply(this,args);};
+     p.fillText=function(s,...args){const result=fill.call(this,s,...args);
+       if(s==='DetailStop'&&this.canvas.matches('canvas.atlas-flat-preview')){
+         frames.firstStation??=performance.now();frames.latestStation=performance.now();
+       }return result;
+     };
+   },renderer);
+   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));
+   await page.goto(base+'?background=plain&mode=infrastructure&language=en&relief=0&trackCounts=0&detail=0#12.3/'+center[1]+'/'+center[0],{waitUntil:'domcontentloaded'});
+   if(renderer==='WebGL'){
+     await page.waitForSelector('body[data-map-ready="true"]',{state:'attached'});
+     await page.evaluate(async()=>{
+       const m=(await import(document.querySelector('script[type=module][src]').src)).map;
+       window.fixtureMap=m; frames.firstQueryable=performance.now();frames.webglCount=0;
+       function measure(){
+         frames.webglCount++;
+         const features=m.queryRenderedFeatures();
+         if(features.some(f=>Number(f.properties.osm_id)===541))frames.firstRail??=performance.now();
+         if(features.some(f=>Number(f.properties.osm_id)===542&&f.layer.type==='symbol')){
+           frames.firstStation??=performance.now();frames.latestStation=performance.now();
+         }
+       }
+       m.on('render',measure);m.on('idle',()=>{frames.lastIdle=performance.now();});measure();
+     });
+   }
+   await page.waitForFunction(()=>frames.firstStation!==null,null,{timeout:16000});
+   if(renderer==='WebGL')await page.waitForFunction(()=>frames.firstRail!=null,null,{timeout:10000});
+   await page.waitForTimeout(600);
+   const initial=await page.evaluate(()=>({...frames,timeOrigin:performance.timeOrigin,app:new URL(document.querySelector('script[type=module][src]').src).search,
+     ready:document.body.dataset.mapReady??null,canvas:document.querySelector('canvas.atlas-flat-preview')!=null}));
+   assert.equal(initial.canvas,renderer==='Canvas');
+   assert.ok(Number.isFinite(initial.firstCanvasRail),JSON.stringify(initial));
+   assert.deepEqual(errors,[]);
+   if(delayMs)assert.ok(traffic.some(r=>r.path.includes('railway_line_high')&&r.ms>=delayMs-5),'delay must hit actual composite railway request');
+   const byLayer=Object.groupBy(traffic,x=>x.path.split('/')[1]);
+   assert.equal(held,holdCount,'only the selected number of rail reads are deliberately held');
+   const trace=traffic.map(({path,status,bytes,start,release,willHold})=>({path,status,bytes,at:start-initial.timeOrigin,release:release-initial.timeOrigin,willHold}));
+   result.push({policy,renderer,delayMs,holdCount,initial,trace,transfer:Object.fromEntries(Object.entries(byLayer).map(([key,a])=>[key,{
+     reads:a.length,fixtureBytes:a.reduce((n,r)=>n+r.bytes,0),maxHold:Math.max(...a.map(r=>r.ms))}]))});
+   await ctx.close();
+ }
+ console.log(JSON.stringify(result,null,2));
+} finally {await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}

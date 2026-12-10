@@ -1,0 +1,59 @@
+--- a/styles/request-pool.mjs
++++ b/styles/request-pool.mjs
+@@ -10,7 +10,22 @@
+   if (![concurrency, perOrigin].every(n => Number.isInteger(n) && n > 0)) throw new RangeError('Invalid request concurrency');
+   const entries = new Map(), origins = new Map(), blocked = new Map();
+   const stats = {started: 0, coalesced: 0, cacheHits: 0, cancelled: 0, retried: 0, peak: 0};
+-  let running = 0, sequence = 0, wakeTimer, disposed = false;
++  let running = 0, sequence = 0, wakeTimer, disposed = false, scheduled = false;
++  const seqByRole = new Map();
++  const roleOf = (url, priority) => {
++    if (priority > 0) return null;
++    const {origin, pathname} = new URL(url);
++    if (origin !== 'https://openrailwaymap.app') return null;
++    const kind = pathname.split('/')[1]?.split(',')[0];
++    if (priority === -1) return 'rail';
++    if (kind === 'standard_railway_text_stations' || kind === 'standard_railway_text_stations_med') return 'station';
++    return null;
++  };
++  function enqueueDrain() {
++    if (scheduled) return;
++    scheduled = true;
++    queueMicrotask(() => { scheduled = false; drain(); });
++  }
+   const abortError = () => new DOMException('Aborted', 'AbortError');
+   const keyFor = (url, json) => `${json ? 'json' : 'bytes'}:${url}`;
+   const detach = entry => { if (entries.get(entry.key) === entry) entries.delete(entry.key); };
+@@ -31,10 +46,22 @@
+     const rank = e => e.priority - Math.floor((time - e.created) / 5000);
+     queued.sort((a, b) => rank(a) - rank(b) || a.order - b.order);
+     let next = Infinity;
+-    for (const entry of queued) {
++    while (queued.length) {
++      let selected = 0;
++      const first = queued[0];
++      const firstRole = roleOf(first.url, first.priority);
++      if (firstRole === 'rail' && seqByRole.get(first.origin) === 'rail' &&
++          rank(first) === -1 && first.ready <= time && !(blocked.get(first.origin) > time)) {
++        const peer = queued.findIndex(e => e.origin === first.origin &&
++          e.ready <= time && rank(e) === 0 && roleOf(e.url, e.priority) === 'station');
++        if (peer >= 0) selected = peer;
++      }
++      const [entry] = queued.splice(selected, 1);
+       const ready = Math.max(entry.ready, blocked.get(entry.origin) || 0);
+       if (ready > time) { next = Math.min(next, ready); continue; }
+       if (running >= concurrency || (origins.get(entry.origin) || 0) >= perOrigin) continue;
++      const role = roleOf(entry.url, entry.priority);
++      if (role) seqByRole.set(entry.origin, role);
+       entry.running = true; running++;
+       origins.set(entry.origin, (origins.get(entry.origin) || 0) + 1);
+       stats.peak = Math.max(stats.peak, running);
+@@ -138,7 +165,7 @@
+       signal?.addEventListener('abort', reader.abort, {once: true});
+       if (signal?.aborted) reader.abort();
+     });
+-    drain();
++    enqueueDrain();
+     return result;
+   }
+   // Pin an already running transport while an equivalent visible reader
