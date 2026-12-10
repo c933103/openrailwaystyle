@@ -1,0 +1,228 @@
+[
+  {
+    "config": {
+      "name": "globe-one-finger-pan",
+      "zoom": 4.2,
+      "projection": "globe",
+      "distance": 0,
+      "yaw": 0,
+      "shift": 122,
+      "contacts": 1
+    },
+    "version": 7,
+    "prior": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "away": {
+      "center": [
+        15.332692780766138,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "returnedInContact": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "back": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "returnedPixel": [
+      0,
+      0
+    ],
+    "witnessMoves": 23
+  },
+  {
+    "config": {
+      "name": "globe-one-finger-pan",
+      "zoom": 4.2,
+      "projection": "globe",
+      "distance": 0,
+      "yaw": 0,
+      "shift": 122,
+      "contacts": 1
+    },
+    "version": 8,
+    "prior": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "away": {
+      "center": [
+        15.332692780766138,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "returnedInContact": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "back": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "returnedPixel": [
+      0,
+      0
+    ],
+    "witnessMoves": 23
+  },
+  {
+    "config": {
+      "name": "globe-two-finger-pan-only",
+      "zoom": 4.2,
+      "projection": "globe",
+      "distance": 0,
+      "yaw": 0,
+      "shift": 122
+    },
+    "version": 7,
+    "prior": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "away": {
+      "center": [
+        15.332692780766138,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "returnedInContact": {
+      "center": [
+        19.61743383448902,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "back": {
+      "center": [
+        19.61743383448902,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "returnedPixel": [
+      9.999688038388086,
+      -0.011418095722660837
+    ],
+    "witnessMoves": 24
+  },
+  {
+    "config": {
+      "name": "globe-two-finger-pan-only",
+      "zoom": 4.2,
+      "projection": "globe",
+      "distance": 0,
+      "yaw": 0,
+      "shift": 122
+    },
+    "version": 8,
+    "prior": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "away": {
+      "center": [
+        15.332692780766138,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "returnedInContact": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "back": {
+      "center": [
+        20,
+        20
+      ],
+      "zoom": 4.2,
+      "bearing": 0,
+      "pitch": 0,
+      "projection": "globe"
+    },
+    "returnedPixel": [
+      0,
+      0
+    ],
+    "witnessMoves": 24
+  }
+]
