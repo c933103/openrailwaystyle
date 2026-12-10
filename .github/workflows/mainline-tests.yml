@@ -36,3 +36,42 @@ jobs:
           name: mainline-independent-renderer-diagnostics
           path: browser-review
           retention-days: 14
+
+  draft-worker-peer-diagnostic:
+    # This scoped, disposable diagnostic is not the regular acceptance job.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.number == 619 &&
+      github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'diagnose-mainline-worker-route-liveness'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Run unchanged synthetic acceptance with the independent blank peer enabled
+        env:
+          ATLAS_MAINLINE_PEER_WITNESS: '1'
+        run: |
+          mkdir -p browser-review
+          node scripts/serve.mjs > browser-review/mainline-preview-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          git rev-parse HEAD > browser-review/mainline-tested-commit.txt
+          printf '%s\n' "$ATLAS_MAINLINE_PEER_WITNESS" > browser-review/mainline-peer-enabled.txt
+          node scripts/check-mainline-reference-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: draft-mainline-independent-peer-diagnostics
+          path: browser-review
+          retention-days: 14
