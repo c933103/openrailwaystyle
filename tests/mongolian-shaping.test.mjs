@@ -432,5 +432,5 @@ test('the patched distribution embeds the module shaping verbatim and hooks it i
   const shaping = shapingOf([[glyph]]);
   dist.atlasMongolianVerticalize(shaping, 0, 500);
   assert.deepEqual([glyph.x, glyph.y], [10, 0], 'the embedded copy runs standalone');
-  assert.equal(MAPLIBRE_BACKPORT.target, 'vendor/maplibre-gl-5.24.0-atlas.7.js');
+  assert.equal(MAPLIBRE_BACKPORT.target, 'vendor/maplibre-gl-5.24.0-atlas.9.js');
 });
