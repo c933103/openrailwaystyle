@@ -1,6 +1,6 @@
 # MapLibre bounded runtime repairs
 
-Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.7.js`: the official MapLibre GL
+Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.9.js`: the official MapLibre GL
 JS 5.24.0 distribution with symbol retirement invalidation, ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
 label shaping repair described below, and the attribution fix from upstream commit
 [`1da69f3cd913a39fa948708e01478663bf48bc27`](https://github.com/maplibre/maplibre-gl-js/commit/1da69f3cd913a39fa948708e01478663bf48bc27).
@@ -192,3 +192,14 @@ The immutable asset is `vendor/maplibre-gl-5.24.0-atlas.7.js` with SHA-256
 An intact atlas.6 cached renderer upgrades to these exact bytes for a new
 page. Previously installed atlas.5 and atlas.6 tabs keep only verified cached
 copies; a fresh Canvas shell still doesn't require the renderer.
+
+### atlas.9: keep rounded unit-vector dot products in acos domain
+
+The sole new edit is to the exact signed-angle utility used by the globe
+inverse camera. Roundoff could yield `1.0000000000000002` for a mathematically
+unit-length direction and discard an otherwise valid latitude. Constrain this
+normalized dot product to the mathematical domain, leaving branch selection,
+undefined vectors, horizon, terrain, touch handlers and heuristics unchanged.
+See #588 and #627 for the reproduced failure and the distinct open drift.
+The new immutable distribution SHA-256 is `222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c`; the previous .7 bytes
+retain their existing hash for verified offline compatibility.
