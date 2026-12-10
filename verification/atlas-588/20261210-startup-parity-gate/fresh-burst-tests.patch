@@ -1,0 +1,45 @@
+--- a/tests/flat-tile-requests.test.mjs
++++ b/tests/flat-tile-requests.test.mjs
+@@ -201,3 +201,42 @@
+   assert.equal(isDeferredFlatTileSource('trackCounts',{tiles:['atlastracks://{z}/{x}/{y}','https://fixture.invalid/{z}/{x}/{y}']}),false);
+   assert.equal(isDeferredFlatTileSource('not-tiled',{}),false);
+ });
++
++test('separate visible sources share new admissions without reserving unused slots', async () => {
++  const requests=[];
++  const queue=createFlatTileRequests({concurrency:3, isAuxiliary:source=>source==='derived',
++    load:req=>new Promise(resolve=>requests.push({...req,resolve}))});
++  const source=(revision,n=4)=>({revision,tiles:Array.from({length:n},(_,i)=>tile(i))});
++  const rail=source('rail'), station=source('station',2), derived=source('derived');
++  queue.update(new Map([['rail',rail],['station',station],['derived',derived]]));
++  await tick();
++  const ids=()=>requests.map(r=>r.source+':'+r.canonical.x);
++  assert.deepEqual(ids(),['rail:0','station:0','rail:1']);
++  requests[0].resolve({vector:{}});await tick();
++  assert.deepEqual(ids(),['rail:0','station:0','rail:1','rail:2'],
++    'a single freed slot preserves source priority');
++  requests[1].resolve({vector:{}});requests[2].resolve({vector:{}});await tick();
++  assert.deepEqual(ids().slice(-2),['rail:3','station:1'],'no source reserves another turn');
++  queue.close();
++});
++
++test('interleaved viewport changes retain shared work and never start the obsolete station', async () => {
++  const requests=[];
++  const queue=createFlatTileRequests({concurrency:2,
++    load:req=>new Promise(resolve=>requests.push({...req,resolve}))});
++  const plan=(key,...xs)=>({revision:key,tiles:xs.map(x=>tile(x))});
++  queue.update(new Map([['rail',plan(1,0,1,2)],['station',plan(1,0,1,2)]]));await tick();
++  const before=requests.slice();
++  queue.update(new Map([['rail',plan(1,0,1,3)],['station',plan(1,0,3)]]));
++  assert.ok(before.every(req=>!req.controller.signal.aborted),'overlap retains both physical reads');
++  before[0].resolve({vector:{}});before[1].resolve({vector:{}});await tick();
++  assert.deepEqual(requests.slice(2).map(r=>[r.source,r.canonical.x]),[['rail',1],['rail',3]]);
++  queue.update(new Map([['rail',plan(1,0,1,2)],['station',plan(1,0,1,2)]]));
++  assert.ok(requests[3].controller.signal.aborted,'out-and-return retires the outbound-only rail');
++  assert.ok(!requests[2].controller.signal.aborted,'overlapping rail promise is not cancelled');
++  requests[3].resolve({vector:{}});await tick();
++  assert.deepEqual(requests.map(r=>[r.source,r.canonical.x]),[['rail',0],['station',0],['rail',1],['rail',3],['rail',2]]);
++  assert.ok(requests.every(r=>r.source!=='station'||r.canonical.x!==3),'outbound station never reached the loader');
++  assert.equal(queue.snapshot().frame.get('station').length,1);
++  queue.close();
++});

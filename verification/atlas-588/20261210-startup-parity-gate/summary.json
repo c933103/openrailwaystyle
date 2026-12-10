@@ -1,0 +1,56 @@
+{
+  "persistent/stock/0": {
+    "admit": 18.0,
+    "station": 128.0,
+    "rail": 106.9
+  },
+  "persistent/stock/4": {
+    "admit": 362.0,
+    "station": 444.8,
+    "rail": 371.6
+  },
+  "persistent/persistent/0": {
+    "admit": 1.0,
+    "station": 125.7,
+    "rail": 122.1
+  },
+  "persistent/persistent/4": {
+    "admit": 1.0,
+    "station": 380.7,
+    "rail": 441.6
+  },
+  "fresh-batch/stock/0": {
+    "admit": 13.0,
+    "station": 102.0,
+    "rail": 96.8
+  },
+  "fresh-batch/stock/4": {
+    "admit": 356.0,
+    "station": 451.4,
+    "rail": 435.4
+  },
+  "fresh-batch/fresh-batch/0": {
+    "admit": 1.0,
+    "station": 143.3,
+    "rail": 122.7
+  },
+  "fresh-batch/fresh-batch/4": {
+    "admit": 1.0,
+    "station": 368.9,
+    "rail": 365.7
+  },
+  "balanced-no-hold/balanced-no-hold/0": {
+    "admit": 1.5,
+    "station": 96.8,
+    "rail": 90.7
+  },
+  "balanced-no-hold/stock/0": {
+    "admit": 10.5,
+    "station": 95.8,
+    "rail": 70.1
+  },
+  "balanced-no-hold/delta-median": {
+    "station": 10.5,
+    "rail": 48.5
+  }
+}

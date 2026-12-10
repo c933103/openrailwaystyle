@@ -1,0 +1,272 @@
+{
+  "chrome": "140.0.7339.82",
+  "hashes": {
+    "/tile-labels.js": "44d4ff14be466a227b0ec8053c286feffcbbcc9ee450a430f8f3607a28a422b5",
+    "/track-worker.js": "eccd546be959cc9d78bbf8c6b656f0a8a2cc48b53a857846b71fd31d913dd828",
+    "/flat-browser.js": "37ebd4836696b1639add7bacd144df60bba4dd26fbab9bc71c1af94a52fbdd13",
+    "/registry.js": "4b0368ace4f8e2b59ef6b56a050a8fff1404e94c3ee53bc8f3a1ecc6c48a0bb6"
+  },
+  "errors": [],
+  "views": [
+    {
+      "label": "cold",
+      "refreshed": 0,
+      "active": [
+        "14/8192/8192"
+      ],
+      "blue": 94,
+      "green": 0,
+      "errors": [],
+      "providerCalls": 18,
+      "demands": [
+        [
+          "cold",
+          "14/8192/8192"
+        ]
+      ],
+      "stationRequests": [
+        [
+          "cold",
+          503
+        ]
+      ]
+    },
+    {
+      "label": "fractional-overlap",
+      "refreshed": 1,
+      "active": [
+        "14/8192/8192"
+      ],
+      "blue": 97,
+      "green": 97,
+      "errors": [],
+      "providerCalls": 19,
+      "demands": [
+        [
+          "cold",
+          "14/8192/8192"
+        ],
+        [
+          "fractional-overlap",
+          "14/8192/8192"
+        ]
+      ],
+      "stationRequests": [
+        [
+          "cold",
+          503
+        ],
+        [
+          "fractional-overlap",
+          200
+        ]
+      ]
+    },
+    {
+      "label": "overlap-return",
+      "refreshed": 0,
+      "active": [
+        "14/8192/8192"
+      ],
+      "blue": 0,
+      "green": 95,
+      "errors": [],
+      "providerCalls": 19,
+      "demands": [
+        [
+          "cold",
+          "14/8192/8192"
+        ],
+        [
+          "fractional-overlap",
+          "14/8192/8192"
+        ]
+      ],
+      "stationRequests": [
+        [
+          "cold",
+          503
+        ],
+        [
+          "fractional-overlap",
+          200
+        ]
+      ]
+    },
+    {
+      "label": "away",
+      "refreshed": 0,
+      "active": [
+        "14/8196/8192"
+      ],
+      "blue": 0,
+      "green": 0,
+      "errors": [],
+      "providerCalls": 28,
+      "demands": [
+        [
+          "cold",
+          "14/8192/8192"
+        ],
+        [
+          "fractional-overlap",
+          "14/8192/8192"
+        ]
+      ],
+      "stationRequests": [
+        [
+          "cold",
+          503
+        ],
+        [
+          "fractional-overlap",
+          200
+        ]
+      ]
+    },
+    {
+      "label": "returned",
+      "refreshed": 0,
+      "active": [
+        "14/8192/8192"
+      ],
+      "blue": 0,
+      "green": 95,
+      "errors": [],
+      "providerCalls": 28,
+      "demands": [
+        [
+          "cold",
+          "14/8192/8192"
+        ],
+        [
+          "fractional-overlap",
+          "14/8192/8192"
+        ],
+        [
+          "returned",
+          "14/8192/8192"
+        ]
+      ],
+      "stationRequests": [
+        [
+          "cold",
+          503
+        ],
+        [
+          "fractional-overlap",
+          200
+        ]
+      ]
+    },
+    {
+      "label": "healthy-overlap",
+      "refreshed": 0,
+      "active": [
+        "14/8192/8192"
+      ],
+      "blue": 90,
+      "green": 92,
+      "errors": [],
+      "providerCalls": 28,
+      "demands": [
+        [
+          "cold",
+          "14/8192/8192"
+        ],
+        [
+          "fractional-overlap",
+          "14/8192/8192"
+        ],
+        [
+          "returned",
+          "14/8192/8192"
+        ]
+      ],
+      "stationRequests": [
+        [
+          "cold",
+          503
+        ],
+        [
+          "fractional-overlap",
+          200
+        ]
+      ]
+    },
+    {
+      "label": "healthy-away",
+      "refreshed": 0,
+      "active": [
+        "14/8196/8192"
+      ],
+      "blue": 0,
+      "green": 0,
+      "errors": [],
+      "providerCalls": 28,
+      "demands": [
+        [
+          "cold",
+          "14/8192/8192"
+        ],
+        [
+          "fractional-overlap",
+          "14/8192/8192"
+        ],
+        [
+          "returned",
+          "14/8192/8192"
+        ]
+      ],
+      "stationRequests": [
+        [
+          "cold",
+          503
+        ],
+        [
+          "fractional-overlap",
+          200
+        ]
+      ]
+    },
+    {
+      "label": "healthy-return",
+      "refreshed": 0,
+      "active": [
+        "14/8192/8192"
+      ],
+      "blue": 0,
+      "green": 95,
+      "errors": [],
+      "providerCalls": 28,
+      "demands": [
+        [
+          "cold",
+          "14/8192/8192"
+        ],
+        [
+          "fractional-overlap",
+          "14/8192/8192"
+        ],
+        [
+          "returned",
+          "14/8192/8192"
+        ],
+        [
+          "healthy-return",
+          "14/8192/8192"
+        ]
+      ],
+      "stationRequests": [
+        [
+          "cold",
+          503
+        ],
+        [
+          "fractional-overlap",
+          200
+        ]
+      ]
+    }
+  ]
+}
