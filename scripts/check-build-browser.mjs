@@ -66,7 +66,7 @@ try {
   await page.evaluate(()=>localStorage.setItem('atlas_disable_webgl','1'));
   const webglRequests=[];
   page.on('request',request=>{
-   if(/\/vendor\/maplibre-gl-5\.24\.0(?:-atlas\.4\.js|\.css)$/.test(new URL(request.url()).pathname))
+   if(/\/vendor\/maplibre-gl-[\w.-]+\.(?:js|css)$/.test(new URL(request.url()).pathname))
     webglRequests.push(request.url());
   });
   await page.reload({waitUntil:'domcontentloaded'});

@@ -5,16 +5,13 @@ import {launchBrowser} from './browser.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
 import {MAPLIBRE_BACKPORT} from '../styles/map-controls.mjs';
+import {restoreAtlas7} from '../tests/fixtures/maplibre-historical.mjs';
 const digest = b => createHash('sha256').update(b).digest('hex');
 const body = (await readFile('styles/'+MAPLIBRE_BACKPORT.target)).toString('utf8');
 assert.equal(digest(body),MAPLIBRE_BACKPORT.sha256);
-// Reconstruct exactly one historical byte change, then independently require
-// the released digest before using that browser control.
-const after='Math.acos(Math.max(-1,Math.min(1,t*n+e*r)));return -e*n+t*r>0?o:-o';
-const before='Math.acos(t*n+e*r);return -e*n+t*r>0?o:-o';
-assert.equal(body.split(after).length,2);
-const prior=body.replace(after,before);
-assert.equal(digest(prior),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038');
+// Use the exact pre-clamp release as control, independently pinned by the
+// historical fixture even when the current renderer carries later repairs.
+const prior=restoreAtlas7(body);
 const server=await serveAtlasAppFixture(), origin=server.origin+'/';
 const browser=await launchBrowser({executablePath:process.env.CHROMIUM_EXECUTABLE});
 try {

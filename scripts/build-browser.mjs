@@ -120,3 +120,4 @@ await rm('styles/vendor/maplibre-gl-5.24.0-atlas.5.js', {force:true});
 
 await rm('styles/vendor/maplibre-gl-5.24.0-atlas.6.js', {force:true});
 await rm('styles/vendor/maplibre-gl-5.24.0-atlas.7.js', {force:true});
+await rm('styles/vendor/maplibre-gl-5.24.0-atlas.9.js', {force:true});

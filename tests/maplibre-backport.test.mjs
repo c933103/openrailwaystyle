@@ -8,6 +8,7 @@ import {MAPLIBRE_BACKPORT,MAPLIBRE_MONGOLIAN_EDITS,MAPLIBRE_SYMBOL_FADE_RELEASE_
 import {verifyMapLibreBackportSource} from '../scripts/maplibre-backport.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
 import {buildAtlas5Text} from './fixtures/atlas5-maplibre.mjs';
+import {restoreAtlas7} from './fixtures/maplibre-historical.mjs';
 
 const root = new URL('../node_modules/maplibre-gl/', import.meta.url);
 const original = await readFile(new URL('dist/maplibre-gl.js', root));
@@ -17,8 +18,7 @@ const patched = Buffer.from(await backportMapLibre524(original, webcrypto.subtle
 const atlas6VectorAllowlist = JSON.parse(await readFile(new URL('./fixtures/maplibre-atlas6-vector-allowlist.json', import.meta.url), 'utf8'));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const [angleBefore,angleAfter]=MAPLIBRE_GLOBE_ANGLE_EDIT;
-assert.equal(patched.toString('utf8').split(angleAfter).length,2);
-const atlas7=Buffer.from(patched.toString('utf8').replace(angleAfter,angleBefore));
+const atlas7=restoreAtlas7(patched);
 assert.equal(digest(atlas7),MAPLIBRE_BACKPORT.atlas7Sha256);
 let atlas6Text=atlas7.toString('utf8');
 for(const [before,after] of MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS){
