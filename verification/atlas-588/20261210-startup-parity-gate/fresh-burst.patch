@@ -1,0 +1,40 @@
+--- a/styles/flat-tile-requests.mjs
++++ b/styles/flat-tile-requests.mjs
+@@ -83,11 +83,37 @@
+     }
+   }
+ 
++  // A source can have a full viewport of tiles, but it must not submit
++  // all of them in one batch before another visible source can start.
++  // Interleave first-visible entries when multiple slots are available;
++  // a single freed slot still follows source order. A short or absent
++  // source never reserves a slot. Leave auxiliary and recheck order intact.
++  function pumpFreshPrimary() {
++    const groups = [...sources];
++    if (!groups.length || running >= concurrency) return;
++    function* fresh(entries) {
++      for (const entry of entries.values())
++        if (!entry.auxiliary && entry.status === 'queued' && entry.value === undefined) yield entry;
++    }
++    const queued = groups.map(([, {entries}]) => fresh(entries));
++    let index = 0, spent = 0;
++    while (running < concurrency && spent < groups.length) {
++      const {value:entry} = queued[index].next();
++      if (entry) {
++        void run(entry);
++        spent=0;
++      } else spent++;
++      index=(index+1)%groups.length;
++    }
++  }
++
+   function pump() {
+     if (closed) return;
+     // Prefer primary work, then auxiliary; within each class first-visible
+     // tiles outrank rechecks for tiles that the renderer can already draw.
++    pumpFreshPrimary();
+     for(const auxiliary of [false,true])for(const recheck of [false,true]){
++      if(!auxiliary&&!recheck)continue;
+       for (const {entries} of sources.values()) for (const entry of entries.values()) {
+         if (running >= concurrency) return;
+         if(auxiliary&&auxiliaryRunning>=auxiliaryLimit)return;

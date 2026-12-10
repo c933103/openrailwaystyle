@@ -1,0 +1,50 @@
+--- a/styles/flat-tile-requests.mjs
++++ b/styles/flat-tile-requests.mjs
+@@ -20,6 +20,7 @@
+   // never let such promises hold every lane at typical renderer concurrency.
+   const auxiliaryLimit=Math.max(1,Math.min(2,Math.floor(concurrency/2)));
+   let sources = new Map(), running = 0, auxiliaryRunning = 0, closed = false;
++  let lastFreshSource;
+   const putAway = entry => {
+     entry.active = false;
+     entry.controller?.abort();
+@@ -83,11 +84,39 @@
+     }
+   }
+ 
++  // A source can have a full viewport of tiles, but it must not submit
++  // all of them before another visible source is allowed to start. Start
++  // after the last source served even when only one slot freed. A short or
++  // absent source does not reserve capacity. Preserve per-source tile order
++  // and leave auxiliary and revalidation scheduling unchanged.
++  function pumpFreshPrimary() {
++    const groups = [...sources];
++    if (!groups.length || running >= concurrency) return;
++    const previous = groups.findIndex(([source]) => source === lastFreshSource);
++    function* fresh(entries) {
++      for (const entry of entries.values())
++        if (!entry.auxiliary && entry.status === 'queued' && entry.value === undefined) yield entry;
++    }
++    const queued = groups.map(([, {entries}]) => fresh(entries));
++    let index = (previous + 1) % groups.length, spent = 0;
++    while (running < concurrency && spent < groups.length) {
++      const {value:entry} = queued[index].next();
++      if (entry) {
++        lastFreshSource=groups[index][0];
++        void run(entry);
++        spent=0;
++      } else spent++;
++      index=(index+1)%groups.length;
++    }
++  }
++
+   function pump() {
+     if (closed) return;
+     // Prefer primary work, then auxiliary; within each class first-visible
+     // tiles outrank rechecks for tiles that the renderer can already draw.
++    pumpFreshPrimary();
+     for(const auxiliary of [false,true])for(const recheck of [false,true]){
++      if(!auxiliary&&!recheck)continue;
+       for (const {entries} of sources.values()) for (const entry of entries.values()) {
+         if (running >= concurrency) return;
+         if(auxiliary&&auxiliaryRunning>=auxiliaryLimit)return;

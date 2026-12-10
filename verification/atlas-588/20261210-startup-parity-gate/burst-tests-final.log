@@ -1,0 +1,26 @@
+✔ Canvas recovery honors provider dates, avoids unexpected probing and stops after three retries (4.77052ms)
+✔ Canvas reports an auxiliary-only bathymetry failure without masking mixed and railway failures (0.356685ms)
+✔ sources share canonical visibility work but retain individual tile plans (9.300246ms)
+✔ the cache never crosses a camera snapshot or a different budget (0.788811ms)
+✔ MapLibre source resolutions use raster rounding, vector flooring and the 512 px camera world (3.451279ms)
+✔ bounds and availability filter requests before one canonical plan entry serves multiple world copies (1.686386ms)
+✔ More detail plans higher levels without moving the geographic camera or exceeding source limits (0.819871ms)
+✔ More detail falls back within the existing per-source tile cap at a wide rotated viewport (1.350708ms)
+✔ canonical loads coalesce and completed data uses the latest visible wraps (8.259725ms)
+✔ revision changes and revocation invalidate pending, queued and ready tiles (1.762353ms)
+✔ a visible failure is reported but not retried each frame; reentry can retry (1.653584ms)
+✔ same-turn revocation prevents a load and synchronous failures stay bounded (1.541819ms)
+✔ reconnect retries failed transport entries once without disturbing a ready or in-flight tile (1.565854ms)
+✔ retained retryable tile rechecks once without flicker, outranks nothing new, and retires per revision (1.440379ms)
+✔ retained derived footprint cannot delay newly visible primary tiles through a fractional zoom boundary (6.341873ms)
+✔ only explicitly derived templates are auxiliary, irrespective of layer ID (0.236488ms)
+✔ separate visible sources share new admissions without reserving unused slots (1.288897ms)
+✔ interleaved viewport changes retain shared work and never start the obsolete station (1.144094ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.092594

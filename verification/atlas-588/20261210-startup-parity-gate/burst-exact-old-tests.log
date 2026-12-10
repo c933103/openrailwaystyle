@@ -1,0 +1,73 @@
+✔ canonical loads coalesce and completed data uses the latest visible wraps (5.882276ms)
+✔ revision changes and revocation invalidate pending, queued and ready tiles (4.476538ms)
+✔ a visible failure is reported but not retried each frame; reentry can retry (1.453509ms)
+✔ same-turn revocation prevents a load and synchronous failures stay bounded (1.352641ms)
+✔ reconnect retries failed transport entries once without disturbing a ready or in-flight tile (1.33866ms)
+✔ retained retryable tile rechecks once without flicker, outranks nothing new, and retires per revision (1.049344ms)
+✔ retained derived footprint cannot delay newly visible primary tiles through a fractional zoom boundary (5.515496ms)
+✔ only explicitly derived templates are auxiliary, irrespective of layer ID (0.201206ms)
+✖ separate visible sources share new admissions without reserving unused slots (2.122043ms)
+✖ interleaved viewport changes retain shared work and never start the obsolete station (2.025471ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.01564
+
+✖ failing tests:
+
+test at tests/flat-tile-requests.test.mjs:205:1
+✖ separate visible sources share new admissions without reserving unused slots (2.122043ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'rail:0',
+  -   'station:0',
+      'rail:1',
+  +   'rail:2'
+    ]
+  
+      at TestContext.<anonymous> (file://tests/flat-tile-requests.test.mjs:214:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'rail:0', 'rail:1', 'rail:2' ],
+    expected: [ 'rail:0', 'station:0', 'rail:1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/flat-tile-requests.test.mjs:223:1
+✖ interleaved viewport changes retain shared work and never start the obsolete station (2.025471ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'rail',
+  +     3
+  -     1
+      ],
+      [
+  +     'station',
+  +     0
+  -     'rail',
+  -     3
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file://tests/flat-tile-requests.test.mjs:233:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'rail', 3 ], [ 'station', 0 ] ],
+    expected: [ [ 'rail', 1 ], [ 'rail', 3 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
