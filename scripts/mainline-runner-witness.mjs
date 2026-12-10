@@ -1,3 +1,35 @@
+import {withinDeadline} from './mainline-browser-deadlines.mjs';
+
+// Optional blank peer in a separate context. Prepare it before the map page,
+// never bring it to front, and query it once only when acceptance already failed.
+export async function mainlinePeerProbe(browser,{enabled=false,timeout=1000,setupTimeout=2500,now=()=>performance.now()}={}) {
+ if(!enabled)return {};
+ let peer,context,abandoned=false;
+ const discard=ctx=>Promise.resolve().then(()=>ctx?.close()).catch(()=>{});
+ try{
+  peer=await withinDeadline(async()=>{
+   context=await browser.newContext();
+   if(abandoned){void discard(context);return;}
+   return context.newPage();
+  },'blank peer setup',setupTimeout);
+ }catch(error){
+  abandoned=true;
+  void discard(context);
+  return {failure:async()=>({status:'setup-unavailable',timedOut:error.code==='MAINLINE_DEADLINE'})};
+ }
+ let outcome;
+ return {failure:()=>outcome??=(async()=>{
+  const started=now();
+  try{
+   const value=await withinDeadline(()=>peer.evaluate(()=>1),'blank peer evaluation',timeout);
+   return {status:value===1?'responded':'unexpected',elapsedMs:Math.round(now()-started)};
+  }catch(error){
+   return {status:browser.isConnected()?(error.code==='MAINLINE_DEADLINE'?'timed-out':'rejected'):'disconnected',
+    elapsedMs:Math.round(now()-started)};
+  }
+ })()};
+}
+
 // Node-side evidence that never asks a stalled page to evaluate JavaScript.
 export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) {
  const root=new URL('data/mainline-reference/',base);
