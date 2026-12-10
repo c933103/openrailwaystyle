@@ -8,7 +8,7 @@ import {launchBrowser} from './browser.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
 import {observeRequiredBrowserLibraries} from './required-browser-libraries.mjs';
-import {MAPLIBRE_BACKPORT, MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS} from '../styles/map-controls.mjs';
+import {MAPLIBRE_BACKPORT, MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS, MAPLIBRE_TOUCH_PAN_EDITS} from '../styles/map-controls.mjs';
 import {BROWSER_LIBRARIES} from './browser-libraries.mjs';
 import {buildAtlas3Text} from '../tests/fixtures/atlas3-maplibre.mjs';
 import {buildAtlas5Text} from '../tests/fixtures/atlas5-maplibre.mjs';
@@ -44,22 +44,31 @@ async function checkAttribution(page) {
 const {script:mapLibreScript,css:mapLibreCss}=await readPackagedMapLibreAssets();
 const server=await serveAtlasAppFixture(),browser=await launchBrowser();
 const report=[];
-const readyModes=new Set(['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache','atlas6-cache']);
+const readyModes=new Set(['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache','atlas6-cache','atlas7-cache']);
 const historicalCaches={
   'atlas5-cache':{target:MAPLIBRE_BACKPORT.atlas5Target,sha256:MAPLIBRE_BACKPORT.atlas5Sha256,name:'atlas-shell-123',build:buildAtlas5Text},
   'atlas6-cache':{target:MAPLIBRE_BACKPORT.atlas6Target,sha256:MAPLIBRE_BACKPORT.atlas6Sha256,name:'atlas-shell-125',build:text=>text},
+  'atlas7-cache':{target:MAPLIBRE_BACKPORT.atlas7Target,sha256:MAPLIBRE_BACKPORT.atlas7Sha256,name:'atlas-shell-129',build:text=>text},
 };
-function checkedAtlas6Text(published){
-  assert.equal(createHash('sha256').update(published).digest('hex'),MAPLIBRE_BACKPORT.sha256,'the packaged current distribution is exact');
-  let previous=published;
-  // Rebuild atlas.6 before applying the older atlas.6-to-atlas.5 fixture.
-  for(const [before,after] of [...MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS].reverse()){
-    assert.equal(previous.split(after).length,2,'each symbol retirement region must occur once');
-    previous=previous.replace(after,()=>before);
+function undoExactEdits(text,edits){
+  for(const [before,after] of [...edits].reverse()){
+    assert.equal(text.split(after).length,2,'each backport region must occur once');
+    text=text.replace(after,()=>before);
   }
+  return text;
+}
+function checkedAtlas7Text(published){
+  assert.equal(createHash('sha256').update(published).digest('hex'),MAPLIBRE_BACKPORT.sha256,'the packaged current distribution is exact');
+  const previous=undoExactEdits(published,MAPLIBRE_TOUCH_PAN_EDITS);
+  assert.equal(createHash('sha256').update(previous).digest('hex'),MAPLIBRE_BACKPORT.atlas7Sha256,'the published atlas.7 fixture is exact');
+  return previous;
+}
+function checkedAtlas6Text(atlas7){
+  const previous=undoExactEdits(atlas7,MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS);
   assert.equal(createHash('sha256').update(previous).digest('hex'),MAPLIBRE_BACKPORT.atlas6Sha256,'the published atlas.6 fixture is exact');
   return previous;
 }
+
 try {
   for(const path of ['/','/atlas-project/']){
     const base=server.origin+path,context=await browser.newContext({viewport:{width:1000,height:720}});
@@ -106,7 +115,7 @@ try {
   // Exercise native Web Crypto and actual cached upstream scripts. Seed only
   // the old Cache Storage keys, without warming HTTP/stylesheet caches for
   // the new first-party URLs. Cache keys must not become network requests.
-  for(const mode of ['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache','tampered-atlas5-cache','atlas6-cache','tampered-atlas6-cache','tampered-cache','crypto-unavailable']){
+  for(const mode of ['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache','tampered-atlas5-cache','atlas6-cache','tampered-atlas6-cache','atlas7-cache','tampered-atlas7-cache','tampered-cache','crypto-unavailable']){
     const base=server.origin+'/atlas-project/',context=await browser.newContext({viewport:{width:1000,height:720}});
     const page=await context.newPage(),cdnRequests=[],blocked=[];
     const historical=Object.hasOwn(historicalCaches,mode.replace(/^tampered-/,''))?historicalCaches[mode.replace(/^tampered-/,'')]:null;
@@ -124,7 +133,8 @@ try {
       }
       if(historical&&library.sourceSha256){
         const current=await readFile(new URL(`../styles/${library.target}`,import.meta.url),'utf8');
-        bytes=Buffer.from(historical.build(checkedAtlas6Text(current)));
+        const atlas7=checkedAtlas7Text(current);
+        bytes=Buffer.from(historical.build(historical.sha256===MAPLIBRE_BACKPORT.atlas7Sha256?atlas7:checkedAtlas6Text(atlas7)));
         assert.equal(createHash('sha256').update(bytes).digest('hex'),historical.sha256,'historical fixture matches the published digest');
       }
       const legacy=historical?new URL(library.sourceSha256?historical.target:library.target,base).href:mode==='previous-patched-cache'?new URL(library.sourceSha256?'vendor/maplibre-gl-5.24.0-atlas.3.js':library.target,base).href

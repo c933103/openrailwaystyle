@@ -1,6 +1,6 @@
 # MapLibre bounded runtime repairs
 
-Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.7.js`: the official MapLibre GL
+Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.8.js`: the official MapLibre GL
 JS 5.24.0 distribution with symbol retirement invalidation, ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
 label shaping repair described below, and the attribution fix from upstream commit
 [`1da69f3cd913a39fa948708e01478663bf48bc27`](https://github.com/maplibre/maplibre-gl-js/commit/1da69f3cd913a39fa948708e01478663bf48bc27).
@@ -47,7 +47,8 @@ the obsolete original JavaScript artifact from reused output directories.
 | Previous atlas.4 JavaScript | `d0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150` |
 | Previous atlas.5 JavaScript | `d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c` |
 | Previous atlas.6 JavaScript | `8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70` |
-| Current atlas.7 JavaScript | `270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038` |
+| Prior atlas.7 JavaScript | `270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038` |
+| Current atlas.8 JavaScript | `0a7df329c6638977194a0b8b342cd841c874876be3d0086e55a90a5eed8411e1` |
 | Original `src/source/geojson_worker_source.ts` | `ede54a37fe4e9a5ba5a80941127ed5942d0d9d77ad921af3138c46d488b3cb14` |
 | Original `src/util/dom.ts` | `185a0ae3e1f09e40d3cfa2b40fa863be7b814526cea45479e89e38545c932364` |
 | Original distribution source map | `a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901` |
@@ -192,3 +193,7 @@ The immutable asset is `vendor/maplibre-gl-5.24.0-atlas.7.js` with SHA-256
 An intact atlas.6 cached renderer upgrades to these exact bytes for a new
 page. Previously installed atlas.5 and atlas.6 tabs keep only verified cached
 copies; a fresh Canvas shell still doesn't require the renderer.
+
+### atlas.8: keep active touch pans reversible
+
+MapLibre's touch-pan handler normally tests net displacement from the first touch on every move. When an accepted drag reverses back to touch-down it can discard the last movement, despite the individual delta being large. Atlas latches the already-accepted drag until the handler's existing reset; admission, cooperative gestures and tile cancellation stay unchanged. The exact released handler, versioned SHA-256 migration and controlled native-input reproduction are tracked in [#626](https://github.com/c933103/openrailwaystyle/issues/626).

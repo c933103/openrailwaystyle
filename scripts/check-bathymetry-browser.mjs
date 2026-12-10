@@ -1,13 +1,14 @@
 import {installBathymetryFixtures,depthFixturePng} from './bathymetry-browser-fixture.mjs';
 import {launchBrowser} from './browser.mjs';
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile} from 'node:fs/promises';
 
 // A small, real-renderer map using the site's sources/layers, without loading unrelated
 // railway snapshots. Pixel checks exercise the protocol and coastline mask.
 const base = (process.env.MAP_BASE_URL || 'http://127.0.0.1:4173/').replace(/\/?$/, '/');
-const app = await readFile(new URL('../styles/app.mjs',import.meta.url),'utf8');
-const library = new URL(app.match(/loadScript\(new URL\('([^']+maplibre-gl[^']+\.js)'/)[1], base).href;
+const {script} = await readPackagedMapLibreAssets();
+const library = new URL(script, base).href;
 const deadline=setTimeout(()=>{console.error('Bathymetry validation exceeded five minutes');process.exit(1);},300000);deadline.unref();
 const browser = await launchBrowser({headless:true,executablePath:process.env.BROWSER_PATH,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 const page = await browser.newPage({viewport:{width:1365,height:900},deviceScaleFactor:1});
