@@ -12,7 +12,7 @@
 // Their filenames pin the library version, so cached old/new app versions
 // cannot overwrite one another's dependency bytes. Map tiles and data files
 // are not handled here.
-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}129`, KEEP_VERSIONS = 2;
+const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}130`, KEEP_VERSIONS = 2;
 const FONT_CACHE='atlas-label-fonts-v1';
 // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
 // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
@@ -24,7 +24,7 @@ const FONT_CACHE='atlas-label-fonts-v1';
 // versioned assets and verified MapLibre attribution backport.
 // Stored user settings are not touched.
 // Keep in step with loadScript in app.mjs and the stylesheet in index.html.
-const LIBRARIES = ['vendor/maplibre-gl-5.24.0-atlas.7.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js'];
+const LIBRARIES = ['vendor/maplibre-gl-5.24.0-atlas.9.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js'];
 const LEGACY_LIBRARIES = {
   'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css': 'ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732',
   'https://cdn.jsdelivr.net/npm/pmtiles@4.2.1/dist/pmtiles.js': 'afc49d216fd24c0a3c0ff3cd2e0c62d6cdaf062854c3dced778dcab168824f79',
@@ -32,13 +32,15 @@ const LEGACY_LIBRARIES = {
 // Historical pages use plain script tags without SRI. Their v5 API remains
 // compatible, so future requests to either old JS URL receive verified fixed
 // bytes. Do not migrate original executable JS into the replacement cache.
-const MAPLIBRE_PATCHED = new URL('vendor/maplibre-gl-5.24.0-atlas.7.js', self.registration.scope).href;
-const MAPLIBRE_PATCHED_SHA256 = '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038';
+const MAPLIBRE_PATCHED = new URL('vendor/maplibre-gl-5.24.0-atlas.9.js', self.registration.scope).href;
+const MAPLIBRE_PATCHED_SHA256 = '222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c';
 const MAPLIBRE_PREVIOUS = new URL('vendor/maplibre-gl-5.24.0-atlas.6.js', self.registration.scope).href;
 const MAPLIBRE_PREVIOUS_SHA256 = '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70';
 const MAPLIBRE_ATLAS5 = new URL('vendor/maplibre-gl-5.24.0-atlas.5.js', self.registration.scope).href;
 const MAPLIBRE_ATLAS5_SHA256 = 'd8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c';
-const priorMapLibre = new Map([[MAPLIBRE_PREVIOUS,MAPLIBRE_PREVIOUS_SHA256],[MAPLIBRE_ATLAS5,MAPLIBRE_ATLAS5_SHA256]]);
+const MAPLIBRE_ATLAS7 = new URL('vendor/maplibre-gl-5.24.0-atlas.7.js', self.registration.scope).href;
+const MAPLIBRE_ATLAS7_SHA256 = '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038';
+const priorMapLibre = new Map([[MAPLIBRE_ATLAS7,MAPLIBRE_ATLAS7_SHA256],[MAPLIBRE_PREVIOUS,MAPLIBRE_PREVIOUS_SHA256],[MAPLIBRE_ATLAS5,MAPLIBRE_ATLAS5_SHA256]]);
 const LEGACY_MAPLIBRE = new Set([
   ...priorMapLibre.keys(),
   new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', self.registration.scope).href,

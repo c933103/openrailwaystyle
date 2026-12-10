@@ -518,7 +518,7 @@ for (const previous of ['sw-before-first-party-libraries.js','sw-before-maplibre
   assert.equal(await (await request(old,'./')).text(),html);
   const version=html.match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
   assert.equal(await (await request(old,`app.mjs?v=${version}`)).text(),code,'the tested app is exactly the copy kept by the old worker');
-  if(previous==='sw-before-first-party-libraries.js')assert.equal(request(old,'vendor/maplibre-gl-5.24.0-atlas.7.js'),undefined,'the actual CDN-era worker cannot serve the new dotted vendor path');
+  if(previous==='sw-before-first-party-libraries.js')assert.equal(request(old,'vendor/maplibre-gl-5.24.0-atlas.9.js'),undefined,'the actual CDN-era worker cannot serve the new dotted vendor path');
   const savedControls=await (await request(old,`map-controls.mjs?v=${version}`)).text();
   assert.equal(savedControls,controlCode,'new app receives exact updated controls from its own version');
   assert.equal(await (await request(old,'map-controls.mjs?v=old')).text(),oldControlCode,'old tab still receives its own controls');
@@ -538,6 +538,24 @@ for (const previous of ['sw-before-first-party-libraries.js','sw-before-maplibre
   } finally {result.dom.window.close();}
 });
 
+test('new app upgrades pinned atlas.7 after a Canvas-first update was interrupted',async()=>{
+  const scope='https://example.org/openrailwaystyle/';
+  const v=legacyDistributions.find(library=>library.sourceSha256);
+  const bytes=v.patchedBody.toString('utf8').replace(
+    'Math.acos(Math.max(-1,Math.min(1,t*n+e*r)));return -e*n+t*r>0?o:-o',
+    'Math.acos(t*n+e*r);return -e*n+t*r>0?o:-o');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038');
+  const caches={keys:async()=>['atlas-shell-129'],open:async()=>({match:async url=>{
+    if(url===scope)return new Response(html,{headers:{'content-type':'text/html'}});
+    const path=new URL(url).pathname;
+    if(path.endsWith('maplibre-gl-5.24.0-atlas.7.js'))return new Response(bytes,{headers:{'content-type':'text/javascript'}});
+    const library=legacyDistributions.find(l=>!l.sourceSha256&&new URL(l.target,scope).href===url);
+    return library?new Response(library.body,{headers:{'content-type':library.target.endsWith('.css')?'text/css':'text/javascript'}}):undefined;
+  }})};
+  const result=await start({cacheOnlyLibraries:caches});
+  try { assert.equal(result.maps.length,1);assert.deepEqual(result.errors,[]); }
+  finally { result.dom.window.close(); }
+});
 test('new app recovers verified already-patched first-party cache bytes without a second patch',async()=>{
   const scope='https://example.org/openrailwaystyle/';
   const caches={keys:async()=>['atlas-shell-24'],open:async()=>({match:async url=>{
@@ -1072,7 +1090,7 @@ test('controls work while the map is still loading, and settings take effect onc
     const head = html.match(/<head>([\s\S]*?)<\/head>/)[1];
     assert.doesNotMatch(head,/<script\b[^>]*\bsrc=/i,'the HTML head must not load parser-blocking scripts');
     const libraries = [...window.document.head.querySelectorAll('script[src]')].map(node => new URL(node.src).pathname.split('/').at(-1)).sort();
-    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.7.js','pmtiles-4.2.1.js']);
+    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.9.js','pmtiles-4.2.1.js']);
     window.document.querySelector('[data-mode="electrification"]').click();
     assert.equal(window.document.querySelector('[data-mode="electrification"]').getAttribute('aria-pressed'),'true');
     const units = window.document.getElementById('units');
