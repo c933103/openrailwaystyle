@@ -1,0 +1,1058 @@
+[
+  {
+    "arm": "base",
+    "browser": "156.0.8078.4",
+    "canvas-mount": null,
+    "errors": [],
+    "id": "fresh-0",
+    "mode": "webgl",
+    "points_of_interest": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals",
+        "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text"
+      ],
+      "first_request_wait_ms": 263.2,
+      "pool-bytes": [
+        1707.4,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        133
+      ],
+      "pool-request": [
+        1420.5,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1683.7,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 1,
+      "previous_rail_pool_sends": 6,
+      "rail-protocol": [
+        1420.5,
+        "atlastext://https://openrailwaymap.app/points_of_interest/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "railway_line_high": {
+      "active_at_first_request": 0,
+      "before_first_send_provider_datasets": [],
+      "first_request_wait_ms": 0.7,
+      "pool-bytes": [
+        1469.3,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        170
+      ],
+      "pool-request": [
+        1412.4,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        {
+          "active": 0,
+          "originActive": 0,
+          "priority": -1
+        }
+      ],
+      "pool-send": [
+        1413.1,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        {
+          "active": 1,
+          "originActive": 1,
+          "priority": -1
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 0,
+      "rail-protocol": [
+        1412,
+        "atlasrail://https://openrailwaymap.app/railway_line_high/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "request_count": 24,
+    "settled": {
+      "centre": {
+        "lat": 46.375,
+        "lng": 31.25
+      },
+      "isMoving": false,
+      "rail": 3,
+      "station": 1,
+      "tilesLoaded": true,
+      "tokyo": true,
+      "zoom": 15.15
+    },
+    "standard_railway_text_stations": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 149.0,
+      "pool-bytes": [
+        1601.1,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        375
+      ],
+      "pool-request": [
+        1419.2,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1568.2,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 1,
+      "previous_rail_pool_sends": 6,
+      "station-protocol": [
+        1418.8,
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "style-inputs-ready": 506.6,
+    "webgl-constructor": 524.2
+  },
+  {
+    "arm": "railhold",
+    "browser": "156.0.8078.4",
+    "canvas-mount": null,
+    "errors": [],
+    "id": "fresh-1",
+    "mode": "webgl",
+    "points_of_interest": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals",
+        "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text"
+      ],
+      "first_request_wait_ms": 791.6,
+      "pool-bytes": [
+        1749.7,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        133
+      ],
+      "pool-request": [
+        935.6,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1727.2,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 1,
+      "previous_rail_pool_sends": 6,
+      "rail-protocol": [
+        935.5,
+        "atlastext://https://openrailwaymap.app/points_of_interest/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "railway_line_high": {
+      "active_at_first_request": 0,
+      "before_first_send_provider_datasets": [],
+      "first_request_wait_ms": 0.4,
+      "pool-bytes": [
+        1422.2,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        170
+      ],
+      "pool-request": [
+        928.9,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        {
+          "active": 0,
+          "originActive": 0,
+          "priority": -1
+        }
+      ],
+      "pool-send": [
+        929.3,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        {
+          "active": 1,
+          "originActive": 1,
+          "priority": -1
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 0,
+      "rail-protocol": [
+        928.6,
+        "atlasrail://https://openrailwaymap.app/railway_line_high/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "request_count": 24,
+    "settled": {
+      "centre": {
+        "lat": 46.375,
+        "lng": 31.25
+      },
+      "isMoving": false,
+      "rail": 3,
+      "station": 1,
+      "tilesLoaded": true,
+      "tokyo": true,
+      "zoom": 15.15
+    },
+    "standard_railway_text_stations": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 603.6,
+      "pool-bytes": [
+        1558.9,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        375
+      ],
+      "pool-request": [
+        934.2,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1537.8,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 1,
+      "previous_rail_pool_sends": 6,
+      "station-protocol": [
+        934,
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "style-inputs-ready": 431.8,
+    "webgl-constructor": 453.9
+  },
+  {
+    "arm": "railhold",
+    "browser": "156.0.8078.4",
+    "canvas-mount": null,
+    "errors": [],
+    "id": "fresh-2",
+    "mode": "webgl",
+    "points_of_interest": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals",
+        "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text"
+      ],
+      "first_request_wait_ms": 534.3,
+      "pool-bytes": [
+        1553.9,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        133
+      ],
+      "pool-request": [
+        995.2,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1529.5,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 1,
+      "previous_rail_pool_sends": 6,
+      "rail-protocol": [
+        995.2,
+        "atlastext://https://openrailwaymap.app/points_of_interest/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "railway_line_high": {
+      "active_at_first_request": 0,
+      "before_first_send_provider_datasets": [],
+      "first_request_wait_ms": 0.2,
+      "pool-bytes": [
+        1294.1,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        170
+      ],
+      "pool-request": [
+        988.2,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        {
+          "active": 0,
+          "originActive": 0,
+          "priority": -1
+        }
+      ],
+      "pool-send": [
+        988.4,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        {
+          "active": 1,
+          "originActive": 1,
+          "priority": -1
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 0,
+      "rail-protocol": [
+        988,
+        "atlasrail://https://openrailwaymap.app/railway_line_high/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "request_count": 24,
+    "settled": {
+      "centre": {
+        "lat": 46.375,
+        "lng": 31.25
+      },
+      "isMoving": false,
+      "rail": 3,
+      "station": 1,
+      "tilesLoaded": true,
+      "tokyo": true,
+      "zoom": 15.15
+    },
+    "standard_railway_text_stations": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 404.4,
+      "pool-bytes": [
+        1427.4,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        375
+      ],
+      "pool-request": [
+        994.3,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1398.7,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 1,
+      "previous_rail_pool_sends": 6,
+      "station-protocol": [
+        994,
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "style-inputs-ready": 476.3,
+    "webgl-constructor": 498.1
+  },
+  {
+    "arm": "base",
+    "browser": "156.0.8078.4",
+    "canvas-mount": null,
+    "errors": [],
+    "id": "fresh-3",
+    "mode": "webgl",
+    "points_of_interest": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals",
+        "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text"
+      ],
+      "first_request_wait_ms": 623.8,
+      "pool-bytes": [
+        1580.6,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        133
+      ],
+      "pool-request": [
+        914.1,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1537.9,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19228/11608",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 1,
+      "previous_rail_pool_sends": 6,
+      "rail-protocol": [
+        914,
+        "atlastext://https://openrailwaymap.app/points_of_interest/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "railway_line_high": {
+      "active_at_first_request": 0,
+      "before_first_send_provider_datasets": [],
+      "first_request_wait_ms": 0.4,
+      "pool-bytes": [
+        947.1,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        170
+      ],
+      "pool-request": [
+        908.8,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        {
+          "active": 0,
+          "originActive": 0,
+          "priority": -1
+        }
+      ],
+      "pool-send": [
+        909.2,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19228/11608",
+        {
+          "active": 1,
+          "originActive": 1,
+          "priority": -1
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 0,
+      "rail-protocol": [
+        908.5,
+        "atlasrail://https://openrailwaymap.app/railway_line_high/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "request_count": 24,
+    "settled": {
+      "centre": {
+        "lat": 46.375,
+        "lng": 31.25
+      },
+      "isMoving": false,
+      "rail": 3,
+      "station": 1,
+      "tilesLoaded": true,
+      "tokyo": true,
+      "zoom": 15.15
+    },
+    "standard_railway_text_stations": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 116.4,
+      "pool-bytes": [
+        1477.1,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        375
+      ],
+      "pool-request": [
+        913.3,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1029.7,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19228/11608?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 1,
+      "previous_rail_pool_sends": 6,
+      "station-protocol": [
+        913,
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/15/19228/11608",
+        "arrayBuffer"
+      ]
+    },
+    "style-inputs-ready": 423.4,
+    "webgl-constructor": 440.4
+  },
+  {
+    "arm": "base",
+    "browser": "156.0.8078.4",
+    "canvas-mount": 469.8,
+    "errors": [],
+    "id": "fresh-4",
+    "mode": "canvas",
+    "points_of_interest": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 16.7,
+      "pool-bytes": [
+        684.2,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        133
+      ],
+      "pool-request": [
+        647.5,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        664.2,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 6,
+      "rail-protocol": [
+        647.5,
+        "atlastext://https://openrailwaymap.app/points_of_interest/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "railway_line_high": {
+      "active_at_first_request": 0,
+      "before_first_send_provider_datasets": [],
+      "first_request_wait_ms": 0.6,
+      "pool-bytes": [
+        627,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        50
+      ],
+      "pool-request": [
+        601.3,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        {
+          "active": 0,
+          "originActive": 0,
+          "priority": -1
+        }
+      ],
+      "pool-send": [
+        601.9,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        {
+          "active": 1,
+          "originActive": 1,
+          "priority": -1
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 0,
+      "rail-protocol": [
+        600.9,
+        "atlasrail://https://openrailwaymap.app/railway_line_high/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "request_count": 24,
+    "settled": {
+      "rail": 3,
+      "station": 1,
+      "t": 782.6000000014901,
+      "text": 3
+    },
+    "standard_railway_text_stations": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered",
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 18.2,
+      "pool-bytes": [
+        704.8,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        268
+      ],
+      "pool-request": [
+        667.5,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        685.7,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 6,
+      "station-protocol": [
+        667.1,
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "style-inputs-ready": 408.9,
+    "webgl-constructor": null
+  },
+  {
+    "arm": "railhold",
+    "browser": "156.0.8078.4",
+    "canvas-mount": 519,
+    "errors": [],
+    "id": "fresh-5",
+    "mode": "canvas",
+    "points_of_interest": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 33.0,
+      "pool-bytes": [
+        1006.4,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        133
+      ],
+      "pool-request": [
+        952.3,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        985.3,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 6,
+      "rail-protocol": [
+        952.3,
+        "atlastext://https://openrailwaymap.app/points_of_interest/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "railway_line_high": {
+      "active_at_first_request": 0,
+      "before_first_send_provider_datasets": [],
+      "first_request_wait_ms": 0.3,
+      "pool-bytes": [
+        921.7,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        50
+      ],
+      "pool-request": [
+        727.4,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        {
+          "active": 0,
+          "originActive": 0,
+          "priority": -1
+        }
+      ],
+      "pool-send": [
+        727.7,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        {
+          "active": 1,
+          "originActive": 1,
+          "priority": -1
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 0,
+      "rail-protocol": [
+        727.1,
+        "atlasrail://https://openrailwaymap.app/railway_line_high/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "request_count": 24,
+    "settled": {
+      "rail": 3,
+      "station": 1,
+      "t": 2065.0999999940395,
+      "text": 3
+    },
+    "standard_railway_text_stations": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered",
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 928.9,
+      "pool-bytes": [
+        1954.4,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        268
+      ],
+      "pool-request": [
+        1007.2,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1936.1,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 6,
+      "station-protocol": [
+        1006.8,
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "style-inputs-ready": 452.5,
+    "webgl-constructor": null
+  },
+  {
+    "arm": "railhold",
+    "browser": "156.0.8078.4",
+    "canvas-mount": 579.5,
+    "errors": [],
+    "id": "fresh-6",
+    "mode": "canvas",
+    "points_of_interest": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 32.3,
+      "pool-bytes": [
+        2091.9,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        133
+      ],
+      "pool-request": [
+        985,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        1017.3,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 6,
+      "rail-protocol": [
+        985,
+        "atlastext://https://openrailwaymap.app/points_of_interest/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "railway_line_high": {
+      "active_at_first_request": 0,
+      "before_first_send_provider_datasets": [],
+      "first_request_wait_ms": 0.2,
+      "pool-bytes": [
+        955.7,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        50
+      ],
+      "pool-request": [
+        765,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        {
+          "active": 0,
+          "originActive": 0,
+          "priority": -1
+        }
+      ],
+      "pool-send": [
+        765.2,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        {
+          "active": 1,
+          "originActive": 1,
+          "priority": -1
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 0,
+      "rail-protocol": [
+        764.6,
+        "atlasrail://https://openrailwaymap.app/railway_line_high/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "request_count": 24,
+    "settled": {
+      "rail": 3,
+      "station": 1,
+      "t": 2210.5,
+      "text": 3
+    },
+    "standard_railway_text_stations": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered",
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 18.7,
+      "pool-bytes": [
+        2132.9,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        268
+      ],
+      "pool-request": [
+        2092.7,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        2111.4,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 6,
+      "station-protocol": [
+        2092.3,
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "style-inputs-ready": 492.2,
+    "webgl-constructor": null
+  },
+  {
+    "arm": "base",
+    "browser": "156.0.8078.4",
+    "canvas-mount": 486.6,
+    "errors": [],
+    "id": "fresh-7",
+    "mode": "canvas",
+    "points_of_interest": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 16.9,
+      "pool-bytes": [
+        738.6,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        133
+      ],
+      "pool-request": [
+        701.7,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        718.6,
+        "https://openrailwaymap.app/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/19227/11607",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 6,
+      "rail-protocol": [
+        701.7,
+        "atlastext://https://openrailwaymap.app/points_of_interest/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "railway_line_high": {
+      "active_at_first_request": 0,
+      "before_first_send_provider_datasets": [],
+      "first_request_wait_ms": 0.3,
+      "pool-bytes": [
+        671.2,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        50
+      ],
+      "pool-request": [
+        645.8,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        {
+          "active": 0,
+          "originActive": 0,
+          "priority": -1
+        }
+      ],
+      "pool-send": [
+        646.1,
+        "https://openrailwaymap.app/railway_line_high,railway_text_km/15/19227/11607",
+        {
+          "active": 1,
+          "originActive": 1,
+          "priority": -1
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 0,
+      "rail-protocol": [
+        645.4,
+        "atlasrail://https://openrailwaymap.app/railway_line_high/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "request_count": 24,
+    "settled": {
+      "rail": 3,
+      "station": 1,
+      "t": 872.0999999940395,
+      "text": 3
+    },
+    "standard_railway_text_stations": {
+      "active_at_first_request": 4,
+      "before_first_send_provider_datasets": [
+        "points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered",
+        "railway_line_high,railway_text_km",
+        "railway_signals"
+      ],
+      "first_request_wait_ms": 23.8,
+      "pool-bytes": [
+        763.9,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        268
+      ],
+      "pool-request": [
+        721.6,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "pool-send": [
+        745.4,
+        "https://openrailwaymap.app/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/19227/11607?lang=en",
+        {
+          "active": 4,
+          "originActive": 4,
+          "priority": 0
+        }
+      ],
+      "previous_first_party_pool_sends": 0,
+      "previous_rail_pool_sends": 6,
+      "station-protocol": [
+        721.2,
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/15/19227/11607",
+        "arrayBuffer"
+      ]
+    },
+    "style-inputs-ready": 416.3,
+    "webgl-constructor": null
+  }
+]
