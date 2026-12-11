@@ -1,0 +1,135 @@
+diff --git a/styles/flat-mount.mjs b/styles/flat-mount.mjs
+index 516ddd5..25b93d3 100644
+--- a/styles/flat-mount.mjs
++++ b/styles/flat-mount.mjs
+@@ -106,6 +106,10 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView,
+   };
+   const queue = createFlatTileRequests({
+     isAuxiliary:isDeferredFlatTileSource,
++    retainedByteLimit:512*1024,retainedTileLimit:32,
++    retainedWeight:({revision,value})=>revision.type==='vector'&&
++      revision.tiles.every(u=>u.startsWith(window.location.origin+'/tile/')) ?
++      64+(value.vector?.inputBytes??0) : 0,
+     async load({source,revision,canonical,controller}) {
+       if (revision.type!=='raster-dem') return loader.load(revision,canonical,{pixelRatio,controller,rasterCredit:imageryCredit});
+       const paint=reliefBySource.get(source);
+diff --git a/styles/flat-tile-requests.mjs b/styles/flat-tile-requests.mjs
+index e985145..27b134d 100644
+--- a/styles/flat-tile-requests.mjs
++++ b/styles/flat-tile-requests.mjs
+@@ -10,7 +10,8 @@ export const isDeferredFlatTileSource=(_source, revision)=>revision?.tiles?.leng
+ // Keep requests tied to the current Canvas viewport and source generation.
+ // The caller owns source policy and decoding; an inactive/revoked source must
+ // be omitted, and any change of URL, scope, or permissions gets a new revision.
+-export function createFlatTileRequests({load, dispose = () => {}, changed = () => {}, concurrency = 8, now = Date.now, isAuxiliary = () => false}) {
++export function createFlatTileRequests({load, dispose = () => {}, changed = () => {}, concurrency = 8, now = Date.now, isAuxiliary = () => false,
++  retainedByteLimit = 0, retainedTileLimit = 0, retainedWeight = () => 0}) {
+   if (!Number.isInteger(concurrency) || concurrency < 1 || typeof load !== 'function')
+     throw new TypeError('Invalid flat tile request options');
+ 
+@@ -25,11 +26,45 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
+     entry.controller?.abort();
+     if (entry.value !== undefined) {dispose(entry.value);delete entry.value;}
+   };
++  // Prototype only: allow opt-in immutable completed content to leave active
++  // demand without discarding its parsed wrapper. The existing layer-cache
++  // limit still bounds all decoded features; this bounds retired byte inputs.
++  if (![retainedByteLimit,retainedTileLimit].every(x=>Number.isSafeInteger(x)&&x>=0))
++    throw new RangeError('Invalid retired Canvas cache budget');
++  const parked=new Map();
++  let parkedBytes=0;
++  function unpark(entry, drop) {
++    parkedBytes-=parked.get(entry);
++    parked.delete(entry);
++    if(drop)putAway(entry);
++  }
++  function take(source,revision,key) {
++    for(const entry of parked.keys()) {
++      if(entry.source!==source||entry.revision!==revision||entry.key!==key)continue;
++      unpark(entry,false);
++      entry.active=true;
++      return entry;
++    }
++  }
+   const retire = (before, after) => {
+     for (const [id, source] of before) {
+-      const keep = after.get(id)?.entries;
+-      for (const [key, entry] of source.entries) {
+-        if (keep?.get(key) !== entry) putAway(entry);
++      const current=after.get(id);
++      for (const [key,entry] of source.entries) {
++        if(current?.entries.get(key)===entry)continue;
++        const coverage=entry.value?.atlasCoverage;
++        const weight=retainedByteLimit&&retainedTileLimit&&
++          current?.revision===source.revision&&entry.status==='ready'&&entry.value!==undefined&&
++          !entry.partialDue&&(coverage===undefined||coverage==='complete') ?
++          retainedWeight(entry) : 0;
++        if(!Number.isSafeInteger(weight)||weight<=0||weight>retainedByteLimit){
++          putAway(entry);continue;
++        }
++        delete entry.controller;
++        entry.active=false;
++        parked.set(entry,weight);
++        parkedBytes+=weight;
++        while(parkedBytes>retainedByteLimit||parked.size>retainedTileLimit)
++          unpark(parked.keys().next().value,true);
+       }
+     }
+   };
+@@ -102,6 +137,8 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
+   function update(plans) {
+     if (closed) throw new Error('Flat tile requests are closed');
+     const next = new Map();
++    for(const entry of parked.keys())
++      if(plans.get(entry.source)?.revision!==entry.revision)unpark(entry,true);
+     for (const [source, {revision, tiles}] of plans) {
+       if (revision == null) throw new TypeError('Flat tile sources require a revision');
+       const auxiliary=Boolean(isAuxiliary(source,revision));
+@@ -110,8 +147,8 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
+       const entries = new Map(), positions = new Map();
+       for (const {key, canonical, copies} of tiles) {
+         if (entries.has(key)) throw new Error('Duplicate flat canonical tile');
+-        const entry = existing?.get(key) ?? {
+-          source, revision, canonical, auxiliary, status: 'queued', active: true,
++        const entry = existing?.get(key) ?? take(source,revision,key) ?? {
++          key, source, revision, canonical, auxiliary, status: 'queued', active: true,
+         };
+         entries.set(key, entry);
+         positions.set(key, copies);
+@@ -146,6 +183,7 @@ export function createFlatTileRequests({load, dispose = () => {}, changed = () =
+     const before = sources;
+     sources = new Map();
+     retire(before, sources);
++    for(const entry of parked.keys())unpark(entry,true);
+   }
+ 
+   const hasFailure=id=>{
+diff --git a/styles/flat-vector.mjs b/styles/flat-vector.mjs
+index e847c71..df462be 100644
+--- a/styles/flat-vector.mjs
++++ b/styles/flat-vector.mjs
+@@ -84,18 +84,23 @@ export function createFlatVectorLayerCache(maxUnits = 65536) {
+ // hit testing use the same decoded feature objects as long as they are
+ // resident. Consumers own their projected paths and must not modify these.
+ export function flatVectorTile(data, cache) {
++  if(globalThis.tileWork)globalThis.tileWork.construct++;
+   const tile = data.byteLength ? new VectorTile(new Pbf(new Uint8Array(data))) : null;
+   const cached = new Map();
+   let retired = false;
+   return {
++    inputBytes:data.byteLength,
+     layer(name,frame) {
+       const layer = Object.hasOwn(tile?.layers ?? {}, name) ? tile.layers[name] : null;
+       if (!layer) return [];
+-      const decode = () => Array.from({length: layer.length}, (_, index) => {
++      const decode = () => {
++      if(globalThis.tileWork)globalThis.tileWork.decode++;
++      return Array.from({length: layer.length}, (_, index) => {
+         const feature = layer.feature(index);
+         return {id: feature.id, type: feature.type, properties: feature.properties,
+           extent: feature.extent, paths: feature.loadGeometry()};
+       });
++      };
+       return cache && !retired ? cache.read(cached,name,decode,frame) : decode();
+     },
+     release() {

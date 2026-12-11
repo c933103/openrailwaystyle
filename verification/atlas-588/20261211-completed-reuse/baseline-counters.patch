@@ -1,0 +1,26 @@
+--- a/styles/flat-vector.mjs
++++ b/styles/flat-vector.mjs
+@@ -84,6 +84,7 @@
+ // hit testing use the same decoded feature objects as long as they are
+ // resident. Consumers own their projected paths and must not modify these.
+ export function flatVectorTile(data, cache) {
++  if(globalThis.tileWork)globalThis.tileWork.construct++;
+   const tile = data.byteLength ? new VectorTile(new Pbf(new Uint8Array(data))) : null;
+   const cached = new Map();
+   let retired = false;
+@@ -91,11 +92,14 @@
+     layer(name,frame) {
+       const layer = Object.hasOwn(tile?.layers ?? {}, name) ? tile.layers[name] : null;
+       if (!layer) return [];
+-      const decode = () => Array.from({length: layer.length}, (_, index) => {
++      const decode = () => {
++      if(globalThis.tileWork)globalThis.tileWork.decode++;
++      return Array.from({length: layer.length}, (_, index) => {
+         const feature = layer.feature(index);
+         return {id: feature.id, type: feature.type, properties: feature.properties,
+           extent: feature.extent, paths: feature.loadGeometry()};
+       });
++      };
+       return cache && !retired ? cache.read(cached,name,decode,frame) : decode();
+     },
+     release() {
