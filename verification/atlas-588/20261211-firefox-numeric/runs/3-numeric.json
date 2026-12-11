@@ -1,0 +1,230 @@
+{
+  "run": "3-numeric",
+  "variant": "numeric",
+  "browser": "157.0",
+  "exact_station": "https://www.openstreetmap.org/node/11329319854",
+  "fixture": "86deea88516f5ea34d77775e32b53c91126e0ae6dd095c9065830d73037f2720",
+  "errors": [],
+  "sample_sha256": "1cf9882745a0a385184182a1d238e7344855a8ff0fa5b696e2ab5123f44683e3",
+  "index_ms": 31,
+  "first_both_submission_ms": 1367,
+  "next_animation_callback_ms": 1393.44,
+  "phases": [
+    {
+      "phase": "cold",
+      "rail": 392,
+      "station": 15,
+      "text": 3,
+      "fragment": "#15.15/35.68020222298844/139.76699888706207",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "ef35b4bc2b95e914cc7220db8521a3806c9b752ebad0e79250035177a823cf5c",
+      "requests": 40,
+      "bytes": 272358,
+      "requests_sha256": "d413a53c7bed50e9a642a6e30dc99559c22b4a38ac7c2c833f8e94d90652d56a",
+      "frames": 52,
+      "p95_callback_interval_ms": 50.48,
+      "worst_callback_interval_ms": 199.68
+    },
+    {
+      "phase": "fractional",
+      "rail": 392,
+      "station": 15,
+      "text": 4,
+      "fragment": "#15.45/35.68020222298844/139.76699888706207",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "26f353245ca27e70986896dd8d385ad5044335f4dcfd5400351b6aa31eb5f8ee",
+      "requests": 0,
+      "bytes": 0,
+      "requests_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "frames": 24,
+      "p95_callback_interval_ms": 17.32,
+      "worst_callback_interval_ms": 33.36
+    },
+    {
+      "phase": "threshold",
+      "rail": 1836,
+      "station": 137,
+      "text": 2,
+      "fragment": "#13.85/35.68020222298844/139.76699888706207",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "d395553ed7b98bcbe2a9cebc6429e7415c3dded8ad47ca7ba6b8a59adc8a1470",
+      "requests": 12,
+      "bytes": 239309,
+      "requests_sha256": "8f87c33fce3e7c923386a78feb372c892e837c69a22e6d59abc367840377b906",
+      "frames": 26,
+      "p95_callback_interval_ms": 82.9,
+      "worst_callback_interval_ms": 100.24
+    },
+    {
+      "phase": "restore-zoom",
+      "rail": 392,
+      "station": 15,
+      "text": 3,
+      "fragment": "#15.15/35.68020222298844/139.76699888706207",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "04afdcae7df4415ace29cca2ae901ba00cb3abc7fd542a637447cb4bc4d5ad88",
+      "requests": 0,
+      "bytes": 0,
+      "requests_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "frames": 25,
+      "p95_callback_interval_ms": 17.26,
+      "worst_callback_interval_ms": 17.32
+    },
+    {
+      "phase": "unseen",
+      "rail": 75,
+      "station": 9,
+      "text": 1,
+      "fragment": "#15.15/35.68020222298844/139.79699888706207",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "7a519b493b24e0b9e4cf17e755b31e6f7b2b04e33d0448f1d4313344dacfc68e",
+      "requests": 30,
+      "bytes": 56266,
+      "requests_sha256": "6ef5f3eedce454c4147f230bb45a371ac5decba709d26b6ece2a9f66ba52ddaf",
+      "frames": 31,
+      "p95_callback_interval_ms": 17.2,
+      "worst_callback_interval_ms": 17.2
+    },
+    {
+      "phase": "exact-return",
+      "rail": 392,
+      "station": 15,
+      "text": 3,
+      "fragment": "#15.15/35.68020222298844/139.76699888706207",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "04afdcae7df4415ace29cca2ae901ba00cb3abc7fd542a637447cb4bc4d5ad88",
+      "requests": 0,
+      "bytes": 0,
+      "requests_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "frames": 24,
+      "p95_callback_interval_ms": 17.12,
+      "worst_callback_interval_ms": 17.12
+    },
+    {
+      "phase": "pan-sustained",
+      "rail": 426,
+      "station": 21,
+      "text": 4,
+      "fragment": "",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "8f53534323c8da5f7db0f015741f945fbbd86004b6ad242f50379e64b7fb705e",
+      "requests": 0,
+      "bytes": 0,
+      "requests_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "frames": 45,
+      "p95_callback_interval_ms": 33.42,
+      "worst_callback_interval_ms": 33.44
+    },
+    {
+      "phase": "pan-return",
+      "rail": 392,
+      "station": 15,
+      "text": 3,
+      "fragment": "",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "e3224cf0ee4a99f018a66f71a9c369bd991ac89ad4e90f10a8f7022a302b9e66",
+      "requests": 0,
+      "bytes": 0,
+      "requests_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "frames": 44,
+      "p95_callback_interval_ms": 33.4,
+      "worst_callback_interval_ms": 33.46
+    },
+    {
+      "phase": "fast-reverse",
+      "rail": 392,
+      "station": 15,
+      "text": 3,
+      "fragment": "",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "e3224cf0ee4a99f018a66f71a9c369bd991ac89ad4e90f10a8f7022a302b9e66",
+      "requests": 0,
+      "bytes": 0,
+      "requests_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "frames": 29,
+      "p95_callback_interval_ms": 33.28,
+      "worst_callback_interval_ms": 33.36
+    },
+    {
+      "phase": "reset-tokyo",
+      "rail": 392,
+      "station": 15,
+      "text": 3,
+      "fragment": "#15.15/35.68020222298844/139.76700888706208",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "fddd42635abbcb6e4b4f6e58207c81ae917ab52437cf6ea5ca4df215fb0bb985",
+      "requests": 0,
+      "bytes": 0,
+      "requests_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "frames": 24,
+      "p95_callback_interval_ms": 17.16,
+      "worst_callback_interval_ms": 17.18
+    },
+    {
+      "phase": "inspection",
+      "rail": 392,
+      "station": 15,
+      "text": 3,
+      "fragment": "#15.15/35.68020222298844/139.76700888706208",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "f7ea66ee49a9ad64b066e254c71c29097e2df9f438bd6c62e064c34cffcbe3d0",
+      "requests": 0,
+      "bytes": 0,
+      "requests_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "frames": 22,
+      "p95_callback_interval_ms": 17.18,
+      "worst_callback_interval_ms": 17.18
+    },
+    {
+      "phase": "wheel",
+      "rail": 392,
+      "station": 15,
+      "text": 3,
+      "fragment": "",
+      "image_size": [
+        960,
+        640
+      ],
+      "pixels_sha256": "569f15dcd543a1ac07fd9a453abc40dc179d83b3fb6e49aacff3bc4941358d66",
+      "requests": 0,
+      "bytes": 0,
+      "requests_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "frames": 23,
+      "p95_callback_interval_ms": 17.14,
+      "worst_callback_interval_ms": 17.16
+    }
+  ]
+}
