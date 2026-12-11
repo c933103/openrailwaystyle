@@ -1,0 +1,1138 @@
+{
+  "baseline1": [
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 19.114,
+      "check": 0
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 0,
+      "elapsed_ms": 22.823,
+      "check": 3472
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 0,
+      "elapsed_ms": 124.38,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 2.527,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 5.786,
+      "check": 81908
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 1,
+      "elapsed_ms": 27.386,
+      "check": 85380
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 1,
+      "elapsed_ms": 53.211,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 2.197,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 2.382,
+      "check": 163816
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 2,
+      "elapsed_ms": 21.952,
+      "check": 167288
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 2,
+      "elapsed_ms": 44.479,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 2.558,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 2.029,
+      "check": 245724
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 3,
+      "elapsed_ms": 15.094,
+      "check": 249196
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 3,
+      "elapsed_ms": 42.212,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 2.2,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 2.406,
+      "check": 327632
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 4,
+      "elapsed_ms": 21.005,
+      "check": 331104
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 4,
+      "elapsed_ms": 47.992,
+      "check": 409540
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 2.187,
+      "check": 409540
+    }
+  ],
+  "baseline2": [
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 14.295,
+      "check": 0
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 0,
+      "elapsed_ms": 19.794,
+      "check": 3472
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 0,
+      "elapsed_ms": 96.247,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 2.958,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 2.35,
+      "check": 81908
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 1,
+      "elapsed_ms": 16.004,
+      "check": 85380
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 1,
+      "elapsed_ms": 60.067,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 3.346,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 3.264,
+      "check": 163816
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 2,
+      "elapsed_ms": 16.785,
+      "check": 167288
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 2,
+      "elapsed_ms": 45.189,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 2.574,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 2.396,
+      "check": 245724
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 3,
+      "elapsed_ms": 15.416,
+      "check": 249196
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 3,
+      "elapsed_ms": 42.963,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 2.112,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 2.396,
+      "check": 327632
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 4,
+      "elapsed_ms": 15.325,
+      "check": 331104
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 4,
+      "elapsed_ms": 44.254,
+      "check": 409540
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 2.175,
+      "check": 409540
+    }
+  ],
+  "compact1": [
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 14.512,
+      "check": 0
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 0,
+      "elapsed_ms": 41.797,
+      "check": 3472
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 0,
+      "elapsed_ms": 208.925,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 6.593,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 6.805,
+      "check": 81908
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 1,
+      "elapsed_ms": 34.09,
+      "check": 85380
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 1,
+      "elapsed_ms": 60.93,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 6.518,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 7.565,
+      "check": 163816
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 2,
+      "elapsed_ms": 41.86,
+      "check": 167288
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 2,
+      "elapsed_ms": 96.245,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 6.946,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 6.348,
+      "check": 245724
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 3,
+      "elapsed_ms": 34.459,
+      "check": 249196
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 3,
+      "elapsed_ms": 65.094,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 5.793,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 7.169,
+      "check": 327632
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 4,
+      "elapsed_ms": 33.613,
+      "check": 331104
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 4,
+      "elapsed_ms": 65.594,
+      "check": 409540
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 7.355,
+      "check": 409540
+    }
+  ],
+  "compact2": [
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 18.148,
+      "check": 0
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 0,
+      "elapsed_ms": 45.313,
+      "check": 3472
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 0,
+      "elapsed_ms": 220.418,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 6.157,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 6.219,
+      "check": 81908
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 1,
+      "elapsed_ms": 33.423,
+      "check": 85380
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 1,
+      "elapsed_ms": 64.82,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 6.35,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 6.285,
+      "check": 163816
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 2,
+      "elapsed_ms": 63.969,
+      "check": 167288
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 2,
+      "elapsed_ms": 61.531,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 7.061,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 6.132,
+      "check": 245724
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 3,
+      "elapsed_ms": 35.156,
+      "check": 249196
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 3,
+      "elapsed_ms": 59.892,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 5.909,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 7.228,
+      "check": 327632
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 4,
+      "elapsed_ms": 32.931,
+      "check": 331104
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 4,
+      "elapsed_ms": 59.952,
+      "check": 409540
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 7.224,
+      "check": 409540
+    }
+  ],
+  "numeric1": [
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 21.14,
+      "check": 0
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 0,
+      "elapsed_ms": 22.104,
+      "check": 3472
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 0,
+      "elapsed_ms": 77.768,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 2.528,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 2.741,
+      "check": 81908
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 1,
+      "elapsed_ms": 16.366,
+      "check": 85380
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 1,
+      "elapsed_ms": 33.154,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 2.347,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 2.238,
+      "check": 163816
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 2,
+      "elapsed_ms": 15.706,
+      "check": 167288
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 2,
+      "elapsed_ms": 26.242,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 2.305,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 2.045,
+      "check": 245724
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 3,
+      "elapsed_ms": 15.013,
+      "check": 249196
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 3,
+      "elapsed_ms": 291.746,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 7.711,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 3.558,
+      "check": 327632
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 4,
+      "elapsed_ms": 18.079,
+      "check": 331104
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 4,
+      "elapsed_ms": 52.598,
+      "check": 409540
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 2.69,
+      "check": 409540
+    }
+  ],
+  "numeric2": [
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 21.629,
+      "check": 0
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 0,
+      "elapsed_ms": 21.121,
+      "check": 3472
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 0,
+      "elapsed_ms": 69.983,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 2.402,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 2.33,
+      "check": 81908
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 1,
+      "elapsed_ms": 15.527,
+      "check": 85380
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 1,
+      "elapsed_ms": 29.326,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 2.316,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 3.541,
+      "check": 163816
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 2,
+      "elapsed_ms": 16.173,
+      "check": 167288
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 2,
+      "elapsed_ms": 24.167,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 2.136,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 2.231,
+      "check": 245724
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 3,
+      "elapsed_ms": 19.89,
+      "check": 249196
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 3,
+      "elapsed_ms": 23.811,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 2.629,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 2.183,
+      "check": 327632
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 4,
+      "elapsed_ms": 34.038,
+      "check": 331104
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 4,
+      "elapsed_ms": 182.291,
+      "check": 409540
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 2.346,
+      "check": 409540
+    }
+  ],
+  "prebuilt1": [
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 17.847,
+      "check": 0
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 0,
+      "elapsed_ms": 43.888,
+      "check": 3472
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 0,
+      "elapsed_ms": 235.951,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 6.314,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 6.113,
+      "check": 81908
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 1,
+      "elapsed_ms": 34.102,
+      "check": 85380
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 1,
+      "elapsed_ms": 58.751,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 7.527,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 9.656,
+      "check": 163816
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 2,
+      "elapsed_ms": 39.972,
+      "check": 167288
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 2,
+      "elapsed_ms": 57.874,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 5.983,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 7.004,
+      "check": 245724
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 3,
+      "elapsed_ms": 34.376,
+      "check": 249196
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 3,
+      "elapsed_ms": 63.633,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 6.929,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 5.891,
+      "check": 327632
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 4,
+      "elapsed_ms": 34.653,
+      "check": 331104
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 4,
+      "elapsed_ms": 61.638,
+      "check": 409540
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 6.999,
+      "check": 409540
+    }
+  ],
+  "prebuilt2": [
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 13.977,
+      "check": 0
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 0,
+      "elapsed_ms": 41.98,
+      "check": 3472
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 0,
+      "elapsed_ms": 179.985,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 0,
+      "elapsed_ms": 6.015,
+      "check": 81908
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 6.051,
+      "check": 81908
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 1,
+      "elapsed_ms": 32.674,
+      "check": 85380
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 1,
+      "elapsed_ms": 65.75,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 1,
+      "elapsed_ms": 6.378,
+      "check": 163816
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 6.476,
+      "check": 163816
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 2,
+      "elapsed_ms": 41.829,
+      "check": 167288
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 2,
+      "elapsed_ms": 59.324,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 2,
+      "elapsed_ms": 5.512,
+      "check": 245724
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 6.783,
+      "check": 245724
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 3,
+      "elapsed_ms": 32.166,
+      "check": 249196
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 3,
+      "elapsed_ms": 57.175,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 3,
+      "elapsed_ms": 5.53,
+      "check": 327632
+    },
+    {
+      "name": "local-tokyo-repeat",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 6.455,
+      "check": 327632
+    },
+    {
+      "name": "regional-HK-TW",
+      "points": 1600,
+      "iteration": 4,
+      "elapsed_ms": 32.255,
+      "check": 331104
+    },
+    {
+      "name": "high-entropy-pan",
+      "points": 24000,
+      "iteration": 4,
+      "elapsed_ms": 57.64,
+      "check": 409540
+    },
+    {
+      "name": "local-tokyo-after-pan",
+      "points": 800,
+      "iteration": 4,
+      "elapsed_ms": 6.848,
+      "check": 409540
+    }
+  ]
+}

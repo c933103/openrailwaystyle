@@ -1,0 +1,850 @@
+[
+  {
+    "variant": "baseline",
+    "run": "baseline1",
+    "renderer": "canvas",
+    "messages": [],
+    "object": "https://www.openstreetmap.org/node/11329319854",
+    "raw_sample_sha256": "08c4bb742d6a8d5932c176ffb1a70e0f8eaa48ac8cbef185c788c32b5105f18a",
+    "phases": [
+      {
+        "name": "cold",
+        "rail": 392,
+        "station": 15,
+        "requests": 40,
+        "bytes": 272358,
+        "max_callback_ms": 666.6
+      },
+      {
+        "name": "fractional",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      },
+      {
+        "name": "threshold",
+        "rail": 1836,
+        "station": 137,
+        "requests": 12,
+        "bytes": 239309,
+        "max_callback_ms": 66.8
+      },
+      {
+        "name": "restore-zoom",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "unseen",
+        "rail": 75,
+        "station": 9,
+        "requests": 30,
+        "bytes": 56266,
+        "max_callback_ms": 33.3
+      },
+      {
+        "name": "exact-return",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "pan-sustained",
+        "rail": 426,
+        "station": 21,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "pan-return",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "fast-reverse",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "reset-tokyo",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      },
+      {
+        "name": "inspection",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.3
+      },
+      {
+        "name": "wheel",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      }
+    ]
+  },
+  {
+    "variant": "baseline",
+    "run": "baseline1",
+    "renderer": "webgl",
+    "messages": [],
+    "object": "https://www.openstreetmap.org/node/11329319854",
+    "raw_sample_sha256": "69a6bdb9d637de51f64985f2728c8cf0cc3d89806714febdd95606112862cd12",
+    "phases": [
+      {
+        "name": "cold",
+        "rail": 267,
+        "station": 8,
+        "requests": 40,
+        "bytes": 272358,
+        "max_callback_ms": 350.0
+      },
+      {
+        "name": "fractional",
+        "rail": 217,
+        "station": 5,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.4
+      },
+      {
+        "name": "threshold",
+        "rail": 546,
+        "station": 33,
+        "requests": 12,
+        "bytes": 239309,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "restore-zoom",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 100.1
+      },
+      {
+        "name": "unseen",
+        "rail": 40,
+        "station": 1,
+        "requests": 30,
+        "bytes": 56266,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "exact-return",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.4
+      },
+      {
+        "name": "pan-sustained",
+        "rail": 239,
+        "station": 6,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 66.6
+      },
+      {
+        "name": "pan-return",
+        "rail": 271,
+        "station": 8,
+        "requests": 8,
+        "bytes": 4668,
+        "max_callback_ms": 66.6
+      },
+      {
+        "name": "fast-reverse",
+        "rail": 259,
+        "station": 6,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "reset-tokyo",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.4
+      },
+      {
+        "name": "inspection",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "wheel",
+        "rail": 262,
+        "station": 7,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 116.8
+      }
+    ]
+  },
+  {
+    "variant": "numeric",
+    "run": "numeric1",
+    "renderer": "canvas",
+    "messages": [],
+    "object": "https://www.openstreetmap.org/node/11329319854",
+    "raw_sample_sha256": "00f4a93d0f853ce3b6c0b31812a7be7cad54eb8eec858bed5a28e1023f64e094",
+    "phases": [
+      {
+        "name": "cold",
+        "rail": 392,
+        "station": 15,
+        "requests": 40,
+        "bytes": 272358,
+        "max_callback_ms": 966.6
+      },
+      {
+        "name": "fractional",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 133.4
+      },
+      {
+        "name": "threshold",
+        "rail": 1836,
+        "station": 137,
+        "requests": 12,
+        "bytes": 239309,
+        "max_callback_ms": 216.7
+      },
+      {
+        "name": "restore-zoom",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 116.6
+      },
+      {
+        "name": "unseen",
+        "rail": 75,
+        "station": 9,
+        "requests": 30,
+        "bytes": 56266,
+        "max_callback_ms": 116.6
+      },
+      {
+        "name": "exact-return",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "pan-sustained",
+        "rail": 426,
+        "station": 21,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "pan-return",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 133.3
+      },
+      {
+        "name": "fast-reverse",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      },
+      {
+        "name": "reset-tokyo",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      },
+      {
+        "name": "inspection",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "wheel",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.2
+      }
+    ]
+  },
+  {
+    "variant": "numeric",
+    "run": "numeric1",
+    "renderer": "webgl",
+    "messages": [],
+    "object": "https://www.openstreetmap.org/node/11329319854",
+    "raw_sample_sha256": "c73dfe301599c620bfcff5fcbfe384992d04b5272834983edee6eafb0051977d",
+    "phases": [
+      {
+        "name": "cold",
+        "rail": 267,
+        "station": 8,
+        "requests": 40,
+        "bytes": 272358,
+        "max_callback_ms": 716.6
+      },
+      {
+        "name": "fractional",
+        "rail": 217,
+        "station": 5,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.0
+      },
+      {
+        "name": "threshold",
+        "rail": 546,
+        "station": 33,
+        "requests": 12,
+        "bytes": 239309,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "restore-zoom",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 100.0
+      },
+      {
+        "name": "unseen",
+        "rail": 40,
+        "station": 1,
+        "requests": 30,
+        "bytes": 56266,
+        "max_callback_ms": 66.6
+      },
+      {
+        "name": "exact-return",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 83.3
+      },
+      {
+        "name": "pan-sustained",
+        "rail": 240,
+        "station": 6,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 83.3
+      },
+      {
+        "name": "pan-return",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 66.6
+      },
+      {
+        "name": "fast-reverse",
+        "rail": 264,
+        "station": 7,
+        "requests": 8,
+        "bytes": 4668,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "reset-tokyo",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.4
+      },
+      {
+        "name": "inspection",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 83.3
+      },
+      {
+        "name": "wheel",
+        "rail": 262,
+        "station": 7,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.0
+      }
+    ]
+  },
+  {
+    "variant": "numeric",
+    "run": "numeric2",
+    "renderer": "canvas",
+    "messages": [],
+    "object": "https://www.openstreetmap.org/node/11329319854",
+    "raw_sample_sha256": "62954490c2c18ea28287b9372b0bb0064ac339b21af3923cca7e49247d55e305",
+    "phases": [
+      {
+        "name": "cold",
+        "rail": 392,
+        "station": 15,
+        "requests": 40,
+        "bytes": 272358,
+        "max_callback_ms": 216.6
+      },
+      {
+        "name": "fractional",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.3
+      },
+      {
+        "name": "threshold",
+        "rail": 1836,
+        "station": 137,
+        "requests": 12,
+        "bytes": 239309,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "restore-zoom",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "unseen",
+        "rail": 75,
+        "station": 9,
+        "requests": 30,
+        "bytes": 56266,
+        "max_callback_ms": 83.4
+      },
+      {
+        "name": "exact-return",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "pan-sustained",
+        "rail": 426,
+        "station": 21,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "pan-return",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "fast-reverse",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "reset-tokyo",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      },
+      {
+        "name": "inspection",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      },
+      {
+        "name": "wheel",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      }
+    ]
+  },
+  {
+    "variant": "numeric",
+    "run": "numeric2",
+    "renderer": "webgl",
+    "messages": [],
+    "object": "https://www.openstreetmap.org/node/11329319854",
+    "raw_sample_sha256": "5dc9576d55d14b8d85458491fe21e6c7d7de74d676ceec45b459bba86060eb90",
+    "phases": [
+      {
+        "name": "cold",
+        "rail": 267,
+        "station": 8,
+        "requests": 40,
+        "bytes": 272358,
+        "max_callback_ms": 416.6
+      },
+      {
+        "name": "fractional",
+        "rail": 217,
+        "station": 5,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.4
+      },
+      {
+        "name": "threshold",
+        "rail": 546,
+        "station": 33,
+        "requests": 12,
+        "bytes": 239309,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "restore-zoom",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.1
+      },
+      {
+        "name": "unseen",
+        "rail": 40,
+        "station": 1,
+        "requests": 30,
+        "bytes": 56266,
+        "max_callback_ms": 83.3
+      },
+      {
+        "name": "exact-return",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.4
+      },
+      {
+        "name": "pan-sustained",
+        "rail": 240,
+        "station": 6,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.1
+      },
+      {
+        "name": "pan-return",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 66.6
+      },
+      {
+        "name": "fast-reverse",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.0
+      },
+      {
+        "name": "reset-tokyo",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.0
+      },
+      {
+        "name": "inspection",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      },
+      {
+        "name": "wheel",
+        "rail": 262,
+        "station": 7,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      }
+    ]
+  },
+  {
+    "variant": "baseline",
+    "run": "baseline2",
+    "renderer": "canvas",
+    "messages": [],
+    "object": "https://www.openstreetmap.org/node/11329319854",
+    "raw_sample_sha256": "4ec7b218aabd99041a24260af66777ac2dea2eec06be7d7a2b95052f1e6dfac4",
+    "phases": [
+      {
+        "name": "cold",
+        "rail": 392,
+        "station": 15,
+        "requests": 40,
+        "bytes": 272358,
+        "max_callback_ms": 1066.6
+      },
+      {
+        "name": "fractional",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 33.3
+      },
+      {
+        "name": "threshold",
+        "rail": 1836,
+        "station": 137,
+        "requests": 12,
+        "bytes": 239309,
+        "max_callback_ms": 116.6
+      },
+      {
+        "name": "restore-zoom",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "unseen",
+        "rail": 75,
+        "station": 9,
+        "requests": 30,
+        "bytes": 56266,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "exact-return",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "pan-sustained",
+        "rail": 426,
+        "station": 21,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "pan-return",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "fast-reverse",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "reset-tokyo",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      },
+      {
+        "name": "inspection",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      },
+      {
+        "name": "wheel",
+        "rail": 392,
+        "station": 15,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      }
+    ]
+  },
+  {
+    "variant": "baseline",
+    "run": "baseline2",
+    "renderer": "webgl",
+    "messages": [],
+    "object": "https://www.openstreetmap.org/node/11329319854",
+    "raw_sample_sha256": "d8f8f3e2bd2baa4bb512203c60797464f3ac71e5a64aa1c6394e7744ccb546da",
+    "phases": [
+      {
+        "name": "cold",
+        "rail": 267,
+        "station": 8,
+        "requests": 40,
+        "bytes": 272358,
+        "max_callback_ms": 349.9
+      },
+      {
+        "name": "fractional",
+        "rail": 217,
+        "station": 5,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.1
+      },
+      {
+        "name": "threshold",
+        "rail": 546,
+        "station": 33,
+        "requests": 12,
+        "bytes": 239309,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "restore-zoom",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.0
+      },
+      {
+        "name": "unseen",
+        "rail": 40,
+        "station": 1,
+        "requests": 30,
+        "bytes": 56266,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "exact-return",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.0
+      },
+      {
+        "name": "pan-sustained",
+        "rail": 240,
+        "station": 6,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.0
+      },
+      {
+        "name": "pan-return",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 66.7
+      },
+      {
+        "name": "fast-reverse",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.0
+      },
+      {
+        "name": "reset-tokyo",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 50.0
+      },
+      {
+        "name": "inspection",
+        "rail": 267,
+        "station": 8,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.8
+      },
+      {
+        "name": "wheel",
+        "rail": 262,
+        "station": 7,
+        "requests": 0,
+        "bytes": 0,
+        "max_callback_ms": 16.7
+      }
+    ]
+  }
+]

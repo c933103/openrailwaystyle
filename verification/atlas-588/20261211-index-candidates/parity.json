@@ -1,0 +1,15 @@
+{
+  "points": 55779,
+  "comparisons": 111558,
+  "result_digest": "82f117f83aa5d567faf9543a5ae820d6c9c946fe9443e9b9498a858f93808c9f",
+  "histogram": {
+    "hanRegion:none": 37955,
+    "chineseArea:": 47339,
+    "hanRegion:zh": 7665,
+    "hanRegion:cjkv": 10159,
+    "chineseArea:CN": 8194,
+    "chineseArea:TW": 144,
+    "chineseArea:HK": 78,
+    "chineseArea:MO": 24
+  }
+}
