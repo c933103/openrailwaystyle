@@ -1,0 +1,8 @@
+control canvas blank {'rail': 0.0, 'station': 0.0}
+control canvas only rail {'rail': 1.0, 'station': 0.0}
+control canvas only station {'rail': 0.0, 'station': 1.0}
+control canvas full {'rail': 1.0, 'station': 1.0}
+control webgl blank {'rail': 0.0, 'station': 0.0}
+control webgl only rail {'rail': 1.0, 'station': 0.0}
+control webgl only station {'rail': 0.0, 'station': 1.0}
+control webgl full {'rail': 1.0, 'station': 1.0}

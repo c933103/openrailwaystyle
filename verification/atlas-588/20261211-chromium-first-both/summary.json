@@ -1,0 +1,1156 @@
+{
+  "canvas": {
+    "mask_pixels": {
+      "rail": 11477,
+      "station": 159
+    },
+    "trials": {
+      "trace": [
+        {
+          "sample": "timeline-1-canvas.json",
+          "arm": "on",
+          "screenshots_before_fractional": 12,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 555.25,
+              "first_captured_at_or_above_ms": 1293.69,
+              "expected_display_ms": 605.25,
+              "scores": [
+                1.0,
+                0.0
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 738.58,
+              "first_captured_at_or_above_ms": 1298.66,
+              "expected_display_ms": 755.24,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 738.58,
+              "first_captured_at_or_above_ms": 1298.66,
+              "expected_display_ms": 755.24,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 738.58,
+              "first_captured_at_or_above_ms": 1298.66,
+              "expected_display_ms": 755.24,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [
+            {
+              "start_ms": 854.18,
+              "end_ms": 1054.04,
+              "wall_ms": 199.87,
+              "thread_ms": 188.84,
+              "inbound": [
+                [
+                  "12071936727107766905",
+                  13.06
+                ]
+              ],
+              "response_trace_ids": [
+                "12071936727107766990"
+              ]
+            },
+            {
+              "start_ms": 1294.89,
+              "end_ms": 1402.34,
+              "wall_ms": 107.45,
+              "thread_ms": 97.44,
+              "inbound": [
+                [
+                  "12071936727107767023",
+                  0.09
+                ]
+              ],
+              "response_trace_ids": [
+                "12071936727107767132"
+              ]
+            },
+            {
+              "start_ms": 2921.25,
+              "end_ms": 2964.68,
+              "wall_ms": 43.44,
+              "thread_ms": 39.48,
+              "inbound": [
+                [
+                  "12071936727107768232",
+                  0.08
+                ]
+              ],
+              "response_trace_ids": [
+                "12071936727107767362"
+              ]
+            }
+          ],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            114.77,
+            114.77
+          ],
+          "orm_finish_ms": [
+            530.0,
+            2920.65
+          ],
+          "motion_engine_draw_samples": {
+            "fractional": {
+              "draw_events": 2,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 82.69
+            },
+            "threshold": {
+              "draw_events": 6,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 84.05
+            },
+            "restore-zoom": {
+              "draw_events": 4,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 26.59
+            },
+            "unseen": {
+              "draw_events": 9,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 84.02
+            },
+            "exact-return": {
+              "draw_events": 2,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 22.15
+            },
+            "pan-sustained": {
+              "draw_events": 23,
+              "continuous_input_dispatches": 21,
+              "max_engine_draw_interval_ms": 64.76
+            },
+            "pan-return": {
+              "draw_events": 22,
+              "continuous_input_dispatches": 21,
+              "max_engine_draw_interval_ms": 31.83
+            },
+            "fast-reverse": {
+              "draw_events": 9,
+              "continuous_input_dispatches": 7,
+              "max_engine_draw_interval_ms": 41.47
+            },
+            "reset-tokyo": {
+              "draw_events": 1,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": null
+            },
+            "inspection": {
+              "draw_events": 3,
+              "continuous_input_dispatches": 1,
+              "max_engine_draw_interval_ms": 232.02
+            },
+            "wheel": {
+              "draw_events": 3,
+              "continuous_input_dispatches": 2,
+              "max_engine_draw_interval_ms": 246.99
+            }
+          }
+        }
+      ],
+      "abbb": [
+        {
+          "sample": "timeline-1-canvas.json",
+          "arm": "on",
+          "screenshots_before_fractional": 12,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 604.43,
+              "first_captured_at_or_above_ms": 1470.1,
+              "expected_display_ms": 671.09,
+              "scores": [
+                1.0,
+                0.0
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 854.42,
+              "first_captured_at_or_above_ms": 1475.53,
+              "expected_display_ms": 871.08,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 854.42,
+              "first_captured_at_or_above_ms": 1475.53,
+              "expected_display_ms": 871.08,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 854.42,
+              "first_captured_at_or_above_ms": 1475.53,
+              "expected_display_ms": 871.08,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [
+            {
+              "start_ms": 1001.45,
+              "end_ms": 1236.6,
+              "wall_ms": 235.15,
+              "thread_ms": 214.6,
+              "inbound": [
+                [
+                  "7379763739906601574",
+                  13.54
+                ]
+              ],
+              "response_trace_ids": [
+                "7379763739906601510"
+              ]
+            }
+          ],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            90.7,
+            90.7
+          ],
+          "orm_finish_ms": [
+            575.65,
+            990.43
+          ],
+          "motion_engine_draw_samples": {}
+        },
+        {
+          "sample": "timeline-2-canvas.json",
+          "arm": "on",
+          "screenshots_before_fractional": 13,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 517.66,
+              "first_captured_at_or_above_ms": 662.46,
+              "expected_display_ms": 567.65,
+              "scores": [
+                1.0,
+                0.0
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 634.32,
+              "first_captured_at_or_above_ms": 1091.37,
+              "expected_display_ms": 734.31,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 634.32,
+              "first_captured_at_or_above_ms": 1091.37,
+              "expected_display_ms": 734.31,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 634.32,
+              "first_captured_at_or_above_ms": 1091.37,
+              "expected_display_ms": 734.31,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [
+            {
+              "start_ms": 842.43,
+              "end_ms": 1088.53,
+              "wall_ms": 246.11,
+              "thread_ms": 229.39,
+              "inbound": [
+                [
+                  "7110376934971401507",
+                  14.1
+                ]
+              ],
+              "response_trace_ids": [
+                "7110376934971401665"
+              ]
+            }
+          ],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            91.98,
+            91.98
+          ],
+          "orm_finish_ms": [
+            491.26,
+            828.42
+          ],
+          "motion_engine_draw_samples": {}
+        }
+      ],
+      "ablation": [
+        {
+          "sample": "timeline-2-canvas.json",
+          "arm": "on",
+          "screenshots_before_fractional": 12,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 705.34,
+              "first_captured_at_or_above_ms": 1669.86,
+              "expected_display_ms": 788.67,
+              "scores": [
+                1.0,
+                0.0
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 938.67,
+              "first_captured_at_or_above_ms": 1676.22,
+              "expected_display_ms": 972.0,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 938.67,
+              "first_captured_at_or_above_ms": 1676.22,
+              "expected_display_ms": 972.0,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 938.67,
+              "first_captured_at_or_above_ms": 1676.22,
+              "expected_display_ms": 972.0,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            99.26,
+            99.26
+          ],
+          "orm_finish_ms": [
+            673.66,
+            1800.93
+          ],
+          "motion_engine_draw_samples": {}
+        },
+        {
+          "sample": "timeline-3-canvas.json",
+          "arm": "off",
+          "screenshots_before_fractional": 15,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 663.21,
+              "first_captured_at_or_above_ms": 896.52,
+              "expected_display_ms": 729.87,
+              "scores": [
+                1.0,
+                0.0
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 963.2,
+              "first_captured_at_or_above_ms": 1632.4,
+              "expected_display_ms": 979.86,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 963.2,
+              "first_captured_at_or_above_ms": 1632.4,
+              "expected_display_ms": 979.86,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 963.2,
+              "first_captured_at_or_above_ms": 1632.4,
+              "expected_display_ms": 979.86,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            113.14,
+            113.14
+          ],
+          "orm_finish_ms": [
+            633.31,
+            918.79
+          ],
+          "motion_engine_draw_samples": {}
+        },
+        {
+          "sample": "timeline-4-canvas.json",
+          "arm": "off",
+          "screenshots_before_fractional": 14,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 756.87,
+              "first_captured_at_or_above_ms": 1091.69,
+              "expected_display_ms": 840.2,
+              "scores": [
+                1.0,
+                0.0
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 1173.52,
+              "first_captured_at_or_above_ms": 1906.55,
+              "expected_display_ms": 1756.83,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 1173.52,
+              "first_captured_at_or_above_ms": 1906.55,
+              "expected_display_ms": 1756.83,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 1173.52,
+              "first_captured_at_or_above_ms": 1906.55,
+              "expected_display_ms": 1756.83,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            110.98,
+            110.98
+          ],
+          "orm_finish_ms": [
+            731.08,
+            976.67
+          ],
+          "motion_engine_draw_samples": {}
+        },
+        {
+          "sample": "timeline-5-canvas.json",
+          "arm": "on",
+          "screenshots_before_fractional": 16,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 665.02,
+              "first_captured_at_or_above_ms": 929.27,
+              "expected_display_ms": 731.68,
+              "scores": [
+                1.0,
+                0.0
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 1031.67,
+              "first_captured_at_or_above_ms": 1877.04,
+              "expected_display_ms": 1864.97,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 1031.67,
+              "first_captured_at_or_above_ms": 1877.04,
+              "expected_display_ms": 1864.97,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 1031.67,
+              "first_captured_at_or_above_ms": 1877.04,
+              "expected_display_ms": 1864.97,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [
+            {
+              "start_ms": 1987.17,
+              "end_ms": 2222.33,
+              "wall_ms": 235.16,
+              "thread_ms": 226.46,
+              "inbound": [
+                [
+                  "5615616308408062434",
+                  11.11
+                ]
+              ],
+              "response_trace_ids": [
+                "5615616308408062058"
+              ]
+            }
+          ],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            132.55,
+            132.55
+          ],
+          "orm_finish_ms": [
+            661.25,
+            1976.68
+          ],
+          "motion_engine_draw_samples": {}
+        }
+      ]
+    }
+  },
+  "webgl": {
+    "mask_pixels": {
+      "rail": 10687,
+      "station": 127
+    },
+    "trials": {
+      "trace": [
+        {
+          "sample": "timeline-0-webgl.json",
+          "arm": "on",
+          "screenshots_before_fractional": 31,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 2177.57,
+              "first_captured_at_or_above_ms": 2687.43,
+              "expected_display_ms": 2344.23,
+              "scores": [
+                0.995,
+                0.016
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 2377.57,
+              "first_captured_at_or_above_ms": 2879.89,
+              "expected_display_ms": 2427.56,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 2377.57,
+              "first_captured_at_or_above_ms": 2879.89,
+              "expected_display_ms": 2427.56,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 2377.57,
+              "first_captured_at_or_above_ms": 2879.89,
+              "expected_display_ms": 2427.56,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [
+            {
+              "start_ms": 2614.18,
+              "end_ms": 2874.87,
+              "wall_ms": 260.69,
+              "thread_ms": 237.1,
+              "inbound": [
+                [
+                  "3421886559783232312",
+                  17.57
+                ]
+              ],
+              "response_trace_ids": [
+                "3421886559783232072"
+              ]
+            },
+            {
+              "start_ms": 2888.84,
+              "end_ms": 3050.81,
+              "wall_ms": 161.97,
+              "thread_ms": 143.38,
+              "inbound": [
+                [
+                  "3421886559783232123",
+                  0.07
+                ]
+              ],
+              "response_trace_ids": [
+                "3421886559783239047"
+              ]
+            },
+            {
+              "start_ms": 4472.63,
+              "end_ms": 4514.58,
+              "wall_ms": 41.94,
+              "thread_ms": 36.83,
+              "inbound": [
+                [
+                  "3421886559783236206",
+                  0.06
+                ]
+              ],
+              "response_trace_ids": [
+                "3421886559783236113"
+              ]
+            }
+          ],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            314.16,
+            314.16
+          ],
+          "orm_finish_ms": [
+            2020.79,
+            7766.47
+          ],
+          "motion_engine_draw_samples": {
+            "fractional": {
+              "draw_events": 19,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 48.32
+            },
+            "threshold": {
+              "draw_events": 14,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 153.17
+            },
+            "restore-zoom": {
+              "draw_events": 13,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 46.23
+            },
+            "unseen": {
+              "draw_events": 21,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 50.21
+            },
+            "exact-return": {
+              "draw_events": 13,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 42.5
+            },
+            "pan-sustained": {
+              "draw_events": 34,
+              "continuous_input_dispatches": 21,
+              "max_engine_draw_interval_ms": 52.87
+            },
+            "pan-return": {
+              "draw_events": 38,
+              "continuous_input_dispatches": 21,
+              "max_engine_draw_interval_ms": 51.74
+            },
+            "fast-reverse": {
+              "draw_events": 22,
+              "continuous_input_dispatches": 7,
+              "max_engine_draw_interval_ms": 50.56
+            },
+            "reset-tokyo": {
+              "draw_events": 15,
+              "continuous_input_dispatches": 0,
+              "max_engine_draw_interval_ms": 42.19
+            },
+            "inspection": {
+              "draw_events": 3,
+              "continuous_input_dispatches": 1,
+              "max_engine_draw_interval_ms": 14.94
+            },
+            "wheel": {
+              "draw_events": 19,
+              "continuous_input_dispatches": 2,
+              "max_engine_draw_interval_ms": 90.08
+            }
+          }
+        }
+      ],
+      "abbb": [
+        {
+          "sample": "timeline-0-webgl.json",
+          "arm": "on",
+          "screenshots_before_fractional": 29,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 1706.78,
+              "first_captured_at_or_above_ms": 2063.76,
+              "expected_display_ms": 1773.45,
+              "scores": [
+                0.285,
+                0.0
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 1890.11,
+              "first_captured_at_or_above_ms": 2221.75,
+              "expected_display_ms": 1940.11,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 1890.11,
+              "first_captured_at_or_above_ms": 2221.75,
+              "expected_display_ms": 1940.11,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 1890.11,
+              "first_captured_at_or_above_ms": 2221.75,
+              "expected_display_ms": 1940.11,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            128.03,
+            128.03
+          ],
+          "orm_finish_ms": [
+            1551.54,
+            2108.49
+          ],
+          "motion_engine_draw_samples": {}
+        },
+        {
+          "sample": "timeline-3-webgl.json",
+          "arm": "on",
+          "screenshots_before_fractional": 25,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 1129.77,
+              "first_captured_at_or_above_ms": 1394.4,
+              "expected_display_ms": 1213.1,
+              "scores": [
+                0.949,
+                0.016
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 1213.1,
+              "first_captured_at_or_above_ms": 1487.56,
+              "expected_display_ms": 1246.43,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 1213.1,
+              "first_captured_at_or_above_ms": 1487.56,
+              "expected_display_ms": 1246.43,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 1213.1,
+              "first_captured_at_or_above_ms": 1487.56,
+              "expected_display_ms": 1246.43,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [
+            {
+              "start_ms": 1449.22,
+              "end_ms": 1646.77,
+              "wall_ms": 197.55,
+              "thread_ms": 186.83,
+              "inbound": [
+                [
+                  "4644538113698451545",
+                  15.75
+                ]
+              ],
+              "response_trace_ids": [
+                "4644538113698452454"
+              ]
+            }
+          ],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            81.28,
+            81.28
+          ],
+          "orm_finish_ms": [
+            901.83,
+            1435.2
+          ],
+          "motion_engine_draw_samples": {}
+        }
+      ],
+      "ablation": [
+        {
+          "sample": "timeline-0-webgl.json",
+          "arm": "on",
+          "screenshots_before_fractional": 31,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 1675.74,
+              "first_captured_at_or_above_ms": 2064.79,
+              "expected_display_ms": 1825.74,
+              "scores": [
+                0.285,
+                0.0
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 1859.07,
+              "first_captured_at_or_above_ms": 2211.4,
+              "expected_display_ms": 1909.07,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 1859.07,
+              "first_captured_at_or_above_ms": 2211.4,
+              "expected_display_ms": 1909.07,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 1859.07,
+              "first_captured_at_or_above_ms": 2211.4,
+              "expected_display_ms": 1909.07,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [
+            {
+              "start_ms": 2080.36,
+              "end_ms": 2345.09,
+              "wall_ms": 264.73,
+              "thread_ms": 230.69,
+              "inbound": [
+                [
+                  "15805679094442419302",
+                  19.22
+                ]
+              ],
+              "response_trace_ids": [
+                "15805679094442419454"
+              ]
+            }
+          ],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            133.12,
+            133.12
+          ],
+          "orm_finish_ms": [
+            1507.22,
+            2062.42
+          ],
+          "motion_engine_draw_samples": {}
+        },
+        {
+          "sample": "timeline-1-webgl.json",
+          "arm": "off",
+          "screenshots_before_fractional": 27,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 1027.67,
+              "first_captured_at_or_above_ms": 1373.25,
+              "expected_display_ms": 1177.66,
+              "scores": [
+                1.0,
+                0.102
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 1194.33,
+              "first_captured_at_or_above_ms": 1434.95,
+              "expected_display_ms": 1227.66,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 1194.33,
+              "first_captured_at_or_above_ms": 1434.95,
+              "expected_display_ms": 1227.66,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 1194.33,
+              "first_captured_at_or_above_ms": 1434.95,
+              "expected_display_ms": 1227.66,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            70.96,
+            70.96
+          ],
+          "orm_finish_ms": [
+            827.64,
+            1099.71
+          ],
+          "motion_engine_draw_samples": {}
+        },
+        {
+          "sample": "timeline-6-webgl.json",
+          "arm": "off",
+          "screenshots_before_fractional": 24,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 1788.04,
+              "first_captured_at_or_above_ms": 2283.3,
+              "expected_display_ms": 2021.36,
+              "scores": [
+                0.949,
+                0.016
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 2021.36,
+              "first_captured_at_or_above_ms": 2384.7,
+              "expected_display_ms": 2088.03,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 2021.36,
+              "first_captured_at_or_above_ms": 2384.7,
+              "expected_display_ms": 2088.03,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 2021.36,
+              "first_captured_at_or_above_ms": 2384.7,
+              "expected_display_ms": 2088.03,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            105.58,
+            105.58
+          ],
+          "orm_finish_ms": [
+            1596.59,
+            1774.52
+          ],
+          "motion_engine_draw_samples": {}
+        },
+        {
+          "sample": "timeline-7-webgl.json",
+          "arm": "on",
+          "screenshots_before_fractional": 28,
+          "crossings": {
+            "rail": {
+              "last_frame_below_expected_ms": 1133.68,
+              "first_captured_at_or_above_ms": 1332.08,
+              "expected_display_ms": 1200.34,
+              "scores": [
+                0.995,
+                0.016
+              ]
+            },
+            "station": {
+              "last_frame_below_expected_ms": 1267.01,
+              "first_captured_at_or_above_ms": 1511.71,
+              "expected_display_ms": 1283.67,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "both": {
+              "last_frame_below_expected_ms": 1267.01,
+              "first_captured_at_or_above_ms": 1511.71,
+              "expected_display_ms": 1283.67,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            },
+            "mostly-settled": {
+              "last_frame_below_expected_ms": 1267.01,
+              "first_captured_at_or_above_ms": 1511.71,
+              "expected_display_ms": 1283.67,
+              "scores": [
+                1.0,
+                1.0
+              ]
+            }
+          },
+          "final_similarity": [
+            1.0,
+            1.0
+          ],
+          "track_count_worker": [
+            {
+              "start_ms": 1386.95,
+              "end_ms": 1601.99,
+              "wall_ms": 215.04,
+              "thread_ms": 198.06,
+              "inbound": [
+                [
+                  "17517670432526741222",
+                  10.33
+                ]
+              ],
+              "response_trace_ids": [
+                "17517670432526740844"
+              ]
+            }
+          ],
+          "track_handlers_start_before_both": 0,
+          "track_handlers_finish_before_both": 0,
+          "style_resource_finish_ms": [
+            157.11,
+            157.11
+          ],
+          "orm_finish_ms": [
+            899.36,
+            1395.09
+          ],
+          "motion_engine_draw_samples": {}
+        }
+      ]
+    }
+  }
+}
