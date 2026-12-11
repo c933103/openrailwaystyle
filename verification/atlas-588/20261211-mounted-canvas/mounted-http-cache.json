@@ -1,0 +1,835 @@
+{
+  "version": "156.0.8078.4",
+  "httpCache": true,
+  "outside": 0,
+  "runs": [
+    {
+      "startZ": 13.8,
+      "result": {
+        "cold": {
+          "z": 13.8,
+          "tileZ": 13,
+          "frames": 3,
+          "firstBothDrawCallsMs": 85.9,
+          "httpReads": 4,
+          "largestRafIntervalMs": 31.2,
+          "px": {
+            "tracks": 26251,
+            "stations": 571
+          },
+          "errors": []
+        },
+        "unseen": {
+          "z": 13.8,
+          "tileZ": 13,
+          "frames": 3,
+          "firstBothDrawCallsMs": 37.2,
+          "httpReads": 8,
+          "largestRafIntervalMs": 17,
+          "px": {
+            "tracks": 4448,
+            "stations": 115
+          },
+          "errors": []
+        },
+        "warmReturn": {
+          "z": 13.8,
+          "tileZ": 13,
+          "frames": 2,
+          "firstBothDrawCallsMs": 43.4,
+          "httpReads": 4,
+          "largestRafIntervalMs": 22.2,
+          "px": {
+            "tracks": 26251,
+            "stations": 571
+          },
+          "errors": []
+        },
+        "fractional": {
+          "z": 14.42,
+          "tileZ": 14,
+          "frames": 2,
+          "firstBothDrawCallsMs": 46,
+          "httpReads": 8,
+          "largestRafIntervalMs": 22.3,
+          "px": {
+            "tracks": 27528,
+            "stations": 329
+          },
+          "errors": []
+        }
+      },
+      "trace": [
+        {
+          "phase": "cold",
+          "t": 12,
+          "tracks": 0,
+          "stations": 0,
+          "loading": true,
+          "errors": []
+        },
+        {
+          "phase": "cold",
+          "t": 26.6,
+          "tracks": 0,
+          "stations": 0,
+          "loading": true,
+          "errors": []
+        },
+        {
+          "phase": "cold",
+          "t": 85.9,
+          "tracks": 1194,
+          "stations": 88,
+          "loading": false,
+          "errors": []
+        },
+        {
+          "phase": "unseen",
+          "t": 11.1,
+          "tracks": 0,
+          "stations": 0,
+          "loading": true,
+          "errors": []
+        },
+        {
+          "phase": "unseen",
+          "t": 37.2,
+          "tracks": 491,
+          "stations": 24,
+          "loading": false,
+          "errors": []
+        },
+        {
+          "phase": "unseen",
+          "t": 57.9,
+          "tracks": 968,
+          "stations": 54,
+          "loading": false,
+          "errors": []
+        },
+        {
+          "phase": "warmReturn",
+          "t": 11.7,
+          "tracks": 0,
+          "stations": 0,
+          "loading": true,
+          "errors": []
+        },
+        {
+          "phase": "warmReturn",
+          "t": 43.4,
+          "tracks": 1194,
+          "stations": 88,
+          "loading": false,
+          "errors": []
+        },
+        {
+          "phase": "fractional",
+          "t": 11.8,
+          "tracks": 0,
+          "stations": 0,
+          "loading": true,
+          "errors": []
+        },
+        {
+          "phase": "fractional",
+          "t": 46,
+          "tracks": 691,
+          "stations": 46,
+          "loading": false,
+          "errors": []
+        }
+      ],
+      "reads": [
+        {
+          "phase": "cold",
+          "resource": "/tile/tracks/13/7276/3225.mvt",
+          "start": 26.899999991059303,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/tracks/13/7276/3226.mvt",
+          "start": 28.099999994039536,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/stations/13/7276/3225.mvt",
+          "start": 28.299999997019768,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/stations/13/7276/3226.mvt",
+          "start": 28.399999991059303,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/tracks/13/7277/3224.mvt",
+          "start": 11.199999988079071,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/tracks/13/7278/3224.mvt",
+          "start": 11.5,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/tracks/13/7277/3225.mvt",
+          "start": 11.699999988079071,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/tracks/13/7278/3225.mvt",
+          "start": 12.099999994039536,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/stations/13/7277/3224.mvt",
+          "start": 12.5,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/stations/13/7278/3224.mvt",
+          "start": 12.799999997019768,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/stations/13/7277/3225.mvt",
+          "start": 13,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/stations/13/7278/3225.mvt",
+          "start": 13.099999994039536,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/tracks/13/7276/3225.mvt",
+          "start": 11.799999997019768,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/tracks/13/7276/3226.mvt",
+          "start": 12,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/stations/13/7276/3225.mvt",
+          "start": 12.099999994039536,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/stations/13/7276/3226.mvt",
+          "start": 12.200000002980232,
+          "status": 200
+        },
+        {
+          "phase": "fractional",
+          "resource": "/tile/tracks/14/14552/6451.mvt",
+          "start": 11.900000005960464,
+          "status": 200
+        },
+        {
+          "phase": "fractional",
+          "resource": "/tile/tracks/14/14553/6451.mvt",
+          "start": 12.200000002980232,
+          "status": 200
+        },
+        {
+          "phase": "fractional",
+          "resource": "/tile/tracks/14/14552/6452.mvt",
+          "start": 12.400000005960464,
+          "status": 200
+        },
+        {
+          "phase": "fractional",
+          "resource": "/tile/tracks/14/14553/6452.mvt",
+          "start": 12.600000008940697,
+          "status": 200
+        },
+        {
+          "phase": "fractional",
+          "resource": "/tile/stations/14/14552/6451.mvt",
+          "start": 12.800000011920929,
+          "status": 200
+        },
+        {
+          "phase": "fractional",
+          "resource": "/tile/stations/14/14553/6451.mvt",
+          "start": 12.900000005960464,
+          "status": 200
+        },
+        {
+          "phase": "fractional",
+          "resource": "/tile/stations/14/14552/6452.mvt",
+          "start": 13.200000002980232,
+          "status": 200
+        },
+        {
+          "phase": "fractional",
+          "resource": "/tile/stations/14/14553/6452.mvt",
+          "start": 13.300000011920929,
+          "status": 200
+        }
+      ],
+      "requests": [
+        [
+          "tracks",
+          13,
+          7276,
+          3226,
+          50447
+        ],
+        [
+          "stations",
+          13,
+          7276,
+          3225,
+          11673
+        ],
+        [
+          "stations",
+          13,
+          7276,
+          3226,
+          7617
+        ],
+        [
+          "tracks",
+          13,
+          7276,
+          3225,
+          79072
+        ],
+        [
+          "tracks",
+          13,
+          7278,
+          3224,
+          14393
+        ],
+        [
+          "tracks",
+          13,
+          7278,
+          3225,
+          9426
+        ],
+        [
+          "tracks",
+          13,
+          7277,
+          3225,
+          28969
+        ],
+        [
+          "stations",
+          13,
+          7277,
+          3224,
+          4286
+        ],
+        [
+          "tracks",
+          13,
+          7277,
+          3224,
+          48869
+        ],
+        [
+          "stations",
+          13,
+          7278,
+          3224,
+          971
+        ],
+        [
+          "stations",
+          13,
+          7277,
+          3225,
+          4608
+        ],
+        [
+          "stations",
+          13,
+          7278,
+          3225,
+          1248
+        ],
+        [
+          "tracks",
+          14,
+          14553,
+          6452,
+          4550
+        ],
+        [
+          "stations",
+          14,
+          14552,
+          6451,
+          3466
+        ],
+        [
+          "stations",
+          14,
+          14553,
+          6451,
+          4854
+        ],
+        [
+          "tracks",
+          14,
+          14552,
+          6451,
+          23983
+        ],
+        [
+          "tracks",
+          14,
+          14553,
+          6451,
+          20244
+        ],
+        [
+          "tracks",
+          14,
+          14552,
+          6452,
+          31854
+        ],
+        [
+          "stations",
+          14,
+          14552,
+          6452,
+          5001
+        ],
+        [
+          "stations",
+          14,
+          14553,
+          6452,
+          2054
+        ]
+      ],
+      "served": 357585
+    },
+    {
+      "startZ": 15.1,
+      "result": {
+        "cold": {
+          "z": 15.1,
+          "tileZ": 15,
+          "frames": 5,
+          "firstBothDrawCallsMs": 144.7,
+          "httpReads": 8,
+          "largestRafIntervalMs": 84.9,
+          "px": {
+            "tracks": 23771,
+            "stations": 121
+          },
+          "errors": []
+        },
+        "unseen": {
+          "z": 15.1,
+          "tileZ": 15,
+          "frames": 2,
+          "firstBothDrawCallsMs": 28.6,
+          "httpReads": 8,
+          "largestRafIntervalMs": 17.1,
+          "px": {
+            "tracks": 1558,
+            "stations": 30
+          },
+          "errors": []
+        },
+        "warmReturn": {
+          "z": 15.1,
+          "tileZ": 15,
+          "frames": 2,
+          "firstBothDrawCallsMs": 37,
+          "httpReads": 8,
+          "largestRafIntervalMs": 18.2,
+          "px": {
+            "tracks": 23771,
+            "stations": 121
+          },
+          "errors": []
+        },
+        "fractional": {
+          "z": 15.719999999999999,
+          "tileZ": 15,
+          "frames": 1,
+          "firstBothDrawCallsMs": 18.9,
+          "httpReads": 0,
+          "largestRafIntervalMs": 47.9,
+          "px": {
+            "tracks": 19817,
+            "stations": 48
+          },
+          "errors": []
+        }
+      },
+      "trace": [
+        {
+          "phase": "cold",
+          "t": 7.5,
+          "tracks": 0,
+          "stations": 0,
+          "loading": true,
+          "errors": []
+        },
+        {
+          "phase": "cold",
+          "t": 22.8,
+          "tracks": 0,
+          "stations": 0,
+          "loading": true,
+          "errors": []
+        },
+        {
+          "phase": "cold",
+          "t": 77.3,
+          "tracks": 42,
+          "stations": 0,
+          "loading": false,
+          "errors": []
+        },
+        {
+          "phase": "cold",
+          "t": 129.9,
+          "tracks": 178,
+          "stations": 0,
+          "loading": false,
+          "errors": []
+        },
+        {
+          "phase": "cold",
+          "t": 144.7,
+          "tracks": 392,
+          "stations": 15,
+          "loading": false,
+          "errors": []
+        },
+        {
+          "phase": "unseen",
+          "t": 11.8,
+          "tracks": 0,
+          "stations": 0,
+          "loading": true,
+          "errors": []
+        },
+        {
+          "phase": "unseen",
+          "t": 28.6,
+          "tracks": 58,
+          "stations": 3,
+          "loading": false,
+          "errors": []
+        },
+        {
+          "phase": "warmReturn",
+          "t": 14.7,
+          "tracks": 0,
+          "stations": 0,
+          "loading": true,
+          "errors": []
+        },
+        {
+          "phase": "warmReturn",
+          "t": 37,
+          "tracks": 392,
+          "stations": 15,
+          "loading": false,
+          "errors": []
+        },
+        {
+          "phase": "fractional",
+          "t": 18.9,
+          "tracks": 214,
+          "stations": 9,
+          "loading": false,
+          "errors": []
+        }
+      ],
+      "reads": [
+        {
+          "phase": "cold",
+          "resource": "/tile/tracks/15/29105/12902.mvt",
+          "start": 23.400000005960464,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/tracks/15/29106/12902.mvt",
+          "start": 24.799999997019768,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/tracks/15/29105/12903.mvt",
+          "start": 24.900000005960464,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/tracks/15/29106/12903.mvt",
+          "start": 25.599999994039536,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/stations/15/29105/12902.mvt",
+          "start": 25.799999997019768,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/stations/15/29106/12902.mvt",
+          "start": 25.900000005960464,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/stations/15/29105/12903.mvt",
+          "start": 26,
+          "status": 200
+        },
+        {
+          "phase": "cold",
+          "resource": "/tile/stations/15/29106/12903.mvt",
+          "start": 26.099999994039536,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/tracks/15/29111/12899.mvt",
+          "start": 11.899999991059303,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/tracks/15/29112/12899.mvt",
+          "start": 12.200000002980232,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/tracks/15/29111/12900.mvt",
+          "start": 12.200000002980232,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/tracks/15/29112/12900.mvt",
+          "start": 12.399999991059303,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/stations/15/29111/12899.mvt",
+          "start": 12.399999991059303,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/stations/15/29112/12899.mvt",
+          "start": 12.5,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/stations/15/29111/12900.mvt",
+          "start": 12.599999994039536,
+          "status": 200
+        },
+        {
+          "phase": "unseen",
+          "resource": "/tile/stations/15/29112/12900.mvt",
+          "start": 12.599999994039536,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/tracks/15/29105/12902.mvt",
+          "start": 14.799999997019768,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/tracks/15/29106/12902.mvt",
+          "start": 15,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/tracks/15/29105/12903.mvt",
+          "start": 15.200000002980232,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/tracks/15/29106/12903.mvt",
+          "start": 15.200000002980232,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/stations/15/29105/12902.mvt",
+          "start": 15.5,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/stations/15/29106/12902.mvt",
+          "start": 15.5,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/stations/15/29105/12903.mvt",
+          "start": 15.799999997019768,
+          "status": 200
+        },
+        {
+          "phase": "warmReturn",
+          "resource": "/tile/stations/15/29106/12903.mvt",
+          "start": 15.799999997019768,
+          "status": 200
+        }
+      ],
+      "requests": [
+        [
+          "tracks",
+          15,
+          29105,
+          12902,
+          6178
+        ],
+        [
+          "tracks",
+          15,
+          29106,
+          12902,
+          15341
+        ],
+        [
+          "tracks",
+          15,
+          29105,
+          12903,
+          20760
+        ],
+        [
+          "stations",
+          15,
+          29105,
+          12903,
+          2118
+        ],
+        [
+          "tracks",
+          15,
+          29106,
+          12903,
+          4868
+        ],
+        [
+          "stations",
+          15,
+          29106,
+          12903,
+          1195
+        ],
+        [
+          "stations",
+          15,
+          29105,
+          12902,
+          730
+        ],
+        [
+          "stations",
+          15,
+          29106,
+          12902,
+          1293
+        ],
+        [
+          "tracks",
+          15,
+          29112,
+          12899,
+          0
+        ],
+        [
+          "stations",
+          15,
+          29111,
+          12899,
+          0
+        ],
+        [
+          "stations",
+          15,
+          29112,
+          12899,
+          0
+        ],
+        [
+          "tracks",
+          15,
+          29111,
+          12899,
+          1168
+        ],
+        [
+          "tracks",
+          15,
+          29111,
+          12900,
+          1776
+        ],
+        [
+          "tracks",
+          15,
+          29112,
+          12900,
+          5575
+        ],
+        [
+          "stations",
+          15,
+          29111,
+          12900,
+          681
+        ],
+        [
+          "stations",
+          15,
+          29112,
+          12900,
+          460
+        ]
+      ],
+      "served": 62143
+    }
+  ]
+}
