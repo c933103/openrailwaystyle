@@ -1,0 +1,1263 @@
+{
+  "main": "4f2e4803469d08ae243ed7f8ce6a6d08403d1764",
+  "fixture": {
+    "manifest": {
+      "generation": "synthetic-sparse-corridor-v1"
+    },
+    "centre": [
+      31.25,
+      46.375
+    ],
+    "rail": {
+      "type": "Feature",
+      "id": 97000,
+      "properties": {
+        "id": "way-97000",
+        "feature": "rail",
+        "usage": "main",
+        "state": "present",
+        "name": "Fixture Main"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            31.05,
+            46.3742
+          ],
+          [
+            31.21,
+            46.375
+          ],
+          [
+            31.295,
+            46.375
+          ],
+          [
+            31.45,
+            46.376
+          ]
+        ]
+      }
+    },
+    "stations": [
+      {
+        "type": "Feature",
+        "id": 97001,
+        "properties": {
+          "id": "node-97001",
+          "feature": "station",
+          "state": "present",
+          "name": "Fixture West"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            31.218,
+            46.375
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": 97002,
+        "properties": {
+          "id": "node-97002",
+          "feature": "station",
+          "state": "present",
+          "name": "Fixture Central"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            31.25,
+            46.375
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": 97003,
+        "properties": {
+          "id": "node-97003",
+          "feature": "station",
+          "state": "present",
+          "name": "Fixture East"
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            31.282,
+            46.375
+          ]
+        }
+      }
+    ]
+  },
+  "appSha256": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+  "styleSha256": "5b471a86659f980be18ba4ea15e8f2984194905e19b9daf22ae8f6f013cdbff1",
+  "mapLibreSha256": "bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86",
+  "method": "One Chromium 156 context per sample, software WebGL or Canvas; actual app over loopback; synthetic provider tiles intercepted with guarded egress; warm phases in same app; Playwright routing disables true HTTP cache. First use is detected by a feature poll and Canvas draw hooks; settled screenshot is only a visible corroboration, not first-paint timing. 12 non-traced 15/90ms artificial wait contexts run sequentially in one browser process. The separate two exploratory trace contexts sometimes overlapped with a discarded pilot; these classify stacks, not compare wall time. Samples are not milliseconds; synchronous and concurrent work cannot be added. No GPU/native Safari/mobile claim. No feature change.",
+  "trace": [
+    {
+      "mode": "webgl",
+      "arm": "off",
+      "browser": "156.0.8078.4",
+      "firstPoll": 2209.9,
+      "styleEnd": 222.8,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 1889.57,
+      "vectorFirstReturnMs": 1907.67,
+      "vectorBytes": 8511,
+      "vectorRequests": 60,
+      "stationAndRail": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "captureMode": "heavily instrumented; diagnostic only",
+      "phaseCounts": {
+        "cold": 24,
+        "threshold": 12,
+        "unseen": 24
+      },
+      "inspection": "https://www.openstreetmap.org/node/97002",
+      "phases": {
+        "cold": {
+          "firstPollSincePhaseMs": 2209.9,
+          "rafIntervalP95DiagnosticMs": 150,
+          "samples": 67
+        },
+        "fractional": {
+          "firstPollSincePhaseMs": 12,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 20
+        },
+        "threshold": {
+          "firstPollSincePhaseMs": 12.5,
+          "rafIntervalP95DiagnosticMs": 33.4,
+          "samples": 19
+        },
+        "restore-zoom": {
+          "firstPollSincePhaseMs": 23,
+          "rafIntervalP95DiagnosticMs": 16.8,
+          "samples": 20
+        },
+        "unseen": {
+          "firstPollSincePhaseMs": 242.8,
+          "rafIntervalP95DiagnosticMs": 33.3,
+          "samples": 30
+        },
+        "exact-return": {
+          "firstPollSincePhaseMs": 59.4,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 22
+        },
+        "pan-sustained": {
+          "firstPollSincePhaseMs": 377.1,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 43
+        },
+        "pan-return": {
+          "firstPollSincePhaseMs": 409.7,
+          "rafIntervalP95DiagnosticMs": 16.8,
+          "samples": 45
+        },
+        "fast-reverse": {
+          "firstPollSincePhaseMs": 157.5,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 29
+        },
+        "reset-tokyo": {
+          "firstPollSincePhaseMs": 5.4,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 20
+        },
+        "inspection": {
+          "firstPollSincePhaseMs": 56.1,
+          "rafIntervalP95DiagnosticMs": 16.8,
+          "samples": 23
+        },
+        "wheel": {
+          "firstPollSincePhaseMs": 47.4,
+          "rafIntervalP95DiagnosticMs": 16.8,
+          "samples": 22
+        }
+      },
+      "pixels": {
+        "cold": {
+          "sha256": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+          "railBlue_2356b6": 386,
+          "stationDotBlue_0865c0": 40
+        },
+        "unseen": {
+          "sha256": "120a04e8bd359cdc0bfcd41287e38672f55c3317b191f9bd1ead1ea4a76a4484",
+          "railBlue_2356b6": 426,
+          "stationDotBlue_0865c0": 54
+        },
+        "exact-return": {
+          "sha256": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+          "railBlue_2356b6": 386,
+          "stationDotBlue_0865c0": 40
+        }
+      },
+      "stackExamples": [
+        {
+          "samples": 204,
+          "key": "installControlLayout",
+          "stack": [
+            [
+              "installControlLayout",
+              "map-controls.mjs",
+              262,
+              36
+            ],
+            [
+              "initialize",
+              "app.mjs",
+              1875,
+              25
+            ],
+            [
+              "(root)",
+              "",
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "samples": 165,
+          "key": "serialize",
+          "stack": [
+            [
+              "serialize",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              288437
+            ],
+            [
+              "_validate",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              293904
+            ],
+            [
+              "addLayer",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              283037
+            ],
+            [
+              "addLayer",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              488070
+            ],
+            [
+              "install",
+              "draw.mjs",
+              323,
+              9
+            ],
+            [
+              "installDrawing",
+              "app.mjs",
+              1834,
+              23
+            ],
+            [
+              "fire",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              41,
+              12724
+            ],
+            [
+              "fire",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              41,
+              12724
+            ],
+            [
+              "_load",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              271952
+            ],
+            [
+              "",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              271757
+            ]
+          ]
+        },
+        {
+          "samples": 162,
+          "key": "_serializedAllLayers",
+          "stack": [
+            [
+              "_serializedAllLayers",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              276129
+            ],
+            [
+              "_serializeByIds",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              275927
+            ],
+            [
+              "serialize",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              288437
+            ],
+            [
+              "_validate",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              293904
+            ],
+            [
+              "addLayer",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              283037
+            ],
+            [
+              "addLayer",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              488070
+            ],
+            [
+              "install",
+              "draw.mjs",
+              323,
+              9
+            ],
+            [
+              "installDrawing",
+              "app.mjs",
+              1834,
+              23
+            ],
+            [
+              "fire",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              41,
+              12724
+            ],
+            [
+              "fire",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              41,
+              12724
+            ]
+          ]
+        },
+        {
+          "samples": 131,
+          "key": "serialize",
+          "stack": [
+            [
+              "serialize",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              288437
+            ],
+            [
+              "_validate",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              293904
+            ],
+            [
+              "addLayer",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              283037
+            ],
+            [
+              "addLayer",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              488070
+            ],
+            [
+              "install",
+              "draw.mjs",
+              689,
+              9
+            ],
+            [
+              "installDrawing",
+              "app.mjs",
+              1834,
+              23
+            ],
+            [
+              "fire",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              41,
+              12724
+            ],
+            [
+              "fire",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              41,
+              12724
+            ],
+            [
+              "_load",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              271952
+            ],
+            [
+              "",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              271757
+            ]
+          ]
+        },
+        {
+          "samples": 110,
+          "key": "_serializedAllLayers",
+          "stack": [
+            [
+              "_serializedAllLayers",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              276129
+            ],
+            [
+              "_serializeByIds",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              275927
+            ],
+            [
+              "serialize",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              288437
+            ],
+            [
+              "_validate",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              293904
+            ],
+            [
+              "addLayer",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              283037
+            ],
+            [
+              "addLayer",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              247,
+              488070
+            ],
+            [
+              "install",
+              "draw.mjs",
+              689,
+              9
+            ],
+            [
+              "installDrawing",
+              "app.mjs",
+              1834,
+              23
+            ],
+            [
+              "fire",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              41,
+              12724
+            ],
+            [
+              "fire",
+              "maplibre-gl-5.24.0-atlas.10.js",
+              41,
+              12724
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "canvas",
+      "arm": "off",
+      "browser": "156.0.8078.4",
+      "firstPoll": 792.8,
+      "styleEnd": 98.6,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 605.93,
+      "vectorFirstReturnMs": 621.14,
+      "vectorBytes": 8511,
+      "vectorRequests": 60,
+      "stationAndRail": {
+        "t": 784.1000000014901,
+        "rail": 3,
+        "station": 1,
+        "text": 3
+      },
+      "captureMode": "heavily instrumented; diagnostic only",
+      "phaseCounts": {
+        "cold": 24,
+        "threshold": 12,
+        "unseen": 24
+      },
+      "inspection": "https://www.openstreetmap.org/node/97002",
+      "phases": {
+        "cold": {
+          "firstPollSincePhaseMs": 792.8,
+          "rafIntervalP95DiagnosticMs": 33.4,
+          "samples": 42
+        },
+        "fractional": {
+          "firstPollSincePhaseMs": 46.3,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 22
+        },
+        "threshold": {
+          "firstPollSincePhaseMs": 125.3,
+          "rafIntervalP95DiagnosticMs": 16.8,
+          "samples": 27
+        },
+        "restore-zoom": {
+          "firstPollSincePhaseMs": 40.7,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 22
+        },
+        "unseen": {
+          "firstPollSincePhaseMs": 155.9,
+          "rafIntervalP95DiagnosticMs": 16.8,
+          "samples": 29
+        },
+        "exact-return": {
+          "firstPollSincePhaseMs": 57.2,
+          "rafIntervalP95DiagnosticMs": 16.8,
+          "samples": 23
+        },
+        "pan-sustained": {
+          "firstPollSincePhaseMs": 353.2,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 41
+        },
+        "pan-return": {
+          "firstPollSincePhaseMs": 359.1,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 41
+        },
+        "fast-reverse": {
+          "firstPollSincePhaseMs": 123.3,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 27
+        },
+        "reset-tokyo": {
+          "firstPollSincePhaseMs": 6.3,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 21
+        },
+        "inspection": {
+          "firstPollSincePhaseMs": 25.1,
+          "rafIntervalP95DiagnosticMs": 16.8,
+          "samples": 21
+        },
+        "wheel": {
+          "firstPollSincePhaseMs": 54.5,
+          "rafIntervalP95DiagnosticMs": 16.7,
+          "samples": 23
+        }
+      },
+      "pixels": {
+        "cold": {
+          "sha256": "d623f0e604855861d17f050751d09fc77617c0ca91fa4b881d7aa2de379ce268",
+          "railBlue_2356b6": 387,
+          "stationDotBlue_0865c0": 179
+        },
+        "unseen": {
+          "sha256": "2bacc221be7e4ea7faee5e4a292bca2d72ff4fd99072bd952319f0ad7bc3f5da",
+          "railBlue_2356b6": 427,
+          "stationDotBlue_0865c0": 200
+        },
+        "exact-return": {
+          "sha256": "d623f0e604855861d17f050751d09fc77617c0ca91fa4b881d7aa2de379ce268",
+          "railBlue_2356b6": 387,
+          "stationDotBlue_0865c0": 179
+        }
+      },
+      "stackExamples": [
+        {
+          "samples": 115,
+          "key": "composeFlatStyle",
+          "stack": [
+            [
+              "composeFlatStyle",
+              "app.mjs",
+              2277,
+              27
+            ],
+            [
+              "initialize",
+              "app.mjs",
+              1875,
+              25
+            ],
+            [
+              "(root)",
+              "",
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "samples": 46,
+          "key": "installControlLayout",
+          "stack": [
+            [
+              "installControlLayout",
+              "map-controls.mjs",
+              262,
+              36
+            ],
+            [
+              "initialize",
+              "app.mjs",
+              1875,
+              25
+            ],
+            [
+              "(root)",
+              "",
+              null,
+              null
+            ]
+          ]
+        },
+        {
+          "samples": 16,
+          "key": "parse",
+          "stack": [
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              70349
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              76686
+            ],
+            [
+              "_parse",
+              "flat-browser.js",
+              0,
+              70427
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              70349
+            ],
+            [
+              "qi",
+              "flat-browser.js",
+              0,
+              118859
+            ],
+            [
+              "_a",
+              "flat-browser.js",
+              0,
+              119812
+            ],
+            [
+              "pt",
+              "flat-browser.js",
+              0,
+              120842
+            ],
+            [
+              "",
+              "flat-browser.js",
+              1,
+              14221
+            ],
+            [
+              "At",
+              "flat-browser.js",
+              1,
+              14098
+            ],
+            [
+              "",
+              "flat-browser.js",
+              2,
+              24004
+            ]
+          ]
+        },
+        {
+          "samples": 11,
+          "key": "parse",
+          "stack": [
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              70349
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              87249
+            ],
+            [
+              "_parse",
+              "flat-browser.js",
+              0,
+              70427
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              70349
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              107211
+            ],
+            [
+              "_parse",
+              "flat-browser.js",
+              0,
+              70427
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              70349
+            ],
+            [
+              "qi",
+              "flat-browser.js",
+              0,
+              118859
+            ],
+            [
+              "en",
+              "flat-browser.js",
+              0,
+              123045
+            ],
+            [
+              "At",
+              "flat-browser.js",
+              1,
+              14098
+            ]
+          ]
+        },
+        {
+          "samples": 11,
+          "key": "parse",
+          "stack": [
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              70349
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              78261
+            ],
+            [
+              "_parse",
+              "flat-browser.js",
+              0,
+              70427
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              70349
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              72818
+            ],
+            [
+              "_parse",
+              "flat-browser.js",
+              0,
+              70427
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              70349
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              72818
+            ],
+            [
+              "_parse",
+              "flat-browser.js",
+              0,
+              70427
+            ],
+            [
+              "parse",
+              "flat-browser.js",
+              0,
+              70349
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "coldLatencyPilot": [
+    {
+      "mode": "webgl",
+      "fast": [
+        1614.9,
+        1248,
+        945.2
+      ],
+      "slow": [
+        1455.5,
+        1432,
+        1162.1
+      ],
+      "medianFast": 1248,
+      "medianSlow": 1432,
+      "medianChange": 184
+    },
+    {
+      "mode": "canvas",
+      "fast": [
+        705.5,
+        597.7,
+        660.5
+      ],
+      "slow": [
+        1207.5,
+        1315.1,
+        1172.7
+      ],
+      "medianFast": 660.5,
+      "medianSlow": 1207.5,
+      "medianChange": 547
+    }
+  ],
+  "cleanColdRuns": [
+    {
+      "mode": "webgl",
+      "arm": "fast",
+      "browser": "156.0.8078.4",
+      "firstPoll": 1614.9,
+      "styleEnd": 154.7,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 1410.14,
+      "vectorFirstReturnMs": 1432.55,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      }
+    },
+    {
+      "mode": "webgl",
+      "arm": "slow",
+      "browser": "156.0.8078.4",
+      "firstPoll": 1455.5,
+      "styleEnd": 77.4,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 934.5,
+      "vectorFirstReturnMs": 1024.66,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      }
+    },
+    {
+      "mode": "canvas",
+      "arm": "fast",
+      "browser": "156.0.8078.4",
+      "firstPoll": 705.5,
+      "styleEnd": 87.5,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 564.82,
+      "vectorFirstReturnMs": 579.18,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "t": 700.1000000014901,
+        "rail": 3,
+        "station": 1,
+        "text": 3
+      }
+    },
+    {
+      "mode": "canvas",
+      "arm": "slow",
+      "browser": "156.0.8078.4",
+      "firstPoll": 1207.5,
+      "styleEnd": 85.6,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 464.92,
+      "vectorFirstReturnMs": 555,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "t": 1170.3000000044703,
+        "rail": 3,
+        "station": 1,
+        "text": 3
+      }
+    },
+    {
+      "mode": "canvas",
+      "arm": "slow",
+      "browser": "156.0.8078.4",
+      "firstPoll": 1315.1,
+      "styleEnd": 83.2,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 450.54,
+      "vectorFirstReturnMs": 540.82,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "t": 1083.2000000029802,
+        "rail": 3,
+        "station": 1,
+        "text": 3
+      }
+    },
+    {
+      "mode": "canvas",
+      "arm": "fast",
+      "browser": "156.0.8078.4",
+      "firstPoll": 597.7,
+      "styleEnd": 66.7,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 437.94,
+      "vectorFirstReturnMs": 453,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "t": 593.8999999985099,
+        "rail": 3,
+        "station": 1,
+        "text": 3
+      }
+    },
+    {
+      "mode": "webgl",
+      "arm": "slow",
+      "browser": "156.0.8078.4",
+      "firstPoll": 1432,
+      "styleEnd": 86.2,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 916.47,
+      "vectorFirstReturnMs": 1006.99,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      }
+    },
+    {
+      "mode": "webgl",
+      "arm": "fast",
+      "browser": "156.0.8078.4",
+      "firstPoll": 1248,
+      "styleEnd": 73,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 976.48,
+      "vectorFirstReturnMs": 993.22,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      }
+    },
+    {
+      "mode": "webgl",
+      "arm": "fast",
+      "browser": "156.0.8078.4",
+      "firstPoll": 945.2,
+      "styleEnd": 61.2,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 717.71,
+      "vectorFirstReturnMs": 732.65,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      }
+    },
+    {
+      "mode": "webgl",
+      "arm": "slow",
+      "browser": "156.0.8078.4",
+      "firstPoll": 1162.1,
+      "styleEnd": 66.5,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 735.89,
+      "vectorFirstReturnMs": 826.54,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      }
+    },
+    {
+      "mode": "canvas",
+      "arm": "fast",
+      "browser": "156.0.8078.4",
+      "firstPoll": 660.5,
+      "styleEnd": 58.9,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 502.42,
+      "vectorFirstReturnMs": 516.81,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "t": 659.1000000014901,
+        "rail": 3,
+        "station": 1,
+        "text": 3
+      }
+    },
+    {
+      "mode": "canvas",
+      "arm": "slow",
+      "browser": "156.0.8078.4",
+      "firstPoll": 1172.7,
+      "styleEnd": 61.1,
+      "styleJSON": 2218977,
+      "vectorFirstRouteMs": 455.09,
+      "vectorFirstReturnMs": 545.46,
+      "vectorBytes": 3317,
+      "vectorRequests": 24,
+      "stationAndRail": {
+        "t": 1082.1000000014901,
+        "rail": 3,
+        "station": 1,
+        "text": 3
+      }
+    }
+  ],
+  "stackCounts": [
+    {
+      "mode": "webgl",
+      "counts": {
+        "renderer-main": {
+          "(garbage collector)": 268,
+          "(idle)": 1629,
+          "(program)": 2847,
+          "MVT-read-or-geometry-stack": 24,
+          "bucket-or-filter-stack": 59,
+          "message-or-serialization-stack": 817,
+          "other-active": 5681,
+          "symbol-shaping-stack": 4
+        },
+        "maplibre-blob": {
+          "(garbage collector)": 59,
+          "(idle)": 3255,
+          "(program)": 6,
+          "MVT-read-or-geometry-stack": 6,
+          "bucket-or-filter-stack": 39,
+          "message-or-serialization-stack": 30,
+          "other-active": 684,
+          "symbol-shaping-stack": 9
+        }
+      },
+      "firstPollMs": 2209.9
+    },
+    {
+      "mode": "canvas",
+      "counts": {
+        "renderer-main": {
+          "(garbage collector)": 105,
+          "(idle)": 940,
+          "(program)": 721,
+          "MVT-read-or-geometry-stack": 9,
+          "message-or-serialization-stack": 7,
+          "other-active": 2013,
+          "symbol-shaping-stack": 1
+        }
+      },
+      "firstPollMs": 792.8
+    }
+  ],
+  "drawMeasureTimingOnly": [
+    {
+      "mode": "webgl",
+      "firstPoll": 1794.2,
+      "spans": [
+        {
+          "begin": 857.2,
+          "drawMs": 90.9,
+          "measureMs": 29.2,
+          "sumMs": 120.1,
+          "endsBeforeFirstPoll": true
+        },
+        {
+          "begin": 982.6,
+          "drawMs": 0,
+          "measureMs": 0,
+          "sumMs": 0,
+          "endsBeforeFirstPoll": true
+        }
+      ]
+    },
+    {
+      "mode": "canvas",
+      "firstPoll": 605.8,
+      "spans": []
+    },
+    {
+      "mode": "canvas",
+      "firstPoll": 733.3,
+      "spans": []
+    },
+    {
+      "mode": "webgl",
+      "firstPoll": 1257.2,
+      "spans": [
+        {
+          "begin": 525.4,
+          "drawMs": 72.3,
+          "measureMs": 46.8,
+          "sumMs": 119.1,
+          "endsBeforeFirstPoll": true
+        },
+        {
+          "begin": 649.7,
+          "drawMs": 0,
+          "measureMs": 0.1,
+          "sumMs": 0.1,
+          "endsBeforeFirstPoll": true
+        }
+      ]
+    },
+    {
+      "mode": "webgl",
+      "firstPoll": 1027.9,
+      "spans": [
+        {
+          "begin": 505.6,
+          "drawMs": 43.8,
+          "measureMs": 22.6,
+          "sumMs": 66.4,
+          "endsBeforeFirstPoll": true
+        },
+        {
+          "begin": 576.4,
+          "drawMs": 0,
+          "measureMs": 0.1,
+          "sumMs": 0.1,
+          "endsBeforeFirstPoll": true
+        }
+      ]
+    },
+    {
+      "mode": "canvas",
+      "firstPoll": 564.2,
+      "spans": []
+    }
+  ]
+}
