@@ -1,0 +1,992 @@
+diff --git a/.github/workflows/site.yml b/.github/workflows/site.yml
+index 095fbee..2b513f4 100644
+--- a/.github/workflows/site.yml
++++ b/.github/workflows/site.yml
+@@ -686,7 +686,7 @@ jobs:
+         if: contains(matrix.checks, 'check-pwa-install-browser.mjs') || contains(matrix.checks, 'check-departures-browser.mjs') || contains(matrix.checks, 'check-timetable-frequency-browser.mjs') || contains(matrix.checks, 'check-mainline-reference-browser.mjs')
+         run: npx playwright install --with-deps webkit
+       - name: Install Firefox for the no-WebGL browser check
+-        if: contains(matrix.checks, 'check-published-no-webgl-browser.mjs') || contains(matrix.checks, 'check-flat-basemaps-firefox-browser.mjs') || contains(matrix.checks, 'check-station-search-index-browser.mjs')
++        if: contains(matrix.checks, 'check-published-no-webgl-browser.mjs') || contains(matrix.checks, 'check-flat-basemaps-firefox-browser.mjs') || contains(matrix.checks, 'check-station-search-index-browser.mjs') || contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
+         run: npx playwright install --with-deps firefox
+       - name: Start test server
+         run: node scripts/serve.mjs &
+@@ -703,6 +703,13 @@ jobs:
+       - name: Verify indexed search in Firefox Canvas
+         if: contains(matrix.checks, 'check-station-search-index-browser.mjs')
+         run: node scripts/check-station-search-index-browser.mjs --firefox
++      - name: Verify shared station sizing in Firefox Canvas at 2×
++        if: contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
++        env:
++          ATLAS_DPR: '2'
++        run: |
++          node scripts/check-station-viewport-growth-browser.mjs --canvas --firefox
++          node scripts/check-station-viewport-growth-browser.mjs --canvas --firefox --healthy-midzoom
+       - name: Run browser checks
+         run: node scripts/run-browser-checks.mjs --concurrency 1 --label "$GROUP" $CHECKS
+       - name: Save browser review
+diff --git a/scripts/check-flat-world-stations-firefox.mjs b/scripts/check-flat-world-stations-firefox.mjs
+index 419005b..0cd5c12 100644
+--- a/scripts/check-flat-world-stations-firefox.mjs
++++ b/scripts/check-flat-world-stations-firefox.mjs
+@@ -23,21 +23,27 @@ style.sources.stationMajor.data={type:'FeatureCollection',features:[{
+ const manifest={complete:true,schema:1,license:'ODbL-1.0',minzoom:3,maxzoom:7,
+   stations:1,tiles:2,bundles:1,polar:0,pendingRegions:0,completedRegions:32};
+ const index={zoom:3,bundles:['4/3']};
+-let mode='complete',curatedUnavailable=false;
++let mode='complete',curatedUnavailable=false,denseFallback=false;
+ const seen=[], curatedRequests=[];
+-const bytes=(layer,id,name,coordinates)=>vtPbf.fromGeojsonVt({[layer]:{features:[{
++const bytes=(layer,...points)=>vtPbf.fromGeojsonVt({[layer]:{features:points.map(([id,name,coordinates])=>({
+   type:1,id,geometry:[coordinates],
+   tags:{id:'node-'+id,osm_id:String(id),osm_type:'node',name,feature:'station',state:'present',station:'train'},
+-}]}},{version:2});
++}))}},{version:2});
+ const centre=2048;
+ const world='Snapshot-only railway station';
+ const established='Established fallback station';
+ const layer='atlas_station_points';
+ const bundle=gzipSync(encodeBundle(new Map([
+-  ['4/8/7',bytes(layer,46101,world,[centre,centre])],
+-  ['3/4/3',bytes(layer,46101,world,[centre/2,2048+centre/2])],
++  ['4/8/7',bytes(layer,[46101,world,[centre,centre]])],
++  ['3/4/3',bytes(layer,[46101,world,[centre/2,2048+centre/2]])],
+ ])));
+-const fallback=bytes('standard_railway_text_stations_low',46102,established,[centre+768,centre]);
++const fallbackLayer='standard_railway_text_stations_low';
++const establishedPoint=[46102,established,[centre+768,centre]];
++const fallback=bytes(fallbackLayer,establishedPoint);
++const clusteredFallback=bytes(fallbackLayer,establishedPoint,
++  [46104,'Close station west',[768,centre]],
++  [46105,'Close station east',[792,centre]]);
++const fallbackTile=()=>Buffer.from(denseFallback?clusteredFallback:fallback);
+ const server=createServer((req,res)=>{
+   const path=new URL(req.url,'http://local').pathname;
+   const write=(type,body)=>res.writeHead(200,{'content-type':type,'cache-control':'no-store'}).end(body);
+@@ -57,7 +63,7 @@ const server=createServer((req,res)=>{
+     return res.writeHead(404).end();
+   }
+   if(path==='/station-low-fixture.json')return write('application/json',JSON.stringify({minzoom:4,maxzoom:4,tiles:[origin+'/station-low-fixture/{z}/{x}/{y}.pbf']}));
+-  if(path.startsWith('/station-low-fixture/'))return write('application/x-protobuf',path.endsWith('/4/8/7.pbf')?Buffer.from(fallback):Buffer.alloc(0));
++  if(path.startsWith('/station-low-fixture/'))return write('application/x-protobuf',path.endsWith('/4/8/7.pbf')?fallbackTile():Buffer.alloc(0));
+   return preview.emit('request',req,res);
+ });
+ await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+@@ -79,7 +85,7 @@ try{
+   await browser.route(url=>url.pathname.includes('standard_railway_text_stations_low'),route=>{
+     const p=new URL(route.request().url()).pathname;
+     if(/\/\d+\/\d+\/\d+$/.test(p))return route.fulfill({contentType:'application/x-protobuf',headers:{'access-control-allow-origin':'*'},
+-      body:p.endsWith('/4/8/7')?Buffer.from(fallback):Buffer.alloc(0)});
++      body:p.endsWith('/4/8/7')?fallbackTile():Buffer.alloc(0)});
+     return route.fulfill({json:{minzoom:4,maxzoom:4,tiles:[origin+'/station-low-fixture/{z}/{x}/{y}.pbf']}});
+   });
+   await browser.route(url=>/\/standard_railway_text_stations(?:$|[,/])/.test(url.pathname),route=>{
+@@ -88,7 +94,7 @@ try{
+     if(/\/\d+\/\d+\/\d+$/.test(p)&&curatedUnavailable)return route.fulfill({
+       status:404,headers:{'access-control-allow-origin':'*'},body:''});
+     if(/\/\d+\/\d+\/\d+$/.test(p))return route.fulfill({contentType:'application/x-protobuf',headers:{'access-control-allow-origin':'*'},
+-      body:p.endsWith('/8/133/120')?Buffer.from(bytes('standard_railway_text_stations',46103,curated,[0,0])):Buffer.alloc(0)});
++      body:p.endsWith('/8/133/120')?Buffer.from(bytes('standard_railway_text_stations',[46103,curated,[0,0]])):Buffer.alloc(0)});
+     return route.fulfill({json:{minzoom:8,maxzoom:8,tiles:['https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}']}});
+   });
+   const searchRequests=[];
+@@ -110,9 +116,11 @@ try{
+     assert.deepEqual([...searchRequests].sort(),['api.openrailwaymap.org','nominatim.openstreetmap.org']);
+     return p.locator('#search-results button').filter({hasText:curated});
+   }
+-  for(const [state,z] of [['complete',4],['complete',3],['incomplete',4],['broken-bundle',4],['reconnect',4],['selected-only',4]]){
+-    mode=state==='reconnect'?'incomplete':state;
+-    curatedUnavailable=state==='reconnect';
++  for(const [state,z] of [['complete',4],['complete',3],['incomplete',4],['broken-bundle',4],['reconnect-sparse',4],['reconnect-dense',4],['selected-only',4]]){
++    const reconnect=state.startsWith('reconnect-');
++    denseFallback=state==='reconnect-dense';
++    mode=reconnect?'incomplete':state;
++    curatedUnavailable=reconnect;
+     seen.length=0;curatedRequests.length=0;
+     const p=await browser.newPage(),failures=[],curatedFinished=[];
+     try{
+@@ -185,7 +193,7 @@ try{
+         console.log('Canvas selected an unnamed hub below its label tier and resolved its exact OSM node');
+         continue;
+       }
+-      if(state==='reconnect'){
++      if(reconnect){
+         await p.waitForFunction(()=>window.curatedMarker);
+         await expectCuratedRequests(5,curatedFinished);
+         assert.equal(await p.evaluate(label=>window.stationLabels.has(label),curated),false);
+@@ -282,17 +290,28 @@ try{
+       }
+       assert.deepEqual(failures,[]);
+       assert.equal(await p.evaluate(()=>window.glAttempts),0);
+-      if(state==='reconnect'){
+-        // Canvas strokes are centred on the arc. Check the real outer
+-        // diameter independently of how much of it is assigned to the rim.
+-        const initial=await p.evaluate(()=>window.curatedRing);
+-        assert.ok(Math.abs(initial?.diameter-1.15)<0.001,'initial ring has the z4 railway width');
+-        assert.ok(initial.stroke>=.32&&initial.alpha===.88,
+-          'the current marker has the high-contrast rim: '+JSON.stringify(initial));
++      if(reconnect){
++        // The ordinary reconnect fixture has only a widely separated hub and
++        // fallback station. For the other case, distinct provider stations are
++        // 3 CSS px apart at z4 and 6 px at z5. They should constrain even the
++        // distant curated marker, not just their own provider layer.
++        const scale=denseFallback?1:1.8;
++        async function expectRing(diameter,minStroke){
++          await p.waitForFunction(({diameter,minStroke})=>{
++            const ring=window.curatedRing;
++            return ring&&Math.abs(ring.diameter-diameter)<.001
++              &&ring.stroke>=minStroke&&ring.alpha===.88;
++          },{diameter,minStroke},{timeout:6000}).catch(async error=>{
++            console.error('curated ring',JSON.stringify({state,diameter,minStroke,
++              observed:await p.evaluate(()=>window.curatedRing)}));
++            throw error;
++          });
++          return p.evaluate(()=>window.curatedRing);
++        }
++        const initial=await expectRing(1.15*scale,.32);
+         await p.evaluate(hash=>{window.curatedRing=null;location.hash=hash;},'#5/'+lat+'/9.140625');
+-        const expected=1.15+(1.8-1.15)/3;
+-        await p.waitForFunction(d=>Math.abs(window.curatedRing?.diameter-d)<0.001&&
+-          window.curatedRing.stroke>=.38&&window.curatedRing.alpha===.88,expected);
++        const zoomed=await expectRing((1.15+(1.8-1.15)/3)*scale,.38);
++        console.log('Canvas reconnect ring:',state,'z4',initial.diameter,'z5',zoomed.diameter);
+       }
+       console.log('Canvas world stations:',state,'z'+z,'painted and opened exact node',expectedID,'with names disabled');
+     }finally{await p.close();}
+diff --git a/scripts/check-station-viewport-growth-browser.mjs b/scripts/check-station-viewport-growth-browser.mjs
+new file mode 100644
+index 0000000..e0b683f
+--- /dev/null
++++ b/scripts/check-station-viewport-growth-browser.mjs
+@@ -0,0 +1,233 @@
++import assert from 'node:assert/strict';
++import {createServer} from 'node:http';
++import {readFile} from 'node:fs/promises';
++import geojsonvt from 'geojson-vt';
++import {launchBrowser} from './browser.mjs';
++import {createPreviewServer} from './serve.mjs';
++import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
++import {ormVectorFixture} from './orm-vector-fixture.mjs';
++import {flatCamera} from '../styles/flat-camera.mjs';
++import {stationMarkerDiameter} from '../styles/map-model.mjs';
++const dpr=Number(process.env.ATLAS_DPR||1);
++const engine=process.argv.includes('--firefox')?'firefox':'chromium';
++const canvas=process.argv.includes('--canvas'),baseline=process.argv.includes('--baseline');
++// Preserve the production stationMed source ID while denying the world
++// archive. Otherwise this fixture would not exercise fallback admission.
++const provider=process.argv.includes('--healthy-midzoom');
++const label=provider?'station-stationMed-dots':'station-stations-dots';
++const source=provider?'stationMed':'fixtureDensity',z=provider?7.5:17.15,viewport={width:860,height:640};
++const worlds=[
++ {name:'dense',center:[1.5,8],pixels:[[214,220],[221,223],[430,320],[640,415]]},
++ {name:'sparse',center:[4.5,8],pixels:[[214,220],[430,320],[640,415]]},
++ {name:'mixed',center:[7.5,8],pixels:[[214,220],[221,223],[430,320],[640,415],[750,450]]},
++];
++// A required detail tile at the western edge is unavailable. Its close
++// pair is also absent from the stale coarser fallback, not an empty tile.
++const partial={name:'partial',center:[7.5,10],pixels:[[28,220],[35,223],[430,320],[640,415],[750,450]]};
++const camera=flatCamera({center:partial.center,zoom:z,...viewport});
++const [failureLon,failureLat]=camera.unproject(partial.pixels[0]);
++const failedTile=[16,Math.floor((failureLon+180)*65536/360),
++ Math.floor((1-Math.asinh(Math.tan(failureLat*Math.PI/180))/Math.PI)*32768)].join('/');
++const partialIds=partial.pixels.slice(2).map((_,i)=>'node-'+(1062+i));
++const geometry=[...worlds,partial].flatMap(({center,pixels},j)=>{
++ const camera=flatCamera({center,zoom:z,...viewport});
++ return pixels.map((pixel,i)=>({
++  type:'Feature',id:1000+j*20+i,properties:{id:'node-'+(1000+j*20+i),feature:'station',name:'fixture'},
++  geometry:{type:'Point',coordinates:camera.unproject(pixel)}
++ }));
++});
++const layer=provider?'standard_railway_text_stations_med':'standard_railway_text_stations';
++const index=geojsonvt({type:'FeatureCollection',features:geometry.filter(f=>f.id!==1060&&f.id!==1061)},{maxZoom:16,indexMaxZoom:8,indexMaxPoints:0,buffer:64});
++const root=process.env.ATLAS_STATION_STYLE_DIR||'styles';
++const style=JSON.parse(await readFile(root+'/world.style.json','utf8'));
++const preview=createPreviewServer({root});
++let providerTiles=0,worldUnavailable=0;
++style.layers.find(l=>l.id===label).source=source;
++let failureCount=0;
++const server=createServer((req,res)=>{
++ const path=new URL(req.url,'http://127.0.0.1/').pathname;
++ if(path==='/world.style.json'){
++  if(provider)style.sources[source].url=origin+'/station-med-fixture.json';
++  else style.sources[source]={type:'vector',tiles:[origin+'/'+layer+'/{z}/{x}/{y}'],minzoom:12,maxzoom:16};
++  return res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify(style));
++ }
++ if(path==='/station-med-fixture.json')return res.writeHead(200,{'content-type':'application/json'}).end(
++  JSON.stringify({tilejson:'3.0.0',minzoom:6,maxzoom:8,tiles:[origin+'/'+layer+'/{z}/{x}/{y}']}));
++ if(path.startsWith('/'+layer+'/')){
++  providerTiles++;
++  if(!provider&&path.startsWith('/'+layer+'/'+failedTile)){
++   failureCount++;
++   return res.writeHead(503,{'content-type':'text/plain'}).end('synthetic required tile failure');
++  }
++  const tile=ormVectorFixture(path,{[layer]:index});
++  return res.writeHead(200,{'content-type':tile.contentType}).end(tile.body);
++ }
++ preview.emit('request',req,res);
++});
++await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
++const origin='http://127.0.0.1:'+server.address().port;
++let browser;
++const results=[];
++try{
++ const path=engine==='firefox'?process.env.FIREFOX_EXECUTABLE:process.env.CHROMIUM_EXECUTABLE;
++ browser=await launchBrowser({engine,executablePath:path,
++  ...(process.env.ATLAS_LOCAL_CHROMIUM&&engine==='chromium'?{args:['--no-zygote','--single-process','--in-process-gpu']}:{} )});
++ const ctx=await browser.newContext({viewport,deviceScaleFactor:dpr});
++ await installEmptyMapProviders(ctx,origin+'/',{firstParty:'network'});
++ if(provider)await ctx.route('**/data/station-points/manifest.json*',route=>{
++  worldUnavailable++;
++  return route.fulfill({json:{complete:false}});
++ });
++ await ctx.addInitScript(useCanvas=>{
++  if(useCanvas)localStorage.setItem('atlas_disable_webgl','1');
++  const frames=[];window.stationDensityFrames=frames;
++  const p=CanvasRenderingContext2D.prototype,o={arc:p.arc,stroke:p.stroke,clearRect:p.clearRect};
++  p.clearRect=function(...v){
++   if(this.canvas.classList.contains('atlas-flat-preview')){
++    frames.push([]);if(frames.length>48)frames.shift();
++   }
++   return o.clearRect.apply(this,v);
++  };
++  p.arc=function(...v){if(this.canvas.classList.contains('atlas-flat-preview'))this.__stationDensityArc=v;return o.arc.apply(this,v)};
++  p.stroke=function(...v){
++   if(this.canvas.classList.contains('atlas-flat-preview')&&this.__stationDensityArc){
++    const [x,y,r]=this.__stationDensityArc;
++    if(this.strokeStyle==='#657571'&&frames.length)frames.at(-1).push([x,y,2*r+this.lineWidth]);
++    this.__stationDensityArc=null;
++   }
++   return o.stroke.apply(this,v);
++  };
++ },canvas);
++ const page=await ctx.newPage(),errors=[],panResults=[];
++ page.on('pageerror',e=>errors.push(e.message));
++ const read=macro=>page.evaluate(([useCanvas,label,w])=>{
++  if(useCanvas){
++   const frame=window.stationDensityFrames.at(-1)??[];
++   return {dots:w.pixels.map(([x,y])=>frame.find(p=>Math.hypot(p[0]-x,p[1]-y)<(w.positionTolerance??2))?.[2]??null),found:frame.length};
++  }
++  const m=window.densityFixtureMap;
++  if(!m||!m.getLayer(label))return null;
++  const ids=[...new Set(m.queryRenderedFeatures({layers:[label]}).map(v=>v.properties.id))];
++  const found=ids.length;
++  if(w.expectedIds&&(!w.expectedIds.every(id=>ids.includes(id))||!m.isSourceLoaded('fixtureDensity')))return null;
++  return {dots:Array(found).fill(2*(m.getPaintProperty(label,'circle-radius')+m.getPaintProperty(label,'circle-stroke-width'))),found};
++ },[canvas,label,macro]);
++ const targetWidth=growth=>stationMarkerDiameter('infrastructure',z)*growth;
++ const waitWidth=async(w,expected)=>{
++  let sample;
++  for(let tries=0;tries<100;tries++){
++   sample=await read(w);
++   if(sample?.found>=w.pixels.length&&sample.dots.every(x=>x!=null&&Math.abs(x-expected)<.12))break;
++   await page.waitForTimeout(100);
++  }
++  if(!(sample?.found>=w.pixels.length&&sample.dots.every(x=>x!=null&&Math.abs(x-expected)<.12))){
++   const view=await page.evaluate(()=>({fragment:location.hash,
++    canvases:[...document.querySelectorAll('#map canvas')].map(c=>c.className),
++    body:document.body.innerText.slice(0,350),style:window.densityFixtureMap?.isStyleLoaded(),zoom:window.densityFixtureMap?.getZoom()}));
++   assert.fail(JSON.stringify({w:w.name,sample,expected,errors,view}));
++  }
++  return sample;
++ };
++ const readPixels=async()=>{
++  const img=await page.locator(canvas?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas').screenshot({timeout:9000});
++  return page.evaluate(async uri=>{
++   const image=new Image();image.src=uri;await image.decode();
++   const surface=document.createElement('canvas');
++   surface.width=image.naturalWidth;surface.height=image.naturalHeight;
++   const ctx=surface.getContext('2d');ctx.drawImage(image,0,0);
++   const d=ctx.getImageData(0,0,surface.width,surface.height).data;
++   const sx=surface.width/860,sy=surface.height/640, cx=430*sx,cy=320*sy;
++   const at=(x,y)=>[...d.slice((y*surface.width+x)*4,(y*surface.width+x)*4+4)];
++   const back=at(Math.floor(cx-10*sx),Math.floor(cy-10*sy));
++   const points=[];
++   for(let y=Math.floor(cy-9*sy);y<cy+9*sy;y++)
++    for(let x=Math.floor(cx-9*sx);x<cx+9*sx;x++){
++     const q=at(x,y);
++     if(q[3]>210&&q.slice(0,3).reduce((sum,c,i)=>sum+Math.abs(c-back[i]),0)>42)points.push([x,y]);
++    }
++   if(!points.length)return {ink:0,width:0,height:0};
++   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
++   return {ink:points.length,width:(Math.max(...xs)-Math.min(...xs)+1)/sx,height:(Math.max(...ys)-Math.min(...ys)+1)/sy};
++  },'data:image/png;base64,'+img.toString('base64'));
++ };
++ const navigate=async(center)=>{
++  const hash='#'+z+'/'+center[1]+'/'+center[0];
++  await page.evaluate(next=>{location.hash=next},hash);
++ };
++ const start=worlds[0];
++ await page.goto(origin+'/?mode=infrastructure&relief=0&inactive=0&labels=0&trackCounts=0&destinations=0&constraints=0#'+z+'/'+start.center[1]+'/'+start.center[0],{waitUntil:'domcontentloaded'});
++ if(!canvas)await page.evaluate(async()=>{
++  const app=await import(document.querySelector('script[type="module"]').src);
++  Object.defineProperty(window,'densityFixtureMap',{get:()=>app.map});
++ });
++ for(const w of worlds){
++  if(w!==start)await navigate(w.center);
++  const expected=targetWidth(w.name==='sparse'&&!baseline?1.8:1);
++  const sample=await waitWidth(w,expected);
++  const pixel=await readPixels();
++  assert.ok(pixel.ink>0&&pixel.width>0,JSON.stringify({w:w.name,pixel}));
++  results.push({view:w.name,expected,...sample,pixel});
++ }
++ if(provider){
++  assert.ok(providerTiles>0&&worldUnavailable>0,'exercise healthy medium tiles with the world archive unavailable');
++  assert.deepEqual(errors,[]);
++  console.log(JSON.stringify({renderer:canvas?'canvas':'webgl',healthyMidzoom:true,providerTiles,worldUnavailable,results},null,2));
++ } else {
++  // Same-page camera navigation: move the close pair beyond the 48px
++  // halo while keeping all three widely spaced stations visible. Returning
++  // must shrink them back to the same diameter even with retained tiles.
++  const mixedWorld=worlds.find(w=>w.name==='mixed');
++  const mixedCamera=flatCamera({center:mixedWorld.center,zoom:z,...viewport});
++  const panPixels=300;
++  const shiftedCenter=mixedCamera.unproject([viewport.width/2+panPixels,viewport.height/2]);
++  const shifted={name:'pan-away',pixels:mixedWorld.pixels.slice(2).map(([x,y])=>[x-panPixels,y])};
++  await navigate(shiftedCenter);
++  const away=await waitWidth(shifted,targetWidth(baseline?1:1.8));
++  panResults.push({view:'pan-away',...away});
++  await navigate(mixedWorld.center);
++  const back=await waitWidth(mixedWorld,targetWidth(1));
++  panResults.push({view:'pan-back',...back});
++  // Exercise the ordinary pointer path separately from explicit links.
++  await page.mouse.move(700,270);
++  await page.mouse.down();
++  await page.mouse.move(400,270,{steps:24});
++  await page.waitForTimeout(220); // discard motion velocity before releasing
++  await page.mouse.up();
++  const drag=await waitWidth({...shifted,name:'drag-away',positionTolerance:14},targetWidth(baseline?1:1.8));
++  panResults.push({view:'drag-away',...drag});
++  await navigate(shiftedCenter); // leave a distinct fragment before returning
++  await navigate(mixedWorld.center);
++  const dragReturn=await waitWidth(mixedWorld,targetWidth(1));
++  panResults.push({view:'drag-back',...dragReturn});
++  // An "idle"/loaded signal with missing tiles is not full coverage. The
++  // surviving authoritative points must keep their line-width marker paint.
++  await navigate(partial.center);
++  await page.waitForFunction(()=>location.hash.includes('/10/'));
++  for(let n=0;!failureCount&&n<100;n++)await page.waitForTimeout(100);
++  assert.ok(failureCount>0,'the unavailable required detail tile was not requested');
++  const expectedPartial={...partial,pixels:partial.pixels.slice(2),expectedIds:partialIds};
++  await waitWidth(expectedPartial,targetWidth(1));
++  // Continue observing after the first compact frame: the regression only
++  // expands once the renderer reports the errored tile as settled.
++  let partialReceipt;
++  for(let i=0;i<16;i++){
++   await page.waitForTimeout(80);
++   partialReceipt=await read(expectedPartial);
++   assert.ok(partialReceipt?.dots.every(x=>x!=null&&Math.abs(x-targetWidth(1))<.12),
++    JSON.stringify({view:'terminal-tile-must-not-grow',failureCount,partialReceipt}));
++  }
++  panResults.push({view:'failed-coverage',failureCount,...partialReceipt});
++  const sparseWorld=worlds.find(w=>w.name==='sparse');
++  await navigate(sparseWorld.center);
++  const recovered=await waitWidth({...sparseWorld,expectedIds:sparseWorld.pixels.map((_,i)=>'node-'+(1020+i))},targetWidth(baseline?1:1.8));
++  panResults.push({view:'failed-tile-no-longer-required',...recovered});
++
++  const [dense,sparse,mixed]=results.map(r=>r.pixel.width);
++  assert.ok(Math.abs(mixed-dense)<=1,JSON.stringify(results));
++  assert.ok(baseline?Math.abs(sparse-dense)<=1:sparse-dense>=2,JSON.stringify(results));
++  assert.deepEqual(errors,[]);
++  console.log(JSON.stringify({renderer:canvas?'canvas':'webgl',engine,version:browser.version(),baseline,dpr,zoom:z,results,panResults},null,2));
++ }
++}finally{
++ await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));
++}
+diff --git a/scripts/ci-plan.mjs b/scripts/ci-plan.mjs
+index 6a8711b..d0533cf 100644
+--- a/scripts/ci-plan.mjs
++++ b/scripts/ci-plan.mjs
+@@ -36,7 +36,7 @@ export const LOCAL_ORM_CHECKS = [
+ // The world-frequency check replaces service data with fixtures, so it still
+ // runs alone after `prepare`. Every check uses synthetic external providers.
+ export const GROUPS = [
+-  {group: 'rail-fixture', checks: ['check-deployed-fixture-browser.mjs', 'check-orm-fixture-browser.mjs', 'check-rail-overview-browser.mjs', 'check-overview-markers-browser.mjs', 'check-mainline-reference-browser.mjs', 'check-rail-reference-browser.mjs', 'check-station-fallback-browser.mjs', 'check-station-world-browser.mjs', 'check-maplibre-vector-demand-browser.mjs', 'check-maplibre-globe-angle-browser.mjs', 'check-atlas-mixed-overlap-browser.mjs', 'check-track-count-view-return-browser.mjs', 'check-canvas-track-count-retained-browser.mjs', 'check-canvas-track-motion-browser.mjs']},
++  {group: 'rail-fixture', checks: ['check-deployed-fixture-browser.mjs', 'check-orm-fixture-browser.mjs', 'check-rail-overview-browser.mjs', 'check-overview-markers-browser.mjs', 'check-mainline-reference-browser.mjs', 'check-rail-reference-browser.mjs', 'check-station-fallback-browser.mjs', 'check-station-world-browser.mjs', 'check-station-viewport-growth-browser.mjs', 'check-maplibre-vector-demand-browser.mjs', 'check-maplibre-globe-angle-browser.mjs', 'check-atlas-mixed-overlap-browser.mjs', 'check-track-count-view-return-browser.mjs', 'check-canvas-track-count-retained-browser.mjs', 'check-canvas-track-motion-browser.mjs']},
+   {group: 'context', checks: ['check-bathymetry-browser.mjs', 'check-terrain-deadlines-browser.mjs', 'check-terrain-3d-browser.mjs', 'check-terrain-native-browser.mjs', 'check-globe-browser.mjs', 'check-polar-browser.mjs', 'check-polar-parity-browser.mjs', 'check-polar-depth-browser.mjs', 'check-imagery-browser.mjs', 'check-public-soviet-browser.mjs']},
+   {group: 'controls', checks: ['check-network-guard-browser.mjs', 'check-provider-retries-browser.mjs', 'check-map-controls-browser.mjs', 'check-build-browser.mjs', 'check-watch-browser.mjs', 'check-service-frequency-browser.mjs', 'check-service-provenance-browser.mjs', 'check-first-party-assets-browser.mjs', 'check-startup-preloads-browser.mjs','check-basemap-startup-browser.mjs', 'check-webgl-mongolian-lines-browser.mjs', 'check-pwa-install-browser.mjs', 'check-departures-browser.mjs', 'check-published-no-webgl-browser.mjs', 'check-flat-basemaps-firefox-browser.mjs', 'check-station-search-index-browser.mjs']},
+   {group: 'infrastructure', checks: ['check-energy-viewport-browser.mjs', 'check-signal-power-browser.mjs', 'check-canvas-detail-visibility-browser.mjs', 'check-platform-browser.mjs', 'check-infrastructure-browser.mjs']},
+diff --git a/styles/app.mjs b/styles/app.mjs
+index 1283088..dc174e3 100644
+--- a/styles/app.mjs
++++ b/styles/app.mjs
+@@ -35,7 +35,7 @@ import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261211-canva
+ import {createBundleReader} from './tile-bundles.mjs?v=20261211-canvas-station-copy-1';
+ import {createReferenceReader} from './mainline-reference.mjs?v=20261211-canvas-station-copy-1';
+ import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261211-canvas-station-copy-1';
+-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261211-canvas-station-copy-1';
++import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261211-canvas-station-copy-1';
+ import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261211-canvas-station-copy-1';
+ import {createStationSearchReader} from './station-search-reader.mjs?v=20261211-canvas-station-copy-1';
+ import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261211-canvas-station-copy-1';
+@@ -104,6 +104,7 @@ let powerFacilities, powerMethods, electricitySignals;
+ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () => {};
+ let stationWorldActive = false, stationWorldLifecycle;
+ const stationViewPaint = createStationViewPaint();
++let webglStationFactor=1;
+ let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
+ const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261211-canvas-station-copy-1';
+ // An old active worker can save this new page before its replacement has
+@@ -850,7 +851,7 @@ function applySettings() {
+   if (ready) clickable = [];
+   const frequencyPaint=serviceFrequencyPaint(settings);
+   if (ready) for (const layer of map.getStyle().layers) {
+-    const stationPaint = stationViewPaint(layer, settings.mode, map.getZoom());
++    const stationPaint = stationViewPaint(layer, settings.mode, map.getZoom(),webglStationFactor);
+     if (stationPaint) for (const [property, value] of Object.entries(stationPaint)) map.setPaintProperty(layer.id, property, value);
+     // Shown unless a setting hides it (a layer hidden under the imagery comes
+     // back with the map).
+@@ -2296,7 +2297,7 @@ async function initialize() {
+       mount:$('map'),style:initialFlatStyle,styleURL,protocols:tileProtocols,requestedView,initialDetail:settings.detail,
+       curatedStationData:majorStationData,onCuratedOverview:requestCuratedOverview,getMongolianFont,getCjkFont,
+       getOverviewLanguage:()=>settings.language,
+-      stationPaint:(layer,zoom)=>stationViewPaint(layer,settings.mode,zoom),
++      stationPaint:(layer,zoom,growth)=>stationViewPaint(layer,settings.mode,zoom,growth),
+       readDem:({z,x,y},controller)=>dem.getDemTile(z,x,y,controller),
+       pointSources:{electricSignals:13},
+       shapeSources:['electricFacilities','electricMethods','platformLengths','platformNumbers'],
+@@ -2506,14 +2507,60 @@ async function initialize() {
+       ['north','south'].some(cap=>polarLayer.visible()[cap] && polarLayer.caps[cap]?.satellite && !polarLayer.caps[cap]?.satelliteFailed))});
+   bindTerrainViewport(map, dem);
+   installHiddenTileMaskGuard(map);
+-  map.on('zoom',()=>{
++  const updateStationMarkerSize=()=>{
+     if(!ready)return;
+     const zoom = map.getZoom();
+     for(const layer of liveLayersMatching(map, id => id.startsWith('station-'))){
+-      const paint=stationViewPaint(layer,settings.mode,zoom);
++      const paint=stationViewPaint(layer,settings.mode,zoom,webglStationFactor);
+       if(paint)for(const key of ['circle-radius','circle-stroke-width'])map.setPaintProperty(layer.id,key,paint[key]);
+     }
++  };
++  let stationGrowthFrame=0, stationTarget=1, lastStationFrame;
++  const animateStationGrowth=now=>{
++    stationGrowthFrame=0;
++    if(!ready)return;
++    webglStationFactor=nextStationGrowth(webglStationFactor,stationTarget,lastStationFrame==null?16:now-lastStationFrame);
++    lastStationFrame=now;
++    updateStationMarkerSize();
++    if(webglStationFactor!==stationTarget)stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
++    else lastStationFrame=undefined;
++  };
++  const refreshStationGrowth=()=>{
++    if(!ready||map.isMoving?.())return;
++    stationTarget=settings.stations?measureWebglStationGrowth(map,
++      liveLayersMatching(map, id=>id.startsWith('station-')),map.getZoom()):1;
++    if(!stationGrowthFrame&&webglStationFactor!==stationTarget)
++      stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
++  };
++  let stationRenderPending=false;
++  const refreshAfterStationRender=()=>{
++    if(stationRenderPending)return;
++    stationRenderPending=true;
++    map.once('render',()=>{stationRenderPending=false;refreshStationGrowth();});
++  };
++  map.on('zoom',updateStationMarkerSize);
++  let watchedStationSources;
++  const updateWatchedStationSources=()=>{
++    watchedStationSources=new Set([WORLD_STATION_SOURCE]);
++    for(const layer of liveLayersMatching(map,id=>id.startsWith('station-')))
++      if(layer.type==='circle'&&layer.source)watchedStationSources.add(layer.source);
++    refreshAfterStationRender();
++  };
++  updateWatchedStationSources();
++  map.on('moveend',refreshAfterStationRender);
++  map.on('style.load',updateWatchedStationSources);
++  const refreshChangedStationTiles=e=>{
++    if(watchedStationSources.has(e.sourceId))refreshAfterStationRender();
++  };
++  map.on('sourcedata',refreshChangedStationTiles);
++  map.on('sourcedataloading',refreshChangedStationTiles);
++  map.on('error',e=>{
++    if(watchedStationSources.has(e.sourceId)&&e.error?.name!=='AbortError'){
++      refreshAfterStationRender();
++      map.triggerRepaint();
++    }
+   });
++  map.on('remove',()=>{if(stationGrowthFrame)cancelAnimationFrame(stationGrowthFrame);});
+   // MapLibre replaces the painter when WebGL recovers. Its public event is
+   // synchronous and precedes the next scheduled frame on the new painter.
+   map.on('webglcontextrestored', () => installHiddenTileMaskGuard(map));
+diff --git a/styles/flat-frame.mjs b/styles/flat-frame.mjs
+index dbbeca3..864b990 100644
+--- a/styles/flat-frame.mjs
++++ b/styles/flat-frame.mjs
+@@ -1,3 +1,4 @@
++import {STATION_GROWTH_LAYERS,GROWTH_HALO,stationGrowthIdentity,viewportStationGrowth} from './station-viewport-growth.mjs';
+ import {latest, normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
+ import {drawFlatRasterLayer} from './flat-raster.mjs';
+ import {flatReliefPaint} from './flat-relief.mjs';
+@@ -36,7 +37,8 @@ export function compileFlatFrame(layers) {
+     if (type==='symbol') compiled.label=compileFlatTextLabel(layer);
+     return compiled;
+   });
+-  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,styleZoom=camera.zoom} = {}) {
++  let priorDensity;
++  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,stationCoverage,stationLayerSelected,stationGrowthFrame,styleZoom=camera.zoom} = {}) {
+     const unsupported = [];
+     // Keep paint and layout sizes on the ground camera. A style filter
+     // determines feature membership at the same zoom as its layer.
+@@ -48,6 +50,52 @@ export function compileFlatFrame(layers) {
+     // One token per real draw; vector loaders use it for bounded admission.
+     // Wrap copies and repeated style layers still share one frame-local result.
+     const frame=Symbol();
++    const decodedLayer=(vector,name)=>{
++      if(!decoded.has(vector))decoded.set(vector,new Map());
++      const cache=decoded.get(vector);
++      if(!cache.has(name))cache.set(name,vector.layer(name,frame));
++      return cache.get(name);
++    };
++    let stationGrowth=1;
++    if(stationCoverage){
++      const expected=ordered.filter(l=>l.geometry&&l.visibleAt(styleZoom)
++        &&STATION_GROWTH_LAYERS.has(l.id)&&(!stationLayerSelected||stationLayerSelected(l.id)));
++      const complete=expected.length&&expected.every(l=>stationCoverage(l.source));
++      if(complete){
++        // The target depends on the camera, style and actual selected decoded
++        // tiles, not the animation frame. Do not walk all station points again
++        // for each paint of the same settled growth transition.
++        const cacheable=!expected.some(l=>l.id.includes('-fallback-'));
++        const signature=cacheable?expected.flatMap(l=>(sources.get(l.source)??[]).flatMap(({tile,vector})=>
++          [l.id,vector,tile.z,tile.x,tile.y,tile.worldX])):null;
++        const old=priorDensity;
++        if(cacheable&&old?.camera===camera&&old.styleZoom===styleZoom&&old.signature.length===signature.length
++          && signature.every((value,i)=>value===old.signature[i]))stationGrowth=old.stationGrowth;
++        else {
++          const points=[];
++          scan: for(const l of expected)for(const {tile,vector} of sources.get(l.source)??[]){
++            if(!vector)continue;
++            const canonical={z:tile.z,x:tile.x,y:tile.y};
++            const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
++            const candidates=decodedLayer(vector,l.geometry.sourceLayer);
++            for(const f of candidates){
++              if(f.type!==1||allowFeature&&!allowFeature(l.id,f,tile))continue;
++              if(!l.geometry.includes(filterGlobal,f,canonical))continue;
++              for(const path of f.paths)for(const p of path){
++                const u=p.x/f.extent,v=p.y/f.extent;
++                const x=a*u+c*v+tx,y=b*u+d*v+ty;
++                if(x < -GROWTH_HALO||x>camera.width+GROWTH_HALO||y < -GROWTH_HALO||y>camera.height+GROWTH_HALO)continue;
++                points.push({id:stationGrowthIdentity({...f,source:l.source},x,y),x,y});
++                if(points.length>4096)break scan;
++              }
++            }
++          }
++          stationGrowth=viewportStationGrowth(points,camera.width,camera.height);
++          priorDensity=cacheable?{camera,styleZoom,signature,stationGrowth}:undefined;
++        }
++      } else priorDensity=undefined;
++    }
++    if(stationGrowthFrame)stationGrowth=stationGrowthFrame(stationGrowth);
+     context.save();
+     try {
+       context.clearRect(0,0,camera.width,camera.height);
+@@ -70,17 +118,15 @@ export function compileFlatFrame(layers) {
+           const candidates=[];
+           for (const {tile,vector} of tiles){
+             if(!vector)continue;
+-            if(!decoded.has(vector))decoded.set(vector,new Map());
+-            const cached=decoded.get(vector),name=layer.label.sourceLayer;
+-            if(!cached.has(name))cached.set(name,vector.layer(name,frame));
+-            const features=allowFeature?cached.get(name).filter(feature=>allowFeature(id,feature,tile)):cached.get(name);
++            const name=layer.label.sourceLayer, decodedFeatures=decodedLayer(vector,name);
++            const features=allowFeature?decodedFeatures.filter(feature=>allowFeature(id,feature,tile)):decodedFeatures;
+             for(const candidate of flatLabelCandidates(layer.label,features,tile,camera,global,
+               featureId=>featureState(source,name,featureId),filterGlobal)) candidates.push(candidate);
+           }
+           labels.push({id,candidates,source,sourceLayer:layer.label.sourceLayer});
+           continue;
+         } else if (geometry) {
+-          const currentStationPaint=type==='circle'&&id.startsWith('station-')?stationPaint?.(layer,camera.zoom):null;
++          const currentStationPaint=type==='circle'&&id.startsWith('station-')?stationPaint?.(layer,camera.zoom,stationGrowth):null;
+           const observe=type==='line'&&legendLayers?.has(id)&&onLegendFeature;
+           const clip=layerClip?.(id);
+           if(clip===false)continue;
+@@ -91,12 +137,9 @@ export function compileFlatFrame(layers) {
+               if (!vector) continue;
+               const {z,x,y}=tile;
+               const canonical={z,x,y};
+-              if (!decoded.has(vector)) decoded.set(vector,new Map());
+-              const cached = decoded.get(vector);
+-              const name = geometry.sourceLayer;
+-              if (!cached.has(name)) cached.set(name,vector.layer(name,frame));
++              const name = geometry.sourceLayer,features=decodedLayer(vector,name);
+               drawFlatVectorTile(context,camera,tile,drawFeature=>{
+-                for (const feature of flatGeometryOrder(geometry,cached.get(name),global,canonical)) {
++                for (const feature of flatGeometryOrder(geometry,features,global,canonical)) {
+                   if(allowFeature&&!allowFeature(id,feature,tile))continue;
+                   const paint = geometry.resolve(global,feature,featureState(source,name,feature.id) ?? {},canonical,filterGlobal);
+                   if (!paint)continue;
+diff --git a/styles/flat-mount.mjs b/styles/flat-mount.mjs
+index 516ddd5..60a10fd 100644
+--- a/styles/flat-mount.mjs
++++ b/styles/flat-mount.mjs
+@@ -1,3 +1,4 @@
++import {nextStationGrowth} from './station-viewport-growth.mjs';
+ import {flatKeyboardPan} from './keyboard-pan.mjs';
+ import {isNeutralRailReference} from './railway-visibility.mjs';
+ import {flatRailReferenceClip} from './flat-rail-reference.mjs';
+@@ -183,6 +184,14 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView,
+     recoveryWake=Boolean(recoveryWake||reconnect);
+     schedule();
+   }
++  let paintedStationGrowth=1,previousGrowthAt;
++  function animateStationGrowth(target){
++    const now=performance.now();
++    paintedStationGrowth=nextStationGrowth(paintedStationGrowth,target,previousGrowthAt==null?16:now-previousGrowthAt);
++    if(paintedStationGrowth!==target){previousGrowthAt=now;schedule();}
++    else previousGrowthAt=undefined;
++    return paintedStationGrowth;
++  }
+   function render() {
+     frame=0;
+     // Reconcile the current camera/settings before dispatching a recovery
+@@ -227,11 +236,12 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView,
+     queue.update(plans);
+     if(retry!==null)queue.retryFailed(retry);
+     const tiles=queue.snapshot(),failedTiles=checkStations?tiles.errors.get(stationSource):null;
++    const stationFallbackSelected=Boolean(checkStations&&(metadataFailed||failedTiles?.length));
+     stationFallbackMask=flatStationFallbackMask(checkStations?{metadataFailed,tiles:failedTiles??[]}: {});
+     const overview=layers.some(layer=>layer.source==='stationMajor'&&!flatStationFallbackLayer(layer.id));
++    const curatedSelected=overview||stationSource==='stationMed'&&stationFallbackSelected;
+     const curated=overview ? curatedOverview(camera)
+-      : stationSource==='stationMed'&&checkStations&&(metadataFailed||failedTiles?.length)
+-        ? curatedFallback(camera):[];
++      : curatedSelected ? curatedFallback(camera):[];
+     if(curated.length)tiles.frame.set('stationMajor',curated);
+     if(overview && layers.some(layer=>layer.source==='stationMajor'&&layer.type==='symbol'))onCuratedOverview?.(camera);
+     visibleFrame=tiles.frame;
+@@ -248,12 +258,17 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView,
+       return [id,{tiles:drawn,state:errors.has(id)||entry?.error?'failed':
+         tiles.errors.has(id)?'failed':!entry?.value||seen<count?'loading':'ready'}];
+     }));
+-    if(curated.length)sourceFrame.set('stationMajor',{tiles:curated,state:'ready'});
++    // The bundled curated source is complete even in a viewport with no
++    // stations. An unselected fallback does not create a source obligation.
++    if(curatedSelected)sourceFrame.set('stationMajor',{tiles:curated,state:'ready'});
+     for(const id of tiles.errors.keys()) errors.add(id);
+     paintedSymbols=[];
+     const railClip=flatRailReferenceClip(camera,{metadataFailed:railError,failed:tiles.errors.get(railSource),planned:plans.get(railSource)?.tiles});
+     const targets=legendLayers?.(), legendFeatures=[];
+     const rendered=draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
++      stationCoverage:source=>sourceFrame.get(source)?.state==='ready',
++      stationLayerSelected:id=>!flatStationFallbackLayer(id)||stationFallbackSelected,
++      stationGrowthFrame:animateStationGrowth,
+       onLegendFeature:targets?.size?properties=>legendFeatures.push({properties}):undefined,allowFeature:fallbackLayers?allowFeature:undefined,
+       layerClip:id=>isNeutralRailReference({id})?railClip:null,onSymbol:({id,source,sourceLayer},label,bounds)=>{
+       if(!interactiveLayer?.(id))return;
+diff --git a/styles/flat-style.mjs b/styles/flat-style.mjs
+index 7350d35..c271c7b 100644
+--- a/styles/flat-style.mjs
++++ b/styles/flat-style.mjs
+@@ -28,6 +28,7 @@ export function compileFlatGeometryStyle(layer) {
+     sourceLayer: layer['source-layer'],
+     needGeometry,
+     sort,
++    includes: (global,feature,canonical)=>filter(global,feature,canonical),
+     visibleAt(zoom) {
+       return layer.layout?.visibility !== 'none' &&
+         zoom >= (layer.minzoom ?? -Infinity) && zoom < (layer.maxzoom ?? Infinity);
+diff --git a/styles/station-fallback.mjs b/styles/station-fallback.mjs
+index 24ac07a..5cba8ea 100644
+--- a/styles/station-fallback.mjs
++++ b/styles/station-fallback.mjs
+@@ -55,6 +55,14 @@ function onScreen(map, c) {
+ // Presentation tracks retryable AND nonretryable errors independently of retry
+ // scheduling. A healthy neighboring tile cannot clear another tile's failure or
+ // acquire fallback markers. Metadata failure is the only source-wide fallback.
++// The pinned inventory includes required tiles that have no renderable data.
++export function activeWebglSourceTiles(map,id,source=map.getSource?.(id)) {
++ const manager=map.style?.tileManagers?.[id];
++ if(!source||typeof manager?.getIds!=='function'||typeof manager.getTileByID!=='function'
++   ||typeof manager.getSource!=='function'||manager.getSource()!==source)return null;
++ return manager.getIds().map(key=>manager.getTileByID(key));
++}
++
+ export function createStationFallbackState(map, {sourceAtZoom = stationSource, sourceIds = ['stations','stationMed']} = {}) {
+   const failed = new Map(), observed = new Map();
+   function remember(id, source, tile) {
+@@ -74,12 +82,8 @@ export function createStationFallbackState(map, {sourceAtZoom = stationSource, s
+     return `${sourceAtZoom(zoom)}:${Math.min(Math.max(0, Math.floor(zoom)), max)}`;
+   }
+   function activeTiles(id, source) {
+-    // Read the pinned MapLibre inventory, including errored/non-renderable
+-    // tiles. Camera zoom alone cannot identify the active mixed-LOD selection.
+-    const manager = map.style?.tileManagers?.[id];
+-    if (typeof manager?.getIds !== 'function' || typeof manager.getTileByID !== 'function' ||
+-        typeof manager.getSource !== 'function' || manager.getSource() !== source) return null;
+-    return manager.getIds().map(key => manager.getTileByID(key)).filter(Boolean);
++    const inventory=activeWebglSourceTiles(map,id,source);
++    return inventory?.filter(Boolean)??null;
+   }
+   function stateFor(id) {
+     const source = map.getSource(id);
+diff --git a/styles/station-viewport-growth.mjs b/styles/station-viewport-growth.mjs
+new file mode 100644
+index 0000000..bd2e268
+--- /dev/null
++++ b/styles/station-viewport-growth.mjs
+@@ -0,0 +1,66 @@
++import {osmObject} from './map-model.mjs';
++
++export const STATION_GROWTH_LAYERS = new Set([
++  'station-world-dots','station-major-dots','station-stationLow-dots',
++  'station-stationMed-dots','station-stations-dots','station-provider-dots','station-curated-fallback-dots',
++  'station-basemap-fallback-dots',
++]);
++export const GROWTH_MAX=1.8;
++export const GROWTH_HALO=48;
++const DENSE=10, ROOMY=28, POINT_LIMIT=4096, PAIR_LIMIT=65536;
++const smooth=t=>{const x=Math.max(0,Math.min(1,t));return x*x*(3-2*x);};
++export function stationGrowthIdentity(feature, x, y) {
++  const id=osmObject(feature);
++  return id ? id.type+'/'+id.id : 'untyped/'+x+'/'+y;
++}
++
++// Use distance between distinct stations in CSS pixels. Only the tightest
++// portion of the view limits growth, but every eligible circle uses the
++// same factor. The wider band allows a close pair to enter smoothly.
++export function viewportStationGrowth(points,width,height,{complete=true}={}) {
++  if(!complete||!Number.isFinite(width)||width<=0||!Number.isFinite(height)||height<=0
++    ||points.length>POINT_LIMIT)return 1;
++  const unique=new Map();
++  let core=0;
++  for(const p of points) {
++    const {x,y,id}=p;
++    if(!Number.isFinite(x)||!Number.isFinite(y)||id==null)continue;
++    const edge=Math.max(0,-x,x-width,-y,y-height);
++    if(edge>=GROWTH_HALO)continue;
++    const center=(x-width/2)**2+(y-height/2)**2;
++    const previous=unique.get(id);
++    if(previous&&(previous.edge<edge||previous.edge===edge&&(previous.center<center
++      ||previous.center===center&&(previous.x<x||previous.x===x&&previous.y<=y))))continue;
++    unique.set(id,{x,y,edge,center});
++  }
++  if(!unique.size)return 1;
++  const grid=new Map();
++  let crowded=0, pairs=0;
++  for(const p of unique.values()) {
++    if(p.edge===0)core++;
++    const gx=Math.floor(p.x/ROOMY),gy=Math.floor(p.y/ROOMY);
++    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
++      for(const q of grid.get((gx+dx)+'/'+(gy+dy))??[]) {
++        if(++pairs>PAIR_LIMIT)return 1;
++        const distance=Math.hypot(p.x-q.x,p.y-q.y);
++        if(distance>=ROOMY)continue;
++        const proximity=1-smooth((distance-DENSE)/(ROOMY-DENSE));
++        const nearView=(1-smooth(p.edge/GROWTH_HALO))*(1-smooth(q.edge/GROWTH_HALO));
++        crowded=Math.max(crowded,proximity*nearView);
++        if(crowded===1)return 1;
++      }
++    }
++    const key=gx+'/'+gy;
++    if(!grid.has(key))grid.set(key,[]);
++    grid.get(key).push(p);
++  }
++  return core?1+(GROWTH_MAX-1)*(1-crowded):1;
++}
++
++// Curves are applied to the viewport's scalar, never independently per dot.
++// Clamp clock gaps (e.g. suspension) to keep tile-readiness transitions tame.
++export function nextStationGrowth(value,target,elapsed) {
++  if(!Number.isFinite(value)||!Number.isFinite(target))return 1;
++  if(Math.abs(value-target)<.005)return target;
++  return value+(target-value)*(1-Math.exp(-Math.max(0,Math.min(50,elapsed))/55));
++}
+diff --git a/styles/station-world.mjs b/styles/station-world.mjs
+index 7369f4a..86b3c6a 100644
+--- a/styles/station-world.mjs
++++ b/styles/station-world.mjs
+@@ -3,7 +3,10 @@
+ // Source: station-points-data, built by station-overview.mjs and published only
+ // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
+ import {createBundleReader} from './tile-bundles.mjs?v=20261211-canvas-station-copy-1';
++import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261211-canvas-station-copy-1';
+ import {stationMarkerDiameter} from './map-model.mjs?v=20261211-canvas-station-copy-1';
++import {STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './station-viewport-growth.mjs';
++export {nextStationGrowth} from './station-viewport-growth.mjs';
+ 
+ export const WORLD_STATION_SOURCE = 'stationWorld';
+ export const WORLD_STATION_DOTS = 'station-world-dots';
+@@ -17,9 +20,10 @@ export const WORLD_STATION_SUPERSEDED_DOTS = Object.freeze([
+ // stroke) to one standard railway line, without inflating service bundles.
+ // Numeric zoom updates preserve the line's discontinuous overview/detail handoff.
+ export function createStationViewPaint() {
+-  return (layer, mode, zoom=7) => {
++  return (layer, mode, zoom=7, growth=1) => {
+     if (layer.type !== 'circle' || !layer.id.startsWith('station-')) return null;
+-    const diameter=stationMarkerDiameter(mode,zoom);
++    const factor=STATION_GROWTH_LAYERS.has(layer.id)&&Number.isFinite(growth)?Math.min(GROWTH_MAX,Math.max(1,growth)):1;
++    const diameter=stationMarkerDiameter(mode,zoom)*factor;
+     const former=layer.id==='station-former-dots';
+     // At regional zooms the previous outline was about 0.17 CSS px.
+     // Spend more of the *same* diameter on the rim, retaining its open
+@@ -33,6 +37,35 @@ export function createStationViewPaint() {
+       'circle-stroke-width-transition':{duration:0,delay:0}};
+   };
+ }
++export function measureWebglStationGrowth(map, layers, zoom) {
++  const present=Array.from(layers).filter(l=>l.type==='circle'&&STATION_GROWTH_LAYERS.has(l.id)
++    && map.getLayoutProperty(l.id,'visibility')!=='none'
++    && (l.minzoom??-Infinity)<=zoom&&zoom<(l.maxzoom??Infinity));
++  if(!present.length)return 1;
++  for(const source of new Set(present.map(l=>l.source))){
++    if(!map.isSourceLoaded(source))return 1;
++    // MapLibre's public loaded flag means there are no outstanding requests;
++    // a terminal tile error also counts as loaded. Never infer low density
++    // from missing coverage or substitute/retained detail.
++    const inventory=activeWebglSourceTiles(map,source);
++    if(!inventory?.length||inventory.some(tile=>!tile
++      ||!tile.holdingForSymbolFade?.()&&(tile.aborted||tile.state!=='loaded')))return 1;
++  }
++  const canvas=map.getCanvas(), rect=canvas.getBoundingClientRect();
++  if(!rect.width||!rect.height||!canvas.clientWidth||!canvas.clientHeight)return 1;
++  const sx=rect.width/canvas.clientWidth,sy=rect.height/canvas.clientHeight;
++  const haloX=GROWTH_HALO/sx,haloY=GROWTH_HALO/sy;
++  const bounds=[[-haloX,-haloY],[canvas.clientWidth+haloX,canvas.clientHeight+haloY]];
++  const hits=map.queryRenderedFeatures(bounds,{layers:present.map(l=>l.id)});
++  if(hits.length>4096)return 1;
++  const points=[];
++  for(const hit of hits){
++    if(hit.geometry?.type!=='Point')continue;
++    const center=map.project(hit.geometry.coordinates),x=center.x*sx,y=center.y*sy;
++    points.push({id:stationGrowthIdentity(hit,x,y),x,y});
++  }
++  return viewportStationGrowth(points,rect.width,rect.height);
++}
+ const ATTRIBUTION = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>';
+ const TILE_KEY = /^(3|4|5|6|7)\/(\d{1,3})\/(\d{1,3})$/;
+ const manifestValid = m => m && m.complete === true && m.schema === 1 &&
+diff --git a/styles/sw.js b/styles/sw.js
+index b0422ec..48fb3ca 100644
+--- a/styles/sw.js
++++ b/styles/sw.js
+@@ -55,7 +55,7 @@ const legacyMapLibre = url => LEGACY_MAPLIBRE.has(url.origin + url.pathname);
+ const SHELL = /\/(app\.css|[\w-]+\.mjs|vendor\/[\w.-]+\.(?:js|css)|world\.style\.json|major-stations\.geojson|manifest\.webmanifest|atlas-icon[\w-]*\.(?:png|svg))$/;
+ // Saved at installation, so an app installed on the first visit (before this
+ // worker controlled the page) also opens offline.
+-const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
++const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-viewport-growth.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
+ 
+ // Only the staged entry can open without WebGL. The released entry and
+ // older pages still require the complete WebGL shell.
+diff --git a/tests/flat-frame.test.mjs b/tests/flat-frame.test.mjs
+index 38c4647..7b1b84d 100644
+--- a/tests/flat-frame.test.mjs
++++ b/tests/flat-frame.test.mjs
+@@ -53,3 +53,27 @@ test('vector frames clip each nonempty tile once per style layer, without combin
+   assert.equal(ctx.globalAlpha,0.8);
+   assert.equal(ctx.lineWidth,8);
+ });
++
++test('station growth counts only selected layers and distinguishes complete-empty from missing coverage', () => {
++  const camera={width:400,height:250,zoom:7.5,tileTransform:()=>[1,0,0,1,0,0]};
++  const context={save(){},restore(){},clearRect(){},beginPath(){},rect(){},clip(){},
++    arc(){},fill(){},stroke(){},moveTo(){},lineTo(){},closePath(){}};
++  const tile={z:7,x:0,y:0};
++  const layers=[['station-stationMed-dots','stationMed'],['station-curated-fallback-dots','stationMajor']]
++    .map(([id,source])=>({id,source,'source-layer':source,type:'circle'}));
++  const frames=compileFlatFrame(layers);
++  const points=[40,150,320].map((x,id)=>({id,type:1,extent:1,properties:{id:'node-'+id},paths:[[{x,y:100}]]}));
++  const sources=new Map([['stationMed',[{tile,vector:{layer:()=>points}}]]]);
++  const measure=({selected,complete,allowFeature})=>{
++    let factor;
++    frames(context,camera,sources,{allowFeature,stationCoverage:source=>complete.includes(source),
++      stationLayerSelected:id=>selected.includes(id),stationGrowthFrame:value=>(factor=value)});
++    return factor;
++  };
++  const [med,curated]=layers.map(layer=>layer.id);
++  const mask=id=>id!==curated;
++  assert.equal(measure({selected:[med],complete:['stationMed'],allowFeature:mask}),1.8);
++  assert.equal(measure({selected:[med,curated],complete:['stationMed'],allowFeature:mask}),1);
++  assert.equal(measure({selected:[med,curated],complete:['stationMed','stationMajor'],allowFeature:mask}),1.8);
++  assert.equal(measure({selected:[med],complete:[],allowFeature:mask}),1);
++});
+diff --git a/tests/station-viewport-growth.test.mjs b/tests/station-viewport-growth.test.mjs
+new file mode 100644
+index 0000000..a8afede
+--- /dev/null
++++ b/tests/station-viewport-growth.test.mjs
+@@ -0,0 +1,84 @@
++import assert from 'node:assert/strict';
++import test from 'node:test';
++import {nextStationGrowth,stationGrowthIdentity,viewportStationGrowth,GROWTH_MAX} from '../styles/station-viewport-growth.mjs';
++import {createStationViewPaint,measureWebglStationGrowth} from '../styles/station-world.mjs';
++
++const p=(id,x,y=100)=>({id,x,y}), W=400,H=250, g=(pts,opts)=>viewportStationGrowth(pts,W,H,opts);
++test('one close pair constrains the whole viewport; sparse nearby views may grow at same zoom',()=>{
++ const sparse=[p('node/1',40),p('node/2',150),p('node/3',320)];
++ assert.equal(g(sparse),GROWTH_MAX);
++ const dense=[p('node/4',300),p('node/5',305)];
++ assert.equal(g(dense),1);
++ assert.equal(g([...dense,...sparse]),1);
++ const paint=createStationViewPaint(),zoom=15;
++ for(const id of ['station-stations-dots','station-world-dots','station-curated-fallback-dots']){
++  const w=x=>{const v=paint({id,type:'circle'},'infrastructure',zoom,x);return 2*(v['circle-radius']+v['circle-stroke-width']);};
++  assert.equal(w(1),w(g([...dense,...sparse])));
++  assert.ok(Math.abs(w(g(sparse))/w(1)-GROWTH_MAX)<1e-12);
++ }
++ const old=paint({id:'station-former-dots',type:'circle'},'infrastructure',zoom,1);
++ assert.deepEqual(paint({id:'station-former-dots',type:'circle'},'infrastructure',zoom,GROWTH_MAX),old);
++});
++test('duplicates do not invent density, distinct typed identities do not collapse by name or number',()=>{
++ const fixture={properties:{id:'node-42',name:'identical spelling'}};
++ const curated={properties:{osm_type:'node',osm_id:'42',name:'identical spelling'}};
++ const other={properties:{id:'relation-42',name:'identical spelling'}};
++ assert.equal(stationGrowthIdentity(fixture,34,100),stationGrowthIdentity(curated,38,100));
++ assert.notEqual(stationGrowthIdentity(fixture,34,100),stationGrowthIdentity(other,38,100));
++ assert.equal(g([p(stationGrowthIdentity(fixture,34,100),34),p(stationGrowthIdentity(curated,38,100),38)]),GROWTH_MAX);
++ assert.equal(g([p(stationGrowthIdentity(fixture,34,100),34),p(stationGrowthIdentity(other,38,100),38)]),1);
++});
++test('a close pair approaching from the viewport buffer changes the same factor continuously',()=>{
++ const size=x=>g([p('node/1',200),p('node/3',x),p('node/4',x-6)]);
++ const values=Array.from({length:57},(_,i)=>size(i-50));
++ assert.equal(values[0],GROWTH_MAX);
++ assert.equal(values.at(-1),1);
++ assert.ok(values.slice(1).every((v,i)=>v<=values[i]&&values[i]-v<.035),values);
++ assert.ok(size(-42)-size(-41)<.003,'the second point entering the halo must not jump');
++});
++test('growth waits for authoritative coverage and is conservative past budgets',()=>{
++ assert.equal(g([p('node/1',200)],{complete:false}),1);
++ assert.equal(g([]),1);
++ assert.equal(g(Array.from({length:4100},(_,i)=>p('node/'+i,i))),1);
++ assert.equal(g([p('node/1',200)]),GROWTH_MAX);
++});
++test('zoom/additional-detail scale is converted to CSS before density is sampled',()=>{
++ const paint={id:'station-stations-dots',type:'circle',source:'stations',minzoom:12};
++ for(const scale of [1,.5,.25]){
++  const fixture=[
++   {properties:{id:'node-1'},geometry:{type:'Point',coordinates:[30/scale,20/scale]}},
++   {properties:{id:'node-2'},geometry:{type:'Point',coordinates:[46/scale,20/scale]}},
++  ];
++  const source={}; let tiles=[{state:'loaded'}];
++  const manager={getSource:()=>source,getIds:()=>tiles.map((_,i)=>i),getTileByID:i=>tiles[i]};
++  const map={
++   style:{tileManagers:{stations:manager}},getSource:()=>source,
++   getLayoutProperty:()=>'visible',isSourceLoaded:()=>true,
++   getCanvas:()=>({clientWidth:W/scale,clientHeight:H/scale,getBoundingClientRect:()=>({width:W,height:H})}),
++   project:([x,y])=>({x,y}),queryRenderedFeatures:()=>fixture,
++  };
++  assert.equal(measureWebglStationGrowth(map,[paint],14),g([p('node/1',30,20),p('node/2',46,20)]));
++  for(const unavailable of [{state:'errored'},{state:'loading'},{state:'loaded',aborted:true},undefined]){
++   tiles=[{state:'loaded'},unavailable];
++   assert.equal(measureWebglStationGrowth(map,[paint],14),1);
++  }
++  // Retiring the failed tile changes the applicable selection, not the source.
++  tiles=[{state:'loaded'}];
++  assert.equal(measureWebglStationGrowth(map,[paint],14),g([p('node/1',30,20),p('node/2',46,20)]));
++  manager.getSource=()=>({});
++  assert.equal(measureWebglStationGrowth(map,[paint],14),1,'a replaced source is not coverage evidence');
++  map.isSourceLoaded=()=>false;
++  assert.equal(measureWebglStationGrowth(map,[paint],14),1);
++ }
++});
++test('animate one scalar on presentation time, bounded and reversible',()=>{
++ let x=1;
++ const frames=Array.from({length:26},()=>x=nextStationGrowth(x,GROWTH_MAX,16));
++ assert.equal(frames.at(-1),GROWTH_MAX);
++ assert.ok(frames.every((v,i)=>v>=1&&v<=GROWTH_MAX&&(!i||v>=frames[i-1])));
++ const first=nextStationGrowth(GROWTH_MAX,1,10000);
++ assert.ok(first>1&&first<GROWTH_MAX);
++ assert.equal(nextStationGrowth(first,1,-1),first);
++ for(let i=0;i<26;i++)x=nextStationGrowth(x,1,16);
++ assert.equal(x,1);
++});
