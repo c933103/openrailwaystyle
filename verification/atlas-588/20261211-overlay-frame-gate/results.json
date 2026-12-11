@@ -1,0 +1,2566 @@
+{
+  "compatibility": {
+    "desktop": {
+      "cases": [
+        {
+          "arm": "base",
+          "serializeOnInitialOverlay": 21,
+          "overlayMs": 166.0,
+          "firstFeaturePollMs": 2478,
+          "tiles": 24,
+          "validatorMatrix": {
+            "trace": [
+              {
+                "name": "regular",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "valid-before",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-before",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "missing-before",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "Cannot add layer \"missing-before\" before non-existing layer \"absent-fixture-layer\"."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "duplicate-id",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [
+                  "Layer \"regular\" already exists on this map."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-source-member",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-source-member: missing required property \"source\""
+                ],
+                "calls": 1
+              },
+              {
+                "name": "absent-source",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-source: source \"no-source-with-this-name\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "invalid-line-paint",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-line-paint.paint.line-width: number expected, string found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-line-paint",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-line-paint",
+                  "type": "line",
+                  "source": "valid-geo",
+                  "paint": {
+                    "line-width": [
+                      "to-number",
+                      [
+                        "get",
+                        "width"
+                      ],
+                      2
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "invalid-filter",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-filter.filter[0]: Unknown expression \"foobar\". If you wanted a literal array, use [\"literal\", [...]]."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "gradient-valid",
+                "exists": true,
+                "serialized": {
+                  "id": "gradient-valid",
+                  "type": "line",
+                  "source": "metrics-geo",
+                  "paint": {
+                    "line-gradient": [
+                      "interpolate",
+                      [
+                        "linear"
+                      ],
+                      [
+                        "line-progress"
+                      ],
+                      0,
+                      "#ff0000",
+                      1,
+                      "#0000ff"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "gradient-no-metrics",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.gradient-no-metrics: layer \"gradient-no-metrics\" specifies a line-gradient, which requires a GeoJSON source with `lineMetrics` enabled."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "missing-vector-layer",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-vector-layer: layer \"missing-vector-layer\" must specify a \"source-layer\""
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-vector-layer",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-vector-layer",
+                  "type": "line",
+                  "source": "valid-vector",
+                  "source-layer": "fixture-vector"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "raster-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.raster-from-vector: layer \"raster-from-vector\" requires a raster source"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "hillshade-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.hillshade-from-vector: layer \"hillshade-from-vector\" requires a raster-dem source"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-inline",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-inline",
+                  "type": "line",
+                  "source": "valid-inline"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 2
+              },
+              {
+                "name": "valid-symbol",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-symbol",
+                  "type": "symbol",
+                  "source": "point-geo",
+                  "layout": {
+                    "text-field": [
+                      "get",
+                      "name"
+                    ],
+                    "text-font": [
+                      "Noto Sans Bold"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "invalid-symbol",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-symbol.layout.text-size: number expected, string found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-custom",
+                "exists": true,
+                "serialized": null,
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-custom",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-custom: missing required method \"render\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-legacy-ref: ref layer \"nonexistent-parent\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "existing-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": "Cannot read properties of undefined (reading 'source')",
+                "errors": [],
+                "calls": 1
+              }
+            ],
+            "ids": [
+              "valid-before",
+              "regular",
+              "valid-line-paint",
+              "gradient-valid",
+              "valid-vector-layer",
+              "valid-inline",
+              "valid-symbol",
+              "valid-custom"
+            ]
+          }
+        },
+        {
+          "arm": "scope",
+          "serializeOnInitialOverlay": 4,
+          "overlayMs": 26.1,
+          "firstFeaturePollMs": 1434.9,
+          "tiles": 24,
+          "validatorMatrix": {
+            "trace": [
+              {
+                "name": "regular",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "valid-before",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-before",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "missing-before",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "Cannot add layer \"missing-before\" before non-existing layer \"absent-fixture-layer\"."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "duplicate-id",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [
+                  "Layer \"regular\" already exists on this map."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-source-member",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-source-member: missing required property \"source\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-source",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-source: source \"no-source-with-this-name\" not found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "invalid-line-paint",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-line-paint.paint.line-width: number expected, string found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-line-paint",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-line-paint",
+                  "type": "line",
+                  "source": "valid-geo",
+                  "paint": {
+                    "line-width": [
+                      "to-number",
+                      [
+                        "get",
+                        "width"
+                      ],
+                      2
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-filter",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-filter.filter[0]: Unknown expression \"foobar\". If you wanted a literal array, use [\"literal\", [...]]."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "gradient-valid",
+                "exists": true,
+                "serialized": {
+                  "id": "gradient-valid",
+                  "type": "line",
+                  "source": "metrics-geo",
+                  "paint": {
+                    "line-gradient": [
+                      "interpolate",
+                      [
+                        "linear"
+                      ],
+                      [
+                        "line-progress"
+                      ],
+                      0,
+                      "#ff0000",
+                      1,
+                      "#0000ff"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "gradient-no-metrics",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.gradient-no-metrics: layer \"gradient-no-metrics\" specifies a line-gradient, which requires a GeoJSON source with `lineMetrics` enabled."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-vector-layer",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-vector-layer: layer \"missing-vector-layer\" must specify a \"source-layer\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-vector-layer",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-vector-layer",
+                  "type": "line",
+                  "source": "valid-vector",
+                  "source-layer": "fixture-vector"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "raster-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.raster-from-vector: layer \"raster-from-vector\" requires a raster source"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "hillshade-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.hillshade-from-vector: layer \"hillshade-from-vector\" requires a raster-dem source"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-inline",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-inline",
+                  "type": "line",
+                  "source": "valid-inline"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "valid-symbol",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-symbol",
+                  "type": "symbol",
+                  "source": "point-geo",
+                  "layout": {
+                    "text-field": [
+                      "get",
+                      "name"
+                    ],
+                    "text-font": [
+                      "Noto Sans Bold"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-symbol",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-symbol.layout.text-size: number expected, string found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-custom",
+                "exists": true,
+                "serialized": null,
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-custom",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-custom: missing required method \"render\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-legacy-ref: ref layer \"nonexistent-parent\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "existing-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": "Cannot read properties of undefined (reading 'source')",
+                "errors": [],
+                "calls": 1
+              }
+            ],
+            "ids": [
+              "valid-before",
+              "regular",
+              "valid-line-paint",
+              "gradient-valid",
+              "valid-vector-layer",
+              "valid-inline",
+              "valid-symbol",
+              "valid-custom"
+            ]
+          }
+        },
+        {
+          "arm": "scope",
+          "serializeOnInitialOverlay": 4,
+          "overlayMs": 26.0,
+          "firstFeaturePollMs": 1402.2,
+          "tiles": 24,
+          "validatorMatrix": {
+            "trace": [
+              {
+                "name": "regular",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "valid-before",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-before",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "missing-before",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "Cannot add layer \"missing-before\" before non-existing layer \"absent-fixture-layer\"."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "duplicate-id",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [
+                  "Layer \"regular\" already exists on this map."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-source-member",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-source-member: missing required property \"source\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-source",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-source: source \"no-source-with-this-name\" not found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "invalid-line-paint",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-line-paint.paint.line-width: number expected, string found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-line-paint",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-line-paint",
+                  "type": "line",
+                  "source": "valid-geo",
+                  "paint": {
+                    "line-width": [
+                      "to-number",
+                      [
+                        "get",
+                        "width"
+                      ],
+                      2
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-filter",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-filter.filter[0]: Unknown expression \"foobar\". If you wanted a literal array, use [\"literal\", [...]]."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "gradient-valid",
+                "exists": true,
+                "serialized": {
+                  "id": "gradient-valid",
+                  "type": "line",
+                  "source": "metrics-geo",
+                  "paint": {
+                    "line-gradient": [
+                      "interpolate",
+                      [
+                        "linear"
+                      ],
+                      [
+                        "line-progress"
+                      ],
+                      0,
+                      "#ff0000",
+                      1,
+                      "#0000ff"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "gradient-no-metrics",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.gradient-no-metrics: layer \"gradient-no-metrics\" specifies a line-gradient, which requires a GeoJSON source with `lineMetrics` enabled."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-vector-layer",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-vector-layer: layer \"missing-vector-layer\" must specify a \"source-layer\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-vector-layer",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-vector-layer",
+                  "type": "line",
+                  "source": "valid-vector",
+                  "source-layer": "fixture-vector"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "raster-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.raster-from-vector: layer \"raster-from-vector\" requires a raster source"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "hillshade-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.hillshade-from-vector: layer \"hillshade-from-vector\" requires a raster-dem source"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-inline",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-inline",
+                  "type": "line",
+                  "source": "valid-inline"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "valid-symbol",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-symbol",
+                  "type": "symbol",
+                  "source": "point-geo",
+                  "layout": {
+                    "text-field": [
+                      "get",
+                      "name"
+                    ],
+                    "text-font": [
+                      "Noto Sans Bold"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-symbol",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-symbol.layout.text-size: number expected, string found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-custom",
+                "exists": true,
+                "serialized": null,
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-custom",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-custom: missing required method \"render\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-legacy-ref: ref layer \"nonexistent-parent\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "existing-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": "Cannot read properties of undefined (reading 'source')",
+                "errors": [],
+                "calls": 1
+              }
+            ],
+            "ids": [
+              "valid-before",
+              "regular",
+              "valid-line-paint",
+              "gradient-valid",
+              "valid-vector-layer",
+              "valid-inline",
+              "valid-symbol",
+              "valid-custom"
+            ]
+          }
+        },
+        {
+          "arm": "base",
+          "serializeOnInitialOverlay": 21,
+          "overlayMs": 121.8,
+          "firstFeaturePollMs": 1349.5,
+          "tiles": 24,
+          "validatorMatrix": {
+            "trace": [
+              {
+                "name": "regular",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "valid-before",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-before",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "missing-before",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "Cannot add layer \"missing-before\" before non-existing layer \"absent-fixture-layer\"."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "duplicate-id",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [
+                  "Layer \"regular\" already exists on this map."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-source-member",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-source-member: missing required property \"source\""
+                ],
+                "calls": 1
+              },
+              {
+                "name": "absent-source",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-source: source \"no-source-with-this-name\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "invalid-line-paint",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-line-paint.paint.line-width: number expected, string found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-line-paint",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-line-paint",
+                  "type": "line",
+                  "source": "valid-geo",
+                  "paint": {
+                    "line-width": [
+                      "to-number",
+                      [
+                        "get",
+                        "width"
+                      ],
+                      2
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "invalid-filter",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-filter.filter[0]: Unknown expression \"foobar\". If you wanted a literal array, use [\"literal\", [...]]."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "gradient-valid",
+                "exists": true,
+                "serialized": {
+                  "id": "gradient-valid",
+                  "type": "line",
+                  "source": "metrics-geo",
+                  "paint": {
+                    "line-gradient": [
+                      "interpolate",
+                      [
+                        "linear"
+                      ],
+                      [
+                        "line-progress"
+                      ],
+                      0,
+                      "#ff0000",
+                      1,
+                      "#0000ff"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "gradient-no-metrics",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.gradient-no-metrics: layer \"gradient-no-metrics\" specifies a line-gradient, which requires a GeoJSON source with `lineMetrics` enabled."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "missing-vector-layer",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-vector-layer: layer \"missing-vector-layer\" must specify a \"source-layer\""
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-vector-layer",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-vector-layer",
+                  "type": "line",
+                  "source": "valid-vector",
+                  "source-layer": "fixture-vector"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "raster-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.raster-from-vector: layer \"raster-from-vector\" requires a raster source"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "hillshade-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.hillshade-from-vector: layer \"hillshade-from-vector\" requires a raster-dem source"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-inline",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-inline",
+                  "type": "line",
+                  "source": "valid-inline"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 2
+              },
+              {
+                "name": "valid-symbol",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-symbol",
+                  "type": "symbol",
+                  "source": "point-geo",
+                  "layout": {
+                    "text-field": [
+                      "get",
+                      "name"
+                    ],
+                    "text-font": [
+                      "Noto Sans Bold"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "invalid-symbol",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-symbol.layout.text-size: number expected, string found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-custom",
+                "exists": true,
+                "serialized": null,
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-custom",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-custom: missing required method \"render\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-legacy-ref: ref layer \"nonexistent-parent\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "existing-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": "Cannot read properties of undefined (reading 'source')",
+                "errors": [],
+                "calls": 1
+              }
+            ],
+            "ids": [
+              "valid-before",
+              "regular",
+              "valid-line-paint",
+              "gradient-valid",
+              "valid-vector-layer",
+              "valid-inline",
+              "valid-symbol",
+              "valid-custom"
+            ]
+          }
+        }
+      ],
+      "pixels": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "imagesExactlyEqual": true
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "imagesExactlyEqual": true
+        }
+      ]
+    },
+    "dpr2": {
+      "cases": [
+        {
+          "arm": "base",
+          "serializeOnInitialOverlay": 21,
+          "overlayMs": 162.4,
+          "firstFeaturePollMs": 1809.8,
+          "tiles": 8,
+          "validatorMatrix": {
+            "trace": [
+              {
+                "name": "regular",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "valid-before",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-before",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "missing-before",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "Cannot add layer \"missing-before\" before non-existing layer \"absent-fixture-layer\"."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "duplicate-id",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [
+                  "Layer \"regular\" already exists on this map."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-source-member",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-source-member: missing required property \"source\""
+                ],
+                "calls": 1
+              },
+              {
+                "name": "absent-source",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-source: source \"no-source-with-this-name\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "invalid-line-paint",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-line-paint.paint.line-width: number expected, string found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-line-paint",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-line-paint",
+                  "type": "line",
+                  "source": "valid-geo",
+                  "paint": {
+                    "line-width": [
+                      "to-number",
+                      [
+                        "get",
+                        "width"
+                      ],
+                      2
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "invalid-filter",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-filter.filter[0]: Unknown expression \"foobar\". If you wanted a literal array, use [\"literal\", [...]]."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "gradient-valid",
+                "exists": true,
+                "serialized": {
+                  "id": "gradient-valid",
+                  "type": "line",
+                  "source": "metrics-geo",
+                  "paint": {
+                    "line-gradient": [
+                      "interpolate",
+                      [
+                        "linear"
+                      ],
+                      [
+                        "line-progress"
+                      ],
+                      0,
+                      "#ff0000",
+                      1,
+                      "#0000ff"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "gradient-no-metrics",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.gradient-no-metrics: layer \"gradient-no-metrics\" specifies a line-gradient, which requires a GeoJSON source with `lineMetrics` enabled."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "missing-vector-layer",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-vector-layer: layer \"missing-vector-layer\" must specify a \"source-layer\""
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-vector-layer",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-vector-layer",
+                  "type": "line",
+                  "source": "valid-vector",
+                  "source-layer": "fixture-vector"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "raster-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.raster-from-vector: layer \"raster-from-vector\" requires a raster source"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "hillshade-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.hillshade-from-vector: layer \"hillshade-from-vector\" requires a raster-dem source"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-inline",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-inline",
+                  "type": "line",
+                  "source": "valid-inline"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 2
+              },
+              {
+                "name": "valid-symbol",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-symbol",
+                  "type": "symbol",
+                  "source": "point-geo",
+                  "layout": {
+                    "text-field": [
+                      "get",
+                      "name"
+                    ],
+                    "text-font": [
+                      "Noto Sans Bold"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "invalid-symbol",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-symbol.layout.text-size: number expected, string found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-custom",
+                "exists": true,
+                "serialized": null,
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-custom",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-custom: missing required method \"render\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-legacy-ref: ref layer \"nonexistent-parent\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "existing-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": "Cannot read properties of undefined (reading 'source')",
+                "errors": [],
+                "calls": 1
+              }
+            ],
+            "ids": [
+              "valid-before",
+              "regular",
+              "valid-line-paint",
+              "gradient-valid",
+              "valid-vector-layer",
+              "valid-inline",
+              "valid-symbol",
+              "valid-custom"
+            ]
+          }
+        },
+        {
+          "arm": "scope",
+          "serializeOnInitialOverlay": 4,
+          "overlayMs": 18.0,
+          "firstFeaturePollMs": 1419.8,
+          "tiles": 8,
+          "validatorMatrix": {
+            "trace": [
+              {
+                "name": "regular",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "valid-before",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-before",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "missing-before",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "Cannot add layer \"missing-before\" before non-existing layer \"absent-fixture-layer\"."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "duplicate-id",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [
+                  "Layer \"regular\" already exists on this map."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-source-member",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-source-member: missing required property \"source\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-source",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-source: source \"no-source-with-this-name\" not found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "invalid-line-paint",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-line-paint.paint.line-width: number expected, string found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-line-paint",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-line-paint",
+                  "type": "line",
+                  "source": "valid-geo",
+                  "paint": {
+                    "line-width": [
+                      "to-number",
+                      [
+                        "get",
+                        "width"
+                      ],
+                      2
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-filter",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-filter.filter[0]: Unknown expression \"foobar\". If you wanted a literal array, use [\"literal\", [...]]."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "gradient-valid",
+                "exists": true,
+                "serialized": {
+                  "id": "gradient-valid",
+                  "type": "line",
+                  "source": "metrics-geo",
+                  "paint": {
+                    "line-gradient": [
+                      "interpolate",
+                      [
+                        "linear"
+                      ],
+                      [
+                        "line-progress"
+                      ],
+                      0,
+                      "#ff0000",
+                      1,
+                      "#0000ff"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "gradient-no-metrics",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.gradient-no-metrics: layer \"gradient-no-metrics\" specifies a line-gradient, which requires a GeoJSON source with `lineMetrics` enabled."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-vector-layer",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-vector-layer: layer \"missing-vector-layer\" must specify a \"source-layer\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-vector-layer",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-vector-layer",
+                  "type": "line",
+                  "source": "valid-vector",
+                  "source-layer": "fixture-vector"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "raster-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.raster-from-vector: layer \"raster-from-vector\" requires a raster source"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "hillshade-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.hillshade-from-vector: layer \"hillshade-from-vector\" requires a raster-dem source"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-inline",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-inline",
+                  "type": "line",
+                  "source": "valid-inline"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "valid-symbol",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-symbol",
+                  "type": "symbol",
+                  "source": "point-geo",
+                  "layout": {
+                    "text-field": [
+                      "get",
+                      "name"
+                    ],
+                    "text-font": [
+                      "Noto Sans Bold"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-symbol",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-symbol.layout.text-size: number expected, string found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-custom",
+                "exists": true,
+                "serialized": null,
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-custom",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-custom: missing required method \"render\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-legacy-ref: ref layer \"nonexistent-parent\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "existing-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": "Cannot read properties of undefined (reading 'source')",
+                "errors": [],
+                "calls": 1
+              }
+            ],
+            "ids": [
+              "valid-before",
+              "regular",
+              "valid-line-paint",
+              "gradient-valid",
+              "valid-vector-layer",
+              "valid-inline",
+              "valid-symbol",
+              "valid-custom"
+            ]
+          }
+        },
+        {
+          "arm": "scope",
+          "serializeOnInitialOverlay": 4,
+          "overlayMs": 18.4,
+          "firstFeaturePollMs": 1312.5,
+          "tiles": 8,
+          "validatorMatrix": {
+            "trace": [
+              {
+                "name": "regular",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "valid-before",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-before",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "missing-before",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "Cannot add layer \"missing-before\" before non-existing layer \"absent-fixture-layer\"."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "duplicate-id",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [
+                  "Layer \"regular\" already exists on this map."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-source-member",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-source-member: missing required property \"source\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-source",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-source: source \"no-source-with-this-name\" not found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "invalid-line-paint",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-line-paint.paint.line-width: number expected, string found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-line-paint",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-line-paint",
+                  "type": "line",
+                  "source": "valid-geo",
+                  "paint": {
+                    "line-width": [
+                      "to-number",
+                      [
+                        "get",
+                        "width"
+                      ],
+                      2
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-filter",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-filter.filter[0]: Unknown expression \"foobar\". If you wanted a literal array, use [\"literal\", [...]]."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "gradient-valid",
+                "exists": true,
+                "serialized": {
+                  "id": "gradient-valid",
+                  "type": "line",
+                  "source": "metrics-geo",
+                  "paint": {
+                    "line-gradient": [
+                      "interpolate",
+                      [
+                        "linear"
+                      ],
+                      [
+                        "line-progress"
+                      ],
+                      0,
+                      "#ff0000",
+                      1,
+                      "#0000ff"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "gradient-no-metrics",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.gradient-no-metrics: layer \"gradient-no-metrics\" specifies a line-gradient, which requires a GeoJSON source with `lineMetrics` enabled."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-vector-layer",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-vector-layer: layer \"missing-vector-layer\" must specify a \"source-layer\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-vector-layer",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-vector-layer",
+                  "type": "line",
+                  "source": "valid-vector",
+                  "source-layer": "fixture-vector"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "raster-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.raster-from-vector: layer \"raster-from-vector\" requires a raster source"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "hillshade-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.hillshade-from-vector: layer \"hillshade-from-vector\" requires a raster-dem source"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-inline",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-inline",
+                  "type": "line",
+                  "source": "valid-inline"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "valid-symbol",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-symbol",
+                  "type": "symbol",
+                  "source": "point-geo",
+                  "layout": {
+                    "text-field": [
+                      "get",
+                      "name"
+                    ],
+                    "text-font": [
+                      "Noto Sans Bold"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-symbol",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-symbol.layout.text-size: number expected, string found"
+                ],
+                "calls": 0
+              },
+              {
+                "name": "valid-custom",
+                "exists": true,
+                "serialized": null,
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-custom",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-custom: missing required method \"render\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-legacy-ref: ref layer \"nonexistent-parent\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "existing-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": "Cannot read properties of undefined (reading 'source')",
+                "errors": [],
+                "calls": 1
+              }
+            ],
+            "ids": [
+              "valid-before",
+              "regular",
+              "valid-line-paint",
+              "gradient-valid",
+              "valid-vector-layer",
+              "valid-inline",
+              "valid-symbol",
+              "valid-custom"
+            ]
+          }
+        },
+        {
+          "arm": "base",
+          "serializeOnInitialOverlay": 21,
+          "overlayMs": 92.1,
+          "firstFeaturePollMs": 1361.2,
+          "tiles": 8,
+          "validatorMatrix": {
+            "trace": [
+              {
+                "name": "regular",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "valid-before",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-before",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "missing-before",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "Cannot add layer \"missing-before\" before non-existing layer \"absent-fixture-layer\"."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "duplicate-id",
+                "exists": true,
+                "serialized": {
+                  "id": "regular",
+                  "type": "line",
+                  "source": "valid-geo"
+                },
+                "thrown": null,
+                "errors": [
+                  "Layer \"regular\" already exists on this map."
+                ],
+                "calls": 0
+              },
+              {
+                "name": "missing-source-member",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-source-member: missing required property \"source\""
+                ],
+                "calls": 1
+              },
+              {
+                "name": "absent-source",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-source: source \"no-source-with-this-name\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "invalid-line-paint",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-line-paint.paint.line-width: number expected, string found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-line-paint",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-line-paint",
+                  "type": "line",
+                  "source": "valid-geo",
+                  "paint": {
+                    "line-width": [
+                      "to-number",
+                      [
+                        "get",
+                        "width"
+                      ],
+                      2
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "invalid-filter",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-filter.filter[0]: Unknown expression \"foobar\". If you wanted a literal array, use [\"literal\", [...]]."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "gradient-valid",
+                "exists": true,
+                "serialized": {
+                  "id": "gradient-valid",
+                  "type": "line",
+                  "source": "metrics-geo",
+                  "paint": {
+                    "line-gradient": [
+                      "interpolate",
+                      [
+                        "linear"
+                      ],
+                      [
+                        "line-progress"
+                      ],
+                      0,
+                      "#ff0000",
+                      1,
+                      "#0000ff"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "gradient-no-metrics",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.gradient-no-metrics: layer \"gradient-no-metrics\" specifies a line-gradient, which requires a GeoJSON source with `lineMetrics` enabled."
+                ],
+                "calls": 1
+              },
+              {
+                "name": "missing-vector-layer",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.missing-vector-layer: layer \"missing-vector-layer\" must specify a \"source-layer\""
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-vector-layer",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-vector-layer",
+                  "type": "line",
+                  "source": "valid-vector",
+                  "source-layer": "fixture-vector"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "raster-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.raster-from-vector: layer \"raster-from-vector\" requires a raster source"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "hillshade-from-vector",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.hillshade-from-vector: layer \"hillshade-from-vector\" requires a raster-dem source"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-inline",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-inline",
+                  "type": "line",
+                  "source": "valid-inline"
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 2
+              },
+              {
+                "name": "valid-symbol",
+                "exists": true,
+                "serialized": {
+                  "id": "valid-symbol",
+                  "type": "symbol",
+                  "source": "point-geo",
+                  "layout": {
+                    "text-field": [
+                      "get",
+                      "name"
+                    ],
+                    "text-font": [
+                      "Noto Sans Bold"
+                    ]
+                  }
+                },
+                "thrown": null,
+                "errors": [],
+                "calls": 1
+              },
+              {
+                "name": "invalid-symbol",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-symbol.layout.text-size: number expected, string found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "valid-custom",
+                "exists": true,
+                "serialized": null,
+                "thrown": null,
+                "errors": [],
+                "calls": 0
+              },
+              {
+                "name": "invalid-custom",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.invalid-custom: missing required method \"render\""
+                ],
+                "calls": 0
+              },
+              {
+                "name": "absent-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": null,
+                "errors": [
+                  "layers.absent-legacy-ref: ref layer \"nonexistent-parent\" not found"
+                ],
+                "calls": 1
+              },
+              {
+                "name": "existing-legacy-ref",
+                "exists": false,
+                "serialized": null,
+                "thrown": "Cannot read properties of undefined (reading 'source')",
+                "errors": [],
+                "calls": 1
+              }
+            ],
+            "ids": [
+              "valid-before",
+              "regular",
+              "valid-line-paint",
+              "gradient-valid",
+              "valid-vector-layer",
+              "valid-inline",
+              "valid-symbol",
+              "valid-custom"
+            ]
+          }
+        }
+      ],
+      "pixels": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "imagesExactlyEqual": true
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "imagesExactlyEqual": true
+        }
+      ]
+    }
+  },
+  "frames": {
+    "maskPixels": [
+      706,
+      174
+    ],
+    "negativeControls": {
+      "blank": [
+        0.0,
+        0.0
+      ],
+      "rail-only": [
+        1.0,
+        0.0
+      ],
+      "station-only": [
+        0.0,
+        1.0
+      ],
+      "full": [
+        1.0,
+        1.0
+      ]
+    },
+    "trials": [
+      {
+        "run": "fresh-0",
+        "arm": "base",
+        "featureFrameBracketMs": [
+          1626.51,
+          1643.18
+        ],
+        "targetFrameScore": [
+          1.0,
+          1.0
+        ],
+        "observedFinalScore": [
+          1.0,
+          1.0
+        ],
+        "frames": 27,
+        "overlayEndsAtMsRelativeToTimeOrigin": 799.4,
+        "firstStationLayerRequestMs": 1508.76,
+        "firstStationLayerResponseMs": 1541.3,
+        "overlayMs": 88.6,
+        "responses": 24
+      },
+      {
+        "run": "fresh-1",
+        "arm": "scope",
+        "featureFrameBracketMs": [
+          1634.93,
+          1668.26
+        ],
+        "targetFrameScore": [
+          1.0,
+          1.0
+        ],
+        "observedFinalScore": [
+          1.0,
+          1.0
+        ],
+        "frames": 25,
+        "overlayEndsAtMsRelativeToTimeOrigin": 687.2,
+        "firstStationLayerRequestMs": 1529.33,
+        "firstStationLayerResponseMs": 1549.26,
+        "overlayMs": 20.9,
+        "responses": 24
+      },
+      {
+        "run": "fresh-2",
+        "arm": "scope",
+        "featureFrameBracketMs": [
+          1620.23,
+          1636.89
+        ],
+        "targetFrameScore": [
+          1.0,
+          1.0
+        ],
+        "observedFinalScore": [
+          1.0,
+          1.0
+        ],
+        "frames": 26,
+        "overlayEndsAtMsRelativeToTimeOrigin": 736,
+        "firstStationLayerRequestMs": 1495.33,
+        "firstStationLayerResponseMs": 1517.17,
+        "overlayMs": 18.1,
+        "responses": 24
+      },
+      {
+        "run": "fresh-3",
+        "arm": "base",
+        "featureFrameBracketMs": [
+          1622.78,
+          1656.11
+        ],
+        "targetFrameScore": [
+          1.0,
+          1.0
+        ],
+        "observedFinalScore": [
+          1.0,
+          1.0
+        ],
+        "frames": 27,
+        "overlayEndsAtMsRelativeToTimeOrigin": 969.7,
+        "firstStationLayerRequestMs": 1529.73,
+        "firstStationLayerResponseMs": 1548.05,
+        "overlayMs": 183.2,
+        "responses": 24
+      },
+      {
+        "run": "fresh-4",
+        "arm": "scope",
+        "featureFrameBracketMs": [
+          1736.65,
+          1786.65
+        ],
+        "targetFrameScore": [
+          1.0,
+          1.0
+        ],
+        "observedFinalScore": [
+          1.0,
+          1.0
+        ],
+        "frames": 27,
+        "overlayEndsAtMsRelativeToTimeOrigin": 731.1,
+        "firstStationLayerRequestMs": 1600.72,
+        "firstStationLayerResponseMs": 1621.43,
+        "overlayMs": 20.1,
+        "responses": 24
+      },
+      {
+        "run": "fresh-5",
+        "arm": "base",
+        "featureFrameBracketMs": [
+          1572.66,
+          1622.66
+        ],
+        "targetFrameScore": [
+          1.0,
+          1.0
+        ],
+        "observedFinalScore": [
+          1.0,
+          1.0
+        ],
+        "frames": 24,
+        "overlayEndsAtMsRelativeToTimeOrigin": 823.4,
+        "firstStationLayerRequestMs": 1455.92,
+        "firstStationLayerResponseMs": 1489.57,
+        "overlayMs": 79.7,
+        "responses": 24
+      },
+      {
+        "run": "fresh-6",
+        "arm": "base",
+        "featureFrameBracketMs": [
+          1582.37,
+          1599.03
+        ],
+        "targetFrameScore": [
+          1.0,
+          1.0
+        ],
+        "observedFinalScore": [
+          1.0,
+          1.0
+        ],
+        "frames": 28,
+        "overlayEndsAtMsRelativeToTimeOrigin": 773.7,
+        "firstStationLayerRequestMs": 1432.56,
+        "firstStationLayerResponseMs": 1468.35,
+        "overlayMs": 77.1,
+        "responses": 24
+      },
+      {
+        "run": "fresh-7",
+        "arm": "scope",
+        "featureFrameBracketMs": [
+          1761.12,
+          1794.45
+        ],
+        "targetFrameScore": [
+          1.0,
+          1.0
+        ],
+        "observedFinalScore": [
+          1.0,
+          1.0
+        ],
+        "frames": 24,
+        "overlayEndsAtMsRelativeToTimeOrigin": 853.7,
+        "firstStationLayerRequestMs": 1648.86,
+        "firstStationLayerResponseMs": 1672.57,
+        "overlayMs": 20.1,
+        "responses": 24
+      }
+    ]
+  }
+}
