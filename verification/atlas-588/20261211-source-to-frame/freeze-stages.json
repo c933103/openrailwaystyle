@@ -1,0 +1,3996 @@
+[
+  {
+    "mode": "canvas",
+    "delay": "none",
+    "trial": "timeline-1-canvas.json",
+    "find": {
+      "rail": {
+        "previous_ms": 661.31,
+        "witness_ms": 677.98,
+        "capture_event_ms": 1248.19
+      },
+      "station": {
+        "previous_ms": 761.31,
+        "witness_ms": 794.64,
+        "capture_event_ms": 1252.63
+      },
+      "both": {
+        "previous_ms": 761.31,
+        "witness_ms": 794.64,
+        "capture_event_ms": 1252.63
+      }
+    },
+    "similarity": {
+      "rail": 0.983,
+      "station": 1.0
+    },
+    "responses": {
+      "rail": {
+        "joined_responses": 16,
+        "first_finish_ms": 526.8,
+        "last_finish_ms": 831.42
+      },
+      "station": {
+        "joined_responses": 16,
+        "first_finish_ms": 644.51,
+        "last_finish_ms": 891.07
+      },
+      "other": {
+        "joined_responses": 8,
+        "first_finish_ms": 573.61,
+        "last_finish_ms": 628.79
+      }
+    },
+    "payloads": 40,
+    "requests": [
+      {
+        "id": "126.77",
+        "path": "/railway_line_high,railway_text_km/15/29105/12902",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 6202,
+        "send_ms": 500.62,
+        "finish_ms": 526.8,
+        "network_encoded_bytes": 6305,
+        "thread": 126
+      },
+      {
+        "id": "126.78",
+        "path": "/railway_line_high,railway_text_km/15/29106/12902",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 15365,
+        "send_ms": 500.98,
+        "finish_ms": 527.03,
+        "network_encoded_bytes": 15469,
+        "thread": 126
+      },
+      {
+        "id": "126.79",
+        "path": "/railway_line_high,railway_text_km/15/29105/12903",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 20784,
+        "send_ms": 501.21,
+        "finish_ms": 557.39,
+        "network_encoded_bytes": 20888,
+        "thread": 126
+      },
+      {
+        "id": "126.80",
+        "path": "/railway_line_high,railway_text_km/15/29106/12903",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4892,
+        "send_ms": 501.47,
+        "finish_ms": 557.58,
+        "network_encoded_bytes": 4995,
+        "thread": 126
+      },
+      {
+        "id": "126.84",
+        "path": "/railway_signals/15/29105/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 528.68,
+        "finish_ms": 573.61,
+        "network_encoded_bytes": 125,
+        "thread": 126
+      },
+      {
+        "id": "126.86",
+        "path": "/railway_signals/15/29106/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 531.25,
+        "finish_ms": 573.75,
+        "network_encoded_bytes": 125,
+        "thread": 126
+      },
+      {
+        "id": "126.87",
+        "path": "/railway_signals/15/29105/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 570.46,
+        "finish_ms": 610.29,
+        "network_encoded_bytes": 125,
+        "thread": 126
+      },
+      {
+        "id": "126.88",
+        "path": "/railway_signals/15/29106/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 572.52,
+        "finish_ms": 610.41,
+        "network_encoded_bytes": 125,
+        "thread": 126
+      },
+      {
+        "id": "126.89",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29105/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 607.84,
+        "finish_ms": 625.8,
+        "network_encoded_bytes": 235,
+        "thread": 126
+      },
+      {
+        "id": "126.90",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29106/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 609.09,
+        "finish_ms": 625.88,
+        "network_encoded_bytes": 235,
+        "thread": 126
+      },
+      {
+        "id": "126.91",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29105/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 610.73,
+        "finish_ms": 628.7,
+        "network_encoded_bytes": 235,
+        "thread": 126
+      },
+      {
+        "id": "126.92",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29106/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 611.18,
+        "finish_ms": 628.79,
+        "network_encoded_bytes": 235,
+        "thread": 126
+      },
+      {
+        "id": "126.93",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29105/12902?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 959,
+        "send_ms": 626.21,
+        "finish_ms": 644.51,
+        "network_encoded_bytes": 1061,
+        "thread": 126
+      },
+      {
+        "id": "126.94",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29106/12902?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1522,
+        "send_ms": 627.71,
+        "finish_ms": 755.13,
+        "network_encoded_bytes": 1625,
+        "thread": 126
+      },
+      {
+        "id": "126.95",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29105/12903?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2347,
+        "send_ms": 628.96,
+        "finish_ms": 755.24,
+        "network_encoded_bytes": 2450,
+        "thread": 126
+      },
+      {
+        "id": "126.96",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29106/12903?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1424,
+        "send_ms": 629.34,
+        "finish_ms": 755.33,
+        "network_encoded_bytes": 1527,
+        "thread": 126
+      },
+      {
+        "id": "126.97",
+        "path": "/railway_line_high,railway_text_km/14/14551/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 8903,
+        "send_ms": 644.87,
+        "finish_ms": 755.52,
+        "network_encoded_bytes": 9006,
+        "thread": 126
+      },
+      {
+        "id": "126.98",
+        "path": "/railway_line_high,railway_text_km/14/14552/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 18686,
+        "send_ms": 756.13,
+        "finish_ms": 782.64,
+        "network_encoded_bytes": 18790,
+        "thread": 126
+      },
+      {
+        "id": "126.99",
+        "path": "/railway_line_high,railway_text_km/14/14553/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 28752,
+        "send_ms": 758.67,
+        "finish_ms": 782.83,
+        "network_encoded_bytes": 28856,
+        "thread": 126
+      },
+      {
+        "id": "126.100",
+        "path": "/railway_line_high,railway_text_km/14/14551/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 15601,
+        "send_ms": 760.5,
+        "finish_ms": 783.03,
+        "network_encoded_bytes": 15705,
+        "thread": 126
+      },
+      {
+        "id": "126.101",
+        "path": "/railway_line_high,railway_text_km/14/14552/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 24007,
+        "send_ms": 761.86,
+        "finish_ms": 783.23,
+        "network_encoded_bytes": 24111,
+        "thread": 126
+      },
+      {
+        "id": "126.102",
+        "path": "/railway_line_high,railway_text_km/14/14553/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 20268,
+        "send_ms": 783.72,
+        "finish_ms": 803.93,
+        "network_encoded_bytes": 20372,
+        "thread": 126
+      },
+      {
+        "id": "126.103",
+        "path": "/railway_line_high,railway_text_km/14/14551/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 8788,
+        "send_ms": 784.15,
+        "finish_ms": 804.03,
+        "network_encoded_bytes": 8891,
+        "thread": 126
+      },
+      {
+        "id": "126.104",
+        "path": "/railway_line_high,railway_text_km/14/14552/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 31854,
+        "send_ms": 784.67,
+        "finish_ms": 805.47,
+        "network_encoded_bytes": 31958,
+        "thread": 126
+      },
+      {
+        "id": "126.105",
+        "path": "/railway_line_high,railway_text_km/14/14553/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4574,
+        "send_ms": 785.18,
+        "finish_ms": 805.59,
+        "network_encoded_bytes": 4677,
+        "thread": 126
+      },
+      {
+        "id": "126.106",
+        "path": "/railway_line_high,railway_text_km/14/14554/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 9016,
+        "send_ms": 804.47,
+        "finish_ms": 824.0,
+        "network_encoded_bytes": 9119,
+        "thread": 126
+      },
+      {
+        "id": "126.107",
+        "path": "/railway_line_high,railway_text_km/14/14554/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4603,
+        "send_ms": 804.88,
+        "finish_ms": 824.46,
+        "network_encoded_bytes": 4706,
+        "thread": 126
+      },
+      {
+        "id": "126.108",
+        "path": "/railway_line_high,railway_text_km/14/14554/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4753,
+        "send_ms": 805.95,
+        "finish_ms": 831.42,
+        "network_encoded_bytes": 4856,
+        "thread": 126
+      },
+      {
+        "id": "126.109",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1890,
+        "send_ms": 806.45,
+        "finish_ms": 833.5,
+        "network_encoded_bytes": 1993,
+        "thread": 126
+      },
+      {
+        "id": "126.110",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 4221,
+        "send_ms": 828.47,
+        "finish_ms": 851.49,
+        "network_encoded_bytes": 4324,
+        "thread": 126
+      },
+      {
+        "id": "126.111",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 4895,
+        "send_ms": 833.81,
+        "finish_ms": 852.95,
+        "network_encoded_bytes": 4998,
+        "thread": 126
+      },
+      {
+        "id": "126.112",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2632,
+        "send_ms": 834.38,
+        "finish_ms": 852.7,
+        "network_encoded_bytes": 2735,
+        "thread": 126
+      },
+      {
+        "id": "126.113",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 3648,
+        "send_ms": 834.87,
+        "finish_ms": 853.56,
+        "network_encoded_bytes": 3751,
+        "thread": 126
+      },
+      {
+        "id": "126.114",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 5036,
+        "send_ms": 851.96,
+        "finish_ms": 870.12,
+        "network_encoded_bytes": 5139,
+        "thread": 126
+      },
+      {
+        "id": "126.115",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2867,
+        "send_ms": 853.27,
+        "finish_ms": 870.25,
+        "network_encoded_bytes": 2970,
+        "thread": 126
+      },
+      {
+        "id": "126.116",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 5183,
+        "send_ms": 853.85,
+        "finish_ms": 871.64,
+        "network_encoded_bytes": 5286,
+        "thread": 126
+      },
+      {
+        "id": "126.117",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2236,
+        "send_ms": 854.2,
+        "finish_ms": 871.78,
+        "network_encoded_bytes": 2339,
+        "thread": 126
+      },
+      {
+        "id": "126.118",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2704,
+        "send_ms": 870.67,
+        "finish_ms": 889.23,
+        "network_encoded_bytes": 2807,
+        "thread": 126
+      },
+      {
+        "id": "126.119",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1509,
+        "send_ms": 871.08,
+        "finish_ms": 889.45,
+        "network_encoded_bytes": 1612,
+        "thread": 126
+      },
+      {
+        "id": "126.120",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1609,
+        "send_ms": 872.06,
+        "finish_ms": 891.07,
+        "network_encoded_bytes": 1712,
+        "thread": 126
+      }
+    ],
+    "worker_callbacks_before_both": [],
+    "errors": []
+  },
+  {
+    "mode": "canvas",
+    "delay": "none",
+    "trial": "timeline-2-canvas.json",
+    "find": {
+      "rail": {
+        "previous_ms": 480.42,
+        "witness_ms": 513.76,
+        "capture_event_ms": 627.07
+      },
+      "station": {
+        "previous_ms": 580.42,
+        "witness_ms": 680.42,
+        "capture_event_ms": 912.11
+      },
+      "both": {
+        "previous_ms": 580.42,
+        "witness_ms": 680.42,
+        "capture_event_ms": 912.11
+      }
+    },
+    "similarity": {
+      "rail": 0.983,
+      "station": 1.0
+    },
+    "responses": {
+      "rail": {
+        "joined_responses": 16,
+        "first_finish_ms": 457.87,
+        "last_finish_ms": 720.75
+      },
+      "station": {
+        "joined_responses": 16,
+        "first_finish_ms": 574.84,
+        "last_finish_ms": 777.22
+      },
+      "other": {
+        "joined_responses": 8,
+        "first_finish_ms": 522.72,
+        "last_finish_ms": 548.6
+      }
+    },
+    "payloads": 40,
+    "requests": [
+      {
+        "id": "149.77",
+        "path": "/railway_line_high,railway_text_km/15/29105/12902",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 6202,
+        "send_ms": 434.75,
+        "finish_ms": 457.87,
+        "network_encoded_bytes": 6305,
+        "thread": 149
+      },
+      {
+        "id": "149.78",
+        "path": "/railway_line_high,railway_text_km/15/29106/12902",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 15365,
+        "send_ms": 435.13,
+        "finish_ms": 462.81,
+        "network_encoded_bytes": 15469,
+        "thread": 149
+      },
+      {
+        "id": "149.79",
+        "path": "/railway_line_high,railway_text_km/15/29105/12903",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 20784,
+        "send_ms": 435.32,
+        "finish_ms": 462.95,
+        "network_encoded_bytes": 20888,
+        "thread": 149
+      },
+      {
+        "id": "149.80",
+        "path": "/railway_line_high,railway_text_km/15/29106/12903",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4892,
+        "send_ms": 435.69,
+        "finish_ms": 463.04,
+        "network_encoded_bytes": 4995,
+        "thread": 149
+      },
+      {
+        "id": "149.84",
+        "path": "/railway_signals/15/29105/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 459.81,
+        "finish_ms": 522.72,
+        "network_encoded_bytes": 125,
+        "thread": 149
+      },
+      {
+        "id": "149.86",
+        "path": "/railway_signals/15/29106/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 463.74,
+        "finish_ms": 522.86,
+        "network_encoded_bytes": 125,
+        "thread": 149
+      },
+      {
+        "id": "149.87",
+        "path": "/railway_signals/15/29105/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 465.58,
+        "finish_ms": 522.95,
+        "network_encoded_bytes": 125,
+        "thread": 149
+      },
+      {
+        "id": "149.88",
+        "path": "/railway_signals/15/29106/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 466.95,
+        "finish_ms": 523.07,
+        "network_encoded_bytes": 125,
+        "thread": 149
+      },
+      {
+        "id": "149.89",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29105/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 524.05,
+        "finish_ms": 547.97,
+        "network_encoded_bytes": 235,
+        "thread": 149
+      },
+      {
+        "id": "149.90",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29106/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 525.18,
+        "finish_ms": 548.06,
+        "network_encoded_bytes": 235,
+        "thread": 149
+      },
+      {
+        "id": "149.91",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29105/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 525.74,
+        "finish_ms": 548.47,
+        "network_encoded_bytes": 235,
+        "thread": 149
+      },
+      {
+        "id": "149.92",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29106/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 526.23,
+        "finish_ms": 548.6,
+        "network_encoded_bytes": 235,
+        "thread": 149
+      },
+      {
+        "id": "149.93",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29105/12902?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 959,
+        "send_ms": 549.03,
+        "finish_ms": 574.84,
+        "network_encoded_bytes": 1061,
+        "thread": 149
+      },
+      {
+        "id": "149.94",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29106/12902?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1522,
+        "send_ms": 550.33,
+        "finish_ms": 574.92,
+        "network_encoded_bytes": 1625,
+        "thread": 149
+      },
+      {
+        "id": "149.95",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29105/12903?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2347,
+        "send_ms": 551.08,
+        "finish_ms": 574.98,
+        "network_encoded_bytes": 2450,
+        "thread": 149
+      },
+      {
+        "id": "149.96",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29106/12903?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1424,
+        "send_ms": 551.46,
+        "finish_ms": 575.04,
+        "network_encoded_bytes": 1527,
+        "thread": 149
+      },
+      {
+        "id": "149.97",
+        "path": "/railway_line_high,railway_text_km/14/14551/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 8903,
+        "send_ms": 575.57,
+        "finish_ms": 672.46,
+        "network_encoded_bytes": 9006,
+        "thread": 149
+      },
+      {
+        "id": "149.98",
+        "path": "/railway_line_high,railway_text_km/14/14552/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 18686,
+        "send_ms": 643.51,
+        "finish_ms": 672.7,
+        "network_encoded_bytes": 18790,
+        "thread": 149
+      },
+      {
+        "id": "149.99",
+        "path": "/railway_line_high,railway_text_km/14/14553/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 28752,
+        "send_ms": 645.75,
+        "finish_ms": 672.99,
+        "network_encoded_bytes": 28856,
+        "thread": 149
+      },
+      {
+        "id": "149.100",
+        "path": "/railway_line_high,railway_text_km/14/14551/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 15601,
+        "send_ms": 647.66,
+        "finish_ms": 673.2,
+        "network_encoded_bytes": 15705,
+        "thread": 149
+      },
+      {
+        "id": "149.101",
+        "path": "/railway_line_high,railway_text_km/14/14552/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 24007,
+        "send_ms": 673.84,
+        "finish_ms": 697.12,
+        "network_encoded_bytes": 24111,
+        "thread": 149
+      },
+      {
+        "id": "149.102",
+        "path": "/railway_line_high,railway_text_km/14/14553/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 20268,
+        "send_ms": 674.4,
+        "finish_ms": 697.34,
+        "network_encoded_bytes": 20372,
+        "thread": 149
+      },
+      {
+        "id": "149.103",
+        "path": "/railway_line_high,railway_text_km/14/14551/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 8788,
+        "send_ms": 674.93,
+        "finish_ms": 699.07,
+        "network_encoded_bytes": 8891,
+        "thread": 149
+      },
+      {
+        "id": "149.104",
+        "path": "/railway_line_high,railway_text_km/14/14552/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 31854,
+        "send_ms": 675.35,
+        "finish_ms": 699.55,
+        "network_encoded_bytes": 31958,
+        "thread": 149
+      },
+      {
+        "id": "149.105",
+        "path": "/railway_line_high,railway_text_km/14/14553/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4574,
+        "send_ms": 698.12,
+        "finish_ms": 717.88,
+        "network_encoded_bytes": 4677,
+        "thread": 149
+      },
+      {
+        "id": "149.106",
+        "path": "/railway_line_high,railway_text_km/14/14554/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 9016,
+        "send_ms": 698.72,
+        "finish_ms": 719.42,
+        "network_encoded_bytes": 9119,
+        "thread": 149
+      },
+      {
+        "id": "149.107",
+        "path": "/railway_line_high,railway_text_km/14/14554/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4603,
+        "send_ms": 699.96,
+        "finish_ms": 719.56,
+        "network_encoded_bytes": 4706,
+        "thread": 149
+      },
+      {
+        "id": "149.108",
+        "path": "/railway_line_high,railway_text_km/14/14554/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4753,
+        "send_ms": 700.64,
+        "finish_ms": 720.75,
+        "network_encoded_bytes": 4856,
+        "thread": 149
+      },
+      {
+        "id": "149.109",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1890,
+        "send_ms": 718.77,
+        "finish_ms": 736.98,
+        "network_encoded_bytes": 1993,
+        "thread": 149
+      },
+      {
+        "id": "149.110",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 4221,
+        "send_ms": 719.83,
+        "finish_ms": 737.07,
+        "network_encoded_bytes": 4324,
+        "thread": 149
+      },
+      {
+        "id": "149.111",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 4895,
+        "send_ms": 720.24,
+        "finish_ms": 738.18,
+        "network_encoded_bytes": 4998,
+        "thread": 149
+      },
+      {
+        "id": "149.112",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2632,
+        "send_ms": 721.12,
+        "finish_ms": 738.81,
+        "network_encoded_bytes": 2735,
+        "thread": 149
+      },
+      {
+        "id": "149.113",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 3648,
+        "send_ms": 737.38,
+        "finish_ms": 756.75,
+        "network_encoded_bytes": 3751,
+        "thread": 149
+      },
+      {
+        "id": "149.114",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 5036,
+        "send_ms": 737.9,
+        "finish_ms": 758.37,
+        "network_encoded_bytes": 5139,
+        "thread": 149
+      },
+      {
+        "id": "149.115",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2867,
+        "send_ms": 738.63,
+        "finish_ms": 758.57,
+        "network_encoded_bytes": 2970,
+        "thread": 149
+      },
+      {
+        "id": "149.116",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 5183,
+        "send_ms": 738.96,
+        "finish_ms": 758.66,
+        "network_encoded_bytes": 5286,
+        "thread": 149
+      },
+      {
+        "id": "149.117",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2236,
+        "send_ms": 757.25,
+        "finish_ms": 775.07,
+        "network_encoded_bytes": 2339,
+        "thread": 149
+      },
+      {
+        "id": "149.118",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2704,
+        "send_ms": 758.93,
+        "finish_ms": 776.51,
+        "network_encoded_bytes": 2807,
+        "thread": 149
+      },
+      {
+        "id": "149.119",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1509,
+        "send_ms": 759.17,
+        "finish_ms": 776.65,
+        "network_encoded_bytes": 1612,
+        "thread": 149
+      },
+      {
+        "id": "149.120",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1609,
+        "send_ms": 759.43,
+        "finish_ms": 777.22,
+        "network_encoded_bytes": 1712,
+        "thread": 149
+      }
+    ],
+    "worker_callbacks_before_both": [],
+    "errors": []
+  },
+  {
+    "mode": "webgl",
+    "delay": "none",
+    "trial": "timeline-0-webgl.json",
+    "find": {
+      "rail": {
+        "previous_ms": 1805.17,
+        "witness_ms": 1871.84,
+        "capture_event_ms": 2185.27
+      },
+      "station": {
+        "previous_ms": 1921.84,
+        "witness_ms": 1938.5,
+        "capture_event_ms": 2436.12
+      },
+      "both": {
+        "previous_ms": 1921.84,
+        "witness_ms": 1938.5,
+        "capture_event_ms": 2436.12
+      }
+    },
+    "similarity": {
+      "rail": 0.979,
+      "station": 1.0
+    },
+    "responses": {
+      "rail": {
+        "joined_responses": 16,
+        "first_finish_ms": 1568.23,
+        "last_finish_ms": 2019.9
+      },
+      "station": {
+        "joined_responses": 16,
+        "first_finish_ms": 1691.45,
+        "last_finish_ms": 2089.95
+      },
+      "other": {
+        "joined_responses": 8,
+        "first_finish_ms": 1600.58,
+        "last_finish_ms": 1908.06
+      }
+    },
+    "payloads": 40,
+    "requests": [
+      {
+        "id": "84.82",
+        "path": "/railway_line_high,railway_text_km/15/29105/12903",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 20784,
+        "send_ms": 1524.43,
+        "finish_ms": 1568.72,
+        "network_encoded_bytes": 20888,
+        "thread": 84
+      },
+      {
+        "id": "84.83",
+        "path": "/railway_line_high,railway_text_km/15/29106/12903",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4892,
+        "send_ms": 1525.81,
+        "finish_ms": 1568.23,
+        "network_encoded_bytes": 4995,
+        "thread": 84
+      },
+      {
+        "id": "84.84",
+        "path": "/railway_line_high,railway_text_km/15/29105/12902",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 6202,
+        "send_ms": 1526.53,
+        "finish_ms": 1568.38,
+        "network_encoded_bytes": 6305,
+        "thread": 84
+      },
+      {
+        "id": "84.85",
+        "path": "/railway_line_high,railway_text_km/15/29106/12902",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 15365,
+        "send_ms": 1527.23,
+        "finish_ms": 1568.57,
+        "network_encoded_bytes": 15469,
+        "thread": 84
+      },
+      {
+        "id": "84.90",
+        "path": "/railway_signals/15/29105/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 1575.47,
+        "finish_ms": 1600.58,
+        "network_encoded_bytes": 125,
+        "thread": 84
+      },
+      {
+        "id": "84.91",
+        "path": "/railway_signals/15/29106/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 1577.21,
+        "finish_ms": 1632.43,
+        "network_encoded_bytes": 125,
+        "thread": 84
+      },
+      {
+        "id": "84.92",
+        "path": "/railway_signals/15/29105/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 1578.44,
+        "finish_ms": 1632.54,
+        "network_encoded_bytes": 125,
+        "thread": 84
+      },
+      {
+        "id": "84.93",
+        "path": "/railway_signals/15/29106/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 1579.57,
+        "finish_ms": 1632.63,
+        "network_encoded_bytes": 125,
+        "thread": 84
+      },
+      {
+        "id": "84.95",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29105/12903?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2347,
+        "send_ms": 1632.92,
+        "finish_ms": 1691.45,
+        "network_encoded_bytes": 2450,
+        "thread": 84
+      },
+      {
+        "id": "84.96",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29106/12903?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1424,
+        "send_ms": 1649.57,
+        "finish_ms": 1692.39,
+        "network_encoded_bytes": 1527,
+        "thread": 84
+      },
+      {
+        "id": "84.97",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29105/12902?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 959,
+        "send_ms": 1650.61,
+        "finish_ms": 1703.67,
+        "network_encoded_bytes": 1061,
+        "thread": 84
+      },
+      {
+        "id": "84.98",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29106/12902?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1522,
+        "send_ms": 1651.17,
+        "finish_ms": 1703.79,
+        "network_encoded_bytes": 1625,
+        "thread": 84
+      },
+      {
+        "id": "84.103",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29105/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 1704.42,
+        "finish_ms": 1906.62,
+        "network_encoded_bytes": 235,
+        "thread": 84
+      },
+      {
+        "id": "84.104",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29106/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 1804.78,
+        "finish_ms": 1907.82,
+        "network_encoded_bytes": 235,
+        "thread": 84
+      },
+      {
+        "id": "84.105",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29105/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 1807.65,
+        "finish_ms": 1907.93,
+        "network_encoded_bytes": 235,
+        "thread": 84
+      },
+      {
+        "id": "84.106",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29106/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 1808.47,
+        "finish_ms": 1908.06,
+        "network_encoded_bytes": 235,
+        "thread": 84
+      },
+      {
+        "id": "84.110",
+        "path": "/railway_line_high,railway_text_km/14/14551/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 8903,
+        "send_ms": 1920.93,
+        "finish_ms": 1960.17,
+        "network_encoded_bytes": 9006,
+        "thread": 84
+      },
+      {
+        "id": "84.111",
+        "path": "/railway_line_high,railway_text_km/14/14552/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 18686,
+        "send_ms": 1939.41,
+        "finish_ms": 1963.45,
+        "network_encoded_bytes": 18790,
+        "thread": 84
+      },
+      {
+        "id": "84.112",
+        "path": "/railway_line_high,railway_text_km/14/14553/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 28752,
+        "send_ms": 1940.4,
+        "finish_ms": 1963.33,
+        "network_encoded_bytes": 28856,
+        "thread": 84
+      },
+      {
+        "id": "84.113",
+        "path": "/railway_line_high,railway_text_km/14/14551/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 15601,
+        "send_ms": 1940.85,
+        "finish_ms": 1963.55,
+        "network_encoded_bytes": 15705,
+        "thread": 84
+      },
+      {
+        "id": "84.117",
+        "path": "/railway_line_high,railway_text_km/14/14552/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 24007,
+        "send_ms": 1962.09,
+        "finish_ms": 1994.37,
+        "network_encoded_bytes": 24111,
+        "thread": 84
+      },
+      {
+        "id": "84.118",
+        "path": "/railway_line_high,railway_text_km/14/14553/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 20268,
+        "send_ms": 1963.97,
+        "finish_ms": 1996.97,
+        "network_encoded_bytes": 20372,
+        "thread": 84
+      },
+      {
+        "id": "84.119",
+        "path": "/railway_line_high,railway_text_km/14/14551/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 8788,
+        "send_ms": 1964.63,
+        "finish_ms": 1994.54,
+        "network_encoded_bytes": 8891,
+        "thread": 84
+      },
+      {
+        "id": "84.120",
+        "path": "/railway_line_high,railway_text_km/14/14552/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 31854,
+        "send_ms": 1965.7,
+        "finish_ms": 1997.24,
+        "network_encoded_bytes": 31958,
+        "thread": 84
+      },
+      {
+        "id": "84.121",
+        "path": "/railway_line_high,railway_text_km/14/14553/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4574,
+        "send_ms": 1995.52,
+        "finish_ms": 2016.57,
+        "network_encoded_bytes": 4677,
+        "thread": 84
+      },
+      {
+        "id": "84.122",
+        "path": "/railway_line_high,railway_text_km/14/14554/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 9016,
+        "send_ms": 1996.17,
+        "finish_ms": 2016.76,
+        "network_encoded_bytes": 9119,
+        "thread": 84
+      },
+      {
+        "id": "84.123",
+        "path": "/railway_line_high,railway_text_km/14/14554/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4603,
+        "send_ms": 1997.54,
+        "finish_ms": 2018.09,
+        "network_encoded_bytes": 4706,
+        "thread": 84
+      },
+      {
+        "id": "84.124",
+        "path": "/railway_line_high,railway_text_km/14/14554/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4753,
+        "send_ms": 1998.62,
+        "finish_ms": 2019.9,
+        "network_encoded_bytes": 4856,
+        "thread": 84
+      },
+      {
+        "id": "84.125",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1890,
+        "send_ms": 2017.62,
+        "finish_ms": 2039.84,
+        "network_encoded_bytes": 1993,
+        "thread": 84
+      },
+      {
+        "id": "84.126",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 4221,
+        "send_ms": 2018.71,
+        "finish_ms": 2041.5,
+        "network_encoded_bytes": 4324,
+        "thread": 84
+      },
+      {
+        "id": "84.127",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 4895,
+        "send_ms": 2019.28,
+        "finish_ms": 2042.58,
+        "network_encoded_bytes": 4998,
+        "thread": 84
+      },
+      {
+        "id": "84.128",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2632,
+        "send_ms": 2020.15,
+        "finish_ms": 2042.7,
+        "network_encoded_bytes": 2735,
+        "thread": 84
+      },
+      {
+        "id": "84.129",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 3648,
+        "send_ms": 2040.44,
+        "finish_ms": 2064.98,
+        "network_encoded_bytes": 3751,
+        "thread": 84
+      },
+      {
+        "id": "84.130",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 5036,
+        "send_ms": 2041.94,
+        "finish_ms": 2066.96,
+        "network_encoded_bytes": 5139,
+        "thread": 84
+      },
+      {
+        "id": "84.131",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2867,
+        "send_ms": 2042.91,
+        "finish_ms": 2067.14,
+        "network_encoded_bytes": 2970,
+        "thread": 84
+      },
+      {
+        "id": "84.132",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 5183,
+        "send_ms": 2043.31,
+        "finish_ms": 2067.27,
+        "network_encoded_bytes": 5286,
+        "thread": 84
+      },
+      {
+        "id": "84.133",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2236,
+        "send_ms": 2067.7,
+        "finish_ms": 2086.83,
+        "network_encoded_bytes": 2339,
+        "thread": 84
+      },
+      {
+        "id": "84.134",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2704,
+        "send_ms": 2068.31,
+        "finish_ms": 2088.61,
+        "network_encoded_bytes": 2807,
+        "thread": 84
+      },
+      {
+        "id": "84.135",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1509,
+        "send_ms": 2068.7,
+        "finish_ms": 2088.76,
+        "network_encoded_bytes": 1612,
+        "thread": 84
+      },
+      {
+        "id": "84.136",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1609,
+        "send_ms": 2069.21,
+        "finish_ms": 2089.95,
+        "network_encoded_bytes": 1712,
+        "thread": 84
+      }
+    ],
+    "worker_callbacks_before_both": [
+      [
+        "11177599656556155479",
+        84,
+        122,
+        676.75,
+        1394.29,
+        1395.63,
+        1.343,
+        ""
+      ],
+      [
+        "11177599656556155707",
+        84,
+        122,
+        851.54,
+        1395.65,
+        1406.92,
+        11.263,
+        ""
+      ],
+      [
+        "11177599656556155655",
+        84,
+        122,
+        1095.4,
+        1406.93,
+        1406.97,
+        0.032,
+        ""
+      ],
+      [
+        "11177599656556155654",
+        84,
+        122,
+        1095.46,
+        1406.97,
+        1407.0,
+        0.028,
+        ""
+      ],
+      [
+        "11177599656556155673",
+        84,
+        122,
+        1095.48,
+        1407.01,
+        1407.05,
+        0.042,
+        ""
+      ],
+      [
+        "11177599656556155672",
+        84,
+        122,
+        1095.53,
+        1407.05,
+        1407.07,
+        0.016,
+        ""
+      ],
+      [
+        "11177599656556155675",
+        84,
+        122,
+        1095.55,
+        1407.07,
+        1407.1,
+        0.026,
+        ""
+      ],
+      [
+        "11177599656556155674",
+        84,
+        122,
+        1095.56,
+        1407.12,
+        1407.14,
+        0.024,
+        ""
+      ],
+      [
+        "11177599656556155677",
+        84,
+        122,
+        1095.81,
+        1407.15,
+        1407.17,
+        0.026,
+        ""
+      ],
+      [
+        "11177599656556155676",
+        84,
+        122,
+        1095.83,
+        1407.18,
+        1407.23,
+        0.052,
+        ""
+      ],
+      [
+        "11177599656556155679",
+        84,
+        122,
+        1095.84,
+        1407.23,
+        1407.26,
+        0.028,
+        ""
+      ],
+      [
+        "11177599656556155678",
+        84,
+        122,
+        1095.86,
+        1407.27,
+        1407.28,
+        0.01,
+        ""
+      ],
+      [
+        "11177599656556155135",
+        84,
+        122,
+        1112.54,
+        1407.28,
+        1407.44,
+        0.157,
+        ""
+      ],
+      [
+        "11177599656556154884",
+        84,
+        122,
+        1157.89,
+        1407.44,
+        1407.51,
+        0.061,
+        ""
+      ],
+      [
+        "11177599656556154887",
+        84,
+        122,
+        1157.94,
+        1407.51,
+        1407.52,
+        0.013,
+        ""
+      ],
+      [
+        "11177599656556154886",
+        84,
+        122,
+        1158.08,
+        1407.53,
+        1407.56,
+        0.035,
+        ""
+      ],
+      [
+        "11177599656556154905",
+        84,
+        122,
+        1158.13,
+        1407.57,
+        1407.58,
+        0.011,
+        ""
+      ],
+      [
+        "11177599656556154904",
+        84,
+        122,
+        1158.28,
+        1407.58,
+        1407.59,
+        0.012,
+        ""
+      ],
+      [
+        "11177599656556154907",
+        84,
+        122,
+        1158.33,
+        1407.6,
+        1407.63,
+        0.03,
+        ""
+      ],
+      [
+        "11177599656556154906",
+        84,
+        122,
+        1158.4,
+        1407.63,
+        1407.65,
+        0.022,
+        ""
+      ],
+      [
+        "11177599656556154909",
+        84,
+        122,
+        1158.44,
+        1407.66,
+        1407.71,
+        0.047,
+        ""
+      ],
+      [
+        "11177599656556154908",
+        84,
+        122,
+        1158.47,
+        1407.71,
+        1407.77,
+        0.054,
+        ""
+      ],
+      [
+        "11177599656556154911",
+        84,
+        122,
+        1158.5,
+        1407.78,
+        1407.82,
+        0.034,
+        ""
+      ],
+      [
+        "11177599656556154910",
+        84,
+        122,
+        1158.59,
+        1407.85,
+        1407.87,
+        0.02,
+        ""
+      ],
+      [
+        "11177599656556154897",
+        84,
+        122,
+        1158.64,
+        1407.87,
+        1407.91,
+        0.041,
+        ""
+      ],
+      [
+        "11177599656556154896",
+        84,
+        122,
+        1158.67,
+        1407.93,
+        1407.94,
+        0.018,
+        ""
+      ],
+      [
+        "11177599656556154899",
+        84,
+        122,
+        1158.72,
+        1407.95,
+        1407.96,
+        0.017,
+        ""
+      ],
+      [
+        "11177599656556154898",
+        84,
+        122,
+        1158.76,
+        1407.98,
+        1408.04,
+        0.057,
+        ""
+      ],
+      [
+        "11177599656556154901",
+        84,
+        122,
+        1158.8,
+        1408.04,
+        1408.06,
+        0.022,
+        ""
+      ],
+      [
+        "11177599656556154900",
+        84,
+        122,
+        1158.85,
+        1408.07,
+        1408.11,
+        0.033,
+        ""
+      ],
+      [
+        "11177599656556154903",
+        84,
+        122,
+        1158.95,
+        1408.11,
+        1408.13,
+        0.017,
+        ""
+      ],
+      [
+        "11177599656556154902",
+        84,
+        122,
+        1159.06,
+        1408.15,
+        1408.23,
+        0.085,
+        ""
+      ],
+      [
+        "11177599656556154985",
+        84,
+        122,
+        1159.16,
+        1408.25,
+        1408.3,
+        0.047,
+        ""
+      ],
+      [
+        "11177599656556154984",
+        84,
+        122,
+        1159.23,
+        1408.3,
+        1408.39,
+        0.094,
+        ""
+      ],
+      [
+        "11177599656556154987",
+        84,
+        122,
+        1159.26,
+        1408.41,
+        1408.45,
+        0.038,
+        ""
+      ],
+      [
+        "11177599656556154986",
+        84,
+        122,
+        1159.31,
+        1408.46,
+        1408.52,
+        0.057,
+        ""
+      ],
+      [
+        "11177599656556154989",
+        84,
+        122,
+        1159.39,
+        1408.53,
+        1408.55,
+        0.023,
+        ""
+      ],
+      [
+        "11177599656556154988",
+        84,
+        122,
+        1159.46,
+        1408.55,
+        1408.58,
+        0.026,
+        ""
+      ],
+      [
+        "11177599656556154991",
+        84,
+        122,
+        1159.51,
+        1408.58,
+        1408.59,
+        0.01,
+        ""
+      ],
+      [
+        "11177599656556154990",
+        84,
+        122,
+        1159.56,
+        1408.62,
+        1408.64,
+        0.024,
+        ""
+      ],
+      [
+        "11177599656556155176",
+        84,
+        122,
+        1413.43,
+        1509.56,
+        1509.61,
+        0.049,
+        ""
+      ],
+      [
+        "11177599656556158642",
+        84,
+        122,
+        1518.11,
+        1518.31,
+        1518.39,
+        0.074,
+        ""
+      ],
+      [
+        "11177599656556158601",
+        84,
+        122,
+        1518.36,
+        1518.47,
+        1518.48,
+        0.017,
+        ""
+      ],
+      [
+        "11177599656556158656",
+        84,
+        122,
+        1521.47,
+        1521.92,
+        1522.25,
+        0.328,
+        ""
+      ],
+      [
+        "11177599656556158660",
+        84,
+        122,
+        1521.9,
+        1522.26,
+        1522.28,
+        0.015,
+        ""
+      ],
+      [
+        "11177599656556158685",
+        84,
+        122,
+        1522.34,
+        1523.33,
+        1523.35,
+        0.023,
+        ""
+      ],
+      [
+        "11177599656556158686",
+        84,
+        122,
+        1522.55,
+        1523.36,
+        1523.37,
+        0.013,
+        ""
+      ],
+      [
+        "11177599656556158533",
+        84,
+        122,
+        1538.06,
+        1538.16,
+        1538.27,
+        0.113,
+        ""
+      ],
+      [
+        "11177599656556158535",
+        84,
+        122,
+        1538.2,
+        1538.29,
+        1538.31,
+        0.027,
+        ""
+      ],
+      [
+        "11177599656556158553",
+        84,
+        122,
+        1538.27,
+        1538.32,
+        1538.34,
+        0.016,
+        ""
+      ],
+      [
+        "11177599656556158555",
+        84,
+        122,
+        1538.31,
+        1539.25,
+        1539.28,
+        0.034,
+        ""
+      ],
+      [
+        "11177599656556158889",
+        84,
+        122,
+        1540.64,
+        1540.71,
+        1540.93,
+        0.218,
+        ""
+      ],
+      [
+        "11177599656556158888",
+        84,
+        122,
+        1540.69,
+        1540.94,
+        1540.97,
+        0.027,
+        ""
+      ],
+      [
+        "11177599656556158890",
+        84,
+        122,
+        1540.72,
+        1540.97,
+        1540.99,
+        0.019,
+        ""
+      ],
+      [
+        "11177599656556158893",
+        84,
+        122,
+        1540.75,
+        1541.04,
+        1541.06,
+        0.019,
+        ""
+      ],
+      [
+        "11177599656556158892",
+        84,
+        122,
+        1540.83,
+        1541.07,
+        1541.08,
+        0.016,
+        ""
+      ],
+      [
+        "11177599656556158895",
+        84,
+        122,
+        1540.88,
+        1541.09,
+        1541.1,
+        0.016,
+        ""
+      ],
+      [
+        "11177599656556158880",
+        84,
+        122,
+        1540.95,
+        1541.2,
+        1541.23,
+        0.024,
+        ""
+      ],
+      [
+        "11177599656556158882",
+        84,
+        122,
+        1541.02,
+        1541.23,
+        1541.25,
+        0.021,
+        ""
+      ],
+      [
+        "11177599656556158904",
+        84,
+        122,
+        1541.16,
+        1541.26,
+        1541.31,
+        0.045,
+        ""
+      ],
+      [
+        "11177599656556158906",
+        84,
+        122,
+        1541.2,
+        1541.46,
+        1541.48,
+        0.027,
+        ""
+      ],
+      [
+        "11177599656556158911",
+        84,
+        122,
+        1541.24,
+        1541.49,
+        1541.51,
+        0.016,
+        ""
+      ],
+      [
+        "11177599656556158897",
+        84,
+        122,
+        1541.27,
+        1541.51,
+        1541.53,
+        0.016,
+        ""
+      ],
+      [
+        "11177599656556158765",
+        84,
+        122,
+        1559.7,
+        1561.44,
+        1561.58,
+        0.135,
+        ""
+      ],
+      [
+        "11177599656556158752",
+        84,
+        122,
+        1559.93,
+        1561.59,
+        1561.61,
+        0.015,
+        ""
+      ],
+      [
+        "11177599656556158759",
+        84,
+        122,
+        1560.13,
+        1561.61,
+        1561.62,
+        0.012,
+        ""
+      ],
+      [
+        "11177599656556158758",
+        84,
+        122,
+        1560.15,
+        1561.63,
+        1561.64,
+        0.012,
+        ""
+      ],
+      [
+        "11177599656556158781",
+        84,
+        122,
+        1560.34,
+        1561.65,
+        1561.66,
+        0.011,
+        ""
+      ],
+      [
+        "11177599656556158791",
+        84,
+        122,
+        1576.68,
+        1576.73,
+        1576.85,
+        0.122,
+        ""
+      ],
+      [
+        "11177599656556158814",
+        84,
+        122,
+        1577.95,
+        1599.98,
+        1600.06,
+        0.076,
+        ""
+      ],
+      [
+        "11177599656556158805",
+        84,
+        122,
+        1579.18,
+        1600.07,
+        1600.08,
+        0.014,
+        ""
+      ],
+      [
+        "11177599656556158120",
+        84,
+        122,
+        1580.19,
+        1600.09,
+        1600.1,
+        0.009,
+        ""
+      ],
+      [
+        "11177599656556158207",
+        84,
+        122,
+        1633.32,
+        1644.61,
+        1644.67,
+        0.06,
+        ""
+      ],
+      [
+        "11177599656556158161",
+        84,
+        122,
+        1650.16,
+        1650.22,
+        1650.43,
+        0.21,
+        ""
+      ],
+      [
+        "11177599656556157993",
+        84,
+        122,
+        1650.92,
+        1651.12,
+        1651.16,
+        0.035,
+        ""
+      ],
+      [
+        "11177599656556157987",
+        84,
+        122,
+        1656.4,
+        1656.46,
+        1656.6,
+        0.142,
+        ""
+      ],
+      [
+        "11177599656556157976",
+        84,
+        122,
+        1677.91,
+        1678.33,
+        1678.44,
+        0.107,
+        ""
+      ],
+      [
+        "11177599656556157979",
+        84,
+        122,
+        1677.94,
+        1678.45,
+        1678.47,
+        0.019,
+        ""
+      ],
+      [
+        "11177599656556157978",
+        84,
+        122,
+        1678.05,
+        1678.47,
+        1678.51,
+        0.036,
+        ""
+      ],
+      [
+        "11177599656556157981",
+        84,
+        122,
+        1678.09,
+        1678.52,
+        1678.53,
+        0.016,
+        ""
+      ],
+      [
+        "11177599656556157980",
+        84,
+        122,
+        1678.1,
+        1678.54,
+        1678.55,
+        0.016,
+        ""
+      ],
+      [
+        "11177599656556158373",
+        84,
+        122,
+        1700.38,
+        1700.93,
+        1703.21,
+        2.288,
+        ""
+      ],
+      [
+        "11177599656556158372",
+        84,
+        122,
+        1700.64,
+        1703.24,
+        1703.53,
+        0.288,
+        ""
+      ],
+      [
+        "11177599656556158374",
+        84,
+        122,
+        1702.9,
+        1703.56,
+        1703.78,
+        0.221,
+        ""
+      ],
+      [
+        "11177599656556158395",
+        84,
+        122,
+        1703.41,
+        1730.75,
+        1730.95,
+        0.205,
+        ""
+      ],
+      [
+        "11177599656556158360",
+        84,
+        122,
+        1790.31,
+        1790.35,
+        1790.49,
+        0.135,
+        ""
+      ],
+      [
+        "11177599656556158433",
+        84,
+        122,
+        1806.29,
+        1806.33,
+        1806.56,
+        0.237,
+        ""
+      ],
+      [
+        "11177599656556158438",
+        84,
+        122,
+        1806.92,
+        1807.93,
+        1807.96,
+        0.026,
+        ""
+      ],
+      [
+        "11177599656556158461",
+        84,
+        122,
+        1807.15,
+        1807.97,
+        1807.98,
+        0.011,
+        ""
+      ],
+      [
+        "11177599656556158451",
+        84,
+        122,
+        1807.28,
+        1807.99,
+        1807.99,
+        0.008,
+        ""
+      ],
+      [
+        "11177599656556158450",
+        84,
+        122,
+        1807.29,
+        1808.01,
+        1808.01,
+        0.008,
+        ""
+      ],
+      [
+        "11177599656556158409",
+        84,
+        122,
+        1807.45,
+        1808.02,
+        1808.05,
+        0.037,
+        ""
+      ],
+      [
+        "11177599656556158419",
+        84,
+        122,
+        1808.26,
+        1808.26,
+        1808.28,
+        0.014,
+        ""
+      ],
+      [
+        "11177599656556158253",
+        84,
+        122,
+        1809.31,
+        1810.21,
+        1810.26,
+        0.044,
+        ""
+      ],
+      [
+        "11177599656556158268",
+        84,
+        122,
+        1813.42,
+        1813.45,
+        1813.52,
+        0.073,
+        ""
+      ],
+      [
+        "11177599656556158321",
+        84,
+        122,
+        1867.42,
+        1867.76,
+        1867.98,
+        0.224,
+        ""
+      ],
+      [
+        "11177599656556158292",
+        84,
+        122,
+        1869.86,
+        1870.91,
+        1870.99,
+        0.078,
+        ""
+      ],
+      [
+        "11177599656556157610",
+        84,
+        122,
+        1870.27,
+        1871.0,
+        1871.09,
+        0.092,
+        ""
+      ],
+      [
+        "11177599656556157587",
+        84,
+        122,
+        1905.51,
+        1905.54,
+        1905.7,
+        0.153,
+        ""
+      ],
+      [
+        "11177599656556157586",
+        84,
+        122,
+        1905.53,
+        1905.71,
+        1905.72,
+        0.016,
+        ""
+      ],
+      [
+        "11177599656556157589",
+        84,
+        122,
+        1905.55,
+        1905.73,
+        1905.74,
+        0.011,
+        ""
+      ],
+      [
+        "11177599656556157483",
+        84,
+        122,
+        1921.37,
+        1921.48,
+        1921.56,
+        0.083,
+        ""
+      ]
+    ],
+    "errors": []
+  },
+  {
+    "mode": "webgl",
+    "delay": "none",
+    "trial": "timeline-3-webgl.json",
+    "find": {
+      "rail": {
+        "previous_ms": 1169.47,
+        "witness_ms": 1269.46,
+        "capture_event_ms": 1469.86
+      },
+      "station": {
+        "previous_ms": 1169.47,
+        "witness_ms": 1269.46,
+        "capture_event_ms": 1469.86
+      },
+      "both": {
+        "previous_ms": 1169.47,
+        "witness_ms": 1269.46,
+        "capture_event_ms": 1469.86
+      }
+    },
+    "similarity": {
+      "rail": 0.979,
+      "station": 1.0
+    },
+    "responses": {
+      "rail": {
+        "joined_responses": 16,
+        "first_finish_ms": 886.58,
+        "last_finish_ms": 1313.69
+      },
+      "station": {
+        "joined_responses": 16,
+        "first_finish_ms": 992.64,
+        "last_finish_ms": 1373.75
+      },
+      "other": {
+        "joined_responses": 8,
+        "first_finish_ms": 934.9,
+        "last_finish_ms": 1169.2
+      }
+    },
+    "payloads": 40,
+    "requests": [
+      {
+        "id": "174.82",
+        "path": "/railway_line_high,railway_text_km/15/29105/12903",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 20784,
+        "send_ms": 846.18,
+        "finish_ms": 886.58,
+        "network_encoded_bytes": 20888,
+        "thread": 174
+      },
+      {
+        "id": "174.83",
+        "path": "/railway_line_high,railway_text_km/15/29106/12903",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4892,
+        "send_ms": 847.11,
+        "finish_ms": 886.75,
+        "network_encoded_bytes": 4995,
+        "thread": 174
+      },
+      {
+        "id": "174.84",
+        "path": "/railway_line_high,railway_text_km/15/29105/12902",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 6202,
+        "send_ms": 847.54,
+        "finish_ms": 886.9,
+        "network_encoded_bytes": 6305,
+        "thread": 174
+      },
+      {
+        "id": "174.85",
+        "path": "/railway_line_high,railway_text_km/15/29106/12902",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 15365,
+        "send_ms": 847.95,
+        "finish_ms": 887.05,
+        "network_encoded_bytes": 15469,
+        "thread": 174
+      },
+      {
+        "id": "174.90",
+        "path": "/railway_signals/15/29105/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 894.79,
+        "finish_ms": 934.9,
+        "network_encoded_bytes": 125,
+        "thread": 174
+      },
+      {
+        "id": "174.91",
+        "path": "/railway_signals/15/29106/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 897.24,
+        "finish_ms": 935.07,
+        "network_encoded_bytes": 125,
+        "thread": 174
+      },
+      {
+        "id": "174.92",
+        "path": "/railway_signals/15/29105/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 898.33,
+        "finish_ms": 935.2,
+        "network_encoded_bytes": 125,
+        "thread": 174
+      },
+      {
+        "id": "174.93",
+        "path": "/railway_signals/15/29106/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 24,
+        "send_ms": 899.28,
+        "finish_ms": 935.3,
+        "network_encoded_bytes": 125,
+        "thread": 174
+      },
+      {
+        "id": "174.94",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29105/12903?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2347,
+        "send_ms": 935.88,
+        "finish_ms": 992.64,
+        "network_encoded_bytes": 2450,
+        "thread": 174
+      },
+      {
+        "id": "174.95",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29106/12903?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1424,
+        "send_ms": 936.55,
+        "finish_ms": 999.55,
+        "network_encoded_bytes": 1527,
+        "thread": 174
+      },
+      {
+        "id": "174.96",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29105/12902?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 959,
+        "send_ms": 937.13,
+        "finish_ms": 999.75,
+        "network_encoded_bytes": 1061,
+        "thread": 174
+      },
+      {
+        "id": "174.97",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/15/29106/12902?lang=en",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1522,
+        "send_ms": 937.88,
+        "finish_ms": 999.88,
+        "network_encoded_bytes": 1625,
+        "thread": 174
+      },
+      {
+        "id": "174.99",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29105/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 1001.05,
+        "finish_ms": 1168.78,
+        "network_encoded_bytes": 235,
+        "thread": 174
+      },
+      {
+        "id": "174.100",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29106/12903",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 1080.81,
+        "finish_ms": 1169.0,
+        "network_encoded_bytes": 235,
+        "thread": 174
+      },
+      {
+        "id": "174.103",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29105/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 1084.14,
+        "finish_ms": 1169.1,
+        "network_encoded_bytes": 235,
+        "thread": 174
+      },
+      {
+        "id": "174.106",
+        "path": "/points_of_interest,points_of_interest_areas,level_crossings_grouped,level_crossings_grouped_buffered/15/29106/12902",
+        "family": "other",
+        "fixture_extra_ms": 0,
+        "size": 133,
+        "send_ms": 1086.51,
+        "finish_ms": 1169.2,
+        "network_encoded_bytes": 235,
+        "thread": 174
+      },
+      {
+        "id": "174.107",
+        "path": "/railway_line_high,railway_text_km/14/14551/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 8903,
+        "send_ms": 1169.65,
+        "finish_ms": 1189.57,
+        "network_encoded_bytes": 9006,
+        "thread": 174
+      },
+      {
+        "id": "174.108",
+        "path": "/railway_line_high,railway_text_km/14/14552/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 18686,
+        "send_ms": 1170.37,
+        "finish_ms": 1189.78,
+        "network_encoded_bytes": 18790,
+        "thread": 174
+      },
+      {
+        "id": "174.109",
+        "path": "/railway_line_high,railway_text_km/14/14553/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 28752,
+        "send_ms": 1170.95,
+        "finish_ms": 1191.64,
+        "network_encoded_bytes": 28856,
+        "thread": 174
+      },
+      {
+        "id": "174.110",
+        "path": "/railway_line_high,railway_text_km/14/14551/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 15601,
+        "send_ms": 1171.43,
+        "finish_ms": 1192.82,
+        "network_encoded_bytes": 15705,
+        "thread": 174
+      },
+      {
+        "id": "174.111",
+        "path": "/railway_line_high,railway_text_km/14/14552/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 24007,
+        "send_ms": 1190.18,
+        "finish_ms": 1278.56,
+        "network_encoded_bytes": 24111,
+        "thread": 174
+      },
+      {
+        "id": "174.112",
+        "path": "/railway_line_high,railway_text_km/14/14553/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 20268,
+        "send_ms": 1190.96,
+        "finish_ms": 1278.81,
+        "network_encoded_bytes": 20372,
+        "thread": 174
+      },
+      {
+        "id": "174.113",
+        "path": "/railway_line_high,railway_text_km/14/14551/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 8788,
+        "send_ms": 1193.32,
+        "finish_ms": 1278.91,
+        "network_encoded_bytes": 8891,
+        "thread": 174
+      },
+      {
+        "id": "174.114",
+        "path": "/railway_line_high,railway_text_km/14/14552/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 31854,
+        "send_ms": 1193.96,
+        "finish_ms": 1279.06,
+        "network_encoded_bytes": 31958,
+        "thread": 174
+      },
+      {
+        "id": "174.118",
+        "path": "/railway_line_high,railway_text_km/14/14553/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4574,
+        "send_ms": 1293.07,
+        "finish_ms": 1312.27,
+        "network_encoded_bytes": 4677,
+        "thread": 174
+      },
+      {
+        "id": "174.119",
+        "path": "/railway_line_high,railway_text_km/14/14554/6450",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 9016,
+        "send_ms": 1294.02,
+        "finish_ms": 1313.51,
+        "network_encoded_bytes": 9119,
+        "thread": 174
+      },
+      {
+        "id": "174.120",
+        "path": "/railway_line_high,railway_text_km/14/14554/6451",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4603,
+        "send_ms": 1294.35,
+        "finish_ms": 1313.6,
+        "network_encoded_bytes": 4706,
+        "thread": 174
+      },
+      {
+        "id": "174.121",
+        "path": "/railway_line_high,railway_text_km/14/14554/6452",
+        "family": "rail",
+        "fixture_extra_ms": 0,
+        "size": 4753,
+        "send_ms": 1295.4,
+        "finish_ms": 1313.69,
+        "network_encoded_bytes": 4856,
+        "thread": 174
+      },
+      {
+        "id": "174.122",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1890,
+        "send_ms": 1312.82,
+        "finish_ms": 1333.94,
+        "network_encoded_bytes": 1993,
+        "thread": 174
+      },
+      {
+        "id": "174.123",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 4221,
+        "send_ms": 1314.03,
+        "finish_ms": 1335.18,
+        "network_encoded_bytes": 4324,
+        "thread": 174
+      },
+      {
+        "id": "174.124",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 4895,
+        "send_ms": 1314.42,
+        "finish_ms": 1336.21,
+        "network_encoded_bytes": 4998,
+        "thread": 174
+      },
+      {
+        "id": "174.125",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2632,
+        "send_ms": 1314.77,
+        "finish_ms": 1336.37,
+        "network_encoded_bytes": 2735,
+        "thread": 174
+      },
+      {
+        "id": "174.126",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 3648,
+        "send_ms": 1334.63,
+        "finish_ms": 1352.63,
+        "network_encoded_bytes": 3751,
+        "thread": 174
+      },
+      {
+        "id": "174.127",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 5036,
+        "send_ms": 1335.86,
+        "finish_ms": 1353.68,
+        "network_encoded_bytes": 5139,
+        "thread": 174
+      },
+      {
+        "id": "174.128",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14551/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2867,
+        "send_ms": 1336.67,
+        "finish_ms": 1354.92,
+        "network_encoded_bytes": 2970,
+        "thread": 174
+      },
+      {
+        "id": "174.129",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14552/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 5183,
+        "send_ms": 1337.14,
+        "finish_ms": 1355.07,
+        "network_encoded_bytes": 5286,
+        "thread": 174
+      },
+      {
+        "id": "174.130",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14553/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2236,
+        "send_ms": 1353.25,
+        "finish_ms": 1371.65,
+        "network_encoded_bytes": 2339,
+        "thread": 174
+      },
+      {
+        "id": "174.131",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6450",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 2704,
+        "send_ms": 1354.59,
+        "finish_ms": 1371.81,
+        "network_encoded_bytes": 2807,
+        "thread": 174
+      },
+      {
+        "id": "174.132",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6451",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1509,
+        "send_ms": 1355.38,
+        "finish_ms": 1373.61,
+        "network_encoded_bytes": 1612,
+        "thread": 174
+      },
+      {
+        "id": "174.133",
+        "path": "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/14/14554/6452",
+        "family": "station",
+        "fixture_extra_ms": 0,
+        "size": 1609,
+        "send_ms": 1355.95,
+        "finish_ms": 1373.75,
+        "network_encoded_bytes": 1712,
+        "thread": 174
+      }
+    ],
+    "worker_callbacks_before_both": [
+      [
+        "16405005617155569935",
+        174,
+        194,
+        342.75,
+        744.13,
+        745.1,
+        0.967,
+        ""
+      ],
+      [
+        "16405005617155569817",
+        174,
+        194,
+        496.69,
+        745.12,
+        751.02,
+        5.896,
+        ""
+      ],
+      [
+        "16405005617155569762",
+        174,
+        194,
+        679.5,
+        751.04,
+        751.07,
+        0.034,
+        ""
+      ],
+      [
+        "16405005617155569761",
+        174,
+        194,
+        679.58,
+        751.08,
+        751.09,
+        0.015,
+        ""
+      ],
+      [
+        "16405005617155569760",
+        174,
+        194,
+        679.61,
+        751.1,
+        751.11,
+        0.014,
+        ""
+      ],
+      [
+        "16405005617155569791",
+        174,
+        194,
+        679.74,
+        751.12,
+        751.13,
+        0.012,
+        ""
+      ],
+      [
+        "16405005617155569790",
+        174,
+        194,
+        679.77,
+        751.13,
+        751.16,
+        0.03,
+        ""
+      ],
+      [
+        "16405005617155569789",
+        174,
+        194,
+        679.79,
+        751.18,
+        751.19,
+        0.014,
+        ""
+      ],
+      [
+        "16405005617155569788",
+        174,
+        194,
+        679.99,
+        751.38,
+        751.41,
+        0.035,
+        ""
+      ],
+      [
+        "16405005617155569787",
+        174,
+        194,
+        680.01,
+        751.42,
+        751.45,
+        0.029,
+        ""
+      ],
+      [
+        "16405005617155569786",
+        174,
+        194,
+        680.02,
+        751.45,
+        751.47,
+        0.016,
+        ""
+      ],
+      [
+        "16405005617155569785",
+        174,
+        194,
+        680.04,
+        751.47,
+        751.57,
+        0.1,
+        ""
+      ],
+      [
+        "16405005617155570594",
+        174,
+        194,
+        696.28,
+        751.58,
+        751.66,
+        0.083,
+        ""
+      ],
+      [
+        "16405005617155570539",
+        174,
+        194,
+        735.07,
+        751.66,
+        751.7,
+        0.033,
+        ""
+      ],
+      [
+        "16405005617155570538",
+        174,
+        194,
+        735.13,
+        751.7,
+        751.73,
+        0.03,
+        ""
+      ],
+      [
+        "16405005617155570537",
+        174,
+        194,
+        735.15,
+        751.74,
+        751.75,
+        0.015,
+        ""
+      ],
+      [
+        "16405005617155570536",
+        174,
+        194,
+        735.17,
+        751.75,
+        751.76,
+        0.01,
+        ""
+      ],
+      [
+        "16405005617155570535",
+        174,
+        194,
+        735.27,
+        751.77,
+        751.78,
+        0.012,
+        ""
+      ],
+      [
+        "16405005617155570534",
+        174,
+        194,
+        735.3,
+        751.78,
+        751.8,
+        0.019,
+        ""
+      ],
+      [
+        "16405005617155570533",
+        174,
+        194,
+        735.32,
+        751.81,
+        751.82,
+        0.012,
+        ""
+      ],
+      [
+        "16405005617155570532",
+        174,
+        194,
+        735.34,
+        751.82,
+        751.84,
+        0.011,
+        ""
+      ],
+      [
+        "16405005617155570531",
+        174,
+        194,
+        735.36,
+        751.84,
+        751.85,
+        0.01,
+        ""
+      ],
+      [
+        "16405005617155570530",
+        174,
+        194,
+        735.38,
+        751.85,
+        751.98,
+        0.131,
+        ""
+      ],
+      [
+        "16405005617155570529",
+        174,
+        194,
+        735.44,
+        751.99,
+        752.0,
+        0.011,
+        ""
+      ],
+      [
+        "16405005617155570528",
+        174,
+        194,
+        735.49,
+        752.01,
+        752.02,
+        0.011,
+        ""
+      ],
+      [
+        "16405005617155570559",
+        174,
+        194,
+        735.52,
+        752.02,
+        752.03,
+        0.01,
+        ""
+      ],
+      [
+        "16405005617155570558",
+        174,
+        194,
+        735.55,
+        752.03,
+        752.04,
+        0.01,
+        ""
+      ],
+      [
+        "16405005617155570557",
+        174,
+        194,
+        735.58,
+        752.05,
+        752.06,
+        0.012,
+        ""
+      ],
+      [
+        "16405005617155570556",
+        174,
+        194,
+        735.61,
+        752.06,
+        752.1,
+        0.039,
+        ""
+      ],
+      [
+        "16405005617155570555",
+        174,
+        194,
+        735.64,
+        752.11,
+        752.12,
+        0.012,
+        ""
+      ],
+      [
+        "16405005617155570554",
+        174,
+        194,
+        735.66,
+        752.12,
+        752.14,
+        0.015,
+        ""
+      ],
+      [
+        "16405005617155570553",
+        174,
+        194,
+        735.68,
+        752.14,
+        752.15,
+        0.009,
+        ""
+      ],
+      [
+        "16405005617155570552",
+        174,
+        194,
+        735.79,
+        752.15,
+        752.17,
+        0.012,
+        ""
+      ],
+      [
+        "16405005617155570551",
+        174,
+        194,
+        735.88,
+        752.17,
+        752.18,
+        0.01,
+        ""
+      ],
+      [
+        "16405005617155570550",
+        174,
+        194,
+        735.9,
+        752.18,
+        752.19,
+        0.01,
+        ""
+      ],
+      [
+        "16405005617155570549",
+        174,
+        194,
+        735.93,
+        752.2,
+        752.21,
+        0.01,
+        ""
+      ],
+      [
+        "16405005617155570548",
+        174,
+        194,
+        735.95,
+        752.21,
+        752.22,
+        0.009,
+        ""
+      ],
+      [
+        "16405005617155570547",
+        174,
+        194,
+        736.0,
+        752.23,
+        752.24,
+        0.012,
+        ""
+      ],
+      [
+        "16405005617155570546",
+        174,
+        194,
+        736.05,
+        752.24,
+        752.25,
+        0.01,
+        ""
+      ],
+      [
+        "16405005617155570545",
+        174,
+        194,
+        736.12,
+        752.26,
+        752.27,
+        0.013,
+        ""
+      ],
+      [
+        "16405005617155570379",
+        174,
+        194,
+        759.49,
+        832.47,
+        832.51,
+        0.04,
+        ""
+      ],
+      [
+        "16405005617155570321",
+        174,
+        194,
+        836.01,
+        836.04,
+        836.27,
+        0.234,
+        ""
+      ],
+      [
+        "16405005617155570284",
+        174,
+        194,
+        836.18,
+        836.37,
+        836.38,
+        0.016,
+        ""
+      ],
+      [
+        "16405005617155570258",
+        174,
+        194,
+        840.03,
+        840.13,
+        840.17,
+        0.041,
+        ""
+      ],
+      [
+        "16405005617155570223",
+        174,
+        194,
+        840.17,
+        840.28,
+        840.3,
+        0.02,
+        ""
+      ],
+      [
+        "16405005617155570220",
+        174,
+        194,
+        840.23,
+        840.31,
+        840.32,
+        0.016,
+        ""
+      ],
+      [
+        "16405005617155570218",
+        174,
+        194,
+        840.28,
+        840.4,
+        840.42,
+        0.018,
+        ""
+      ],
+      [
+        "16405005617155570209",
+        174,
+        194,
+        840.48,
+        840.49,
+        840.5,
+        0.017,
+        ""
+      ],
+      [
+        "16405005617155570236",
+        174,
+        194,
+        840.53,
+        840.62,
+        840.65,
+        0.024,
+        ""
+      ],
+      [
+        "16405005617155570234",
+        174,
+        194,
+        840.61,
+        840.65,
+        840.67,
+        0.015,
+        ""
+      ],
+      [
+        "16405005617155570231",
+        174,
+        194,
+        840.67,
+        840.78,
+        840.8,
+        0.019,
+        ""
+      ],
+      [
+        "16405005617155570224",
+        174,
+        194,
+        840.83,
+        840.94,
+        840.97,
+        0.025,
+        ""
+      ],
+      [
+        "16405005617155570191",
+        174,
+        194,
+        840.88,
+        840.97,
+        840.99,
+        0.018,
+        ""
+      ],
+      [
+        "16405005617155570188",
+        174,
+        194,
+        840.95,
+        841.07,
+        841.09,
+        0.027,
+        ""
+      ],
+      [
+        "16405005617155570186",
+        174,
+        194,
+        840.99,
+        841.1,
+        841.12,
+        0.018,
+        ""
+      ],
+      [
+        "16405005617155570180",
+        174,
+        194,
+        841.12,
+        841.22,
+        841.24,
+        0.021,
+        ""
+      ],
+      [
+        "16405005617155570177",
+        174,
+        194,
+        841.16,
+        841.24,
+        841.25,
+        0.014,
+        ""
+      ],
+      [
+        "16405005617155570207",
+        174,
+        194,
+        841.2,
+        841.26,
+        841.27,
+        0.014,
+        ""
+      ],
+      [
+        "16405005617155570205",
+        174,
+        194,
+        841.23,
+        841.34,
+        841.36,
+        0.017,
+        ""
+      ],
+      [
+        "16405005617155569089",
+        174,
+        194,
+        843.92,
+        843.95,
+        844.02,
+        0.076,
+        ""
+      ],
+      [
+        "16405005617155569108",
+        174,
+        194,
+        844.18,
+        844.2,
+        844.22,
+        0.017,
+        ""
+      ],
+      [
+        "16405005617155569085",
+        174,
+        194,
+        844.48,
+        844.52,
+        844.54,
+        0.017,
+        ""
+      ],
+      [
+        "16405005617155569035",
+        174,
+        194,
+        844.81,
+        846.19,
+        846.23,
+        0.037,
+        ""
+      ],
+      [
+        "16405005617155568869",
+        174,
+        194,
+        878.75,
+        879.45,
+        879.56,
+        0.113,
+        ""
+      ],
+      [
+        "16405005617155568847",
+        174,
+        194,
+        879.63,
+        879.77,
+        879.79,
+        0.021,
+        ""
+      ],
+      [
+        "16405005617155568837",
+        174,
+        194,
+        879.85,
+        879.85,
+        879.87,
+        0.013,
+        ""
+      ],
+      [
+        "16405005617155568835",
+        174,
+        194,
+        879.86,
+        879.87,
+        879.88,
+        0.008,
+        ""
+      ],
+      [
+        "16405005617155568855",
+        174,
+        194,
+        880.06,
+        880.1,
+        880.12,
+        0.021,
+        ""
+      ],
+      [
+        "16405005617155568793",
+        174,
+        194,
+        896.68,
+        896.84,
+        896.96,
+        0.117,
+        ""
+      ],
+      [
+        "16405005617155568784",
+        174,
+        194,
+        897.94,
+        939.7,
+        939.78,
+        0.076,
+        ""
+      ],
+      [
+        "16405005617155568747",
+        174,
+        194,
+        898.84,
+        939.78,
+        939.8,
+        0.018,
+        ""
+      ],
+      [
+        "16405005617155568742",
+        174,
+        194,
+        901.53,
+        939.81,
+        939.82,
+        0.012,
+        ""
+      ],
+      [
+        "16405005617155568702",
+        174,
+        194,
+        936.31,
+        939.83,
+        939.84,
+        0.013,
+        ""
+      ],
+      [
+        "16405005617155568692",
+        174,
+        194,
+        936.92,
+        939.85,
+        939.86,
+        0.011,
+        ""
+      ],
+      [
+        "16405005617155568655",
+        174,
+        194,
+        937.61,
+        939.86,
+        939.87,
+        0.011,
+        ""
+      ],
+      [
+        "16405005617155568650",
+        174,
+        194,
+        938.71,
+        939.88,
+        939.89,
+        0.011,
+        ""
+      ],
+      [
+        "16405005617155569597",
+        174,
+        194,
+        998.81,
+        998.86,
+        999.34,
+        0.483,
+        ""
+      ],
+      [
+        "16405005617155569596",
+        174,
+        194,
+        998.84,
+        999.36,
+        999.39,
+        0.026,
+        ""
+      ],
+      [
+        "16405005617155569594",
+        174,
+        194,
+        998.88,
+        999.39,
+        999.41,
+        0.021,
+        ""
+      ],
+      [
+        "16405005617155569593",
+        174,
+        194,
+        998.9,
+        999.42,
+        999.43,
+        0.01,
+        ""
+      ],
+      [
+        "16405005617155569592",
+        174,
+        194,
+        998.95,
+        999.43,
+        999.46,
+        0.026,
+        ""
+      ],
+      [
+        "16405005617155569513",
+        174,
+        194,
+        1078.65,
+        1078.76,
+        1078.85,
+        0.089,
+        ""
+      ],
+      [
+        "16405005617155569532",
+        174,
+        194,
+        1082.28,
+        1083.05,
+        1083.1,
+        0.051,
+        ""
+      ],
+      [
+        "16405005617155569479",
+        174,
+        194,
+        1085.32,
+        1085.34,
+        1085.38,
+        0.04,
+        ""
+      ],
+      [
+        "16405005617155569489",
+        174,
+        194,
+        1087.82,
+        1087.84,
+        1087.88,
+        0.042,
+        ""
+      ],
+      [
+        "16405005617155569416",
+        174,
+        194,
+        1162.56,
+        1162.93,
+        1163.29,
+        0.353,
+        ""
+      ],
+      [
+        "16405005617155569415",
+        174,
+        194,
+        1162.79,
+        1163.3,
+        1163.37,
+        0.067,
+        ""
+      ],
+      [
+        "16405005617155569413",
+        174,
+        194,
+        1163.2,
+        1163.38,
+        1163.44,
+        0.063,
+        ""
+      ],
+      [
+        "16405005617155569409",
+        174,
+        194,
+        1163.46,
+        1186.9,
+        1187.09,
+        0.189,
+        ""
+      ],
+      [
+        "16405005617155569437",
+        174,
+        194,
+        1163.88,
+        1187.1,
+        1187.17,
+        0.074,
+        ""
+      ],
+      [
+        "16405005617155569434",
+        174,
+        194,
+        1164.17,
+        1187.18,
+        1188.29,
+        1.108,
+        ""
+      ],
+      [
+        "16405005617155569431",
+        174,
+        194,
+        1164.41,
+        1188.31,
+        1188.34,
+        0.031,
+        ""
+      ],
+      [
+        "16405005617155569428",
+        174,
+        194,
+        1164.88,
+        1188.35,
+        1188.4,
+        0.047,
+        ""
+      ],
+      [
+        "16405005617155569424",
+        174,
+        194,
+        1165.58,
+        1188.4,
+        1188.41,
+        0.008,
+        ""
+      ],
+      [
+        "16405005617155569387",
+        174,
+        194,
+        1165.83,
+        1188.41,
+        1188.42,
+        0.007,
+        ""
+      ],
+      [
+        "16405005617155569382",
+        174,
+        194,
+        1165.99,
+        1188.42,
+        1188.43,
+        0.008,
+        ""
+      ],
+      [
+        "16405005617155569381",
+        174,
+        194,
+        1165.99,
+        1188.43,
+        1188.44,
+        0.007,
+        ""
+      ],
+      [
+        "16405005617155569405",
+        174,
+        194,
+        1166.61,
+        1188.45,
+        1188.45,
+        0.007,
+        ""
+      ],
+      [
+        "16405005617155569364",
+        174,
+        194,
+        1170.14,
+        1188.46,
+        1188.46,
+        0.008,
+        ""
+      ],
+      [
+        "16405005617155569326",
+        174,
+        194,
+        1170.71,
+        1188.47,
+        1188.48,
+        0.008,
+        ""
+      ],
+      [
+        "16405005617155569321",
+        174,
+        194,
+        1171.24,
+        1188.48,
+        1188.49,
+        0.008,
+        ""
+      ],
+      [
+        "16405005617155569316",
+        174,
+        194,
+        1171.7,
+        1188.5,
+        1188.51,
+        0.009,
+        ""
+      ]
+    ],
+    "errors": []
+  }
+]
