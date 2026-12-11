@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261210-worker-hidden-1';
+import {SEARCH_API} from './map-model.mjs?v=20261211-canvas-station-copy-1';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
