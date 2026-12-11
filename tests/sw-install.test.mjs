@@ -1309,3 +1309,21 @@ for(const staleBytes of [false,true])test(`offline Canvas-first upgrade aliases 
   assert.equal(cache.has(scope+path),!staleBytes,'only verified CSS can be promoted to the untagged key');
   if(!staleBytes)assert.deepEqual(Buffer.from(await(await next.request(path)).arrayBuffer()),genuine);
 });
+
+test('station world-copy fix is available to returning and offline Canvas users',async()=>{
+ const previous='20261210-worker-hidden-1';
+ const version=readFileSync(new URL('../styles/index.html',import.meta.url),'utf8')
+   .match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
+ assert.notEqual(version,previous);
+ const path='vendor/flat-browser.js', url=new URL(path,scope).pathname;
+ const before="export const canvasBuild = 'previous';";
+ const after="export const canvasBuild = 'world-copy';";
+ const old=startWorker({version:previous,canvasEntry:true,assetBodies:new Map([[url,before]]),rejectExternal:true});
+ await bounded(old.lifecycle('install'));await old.lifecycle('activate');
+ const next=startWorker({version,canvasEntry:true,stores:old.stores,assetBodies:new Map([[url,after]]),rejectExternal:true});
+ await bounded(next.request('./',true));
+ assert.equal(await(await next.request(path+'?v='+version)).text(),after);
+ next.setOffline();
+ assert.equal(await(await next.request(path+'?v='+version)).text(),after);
+ assert.equal(await(await next.request(path+'?v='+previous)).text(),before);
+});

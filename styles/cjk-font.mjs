@@ -1,4 +1,4 @@
-import {RARE_HAN_FAMILY} from './rare-han.mjs?v=20261210-worker-hidden-1';
+import {RARE_HAN_FAMILY} from './rare-han.mjs?v=20261211-canvas-station-copy-1';
 // Which local font draws Han labels. Names mix scripts (a Simplified name in
 // the Traditional view, Hong Kong or Macao characters, Japanese kanji, rare
 // extension characters), and a font missing some of them makes the browser
