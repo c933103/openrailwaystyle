@@ -1,0 +1,287 @@
+{
+  "main": "4f2e4803469d08ae243ed7f8ce6a6d08403d1764",
+  "browser": "156.0.8078.4",
+  "baselineVendorSha256": "bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86",
+  "validationExperiment": "Non-ref addLayer uses source-specific context with original layer validator; ordinary and ref validation otherwise unchanged. Offline prototype only.",
+  "cold": [
+    {
+      "arm": "base",
+      "mode": "webgl",
+      "drawAndMeasureMs": 133.5,
+      "serializedAllStyleCalls": 21,
+      "firstAppPollMs": 1776.9,
+      "webGL": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "canvas": null,
+      "responses": 24,
+      "responseKeySignature": "f7d176148420b739de1ed9352631cf337332eba3116a9a72eb0fb95bb1ddfd66",
+      "errors": [],
+      "invalidInstalled": false,
+      "invalidMessages": [
+        "layers.fixture-invalid-missing-source: source \"nonexistent-tile-fixture\" not found",
+        "layers.fixture-invalid-paint.paint.line-width: number expected, string found"
+      ]
+    },
+    {
+      "arm": "scope",
+      "mode": "webgl",
+      "drawAndMeasureMs": 15.2,
+      "serializedAllStyleCalls": 4,
+      "firstAppPollMs": 931.8,
+      "webGL": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "canvas": null,
+      "responses": 24,
+      "responseKeySignature": "f7d176148420b739de1ed9352631cf337332eba3116a9a72eb0fb95bb1ddfd66",
+      "errors": [],
+      "invalidInstalled": false,
+      "invalidMessages": [
+        "layers.fixture-invalid-missing-source: source \"nonexistent-tile-fixture\" not found",
+        "layers.fixture-invalid-paint.paint.line-width: number expected, string found"
+      ]
+    },
+    {
+      "arm": "scope",
+      "mode": "webgl",
+      "drawAndMeasureMs": 16.5,
+      "serializedAllStyleCalls": 4,
+      "firstAppPollMs": 1149.8,
+      "webGL": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "canvas": null,
+      "responses": 24,
+      "responseKeySignature": "f7d176148420b739de1ed9352631cf337332eba3116a9a72eb0fb95bb1ddfd66",
+      "errors": [],
+      "invalidInstalled": false,
+      "invalidMessages": [
+        "layers.fixture-invalid-missing-source: source \"nonexistent-tile-fixture\" not found",
+        "layers.fixture-invalid-paint.paint.line-width: number expected, string found"
+      ]
+    },
+    {
+      "arm": "base",
+      "mode": "webgl",
+      "drawAndMeasureMs": 63.5,
+      "serializedAllStyleCalls": 21,
+      "firstAppPollMs": 969.2,
+      "webGL": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "canvas": null,
+      "responses": 24,
+      "responseKeySignature": "f7d176148420b739de1ed9352631cf337332eba3116a9a72eb0fb95bb1ddfd66",
+      "errors": [],
+      "invalidInstalled": false,
+      "invalidMessages": [
+        "layers.fixture-invalid-missing-source: source \"nonexistent-tile-fixture\" not found",
+        "layers.fixture-invalid-paint.paint.line-width: number expected, string found"
+      ]
+    },
+    {
+      "arm": "base",
+      "mode": "webgl",
+      "drawAndMeasureMs": 65.3,
+      "serializedAllStyleCalls": 21,
+      "firstAppPollMs": 965.7,
+      "webGL": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "canvas": null,
+      "responses": 24,
+      "responseKeySignature": "f7d176148420b739de1ed9352631cf337332eba3116a9a72eb0fb95bb1ddfd66",
+      "errors": [],
+      "invalidInstalled": false,
+      "invalidMessages": [
+        "layers.fixture-invalid-missing-source: source \"nonexistent-tile-fixture\" not found",
+        "layers.fixture-invalid-paint.paint.line-width: number expected, string found"
+      ]
+    },
+    {
+      "arm": "scope",
+      "mode": "webgl",
+      "drawAndMeasureMs": 15.5,
+      "serializedAllStyleCalls": 4,
+      "firstAppPollMs": 958,
+      "webGL": {
+        "rail": 3,
+        "station": 1,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "canvas": null,
+      "responses": 24,
+      "responseKeySignature": "f7d176148420b739de1ed9352631cf337332eba3116a9a72eb0fb95bb1ddfd66",
+      "errors": [],
+      "invalidInstalled": false,
+      "invalidMessages": [
+        "layers.fixture-invalid-missing-source: source \"nonexistent-tile-fixture\" not found",
+        "layers.fixture-invalid-paint.paint.line-width: number expected, string found"
+      ]
+    },
+    {
+      "arm": "scope",
+      "mode": "canvas",
+      "drawAndMeasureMs": null,
+      "serializedAllStyleCalls": null,
+      "firstAppPollMs": 800.7,
+      "webGL": null,
+      "canvas": {
+        "t": 794.1999999955297,
+        "rail": 3,
+        "station": 1,
+        "text": 3
+      },
+      "responses": 24,
+      "responseKeySignature": "f7d176148420b739de1ed9352631cf337332eba3116a9a72eb0fb95bb1ddfd66",
+      "errors": [],
+      "invalidInstalled": null,
+      "invalidMessages": null
+    },
+    {
+      "arm": "base",
+      "mode": "canvas",
+      "drawAndMeasureMs": null,
+      "serializedAllStyleCalls": null,
+      "firstAppPollMs": 556.1,
+      "webGL": null,
+      "canvas": {
+        "t": 552.6000000014901,
+        "rail": 3,
+        "station": 1,
+        "text": 3
+      },
+      "responses": 24,
+      "responseKeySignature": "f7d176148420b739de1ed9352631cf337332eba3116a9a72eb0fb95bb1ddfd66",
+      "errors": [],
+      "invalidInstalled": null,
+      "invalidMessages": null
+    }
+  ],
+  "pairs": [
+    {
+      "pair": [
+        0,
+        1
+      ],
+      "pixels": 614400,
+      "changedPixels": 0
+    },
+    {
+      "pair": [
+        2,
+        3
+      ],
+      "pixels": 614400,
+      "changedPixels": 0
+    },
+    {
+      "pair": [
+        4,
+        5
+      ],
+      "pixels": 614400,
+      "changedPixels": 0
+    },
+    {
+      "pair": [
+        6,
+        7
+      ],
+      "pixels": 614400,
+      "changedPixels": 0
+    }
+  ],
+  "overlayLayerCount": 17,
+  "featureTests": [
+    {
+      "arm": "scope",
+      "savedGeometry": "LineString",
+      "savedAndRestoredVertices": 3,
+      "drawingAndMeasureVisibleBeforeAndAfter": true,
+      "sameSourceDataAndLayerOrder": true,
+      "sameMeasureText": true,
+      "installDrawSpans": [
+        [
+          16.4,
+          4
+        ],
+        [
+          0.1,
+          0
+        ]
+      ]
+    },
+    {
+      "arm": "base",
+      "savedGeometry": "LineString",
+      "savedAndRestoredVertices": 3,
+      "drawingAndMeasureVisibleBeforeAndAfter": true,
+      "sameSourceDataAndLayerOrder": true,
+      "sameMeasureText": true,
+      "installDrawSpans": [
+        [
+          73.5,
+          21
+        ],
+        [
+          0.0,
+          0
+        ]
+      ]
+    }
+  ]
+}
