@@ -1,0 +1,1 @@
+{"covered":8,"assertions":"same selected decoder, arguments, short-circuit order and one-time selection; nothing read before first decode"}
