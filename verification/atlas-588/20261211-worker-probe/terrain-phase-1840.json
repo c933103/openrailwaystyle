@@ -1,0 +1,551 @@
+{
+  "arm": {
+    "eager": {
+      "terrainRequests": [
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29105/12903.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29106/12903.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29105/12902.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29106/12902.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/13/7276/3225.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29104/12902.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29104/12903.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29104/12904.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29105/12904.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29106/12904.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29107/12902.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29107/12903.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29107/12904.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29104/12901.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29105/12901.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29106/12901.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29107/12901.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/10/909/402.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/10/910/402.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/10/909/403.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/10/910/403.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/13/7276/3226.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/8/227/100.png",
+          765
+        ]
+      ],
+      "milestones": [
+        {
+          "name": "cold",
+          "begin": 0,
+          "first": {
+            "now": 2302.699999999255,
+            "fragment": "",
+            "web": {
+              "rail": 267,
+              "station": 8,
+              "tokyo": true,
+              "zoom": 15.15,
+              "centre": {
+                "lng": 139.76699888706207,
+                "lat": 35.68020222298844
+              },
+              "isMoving": false,
+              "tilesLoaded": false
+            },
+            "frameCount": 44,
+            "reliefLayers": [
+              [
+                "terrain-relief",
+                "none"
+              ]
+            ],
+            "ready": "true",
+            "canvases": [
+              "maplibregl-canvas"
+            ],
+            "saved": [
+              [
+                "atlas_view",
+                "{\"c\":[139.767,35.6802],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+              ]
+            ],
+            "inspector": false
+          },
+          "polls": 6,
+          "settled": {
+            "now": 2655.300000000745,
+            "fragment": "",
+            "web": {
+              "rail": 267,
+              "station": 8,
+              "tokyo": true,
+              "zoom": 15.15,
+              "centre": {
+                "lng": 139.76699888706207,
+                "lat": 35.68020222298844
+              },
+              "isMoving": false,
+              "tilesLoaded": false
+            },
+            "frameCount": 66,
+            "reliefLayers": [
+              [
+                "terrain-relief",
+                "none"
+              ]
+            ],
+            "ready": "true",
+            "canvases": [
+              "maplibregl-canvas"
+            ],
+            "saved": [
+              [
+                "atlas_view",
+                "{\"c\":[139.767,35.6802],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+              ]
+            ],
+            "inspector": false
+          }
+        },
+        {
+          "name": "relief-on",
+          "begin": 0,
+          "first": {
+            "now": 1660.2999999970198,
+            "fragment": "",
+            "web": {
+              "rail": 267,
+              "station": 8,
+              "tokyo": true,
+              "zoom": 15.15,
+              "centre": {
+                "lng": 139.767,
+                "lat": 35.6802
+              },
+              "isMoving": false,
+              "tilesLoaded": false
+            },
+            "frameCount": 47,
+            "reliefLayers": [
+              [
+                "terrain-relief",
+                "visible"
+              ]
+            ],
+            "ready": "true",
+            "canvases": [
+              "maplibregl-canvas"
+            ],
+            "saved": [
+              [
+                "atlas_view",
+                "{\"c\":[139.767,35.6802],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+              ]
+            ],
+            "inspector": false
+          },
+          "polls": 1,
+          "settled": {
+            "now": 2045.3999999985099,
+            "fragment": "",
+            "web": {
+              "rail": 267,
+              "station": 8,
+              "tokyo": true,
+              "zoom": 15.15,
+              "centre": {
+                "lng": 139.767,
+                "lat": 35.6802
+              },
+              "isMoving": false,
+              "tilesLoaded": false
+            },
+            "frameCount": 69,
+            "reliefLayers": [
+              [
+                "terrain-relief",
+                "visible"
+              ]
+            ],
+            "ready": "true",
+            "canvases": [
+              "maplibregl-canvas"
+            ],
+            "saved": [
+              [
+                "atlas_view",
+                "{\"c\":[139.767,35.6802],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+              ]
+            ],
+            "inspector": false
+          }
+        }
+      ],
+      "screens": {
+        "cold": "142be29020ce668fe2b55b83971c6ee0cd03b31281ab935556994566363261bd",
+        "relief-on": "0e486b74dc04f4d70e0e328e7b1ccaedad4fac608d534951b347fdc33493fd63"
+      }
+    },
+    "lazy": {
+      "terrainRequests": [
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29105/12903.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29106/12903.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29105/12902.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29106/12902.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/13/7276/3225.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29104/12902.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29104/12903.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29104/12904.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29105/12904.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29106/12904.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29107/12902.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29107/12903.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29107/12904.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29104/12901.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29105/12901.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29106/12901.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/15/29107/12901.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/10/909/402.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/10/910/402.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/10/909/403.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/10/910/403.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/13/7276/3226.png",
+          765
+        ],
+        [
+          "relief-on",
+          "/elevation-tiles-prod/terrarium/8/227/100.png",
+          765
+        ]
+      ],
+      "milestones": [
+        {
+          "name": "cold",
+          "begin": 0,
+          "first": {
+            "now": 1606.300000000745,
+            "fragment": "",
+            "web": {
+              "rail": 267,
+              "station": 4,
+              "tokyo": true,
+              "zoom": 15.15,
+              "centre": {
+                "lng": 139.76699888706207,
+                "lat": 35.68020222298844
+              },
+              "isMoving": false,
+              "tilesLoaded": false
+            },
+            "frameCount": 27,
+            "reliefLayers": [
+              [
+                "terrain-relief",
+                "none"
+              ]
+            ],
+            "ready": "true",
+            "canvases": [
+              "maplibregl-canvas"
+            ],
+            "saved": [
+              [
+                "atlas_view",
+                "{\"c\":[139.767,35.6802],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+              ]
+            ],
+            "inspector": false
+          },
+          "polls": 5,
+          "settled": {
+            "now": 1975.0999999977648,
+            "fragment": "",
+            "web": {
+              "rail": 267,
+              "station": 8,
+              "tokyo": true,
+              "zoom": 15.15,
+              "centre": {
+                "lng": 139.76699888706207,
+                "lat": 35.68020222298844
+              },
+              "isMoving": false,
+              "tilesLoaded": false
+            },
+            "frameCount": 49,
+            "reliefLayers": [
+              [
+                "terrain-relief",
+                "none"
+              ]
+            ],
+            "ready": "true",
+            "canvases": [
+              "maplibregl-canvas"
+            ],
+            "saved": [
+              [
+                "atlas_view",
+                "{\"c\":[139.767,35.6802],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+              ]
+            ],
+            "inspector": false
+          }
+        },
+        {
+          "name": "relief-on",
+          "begin": 0,
+          "first": {
+            "now": 1542,
+            "fragment": "",
+            "web": {
+              "rail": 267,
+              "station": 8,
+              "tokyo": true,
+              "zoom": 15.15,
+              "centre": {
+                "lng": 139.767,
+                "lat": 35.6802
+              },
+              "isMoving": false,
+              "tilesLoaded": false
+            },
+            "frameCount": 47,
+            "reliefLayers": [
+              [
+                "terrain-relief",
+                "visible"
+              ]
+            ],
+            "ready": "true",
+            "canvases": [
+              "maplibregl-canvas"
+            ],
+            "saved": [
+              [
+                "atlas_view",
+                "{\"c\":[139.767,35.6802],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+              ]
+            ],
+            "inspector": false
+          },
+          "polls": 1,
+          "settled": {
+            "now": 1899.2000000029802,
+            "fragment": "",
+            "web": {
+              "rail": 267,
+              "station": 8,
+              "tokyo": true,
+              "zoom": 15.15,
+              "centre": {
+                "lng": 139.767,
+                "lat": 35.6802
+              },
+              "isMoving": false,
+              "tilesLoaded": false
+            },
+            "frameCount": 67,
+            "reliefLayers": [
+              [
+                "terrain-relief",
+                "visible"
+              ]
+            ],
+            "ready": "true",
+            "canvases": [
+              "maplibregl-canvas"
+            ],
+            "saved": [
+              [
+                "atlas_view",
+                "{\"c\":[139.767,35.6802],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+              ]
+            ],
+            "inspector": false
+          }
+        }
+      ],
+      "screens": {
+        "cold": "f27f80b31ddb902af778a9d78447d35c0f13ecd1e222b7bb5bfc030b4540b4bc",
+        "relief-on": "0e486b74dc04f4d70e0e328e7b1ccaedad4fac608d534951b347fdc33493fd63"
+      }
+    }
+  },
+  "betweenArmsPixelDiff": {
+    "cold": 2757,
+    "relief-on": 0
+  },
+  "harnessCorrection": "Set phase='relief-on' immediately before changing URL and reloading; original ledger left every request stamped cold."
+}
