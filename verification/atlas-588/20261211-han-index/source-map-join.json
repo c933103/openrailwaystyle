@@ -1,0 +1,82 @@
+[
+  {
+    "name": "_",
+    "generatedLine": 2,
+    "generatedColumn": 21554,
+    "source": "instrumented/styles/request-pool.mjs",
+    "sourceLine": 47,
+    "originalName": null
+  },
+  {
+    "name": "k",
+    "generatedLine": 2,
+    "generatedColumn": 21687,
+    "source": "instrumented/styles/request-pool.mjs",
+    "sourceLine": 51,
+    "originalName": "send"
+  },
+  {
+    "name": "R",
+    "generatedLine": 2,
+    "generatedColumn": 23586,
+    "source": "instrumented/styles/request-pool.mjs",
+    "sourceLine": 121,
+    "originalName": "get"
+  },
+  {
+    "name": "U1",
+    "generatedLine": 2,
+    "generatedColumn": 354932,
+    "source": "instrumented/styles/han-region.mjs",
+    "sourceLine": 17,
+    "originalName": "index"
+  },
+  {
+    "name": "o",
+    "generatedLine": 2,
+    "generatedColumn": 354973,
+    "source": "instrumented/styles/han-region.mjs",
+    "sourceLine": 19,
+    "originalName": null
+  },
+  {
+    "name": "a",
+    "generatedLine": 2,
+    "generatedColumn": 355025,
+    "source": "instrumented/styles/han-region.mjs",
+    "sourceLine": 21,
+    "originalName": null
+  },
+  {
+    "name": "A3",
+    "generatedLine": 2,
+    "generatedColumn": 356516,
+    "source": "instrumented/styles/han-region.mjs",
+    "sourceLine": 76,
+    "originalName": "hanRegion"
+  },
+  {
+    "name": "P5",
+    "generatedLine": 2,
+    "generatedColumn": 362657,
+    "source": "instrumented/styles/tile-labels.mjs",
+    "sourceLine": 90,
+    "originalName": "locate"
+  },
+  {
+    "name": "P3",
+    "generatedLine": 2,
+    "generatedColumn": 362739,
+    "source": "instrumented/styles/tile-labels.mjs",
+    "sourceLine": 96,
+    "originalName": "locateFeatures"
+  },
+  {
+    "name": "R",
+    "generatedLine": 2,
+    "generatedColumn": 371825,
+    "source": "instrumented/styles/tile-labels.mjs",
+    "sourceLine": 461,
+    "originalName": "stationTile"
+  }
+]

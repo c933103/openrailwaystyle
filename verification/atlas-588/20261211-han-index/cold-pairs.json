@@ -1,0 +1,159 @@
+{
+  "requests": 40,
+  "payload_bytes": 272358,
+  "ledger_hash": "d413a53c7bed50e9a642a6e30dc99559c22b4a38ac7c2c833f8e94d90652d56a",
+  "results": [
+    {
+      "renderer": "canvas",
+      "arm": "ctl1",
+      "first_both": {
+        "previous_ms": 1965.51,
+        "witness_ms": 1998.84,
+        "capture_event_ms": 2549.07
+      },
+      "settled_pixel_witness_similarity": {
+        "rail": 0.983,
+        "station": 1.0
+      },
+      "index_build": [
+        {
+          "kind": "zones",
+          "elapsed_ms": 87.9
+        }
+      ]
+    },
+    {
+      "renderer": "webgl",
+      "arm": "ctl1",
+      "first_both": {
+        "previous_ms": 1551.53,
+        "witness_ms": 1601.53,
+        "capture_event_ms": 1852.09
+      },
+      "settled_pixel_witness_similarity": {
+        "rail": 0.979,
+        "station": 1.0
+      },
+      "index_build": [
+        {
+          "kind": "zones",
+          "elapsed_ms": 73.6
+        }
+      ]
+    },
+    {
+      "renderer": "canvas",
+      "arm": "lazy1",
+      "first_both": {
+        "previous_ms": 1951.34,
+        "witness_ms": 1984.67,
+        "capture_event_ms": 2564.99
+      },
+      "settled_pixel_witness_similarity": {
+        "rail": 0.983,
+        "station": 1.0
+      },
+      "index_build": [
+        {
+          "kind": "zones",
+          "elapsed_ms": 26.2
+        }
+      ]
+    },
+    {
+      "renderer": "webgl",
+      "arm": "lazy1",
+      "first_both": {
+        "previous_ms": 1505.67,
+        "witness_ms": 1539.0,
+        "capture_event_ms": 1824.07
+      },
+      "settled_pixel_witness_similarity": {
+        "rail": 0.979,
+        "station": 1.0
+      },
+      "index_build": [
+        {
+          "kind": "zones",
+          "elapsed_ms": 26.9
+        }
+      ]
+    },
+    {
+      "renderer": "canvas",
+      "arm": "lazy2",
+      "first_both": {
+        "previous_ms": 1785.78,
+        "witness_ms": 1802.44,
+        "capture_event_ms": 1925.7
+      },
+      "settled_pixel_witness_similarity": {
+        "rail": 0.983,
+        "station": 1.0
+      },
+      "index_build": [
+        {
+          "kind": "zones",
+          "elapsed_ms": 21.3
+        }
+      ]
+    },
+    {
+      "renderer": "webgl",
+      "arm": "lazy2",
+      "first_both": {
+        "previous_ms": 1400.09,
+        "witness_ms": 1450.09,
+        "capture_event_ms": 1657.02
+      },
+      "settled_pixel_witness_similarity": {
+        "rail": 0.979,
+        "station": 1.0
+      },
+      "index_build": [
+        {
+          "kind": "zones",
+          "elapsed_ms": 31.5
+        }
+      ]
+    },
+    {
+      "renderer": "canvas",
+      "arm": "ctl2",
+      "first_both": {
+        "previous_ms": 2124.49,
+        "witness_ms": 2174.48,
+        "capture_event_ms": 3117.18
+      },
+      "settled_pixel_witness_similarity": {
+        "rail": 0.984,
+        "station": 1.0
+      },
+      "index_build": [
+        {
+          "kind": "zones",
+          "elapsed_ms": 77.4
+        }
+      ]
+    },
+    {
+      "renderer": "webgl",
+      "arm": "ctl2",
+      "first_both": {
+        "previous_ms": 1589.21,
+        "witness_ms": 1639.21,
+        "capture_event_ms": 1879.99
+      },
+      "settled_pixel_witness_similarity": {
+        "rail": 0.979,
+        "station": 1.0
+      },
+      "index_build": [
+        {
+          "kind": "zones",
+          "elapsed_ms": 65.7
+        }
+      ]
+    }
+  ]
+}
