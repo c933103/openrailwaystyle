@@ -1,0 +1,180 @@
+{
+  "main2": {
+    "browser": "157.0",
+    "seam": true,
+    "candidate": false,
+    "noName": false,
+    "pending": {
+      "seq": 11,
+      "marks": [
+        "SeamOther",
+        "SeamProvider"
+      ],
+      "c": "-179.85,12.159999999999997"
+    },
+    "admitted": {
+      "seq": 12,
+      "marks": [
+        "SeamOther",
+        "SeamProvider",
+        "SeamHub"
+      ],
+      "c": "-179.85,12.159999999999997"
+    },
+    "panned": {
+      "seq": 13,
+      "marks": [
+        "SeamOther",
+        "SeamProvider",
+        "SeamHub"
+      ],
+      "c": "-179.1737121752866,12.159999999999997"
+    },
+    "zoomed": {
+      "seq": 15,
+      "marks": [
+        "SeamOther",
+        "SeamProvider"
+      ],
+      "c": "-179.1737121752866,12.159999999999997"
+    },
+    "tiles": 39
+  },
+  "candidate-final": {
+    "browser": "157.0",
+    "seam": true,
+    "candidate": true,
+    "noName": false,
+    "pending": {
+      "seq": 12,
+      "marks": [
+        "SeamOther",
+        "SeamProvider"
+      ],
+      "c": "-179.85,12.159999999999997"
+    },
+    "admitted": {
+      "seq": 13,
+      "marks": [
+        "SeamOther",
+        "SeamHub"
+      ],
+      "c": "-179.85,12.159999999999997"
+    },
+    "panned": {
+      "seq": 14,
+      "marks": [
+        "SeamOther",
+        "SeamHub"
+      ],
+      "c": "-179.1737121752866,12.159999999999997"
+    },
+    "zoomed": {
+      "seq": 18,
+      "marks": [
+        "SeamOther",
+        "SeamProvider"
+      ],
+      "c": "-179.1737121752866,12.159999999999997"
+    },
+    "tiles": 39
+  },
+  "inland-final": {
+    "browser": "157.0",
+    "seam": false,
+    "candidate": true,
+    "noName": false,
+    "pending": {
+      "seq": 11,
+      "marks": [
+        "SeamOther",
+        "SeamProvider"
+      ],
+      "c": "16.149999999999977,12.159999999999997"
+    },
+    "admitted": {
+      "seq": 12,
+      "marks": [
+        "SeamOther",
+        "SeamHub"
+      ],
+      "c": "16.149999999999977,12.159999999999997"
+    },
+    "panned": {
+      "seq": 13,
+      "marks": [
+        "SeamOther",
+        "SeamHub"
+      ],
+      "c": "16.826287824713347,12.159999999999997"
+    },
+    "zoomed": {
+      "seq": 16,
+      "marks": [
+        "SeamOther",
+        "SeamProvider"
+      ],
+      "c": "16.826287824713347,12.159999999999997"
+    },
+    "tiles": 39
+  },
+  "failed-final": {
+    "browser": "157.0",
+    "seam": true,
+    "candidate": true,
+    "noName": true,
+    "pending": {
+      "seq": 13,
+      "marks": [
+        "SeamOther",
+        "SeamProvider"
+      ],
+      "c": "-179.85,12.159999999999997"
+    },
+    "failedName": {
+      "seq": 14,
+      "marks": [
+        "SeamOther",
+        "SeamProvider"
+      ],
+      "c": "-179.1737121752866,12.159999999999997"
+    },
+    "tiles": 24
+  },
+  "shell": {
+    "browser": "Playwright-pinned Firefox, native worker",
+    "worker": "daf6b42ff5bbb2ea034897adcf047283a688e240a5d621235f1858775349863e",
+    "before": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+    "after": "9c318cbb00272995d394c305c99061d2a681d8dd1626d2f5469886860c9dd54c",
+    "rows": [
+      {
+        "case": "same token",
+        "fresh": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+        "offlineCurrent": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+        "offlineOldTab": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+        "bundleRequests": [
+          {
+            "published": false,
+            "path": "/vendor/flat-browser.js?v=20261210-worker-hidden-1"
+          }
+        ]
+      },
+      {
+        "case": "new token",
+        "fresh": "9c318cbb00272995d394c305c99061d2a681d8dd1626d2f5469886860c9dd54c",
+        "offlineCurrent": "9c318cbb00272995d394c305c99061d2a681d8dd1626d2f5469886860c9dd54c",
+        "offlineOldTab": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+        "bundleRequests": [
+          {
+            "published": false,
+            "path": "/vendor/flat-browser.js?v=20261210-worker-hidden-1"
+          },
+          {
+            "published": true,
+            "path": "/vendor/flat-browser.js?v=20261211-canvas-station-copy-1"
+          }
+        ]
+      }
+    ]
+  }
+}
