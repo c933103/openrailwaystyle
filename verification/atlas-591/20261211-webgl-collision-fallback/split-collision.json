@@ -1,0 +1,381 @@
+{
+  "browser": "156.0.8078.4",
+  "split": true,
+  "pending": {
+    "zoom": 6.7,
+    "center": [
+      106.8838584,
+      47.9081991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-stationLow-normal-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": false,
+    "obstacle": 0,
+    "dots": [
+      [
+        "station-major-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "initial": {
+    "zoom": 6.7,
+    "center": [
+      106.8838584,
+      47.9081991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-major-3-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": true,
+    "obstacle": 0,
+    "dots": [
+      [
+        "station-major-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "panned": {
+    "zoom": 6.85,
+    "center": [
+      107.07385839999999,
+      47.9681991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-major-3-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": true,
+    "obstacle": 0,
+    "dots": [
+      [
+        "station-major-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "occupied": {
+    "zoom": 6.85,
+    "center": [
+      107.07385839999999,
+      47.9681991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-stationLow-normal-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": true,
+    "obstacle": 1,
+    "dots": [
+      [
+        "station-major-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "sourceFilterNegative": {
+    "zoom": 6.85,
+    "center": [
+      107.07385839999999,
+      47.9681991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-stationLow-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": true,
+    "obstacle": 1,
+    "dots": [
+      [
+        "station-major-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "providerRestored": {
+    "zoom": 6.85,
+    "center": [
+      107.07385839999999,
+      47.9681991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-stationLow-normal-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": true,
+    "obstacle": 1,
+    "dots": [
+      [
+        "station-major-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "unoccupied": {
+    "zoom": 6.85,
+    "center": [
+      107.07385839999999,
+      47.9681991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-major-3-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": true,
+    "obstacle": 0,
+    "dots": [
+      [
+        "station-major-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "curatedHidden": {
+    "zoom": 6.85,
+    "center": [
+      107.07385839999999,
+      47.9681991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-stationLow-normal-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": true,
+    "obstacle": 0,
+    "dots": [
+      [
+        "station-major-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "restored": {
+    "zoom": 6.85,
+    "center": [
+      107.07385839999999,
+      47.9681991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-major-3-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationLow-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": true,
+    "obstacle": 0,
+    "dots": [
+      [
+        "station-major-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "handoff": {
+    "zoom": 7.1,
+    "center": [
+      107.07385839999999,
+      47.9681991
+    ],
+    "renderer": "maplibregl-canvas",
+    "rows": [
+      [
+        "station-stationMed-normal-names",
+        "node-566997277",
+        "en",
+        "Station Sample"
+      ],
+      [
+        "station-stationMed-normal-names",
+        "way-566997277",
+        "en",
+        "Station Sample"
+      ]
+    ],
+    "curatedSourceEligible": false,
+    "obstacle": 0,
+    "dots": [
+      [
+        "station-stationMed-dots",
+        "node-566997277"
+      ],
+      [
+        "station-stationMed-dots",
+        "way-566997277"
+      ]
+    ],
+    "source": true
+  },
+  "tiles": 43,
+  "stationWire": [
+    {
+      "layer": "standard_railway_text_stations",
+      "z": 8,
+      "x": 204,
+      "y": 89
+    }
+  ]
+}
