@@ -1,0 +1,15 @@
+exact-held	10	7	0	49		G
+verified-exact-seam	11	9	0	54		G
+placement-held	8	6	0	49		G
+placement-warm	9	4	0	43		G
+low-only-exact	10	8	0	38		G
+verified-overlap	12	0	0	49	R	R
+tier-held	12	0	0	49	R	G
+tier-held-seam	11	0	0	54	R	G
+tier-warm	15	0	0	43	R	G
+tier-return	27	0	0	59	R	R
+tier-collision	29	0	0	59	R	R
+tier-failed	10	0	0	27	R	R
+tier-failed-seam	12	0	0	33	R	R
+low-only-tier	13	0	0	38	B	G
+candidateFrames 129
