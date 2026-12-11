@@ -1,0 +1,2303 @@
+{
+  "exactMain": "4f2e4803469d08ae243ed7f8ce6a6d08403d1764",
+  "reconciledDensityTree": "acc1ed52e80331e4200d1e5eb2e81c2c3f90a419",
+  "fixture": "Loopback healthy medium tiles, unavailable world archive; grey, red and blue 1.75 CSS px controlled rail, two backdrops, four CSS alignments, matched rail-only pixels; WebGL Chromium Headless Shell 156.0.8078.4 DPR1. Pixel delta is not a human-legibility standard. Both treatments same nominal marker diameter. No Canvas or upstream provider traffic.",
+  "summary": {
+    "grey-hollow": {
+      "None": {
+        "min": 18,
+        "max": 238,
+        "passingGt42": 6,
+        "trials": 8
+      },
+      "0": {
+        "min": 2,
+        "max": 27,
+        "passingGt42": 0,
+        "trials": 8
+      },
+      "2.5": {
+        "min": 18,
+        "max": 238,
+        "passingGt42": 6,
+        "trials": 8
+      }
+    },
+    "grey-dual": {
+      "None": {
+        "min": 3,
+        "max": 328,
+        "passingGt42": 5,
+        "trials": 8
+      },
+      "0": {
+        "min": 27,
+        "max": 99,
+        "passingGt42": 4,
+        "trials": 8
+      },
+      "2.5": {
+        "min": 3,
+        "max": 328,
+        "passingGt42": 5,
+        "trials": 8
+      }
+    },
+    "red-hollow": {
+      "None": {
+        "min": 18,
+        "max": 238,
+        "passingGt42": 6,
+        "trials": 8
+      },
+      "0": {
+        "min": 25,
+        "max": 180,
+        "passingGt42": 6,
+        "trials": 8
+      },
+      "2.5": {
+        "min": 18,
+        "max": 238,
+        "passingGt42": 6,
+        "trials": 8
+      }
+    },
+    "red-dual": {
+      "None": {
+        "min": 3,
+        "max": 328,
+        "passingGt42": 5,
+        "trials": 8
+      },
+      "0": {
+        "min": 21,
+        "max": 236,
+        "passingGt42": 6,
+        "trials": 8
+      },
+      "2.5": {
+        "min": 3,
+        "max": 328,
+        "passingGt42": 5,
+        "trials": 8
+      }
+    },
+    "blue-hollow": {
+      "None": {
+        "min": 18,
+        "max": 238,
+        "passingGt42": 6,
+        "trials": 8
+      },
+      "0": {
+        "min": 13,
+        "max": 103,
+        "passingGt42": 4,
+        "trials": 8
+      },
+      "2.5": {
+        "min": 18,
+        "max": 238,
+        "passingGt42": 6,
+        "trials": 8
+      }
+    },
+    "blue-dual": {
+      "None": {
+        "min": 3,
+        "max": 328,
+        "passingGt42": 5,
+        "trials": 8
+      },
+      "0": {
+        "min": 18,
+        "max": 137,
+        "passingGt42": 6,
+        "trials": 8
+      },
+      "2.5": {
+        "min": 3,
+        "max": 328,
+        "passingGt42": 5,
+        "trials": 8
+      }
+    }
+  },
+  "results": {
+    "grey-hollow": {
+      "dense-0-0-paper-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 38,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0-paper-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": 8,
+        "railMax": 299,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0-paper-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 38,
+        "contrastMaxOnRail": 0,
+        "railMax": 341,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0-dark-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 18,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0-dark-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 2,
+        "contrastMaxOnRail": 2,
+        "railMax": 198,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0-dark-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 18,
+        "contrastMaxOnRail": 0,
+        "railMax": 225,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0-paper-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 100,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 23,
+        "contrastMaxOnRail": 23,
+        "railMax": 299,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 100,
+        "contrastMaxOnRail": 0,
+        "railMax": 341,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0-dark-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 47,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 5,
+        "contrastMaxOnRail": 5,
+        "railMax": 198,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 47,
+        "contrastMaxOnRail": 0,
+        "railMax": 225,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0-0.48-paper-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 137,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 16,
+        "contrastMaxOnRail": 16,
+        "railMax": 341,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 137,
+        "contrastMaxOnRail": 0,
+        "railMax": 299,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0.48-dark-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 65,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 16,
+        "contrastMaxOnRail": 16,
+        "railMax": 225,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 65,
+        "contrastMaxOnRail": 0,
+        "railMax": 198,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-paper-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 27,
+        "contrastMaxOnRail": 27,
+        "railMax": 341,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": 0,
+        "railMax": 299,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-dark-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 112,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 27,
+        "contrastMaxOnRail": 27,
+        "railMax": 225,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 112,
+        "contrastMaxOnRail": 0,
+        "railMax": 198,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      }
+    },
+    "grey-dual": {
+      "dense-0-0-paper-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 68,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0-paper-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 33,
+        "contrastMaxOnRail": 33,
+        "railMax": 299,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0-paper-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 68,
+        "contrastMaxOnRail": 0,
+        "railMax": 341,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0-dark-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 3,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0-dark-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 27,
+        "contrastMaxOnRail": 27,
+        "railMax": 198,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0-dark-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 3,
+        "contrastMaxOnRail": 0,
+        "railMax": 225,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0-paper-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 175,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 86,
+        "contrastMaxOnRail": 86,
+        "railMax": 299,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 175,
+        "contrastMaxOnRail": 0,
+        "railMax": 341,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0-dark-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 66,
+        "contrastMaxOnRail": 66,
+        "railMax": 198,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": 0,
+        "railMax": 225,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0-0.48-paper-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 99,
+        "contrastMaxOnRail": 99,
+        "railMax": 341,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": 0,
+        "railMax": 299,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0.48-dark-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 99,
+        "contrastMaxOnRail": 99,
+        "railMax": 225,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": 0,
+        "railMax": 198,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-paper-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 328,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 39,
+        "contrastMaxOnRail": 39,
+        "railMax": 341,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 328,
+        "contrastMaxOnRail": 0,
+        "railMax": 299,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-dark-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 150,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 39,
+        "contrastMaxOnRail": 39,
+        "railMax": 225,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 150,
+        "contrastMaxOnRail": 0,
+        "railMax": 198,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      }
+    },
+    "red-hollow": {
+      "dense-0-0-paper-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 38,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0-paper-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 25,
+        "contrastMaxOnRail": 25,
+        "railMax": 392,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0-paper-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 38,
+        "contrastMaxOnRail": 0,
+        "railMax": 448,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0-dark-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 18,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0-dark-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 26,
+        "contrastMaxOnRail": 26,
+        "railMax": 203,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0-dark-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 18,
+        "contrastMaxOnRail": 0,
+        "railMax": 232,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0-paper-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 100,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 62,
+        "contrastMaxOnRail": 62,
+        "railMax": 392,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 100,
+        "contrastMaxOnRail": 0,
+        "railMax": 448,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0-dark-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 47,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 68,
+        "contrastMaxOnRail": 68,
+        "railMax": 203,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 47,
+        "contrastMaxOnRail": 0,
+        "railMax": 232,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0-0.48-paper-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 137,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 104,
+        "contrastMaxOnRail": 104,
+        "railMax": 448,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 137,
+        "contrastMaxOnRail": 0,
+        "railMax": 392,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0.48-dark-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 65,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 104,
+        "contrastMaxOnRail": 104,
+        "railMax": 232,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 65,
+        "contrastMaxOnRail": 0,
+        "railMax": 203,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-paper-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 180,
+        "contrastMaxOnRail": 180,
+        "railMax": 448,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": 0,
+        "railMax": 392,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-dark-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 112,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 180,
+        "contrastMaxOnRail": 180,
+        "railMax": 232,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 112,
+        "contrastMaxOnRail": 0,
+        "railMax": 203,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      }
+    },
+    "red-dual": {
+      "dense-0-0-paper-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 68,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0-paper-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 22,
+        "contrastMaxOnRail": 22,
+        "railMax": 392,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0-paper-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 68,
+        "contrastMaxOnRail": 0,
+        "railMax": 448,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0-dark-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 3,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0-dark-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 21,
+        "contrastMaxOnRail": 21,
+        "railMax": 203,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0-dark-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 3,
+        "contrastMaxOnRail": 0,
+        "railMax": 232,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0-paper-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 175,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 60,
+        "contrastMaxOnRail": 60,
+        "railMax": 392,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 175,
+        "contrastMaxOnRail": 0,
+        "railMax": 448,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0-dark-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 56,
+        "contrastMaxOnRail": 56,
+        "railMax": 203,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": 0,
+        "railMax": 232,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0-0.48-paper-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 90,
+        "contrastMaxOnRail": 90,
+        "railMax": 448,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": 0,
+        "railMax": 392,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0.48-dark-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 90,
+        "contrastMaxOnRail": 90,
+        "railMax": 232,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": 0,
+        "railMax": 203,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-paper-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 328,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 236,
+        "contrastMaxOnRail": 236,
+        "railMax": 448,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 328,
+        "contrastMaxOnRail": 0,
+        "railMax": 392,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-dark-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 150,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 236,
+        "contrastMaxOnRail": 236,
+        "railMax": 232,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 150,
+        "contrastMaxOnRail": 0,
+        "railMax": 203,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      }
+    },
+    "blue-hollow": {
+      "dense-0-0-paper-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 38,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0-paper-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 13,
+        "contrastMaxOnRail": 13,
+        "railMax": 362,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0-paper-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 38,
+        "contrastMaxOnRail": 0,
+        "railMax": 413,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0-dark-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 18,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0-dark-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 16,
+        "contrastMaxOnRail": 16,
+        "railMax": 143,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0-dark-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 18,
+        "contrastMaxOnRail": 0,
+        "railMax": 163,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0-paper-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 100,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 32,
+        "contrastMaxOnRail": 32,
+        "railMax": 362,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 100,
+        "contrastMaxOnRail": 0,
+        "railMax": 413,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0-dark-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 47,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 40,
+        "contrastMaxOnRail": 40,
+        "railMax": 143,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 47,
+        "contrastMaxOnRail": 0,
+        "railMax": 163,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0-0.48-paper-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 137,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 60,
+        "contrastMaxOnRail": 60,
+        "railMax": 413,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 137,
+        "contrastMaxOnRail": 0,
+        "railMax": 362,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0.48-dark-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 65,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 60,
+        "contrastMaxOnRail": 60,
+        "railMax": 163,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 65,
+        "contrastMaxOnRail": 0,
+        "railMax": 143,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-paper-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 103,
+        "contrastMaxOnRail": 103,
+        "railMax": 413,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": 0,
+        "railMax": 362,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-dark-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 112,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 103,
+        "contrastMaxOnRail": 103,
+        "railMax": 163,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 112,
+        "contrastMaxOnRail": 0,
+        "railMax": 143,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      }
+    },
+    "blue-dual": {
+      "dense-0-0-paper-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 68,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0-paper-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 26,
+        "contrastMaxOnRail": 26,
+        "railMax": 362,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0-paper-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 68,
+        "contrastMaxOnRail": 0,
+        "railMax": 413,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0-dark-none": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 3,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0-dark-0": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 18,
+        "contrastMaxOnRail": 18,
+        "railMax": 143,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0-dark-2.5": {
+        "projected": [
+          430.08249579124,
+          319.97994276019745
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 3,
+        "contrastMaxOnRail": 0,
+        "railMax": 163,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0-paper-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 175,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 69,
+        "contrastMaxOnRail": 69,
+        "railMax": 362,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0-paper-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 175,
+        "contrastMaxOnRail": 0,
+        "railMax": 413,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0-dark-none": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-0": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 48,
+        "contrastMaxOnRail": 48,
+        "railMax": 143,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0-dark-2.5": {
+        "projected": [
+          429.6024957909559,
+          319.9799427596076
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": 0,
+        "railMax": 163,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0-0.48-paper-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 2,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 70,
+        "contrastMaxOnRail": 70,
+        "railMax": 413,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0-0.48-paper-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 238,
+        "contrastMaxOnRail": 0,
+        "railMax": 362,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0-0.48-dark-none": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 0,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-0": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 70,
+        "contrastMaxOnRail": 70,
+        "railMax": 163,
+        "pixelsAbove42": 2,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0-0.48-dark-2.5": {
+        "projected": [
+          430.0824957913486,
+          319.49994276009187
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 8,
+        "contrastMaxOnRail": 0,
+        "railMax": 143,
+        "pixelsAbove42": 0,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-paper-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 328,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 137,
+        "contrastMaxOnRail": 137,
+        "railMax": 413,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-paper-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 328,
+        "contrastMaxOnRail": 0,
+        "railMax": 362,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "paper"
+      },
+      "dense-0.48-0.48-dark-none": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 150,
+        "contrastMaxOnRail": null,
+        "railMax": 0,
+        "pixelsAbove42": 1,
+        "railOffsetCss": null,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-0": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 137,
+        "contrastMaxOnRail": 137,
+        "railMax": 163,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 0,
+        "background": "dark"
+      },
+      "dense-0.48-0.48-dark-2.5": {
+        "projected": [
+          429.6024957907464,
+          319.49994276006083
+        ],
+        "nominalDiameterCss": 1.75,
+        "contrastMax": 150,
+        "contrastMaxOnRail": 0,
+        "railMax": 143,
+        "pixelsAbove42": 1,
+        "railOffsetCss": 2.5,
+        "background": "dark"
+      }
+    }
+  },
+  "screenshotSHA256": {
+    "grey-hollow/dense-0-0-paper-none-marker.png": "8f8aba55b7287016997a255d57a6e038319d73b89a8b903810d9467c0a1aec74",
+    "grey-hollow/dense-0-0-paper-none-rail.png": "17f43b79c33db75b4d4465a355107bda5ceb13658df951e121416d629866d8e3",
+    "grey-hollow/dense-0-0-paper-0-marker.png": "1cd410f2c553264d5db1e167697d02816b06c5aa5dae8250e6b9d3af7a43038c",
+    "grey-hollow/dense-0-0-paper-0-rail.png": "4595c85197564311dd208b257aab1411e165028decc5f5cc29f577b02e434522",
+    "grey-hollow/dense-0-0-paper-2.5-marker.png": "3dd7e03afd40fee360d5009f40ee53f944a0328b185aaf53db3d1aeb0ba1d629",
+    "grey-hollow/dense-0-0-paper-2.5-rail.png": "6ac6bc6c9448abd01429d1205162ba4753ad81b93b361e6c3db7236e1328da71",
+    "grey-hollow/dense-0-0-dark-none-marker.png": "550112db8fe44cac340485d218a853f0af96c2d3d8f966de2808ee57f1c2e731",
+    "grey-hollow/dense-0-0-dark-none-rail.png": "a7c1cb39d19c1f77d9b75211ad60039155b287d5993f48fe59308c9c1859915f",
+    "grey-hollow/dense-0-0-dark-0-marker.png": "d24792cb6f738a0ef3780b0651145d85dea029dcd5dbc9e0df4dc2e27755992b",
+    "grey-hollow/dense-0-0-dark-0-rail.png": "1d87e66a6dce90ce3d04ae854ddca6405e96ee8e483185a52c8c08ad172ebf8c",
+    "grey-hollow/dense-0-0-dark-2.5-marker.png": "26f05e543e91398496badc16c9410cb37b7c22734a181d0c980ccd0bc78ecef0",
+    "grey-hollow/dense-0-0-dark-2.5-rail.png": "bfca9a404ad5f4733e70560cfb1f159124e00adc0c3093cca69b60c8529b66f4",
+    "grey-hollow/dense-0.48-0-paper-none-marker.png": "2bb255544fe8133ba13c0cb08aa7801c7f766a77135cfea9e8726c8a3f8cad10",
+    "grey-hollow/dense-0.48-0-paper-none-rail.png": "07d549b8a95bac76ab78f8c88b0655d519aaf10bade7cba2b8f3146996a7c152",
+    "grey-hollow/dense-0.48-0-paper-0-marker.png": "faa41a538bbac562e0a787f162db992717b44ac077fbb21a92b5bdd8ce3faaa5",
+    "grey-hollow/dense-0.48-0-paper-0-rail.png": "88cb0a1158a522704d7ac54e13faf97e778a45e9d02632373e549b1f1b3e461f",
+    "grey-hollow/dense-0.48-0-paper-2.5-marker.png": "062c69eab05f331bf6657d02a59678373a01f50cc3af4f61bc960a9029cf9a84",
+    "grey-hollow/dense-0.48-0-paper-2.5-rail.png": "162e4262d3b616826adfe6d7f1524dd52efe123dea1be3972de175a042bfc5e8",
+    "grey-hollow/dense-0.48-0-dark-none-marker.png": "7b085d18b6b9031d023eae2cbdc8bfd340d5e8366364ecb8b5b6f7d38e2ff960",
+    "grey-hollow/dense-0.48-0-dark-none-rail.png": "2fb1ddc83a8050297ab3620418ab3422ac4a6bbd53b58f79061a893031222c6d",
+    "grey-hollow/dense-0.48-0-dark-0-marker.png": "bea08b0264014df17e316db3c8cb6e1b4498389b6eb16185d0e97d524aaa9538",
+    "grey-hollow/dense-0.48-0-dark-0-rail.png": "52142663cc8a4105ef3088f40b716ae5f1a1d9ff039e14581fa26e740500c61e",
+    "grey-hollow/dense-0.48-0-dark-2.5-marker.png": "7d09baf2fd819607596959a7834851fc4548ef67a2af062475b76fbed6d601e1",
+    "grey-hollow/dense-0.48-0-dark-2.5-rail.png": "92cd81f9e2a304e885d4deb19f1b0778065561e544a240f4656ffff537876236",
+    "grey-hollow/dense-0-0.48-paper-none-marker.png": "e15486859a47a0f3f838d74ee21d21312159f8d24c2d9982a4cfaca0b776bdcc",
+    "grey-hollow/dense-0-0.48-paper-none-rail.png": "10fbcdc37d253bb6dc56808026d51af4400eeeb1a0768055fab0be2375f6529a",
+    "grey-hollow/dense-0-0.48-paper-0-marker.png": "40d5edb80fbb61a35900c78d89754cc1096738922a93f4e8f5c1ae15d78adf98",
+    "grey-hollow/dense-0-0.48-paper-0-rail.png": "d75d85773446e47b953c16775cde5e73a790c19662954d47603f59fe9fc0e7ce",
+    "grey-hollow/dense-0-0.48-paper-2.5-marker.png": "f1306b274400863a56f18ea45d1c23cdce467487d780292994fecb2675cd8936",
+    "grey-hollow/dense-0-0.48-paper-2.5-rail.png": "356eaed7b2ac9b40e735a83d1e778c384559300a655cc4ef36dd927a48fd63d0",
+    "grey-hollow/dense-0-0.48-dark-none-marker.png": "c46d50deaaf2d50791dfd974b1616b49ce75d923403c169d73396711181767c4",
+    "grey-hollow/dense-0-0.48-dark-none-rail.png": "bcf870b60930c250bc3ab862872a573d9a7945fbaa93c485432dad80ee82c33f",
+    "grey-hollow/dense-0-0.48-dark-0-marker.png": "c83044c5a21bbce98b0bf90b0bd2e236c3b2ee0a393eff6ae1170fef05fcd87a",
+    "grey-hollow/dense-0-0.48-dark-0-rail.png": "ec5d4c3f13533d9516fc834e0de056cb6db23e67ae25e3348e7179bd43d04938",
+    "grey-hollow/dense-0-0.48-dark-2.5-marker.png": "457cb7d0b56446a8dffc4425b5eda5556b9206d4474d2ae59edba1c89d85e81a",
+    "grey-hollow/dense-0-0.48-dark-2.5-rail.png": "56fd2840d6b90f647cd7af272131b2941149d7c6eb36710187baccfeec09af9b",
+    "grey-hollow/dense-0.48-0.48-paper-none-marker.png": "2982a96b72d96add55346d8396360dddc06c0e3d3863f412812b142d31102515",
+    "grey-hollow/dense-0.48-0.48-paper-none-rail.png": "f83d42c74260de346b28318ca07ade043d34d992d0d99a8451f8ea23c0de732c",
+    "grey-hollow/dense-0.48-0.48-paper-0-marker.png": "4f7aefd46b893fb313558b3b6c0e71a956418ffade1fc36a6af0d5b831c594ce",
+    "grey-hollow/dense-0.48-0.48-paper-0-rail.png": "aa0718136b139af423fa8472862851df477c275ba4196cb03ded40c8d17f3540",
+    "grey-hollow/dense-0.48-0.48-paper-2.5-marker.png": "980a97c19c828caa1a4038bdce7ae645802bd69d39b82293e8bd68c3f05d5c3c",
+    "grey-hollow/dense-0.48-0.48-paper-2.5-rail.png": "593e7fecac8fa33e6da48b0424daa70eb820f3ae3c6b303f7228adf4f579a87b",
+    "grey-hollow/dense-0.48-0.48-dark-none-marker.png": "20048f161703af43a345b8322a564c819d92ed27f00e4147732c8efadffbda1e",
+    "grey-hollow/dense-0.48-0.48-dark-none-rail.png": "e30ed6424a6e992bcac6d3ab85a6584730ae5cdd5ba94b84aacbce566c34bdac",
+    "grey-hollow/dense-0.48-0.48-dark-0-marker.png": "94791b5a6246f734ef7d0c198fc615bc32b8962c3f25bfce735c177a71ffeab5",
+    "grey-hollow/dense-0.48-0.48-dark-0-rail.png": "e90519789006793115ba8335d6b0fe7b2ab3a65a7cd0dbd725f58018a567f873",
+    "grey-hollow/dense-0.48-0.48-dark-2.5-marker.png": "b048886ebdb4f7510fc3fd49c2b04c48c432f14517acc12bbff415465b4afcd8",
+    "grey-hollow/dense-0.48-0.48-dark-2.5-rail.png": "3e7067235790438a3a0063e9cd33b40bd5cbc0e47805ab418db70b71e5e10471",
+    "grey-dual/dense-0-0-paper-none-marker.png": "4f2ec3a23b764f6138d86f9c685c5fcccb21792db9d3473f52fae45d845ca8f1",
+    "grey-dual/dense-0-0-paper-none-rail.png": "17f43b79c33db75b4d4465a355107bda5ceb13658df951e121416d629866d8e3",
+    "grey-dual/dense-0-0-paper-0-marker.png": "e4dcfdb257ae30c1228effeb7c94f318dde33306fb58dd85268860b9cb710d6f",
+    "grey-dual/dense-0-0-paper-0-rail.png": "4595c85197564311dd208b257aab1411e165028decc5f5cc29f577b02e434522",
+    "grey-dual/dense-0-0-paper-2.5-marker.png": "b8c7fc0c86fb9aed3b806d8f6cebe819f009e9c75f904553a0f2986175b0571d",
+    "grey-dual/dense-0-0-paper-2.5-rail.png": "6ac6bc6c9448abd01429d1205162ba4753ad81b93b361e6c3db7236e1328da71",
+    "grey-dual/dense-0-0-dark-none-marker.png": "fa12145f26572b46168345283d62b145877e0d471232b95ab2c7fdb5d098becd",
+    "grey-dual/dense-0-0-dark-none-rail.png": "a7c1cb39d19c1f77d9b75211ad60039155b287d5993f48fe59308c9c1859915f",
+    "grey-dual/dense-0-0-dark-0-marker.png": "98ca268e5231dbd7ac45a9a57bc2372b5aadd0282c3f3d7c00d594a9d3e94643",
+    "grey-dual/dense-0-0-dark-0-rail.png": "1d87e66a6dce90ce3d04ae854ddca6405e96ee8e483185a52c8c08ad172ebf8c",
+    "grey-dual/dense-0-0-dark-2.5-marker.png": "7412c15bc43100251526274af623aa9ccb5d31a22ef66e2a0c38ae17aa5e55fd",
+    "grey-dual/dense-0-0-dark-2.5-rail.png": "bfca9a404ad5f4733e70560cfb1f159124e00adc0c3093cca69b60c8529b66f4",
+    "grey-dual/dense-0.48-0-paper-none-marker.png": "07004da97b6e4f664e2c5b71c5243b632e4d39ca1379d81ff7c92ae88d6c513b",
+    "grey-dual/dense-0.48-0-paper-none-rail.png": "07d549b8a95bac76ab78f8c88b0655d519aaf10bade7cba2b8f3146996a7c152",
+    "grey-dual/dense-0.48-0-paper-0-marker.png": "336a817969599eb40e4567884450ad87ff2b1cc0b0c41bcf64e77d5c99e87dab",
+    "grey-dual/dense-0.48-0-paper-0-rail.png": "88cb0a1158a522704d7ac54e13faf97e778a45e9d02632373e549b1f1b3e461f",
+    "grey-dual/dense-0.48-0-paper-2.5-marker.png": "1c645da26af4e8287427e464ddba1d34af6cb84c31db6fdee4561fd6fb62524c",
+    "grey-dual/dense-0.48-0-paper-2.5-rail.png": "162e4262d3b616826adfe6d7f1524dd52efe123dea1be3972de175a042bfc5e8",
+    "grey-dual/dense-0.48-0-dark-none-marker.png": "75fe38a3d21b9f13c26cb962eb944045c96b1bfaeb19d2280f5191f61aea3eb5",
+    "grey-dual/dense-0.48-0-dark-none-rail.png": "2fb1ddc83a8050297ab3620418ab3422ac4a6bbd53b58f79061a893031222c6d",
+    "grey-dual/dense-0.48-0-dark-0-marker.png": "e46972f00b77f66975684c7ffd540c6e386cf0a7ea990290839b07020ed18245",
+    "grey-dual/dense-0.48-0-dark-0-rail.png": "52142663cc8a4105ef3088f40b716ae5f1a1d9ff039e14581fa26e740500c61e",
+    "grey-dual/dense-0.48-0-dark-2.5-marker.png": "e38bee6ae6de05c108ec5f40c348c18cb13fe120689c680173b6acd81b115929",
+    "grey-dual/dense-0.48-0-dark-2.5-rail.png": "92cd81f9e2a304e885d4deb19f1b0778065561e544a240f4656ffff537876236",
+    "grey-dual/dense-0-0.48-paper-none-marker.png": "de956f3c1188fd2af8cefd6329b5917397b5ce8b40a5df6dde541c221b3de9f7",
+    "grey-dual/dense-0-0.48-paper-none-rail.png": "10fbcdc37d253bb6dc56808026d51af4400eeeb1a0768055fab0be2375f6529a",
+    "grey-dual/dense-0-0.48-paper-0-marker.png": "e253aef2adfcb30e466d3663f3228dbc4013014210711e5c45022956d402d002",
+    "grey-dual/dense-0-0.48-paper-0-rail.png": "d75d85773446e47b953c16775cde5e73a790c19662954d47603f59fe9fc0e7ce",
+    "grey-dual/dense-0-0.48-paper-2.5-marker.png": "a2eda885768185db4aca5bbecd59cddf175243dcc9e4583e98babcf60c563dcc",
+    "grey-dual/dense-0-0.48-paper-2.5-rail.png": "356eaed7b2ac9b40e735a83d1e778c384559300a655cc4ef36dd927a48fd63d0",
+    "grey-dual/dense-0-0.48-dark-none-marker.png": "744c305c5bb29f8c81dc1df4634144319ddeab4cd5d9e0ea783dc90bf7779c1f",
+    "grey-dual/dense-0-0.48-dark-none-rail.png": "bcf870b60930c250bc3ab862872a573d9a7945fbaa93c485432dad80ee82c33f",
+    "grey-dual/dense-0-0.48-dark-0-marker.png": "75f7719b0615246ecb866fb913e0872fc7cb25659abc3c240779ded5e8bd5334",
+    "grey-dual/dense-0-0.48-dark-0-rail.png": "ec5d4c3f13533d9516fc834e0de056cb6db23e67ae25e3348e7179bd43d04938",
+    "grey-dual/dense-0-0.48-dark-2.5-marker.png": "fbbacadd5bdb269cfe3760ed9d937906d4d7efdc4776f0a7fc65399450f7b45d",
+    "grey-dual/dense-0-0.48-dark-2.5-rail.png": "56fd2840d6b90f647cd7af272131b2941149d7c6eb36710187baccfeec09af9b",
+    "grey-dual/dense-0.48-0.48-paper-none-marker.png": "54fff37bc684d3dde7c6c454dfee0ee4328a0647d57d58d39b96b547e86b556c",
+    "grey-dual/dense-0.48-0.48-paper-none-rail.png": "f83d42c74260de346b28318ca07ade043d34d992d0d99a8451f8ea23c0de732c",
+    "grey-dual/dense-0.48-0.48-paper-0-marker.png": "5d81d0ad72705d424ecddb1a5b80073aebaa364591bdd5c77838375a104684e9",
+    "grey-dual/dense-0.48-0.48-paper-0-rail.png": "aa0718136b139af423fa8472862851df477c275ba4196cb03ded40c8d17f3540",
+    "grey-dual/dense-0.48-0.48-paper-2.5-marker.png": "0aa3ea2d04ab7a595d0fc66267f44a5267261e7f1a62a8b2356aebcdea66de10",
+    "grey-dual/dense-0.48-0.48-paper-2.5-rail.png": "593e7fecac8fa33e6da48b0424daa70eb820f3ae3c6b303f7228adf4f579a87b",
+    "grey-dual/dense-0.48-0.48-dark-none-marker.png": "a7d3fc87cc75ef0a1b8e33c06a4942eb8151895f0d0552c8201e3afc7bc49e83",
+    "grey-dual/dense-0.48-0.48-dark-none-rail.png": "e30ed6424a6e992bcac6d3ab85a6584730ae5cdd5ba94b84aacbce566c34bdac",
+    "grey-dual/dense-0.48-0.48-dark-0-marker.png": "5f5c45fd8689d55e366a3545dfdad328a21bca0d99b26cbde891e8e3cdc813ce",
+    "grey-dual/dense-0.48-0.48-dark-0-rail.png": "e90519789006793115ba8335d6b0fe7b2ab3a65a7cd0dbd725f58018a567f873",
+    "grey-dual/dense-0.48-0.48-dark-2.5-marker.png": "708921733f3bad2639d806759c13c1716655a82280d8bfaef576bc895b43d93e",
+    "grey-dual/dense-0.48-0.48-dark-2.5-rail.png": "3e7067235790438a3a0063e9cd33b40bd5cbc0e47805ab418db70b71e5e10471",
+    "red-hollow/dense-0-0-paper-none-marker.png": "8f8aba55b7287016997a255d57a6e038319d73b89a8b903810d9467c0a1aec74",
+    "red-hollow/dense-0-0-paper-none-rail.png": "17f43b79c33db75b4d4465a355107bda5ceb13658df951e121416d629866d8e3",
+    "red-hollow/dense-0-0-paper-0-marker.png": "9f37a0c377abe7ba06c87c6add8f192303065f6db60b79f88019d1991dcd09f2",
+    "red-hollow/dense-0-0-paper-0-rail.png": "a4d8a5c3ba234f52ee270a2bd4a670c945b233f82f2f510bc68b7a2a87d8bee1",
+    "red-hollow/dense-0-0-paper-2.5-marker.png": "251f8faadf29aceab0fd6938dcab56dc5b2bc1375a2f087a28cb4ef3705aab11",
+    "red-hollow/dense-0-0-paper-2.5-rail.png": "5ce0863fbf9f75cbb45b9afc29e6a4f64bf4c13366a113f7aadec6c1bea2bed6",
+    "red-hollow/dense-0-0-dark-none-marker.png": "550112db8fe44cac340485d218a853f0af96c2d3d8f966de2808ee57f1c2e731",
+    "red-hollow/dense-0-0-dark-none-rail.png": "a7c1cb39d19c1f77d9b75211ad60039155b287d5993f48fe59308c9c1859915f",
+    "red-hollow/dense-0-0-dark-0-marker.png": "836c96fc563561df766825131f7998680c9450adf18f6cbf7836666fd6df7a0d",
+    "red-hollow/dense-0-0-dark-0-rail.png": "0004004ea2ffde951d5ecfc1406576e05a54e6ced440d3b547ba8604e83cbe3c",
+    "red-hollow/dense-0-0-dark-2.5-marker.png": "b3f8c07358715f4801102aff4e33b37c1189117510ecf0d3ab047b8985fbc430",
+    "red-hollow/dense-0-0-dark-2.5-rail.png": "8a3646815a8cea6ac6cadf93e4d8f7b692bdd2db8e412ba39ac81f4d7b095fa8",
+    "red-hollow/dense-0.48-0-paper-none-marker.png": "2bb255544fe8133ba13c0cb08aa7801c7f766a77135cfea9e8726c8a3f8cad10",
+    "red-hollow/dense-0.48-0-paper-none-rail.png": "07d549b8a95bac76ab78f8c88b0655d519aaf10bade7cba2b8f3146996a7c152",
+    "red-hollow/dense-0.48-0-paper-0-marker.png": "f0c802fc511ff30aed2421e388e03f0ce5b0cfdc770f2f1cbeddf053b162db53",
+    "red-hollow/dense-0.48-0-paper-0-rail.png": "55f34b1eac725ee780576834f39df85c7083a6e72815cb5219aa6949ec2486dd",
+    "red-hollow/dense-0.48-0-paper-2.5-marker.png": "b423561ccb3697c502d7da8c84a4d629f4461dbd38a5a7d085160ac42a46c437",
+    "red-hollow/dense-0.48-0-paper-2.5-rail.png": "fd3bf2cd367fc96e0f323459ecbb9562a9ff9a8ef25926ff1af49d78566c1e84",
+    "red-hollow/dense-0.48-0-dark-none-marker.png": "7b085d18b6b9031d023eae2cbdc8bfd340d5e8366364ecb8b5b6f7d38e2ff960",
+    "red-hollow/dense-0.48-0-dark-none-rail.png": "2fb1ddc83a8050297ab3620418ab3422ac4a6bbd53b58f79061a893031222c6d",
+    "red-hollow/dense-0.48-0-dark-0-marker.png": "ee7492d53c8e19483c44151b27085a1ab7dd8e05a5dbda589d30518977ec55ce",
+    "red-hollow/dense-0.48-0-dark-0-rail.png": "77b97c74360b2dc3323209889dd7132c5934f0f52ea9891c6b1e8081caacb26a",
+    "red-hollow/dense-0.48-0-dark-2.5-marker.png": "603967601e82a3a9af8803cb44a8de7a7dfaab92a85514c36a8731420eb553f4",
+    "red-hollow/dense-0.48-0-dark-2.5-rail.png": "94697803b78294765cd29c665525f4530a81f86a2b4f0e86182091ad27abb7b9",
+    "red-hollow/dense-0-0.48-paper-none-marker.png": "e15486859a47a0f3f838d74ee21d21312159f8d24c2d9982a4cfaca0b776bdcc",
+    "red-hollow/dense-0-0.48-paper-none-rail.png": "10fbcdc37d253bb6dc56808026d51af4400eeeb1a0768055fab0be2375f6529a",
+    "red-hollow/dense-0-0.48-paper-0-marker.png": "eafe11b8b65de30f2aed842d95fa224d7ed35fef2f924fde9d8a567673143f0f",
+    "red-hollow/dense-0-0.48-paper-0-rail.png": "d8ab98d24e8b3882f5c1158a9eb7b1b127ce9be28ed347734c2c9649b20e2e02",
+    "red-hollow/dense-0-0.48-paper-2.5-marker.png": "2cf103a702f52161cce1e1a0f6e60fb8bfcc7ae38cbcfb667425c3ebd129354f",
+    "red-hollow/dense-0-0.48-paper-2.5-rail.png": "8c533d70a2ad752f61ca252b5310d1fa92a30634f8b1d5fddf466bc5506cd1dc",
+    "red-hollow/dense-0-0.48-dark-none-marker.png": "c46d50deaaf2d50791dfd974b1616b49ce75d923403c169d73396711181767c4",
+    "red-hollow/dense-0-0.48-dark-none-rail.png": "bcf870b60930c250bc3ab862872a573d9a7945fbaa93c485432dad80ee82c33f",
+    "red-hollow/dense-0-0.48-dark-0-marker.png": "9e2568d251e9c31ddac754d41f0228297c1c5158005d5a2575f80d7693c57ca5",
+    "red-hollow/dense-0-0.48-dark-0-rail.png": "cc7e122af1402ae7c47708b410332edd433fdf22703ef6d6b4a9feaddc677ec0",
+    "red-hollow/dense-0-0.48-dark-2.5-marker.png": "d34639cbe347885a1e3f2136df618eed51ca5475dc2131ea8772730497d33c6a",
+    "red-hollow/dense-0-0.48-dark-2.5-rail.png": "431c5a2a3e7290941764f8e8bb7ec2a0a4861703024e540ca98fc1e7039b7fca",
+    "red-hollow/dense-0.48-0.48-paper-none-marker.png": "2982a96b72d96add55346d8396360dddc06c0e3d3863f412812b142d31102515",
+    "red-hollow/dense-0.48-0.48-paper-none-rail.png": "f83d42c74260de346b28318ca07ade043d34d992d0d99a8451f8ea23c0de732c",
+    "red-hollow/dense-0.48-0.48-paper-0-marker.png": "6cc71c9b1206c114e2b671125144c6af27f4eaed54848dcd10ea4319f0919877",
+    "red-hollow/dense-0.48-0.48-paper-0-rail.png": "9908168de0e93ede5b370cac8ad178ac260bc9fac2fac47d2ab867474feddc9a",
+    "red-hollow/dense-0.48-0.48-paper-2.5-marker.png": "45c4b814558281efb235b275de75d4e4c53aff7ea6c3f37d9f063abdc028e16d",
+    "red-hollow/dense-0.48-0.48-paper-2.5-rail.png": "4f96d5544fbcef89606b2e7b96691b96d4417ae0f38919fe95ff90301087baac",
+    "red-hollow/dense-0.48-0.48-dark-none-marker.png": "20048f161703af43a345b8322a564c819d92ed27f00e4147732c8efadffbda1e",
+    "red-hollow/dense-0.48-0.48-dark-none-rail.png": "e30ed6424a6e992bcac6d3ab85a6584730ae5cdd5ba94b84aacbce566c34bdac",
+    "red-hollow/dense-0.48-0.48-dark-0-marker.png": "ff31e4bf2fb47d0dbaa7917b9a85d779193eb382f78ba78491dee6da24f20f0b",
+    "red-hollow/dense-0.48-0.48-dark-0-rail.png": "27bfd5be3bd4afea39f3dec135386e4613662cb3e5ace49a63b5f8fb9258ba5b",
+    "red-hollow/dense-0.48-0.48-dark-2.5-marker.png": "efdaf916a5277032ba9be040067b659823c91e81914ee5ec24b2724691aa10a0",
+    "red-hollow/dense-0.48-0.48-dark-2.5-rail.png": "79441fcaaf35c0b995b753517d71924693af3c7bbc96cfe0fedf15d4fee0c130",
+    "red-dual/dense-0-0-paper-none-marker.png": "4f2ec3a23b764f6138d86f9c685c5fcccb21792db9d3473f52fae45d845ca8f1",
+    "red-dual/dense-0-0-paper-none-rail.png": "17f43b79c33db75b4d4465a355107bda5ceb13658df951e121416d629866d8e3",
+    "red-dual/dense-0-0-paper-0-marker.png": "8e8621440789a0f91ca1ed31e00674fa942295be3c2a94bce23709289cf7a341",
+    "red-dual/dense-0-0-paper-0-rail.png": "a4d8a5c3ba234f52ee270a2bd4a670c945b233f82f2f510bc68b7a2a87d8bee1",
+    "red-dual/dense-0-0-paper-2.5-marker.png": "fad796c3abd9163c8be6f8854a7071d140d84738d771dde9cb6c64737962502c",
+    "red-dual/dense-0-0-paper-2.5-rail.png": "5ce0863fbf9f75cbb45b9afc29e6a4f64bf4c13366a113f7aadec6c1bea2bed6",
+    "red-dual/dense-0-0-dark-none-marker.png": "fa12145f26572b46168345283d62b145877e0d471232b95ab2c7fdb5d098becd",
+    "red-dual/dense-0-0-dark-none-rail.png": "a7c1cb39d19c1f77d9b75211ad60039155b287d5993f48fe59308c9c1859915f",
+    "red-dual/dense-0-0-dark-0-marker.png": "c44c4ba572267d22e3be4f285ce764326ec8f42074eb0eb6acfa29ee9a1f7eed",
+    "red-dual/dense-0-0-dark-0-rail.png": "0004004ea2ffde951d5ecfc1406576e05a54e6ced440d3b547ba8604e83cbe3c",
+    "red-dual/dense-0-0-dark-2.5-marker.png": "f56cb5ff0b114a5c1dabde3dec7829880f693351d1d20f5621c771c33883ee4d",
+    "red-dual/dense-0-0-dark-2.5-rail.png": "8a3646815a8cea6ac6cadf93e4d8f7b692bdd2db8e412ba39ac81f4d7b095fa8",
+    "red-dual/dense-0.48-0-paper-none-marker.png": "07004da97b6e4f664e2c5b71c5243b632e4d39ca1379d81ff7c92ae88d6c513b",
+    "red-dual/dense-0.48-0-paper-none-rail.png": "07d549b8a95bac76ab78f8c88b0655d519aaf10bade7cba2b8f3146996a7c152",
+    "red-dual/dense-0.48-0-paper-0-marker.png": "438d7402b8f3dfadd1ccf0746542047dd440573fcfa3589cecc9189925dd9213",
+    "red-dual/dense-0.48-0-paper-0-rail.png": "55f34b1eac725ee780576834f39df85c7083a6e72815cb5219aa6949ec2486dd",
+    "red-dual/dense-0.48-0-paper-2.5-marker.png": "7ed1f0fb91ab4f2b291c740c9fffe16e2d216d083141c6dd33c3485cc9210d11",
+    "red-dual/dense-0.48-0-paper-2.5-rail.png": "fd3bf2cd367fc96e0f323459ecbb9562a9ff9a8ef25926ff1af49d78566c1e84",
+    "red-dual/dense-0.48-0-dark-none-marker.png": "75fe38a3d21b9f13c26cb962eb944045c96b1bfaeb19d2280f5191f61aea3eb5",
+    "red-dual/dense-0.48-0-dark-none-rail.png": "2fb1ddc83a8050297ab3620418ab3422ac4a6bbd53b58f79061a893031222c6d",
+    "red-dual/dense-0.48-0-dark-0-marker.png": "a58bf8a1cee39ef579089b153b30624133f4a6a03ec9b642ad89123f89479c61",
+    "red-dual/dense-0.48-0-dark-0-rail.png": "77b97c74360b2dc3323209889dd7132c5934f0f52ea9891c6b1e8081caacb26a",
+    "red-dual/dense-0.48-0-dark-2.5-marker.png": "7a31c66b11f1d8a3d1d451c9f0c06e3ee94db93f337e19d40609c1a5cfd94666",
+    "red-dual/dense-0.48-0-dark-2.5-rail.png": "94697803b78294765cd29c665525f4530a81f86a2b4f0e86182091ad27abb7b9",
+    "red-dual/dense-0-0.48-paper-none-marker.png": "de956f3c1188fd2af8cefd6329b5917397b5ce8b40a5df6dde541c221b3de9f7",
+    "red-dual/dense-0-0.48-paper-none-rail.png": "10fbcdc37d253bb6dc56808026d51af4400eeeb1a0768055fab0be2375f6529a",
+    "red-dual/dense-0-0.48-paper-0-marker.png": "846709212754f9d0b0b403d5049f063a00b186274f2821c32474b41b09723305",
+    "red-dual/dense-0-0.48-paper-0-rail.png": "d8ab98d24e8b3882f5c1158a9eb7b1b127ce9be28ed347734c2c9649b20e2e02",
+    "red-dual/dense-0-0.48-paper-2.5-marker.png": "2aba7edfcddbc549350096449f14daab2511eb95eef0340a1c2c07f6a9f81589",
+    "red-dual/dense-0-0.48-paper-2.5-rail.png": "8c533d70a2ad752f61ca252b5310d1fa92a30634f8b1d5fddf466bc5506cd1dc",
+    "red-dual/dense-0-0.48-dark-none-marker.png": "744c305c5bb29f8c81dc1df4634144319ddeab4cd5d9e0ea783dc90bf7779c1f",
+    "red-dual/dense-0-0.48-dark-none-rail.png": "bcf870b60930c250bc3ab862872a573d9a7945fbaa93c485432dad80ee82c33f",
+    "red-dual/dense-0-0.48-dark-0-marker.png": "f4e4af475077b43c293a2da5703074924c0f3cce2b3530c295621d192cd224d1",
+    "red-dual/dense-0-0.48-dark-0-rail.png": "cc7e122af1402ae7c47708b410332edd433fdf22703ef6d6b4a9feaddc677ec0",
+    "red-dual/dense-0-0.48-dark-2.5-marker.png": "b3b2361faa370b11af706ea78023302c8ff76164d568b6fbd1f26515baa2b800",
+    "red-dual/dense-0-0.48-dark-2.5-rail.png": "431c5a2a3e7290941764f8e8bb7ec2a0a4861703024e540ca98fc1e7039b7fca",
+    "red-dual/dense-0.48-0.48-paper-none-marker.png": "54fff37bc684d3dde7c6c454dfee0ee4328a0647d57d58d39b96b547e86b556c",
+    "red-dual/dense-0.48-0.48-paper-none-rail.png": "f83d42c74260de346b28318ca07ade043d34d992d0d99a8451f8ea23c0de732c",
+    "red-dual/dense-0.48-0.48-paper-0-marker.png": "9f97e03c1c0e2662ab63f1ee26d024db2152cc56714e8f6f49e8f101f9aeb6b9",
+    "red-dual/dense-0.48-0.48-paper-0-rail.png": "9908168de0e93ede5b370cac8ad178ac260bc9fac2fac47d2ab867474feddc9a",
+    "red-dual/dense-0.48-0.48-paper-2.5-marker.png": "3d4622e5c7af43b70ac7e633c6410c3a2037412697d5f09e76b52366e83e20fa",
+    "red-dual/dense-0.48-0.48-paper-2.5-rail.png": "4f96d5544fbcef89606b2e7b96691b96d4417ae0f38919fe95ff90301087baac",
+    "red-dual/dense-0.48-0.48-dark-none-marker.png": "a7d3fc87cc75ef0a1b8e33c06a4942eb8151895f0d0552c8201e3afc7bc49e83",
+    "red-dual/dense-0.48-0.48-dark-none-rail.png": "e30ed6424a6e992bcac6d3ab85a6584730ae5cdd5ba94b84aacbce566c34bdac",
+    "red-dual/dense-0.48-0.48-dark-0-marker.png": "c235e805161ebe5166397ee89891ef131e55c1ffde5d8e10bbe19a10909cbb84",
+    "red-dual/dense-0.48-0.48-dark-0-rail.png": "27bfd5be3bd4afea39f3dec135386e4613662cb3e5ace49a63b5f8fb9258ba5b",
+    "red-dual/dense-0.48-0.48-dark-2.5-marker.png": "28d3f269e1d2166305751be1c6c8d81f640ba3037a8ece0766a70dc6ed3bf4a1",
+    "red-dual/dense-0.48-0.48-dark-2.5-rail.png": "79441fcaaf35c0b995b753517d71924693af3c7bbc96cfe0fedf15d4fee0c130",
+    "blue-hollow/dense-0-0-paper-none-marker.png": "8f8aba55b7287016997a255d57a6e038319d73b89a8b903810d9467c0a1aec74",
+    "blue-hollow/dense-0-0-paper-none-rail.png": "17f43b79c33db75b4d4465a355107bda5ceb13658df951e121416d629866d8e3",
+    "blue-hollow/dense-0-0-paper-0-marker.png": "bc673eb349c35f8a853290f637585d8b5c816ddaad983949feaec3bc42b8a059",
+    "blue-hollow/dense-0-0-paper-0-rail.png": "a2006d036052376f6a146814fe57a98df5f9e7638c9bcafce232719272aac597",
+    "blue-hollow/dense-0-0-paper-2.5-marker.png": "838d9d6e5e3c1ff3444ababdc8d3bea2789c779d3ddec7683c237525ca9815e8",
+    "blue-hollow/dense-0-0-paper-2.5-rail.png": "2e72275f2e2a9c19efcba735926b58f22d3069ff0fecca56db4423a074a10d4b",
+    "blue-hollow/dense-0-0-dark-none-marker.png": "550112db8fe44cac340485d218a853f0af96c2d3d8f966de2808ee57f1c2e731",
+    "blue-hollow/dense-0-0-dark-none-rail.png": "a7c1cb39d19c1f77d9b75211ad60039155b287d5993f48fe59308c9c1859915f",
+    "blue-hollow/dense-0-0-dark-0-marker.png": "568e816f832859e137a948077d26dbe4d155d54a18ccba1a4d3277fe6bb9249b",
+    "blue-hollow/dense-0-0-dark-0-rail.png": "5e511490ca7eb7c1f3e83590f1b6f730953244c75770d2fcce07b8481b23b716",
+    "blue-hollow/dense-0-0-dark-2.5-marker.png": "84034ce1700ac2bff9781898cb988a4eb28152c0023b8b56d67645f87a21b23e",
+    "blue-hollow/dense-0-0-dark-2.5-rail.png": "ec0d8c2979236d321c22047065ff04987681fc79cde743ebbf88a907d3424b08",
+    "blue-hollow/dense-0.48-0-paper-none-marker.png": "2bb255544fe8133ba13c0cb08aa7801c7f766a77135cfea9e8726c8a3f8cad10",
+    "blue-hollow/dense-0.48-0-paper-none-rail.png": "07d549b8a95bac76ab78f8c88b0655d519aaf10bade7cba2b8f3146996a7c152",
+    "blue-hollow/dense-0.48-0-paper-0-marker.png": "f217064c7d8bdbc918c165f2367a50774c24323530ac19b72d8195b80b63fef1",
+    "blue-hollow/dense-0.48-0-paper-0-rail.png": "fe671171883a42a7286470dda642a6f016327dc4b1acfddf5e5a0a47ceb91af9",
+    "blue-hollow/dense-0.48-0-paper-2.5-marker.png": "28036376e29e91d82fc4e55d3c370ed5ab3f5880cf8ae4cd058256d0e6549bbf",
+    "blue-hollow/dense-0.48-0-paper-2.5-rail.png": "e33ef2e95c8d330db1b62dd3468083b3ff72e0efc77d6dad19d9044c33b041b1",
+    "blue-hollow/dense-0.48-0-dark-none-marker.png": "7b085d18b6b9031d023eae2cbdc8bfd340d5e8366364ecb8b5b6f7d38e2ff960",
+    "blue-hollow/dense-0.48-0-dark-none-rail.png": "2fb1ddc83a8050297ab3620418ab3422ac4a6bbd53b58f79061a893031222c6d",
+    "blue-hollow/dense-0.48-0-dark-0-marker.png": "f3542c8d33cc26624feda2b35edab586a6857b283e1bb401bc0eeb6f4511b4e7",
+    "blue-hollow/dense-0.48-0-dark-0-rail.png": "d2e5c4d4d3f052d6c5d4ebac4a41efa26df4778d8161e96962c30b48b019aa0d",
+    "blue-hollow/dense-0.48-0-dark-2.5-marker.png": "15735ff9fde75ead3f9ef0fb29f367f2a2f25748b52b83ac6f668fc656c3b759",
+    "blue-hollow/dense-0.48-0-dark-2.5-rail.png": "26118d851e50831f8d1d05226f1609f49522f43630351bc7f594831e52941bc6",
+    "blue-hollow/dense-0-0.48-paper-none-marker.png": "e15486859a47a0f3f838d74ee21d21312159f8d24c2d9982a4cfaca0b776bdcc",
+    "blue-hollow/dense-0-0.48-paper-none-rail.png": "10fbcdc37d253bb6dc56808026d51af4400eeeb1a0768055fab0be2375f6529a",
+    "blue-hollow/dense-0-0.48-paper-0-marker.png": "baafaf5c77cc56a2d0159d83d5acfbea4921463d41f9c57c748975343395f18a",
+    "blue-hollow/dense-0-0.48-paper-0-rail.png": "efa59bbf0eb8f2d5dc6c96e0f89e87b7048a87fed1cd4dbbfcd478b87b418d2d",
+    "blue-hollow/dense-0-0.48-paper-2.5-marker.png": "f75e4d54ff0b3ebcb6419de0fb1a4151bccc2c3e71c887cef959eeaa416c5609",
+    "blue-hollow/dense-0-0.48-paper-2.5-rail.png": "66f4bd78c17043ee4d35746229332087d92f739b873a1532b4c315df26b52c55",
+    "blue-hollow/dense-0-0.48-dark-none-marker.png": "c46d50deaaf2d50791dfd974b1616b49ce75d923403c169d73396711181767c4",
+    "blue-hollow/dense-0-0.48-dark-none-rail.png": "bcf870b60930c250bc3ab862872a573d9a7945fbaa93c485432dad80ee82c33f",
+    "blue-hollow/dense-0-0.48-dark-0-marker.png": "bb39d0c8aa1e7fb3b1aefdc34e4dcf8d31fa139a16d1a1c6a6bcdd5f51219784",
+    "blue-hollow/dense-0-0.48-dark-0-rail.png": "3e94b840f8e6f688d43c97a6a8947e7a223c06e89d7bfbea507abaefe75a93ec",
+    "blue-hollow/dense-0-0.48-dark-2.5-marker.png": "96798b6da7fd6a4702ceafb8684387677b892106e9fd5949981f22d6daa6780f",
+    "blue-hollow/dense-0-0.48-dark-2.5-rail.png": "ff219387a1514018c7fcc7ca32fcc5fecefa697060971af4564410caf1153abe",
+    "blue-hollow/dense-0.48-0.48-paper-none-marker.png": "2982a96b72d96add55346d8396360dddc06c0e3d3863f412812b142d31102515",
+    "blue-hollow/dense-0.48-0.48-paper-none-rail.png": "f83d42c74260de346b28318ca07ade043d34d992d0d99a8451f8ea23c0de732c",
+    "blue-hollow/dense-0.48-0.48-paper-0-marker.png": "b2192ae9f28e58b6c7fb32d7163f68878b61bf56542383d597162d65e7986227",
+    "blue-hollow/dense-0.48-0.48-paper-0-rail.png": "d2ff49691d9c99bc2d07fa3bb76b27861784795a15bf2c956e096fd73ae3585b",
+    "blue-hollow/dense-0.48-0.48-paper-2.5-marker.png": "28efd1cb292c55b7ae39c2cf25a93acc2cab33054934d127c7d8f97e85119bd5",
+    "blue-hollow/dense-0.48-0.48-paper-2.5-rail.png": "6ca22d5c6d9bda28ad2422d292cd904ed85d4e9534c1f7c5854a2a5f5552bd6b",
+    "blue-hollow/dense-0.48-0.48-dark-none-marker.png": "20048f161703af43a345b8322a564c819d92ed27f00e4147732c8efadffbda1e",
+    "blue-hollow/dense-0.48-0.48-dark-none-rail.png": "e30ed6424a6e992bcac6d3ab85a6584730ae5cdd5ba94b84aacbce566c34bdac",
+    "blue-hollow/dense-0.48-0.48-dark-0-marker.png": "c45e96c3632c46cdeedcf1ec507079859636a968fc9894c50ada5edb613de208",
+    "blue-hollow/dense-0.48-0.48-dark-0-rail.png": "0630189035b48e66658491d803d698921ece60716147a1242e325272dac1fc83",
+    "blue-hollow/dense-0.48-0.48-dark-2.5-marker.png": "5b84f31a6338b5afedcdfca0ea1396b32d16ca1bf36180028a3ae67b0391f684",
+    "blue-hollow/dense-0.48-0.48-dark-2.5-rail.png": "18d4ad59cd64d4a28b13ea5d5386ff4dda4095e5e16ba179705c9f01d4248900",
+    "blue-dual/dense-0-0-paper-none-marker.png": "4f2ec3a23b764f6138d86f9c685c5fcccb21792db9d3473f52fae45d845ca8f1",
+    "blue-dual/dense-0-0-paper-none-rail.png": "17f43b79c33db75b4d4465a355107bda5ceb13658df951e121416d629866d8e3",
+    "blue-dual/dense-0-0-paper-0-marker.png": "65ffa06ae4b258188f104d426555a0e9f7025901763c64487063ae45bc3170bd",
+    "blue-dual/dense-0-0-paper-0-rail.png": "a2006d036052376f6a146814fe57a98df5f9e7638c9bcafce232719272aac597",
+    "blue-dual/dense-0-0-paper-2.5-marker.png": "100c3e66688a6d76d348b10776c864eed2c1f480d1123ecfc743a3555f4d98b0",
+    "blue-dual/dense-0-0-paper-2.5-rail.png": "2e72275f2e2a9c19efcba735926b58f22d3069ff0fecca56db4423a074a10d4b",
+    "blue-dual/dense-0-0-dark-none-marker.png": "fa12145f26572b46168345283d62b145877e0d471232b95ab2c7fdb5d098becd",
+    "blue-dual/dense-0-0-dark-none-rail.png": "a7c1cb39d19c1f77d9b75211ad60039155b287d5993f48fe59308c9c1859915f",
+    "blue-dual/dense-0-0-dark-0-marker.png": "6a265497eac7ecffe67186c67758460c8bd021ec58acfe90a895dc3229836af0",
+    "blue-dual/dense-0-0-dark-0-rail.png": "5e511490ca7eb7c1f3e83590f1b6f730953244c75770d2fcce07b8481b23b716",
+    "blue-dual/dense-0-0-dark-2.5-marker.png": "ef7b06f6cc026b316a764b17eddd2c87fbcc0d5c229d8347bb64cb3c74e5b7a2",
+    "blue-dual/dense-0-0-dark-2.5-rail.png": "ec0d8c2979236d321c22047065ff04987681fc79cde743ebbf88a907d3424b08",
+    "blue-dual/dense-0.48-0-paper-none-marker.png": "07004da97b6e4f664e2c5b71c5243b632e4d39ca1379d81ff7c92ae88d6c513b",
+    "blue-dual/dense-0.48-0-paper-none-rail.png": "07d549b8a95bac76ab78f8c88b0655d519aaf10bade7cba2b8f3146996a7c152",
+    "blue-dual/dense-0.48-0-paper-0-marker.png": "597a47124cc5eb1245722efae389ad01de034cd1299e5678acc9acd42f7bec4c",
+    "blue-dual/dense-0.48-0-paper-0-rail.png": "fe671171883a42a7286470dda642a6f016327dc4b1acfddf5e5a0a47ceb91af9",
+    "blue-dual/dense-0.48-0-paper-2.5-marker.png": "a1e302ba1e42f0a4cf78fe62f0290842f909a44cc0a95470e2e1844f451d0d1a",
+    "blue-dual/dense-0.48-0-paper-2.5-rail.png": "e33ef2e95c8d330db1b62dd3468083b3ff72e0efc77d6dad19d9044c33b041b1",
+    "blue-dual/dense-0.48-0-dark-none-marker.png": "75fe38a3d21b9f13c26cb962eb944045c96b1bfaeb19d2280f5191f61aea3eb5",
+    "blue-dual/dense-0.48-0-dark-none-rail.png": "2fb1ddc83a8050297ab3620418ab3422ac4a6bbd53b58f79061a893031222c6d",
+    "blue-dual/dense-0.48-0-dark-0-marker.png": "5237d2d45638b76cd9ecc84d916535ffcfc414546fb53d92c0fb7c36680b9854",
+    "blue-dual/dense-0.48-0-dark-0-rail.png": "d2e5c4d4d3f052d6c5d4ebac4a41efa26df4778d8161e96962c30b48b019aa0d",
+    "blue-dual/dense-0.48-0-dark-2.5-marker.png": "3e5c510f4eac07729e269491f81575d0e42f94184634a7aa13f0ac3c5098f4f8",
+    "blue-dual/dense-0.48-0-dark-2.5-rail.png": "26118d851e50831f8d1d05226f1609f49522f43630351bc7f594831e52941bc6",
+    "blue-dual/dense-0-0.48-paper-none-marker.png": "de956f3c1188fd2af8cefd6329b5917397b5ce8b40a5df6dde541c221b3de9f7",
+    "blue-dual/dense-0-0.48-paper-none-rail.png": "10fbcdc37d253bb6dc56808026d51af4400eeeb1a0768055fab0be2375f6529a",
+    "blue-dual/dense-0-0.48-paper-0-marker.png": "c48b57d1c6079ecfef1256a6bd140500d8ab0ae3d33479f3261741b132b228ee",
+    "blue-dual/dense-0-0.48-paper-0-rail.png": "efa59bbf0eb8f2d5dc6c96e0f89e87b7048a87fed1cd4dbbfcd478b87b418d2d",
+    "blue-dual/dense-0-0.48-paper-2.5-marker.png": "9c7d5a2a47df5032e398583a0919ecf3be3e6f40fac141c1b957919c1061216a",
+    "blue-dual/dense-0-0.48-paper-2.5-rail.png": "66f4bd78c17043ee4d35746229332087d92f739b873a1532b4c315df26b52c55",
+    "blue-dual/dense-0-0.48-dark-none-marker.png": "744c305c5bb29f8c81dc1df4634144319ddeab4cd5d9e0ea783dc90bf7779c1f",
+    "blue-dual/dense-0-0.48-dark-none-rail.png": "bcf870b60930c250bc3ab862872a573d9a7945fbaa93c485432dad80ee82c33f",
+    "blue-dual/dense-0-0.48-dark-0-marker.png": "f899582102b510de71b1e6b94e1e4d3ff6342948a6f27bea07a7ac631ddf2aad",
+    "blue-dual/dense-0-0.48-dark-0-rail.png": "3e94b840f8e6f688d43c97a6a8947e7a223c06e89d7bfbea507abaefe75a93ec",
+    "blue-dual/dense-0-0.48-dark-2.5-marker.png": "173df7ff6a647ebf56d751acc53c2b87c21276c950e4f890bef0464541a265f8",
+    "blue-dual/dense-0-0.48-dark-2.5-rail.png": "ff219387a1514018c7fcc7ca32fcc5fecefa697060971af4564410caf1153abe",
+    "blue-dual/dense-0.48-0.48-paper-none-marker.png": "54fff37bc684d3dde7c6c454dfee0ee4328a0647d57d58d39b96b547e86b556c",
+    "blue-dual/dense-0.48-0.48-paper-none-rail.png": "f83d42c74260de346b28318ca07ade043d34d992d0d99a8451f8ea23c0de732c",
+    "blue-dual/dense-0.48-0.48-paper-0-marker.png": "9656844690efedbeecfc0107c56d1a648baed8a2c65c29005da67c11eee59949",
+    "blue-dual/dense-0.48-0.48-paper-0-rail.png": "d2ff49691d9c99bc2d07fa3bb76b27861784795a15bf2c956e096fd73ae3585b",
+    "blue-dual/dense-0.48-0.48-paper-2.5-marker.png": "50cfbe92c7e2f3dbaceb505688d5be8c4ec8205547d1800ef42bc3abd6ee4f21",
+    "blue-dual/dense-0.48-0.48-paper-2.5-rail.png": "6ca22d5c6d9bda28ad2422d292cd904ed85d4e9534c1f7c5854a2a5f5552bd6b",
+    "blue-dual/dense-0.48-0.48-dark-none-marker.png": "a7d3fc87cc75ef0a1b8e33c06a4942eb8151895f0d0552c8201e3afc7bc49e83",
+    "blue-dual/dense-0.48-0.48-dark-none-rail.png": "e30ed6424a6e992bcac6d3ab85a6584730ae5cdd5ba94b84aacbce566c34bdac",
+    "blue-dual/dense-0.48-0.48-dark-0-marker.png": "c100121f1ddfa7b6cbb354488d82112af03f8dd02536955cfcda40423fdb8dd5",
+    "blue-dual/dense-0.48-0.48-dark-0-rail.png": "0630189035b48e66658491d803d698921ece60716147a1242e325272dac1fc83",
+    "blue-dual/dense-0.48-0.48-dark-2.5-marker.png": "1cb601daac981d63b8431f16154820ed64da038d0e1b926bec4704cf2f0f43d7",
+    "blue-dual/dense-0.48-0.48-dark-2.5-rail.png": "18d4ad59cd64d4a28b13ea5d5386ff4dda4095e5e16ba179705c9f01d4248900"
+  }
+}
