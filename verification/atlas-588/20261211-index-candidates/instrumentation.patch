@@ -1,0 +1,116 @@
+--- a/styles/flat-vector.mjs
++++ b/styles/flat-vector.mjs
+@@ -83,19 +83,24 @@
+ // Keep native source-layer geometry and properties. Rendering filters and
+ // hit testing use the same decoded feature objects as long as they are
+ // resident. Consumers own their projected paths and must not modify these.
+-export function flatVectorTile(data, cache) {
++export function flatVectorTile(data, cache, traceKey) {
++  const profile=(stage,t,layer,count)=>{if(traceKey)performance.measure('atlas-stage:'+stage,{start:t,detail:{key:traceKey,layer,count,bytes:data.byteLength}});};
++  const wrapperStarted=traceKey?performance.now():0;
+   const tile = data.byteLength ? new VectorTile(new Pbf(new Uint8Array(data))) : null;
++  profile("canvas-envelope",wrapperStarted);
+   const cached = new Map();
+   let retired = false;
+   return {
+     layer(name,frame) {
+       const layer = Object.hasOwn(tile?.layers ?? {}, name) ? tile.layers[name] : null;
+       if (!layer) return [];
+-      const decode = () => Array.from({length: layer.length}, (_, index) => {
++      const decode = () => { const started=traceKey?performance.now():0;
++      const result=Array.from({length: layer.length}, (_, index) => {
+         const feature = layer.feature(index);
+         return {id: feature.id, type: feature.type, properties: feature.properties,
+           extent: feature.extent, paths: feature.loadGeometry()};
+       });
++      profile("canvas-geometry-and-properties",started,name,layer.length);return result;};
+       return cache && !retired ? cache.read(cached,name,decode,frame) : decode();
+     },
+     release() {
+--- a/styles/flat-source-loader.mjs
++++ b/styles/flat-source-loader.mjs
+@@ -83,7 +83,7 @@
+     async load(source, tile, {controller, pixelRatio, rasterCredit}) {
+       const url=flatTileURL(source,tile,{pixelRatio});
+       const {data,atlasCoverage} = await request(url,'arrayBuffer',controller);
+-      if (source.type === 'vector') return {vector:flatVectorTile(data,decodedLayers),
++      if (source.type === 'vector') return {vector:flatVectorTile(data,decodedLayers,/^atlas(?:station|rail):/.test(url)?url:null),
+         ...(atlasCoverage&&{atlasCoverage})};
+       const credit=rasterCredit?.(url,tile);
+       const image = await decodeRaster(data);
+--- a/styles/tile-labels.mjs
++++ b/styles/tile-labels.mjs
+@@ -312,7 +312,10 @@
+     // MapLibre transfers this buffer to its worker, detaching it. Keep the
+     // cache's original for language changes, return visits and track counts.
+     const data = (await get(url, controller.signal, false, visibleRailTilePriority(url, ORM))).slice(0);
+-    return {data: markStoredMongolianLines(await storedGlyphs(data,url,controller.signal))};
++    const start=performance.now();
++    const result=markStoredMongolianLines(await storedGlyphs(data,url,controller.signal));
++    performance.measure('atlas-stage:rail-post-fetch',{start,detail:{key:params.url,bytes:result.byteLength}});
++    return {data:result};
+   });
+   // Overview tiles (zoom 0–6) carry way IDs but no loading gauge: add it
+   // from the published way ID list (data/loading-gauge.json, about 250 kB
+@@ -431,7 +434,8 @@
+       child.pathname = requestURL.pathname.slice(0, match.index) + `/${target}/${x*n+dx}/${y*n+dy}${match[4] || ''}`;
+       children.push(get(child.href,signal).then(data=>({dx,dy,data})));
+     }
+-    for (const {dx,dy,data} of await Promise.all(children)) {
++    const payloads=await Promise.all(children), decodeStart=performance.now();
++    for (const {dx,dy,data} of payloads) {
+       const tile = readTile(data);
+       for (const [name, layer] of Object.entries(tile.layers)) {
+         const out = layers[name] ||= {features: []};
+@@ -448,7 +452,9 @@
+       }
+     }
+     const result = encode.fromGeojsonVt(layers, {version:2, extent:4096});
+-    return result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength);
++    const bytes=result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength);
++    performance.measure("atlas-stage:station-children-join-cpu",{start:decodeStart,detail:{key:requestURL.href,count:payloads.length,bytes:bytes.byteLength}});
++    return bytes;
+   }
+   // A station tile with its names in `lang`: the provider's tile in its
+   // own names, merged with the translations any station still lacks.
+@@ -479,7 +485,15 @@
+       if(candidate === 'local') requestURL.searchParams.delete('lang');
+       else requestURL.searchParams.set('lang',candidate);
+       let translated, data;
+-      try { data=await (underzoom ? childTiles(requestURL, underzoom, signal) : get(requestURL.href,signal)); translated=readTile(data,sourceLayer?[sourceLayer]:undefined); }
++      try {
++        const waitStart=performance.now();
++        data=await (underzoom ? childTiles(requestURL, underzoom, signal) : get(requestURL.href,signal));
++        const parseStart=performance.now();
++        const detail={key:requestURL.href,physical:underzoom?null:railProviderTileURL(requestURL.href,ORM),candidate,underzoom,bytes:data.byteLength};
++        translated=readTile(data,sourceLayer?[sourceLayer]:undefined);
++        performance.measure("atlas-stage:station-await-response",{start:waitStart,end:parseStart,detail});
++        performance.measure("atlas-stage:station-read-geometries",{start:parseStart,detail});
++      }
+       catch(error) {
+         if(!primary || signal.aborted) throw error;
+         // One unavailable translation must not hide an otherwise loaded station.
+@@ -494,7 +508,8 @@
+       const byId=new Map(stationFeatures(translated).map(f=>[String(f.properties.id ?? f.id),f.properties]));
+       for(const f of stationFeatures(primary)) mergeStationTranslation(f.properties,byId.get(String(f.properties.id ?? f.id)),candidate);
+     }
+-    try { return writeLabels(primary,lang,found,sourceLayer); }
++    try { const writeStart=performance.now();const bytes=writeLabels(primary,lang,found,sourceLayer);
++      performance.measure("atlas-stage:station-label-reencode",{start:writeStart,detail:{key:url,bytes:bytes.byteLength}});return bytes; }
+     catch (error) {
+       console.error('Station labels unavailable:', error?.message || String(error));
+       return primaryData.slice(0);
+@@ -513,7 +528,12 @@
+       return {data:{...data,...ranges,tiles:data.tiles.map(t=>`atlasstation://${lang}/${t}${underzoom ? `#underzoom=${underzoom}` : ''}`)}};
+     }
+     const found = new Set();
+-    return {data:await withGlyphs(await stationTile(url,lang,controller.signal,found),found,controller.signal)};
++    const start=performance.now();
++    const prepared=await stationTile(url,lang,controller.signal,found), glyphStart=performance.now();
++    const result=await withGlyphs(prepared,found,controller.signal);
++    performance.measure('atlas-stage:station-fetch-and-transform',{start,end:glyphStart,detail:{key:params.url,bytes:prepared.byteLength}});
++    performance.measure('atlas-stage:station-glyph-stage',{start:glyphStart,detail:{key:params.url,bytes:result.byteLength}});
++    return {data:result};
+   });
+   function retainTileRead(protocolURL) {
+     const [,url] = /^(?:atlasrail|atlastext):\/\/(https?:\/\/.+)$/i.exec(protocolURL) || [];

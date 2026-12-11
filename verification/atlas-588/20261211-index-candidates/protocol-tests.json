@@ -1,0 +1,26 @@
+[
+  {
+    "variant": "baseline",
+    "tests": 42,
+    "passed": 42,
+    "failed": 0
+  },
+  {
+    "variant": "numeric",
+    "tests": 42,
+    "passed": 42,
+    "failed": 0
+  },
+  {
+    "variant": "prebuilt",
+    "tests": 42,
+    "passed": 42,
+    "failed": 0
+  },
+  {
+    "variant": "compact",
+    "tests": 42,
+    "passed": 42,
+    "failed": 0
+  }
+]

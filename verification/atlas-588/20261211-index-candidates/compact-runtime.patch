@@ -1,0 +1,32 @@
+--- a/styles/han-region.mjs
++++ b/styles/han-region.mjs
+@@ -14,17 +14,24 @@
+ // closes gaps left by simplification between neighbouring areas.
+ const AREA_KM = 0.1;
+ const OTHER = 2;
+-function words(base) {
+-  const str=atob(base), out=new Int32Array(str.length/4);
+-  for(let j=0,i=0;j<str.length;j+=4,i++)out[i]=str.charCodeAt(j)|(str.charCodeAt(j+1)<<8)|(str.charCodeAt(j+2)<<16)|(str.charCodeAt(j+3)<<24);
++function words([len,base],stride=1,resets) {
++  const str=atob(base),out=new Int32Array(len),prev=new Int32Array(stride);
++  let val=0,power=1,n=0,reset=0;
++  for(let j=0;j<str.length;j++){const b=str.charCodeAt(j);val+=(b&127)*power;
++    if(b>=128){power*=128;continue;}
++    if(resets && n===resets[reset]){prev.fill(0);reset++;}
++    const delta=val%2?-(val+1)/2:val/2;
++    out[n]=prev[n%stride]+=delta;n++;val=0;power=1;
++  }
++  if(n!==len||power!==1)throw new Error('Invalid Han diagnostic array');
+   return out;
+ }
+ function index(name) {
+   const [scale,sz,bk,bo,bi,ck,co,ci]=PACKED[name];
+-  const raw=words(sz), segments=[];
++  const raw=words(sz,5), segments=[];
+   for(let j=0;j<raw.length;j+=5)segments.push([raw[j]/scale,raw[j+1]/scale,raw[j+2]/scale,raw[j+3]/scale,raw[j+4]]);
+   const directory=new Map();
+-  const directoryFor=(k,o,i)=>{const keys=words(k),ofs=words(o),ids=words(i);return {get(x){let lo=0,hi=keys.length;while(lo<hi){let m=(lo+hi)>>>1;if(keys[m]<x)lo=m+1;else hi=m;}
++  const directoryFor=(k,o,i)=>{const keys=words(k),ofs=words(o),ids=words(i,1,ofs);return {get(x){let lo=0,hi=keys.length;while(lo<hi){let m=(lo+hi)>>>1;if(keys[m]<x)lo=m+1;else hi=m;}
+     if(keys[lo]!==x)return undefined;
+     // Public reach/inside only require an iterable; do not build member arrays.
+     return {[Symbol.iterator]:function*(){for(let v=ofs[lo];v<ofs[lo+1];v++)yield segments[ids[v]];}};
