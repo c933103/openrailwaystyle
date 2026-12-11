@@ -1,0 +1,156 @@
+// Copy this harness into scripts/ in an exact-main checkout to run it.
+import assert from 'node:assert/strict';
+import {appendFile,readFile,readdir,mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {performance} from 'node:perf_hooks';
+import {createServer} from 'node:http';
+import geojsonVt from 'geojson-vt';
+import {ormVectorFixture} from './checks/orm-vector-fixture.mjs';
+import {createPreviewServer} from './serve.mjs';
+import {launchBrowser} from './browser.mjs';
+import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
+const root=process.env.ATLAS_DATA??'/tmp/atlas-1140';
+const out=process.env.ATLAS_OUTPUT??root;
+await mkdir(out,{recursive:true});
+const manifest={generation:'synthetic-sparse-corridor-v1'};
+const centre=[31.25,46.375];
+const rail={type:'Feature',id:97000,properties:{id:'way-97000',feature:'rail',usage:'main',state:'present',name:'Fixture Main'},geometry:{type:'LineString',coordinates:[[-.20,-.0008],[-.040,0],[.045,0],[.20,.001]].map(([x,y])=>[centre[0]+x,centre[1]+y])}};
+const stations=[-.032,0,.032].map((x,i)=>({type:'Feature',id:97001+i,properties:{id:'node-'+(97001+i),feature:'station',state:'present',name:['Fixture West','Fixture Central','Fixture East'][i]},geometry:{type:'Point',coordinates:[centre[0]+x,centre[1]]}}));
+const index=features=>geojsonVt({type:'FeatureCollection',features},{maxZoom:18,indexMaxZoom:7});
+const rails=index([rail]),stops=index(stations);
+const indexes={railway_line_high:rails,standard_railway_text_stations:stops,standard_railway_text_stations_med:stops,standard_railway_text_stations_low:stops};
+const port=createPreviewServer({root:'styles'});
+const server=createServer((req,res)=>port.emit('request',req,res));
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+server.address().port+'/';
+const chromiumPath=process.env.CHROMIUM_EXECUTABLE;
+const engine=process.env.ATLAS_ENGINE??'chromium';
+const browser=await launchBrowser({engine,executablePath:engine==='firefox'?process.env.FIREFOX_EXECUTABLE:chromiumPath, ...(engine==='chromium'?{args:['--disable-background-networking']}: {})});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const bytesFor=(group,z,x,y,blank)=>ormVectorFixture('/'+[group,z,x,y].join('/'),blank?{}:indexes,undefined,{emptyLayers:true}).body;
+const modes=(process.env.ATLAS_MODES??'webgl,canvas,canvas,webgl').split(',').map(v=>v.split(':'));
+const screen=process.env.ATLAS_SCREEN==='1';
+await writeFile(out+'/fixture.json',JSON.stringify({manifest,centre,rail,stations}));
+for(const [sample,[mode,arm='on']] of modes.entries()){
+ const canvas=mode==='canvas', blank=process.env.ATLAS_BLANK==='1';
+ const ctx=await browser.newContext({viewport:{width:960,height:640},deviceScaleFactor:1});
+ const started=performance.now(), ledger=[], errors=[];let phase='cold';
+ try{
+  await installEmptyMapProviders(ctx,base,{firstParty:'network'});
+  await ctx.addInitScript(canvas=>{
+   sessionStorage.setItem('atlas_manual_projection','mercator');
+   if(canvas)localStorage.setItem('atlas_disable_webgl','1');
+   const s=window.__profile={frames:[],inputs:[],tasks:[],events:[],submits:[],dom:[],start:performance.timeOrigin,anchor:performance.mark('atlas-profile:init-anchor').startTime};
+   for(const type of ['wheel','pointerdown','pointermove','pointerup','click'])
+     window.addEventListener(type,e=>{if(e.isTrusted&&s.inputs.length<800)s.inputs.push([type,e.timeStamp,performance.now()]);},true);
+   for(const [type,dest] of [['longtask','tasks'],['event','events']])if(PerformanceObserver.supportedEntryTypes.includes(type))
+     new PerformanceObserver(l=>{s[dest].push(...l.getEntries().map(e=>[e.name,e.startTime,e.duration,e.processingStart??null,e.processingEnd??null]));}).observe({type,buffered:true,...(type==='event'?{durationThreshold:16}:{})});
+   function frame(t){s.frames.push(t);requestAnimationFrame(frame);}requestAnimationFrame(frame);
+   // Stamp draw submissions without reading the bitmap or injecting synchronous GPU work.
+   if(canvas){
+     const p=CanvasRenderingContext2D.prototype,{arc,stroke,clearRect,fillText}=p;
+     let f;
+     const matches=o=>o.canvas.classList.contains('atlas-flat-preview');
+     p.clearRect=function(...v){if(matches(this)){f={t:performance.now(),rail:0,station:0,text:0};s.submits.push(f);}return clearRect.apply(this,v);};
+     p.arc=function(...v){if(f&&matches(this))this.__profileArc=true;return arc.apply(this,v);};
+     p.stroke=function(...v){if(f&&matches(this)){if(this.__profileArc&&this.strokeStyle==='#657571')f.station++;else if(!this.__profileArc&&['#d7191c','#8226b0','#df7900','#c2185b','#747d86','#00865a','#2356b6'].includes(this.strokeStyle))f.rail++;this.__profileArc=false;}return stroke.apply(this,v);};
+     p.fillText=function(...v){if(f&&matches(this)&&/Fixture/.test(v[0]))f.text++;return fillText.apply(this,v);};
+   }
+  },canvas);
+  const page=await ctx.newPage();
+  if(process.env.ATLAS_DRAW_SPANS==='1') {
+    const source=await readFile('styles/app.mjs','utf8');
+    const old='try { drawing.install(); measuring.install(); }';
+    assert.equal(source.split(old).length,2);
+    const tagged=source.replace(old,`try {
+      const a=performance.now(); drawing.install();
+      const b=performance.now(); measuring.install(); const c=performance.now();
+      (window.__atlasDrawingSpans??=[]).push({begin:a,drawEnd:b,measureEnd:c});
+    }`);
+    await page.route(u=>u.href.startsWith(base)&&u.pathname==='/app.mjs',r=>r.fulfill({contentType:'text/javascript',body:tagged}));
+  }
+  page.on('pageerror',e=>errors.push(e.message));
+  const trace=process.env.ATLAS_TRACE==='1'&&engine==='chromium'?await ctx.newCDPSession(page):null;
+  const categories='devtools.timeline,disabled-by-default-v8.cpu_profiler,disabled-by-default-v8.cpu_profiler.hires,blink.user_timing,toplevel,loading,v8.execute';
+  if(trace)await trace.send('Tracing.start',{categories,options:'record-until-full',transferMode:'ReturnAsStream'});
+  const cpu=process.env.ATLAS_CPU==='1'&&engine==='chromium'?await ctx.newCDPSession(page):null;
+  if(cpu){await cpu.send('Profiler.enable');await cpu.send('Profiler.setSamplingInterval',{interval:1000});await cpu.send('Profiler.start');}
+
+  await page.route('https://openrailwaymap.app/**',async route=>{
+    const u=new URL(route.request().url()),m=/^\/([a-z_,]+)\/(\d+)\/(\d+)\/(\d+)(?:\.pbf)?$/.exec(u.pathname);
+    if(!m)return route.fulfill({status:404,body:''});
+    const sentPhase=phase, t=performance.now(), data=await bytesFor(m[1],+m[2],+m[3],+m[4],blank);
+    await wait(arm==='slow'?90:15);
+    ledger.push([sentPhase,u.pathname,u.search,+(t-started).toFixed(2),+(performance.now()-started).toFixed(2),data.length]);
+    return route.fulfill({contentType:'application/x-protobuf',headers:{'access-control-allow-origin':'*'},body:data});
+  });
+  const witness=async()=>page.evaluate(async()=>{
+    const s=window.__profile, app=await import(document.querySelector('script[type="module"]').src), map=app.map;
+    let web=null;
+    if(map?.queryRenderedFeatures&&map?.getLayer){
+      const layers=['infrastructure-tracks','station-stations-dots'].filter(x=>map.getLayer(x));
+      const selected=layers.length?map.queryRenderedFeatures({layers}):[];
+      web={rail:selected.filter(f=>f.layer.id==='infrastructure-tracks').length,station:selected.filter(f=>f.layer.id==='station-stations-dots').length,
+        tokyo:selected.some(f=>String(f.properties.id).includes('97002')),zoom:map.getZoom(),centre:map.getCenter(),isMoving:map.isMoving(),tilesLoaded:map.areTilesLoaded()};
+    }
+    return {now:performance.now(),fragment:location.hash,web,flat:s.submits.at(-1),frameCount:s.frames.length,ready:document.body.dataset.mapReady,
+      canvases:[...document.querySelectorAll('#map canvas')].map(c=>c.className),saved:Object.entries(localStorage).filter(([k])=>/atlas.*view/.test(k)),inspector:!document.querySelector('#details').hidden};
+  });
+  const url=base+'?mode=infrastructure&language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0&trackCounts='+Number(arm==='on')+'#15.15/'+centre[1]+'/'+centre[0];
+  await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>performance.mark('atlas-profile:domcontentloaded-seen'));
+  const milestones=[];
+  let begin=0;
+  const checkpoint=async(name,{until=true,screenNow=screen,minFlat=begin,expected=null}={})=>{
+    const w=Date.now(), seen=[];
+    do{seen.push(await witness());const a=seen.at(-1);
+      const zoom=a.web?.zoom??JSON.parse(a.saved.find(([k])=>k==='atlas_view')?.[1]??'{}').z;
+      if(!until||(expected===null||Math.abs(zoom-expected)<.01)&&(a.web?.rail&&a.web?.station||
+         a.flat?.rail&&a.flat?.station&&a.flat?.t>=minFlat))break;
+      await wait(35);
+    }while(Date.now()-w<4200);
+    await page.waitForTimeout(340);const settled=await witness();
+    milestones.push({name,begin,first:seen.at(-1),polls:seen.length,settled});
+    if(screenNow)await page.locator(canvas?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas').screenshot({path:out+'/'+mode+'-'+sample+'-'+name+'.png',timeout:5000});
+  };
+  if(blank){await page.locator(canvas?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas').waitFor({state:'visible',timeout:15000});await wait(1200);}
+  await checkpoint('cold',{until:!blank});
+  if(!blank&&process.env.ATLAS_COLD_ONLY!=='1'){
+   const mark=async value=>{phase=value;begin=await page.evaluate(phase=>performance.mark('atlas-profile:'+phase).startTime,value);};
+   const wheel=async d=>{await page.mouse.move(480,320);await page.mouse.wheel(0,d);};
+   const view=async(z,longitude=centre[0],latitude=centre[1])=>page.evaluate(hash=>{location.hash=hash;},'#'+z+'/'+latitude+'/'+longitude);
+   await mark('fractional');await view(15.45);await checkpoint('fractional',{expected:15.45});
+   await mark('threshold');await view(13.85);await checkpoint('threshold',{expected:13.85});
+   await mark('restore-zoom');await view(15.15);await checkpoint('restore-zoom',{expected:15.15});
+   const drag=async(from,to,steps)=>{await page.mouse.move(...from);await page.mouse.down();await page.mouse.move(...to,{steps});await page.mouse.up();};
+   await mark('unseen');await view(15.15,centre[0]+.030);await checkpoint('unseen',{expected:15.15});
+   await mark('exact-return');await view(15.15);await checkpoint('exact-return',{expected:15.15});
+   const start=[800,470],end=[460,470];
+   await mark('pan-sustained');await drag(start,end,20);await checkpoint('pan-sustained',{until:false});
+   await mark('pan-return');await drag(end,start,20);await checkpoint('pan-return',{until:false});
+   await mark('fast-reverse');await page.mouse.move(...start);await page.mouse.down();await page.mouse.move(...end,{steps:3});await page.mouse.move(...start,{steps:3});await page.mouse.up();await checkpoint('fast-reverse',{until:false});
+   await mark('reset-centre');await view(15.15,centre[0]+0.00001);await checkpoint('reset-centre');
+   await mark('inspection');await page.mouse.click(480,320);
+   await page.locator('#details').waitFor({state:'visible',timeout:2500}).catch(()=>{});
+   await checkpoint('inspection',{until:false});
+   await mark('wheel');await wheel(-38);await checkpoint('wheel',{until:false});
+  }
+  const observation=await page.evaluate(()=>({trace:window.__profile,drawSpans:window.__atlasDrawingSpans??[],navigation:performance.getEntriesByType('navigation').map(e=>e.toJSON()),resources:performance.getEntriesByType('resource').map(e=>e.toJSON()),details:document.querySelector('#detail-content').innerText.slice(0,300),object:[...document.querySelectorAll('#detail-content a')].find(a=>a.hostname==='www.openstreetmap.org')?.getAttribute('href')}));
+  if(trace){
+   const end=new Promise(resolve=>trace.once('Tracing.tracingComplete',resolve));
+   await trace.send('Tracing.end');
+   const {stream}=await end;
+   const tracePath=out+'/timeline-'+sample+'-'+mode+'.json';
+   await writeFile(tracePath,'');let chunk;
+   do {
+     chunk=await trace.send('IO.read',{handle:stream,size:1048576});
+     await appendFile(tracePath,chunk.base64Encoded?Buffer.from(chunk.data,'base64'):chunk.data);
+   }while(!chunk.eof);
+   await trace.send('IO.close',{handle:stream});
+  }
+  if(cpu)await writeFile(out+'/cpu-'+sample+'-'+mode+'.json',JSON.stringify((await cpu.send('Profiler.stop')).profile));
+  await writeFile(out+'/sample-'+engine+'-'+sample+'-'+mode+(blank?'-blank':'')+'.json',JSON.stringify({mode,arm,engine,browser:browser.version(),screen,fixture:manifest.generation,blank,centre,started,ledger,errors,milestones,observation}));
+  console.log(JSON.stringify({sample,mode,engine,blank,errors,counts:ledger.length,milestones:milestones.map(m=>[m.name,m.first.now,m.settled.web?.rail,m.settled.web?.station,m.settled.flat?.rail,m.settled.flat?.station,m.settled.fragment]),details:observation.details}));
+ }catch(error){console.error(mode,sample,error.stack);process.exitCode=1;}finally{await ctx.close();}
+}
+await browser.close();await new Promise(r=>server.close(r));
