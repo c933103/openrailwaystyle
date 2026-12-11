@@ -1,0 +1,603 @@
+{
+  "run_count": 8,
+  "run_order": [
+    "baseline",
+    "numeric",
+    "numeric",
+    "baseline",
+    "numeric",
+    "baseline",
+    "baseline",
+    "numeric"
+  ],
+  "arms": {
+    "baseline": {
+      "index_ms": {
+        "samples": [
+          108,
+          58,
+          52,
+          56
+        ],
+        "median": 57.0,
+        "range": [
+          52,
+          108
+        ]
+      },
+      "first_both_submission_ms": {
+        "samples": [
+          1872,
+          1232,
+          1183,
+          1034
+        ],
+        "median": 1207.5,
+        "range": [
+          1034,
+          1872
+        ]
+      },
+      "next_animation_callback_ms": {
+        "samples": [
+          1894.84,
+          1247.4,
+          1204.62,
+          1051.54
+        ],
+        "median": 1226.01,
+        "range": [
+          1051.54,
+          1894.84
+        ]
+      }
+    },
+    "numeric": {
+      "index_ms": {
+        "samples": [
+          31,
+          31,
+          26,
+          31
+        ],
+        "median": 31.0,
+        "range": [
+          26,
+          31
+        ]
+      },
+      "first_both_submission_ms": {
+        "samples": [
+          1524,
+          1367,
+          1234,
+          1167
+        ],
+        "median": 1300.5,
+        "range": [
+          1167,
+          1524
+        ]
+      },
+      "next_animation_callback_ms": {
+        "samples": [
+          1549.92,
+          1393.44,
+          1257.6,
+          1183.7
+        ],
+        "median": 1325.52,
+        "range": [
+          1183.7,
+          1549.92
+        ]
+      }
+    }
+  },
+  "phases": {
+    "cold": {
+      "request_counts": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "request_bytes": [
+        272358,
+        272358,
+        272358,
+        272358,
+        272358,
+        272358,
+        272358,
+        272358
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 2,
+      "unique_shapes": [
+        [
+          392,
+          15,
+          3
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        133.52,
+        67.04,
+        50.48,
+        99.78,
+        66.48,
+        66.44,
+        50.4,
+        99.44
+      ]
+    },
+    "fractional": {
+      "request_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "request_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          392,
+          15,
+          4
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        17.5,
+        17.18,
+        17.32,
+        17.14,
+        17.18,
+        17.12,
+        17.14,
+        17.18
+      ]
+    },
+    "threshold": {
+      "request_counts": [
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "request_bytes": [
+        239309,
+        239309,
+        239309,
+        239309,
+        239309,
+        239309,
+        239309,
+        239309
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          1836,
+          137,
+          2
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        83.68,
+        83.3,
+        82.9,
+        67.3,
+        66.44,
+        66.74,
+        66.38,
+        67.06
+      ]
+    },
+    "restore-zoom": {
+      "request_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "request_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          392,
+          15,
+          3
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        17.28,
+        17.44,
+        17.26,
+        17.14,
+        33.36,
+        17.16,
+        17.16,
+        17.18
+      ]
+    },
+    "unseen": {
+      "request_counts": [
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30,
+        30
+      ],
+      "request_bytes": [
+        56266,
+        56266,
+        56266,
+        56266,
+        56266,
+        56266,
+        56266,
+        56266
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          75,
+          9,
+          1
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        17.2,
+        17.16,
+        17.2,
+        17.2,
+        17.2,
+        17.14,
+        17.14,
+        17.16
+      ]
+    },
+    "exact-return": {
+      "request_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "request_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          392,
+          15,
+          3
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        17.22,
+        17.28,
+        17.12,
+        17.28,
+        17.48,
+        17.18,
+        17.16,
+        17.22
+      ]
+    },
+    "pan-sustained": {
+      "request_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "request_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          426,
+          21,
+          4
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        33.92,
+        33.38,
+        33.42,
+        33.3,
+        33.44,
+        33.26,
+        33.52,
+        33.28
+      ]
+    },
+    "pan-return": {
+      "request_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "request_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          392,
+          15,
+          3
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        33.34,
+        33.4,
+        33.4,
+        33.3,
+        33.36,
+        33.36,
+        33.32,
+        32.96
+      ]
+    },
+    "fast-reverse": {
+      "request_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "request_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          392,
+          15,
+          3
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        17.42,
+        33.32,
+        33.28,
+        17.36,
+        33.28,
+        33.3,
+        17.2,
+        33.32
+      ]
+    },
+    "reset-tokyo": {
+      "request_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "request_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          392,
+          15,
+          3
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        33.24,
+        17.5,
+        17.16,
+        17.16,
+        17.16,
+        17.16,
+        17.14,
+        17.22
+      ]
+    },
+    "inspection": {
+      "request_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "request_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          392,
+          15,
+          3
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        17.18,
+        17.16,
+        17.18,
+        17.16,
+        17.2,
+        17.16,
+        17.14,
+        17.18
+      ]
+    },
+    "wheel": {
+      "request_counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "request_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "unique_request_multisets": 1,
+      "unique_rgba": 1,
+      "unique_shapes": [
+        [
+          392,
+          15,
+          3
+        ]
+      ],
+      "unique_camera_fragments": 1,
+      "run_p95_intervals_ms": [
+        17.16,
+        17.18,
+        17.14,
+        17.24,
+        17.22,
+        17.16,
+        17.16,
+        17.26
+      ]
+    }
+  }
+}
