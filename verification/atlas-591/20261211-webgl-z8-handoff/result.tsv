@@ -1,0 +1,9 @@
+case	forward_frames	forward_blank	forward_dual	return_frames	return_blank	return_dual	settled_node_tiers	tile_layer_reads
+old-inland	20	11	0	0	0	0	detail	42
+old-seam	27	19	0	0	0	0	detail	60
+overlap-inland	22	0	4	0	0	0	detail,medium	42
+new-inland	21	0	0	0	0	0	detail	42
+new-seam	22	0	0	0	0	0	detail	60
+new-failed	13	0	0	0	0	0	medium	14
+old-return	23	12	0	15	5	0	detail	42
+new-return	24	0	0	12	1	0	detail	42
