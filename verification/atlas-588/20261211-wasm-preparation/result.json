@@ -1,0 +1,51 @@
+{
+  "node": "v24.22.3",
+  "pin": "4f2e4803469d08ae243ed7f8ce6a6d08403d1764",
+  "tiles": {
+    "tracks": 18,
+    "stations": 16
+  },
+  "bytes": 245351,
+  "features": 1891,
+  "vertices": 13792,
+  "canonicalDigest": "22adf3024ea8a601ada73438dfd71121715dad67b404a6ae88441718e079e887",
+  "nonempty_layer_calls": {
+    "hits": 360,
+    "misses": 960
+  },
+  "p50_p95_ms": {
+    "js": [
+      3.521,
+      13.34
+    ],
+    "copy": [
+      0.109,
+      0.215
+    ],
+    "worker": [
+      24.821,
+      49.841
+    ],
+    "decode": [
+      7.018,
+      33.07
+    ],
+    "resident": [
+      2.539,
+      13.865
+    ]
+  },
+  "postTransferFailure": {
+    "id": [
+      "tracks",
+      16,
+      58210,
+      25805
+    ],
+    "workerAccepted": 1489,
+    "sentBytesAfter": 0,
+    "resident": 1489,
+    "fallbackDigest": "24b21e649ffdbae474dcd395a19f9654890e4f206722261b348748e86cfcdea4"
+  },
+  "caveats": "Node host, batched tile preparation only; no browser paint/network/Wasm; resident arm uses single cache and successive repeated frames; worker returns full structured-cloned features"
+}
