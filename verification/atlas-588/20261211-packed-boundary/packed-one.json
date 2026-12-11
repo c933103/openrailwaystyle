@@ -1,0 +1,74 @@
+{
+  "node": "v24.22.3",
+  "pin": "4f2e4803469d08ae243ed7f8ce6a6d08403d1764",
+  "tiles": {
+    "tracks": 18,
+    "stations": 16
+  },
+  "bytes": 245351,
+  "features": 1891,
+  "vertices": 13792,
+  "canonicalDigest": "22adf3024ea8a601ada73438dfd71121715dad67b404a6ae88441718e079e887",
+  "sample": "central z16",
+  "selectedTiles": [
+    [
+      "tracks",
+      16,
+      58211,
+      25806
+    ],
+    [
+      "stations",
+      16,
+      58211,
+      25806
+    ]
+  ],
+  "selectedInputBytes": 12828,
+  "selectedCanonicalDigest": "944b4ed996b1a6f3f1f18bc88547540bc0f6a62dbb7caffee2dd01ebea12cfe6",
+  "packedGeometryBytes": 6976,
+  "packedMetadataJsonBytesApprox": 56123,
+  "p50_p95_ms": {
+    "js": [
+      0.211,
+      0.421
+    ],
+    "object": [
+      1.064,
+      1.599
+    ],
+    "packed": [
+      0.962,
+      1.412
+    ],
+    "objectDecode": [
+      0.28,
+      0.474
+    ],
+    "packedDecode": [
+      0.265,
+      0.42
+    ],
+    "buildPacked": [
+      0.02,
+      0.08
+    ],
+    "reconstruct": [
+      0.012,
+      0.04
+    ]
+  },
+  "postTransferFailure": {
+    "id": [
+      "tracks",
+      16,
+      58210,
+      25805
+    ],
+    "workerAccepted": 1489,
+    "sentBytesAfter": 0,
+    "resident": 1489,
+    "fallbackDigest": "24b21e649ffdbae474dcd395a19f9654890e4f206722261b348748e86cfcdea4"
+  },
+  "caveats": "Node only; includes input copy, worker round trip, geometry packing/transfer and object rebuilding. No mounted Canvas/frame/network or Wasm measurement. Metadata JSON length is a scale indicator, not an observed wire byte count."
+}

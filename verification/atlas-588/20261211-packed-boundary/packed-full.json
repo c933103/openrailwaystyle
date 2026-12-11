@@ -1,0 +1,266 @@
+{
+  "node": "v24.22.3",
+  "pin": "4f2e4803469d08ae243ed7f8ce6a6d08403d1764",
+  "tiles": {
+    "tracks": 18,
+    "stations": 16
+  },
+  "bytes": 245351,
+  "features": 1891,
+  "vertices": 13792,
+  "canonicalDigest": "22adf3024ea8a601ada73438dfd71121715dad67b404a6ae88441718e079e887",
+  "sample": "full z14/z16",
+  "selectedTiles": [
+    [
+      "tracks",
+      14,
+      14551,
+      6450
+    ],
+    [
+      "tracks",
+      14,
+      14552,
+      6450
+    ],
+    [
+      "tracks",
+      14,
+      14553,
+      6450
+    ],
+    [
+      "tracks",
+      14,
+      14551,
+      6451
+    ],
+    [
+      "tracks",
+      14,
+      14552,
+      6451
+    ],
+    [
+      "tracks",
+      14,
+      14553,
+      6451
+    ],
+    [
+      "tracks",
+      14,
+      14551,
+      6452
+    ],
+    [
+      "tracks",
+      14,
+      14552,
+      6452
+    ],
+    [
+      "tracks",
+      14,
+      14553,
+      6452
+    ],
+    [
+      "tracks",
+      16,
+      58210,
+      25805
+    ],
+    [
+      "tracks",
+      16,
+      58211,
+      25805
+    ],
+    [
+      "tracks",
+      16,
+      58212,
+      25805
+    ],
+    [
+      "tracks",
+      16,
+      58210,
+      25806
+    ],
+    [
+      "tracks",
+      16,
+      58211,
+      25806
+    ],
+    [
+      "tracks",
+      16,
+      58212,
+      25806
+    ],
+    [
+      "tracks",
+      16,
+      58210,
+      25807
+    ],
+    [
+      "tracks",
+      16,
+      58211,
+      25807
+    ],
+    [
+      "tracks",
+      16,
+      58212,
+      25807
+    ],
+    [
+      "stations",
+      14,
+      14551,
+      6450
+    ],
+    [
+      "stations",
+      14,
+      14552,
+      6450
+    ],
+    [
+      "stations",
+      14,
+      14553,
+      6450
+    ],
+    [
+      "stations",
+      14,
+      14551,
+      6451
+    ],
+    [
+      "stations",
+      14,
+      14552,
+      6451
+    ],
+    [
+      "stations",
+      14,
+      14553,
+      6451
+    ],
+    [
+      "stations",
+      14,
+      14551,
+      6452
+    ],
+    [
+      "stations",
+      14,
+      14552,
+      6452
+    ],
+    [
+      "stations",
+      14,
+      14553,
+      6452
+    ],
+    [
+      "stations",
+      16,
+      58211,
+      25805
+    ],
+    [
+      "stations",
+      16,
+      58212,
+      25805
+    ],
+    [
+      "stations",
+      16,
+      58210,
+      25806
+    ],
+    [
+      "stations",
+      16,
+      58211,
+      25806
+    ],
+    [
+      "stations",
+      16,
+      58210,
+      25807
+    ],
+    [
+      "stations",
+      16,
+      58211,
+      25807
+    ],
+    [
+      "stations",
+      16,
+      58212,
+      25807
+    ]
+  ],
+  "selectedInputBytes": 245351,
+  "selectedCanonicalDigest": "22adf3024ea8a601ada73438dfd71121715dad67b404a6ae88441718e079e887",
+  "packedGeometryBytes": 228260,
+  "packedMetadataJsonBytesApprox": 1094322,
+  "p50_p95_ms": {
+    "js": [
+      2.942,
+      20.435
+    ],
+    "object": [
+      20.547,
+      44.032
+    ],
+    "packed": [
+      15.948,
+      36.249
+    ],
+    "objectDecode": [
+      4.722,
+      7.362
+    ],
+    "packedDecode": [
+      5.049,
+      16.644
+    ],
+    "buildPacked": [
+      0.434,
+      1.772
+    ],
+    "reconstruct": [
+      0.287,
+      7.234
+    ]
+  },
+  "postTransferFailure": {
+    "id": [
+      "tracks",
+      16,
+      58210,
+      25805
+    ],
+    "workerAccepted": 1489,
+    "sentBytesAfter": 0,
+    "resident": 1489,
+    "fallbackDigest": "24b21e649ffdbae474dcd395a19f9654890e4f206722261b348748e86cfcdea4"
+  },
+  "caveats": "Node only; includes input copy, worker round trip, geometry packing/transfer and object rebuilding. No mounted Canvas/frame/network or Wasm measurement. Metadata JSON length is a scale indicator, not an observed wire byte count."
+}
