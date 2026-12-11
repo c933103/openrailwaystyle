@@ -11,9 +11,9 @@
     ],
     "app_errors": [],
     "rail_plus_station": {
-      "last_frame_below_expected_ms": 1859.07,
-      "first_captured_at_or_above_ms": 2211.4,
-      "expected_display_ms": 1909.07,
+      "last_frame_below_expected_ms": 1932.48,
+      "first_captured_at_or_above_ms": 2438.67,
+      "expected_display_ms": 1982.47,
       "scores": [
         1.0,
         1.0
@@ -34,9 +34,9 @@
     ],
     "app_errors": [],
     "rail_plus_station": {
-      "last_frame_below_expected_ms": 1194.33,
-      "first_captured_at_or_above_ms": 1434.95,
-      "expected_display_ms": 1227.66,
+      "last_frame_below_expected_ms": 1187.51,
+      "first_captured_at_or_above_ms": 1388.41,
+      "expected_display_ms": 1220.85,
       "scores": [
         1.0,
         1.0
@@ -57,16 +57,16 @@
     ],
     "app_errors": [],
     "rail_plus_station": {
-      "last_frame_below_expected_ms": 938.67,
-      "first_captured_at_or_above_ms": 1676.22,
-      "expected_display_ms": 972.0,
+      "last_frame_below_expected_ms": 679.18,
+      "first_captured_at_or_above_ms": 1323.83,
+      "expected_display_ms": 712.51,
       "scores": [
         1.0,
         1.0
       ]
     },
     "worker_before_both": 0,
-    "counts_worker_callbacks": 0
+    "counts_worker_callbacks": 2
   },
   {
     "renderer": "canvas",
@@ -80,9 +80,9 @@
     ],
     "app_errors": [],
     "rail_plus_station": {
-      "last_frame_below_expected_ms": 963.2,
-      "first_captured_at_or_above_ms": 1632.4,
-      "expected_display_ms": 979.86,
+      "last_frame_below_expected_ms": 645.1,
+      "first_captured_at_or_above_ms": 883.97,
+      "expected_display_ms": 661.77,
       "scores": [
         1.0,
         1.0
@@ -103,9 +103,9 @@
     ],
     "app_errors": [],
     "rail_plus_station": {
-      "last_frame_below_expected_ms": 1173.52,
-      "first_captured_at_or_above_ms": 1906.55,
-      "expected_display_ms": 1756.83,
+      "last_frame_below_expected_ms": 616.37,
+      "first_captured_at_or_above_ms": 822.61,
+      "expected_display_ms": 733.03,
       "scores": [
         1.0,
         1.0
@@ -126,16 +126,16 @@
     ],
     "app_errors": [],
     "rail_plus_station": {
-      "last_frame_below_expected_ms": 1031.67,
-      "first_captured_at_or_above_ms": 1877.04,
-      "expected_display_ms": 1864.97,
+      "last_frame_below_expected_ms": 605.84,
+      "first_captured_at_or_above_ms": 908.62,
+      "expected_display_ms": 705.83,
       "scores": [
         1.0,
         1.0
       ]
     },
     "worker_before_both": 0,
-    "counts_worker_callbacks": 1
+    "counts_worker_callbacks": 2
   },
   {
     "renderer": "webgl",
@@ -149,9 +149,9 @@
     ],
     "app_errors": [],
     "rail_plus_station": {
-      "last_frame_below_expected_ms": 2021.36,
-      "first_captured_at_or_above_ms": 2384.7,
-      "expected_display_ms": 2088.03,
+      "last_frame_below_expected_ms": 1052.69,
+      "first_captured_at_or_above_ms": 1228.42,
+      "expected_display_ms": 1152.69,
       "scores": [
         1.0,
         1.0
@@ -172,15 +172,15 @@
     ],
     "app_errors": [],
     "rail_plus_station": {
-      "last_frame_below_expected_ms": 1267.01,
-      "first_captured_at_or_above_ms": 1511.71,
-      "expected_display_ms": 1283.67,
+      "last_frame_below_expected_ms": 1208.35,
+      "first_captured_at_or_above_ms": 1445.7,
+      "expected_display_ms": 1241.68,
       "scores": [
         1.0,
         1.0
       ]
     },
     "worker_before_both": 0,
-    "counts_worker_callbacks": 1
+    "counts_worker_callbacks": 2
   }
 ]

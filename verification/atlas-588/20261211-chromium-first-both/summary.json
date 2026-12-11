@@ -324,39 +324,39 @@
         {
           "sample": "timeline-2-canvas.json",
           "arm": "on",
-          "screenshots_before_fractional": 12,
+          "screenshots_before_fractional": 11,
           "crossings": {
             "rail": {
-              "last_frame_below_expected_ms": 705.34,
-              "first_captured_at_or_above_ms": 1669.86,
-              "expected_display_ms": 788.67,
+              "last_frame_below_expected_ms": 512.52,
+              "first_captured_at_or_above_ms": 1009.31,
+              "expected_display_ms": 545.86,
               "scores": [
                 1.0,
                 0.0
               ]
             },
             "station": {
-              "last_frame_below_expected_ms": 938.67,
-              "first_captured_at_or_above_ms": 1676.22,
-              "expected_display_ms": 972.0,
+              "last_frame_below_expected_ms": 679.18,
+              "first_captured_at_or_above_ms": 1323.83,
+              "expected_display_ms": 712.51,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "both": {
-              "last_frame_below_expected_ms": 938.67,
-              "first_captured_at_or_above_ms": 1676.22,
-              "expected_display_ms": 972.0,
+              "last_frame_below_expected_ms": 679.18,
+              "first_captured_at_or_above_ms": 1323.83,
+              "expected_display_ms": 712.51,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "mostly-settled": {
-              "last_frame_below_expected_ms": 938.67,
-              "first_captured_at_or_above_ms": 1676.22,
-              "expected_display_ms": 972.0,
+              "last_frame_below_expected_ms": 679.18,
+              "first_captured_at_or_above_ms": 1323.83,
+              "expected_display_ms": 712.51,
               "scores": [
                 1.0,
                 1.0
@@ -364,58 +364,89 @@
             }
           },
           "final_similarity": [
-            1.0,
+            0.9844907205715779,
             1.0
           ],
-          "track_count_worker": [],
+          "track_count_worker": [
+            {
+              "start_ms": 808.91,
+              "end_ms": 974.83,
+              "wall_ms": 165.91,
+              "thread_ms": 160.79,
+              "inbound": [
+                [
+                  "17730887670000200959",
+                  12.05
+                ]
+              ],
+              "response_trace_ids": [
+                "17730887670000200853"
+              ]
+            },
+            {
+              "start_ms": 975.43,
+              "end_ms": 1102.24,
+              "wall_ms": 126.81,
+              "thread_ms": 123.17,
+              "inbound": [
+                [
+                  "17730887670000200840",
+                  0.02
+                ]
+              ],
+              "response_trace_ids": [
+                "17730887670000200819"
+              ]
+            }
+          ],
           "track_handlers_start_before_both": 0,
           "track_handlers_finish_before_both": 0,
           "style_resource_finish_ms": [
-            99.26,
-            99.26
+            93.39,
+            93.39
           ],
           "orm_finish_ms": [
-            673.66,
-            1800.93
+            483.62,
+            797.63
           ],
           "motion_engine_draw_samples": {}
         },
         {
           "sample": "timeline-3-canvas.json",
           "arm": "off",
-          "screenshots_before_fractional": 15,
+          "screenshots_before_fractional": 14,
           "crossings": {
             "rail": {
-              "last_frame_below_expected_ms": 663.21,
-              "first_captured_at_or_above_ms": 896.52,
-              "expected_display_ms": 729.87,
+              "last_frame_below_expected_ms": 478.44,
+              "first_captured_at_or_above_ms": 593.46,
+              "expected_display_ms": 511.77,
               "scores": [
                 1.0,
                 0.0
               ]
             },
             "station": {
-              "last_frame_below_expected_ms": 963.2,
-              "first_captured_at_or_above_ms": 1632.4,
-              "expected_display_ms": 979.86,
+              "last_frame_below_expected_ms": 645.1,
+              "first_captured_at_or_above_ms": 883.97,
+              "expected_display_ms": 661.77,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "both": {
-              "last_frame_below_expected_ms": 963.2,
-              "first_captured_at_or_above_ms": 1632.4,
-              "expected_display_ms": 979.86,
+              "last_frame_below_expected_ms": 645.1,
+              "first_captured_at_or_above_ms": 883.97,
+              "expected_display_ms": 661.77,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "mostly-settled": {
-              "last_frame_below_expected_ms": 963.2,
-              "first_captured_at_or_above_ms": 1632.4,
-              "expected_display_ms": 979.86,
+              "last_frame_below_expected_ms": 645.1,
+              "first_captured_at_or_above_ms": 883.97,
+              "expected_display_ms": 661.77,
               "scores": [
                 1.0,
                 1.0
@@ -430,51 +461,51 @@
           "track_handlers_start_before_both": 0,
           "track_handlers_finish_before_both": 0,
           "style_resource_finish_ms": [
-            113.14,
-            113.14
+            62.2,
+            62.2
           ],
           "orm_finish_ms": [
-            633.31,
-            918.79
+            449.11,
+            626.32
           ],
           "motion_engine_draw_samples": {}
         },
         {
           "sample": "timeline-4-canvas.json",
           "arm": "off",
-          "screenshots_before_fractional": 14,
+          "screenshots_before_fractional": 12,
           "crossings": {
             "rail": {
-              "last_frame_below_expected_ms": 756.87,
-              "first_captured_at_or_above_ms": 1091.69,
-              "expected_display_ms": 840.2,
+              "last_frame_below_expected_ms": 499.71,
+              "first_captured_at_or_above_ms": 645.03,
+              "expected_display_ms": 533.04,
               "scores": [
                 1.0,
                 0.0
               ]
             },
             "station": {
-              "last_frame_below_expected_ms": 1173.52,
-              "first_captured_at_or_above_ms": 1906.55,
-              "expected_display_ms": 1756.83,
+              "last_frame_below_expected_ms": 616.37,
+              "first_captured_at_or_above_ms": 822.61,
+              "expected_display_ms": 733.03,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "both": {
-              "last_frame_below_expected_ms": 1173.52,
-              "first_captured_at_or_above_ms": 1906.55,
-              "expected_display_ms": 1756.83,
+              "last_frame_below_expected_ms": 616.37,
+              "first_captured_at_or_above_ms": 822.61,
+              "expected_display_ms": 733.03,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "mostly-settled": {
-              "last_frame_below_expected_ms": 1173.52,
-              "first_captured_at_or_above_ms": 1906.55,
-              "expected_display_ms": 1756.83,
+              "last_frame_below_expected_ms": 616.37,
+              "first_captured_at_or_above_ms": 822.61,
+              "expected_display_ms": 733.03,
               "scores": [
                 1.0,
                 1.0
@@ -489,51 +520,51 @@
           "track_handlers_start_before_both": 0,
           "track_handlers_finish_before_both": 0,
           "style_resource_finish_ms": [
-            110.98,
-            110.98
+            78.05,
+            78.05
           ],
           "orm_finish_ms": [
-            731.08,
-            976.67
+            464.58,
+            612.74
           ],
           "motion_engine_draw_samples": {}
         },
         {
           "sample": "timeline-5-canvas.json",
           "arm": "on",
-          "screenshots_before_fractional": 16,
+          "screenshots_before_fractional": 13,
           "crossings": {
             "rail": {
-              "last_frame_below_expected_ms": 665.02,
-              "first_captured_at_or_above_ms": 929.27,
-              "expected_display_ms": 731.68,
+              "last_frame_below_expected_ms": 505.84,
+              "first_captured_at_or_above_ms": 622.27,
+              "expected_display_ms": 539.17,
               "scores": [
                 1.0,
                 0.0
               ]
             },
             "station": {
-              "last_frame_below_expected_ms": 1031.67,
-              "first_captured_at_or_above_ms": 1877.04,
-              "expected_display_ms": 1864.97,
+              "last_frame_below_expected_ms": 605.84,
+              "first_captured_at_or_above_ms": 908.62,
+              "expected_display_ms": 705.83,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "both": {
-              "last_frame_below_expected_ms": 1031.67,
-              "first_captured_at_or_above_ms": 1877.04,
-              "expected_display_ms": 1864.97,
+              "last_frame_below_expected_ms": 605.84,
+              "first_captured_at_or_above_ms": 908.62,
+              "expected_display_ms": 705.83,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "mostly-settled": {
-              "last_frame_below_expected_ms": 1031.67,
-              "first_captured_at_or_above_ms": 1877.04,
-              "expected_display_ms": 1864.97,
+              "last_frame_below_expected_ms": 605.84,
+              "first_captured_at_or_above_ms": 908.62,
+              "expected_display_ms": 705.83,
               "scores": [
                 1.0,
                 1.0
@@ -541,35 +572,50 @@
             }
           },
           "final_similarity": [
-            1.0,
+            0.9844907205715779,
             1.0
           ],
           "track_count_worker": [
             {
-              "start_ms": 1987.17,
-              "end_ms": 2222.33,
-              "wall_ms": 235.16,
-              "thread_ms": 226.46,
+              "start_ms": 805.75,
+              "end_ms": 977.72,
+              "wall_ms": 171.97,
+              "thread_ms": 164.3,
               "inbound": [
                 [
-                  "5615616308408062434",
-                  11.11
+                  "17442498103834071171",
+                  12.28
                 ]
               ],
               "response_trace_ids": [
-                "5615616308408062058"
+                "17442498103834071078"
+              ]
+            },
+            {
+              "start_ms": 978.35,
+              "end_ms": 1097.47,
+              "wall_ms": 119.12,
+              "thread_ms": 106.31,
+              "inbound": [
+                [
+                  "17442498103834071067",
+                  0.03
+                ]
+              ],
+              "response_trace_ids": [
+                "17442498103834071131"
               ]
             }
           ],
           "track_handlers_start_before_both": 0,
           "track_handlers_finish_before_both": 0,
           "style_resource_finish_ms": [
-            132.55,
-            132.55
+            81.6,
+            81.6
           ],
           "orm_finish_ms": [
-            661.25,
-            1976.68
+            476.21,
+            794.19
           ],
           "motion_engine_draw_samples": {}
         }
@@ -888,36 +934,36 @@
           "screenshots_before_fractional": 31,
           "crossings": {
             "rail": {
-              "last_frame_below_expected_ms": 1675.74,
-              "first_captured_at_or_above_ms": 2064.79,
-              "expected_display_ms": 1825.74,
+              "last_frame_below_expected_ms": 1849.15,
+              "first_captured_at_or_above_ms": 2304.85,
+              "expected_display_ms": 1932.48,
               "scores": [
-                0.285,
-                0.0
+                0.995,
+                0.016
               ]
             },
             "station": {
-              "last_frame_below_expected_ms": 1859.07,
-              "first_captured_at_or_above_ms": 2211.4,
-              "expected_display_ms": 1909.07,
+              "last_frame_below_expected_ms": 1932.48,
+              "first_captured_at_or_above_ms": 2438.67,
+              "expected_display_ms": 1982.47,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "both": {
-              "last_frame_below_expected_ms": 1859.07,
-              "first_captured_at_or_above_ms": 2211.4,
-              "expected_display_ms": 1909.07,
+              "last_frame_below_expected_ms": 1932.48,
+              "first_captured_at_or_above_ms": 2438.67,
+              "expected_display_ms": 1982.47,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "mostly-settled": {
-              "last_frame_below_expected_ms": 1859.07,
-              "first_captured_at_or_above_ms": 2211.4,
-              "expected_display_ms": 1909.07,
+              "last_frame_below_expected_ms": 1932.48,
+              "first_captured_at_or_above_ms": 2438.67,
+              "expected_display_ms": 1982.47,
               "scores": [
                 1.0,
                 1.0
@@ -930,30 +976,30 @@
           ],
           "track_count_worker": [
             {
-              "start_ms": 2080.36,
-              "end_ms": 2345.09,
-              "wall_ms": 264.73,
-              "thread_ms": 230.69,
+              "start_ms": 2212.2,
+              "end_ms": 2471.54,
+              "wall_ms": 259.34,
+              "thread_ms": 225.25,
               "inbound": [
                 [
-                  "15805679094442419302",
-                  19.22
+                  "11959874035842803951",
+                  18.81
                 ]
               ],
               "response_trace_ids": [
-                "15805679094442419454"
+                "11959874035842803819"
               ]
             }
           ],
           "track_handlers_start_before_both": 0,
           "track_handlers_finish_before_both": 0,
           "style_resource_finish_ms": [
-            133.12,
-            133.12
+            263.07,
+            263.07
           ],
           "orm_finish_ms": [
-            1507.22,
-            2062.42
+            1597.79,
+            2191.22
           ],
           "motion_engine_draw_samples": {}
         },
@@ -963,36 +1009,36 @@
           "screenshots_before_fractional": 27,
           "crossings": {
             "rail": {
-              "last_frame_below_expected_ms": 1027.67,
-              "first_captured_at_or_above_ms": 1373.25,
-              "expected_display_ms": 1177.66,
+              "last_frame_below_expected_ms": 1054.18,
+              "first_captured_at_or_above_ms": 1316.5,
+              "expected_display_ms": 1187.51,
               "scores": [
-                1.0,
-                0.102
+                0.995,
+                0.016
               ]
             },
             "station": {
-              "last_frame_below_expected_ms": 1194.33,
-              "first_captured_at_or_above_ms": 1434.95,
-              "expected_display_ms": 1227.66,
+              "last_frame_below_expected_ms": 1187.51,
+              "first_captured_at_or_above_ms": 1388.41,
+              "expected_display_ms": 1220.85,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "both": {
-              "last_frame_below_expected_ms": 1194.33,
-              "first_captured_at_or_above_ms": 1434.95,
-              "expected_display_ms": 1227.66,
+              "last_frame_below_expected_ms": 1187.51,
+              "first_captured_at_or_above_ms": 1388.41,
+              "expected_display_ms": 1220.85,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "mostly-settled": {
-              "last_frame_below_expected_ms": 1194.33,
-              "first_captured_at_or_above_ms": 1434.95,
-              "expected_display_ms": 1227.66,
+              "last_frame_below_expected_ms": 1187.51,
+              "first_captured_at_or_above_ms": 1388.41,
+              "expected_display_ms": 1220.85,
               "scores": [
                 1.0,
                 1.0
@@ -1007,51 +1053,51 @@
           "track_handlers_start_before_both": 0,
           "track_handlers_finish_before_both": 0,
           "style_resource_finish_ms": [
-            70.96,
-            70.96
+            84.29,
+            84.29
           ],
           "orm_finish_ms": [
-            827.64,
-            1099.71
+            842.81,
+            933.83
           ],
           "motion_engine_draw_samples": {}
         },
         {
           "sample": "timeline-6-webgl.json",
           "arm": "off",
-          "screenshots_before_fractional": 24,
+          "screenshots_before_fractional": 28,
           "crossings": {
             "rail": {
-              "last_frame_below_expected_ms": 1788.04,
-              "first_captured_at_or_above_ms": 2283.3,
-              "expected_display_ms": 2021.36,
+              "last_frame_below_expected_ms": 1002.69,
+              "first_captured_at_or_above_ms": 1136.26,
+              "expected_display_ms": 1052.69,
               "scores": [
-                0.949,
+                0.662,
                 0.016
               ]
             },
             "station": {
-              "last_frame_below_expected_ms": 2021.36,
-              "first_captured_at_or_above_ms": 2384.7,
-              "expected_display_ms": 2088.03,
+              "last_frame_below_expected_ms": 1052.69,
+              "first_captured_at_or_above_ms": 1228.42,
+              "expected_display_ms": 1152.69,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "both": {
-              "last_frame_below_expected_ms": 2021.36,
-              "first_captured_at_or_above_ms": 2384.7,
-              "expected_display_ms": 2088.03,
+              "last_frame_below_expected_ms": 1052.69,
+              "first_captured_at_or_above_ms": 1228.42,
+              "expected_display_ms": 1152.69,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "mostly-settled": {
-              "last_frame_below_expected_ms": 2021.36,
-              "first_captured_at_or_above_ms": 2384.7,
-              "expected_display_ms": 2088.03,
+              "last_frame_below_expected_ms": 1052.69,
+              "first_captured_at_or_above_ms": 1228.42,
+              "expected_display_ms": 1152.69,
               "scores": [
                 1.0,
                 1.0
@@ -1066,12 +1112,12 @@
           "track_handlers_start_before_both": 0,
           "track_handlers_finish_before_both": 0,
           "style_resource_finish_ms": [
-            105.58,
-            105.58
+            98.19,
+            98.19
           ],
           "orm_finish_ms": [
-            1596.59,
-            1774.52
+            769.59,
+            972.9
           ],
           "motion_engine_draw_samples": {}
         },
@@ -1081,36 +1127,36 @@
           "screenshots_before_fractional": 28,
           "crossings": {
             "rail": {
-              "last_frame_below_expected_ms": 1133.68,
-              "first_captured_at_or_above_ms": 1332.08,
-              "expected_display_ms": 1200.34,
+              "last_frame_below_expected_ms": 1158.35,
+              "first_captured_at_or_above_ms": 1335.93,
+              "expected_display_ms": 1208.35,
               "scores": [
                 0.995,
                 0.016
               ]
             },
             "station": {
-              "last_frame_below_expected_ms": 1267.01,
-              "first_captured_at_or_above_ms": 1511.71,
-              "expected_display_ms": 1283.67,
+              "last_frame_below_expected_ms": 1208.35,
+              "first_captured_at_or_above_ms": 1445.7,
+              "expected_display_ms": 1241.68,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "both": {
-              "last_frame_below_expected_ms": 1267.01,
-              "first_captured_at_or_above_ms": 1511.71,
-              "expected_display_ms": 1283.67,
+              "last_frame_below_expected_ms": 1208.35,
+              "first_captured_at_or_above_ms": 1445.7,
+              "expected_display_ms": 1241.68,
               "scores": [
                 1.0,
                 1.0
               ]
             },
             "mostly-settled": {
-              "last_frame_below_expected_ms": 1267.01,
-              "first_captured_at_or_above_ms": 1511.71,
-              "expected_display_ms": 1283.67,
+              "last_frame_below_expected_ms": 1208.35,
+              "first_captured_at_or_above_ms": 1445.7,
+              "expected_display_ms": 1241.68,
               "scores": [
                 1.0,
                 1.0
@@ -1123,30 +1169,45 @@
           ],
           "track_count_worker": [
             {
-              "start_ms": 1386.95,
-              "end_ms": 1601.99,
-              "wall_ms": 215.04,
-              "thread_ms": 198.06,
+              "start_ms": 1386.32,
+              "end_ms": 1553.37,
+              "wall_ms": 167.05,
+              "thread_ms": 159.58,
               "inbound": [
                 [
-                  "17517670432526741222",
-                  10.33
+                  "13096394771796522709",
+                  14.25
                 ]
               ],
               "response_trace_ids": [
-                "17517670432526740844"
+                "13096394771796522684"
+              ]
+            },
+            {
+              "start_ms": 1553.95,
+              "end_ms": 1669.16,
+              "wall_ms": 115.21,
+              "thread_ms": 95.34,
+              "inbound": [
+                [
+                  "13096394771796522681",
+                  0.03
+                ]
+              ],
+              "response_trace_ids": [
+                "13096394771796522403"
               ]
             }
           ],
           "track_handlers_start_before_both": 0,
           "track_handlers_finish_before_both": 0,
           "style_resource_finish_ms": [
-            157.11,
-            157.11
+            75.76,
+            75.76
           ],
           "orm_finish_ms": [
-            899.36,
-            1395.09
+            904.5,
+            1376.5
           ],
           "motion_engine_draw_samples": {}
         }
