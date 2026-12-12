@@ -1,0 +1,154 @@
+{
+  "browser": "156.0.8078.4",
+  "inputs": {
+    "old": {
+      "token": "20261210-globe-angle-1",
+      "bundle": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+      "worker": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+    },
+    "new": {
+      "token": "20261212-station-density-1",
+      "bundle": "957a36883270c19cf31222fcabf0a450e630300ddd43831d45c4bddfef469b24",
+      "worker": "daf6b42ff5bbb2ea034897adcf047283a688e240a5d621235f1858775349863e"
+    }
+  },
+  "variant": false,
+  "gzip": true,
+  "failure": null,
+  "transfer": {
+    "requests": 78,
+    "bytes": 959067,
+    "representation": 4695670,
+    "paths": [
+      "app.css",
+      "app.mjs",
+      "atlas-icon-192.png",
+      "atlas-icon-512.png",
+      "atlas-icon-maskable-512.png",
+      "atlas-icon-touch-180.png",
+      "atlas-icon.svg",
+      "axle-load.mjs",
+      "bathymetry.mjs",
+      "cjk-font.mjs",
+      "context.mjs",
+      "crossing-tags.mjs",
+      "data-ages.mjs",
+      "dem-repair.mjs",
+      "departures-ui.mjs",
+      "departures.mjs",
+      "draw.mjs",
+      "elevation.mjs",
+      "energy-network-schema.mjs",
+      "energy-network.mjs",
+      "feature-inspector.mjs",
+      "globe-drag.mjs",
+      "google-maps.mjs",
+      "han-region-data.mjs",
+      "han-region.mjs",
+      "imagery-regions.mjs",
+      "imagery.mjs",
+      "keyboard-pan.mjs",
+      "layer-semantics.mjs",
+      "legend-ui.mjs",
+      "loading-gauge-list.mjs",
+      "mainline-reference.mjs",
+      "major-stations.geojson",
+      "manifest.webmanifest",
+      "map-controls.mjs",
+      "map-model.mjs",
+      "mode-tile-cache.mjs",
+      "mongolian-line-labels.mjs",
+      "mongolian-shaping.mjs",
+      "mongolian-text.mjs",
+      "owner-color.mjs",
+      "platform-length.mjs",
+      "polar.mjs",
+      "power-facilities.mjs",
+      "rail-provider-recovery.mjs",
+      "railway-visibility.mjs",
+      "rare-han.mjs",
+      "service-frequency.mjs",
+      "service-status.mjs",
+      "shared-tile-protocols.mjs",
+      "soviet-coverage.mjs",
+      "soviet-topo.mjs",
+      "station-fallback.mjs",
+      "station-search-keys.mjs",
+      "station-search-reader.mjs",
+      "station-world.mjs",
+      "status-ui.mjs",
+      "terrain-3d.mjs",
+      "terrain-requests.mjs",
+      "tile-bundles.mjs",
+      "track-count.mjs",
+      "track-coverage-recovery.mjs",
+      "track-tiles.mjs",
+      "vendor/dem-worker.js",
+      "vendor/depth-worker.js",
+      "vendor/flat-browser.js",
+      "vendor/flat-controls.css",
+      "vendor/google-maps-loader.js",
+      "vendor/maplibre-contour.js",
+      "vendor/pmtiles-4.2.1.js",
+      "vendor/polar-layer.js",
+      "vendor/terrain-3d-worker.js",
+      "vendor/tile-labels.js",
+      "vendor/track-worker.js",
+      "viewport-settle.mjs",
+      "watch-map.mjs",
+      "world-font.mjs",
+      "world.style.json"
+    ],
+    "scriptBytes": 7125
+  },
+  "bridged": {
+    "root": true,
+    "app": true,
+    "alias": true,
+    "reuseEncoding": "gzip"
+  },
+  "before": [
+    "atlas-shell-130",
+    "atlas-shell-stage-unpublished",
+    "atlas-pwa2-stage-unpublished"
+  ],
+  "afterUpgrade": [
+    "atlas-pwa2-stage-unpublished",
+    "atlas-shell-131"
+  ],
+  "afterRollback": [
+    "atlas-pwa2-stage-unpublished",
+    "atlas-shell-130"
+  ],
+  "first": {
+    "scriptToken": "20261210-globe-angle-1",
+    "bundle": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  },
+  "upgraded": {
+    "scriptToken": "20261212-station-density-1",
+    "bundle": "957a36883270c19cf31222fcabf0a450e630300ddd43831d45c4bddfef469b24",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  },
+  "retainedBy131": {
+    "status": 200,
+    "hash": "d044e0659a7df0cd20cbed751f9b6db957bc8927d4807eaa0ae79c02c3efaf68",
+    "worker": true
+  },
+  "retainedBy130": {
+    "status": 200,
+    "hash": "eccd546be959cc9d78bbf8c6b656f0a8a2cc48b53a857846b71fd31d913dd828",
+    "worker": true
+  },
+  "offlineRollback": {
+    "scriptToken": "20261210-globe-angle-1",
+    "bundle": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  }
+}
