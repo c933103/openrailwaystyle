@@ -1,0 +1,712 @@
+{
+  "evaluated": [
+    {
+      "id": 0,
+      "mode": "webgl",
+      "arrivalTrace": "base",
+      "stock": {
+        "stationSend": 159.9,
+        "stationBytes": 174.9,
+        "lastBytes": 257,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      },
+      "candidate": {
+        "stationSend": 112.3,
+        "stationBytes": 127.3,
+        "lastBytes": 257,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      }
+    },
+    {
+      "id": 1,
+      "mode": "webgl",
+      "arrivalTrace": "balance",
+      "stock": {
+        "stationSend": 162,
+        "stationBytes": 177,
+        "lastBytes": 257.1,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      },
+      "candidate": {
+        "stationSend": 114.4,
+        "stationBytes": 129.4,
+        "lastBytes": 257.1,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      }
+    },
+    {
+      "id": 2,
+      "mode": "webgl",
+      "arrivalTrace": "balance",
+      "stock": {
+        "stationSend": 161.3,
+        "stationBytes": 176.3,
+        "lastBytes": 257,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      },
+      "candidate": {
+        "stationSend": 113.8,
+        "stationBytes": 128.8,
+        "lastBytes": 257,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      }
+    },
+    {
+      "id": 3,
+      "mode": "webgl",
+      "arrivalTrace": "base",
+      "stock": {
+        "stationSend": 160.5,
+        "stationBytes": 175.5,
+        "lastBytes": 257.5,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      },
+      "candidate": {
+        "stationSend": 110.9,
+        "stationBytes": 125.9,
+        "lastBytes": 257.5,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      }
+    },
+    {
+      "id": 4,
+      "mode": "canvas",
+      "arrivalTrace": "base",
+      "stock": {
+        "stationSend": 0,
+        "stationBytes": 15,
+        "lastBytes": 499.8,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      },
+      "candidate": {
+        "stationSend": 0,
+        "stationBytes": 15,
+        "lastBytes": 499.8,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      }
+    },
+    {
+      "id": 5,
+      "mode": "canvas",
+      "arrivalTrace": "balance",
+      "stock": {
+        "stationSend": 0,
+        "stationBytes": 15,
+        "lastBytes": 285.1,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      },
+      "candidate": {
+        "stationSend": 0,
+        "stationBytes": 15,
+        "lastBytes": 285.1,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      }
+    },
+    {
+      "id": 6,
+      "mode": "canvas",
+      "arrivalTrace": "balance",
+      "stock": {
+        "stationSend": 0,
+        "stationBytes": 15,
+        "lastBytes": 268.4,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      },
+      "candidate": {
+        "stationSend": 0,
+        "stationBytes": 15,
+        "lastBytes": 268.4,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      }
+    },
+    {
+      "id": 7,
+      "mode": "canvas",
+      "arrivalTrace": "base",
+      "stock": {
+        "stationSend": 0,
+        "stationBytes": 15,
+        "lastBytes": 273.7,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      },
+      "candidate": {
+        "stationSend": 0,
+        "stationBytes": 15,
+        "lastBytes": 273.7,
+        "firstRailBytes": 120,
+        "bytes": 3317,
+        "transports": 24,
+        "peak": 4,
+        "peakOrigin": 4
+      }
+    }
+  ],
+  "sensitivity": [
+    {
+      "id": 0,
+      "mode": "webgl",
+      "railDelay": 15,
+      "stationDelta": -30,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 0,
+      "mode": "webgl",
+      "railDelay": 40,
+      "stationDelta": -40,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 0,
+      "mode": "webgl",
+      "railDelay": 250,
+      "stationDelta": -47.6,
+      "firstRailDelta": 0,
+      "lastDelta": 0.6
+    },
+    {
+      "id": 1,
+      "mode": "webgl",
+      "railDelay": 15,
+      "stationDelta": -30,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 1,
+      "mode": "webgl",
+      "railDelay": 40,
+      "stationDelta": -40,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 1,
+      "mode": "webgl",
+      "railDelay": 250,
+      "stationDelta": -47.6,
+      "firstRailDelta": 0,
+      "lastDelta": 0.5
+    },
+    {
+      "id": 2,
+      "mode": "webgl",
+      "railDelay": 15,
+      "stationDelta": -30,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 2,
+      "mode": "webgl",
+      "railDelay": 40,
+      "stationDelta": -40,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 2,
+      "mode": "webgl",
+      "railDelay": 250,
+      "stationDelta": -47.5,
+      "firstRailDelta": 0,
+      "lastDelta": 0.5
+    },
+    {
+      "id": 3,
+      "mode": "webgl",
+      "railDelay": 15,
+      "stationDelta": -30,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 3,
+      "mode": "webgl",
+      "railDelay": 40,
+      "stationDelta": -40,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 3,
+      "mode": "webgl",
+      "railDelay": 250,
+      "stationDelta": -49.6,
+      "firstRailDelta": 0,
+      "lastDelta": 2.1
+    },
+    {
+      "id": 4,
+      "mode": "canvas",
+      "railDelay": 15,
+      "stationDelta": 0,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 4,
+      "mode": "canvas",
+      "railDelay": 40,
+      "stationDelta": 0,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 4,
+      "mode": "canvas",
+      "railDelay": 250,
+      "stationDelta": 0,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 5,
+      "mode": "canvas",
+      "railDelay": 15,
+      "stationDelta": 0,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 5,
+      "mode": "canvas",
+      "railDelay": 40,
+      "stationDelta": 0,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 5,
+      "mode": "canvas",
+      "railDelay": 250,
+      "stationDelta": -93.1,
+      "firstRailDelta": 0,
+      "lastDelta": 2
+    },
+    {
+      "id": 6,
+      "mode": "canvas",
+      "railDelay": 15,
+      "stationDelta": 0,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 6,
+      "mode": "canvas",
+      "railDelay": 40,
+      "stationDelta": 0,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 6,
+      "mode": "canvas",
+      "railDelay": 250,
+      "stationDelta": -92.8,
+      "firstRailDelta": 0,
+      "lastDelta": 1.8
+    },
+    {
+      "id": 7,
+      "mode": "canvas",
+      "railDelay": 15,
+      "stationDelta": 0,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 7,
+      "mode": "canvas",
+      "railDelay": 40,
+      "stationDelta": 0,
+      "firstRailDelta": 0,
+      "lastDelta": 0
+    },
+    {
+      "id": 7,
+      "mode": "canvas",
+      "railDelay": 250,
+      "stationDelta": -93.5,
+      "firstRailDelta": 0,
+      "lastDelta": 2.2
+    }
+  ],
+  "churnResults": [
+    {
+      "arm": "stock",
+      "sent": [
+        [
+          0,
+          "https://fixture.invalid/railway_line_high/0"
+        ],
+        [
+          0,
+          "https://fixture.invalid/railway_line_high/1"
+        ],
+        [
+          0,
+          "https://fixture.invalid/railway_line_high/2"
+        ],
+        [
+          0,
+          "https://fixture.invalid/railway_line_high/3"
+        ],
+        [
+          10,
+          "https://second.invalid/railway_line_high/1"
+        ],
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/4"
+        ],
+        [
+          120,
+          "https://fixture.invalid/standard_railway_text_stations/8?lang=ja"
+        ],
+        [
+          120,
+          "https://fixture.invalid/standard_railway_text_stations/8?lang=en"
+        ],
+        [
+          120,
+          "https://fixture.invalid/derived/7"
+        ]
+      ],
+      "done": [
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/0",
+          1
+        ],
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/1",
+          1
+        ],
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/2",
+          1
+        ],
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/3",
+          1
+        ],
+        [
+          130,
+          "https://second.invalid/railway_line_high/1",
+          1
+        ],
+        [
+          135,
+          "https://fixture.invalid/standard_railway_text_stations/8?lang=ja",
+          1
+        ],
+        [
+          135,
+          "https://fixture.invalid/standard_railway_text_stations/8?lang=en",
+          1
+        ],
+        [
+          135,
+          "https://fixture.invalid/derived/7",
+          1
+        ],
+        [
+          240,
+          "https://fixture.invalid/railway_line_high/4",
+          1
+        ]
+      ],
+      "outcomes": [
+        [
+          "en1",
+          "AbortError"
+        ],
+        [
+          "ja1",
+          "AbortError"
+        ],
+        [
+          "en2",
+          "AbortError"
+        ],
+        [
+          "r0",
+          "done"
+        ],
+        [
+          "r1",
+          "done"
+        ],
+        [
+          "r2",
+          "done"
+        ],
+        [
+          "r3",
+          "done"
+        ],
+        [
+          "elsewhere",
+          "done"
+        ],
+        [
+          "ja2",
+          "done"
+        ],
+        [
+          "en3",
+          "done"
+        ],
+        [
+          "optional",
+          "done"
+        ],
+        [
+          "r4",
+          "done"
+        ]
+      ],
+      "stats": {
+        "started": 9,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 2,
+        "retried": 0,
+        "peak": 5,
+        "active": 0,
+        "queued": 0
+      },
+      "peak": 5,
+      "peakOrigin": 4
+    },
+    {
+      "arm": "candidate",
+      "sent": [
+        [
+          0,
+          "https://fixture.invalid/railway_line_high/0"
+        ],
+        [
+          0,
+          "https://fixture.invalid/railway_line_high/1"
+        ],
+        [
+          0,
+          "https://fixture.invalid/railway_line_high/2"
+        ],
+        [
+          0,
+          "https://fixture.invalid/railway_line_high/3"
+        ],
+        [
+          10,
+          "https://second.invalid/railway_line_high/1"
+        ],
+        [
+          120,
+          "https://fixture.invalid/standard_railway_text_stations/8?lang=ja"
+        ],
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/4"
+        ],
+        [
+          120,
+          "https://fixture.invalid/standard_railway_text_stations/8?lang=en"
+        ],
+        [
+          120,
+          "https://fixture.invalid/derived/7"
+        ]
+      ],
+      "done": [
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/0",
+          1
+        ],
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/1",
+          1
+        ],
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/2",
+          1
+        ],
+        [
+          120,
+          "https://fixture.invalid/railway_line_high/3",
+          1
+        ],
+        [
+          130,
+          "https://second.invalid/railway_line_high/1",
+          1
+        ],
+        [
+          135,
+          "https://fixture.invalid/standard_railway_text_stations/8?lang=ja",
+          1
+        ],
+        [
+          135,
+          "https://fixture.invalid/standard_railway_text_stations/8?lang=en",
+          1
+        ],
+        [
+          135,
+          "https://fixture.invalid/derived/7",
+          1
+        ],
+        [
+          240,
+          "https://fixture.invalid/railway_line_high/4",
+          1
+        ]
+      ],
+      "outcomes": [
+        [
+          "en1",
+          "AbortError"
+        ],
+        [
+          "ja1",
+          "AbortError"
+        ],
+        [
+          "en2",
+          "AbortError"
+        ],
+        [
+          "r0",
+          "done"
+        ],
+        [
+          "r1",
+          "done"
+        ],
+        [
+          "r2",
+          "done"
+        ],
+        [
+          "r3",
+          "done"
+        ],
+        [
+          "elsewhere",
+          "done"
+        ],
+        [
+          "ja2",
+          "done"
+        ],
+        [
+          "en3",
+          "done"
+        ],
+        [
+          "optional",
+          "done"
+        ],
+        [
+          "r4",
+          "done"
+        ]
+      ],
+      "stats": {
+        "started": 9,
+        "coalesced": 1,
+        "cacheHits": 0,
+        "cancelled": 2,
+        "retried": 0,
+        "peak": 5,
+        "active": 0,
+        "queued": 0
+      },
+      "peak": 5,
+      "peakOrigin": 4
+    }
+  ],
+  "agedResults": [
+    {
+      "arm": "stock",
+      "optional": 10010,
+      "station": 10012
+    },
+    {
+      "arm": "candidate",
+      "optional": 10012,
+      "station": 10010
+    }
+  ]
+}
