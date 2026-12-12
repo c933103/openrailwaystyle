@@ -212,6 +212,7 @@ function webglAvailable() {
 let useFlat = stagedFlatEntry && (explicitFlat || !webglAvailable());
 let webglStartupFailure = '';
 let webglConfirmedForURL = false;
+let pendingURLViewNormalization = '';
 if (stagedFlatEntry) {
   $('flat-preview-preference').hidden=false;
   const toggle=$('disable-webgl');
@@ -636,17 +637,24 @@ function saveSettings() {
   writeCookie(SETTINGS_COOKIE, JSON.stringify({...Object.fromEntries(SETTING_KEYS.map(key => [key, settings[key]])), attributionOpen: settings.attributionOpen}));
   normalizeSettingsURL();
 }
-function normalizeSettingsURL() {
+function normalizeSettingsURL({ confirmStartup = false } = {}) {
   const url = new URL(location.href);
   const hasSettings = SETTING_PARAMS.some(key => url.searchParams.has(key)) || url.searchParams.has('terrain3d');
   const hasView = Boolean(parseViewHash(url.hash));
-  if (hasView) linkedViewHash = url.hash;
-  // Normalize shared links once, not on every pan/zoom. Preserve unrelated
-  // query parameters, non-map anchors and the current browser history state.
-  if (hasSettings || (hasView && webglConfirmedForURL)) {
+  if (hasView) {
+    linkedViewHash = url.hash;
+    if (!webglConfirmedForURL) pendingURLViewNormalization = url.hash;
+  }
+  // On startup only consume the link previously selected for normalization.
+  // A later browser navigation is not a settings save and must retain its URL.
+  const stripView = hasView && webglConfirmedForURL
+    && (!confirmStartup || url.hash === pendingURLViewNormalization);
+  if (confirmStartup) pendingURLViewNormalization = '';
+  // Preserve unrelated query parameters, non-map anchors and the browser history state.
+  if (hasSettings || stripView) {
     for (const key of SETTING_PARAMS) url.searchParams.delete(key);
     url.searchParams.delete('terrain3d');
-    if (hasView && webglConfirmedForURL) url.hash = '';
+    if (stripView) url.hash = '';
     history.replaceState(history.state, '', url);
   }
 }
@@ -2124,7 +2132,7 @@ async function initialize() {
     // a context. Keep the shared URL until construction actually succeeds.
     if (!useFlat) {
       webglConfirmedForURL = true;
-      normalizeSettingsURL();
+      normalizeSettingsURL({ confirmStartup: true });
     }
   }
   if (useFlat) {

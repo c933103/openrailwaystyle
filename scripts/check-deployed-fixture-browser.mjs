@@ -79,6 +79,33 @@ try {
       }finally{await context.close();}
     }
     missingAsset=null;
+    // Replacing the incoming view in the URL during startup is real browser
+    // navigation, not a reason to consume the new fragment as startup state.
+    {
+      const context=await browser.newContext({viewport:{width:1000,height:650}});
+      let releaseRenderer;
+      const rendererGate=new Promise(resolve=>{releaseRenderer=resolve;});
+      try{
+        await installEmptyMapProviders(context,project,{firstParty:'network'});
+        const rendererAsset=url=>/\/vendor\/maplibre-gl-5\.24\.0(?:-atlas\.\d+)?\.js$/.test(url.pathname);
+        await context.route(rendererAsset,async route=>{
+          await rendererGate;
+          await route.fallback();
+        });
+        const page=await context.newPage();
+        const initial='#14/46.375/31.25', latest='#13/35.65/139.74';
+        await Promise.all([
+          page.waitForRequest(r=>rendererAsset(new URL(r.url())),{timeout:12000}),
+          page.goto(project+'?mode=infrastructure&relief=0&testMarker=keep'+initial,{waitUntil:'commit'}),
+        ]);
+        await page.waitForFunction(()=>!new URL(location.href).searchParams.has('mode'),{},{timeout:12000});
+        assert.equal(await page.evaluate(()=>location.hash),initial,'incoming view remains while WebGL is pending');
+        await page.evaluate(hash=>{location.hash=hash;},latest);
+        releaseRenderer();
+        await page.locator('canvas.maplibregl-canvas').waitFor({timeout:18000});
+        assert.equal(await page.evaluate(()=>location.hash),latest,'WebGL must not strip the later browser navigation');
+      }finally{releaseRenderer();await context.close();}
+    }
     for(const [asset,shouldRecover] of [
       ['/vendor/maplibre-gl-5.24.0.css',true], ['/vendor/pmtiles-4.2.1.js',false],
     ]){
