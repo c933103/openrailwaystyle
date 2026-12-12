@@ -1352,3 +1352,27 @@ for (const canvasEntry of [false, true]) test(`shared-map-link update reaches re
   assert.deepEqual(await worker.stores.get(`atlas-shell-${generation}`).get(scope + '__versions').clone().json(), [version, previous]);
   assert.ok(worker.requests.every(url => new URL(url).origin === new URL(scope).origin));
 });
+
+for (const canvasEntry of [false,true]) test(`station density uses required model from exact shell (${canvasEntry?'Canvas':'WebGL'})`,async()=>{
+ const root=new URL('../styles/',import.meta.url);
+ const previous='20261212-shared-map-link-1';
+ const version=readFileSync(new URL('index.html',root),'utf8').match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1];
+ const modelPath='map-model.mjs', modelUrl=new URL(modelPath,scope).pathname;
+ const currentModel=readFileSync(new URL(modelPath,root),'utf8');
+ const priorModel='export const oldModel = true;';
+ const station=readFileSync(new URL('station-world.mjs',root),'utf8');
+ assert.ok(version&&version!==previous);
+ assert.ok(station.includes(modelPath+'?v='+version),'WebGL station sizing must import the pinned model');
+ const old=startWorker({version:previous,canvasEntry,assetBodies:new Map([[modelUrl,priorModel]]),rejectExternal:true});
+ await bounded(old.lifecycle('install'));await old.lifecycle('activate');
+ const bodies=new Map([[modelUrl,currentModel]]);
+ const failed=startWorker({version,canvasEntry,stores:old.stores,assetBodies:bodies,fail:modelPath,rejectExternal:true});
+ assert.match(await (await failed.request('./',true)).text(),new RegExp('app\\.mjs\\?v='+previous));
+ const next=startWorker({version,canvasEntry,stores:old.stores,assetBodies:bodies,rejectExternal:true});
+ assert.match(await (await bounded(next.request('./',true))).text(),new RegExp('app\\.mjs\\?v='+version));
+ next.setOffline();
+ const installed=await (await next.request(modelPath+'?v='+version)).text();
+ assert.equal(installed,currentModel);
+ assert.match(installed,/export function viewportStationGrowth\(/);
+ assert.equal(await (await next.request(modelPath+'?v='+previous)).text(),priorModel);
+});

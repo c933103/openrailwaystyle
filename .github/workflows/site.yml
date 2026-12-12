@@ -686,7 +686,7 @@ jobs:
         if: contains(matrix.checks, 'check-pwa-install-browser.mjs') || contains(matrix.checks, 'check-departures-browser.mjs') || contains(matrix.checks, 'check-timetable-frequency-browser.mjs') || contains(matrix.checks, 'check-mainline-reference-browser.mjs')
         run: npx playwright install --with-deps webkit
       - name: Install Firefox for the no-WebGL browser check
-        if: contains(matrix.checks, 'check-published-no-webgl-browser.mjs') || contains(matrix.checks, 'check-flat-basemaps-firefox-browser.mjs') || contains(matrix.checks, 'check-station-search-index-browser.mjs')
+        if: contains(matrix.checks, 'check-published-no-webgl-browser.mjs') || contains(matrix.checks, 'check-flat-basemaps-firefox-browser.mjs') || contains(matrix.checks, 'check-station-search-index-browser.mjs') || contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
         run: npx playwright install --with-deps firefox
       - name: Start test server
         run: node scripts/serve.mjs &
@@ -703,6 +703,16 @@ jobs:
       - name: Verify indexed search in Firefox Canvas
         if: contains(matrix.checks, 'check-station-search-index-browser.mjs')
         run: node scripts/check-station-search-index-browser.mjs --firefox
+      - name: Verify healthy midzoom station dots in Chromium WebGL
+        if: contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
+        run: node scripts/check-station-viewport-growth-browser.mjs --healthy-midzoom
+      - name: Verify shared station sizing in Firefox Canvas at 2×
+        if: contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
+        env:
+          ATLAS_DPR: '2'
+        run: |
+          node scripts/check-station-viewport-growth-browser.mjs --canvas --firefox
+          node scripts/check-station-viewport-growth-browser.mjs --canvas --firefox --healthy-midzoom
       - name: Run browser checks
         run: node scripts/run-browser-checks.mjs --concurrency 1 --label "$GROUP" $CHECKS
       - name: Save browser review

@@ -2,8 +2,10 @@
 // snapshot. Incomplete or missing acquisition never changes live station layers.
 // Source: station-points-data, built by station-overview.mjs and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {createBundleReader} from './tile-bundles.mjs?v=20261212-shared-map-link-1';
-import {stationMarkerDiameter} from './map-model.mjs?v=20261212-shared-map-link-1';
+import {createBundleReader} from './tile-bundles.mjs?v=20261212-station-density-1';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261212-station-density-1';
+import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261212-station-density-1';
+export {nextStationGrowth} from './map-model.mjs?v=20261212-station-density-1';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';
@@ -17,9 +19,10 @@ export const WORLD_STATION_SUPERSEDED_DOTS = Object.freeze([
 // stroke) to one standard railway line, without inflating service bundles.
 // Numeric zoom updates preserve the line's discontinuous overview/detail handoff.
 export function createStationViewPaint() {
-  return (layer, mode, zoom=7) => {
+  return (layer, mode, zoom=7, growth=1) => {
     if (layer.type !== 'circle' || !layer.id.startsWith('station-')) return null;
-    const diameter=stationMarkerDiameter(mode,zoom);
+    const factor=STATION_GROWTH_LAYERS.has(layer.id)&&Number.isFinite(growth)?Math.min(GROWTH_MAX,Math.max(1,growth)):1;
+    const diameter=stationMarkerDiameter(mode,zoom)*factor;
     const former=layer.id==='station-former-dots';
     // At regional zooms the previous outline was about 0.17 CSS px.
     // Spend more of the *same* diameter on the rim, retaining its open
@@ -32,6 +35,35 @@ export function createStationViewPaint() {
       'circle-radius-transition':{duration:0,delay:0},
       'circle-stroke-width-transition':{duration:0,delay:0}};
   };
+}
+export function measureWebglStationGrowth(map, layers, zoom) {
+  const present=Array.from(layers).filter(l=>l.type==='circle'&&STATION_GROWTH_LAYERS.has(l.id)
+    && map.getLayoutProperty(l.id,'visibility')!=='none'
+    && (l.minzoom??-Infinity)<=zoom&&zoom<(l.maxzoom??Infinity));
+  if(!present.length)return 1;
+  for(const source of new Set(present.map(l=>l.source))){
+    if(!map.isSourceLoaded(source))return 1;
+    // MapLibre's public loaded flag means there are no outstanding requests;
+    // a terminal tile error also counts as loaded. Never infer low density
+    // from missing coverage or substitute/retained detail.
+    const inventory=activeWebglSourceTiles(map,source);
+    if(!inventory?.length||inventory.some(tile=>!tile
+      ||!tile.holdingForSymbolFade?.()&&(tile.aborted||tile.state!=='loaded')))return 1;
+  }
+  const canvas=map.getCanvas(), rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height||!canvas.clientWidth||!canvas.clientHeight)return 1;
+  const sx=rect.width/canvas.clientWidth,sy=rect.height/canvas.clientHeight;
+  const haloX=GROWTH_HALO/sx,haloY=GROWTH_HALO/sy;
+  const bounds=[[-haloX,-haloY],[canvas.clientWidth+haloX,canvas.clientHeight+haloY]];
+  const hits=map.queryRenderedFeatures(bounds,{layers:present.map(l=>l.id)});
+  if(hits.length>4096)return 1;
+  const points=[];
+  for(const hit of hits){
+    if(hit.geometry?.type!=='Point')continue;
+    const center=map.project(hit.geometry.coordinates),x=center.x*sx,y=center.y*sy;
+    points.push({id:stationGrowthIdentity(hit,x,y),x,y});
+  }
+  return viewportStationGrowth(points,rect.width,rect.height);
 }
 const ATTRIBUTION = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>';
 const TILE_KEY = /^(3|4|5|6|7)\/(\d{1,3})\/(\d{1,3})$/;
