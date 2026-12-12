@@ -1,0 +1,53 @@
+{
+  "seen": {
+    "permitted": 2,
+    "blocked": 87
+  },
+  "browser": "156.0.8078.4",
+  "cases": [
+    {
+      "canvas": false,
+      "exact": "app.mjs?v=20261212-station-density-1",
+      "before": "#7.5/46.95/7.44",
+      "moved": "#7.5/47.038/7.025",
+      "after": "#7.58/47.042/7.018",
+      "assets": [
+        [
+          "/world.style.json",
+          200
+        ],
+        [
+          "/app.mjs",
+          200
+        ],
+        [
+          "/map-model.mjs",
+          200
+        ]
+      ],
+      "renderedSurface": true
+    },
+    {
+      "canvas": true,
+      "exact": "app.mjs?v=20261212-station-density-1",
+      "before": "#7.5/46.95/7.44",
+      "moved": "#7.5/47.022/7.098",
+      "after": "#7.73/47.033/7.078",
+      "assets": [
+        [
+          "/world.style.json",
+          200
+        ],
+        [
+          "/app.mjs",
+          200
+        ],
+        [
+          "/map-model.mjs",
+          200
+        ]
+      ],
+      "renderedSurface": true
+    }
+  ]
+}
