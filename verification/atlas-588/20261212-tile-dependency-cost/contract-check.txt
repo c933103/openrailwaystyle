@@ -1,0 +1,21 @@
+✔ canonical loads coalesce and completed data uses the latest visible wraps (6.820844ms)
+✔ revision changes and revocation invalidate pending, queued and ready tiles (2.024238ms)
+✔ a visible failure is reported but not retried each frame; reentry can retry (1.039549ms)
+✔ same-turn revocation prevents a load and synchronous failures stay bounded (1.002375ms)
+✔ reconnect retries failed transport entries once without disturbing a ready or in-flight tile (1.229999ms)
+✔ retained retryable tile rechecks once without flicker, outranks nothing new, and retires per revision (0.570178ms)
+✔ retained derived footprint cannot delay newly visible primary tiles through a fractional zoom boundary (3.834697ms)
+✔ only explicitly derived templates are auxiliary, irrespective of layer ID (0.174006ms)
+✔ unstamped request comes through with its original controller (0.975635ms)
+✔ missing/retired Atlas generation never enters the provider (0.969405ms)
+✔ read cancellation remains separate within one generation (1.49571ms)
+✔ read cancellation remains separate within one generation without AbortSignal.any (0.725718ms)
+✔ each handoff reservation releases only with its own renderer invocation (0.275575ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.532421
