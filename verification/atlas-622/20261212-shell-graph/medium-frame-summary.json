@@ -1,0 +1,14 @@
+{
+  "base": {
+    "on_sha256": "7a287d549b73321133f0bc1f60c4093568e3039f4807a62cf478fa2ec3671de9",
+    "off_sha256": "ddc91ea711156e97d91ee206c1fddaf6b99f749cae885e4782c7ba421a870679",
+    "changed_center_pixels": 4,
+    "peak_rgb_sum_delta": 38
+  },
+  "candidate": {
+    "on_sha256": "7a287d549b73321133f0bc1f60c4093568e3039f4807a62cf478fa2ec3671de9",
+    "off_sha256": "ddc91ea711156e97d91ee206c1fddaf6b99f749cae885e4782c7ba421a870679",
+    "changed_center_pixels": 4,
+    "peak_rgb_sum_delta": 38
+  }
+}
