@@ -1,0 +1,479 @@
+[
+  {
+    "arm": "stock",
+    "renderer": "webgl",
+    "inject": "",
+    "corrupt": false,
+    "newToken": "20261212-shared-map-link-1",
+    "oldToken": "20261211-canvas-station-copy-1",
+    "verifiedCount": 78,
+    "syntheticCount": 0,
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+    "steps": [
+      {
+        "label": "upgrade",
+        "assetWrites": 158,
+        "requests": 78,
+        "successful": 78,
+        "bytes": 4684368,
+        "gzipBytes": 952125,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "repeat",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "offline",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      }
+    ]
+  },
+  {
+    "arm": "reuse-no-write-guard",
+    "renderer": "webgl",
+    "inject": "",
+    "corrupt": false,
+    "newToken": "20261212-shared-map-link-1",
+    "oldToken": "20261211-canvas-station-copy-1",
+    "verifiedCount": 78,
+    "syntheticCount": 62,
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+    "steps": [
+      {
+        "label": "upgrade",
+        "assetWrites": 158,
+        "requests": 17,
+        "successful": 17,
+        "bytes": 449765,
+        "gzipBytes": 155225,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 3926
+      },
+      {
+        "label": "repeat",
+        "assetWrites": 124,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "offline",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      }
+    ]
+  },
+  {
+    "arm": "reuse",
+    "renderer": "webgl",
+    "inject": "",
+    "corrupt": false,
+    "newToken": "20261212-shared-map-link-1",
+    "oldToken": "20261211-canvas-station-copy-1",
+    "verifiedCount": 78,
+    "syntheticCount": 62,
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+    "steps": [
+      {
+        "label": "upgrade",
+        "assetWrites": 158,
+        "requests": 17,
+        "successful": 17,
+        "bytes": 449765,
+        "gzipBytes": 155225,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 3926
+      },
+      {
+        "label": "repeat",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "offline",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      }
+    ]
+  },
+  {
+    "arm": "reuse",
+    "renderer": "webgl",
+    "inject": "",
+    "corrupt": true,
+    "newToken": "20261212-shared-map-link-1",
+    "oldToken": "20261211-canvas-station-copy-1",
+    "verifiedCount": 78,
+    "syntheticCount": 61,
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+    "steps": [
+      {
+        "label": "upgrade",
+        "assetWrites": 158,
+        "requests": 18,
+        "successful": 18,
+        "bytes": 472421,
+        "gzipBytes": 157943,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 3926
+      },
+      {
+        "label": "repeat",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "offline",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      }
+    ]
+  },
+  {
+    "arm": "stock",
+    "renderer": "canvas",
+    "inject": "503",
+    "corrupt": false,
+    "newToken": "20261212-shared-map-link-1",
+    "oldToken": "20261211-canvas-station-copy-1",
+    "verifiedCount": 78,
+    "syntheticCount": 0,
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+    "steps": [
+      {
+        "label": "failure",
+        "assetWrites": 0,
+        "requests": 78,
+        "successful": 77,
+        "bytes": 4674839,
+        "gzipBytes": 948843,
+        "fromWorker": true,
+        "token": "20261211-canvas-station-copy-1",
+        "newPins": 0,
+        "manifestBytes": 0
+      },
+      {
+        "label": "upgrade",
+        "assetWrites": 156,
+        "requests": 78,
+        "successful": 78,
+        "bytes": 4684368,
+        "gzipBytes": 952125,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "repeat",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "offline",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      }
+    ]
+  },
+  {
+    "arm": "reuse",
+    "renderer": "canvas",
+    "inject": "503",
+    "corrupt": false,
+    "newToken": "20261212-shared-map-link-1",
+    "oldToken": "20261211-canvas-station-copy-1",
+    "verifiedCount": 78,
+    "syntheticCount": 62,
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+    "steps": [
+      {
+        "label": "failure",
+        "assetWrites": 0,
+        "requests": 17,
+        "successful": 16,
+        "bytes": 440236,
+        "gzipBytes": 151943,
+        "fromWorker": true,
+        "token": "20261211-canvas-station-copy-1",
+        "newPins": 0,
+        "manifestBytes": 3926
+      },
+      {
+        "label": "upgrade",
+        "assetWrites": 156,
+        "requests": 17,
+        "successful": 17,
+        "bytes": 449765,
+        "gzipBytes": 155225,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 3926
+      },
+      {
+        "label": "repeat",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "offline",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      }
+    ]
+  },
+  {
+    "arm": "reuse",
+    "renderer": "canvas",
+    "inject": "mismatch",
+    "corrupt": false,
+    "newToken": "20261212-shared-map-link-1",
+    "oldToken": "20261211-canvas-station-copy-1",
+    "verifiedCount": 78,
+    "syntheticCount": 62,
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+    "steps": [
+      {
+        "label": "failure",
+        "assetWrites": 0,
+        "requests": 17,
+        "successful": 17,
+        "bytes": 449797,
+        "gzipBytes": 155242,
+        "fromWorker": true,
+        "token": "20261211-canvas-station-copy-1",
+        "newPins": 0,
+        "manifestBytes": 3926
+      },
+      {
+        "label": "upgrade",
+        "assetWrites": 156,
+        "requests": 17,
+        "successful": 17,
+        "bytes": 449765,
+        "gzipBytes": 155225,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 3926
+      },
+      {
+        "label": "repeat",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "offline",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      }
+    ]
+  },
+  {
+    "arm": "reuse",
+    "renderer": "canvas",
+    "inject": "manifest404",
+    "corrupt": false,
+    "newToken": "20261212-shared-map-link-1",
+    "oldToken": "20261211-canvas-station-copy-1",
+    "verifiedCount": 78,
+    "syntheticCount": 0,
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+    "steps": [
+      {
+        "label": "upgrade",
+        "assetWrites": 156,
+        "requests": 79,
+        "successful": 78,
+        "bytes": 4684368,
+        "gzipBytes": 952125,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "repeat",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "offline",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      }
+    ]
+  },
+  {
+    "arm": "reuse",
+    "renderer": "canvas",
+    "inject": "manifest-stale",
+    "corrupt": false,
+    "newToken": "20261212-shared-map-link-1",
+    "oldToken": "20261211-canvas-station-copy-1",
+    "verifiedCount": 78,
+    "syntheticCount": 0,
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+    "steps": [
+      {
+        "label": "upgrade",
+        "assetWrites": 156,
+        "requests": 79,
+        "successful": 79,
+        "bytes": 4694099,
+        "gzipBytes": 956053,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 3928
+      },
+      {
+        "label": "repeat",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      },
+      {
+        "label": "offline",
+        "assetWrites": 0,
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0,
+        "gzipBytes": 0,
+        "fromWorker": true,
+        "token": "20261212-shared-map-link-1",
+        "newPins": 78,
+        "manifestBytes": 0
+      }
+    ]
+  }
+]
