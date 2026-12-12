@@ -369,3 +369,24 @@ test('Canvas overview keeps a provider fallback when a different wrapped copy pl
   assert.ok(visibleAliases[0][2]<120);
   assert.ok(hits.some(([group,object])=>group===id.provider&&object==='node-80'),'different typed IDs remain independent');
 });
+
+test('typed station anchors keep the traditional column fixed across mixed script widths, order and lines',()=>{
+ const word='ᠲᠠᠪᠠᠨ', short='Таван', long='Таван шар Улаанбаатар';
+ const values=[word,short+' '+word,long+' '+word,word+' '+long,short+'\n'+word,long+'\n'+word,word+'\n'+long,long+'\n'+short+'\n'+word];
+ const anchors=['top','bottom','left','right'];
+ for(const anchor of anchors){
+  const runs=values.map(label=>{
+   const ctx=context(), hits=[];
+   const labelRecord={label,px:165,py:135,size:17,opacity:1,haloWidth:0,padding:0,color:'black',maxWidth:8,
+    variable:[anchor],radial:.4,feature:{id:1,properties:{id:'node-1'}}};
+   const groups=[{id:'station-major-6-names',candidates:[labelRecord]}];
+   const count=drawFlatTextLabels(ctx,{width:340,height:280},groups,{getMongolianFont:()=> '17px "Atlas Mongolian"',
+    onSymbol:(_,selected,rects)=>{assert.equal(selected.feature,labelRecord.feature);hits.push(...rects)}});
+   assert.equal(count.get(groups[0].id),1);
+   assert.ok(ctx.draws.some(r=>r[0]==='fill'&&r[1]===word));
+   assert.ok(hits.length===(label===word?1:label.includes(long+'\n'+short)?3:2));
+   return {column:ctx.draws.find(row=>row[0]==='translate').slice(1)};
+  });
+  for(const [i,run] of runs.entries())assert.deepEqual(run.column,runs[0].column,anchor+' '+values[i]);
+ }
+});

@@ -1,0 +1,9 @@
+# Station label anchor isolation in Firefox Canvas
+
+Fixture uses the real Canvas text painter and packaged traditional Mongolian test font, but a synthetic, fixed station coordinate and no map tiles or external provider. Four anchor options and eight text forms exercise width changes, both script orders, extra rows, and the Mongolian-only reference. Horizontal text and Mongolian ink were colored differently by a recording wrapper that retained native Canvas drawing. Measures are Canvas pixels relative to the same station coordinate. Cursor targets are not used as a substitute for paint.
+
+Baseline: exact main 400de033717a74c2ac87c1d1f164c54a0b015d40. For one anchor, the top edge of Mongolian ink moved from 9 to 57 pixels below the fixed station coordinate when horizontal rows were added. Inline widths moved the column's draw origin up to 113 pixels right or left. In two side-anchor cases the traditional column did not paint at all. The station record stayed fixed.
+
+Candidate: within each anchor option, all 8 text forms returned the same traditional-script ink bounds, pixel count, and draw origin as the original Mongolian-only control. All 32 columns painted. No map application or WebGL layout test, no live deployment, no served-track alignment, no new density policy, and no inspection/monitor claim beyond the fixture. The real font test uses Firefox 144.0.2 here with the fixed internal canvas size; its version predates viewport emulation in this runner, hence viewport null. The script asserts the same-station invariant, not exact platform-specific pixel values.
+
+Run: `node --test tests/flat-labels.test.mjs` and `node scripts/check-station-script-anchor-firefox.mjs --measure` with Playwright Firefox installed. Set `FIREFOX_EXECUTABLE` to a compatible installed Playwright Firefox if needed. The test page and its assets use only the loopback fixture.
