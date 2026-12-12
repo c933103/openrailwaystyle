@@ -21,7 +21,7 @@
 //     (one directory per region: extract.json, and filtered.osm.pbf when the
 //     region was downloaded; failed.json when it failed)
 import {createHash} from 'node:crypto';
-import {existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdtempSync, readFileSync, readdirSync, statSync, constants, openSync, readSync, fstatSync, closeSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -29,10 +29,33 @@ import {FILTER_HASH} from './acquire-region-extract.mjs';
 import {GAP_FILTER_HASH} from './extract-filter.mjs';
 import {RETRY_MS, gh, ghRetrying, pause, releaseAssets} from './railway-ways-release.mjs';
 import {regionKey} from './extract-run.mjs';
+import {anchorCoverageDigest} from './station-anchors/coverage.mjs';
+import {verifiedRegion} from './station-anchors/anchor-binding.mjs';
 
 export const RELEASE = 'osm-extract';
 const INDEX = /^index-(\d{8}T\d{6}Z-\d+)\.json$/;
 const REGION = /^region-.+\.osm\.pbf$/;
+const ANCHORS = /^station-anchors-[a-z0-9-]+-[a-f0-9]{12}\.json$/;
+const HASH = /^[a-f0-9]{64}$/;
+const MAX_ANCHORS = 32 * 1024 * 1024;
+const MAX_STAGED_ANCHORS = 128 * 1024 * 1024;
+const fileAssets = entry => [entry.asset, ...(entry.anchors ? [entry.anchors.asset] : [])];
+function readBoundedAnchor(file,size) {
+ const fd=openSync(file,constants.O_RDONLY|constants.O_NOFOLLOW|constants.O_NONBLOCK);
+ try {
+  const s=fstatSync(fd);
+  if(!s.isFile()||s.size!==size)throw Error('Invalid anchor size or type');
+  const bytes=Buffer.alloc(size+1);
+  let count=0;
+  while(count<bytes.length) {
+   const n=readSync(fd,bytes,count,bytes.length-count);
+   if(n===0)break;
+   count+=n;
+  }
+  if(count!==size)throw Error('Anchor file changed while reading');
+  return bytes.subarray(0,size);
+ } finally {closeSync(fd);}
+}
 const GENERATION = /^\d{8}T\d{6}Z-\d+$/;
 
 export const assetName = (id, sourceDate, sha256) => `region-${regionKey(id)}-${sourceDate.replaceAll('-', '')}-${sha256.slice(0, 12)}.osm.pbf`;
@@ -51,8 +74,8 @@ export function usableIndex(names, readIndex) {
 // indexes, and region files none of the kept indexes names.
 export function obsoleteAssets(names, keep, readIndex) {
   const kept = new Set(keep);
-  for (const name of keep) for (const entry of Object.values(readIndex(name).regions || {})) kept.add(entry.asset);
-  return names.filter(name => !kept.has(name) && (INDEX.test(name) || REGION.test(name)));
+  for (const name of keep) for (const entry of Object.values(readIndex(name).regions || {})) for (const asset of fileAssets(entry)) kept.add(asset);
+  return names.filter(name => !kept.has(name) && (INDEX.test(name) || REGION.test(name) || ANCHORS.test(name)));
 }
 
 // Read whole: the largest filtered region measured is 69 MiB (#330).
@@ -73,7 +96,7 @@ export const withGaps = (plan, gaps) => !gaps?.tiles?.length ? plan
 // Without this run's gap tiles, the stored ones stay planned, so they are
 // kept, never dropped as no longer planned.
 export const planWithGaps = (plan, gaps, previous) => withGaps(plan, gaps
-  ?? {tiles: Object.keys(previous?.regions || {}).filter(id => id.startsWith('gap/')).map(id => ({key: id.slice(4), polygon: null}))});
+  ?? {tiles: Object.keys(previous?.regions || {}).filter(id => id.startsWith('gap/')).map(id => ({key: id.slice(4), polygon: previous?.polygons?.[id] ?? null}))});
 
 export function nextIndex(plan, previous, outputs, generation, {hashFile = sha256File} = {}) {
   if (!GENERATION.test(generation)) throw new Error(`Invalid generation ${generation}`);
@@ -81,6 +104,7 @@ export function nextIndex(plan, previous, outputs, generation, {hashFile = sha25
   const planned = new Set(plan.regions.map(region => region.id));
   const regions = {...(previous?.regions || {})};
   const uploads = [], outcomes = new Map();
+  let anchorUploadBudget=MAX_STAGED_ANCHORS;
   for (const {dir, manifest, failed} of outputs) {
     const id = manifest?.region ?? failed?.region;
     if (!planned.has(id)) throw new Error(`Output for ${JSON.stringify(id)}, which the plan does not hold`);
@@ -112,6 +136,23 @@ export function nextIndex(plan, previous, outputs, generation, {hashFile = sha25
     regions[id] = {asset, region: id, sha256: manifest.filteredSha256, bytes: manifest.filteredBytes, sourceDate: manifest.sourceDate,
       checkedDate: manifest.sourceDate, sourceTimestamp: manifest.sourceTimestamp, url: manifest.url, sourceMd5: manifest.sourceMd5,
       pbfBytes: manifest.pbfBytes, counts: manifest.counts, filter: manifest.filter, ...(id.startsWith('gap/') ? {kind: 'gap'} : {})};
+    const a = manifest.anchors;
+    if (a && ANCHORS.test(a.asset ?? '') && HASH.test(a.sha256 ?? '') &&
+        a.asset === `station-anchors-${regionKey(id)}-${a.sha256.slice(0, 12)}.json` &&
+        Number.isSafeInteger(a.bytes) && a.bytes > 0 && a.bytes <= MAX_ANCHORS && a.bytes <= anchorUploadBudget) {
+      const anchorFile = join(dir, a.asset);
+      const anchorRef = {asset:a.asset, bytes:a.bytes, sha256:a.sha256};
+      const bound = { ...regions[id], filteredSha256:manifest.filteredSha256, pbfSha256:manifest.pbfSha256, anchors:anchorRef };
+      try {
+        const bytes=readBoundedAnchor(anchorFile,a.bytes);
+        verifiedRegion(bound,bytes);
+        regions[id] = bound;
+        anchorUploadBudget-=a.bytes;
+        uploads.push({file:anchorFile,asset:a.asset,bytes});
+      } catch {
+        // Bad/missing optional evidence never prevents updating the rail working copy.
+      }
+    }
     outcomes.set(id, {outcome: 'updated'});
   }
   for (const id of planned) if (!outcomes.has(id)) outcomes.set(id, {outcome: regions[id] ? 'kept' : 'missing', reason: 'not measured'});
@@ -133,7 +174,15 @@ export function nextIndex(plan, previous, outputs, generation, {hashFile = sha25
   const polygons = Object.fromEntries(Object.keys(regions).sort()
     .map(id => [id, current(id) ? planPolygons.get(id) ?? null : previous?.polygons?.[id] ?? null]).filter(([, polygon]) => polygon));
   const stamps = Object.values(regions).map(entry => entry.sourceTimestamp).sort();
-  const index = {schema: 1, generation, planSourceDate: plan.sourceDate, filter: FILTER_HASH,
+  const coverage = anchorCoverageDigest(plan);
+  // Carry the exact authority only for extractions with optional evidence.
+  // Index consumers never fetch a separate latest plan to interpret it.
+  const coveragePlan = coverage && Object.values(regions).some(region => region.anchors)
+    ? {valid:true, sourceDate:plan.sourceDate,
+       regions:plan.regions.map(({id,polygon})=>({id,polygon:polygon??null}))}
+    : null;
+  const index = {schema: 1, generation, ...(coverage ? {stationAnchorCoverageSha256:coverage} : {}),
+    ...(coveragePlan ? {stationAnchorCoveragePlan:coveragePlan} : {}), planSourceDate: plan.sourceDate, filter: FILTER_HASH,
     oldestTimestamp: stamps[0] || null, newestTimestamp: stamps.at(-1) || null,
     olderFilter: Object.values(regions).filter(entry => entry.filter !== currentFilter(entry.region)).map(entry => entry.region).sort(),
     missing: [...planned].filter(id => !regions[id]).sort(),
@@ -205,18 +254,24 @@ export function publish(plan, outputsDir, generation, gaps = null) {
   const {index, uploads, outcomes} = nextIndex(planWithGaps(plan, gaps, previous?.index), previous?.index, readOutputs(outputsDir), generation);
   // The region files go up before the index that names them.
   const present = new Set(names);
-  for (const {file, asset} of uploads) {
+  for (const {file, asset, bytes} of uploads) {
     if (present.has(asset)) continue; // the same content, already uploaded by a run that stopped before its index
     const named = join(work, asset);
-    writeFileSync(named, readFileSync(file));
-    gh('release', 'upload', RELEASE, named);
+    writeFileSync(named, bytes ?? readFileSync(file));
+    try { gh('release', 'upload', RELEASE, named); present.add(asset); }
+    catch (error) {
+      // Optional anchor upload failure must never roll back valid rail.
+      if (!ANCHORS.test(asset)) throw error;
+      for (const region of Object.values(index.regions)) if (region.anchors?.asset === asset) delete region.anchors;
+      console.log(`::warning::Optional station anchor not uploaded: ${asset}`);
+    }
   }
   const indexName = `index-${generation}.json`;
   writeFileSync(join(work, indexName), JSON.stringify(index));
   gh('release', 'upload', RELEASE, join(work, indexName));
   console.log(`Published ${indexName}`);
   // Keep this index and the previous usable one; delete the rest.
-  const all = [...names, ...uploads.map(upload => upload.asset), indexName];
+  const all = [...present, indexName];
   const keep = [indexName, ...(previous ? [previous.name] : [])];
   const readAny = name => name === indexName ? index : read(name);
   for (const name of obsoleteAssets([...new Set(all)], keep, readAny)) deleteAsset(name);
