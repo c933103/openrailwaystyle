@@ -14,7 +14,7 @@ const units=text=>graphemes?Array.from(graphemes.segment(text),part=>part.segmen
 
 // Share normal word separators and joining controls between consecutive
 // Mongolian segments; punctuation/other scripts remain their own text.
-function runs(text){
+export function flatMongolianRuns(text){
   const parts=mongolianSegments(text), result=[];
   for(let i=0;i<parts.length;i++){
     let {text,mongolian}=parts[i];
@@ -67,7 +67,7 @@ export function flatMongolianLayout(context,text,size,normalFont,mongolianFont,m
   const lineHeight=size*1.2,limit=size*(Number.isFinite(maxWidth)&&maxWidth>0?maxWidth:columnBudget);
   const lines=text.split('\n').filter(Boolean).map(line=>{
     let width=0,height=lineHeight;const pieces=[];
-    for(const part of runs(line)){
+    for(const part of flatMongolianRuns(line)){
       context.font=part.mongolian?mongolianFont:normalFont;
       if(!part.mongolian){
         const {width:advance}=context.measureText(part.text);
