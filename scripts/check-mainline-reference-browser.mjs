@@ -1,5 +1,5 @@
 import {withinDeadline,closeBrowser,armWatchdog} from './mainline-browser-deadlines.mjs';
-import {mainlineRunnerWitness} from './mainline-runner-witness.mjs';
+import {mainlineRunnerWitness,mainlinePeerProbe} from './mainline-runner-witness.mjs';
 import {mainlineAtlasSample} from './mainline-atlas-sample.mjs';
 import {mainlineAtlasDiagnostics} from './mainline-atlas-diagnostics.mjs';
 import {mainlineOutageVisible} from './mainline-outage-check.mjs';
@@ -59,7 +59,9 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
  {name:'android',engine:'chromium',width:360,height:450},
  {name:'safari',engine:'webkit',width:390,height:450}]){
  checkpoint={phase:'profile setup',profile:profile.name};
- const browser=await launchBrowser({engine:profile.engine}),page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});
+ const browser=await launchBrowser({engine:profile.engine});
+ const peer=await mainlinePeerProbe(browser,{enabled:profile.engine==='webkit'&&process.env.ATLAS_MAINLINE_PEER_WITNESS==='1'});
+ const page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});
  const witness=mainlineRunnerWitness({base,profile:profile.name});witness.observe({browser,page});
  let closing=false,primaryError;
  if(!published)await page.route(library,route=>route.fulfill(renderer.get(library)));
@@ -116,12 +118,14 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
     testMap.querySourceFeatures('railReference',{sourceLayer:'atlas_mainline_overview',filter:['in',['get','id'],['literal',expected]]}).length,
     expected,{timeout:30000}),`source readiness ${JSON.stringify(checkpoint)}`,35000)}
    catch(error){
+    const peerObservation=peer.failure?.();
     let diagnostic;
     try{diagnostic=await withinDeadline(()=>evaluate(page,()=>({zoom:testMap.getZoom(),center:testMap.getCenter(),loaded:testMap.loaded(),
      sourceLoaded:testMap.isSourceLoaded('railReference'),errorCount:sourceErrors.length,errors:sourceErrors.filter(e=>e.source!=='missingLive').slice(-10),
      rendered:testMap.queryRenderedFeatures({layers:['infrastructure-reference-main','infrastructure-reference-unknown']}).slice(0,30).map(f=>({id:f.properties.id,properties:f.properties}))})), 'source failure diagnostics',5000)}
     catch(diagnosticError){diagnostic={unavailable:diagnosticError.message}}
-    const failure={profile:profile.name,projection,name:c.name,zoom,expected,diagnostic,runner:witness.snapshot()};
+    const failure={profile:profile.name,projection,name:c.name,zoom,expected,diagnostic,runner:witness.snapshot(),
+     ...(peerObservation?{peer:await peerObservation}:{})};
     console.error('MAINLINE_RENDER_FAILURE',JSON.stringify(failure));
     await writeFile('browser-review/mainline-failure.json',JSON.stringify(failure,null,2)+'\n');
     await screenshot(page,{path:'browser-review/mainline-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));throw error;
@@ -157,7 +161,9 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
  }catch(error){
   primaryError=error;
   console.error('MAINLINE_PROFILE_FAILURE',profile.name,error.stack||error.message);
-  await writeFile('browser-review/mainline-profile-failure.json',JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot()},null,2)+'\n');
+  const peerObservation=await peer.failure?.();
+  await writeFile('browser-review/mainline-profile-failure.json',JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot(),
+   ...(peerObservation?{peer:peerObservation}:{})},null,2)+'\n');
   await screenshot(page,{path:'browser-review/mainline-profile-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
   throw error;
  }finally{closing=true;await closeBrowser(page.context(),browser,{primaryError})}
