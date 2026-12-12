@@ -1,0 +1,16 @@
+--- scripts/profile-glyph-1940.local.mjs
++++ scripts/profile-glyph-1940.local.mjs
+@@ -156,6 +156,13 @@
+        'for(const e of t.q(l.data))c[e.id]=e;('+mark+')("glyph-pbf-parsed",String(i),Object.keys(c).length);return c}))},T.TinySDF');
+      x('const i=yield Promise.all(t),o={};for(const{stack:e,id:t,glyph:a}of i)o[e]||(o[e]={}),o[e][t]=a&&{id:a.id,bitmap:a.bitmap.clone(),metrics:a.metrics};return o}))}_getAndCache',
+        'const i=yield Promise.all(t),o={};const atlasClone=performance.now();for(const{stack:e,id:t,glyph:a}of i)o[e]||(o[e]={}),o[e][t]=a&&{id:a.id,bitmap:a.bitmap.clone(),metrics:a.metrics};('+mark+')("glyph-bitmap-clone",String(i.length),performance.now()-atlasClone);return o}))}_getAndCache');
++
++     const protocolAsset='/vendor/tile-labels.js';
++     let protocolBytes=await readFile('styles'+protocolAsset,'utf8');
++     const prot='e.addProtocol("atlasglyph",async(d,p)=>{let A=v5(d.url),w;try{w=(await x(A,p.signal,!1,1)).slice(0)}catch(F){if(F?.status!==404||(w=Q1(A),!w))throw F}if(!l)return{data:w};try{return{data:(await l.augment(A,w)).slice(0)}}catch{return{data:w}}});';
++     const tagged='e.addProtocol("atlasglyph",async(d,p)=>{let A=v5(d.url),w;('+mark+')("glyph-pool-enter",A);try{w=(await x(A,p.signal,!1,1)).slice(0)}catch(F){if(F?.status!==404||(w=Q1(A),!w))throw F}('+mark+')("glyph-pool-exit",A,w.byteLength);if(!l)return{data:w};try{('+mark+')("glyph-augment-enter",A);const atlasData=(await l.augment(A,w)).slice(0);('+mark+')("glyph-augment-exit",A,atlasData.byteLength);return{data:atlasData};}catch{return{data:w}}});';
++     protocolBytes=siteReplace(protocolBytes,prot,tagged);
++     await page.route(u=>u.href.startsWith(base)&&u.pathname===protocolAsset,r=>r.fulfill({contentType:'text/javascript',body:protocolBytes}));
+      const hash=createHash('sha256').update(body).digest('hex');
+      const controls=siteReplace(await readFile('styles/map-controls.mjs','utf8'),oldHash,hash);
+      await page.route(u=>u.href.startsWith(base)&&u.pathname===path,r=>r.fulfill({contentType:'text/javascript',body}));
