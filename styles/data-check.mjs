@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261208-canvas-detail-readout-1';
+import {SEARCH_API} from './map-model.mjs?v=20261212-station-density-1';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

@@ -1,44 +1,44 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261208-canvas-detail-readout-1';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261208-canvas-detail-readout-1';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261208-canvas-detail-readout-1';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261208-canvas-detail-readout-1';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261208-canvas-detail-readout-1';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261208-canvas-detail-readout-1';
-import {renderLegendUI} from './legend-ui.mjs?v=20261208-canvas-detail-readout-1';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261208-canvas-detail-readout-1';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261212-station-density-1';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261212-station-density-1';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261212-station-density-1';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261212-station-density-1';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261212-station-density-1';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261212-station-density-1';
+import {renderLegendUI} from './legend-ui.mjs?v=20261212-station-density-1';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261212-station-density-1';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261208-canvas-detail-readout-1';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261208-canvas-detail-readout-1';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261208-canvas-detail-readout-1';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks} from './rare-han.mjs?v=20261208-canvas-detail-readout-1';
-import {createWorldFonts} from './world-font.mjs?v=20261208-canvas-detail-readout-1';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261208-canvas-detail-readout-1';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261212-station-density-1';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261212-station-density-1';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261212-station-density-1';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261212-station-density-1';
+import {createWorldFonts} from './world-font.mjs?v=20261212-station-density-1';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261212-station-density-1';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261208-canvas-detail-readout-1';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261208-canvas-detail-readout-1';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261212-station-density-1';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261212-station-density-1';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261208-canvas-detail-readout-1';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261208-canvas-detail-readout-1';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261208-canvas-detail-readout-1';
-import {departureItem} from './departures-ui.mjs?v=20261208-canvas-detail-readout-1';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261208-canvas-detail-readout-1';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261208-canvas-detail-readout-1';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261208-canvas-detail-readout-1';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261208-canvas-detail-readout-1';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261208-canvas-detail-readout-1';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261208-canvas-detail-readout-1';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261208-canvas-detail-readout-1';
-import {installWatchGesture} from './watch-map.mjs?v=20261208-canvas-detail-readout-1';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261208-canvas-detail-readout-1';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261208-canvas-detail-readout-1';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261208-canvas-detail-readout-1';
-import {createBundleReader} from './tile-bundles.mjs?v=20261208-canvas-detail-readout-1';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261208-canvas-detail-readout-1';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261208-canvas-detail-readout-1';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261208-canvas-detail-readout-1';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261208-canvas-detail-readout-1';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261208-canvas-detail-readout-1';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261208-canvas-detail-readout-1';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261212-station-density-1';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261212-station-density-1';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261212-station-density-1';
+import {departureItem} from './departures-ui.mjs?v=20261212-station-density-1';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261212-station-density-1';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261212-station-density-1';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261212-station-density-1';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261212-station-density-1';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261212-station-density-1';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261212-station-density-1';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261212-station-density-1';
+import {installWatchGesture} from './watch-map.mjs?v=20261212-station-density-1';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261212-station-density-1';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261212-station-density-1';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261212-station-density-1';
+import {createBundleReader} from './tile-bundles.mjs?v=20261212-station-density-1';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261212-station-density-1';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261212-station-density-1';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261212-station-density-1';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261212-station-density-1';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261212-station-density-1';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261212-station-density-1';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -104,8 +104,9 @@ let powerFacilities, powerMethods, electricitySignals;
 let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () => {};
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
+let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261208-canvas-detail-readout-1';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261212-station-density-1';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -126,7 +127,7 @@ async function cachedLegacyLibrary(name) {
     for (const key of names) {
       const cache = await window.caches.open(key);
       if (!await cache.match(new URL('./', import.meta.url).href)) continue;
-      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas6Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas5Target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
+      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas9Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas7Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas6Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas5Target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
         new URL(library.local, import.meta.url).href, library.url];
       for (const url of urls) {
         const response = await cache.match(url);
@@ -136,7 +137,7 @@ async function cachedLegacyLibrary(name) {
         const digest = await window.crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
         const sha256 = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
         if (name === 'maplibre-js' && sha256 === MAPLIBRE_BACKPORT.sha256) return response;
-        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && [MAPLIBRE_BACKPORT.previousSha256,MAPLIBRE_BACKPORT.atlas4Sha256,MAPLIBRE_BACKPORT.atlas5Sha256,MAPLIBRE_BACKPORT.atlas6Sha256].includes(sha256))) continue;
+        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && [MAPLIBRE_BACKPORT.previousSha256,MAPLIBRE_BACKPORT.atlas4Sha256,MAPLIBRE_BACKPORT.atlas5Sha256,MAPLIBRE_BACKPORT.atlas6Sha256,MAPLIBRE_BACKPORT.atlas7Sha256,MAPLIBRE_BACKPORT.atlas9Sha256].includes(sha256))) continue;
         if (name === 'maplibre-js') {
           // Never execute the old distribution, even when its hash is genuine.
           const patched = await backportMapLibre524(await response.arrayBuffer(), window.crypto.subtle);
@@ -211,6 +212,8 @@ function webglAvailable() {
 }
 let useFlat = stagedFlatEntry && (explicitFlat || !webglAvailable());
 let webglStartupFailure = '';
+let webglConfirmedForURL = false;
+let pendingURLViewNormalization = '';
 if (stagedFlatEntry) {
   $('flat-preview-preference').hidden=false;
   const toggle=$('disable-webgl');
@@ -258,7 +261,7 @@ function loadStagedWebGLStyle() {
 }
 let webglLibraries;
 if (!useFlat) {
-  const renderer=loadScript(new URL('vendor/maplibre-gl-5.24.0-atlas.7.js', import.meta.url).href, 'maplibregl', 'maplibre-js');
+  const renderer=loadScript(new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, 'maplibregl', 'maplibre-js');
   if(stagedFlatEntry){
     // This failure is specific to the renderer pair. Do not catch failures
     // of PMTiles, the common style or any map-data request as WebGL errors.
@@ -633,16 +636,26 @@ function renderLegend() {
 }
 function saveSettings() {
   writeCookie(SETTINGS_COOKIE, JSON.stringify({...Object.fromEntries(SETTING_KEYS.map(key => [key, settings[key]])), attributionOpen: settings.attributionOpen}));
+  normalizeSettingsURL();
+}
+function normalizeSettingsURL({ confirmStartup = false } = {}) {
   const url = new URL(location.href);
   const hasSettings = SETTING_PARAMS.some(key => url.searchParams.has(key)) || url.searchParams.has('terrain3d');
   const hasView = Boolean(parseViewHash(url.hash));
-  if (hasView) linkedViewHash = url.hash;
-  // Normalize shared links once, not on every pan/zoom. Preserve unrelated
-  // query parameters, non-map anchors and the current browser history state.
-  if (hasSettings || (hasView && !useFlat)) {
+  if (hasView) {
+    linkedViewHash = url.hash;
+    if (!webglConfirmedForURL) pendingURLViewNormalization = url.hash;
+  }
+  // On startup only consume the link previously selected for normalization.
+  // A later browser navigation is not a settings save and must retain its URL.
+  const stripView = hasView && webglConfirmedForURL
+    && (!confirmStartup || url.hash === pendingURLViewNormalization);
+  if (confirmStartup) pendingURLViewNormalization = '';
+  // Preserve unrelated query parameters, non-map anchors and the browser history state.
+  if (hasSettings || stripView) {
     for (const key of SETTING_PARAMS) url.searchParams.delete(key);
     url.searchParams.delete('terrain3d');
-    if (hasView && !useFlat) url.hash = '';
+    if (stripView) url.hash = '';
     history.replaceState(history.state, '', url);
   }
 }
@@ -850,7 +863,7 @@ function applySettings() {
   if (ready) clickable = [];
   const frequencyPaint=serviceFrequencyPaint(settings);
   if (ready) for (const layer of map.getStyle().layers) {
-    const stationPaint = stationViewPaint(layer, settings.mode, map.getZoom());
+    const stationPaint = stationViewPaint(layer, settings.mode, map.getZoom(),webglStationFactor);
     if (stationPaint) for (const [property, value] of Object.entries(stationPaint)) map.setPaintProperty(layer.id, property, value);
     // Shown unless a setting hides it (a layer hidden under the imagery comes
     // back with the map).
@@ -1394,7 +1407,9 @@ function localizeStyle(style) {
   // font (packaged or chosen installed) joins every explicit stack.
   const script=cjkScript(settings.language),family=loadedCjkFonts.has(script)?bundledCjkFamily(script):cjkChoices.get(script)?.family||null;
   for (const layer of style.layers) {
-    if (shouldLocalizeLayer(layer)) layer.layout['text-field'] = labelExpression(settings.language);
+    if (shouldLocalizeLayer(layer)) layer.layout['text-field'] = layer.source==='stationMajor'
+      ? curatedStationLabelExpression(settings.language)
+      : labelExpression(settings.language);
     const fonts=layer.layout?.['text-font'];
     if(Array.isArray(fonts)&&fonts.every(f=>typeof f==='string')){
       const original=fonts.filter(f=>!isLocalFamily(f));
@@ -1968,11 +1983,13 @@ async function initialize() {
     const data = await decodeLifecycleTile(await response.arrayBuffer());
     if (!names) {
       const stored = scheme==='axlebranch' ? await labelProtocols.axleTile(data) : data, found = tileTextBlocks(stored);
-      if (found.size) await rareHanFonts.ensure(found);
+      if (found.size) await waitForTileGlyphs(rareHanFonts.ensure, found, controller.signal);
+      controller.signal.throwIfAborted();
       return {data: markStoredMongolianLines(stored)};
     }
     const found = new Set(), localized = localizeTile(data,lang,{z,x,y},found);
-    if (found.size) await rareHanFonts.ensure(found);
+    if (found.size) await waitForTileGlyphs(rareHanFonts.ensure, found, controller.signal);
+    controller.signal.throwIfAborted();
     return {data: localized};
   });
   }
@@ -1987,7 +2004,8 @@ async function initialize() {
     const data = await heritage.tile(z,x,y,controller.signal);
     if (!data) return {data: new ArrayBuffer(0)};
     const found = new Set(), localized = localizeTile(data,new URLSearchParams(query).get('lang') || 'local',{z,x,y},found);
-    if (found.size) await rareHanFonts.ensure(found);
+    if (found.size) await waitForTileGlyphs(rareHanFonts.ensure, found, controller.signal);
+    controller.signal.throwIfAborted();
     return {data: localized};
   });
   installSovietStyle(style);
@@ -2110,6 +2128,12 @@ async function initialize() {
       $('maplibre-css')?.removeAttribute('href');
       webglStartupFailure = 'the WebGL map could not start';
       useFlat = true;
+    }
+    // The probe and library checks do not guarantee the real map obtains
+    // a context. Keep the shared URL until construction actually succeeds.
+    if (!useFlat) {
+      webglConfirmedForURL = true;
+      normalizeSettingsURL({ confirmStartup: true });
     }
   }
   if (useFlat) {
@@ -2291,7 +2315,7 @@ async function initialize() {
       mount:$('map'),style:initialFlatStyle,styleURL,protocols:tileProtocols,requestedView,initialDetail:settings.detail,
       curatedStationData:majorStationData,onCuratedOverview:requestCuratedOverview,getMongolianFont,getCjkFont,
       getOverviewLanguage:()=>settings.language,
-      stationPaint:(layer,zoom)=>stationViewPaint(layer,settings.mode,zoom),
+      stationPaint:(layer,zoom,growth)=>stationViewPaint(layer,settings.mode,zoom,growth),
       readDem:({z,x,y},controller)=>dem.getDemTile(z,x,y,controller),
       pointSources:{electricSignals:13},
       shapeSources:['electricFacilities','electricMethods','platformLengths','platformNumbers'],
@@ -2501,14 +2525,60 @@ async function initialize() {
       ['north','south'].some(cap=>polarLayer.visible()[cap] && polarLayer.caps[cap]?.satellite && !polarLayer.caps[cap]?.satelliteFailed))});
   bindTerrainViewport(map, dem);
   installHiddenTileMaskGuard(map);
-  map.on('zoom',()=>{
+  const updateStationMarkerSize=()=>{
     if(!ready)return;
     const zoom = map.getZoom();
     for(const layer of liveLayersMatching(map, id => id.startsWith('station-'))){
-      const paint=stationViewPaint(layer,settings.mode,zoom);
+      const paint=stationViewPaint(layer,settings.mode,zoom,webglStationFactor);
       if(paint)for(const key of ['circle-radius','circle-stroke-width'])map.setPaintProperty(layer.id,key,paint[key]);
     }
+  };
+  let stationGrowthFrame=0, stationTarget=1, lastStationFrame;
+  const animateStationGrowth=now=>{
+    stationGrowthFrame=0;
+    if(!ready)return;
+    webglStationFactor=nextStationGrowth(webglStationFactor,stationTarget,lastStationFrame==null?16:now-lastStationFrame);
+    lastStationFrame=now;
+    updateStationMarkerSize();
+    if(webglStationFactor!==stationTarget)stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
+    else lastStationFrame=undefined;
+  };
+  const refreshStationGrowth=()=>{
+    if(!ready||map.isMoving?.())return;
+    stationTarget=settings.stations?measureWebglStationGrowth(map,
+      liveLayersMatching(map, id=>id.startsWith('station-')),map.getZoom()):1;
+    if(!stationGrowthFrame&&webglStationFactor!==stationTarget)
+      stationGrowthFrame=requestAnimationFrame(animateStationGrowth);
+  };
+  let stationRenderPending=false;
+  const refreshAfterStationRender=()=>{
+    if(stationRenderPending)return;
+    stationRenderPending=true;
+    map.once('render',()=>{stationRenderPending=false;refreshStationGrowth();});
+  };
+  map.on('zoom',updateStationMarkerSize);
+  let watchedStationSources;
+  const updateWatchedStationSources=()=>{
+    watchedStationSources=new Set([WORLD_STATION_SOURCE]);
+    for(const layer of liveLayersMatching(map,id=>id.startsWith('station-')))
+      if(layer.type==='circle'&&layer.source)watchedStationSources.add(layer.source);
+    refreshAfterStationRender();
+  };
+  updateWatchedStationSources();
+  map.on('moveend',refreshAfterStationRender);
+  map.on('style.load',updateWatchedStationSources);
+  const refreshChangedStationTiles=e=>{
+    if(watchedStationSources.has(e.sourceId))refreshAfterStationRender();
+  };
+  map.on('sourcedata',refreshChangedStationTiles);
+  map.on('sourcedataloading',refreshChangedStationTiles);
+  map.on('error',e=>{
+    if(watchedStationSources.has(e.sourceId)&&e.error?.name!=='AbortError'){
+      refreshAfterStationRender();
+      map.triggerRepaint();
+    }
   });
+  map.on('remove',()=>{if(stationGrowthFrame)cancelAnimationFrame(stationGrowthFrame);});
   // MapLibre replaces the painter when WebGL recovers. Its public event is
   // synchronous and precedes the next scheduled frame on the new painter.
   map.on('webglcontextrestored', () => installHiddenTileMaskGuard(map));

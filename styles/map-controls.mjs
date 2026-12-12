@@ -993,6 +993,27 @@ function repairSymbolFadeRelease(source){
   return source;
 }
 
+// Unit vectors can round a parallel dot product outside acos's domain.
+export const MAPLIBRE_GLOBE_ANGLE_EDIT = Object.freeze(['Math.acos(t*n+e*r);return -e*n+t*r>0?o:-o', 'Math.acos(Math.max(-1,Math.min(1,t*n+e*r)));return -e*n+t*r>0?o:-o']);
+function repairGlobeAngle(source) {
+  const [before, after] = MAPLIBRE_GLOBE_ANGLE_EDIT;
+  if (source.split(before).length !== 2) throw new Error('Unexpected MapLibre globe angle code');
+  return source.replace(before, after);
+}
+// Skip construction while an entire worker layout family is explicitly hidden.
+const MAPLIBRE_HIDDEN_WORKER_EDITS = [
+ ['const t=this._layers[i.id]=e.bT(i,s);t._featureFilter=e.ah(t.filter,s),this.keyCache[i.id]&&delete this.keyCache[i.id];',
+  'delete this._layers[i.id];if(i.layout?.visibility!=="none"){const t=this._layers[i.id]=e.bT(i,s);t._featureFilter=e.ah(t.filter,s);}this.keyCache[i.id]&&delete this.keyCache[i.id];'],
+ ['const i=t.map((e=>this._layers[e.id])),s=i[0];if(s.isHidden())continue;',
+  'if(t.every(x=>x.layout?.visibility==="none"))continue;const i=t.map((x=>{if(this._layers[x.id])return this._layers[x.id];const y=this._layers[x.id]=e.bT(x,s);y._featureFilter=e.ah(y.filter,s);return y;})),s=i[0];if(s.isHidden())continue;'],
+];
+function deferHiddenWorkerLayers(source) {
+  for (const [before, after] of MAPLIBRE_HIDDEN_WORKER_EDITS) {
+    if (source.split(before).length !== 2) throw new Error('Unexpected MapLibre worker style index');
+    source = source.replace(before, () => after);
+  }
+  return source;
+}
 export const MAPLIBRE_BACKPORT = Object.freeze({
   upstreamSha256: '45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb',
   previousSha256: 'a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed',
@@ -1001,19 +1022,30 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   atlas4Sha256: 'd0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150',
   atlas6Sha256: '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70',
   atlas6Target: 'vendor/maplibre-gl-5.24.0-atlas.6.js',
-  sha256: '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.7.js',
+  atlas7Target: 'vendor/maplibre-gl-5.24.0-atlas.7.js',
+  atlas7Sha256: '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',
+  atlas9Target: 'vendor/maplibre-gl-5.24.0-atlas.9.js',
+  atlas9Sha256: '222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c',
+  sha256: 'bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.10.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
-  if ([MAPLIBRE_BACKPORT.atlas5Sha256, MAPLIBRE_BACKPORT.atlas6Sha256].includes(inputHash)) {
+  const finish = async atlas9 => {
+    if (await digest(atlas9) !== MAPLIBRE_BACKPORT.atlas9Sha256) throw new Error('Unexpected MapLibre output (atlas.9 intermediate)');
+    const out = new TextEncoder().encode(deferHiddenWorkerLayers(new TextDecoder('utf-8', {fatal:true}).decode(atlas9)));
+    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
+    return out;
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas9Sha256) return finish(bytes);
+  if ([MAPLIBRE_BACKPORT.atlas5Sha256, MAPLIBRE_BACKPORT.atlas6Sha256, MAPLIBRE_BACKPORT.atlas7Sha256].includes(inputHash)) {
     const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-    const patched=new TextEncoder().encode(repairSymbolFadeRelease(inputHash===MAPLIBRE_BACKPORT.atlas5Sha256?upgradeAtlas5Demand(source):source));
-    if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
-    return patched;
+    const atlas7=inputHash===MAPLIBRE_BACKPORT.atlas7Sha256?source:
+      repairSymbolFadeRelease(inputHash===MAPLIBRE_BACKPORT.atlas5Sha256?upgradeAtlas5Demand(source):source);
+    return finish(new TextEncoder().encode(repairGlobeAngle(atlas7)));
   }
   if (![MAPLIBRE_BACKPORT.upstreamSha256, MAPLIBRE_BACKPORT.previousSha256, MAPLIBRE_BACKPORT.atlas4Sha256].includes(inputHash)) throw new Error('Unexpected MapLibre input');
   const original = 'static removeAttributes(e){for(const{name:t,value:i}of e.attributes)d.isPossiblyDangerous(t,i)&&e.removeAttribute(t);}';
@@ -1053,7 +1085,5 @@ export async function backportMapLibre524(bytes, subtle) {
     if (patchedSource.split(before).length !== 2) throw new Error('Unexpected MapLibre tile demand code');
     patchedSource = patchedSource.replace(before, () => after);
   }
-  const patched = new TextEncoder().encode(repairSymbolFadeRelease(patchedSource.replace('//# sourceMappingURL=maplibre-gl.js.map\n', '')));
-  if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
-  return patched;
+  return finish(new TextEncoder().encode(repairGlobeAngle(repairSymbolFadeRelease(patchedSource.replace('//# sourceMappingURL=maplibre-gl.js.map\n', '')))));
 }

@@ -53,3 +53,27 @@ test('vector frames clip each nonempty tile once per style layer, without combin
   assert.equal(ctx.globalAlpha,0.8);
   assert.equal(ctx.lineWidth,8);
 });
+
+test('station growth counts only selected layers and distinguishes complete-empty from missing coverage', () => {
+  const camera={width:400,height:250,zoom:7.5,tileTransform:()=>[1,0,0,1,0,0]};
+  const context={save(){},restore(){},clearRect(){},beginPath(){},rect(){},clip(){},
+    arc(){},fill(){},stroke(){},moveTo(){},lineTo(){},closePath(){}};
+  const tile={z:7,x:0,y:0};
+  const layers=[['station-stationMed-dots','stationMed'],['station-curated-fallback-dots','stationMajor']]
+    .map(([id,source])=>({id,source,'source-layer':source,type:'circle'}));
+  const frames=compileFlatFrame(layers);
+  const points=[40,150,320].map((x,id)=>({id,type:1,extent:1,properties:{id:'node-'+id},paths:[[{x,y:100}]]}));
+  const sources=new Map([['stationMed',[{tile,vector:{layer:()=>points}}]]]);
+  const measure=({selected,complete,allowFeature})=>{
+    let factor;
+    frames(context,camera,sources,{allowFeature,stationCoverage:source=>complete.includes(source),
+      stationLayerSelected:id=>selected.includes(id),stationGrowthFrame:value=>(factor=value)});
+    return factor;
+  };
+  const [med,curated]=layers.map(layer=>layer.id);
+  const mask=id=>id!==curated;
+  assert.equal(measure({selected:[med],complete:['stationMed'],allowFeature:mask}),1.8);
+  assert.equal(measure({selected:[med,curated],complete:['stationMed'],allowFeature:mask}),1);
+  assert.equal(measure({selected:[med,curated],complete:['stationMed','stationMajor'],allowFeature:mask}),1.8);
+  assert.equal(measure({selected:[med],complete:[],allowFeature:mask}),1);
+});
