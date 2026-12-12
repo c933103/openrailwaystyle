@@ -1,0 +1,19 @@
+# Visual first-rail-and-station positive control across renderers
+
+A benchmark calibration for #588/#631, not a Wasm comparison or production score. Exact built PR #620 head `11ff91dd935a56ba517f961a21b755804b253a88`, tree `630dd6d7ca3a79fe25c269416397a54be4bbc3d7`; synthetic sparse corridor through 31.25°E, 46.375°N; 56 matching provider responses totaling 9,203 bytes with Track Counts on, 24 totaling 3,317 bytes off. Settings match except the existing explicit renderer setting, at z15.15 and 960×640, DPR1. Chromium 156.0.8078.4 on ANGLE SwiftShader with no hardware GPU. Fresh serial browser instances and interleaved renderer order. No real tile service requests.
+
+In each renderer build independent pixel masks from the same controls: blank, rail only, station only, full. Score the first Chromium compositor image showing both, retaining the earlier negative image time. Require the four controls to score [0,0], [1,0], [0,1], [1,1]. Screenshot time is an estimate, not a physical display timestamp. The minimum score 0.25 is feature presence, not layout stability, essential information completeness or visual parity. The UI-ready stamp, network count and query/canvas submissions do not define the result.
+
+With optional Track Counts on, four serial WebGL captures gave first both 1.644–1.916 s, four Canvas captures 0.872–0.970 s. This is a local software-rendering calibration only, not a renderer recommendation. Each renderer had one request-ledger digest. Three of four Canvas captures had an optional numeric badge in the settled screenshot; one did not. The differing area was 258 pixels at most, near x409–479, y312–326, not the base rail-and-station controls. Treat that optional badge as a different completion target, not full output equivalence. A Track Counts off control removes that extra output from the visual acceptance comparison. Four serial runs per renderer again scored all negative controls correctly. Observed medians to the first positive image with Counts off were 1.650 s WebGL and 0.987 s Canvas. WebGL settled PNGs matched exactly within the renderer; Canvas screenshots differed by at most 14 pixels in the center dot's 8×8 box versus the first replicate. This is not whole-output equivalence. The largest before/after image brackets were 50 ms WebGL and 383 ms Canvas; use the brackets instead of treating estimated image time as exact. The current sample and capture cadence cannot resolve a modest 50 ms improvement. Counts-on and counts-off runs were not interleaved with each other; do not infer a Counts cost by subtracting medians.
+
+## Repeat
+Copy profile-visible.mjs into scripts/ of the exact built checkout. Use Chromium Headless Shell 156, launch with the existing browser helper, and hand in a clean temporary directory. Use Python NumPy and Pillow for the scorer.
+```sh
+ATLAS_TRACE=1 ATLAS_SCALE_FACTOR=1 ATLAS_GATE=0 ATLAS_COLD_ONLY=1 \
+ATLAS_SCREEN=1 ATLAS_PREP=blank ATLAS_OUTPUT=/output/webgl-blank \
+ATLAS_MODES=webgl:off MASK=blank \
+node scripts/profile-visible.mjs
+```
+Repeat isolated controls for both renderers, `MASK=no-station`, `MASK=no-rail`, and no mask (output directory suffix `full`). Then execute eight no-mask serial runs (output `00-webgl`, `01-canvas`, `02-canvas`, `03-webgl`, `04-canvas`, `05-webgl`, `06-webgl`, `07-canvas`). Use `ATLAS_MODES=canvas:off` in Canvas cases. `python score-cross-renderer.py <output>` emits content thresholds, captured image brackets, readiness witnesses, per-arm provider fingerprints and final Canvas hashes.
+
+Do not use this as evidence that Canvas or WebGL is inherently faster, that the renderers present identical thematic features, or that a Wasm module would improve a measured stage. Before any such choice, use a measured bottleneck candidate, compare against the best JS arm, repeat comparable dense and sparse workloads, add real pan/zoom visible update sampling and an accelerated target.

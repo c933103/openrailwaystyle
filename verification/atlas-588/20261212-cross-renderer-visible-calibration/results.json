@@ -1,0 +1,182 @@
+{
+  "webgl": {
+    "masks": [
+      529,
+      168
+    ],
+    "negativeControlScores": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "observations": [
+      {
+        "run": "00-webgl",
+        "firstBothEstimateMs": 1916.119,
+        "lastNegativeEstimateMs": 1882.787,
+        "firstRailMs": 1782.791,
+        "firstStationMs": 1916.119,
+        "readinessWitnessMs": 1927.7999999970198,
+        "estimatedSamples": 47,
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "browser": "156.0.8078.4",
+        "tileCount": 56,
+        "tileBytes": 9203,
+        "capturedFrameSha256": "23404c826fd99b79414cd93b7650a6ad5133843932c5e2c3fce192dfdefaba64",
+        "finalCanvasSha256": "217bb91ca61b297999638ff63b8e6bd99b1c879ac46157c334d4fc6c5abc2778",
+        "providerLedgerSha256": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df"
+      },
+      {
+        "run": "03-webgl",
+        "firstBothEstimateMs": 1747.932,
+        "lastNegativeEstimateMs": 1697.934,
+        "firstRailMs": 1581.272,
+        "firstStationMs": 1747.932,
+        "readinessWitnessMs": 1755.5,
+        "estimatedSamples": 43,
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "browser": "156.0.8078.4",
+        "tileCount": 56,
+        "tileBytes": 9203,
+        "capturedFrameSha256": "23404c826fd99b79414cd93b7650a6ad5133843932c5e2c3fce192dfdefaba64",
+        "finalCanvasSha256": "217bb91ca61b297999638ff63b8e6bd99b1c879ac46157c334d4fc6c5abc2778",
+        "providerLedgerSha256": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df"
+      },
+      {
+        "run": "05-webgl",
+        "firstBothEstimateMs": 1644.338,
+        "lastNegativeEstimateMs": 1544.342,
+        "firstRailMs": 1494.344,
+        "firstStationMs": 1644.338,
+        "readinessWitnessMs": 1609.8999999910593,
+        "estimatedSamples": 47,
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "browser": "156.0.8078.4",
+        "tileCount": 56,
+        "tileBytes": 9203,
+        "capturedFrameSha256": "23404c826fd99b79414cd93b7650a6ad5133843932c5e2c3fce192dfdefaba64",
+        "finalCanvasSha256": "217bb91ca61b297999638ff63b8e6bd99b1c879ac46157c334d4fc6c5abc2778",
+        "providerLedgerSha256": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df"
+      },
+      {
+        "run": "06-webgl",
+        "firstBothEstimateMs": 1651.319,
+        "lastNegativeEstimateMs": 1534.657,
+        "firstRailMs": 1484.659,
+        "firstStationMs": 1651.319,
+        "readinessWitnessMs": 1640.8999999910593,
+        "estimatedSamples": 49,
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "browser": "156.0.8078.4",
+        "tileCount": 56,
+        "tileBytes": 9203,
+        "capturedFrameSha256": "23404c826fd99b79414cd93b7650a6ad5133843932c5e2c3fce192dfdefaba64",
+        "finalCanvasSha256": "217bb91ca61b297999638ff63b8e6bd99b1c879ac46157c334d4fc6c5abc2778",
+        "providerLedgerSha256": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df"
+      }
+    ]
+  },
+  "canvas": {
+    "masks": [
+      744,
+      198
+    ],
+    "negativeControlScores": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "observations": [
+      {
+        "run": "01-canvas",
+        "firstBothEstimateMs": 969.62,
+        "lastNegativeEstimateMs": 886.29,
+        "firstRailMs": 836.292,
+        "firstStationMs": 969.62,
+        "readinessWitnessMs": 953.6000000089407,
+        "estimatedSamples": 23,
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "browser": "156.0.8078.4",
+        "tileCount": 56,
+        "tileBytes": 9203,
+        "capturedFrameSha256": "a4782f6f81b627e59ab7de37b6a358d77b9b36654389d4eb4dc5a03d9a5e1aa8",
+        "finalCanvasSha256": "01fbecf489a2f7eab57f4d668e9ddbff70a25d4e71444441e76dde6b9b1bccd2",
+        "providerLedgerSha256": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df"
+      },
+      {
+        "run": "02-canvas",
+        "firstBothEstimateMs": 914.22,
+        "lastNegativeEstimateMs": 847.556,
+        "firstRailMs": 797.558,
+        "firstStationMs": 914.22,
+        "readinessWitnessMs": 910.7999999970198,
+        "estimatedSamples": 25,
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "browser": "156.0.8078.4",
+        "tileCount": 56,
+        "tileBytes": 9203,
+        "capturedFrameSha256": "1e3162c827a54dbee7934db6c0590336e970734aba01cbbc11936fe7e8cf3d60",
+        "finalCanvasSha256": "cbeefdf38f5f1227345b610e6992f11616a61c36155741c744b6ea9147a1d70e",
+        "providerLedgerSha256": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df"
+      },
+      {
+        "run": "04-canvas",
+        "firstBothEstimateMs": 871.977,
+        "lastNegativeEstimateMs": 805.313,
+        "firstRailMs": 755.315,
+        "firstStationMs": 871.977,
+        "readinessWitnessMs": 898.5,
+        "estimatedSamples": 23,
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "browser": "156.0.8078.4",
+        "tileCount": 56,
+        "tileBytes": 9203,
+        "capturedFrameSha256": "a4782f6f81b627e59ab7de37b6a358d77b9b36654389d4eb4dc5a03d9a5e1aa8",
+        "finalCanvasSha256": "d5c1e89503ca2c496ee66fd4f7479fccf50a32315c31d2575742b1053fa24a08",
+        "providerLedgerSha256": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df"
+      },
+      {
+        "run": "07-canvas",
+        "firstBothEstimateMs": 948.557,
+        "lastNegativeEstimateMs": 865.227,
+        "firstRailMs": 831.895,
+        "firstStationMs": 948.557,
+        "readinessWitnessMs": 948.9000000059605,
+        "estimatedSamples": 26,
+        "device": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "browser": "156.0.8078.4",
+        "tileCount": 56,
+        "tileBytes": 9203,
+        "capturedFrameSha256": "a4782f6f81b627e59ab7de37b6a358d77b9b36654389d4eb4dc5a03d9a5e1aa8",
+        "finalCanvasSha256": "d5c1e89503ca2c496ee66fd4f7479fccf50a32315c31d2575742b1053fa24a08",
+        "providerLedgerSha256": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df"
+      }
+    ]
+  }
+}
