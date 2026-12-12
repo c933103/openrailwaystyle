@@ -1,0 +1,61 @@
+--- a/scripts/probe-wrap.mjs
++++ b/scripts/probe-wrap.mjs
+@@ -13,10 +13,10 @@
+ const canon=([lon,lat])=>[((lon+180)%360+360)%360-180,lat];
+ const point=(id,name,x,y)=>({type:'Feature',id,properties:{id:'node-'+id,osm_type:'node',osm_id:String(id),name,role:'stop',feature:'station'},geometry:{type:'Point',coordinates:canon(camera.unproject([x,y]))}});
+ const probe=(id,name,x,y)=>{const p=point(id,name,x,y);p.properties.role='probe';return p;};
+-const [left,right]=[[40,315],[920,315]].map(p=>canon(camera.unproject(p)));
++const [left,right]=[[0,315],[920,315]].map(p=>canon(camera.unproject(p)));
+ assert(left[0]>0&&right[0]<0);
+ const rails=[[left,[180,left[1]]],[[-180,right[1]],right]].map((coordinates,i)=>({type:'Feature',id:1+i,properties:{role:'rail'},geometry:{type:'LineString',coordinates}}));
+-const index=geojsonvt({type:'FeatureCollection',features:[...rails,point(101,word,220,315),point(102,'Улаанбаатар '+word,480,315),point(103,word+' Таван шар Улаанбаатар',740,315),probe(201,'X',480,245),probe(202,'O',555,245)]},{extent:4096,indexMaxZoom:10});
++const index=geojsonvt({type:'FeatureCollection',features:[...rails,point(101,word,35,315),point(102,'Улаанбаатар '+word,480,315),point(103,word+' Таван шар Улаанбаатар',740,315),probe(201,'X',480,245),probe(202,'O',555,245)]},{extent:4096,indexMaxZoom:10});
+ const html=await readFile('styles/index.html'),woff=await readFile('tests/fixtures/mongolian-font/mongolian-400-018.woff2');
+ const base=JSON.parse(await readFile('styles/world.style.json','utf8')),preview=createPreviewServer({root:'styles'});
+ const source={source:'stationScriptFixture','source-layer':'fixture_labels'};
+@@ -91,7 +91,7 @@
+      const c=document.querySelector('canvas.atlas-flat-preview'),ctx=c.getContext('2d');
+      return [220,480,740].every(x=>{const d=ctx.getImageData(x-1,314,1,1).data;return d[0]>250&&d[1]>=120&&d[1]<142&&d[2]<16});
+    },{},{timeout:6000});
+-   beforeFont=await measure([220,480,740]);
++   beforeFont=await measure([35,480,740]);
+    const painted=await container.evaluate(()=>window.labels.map(x=>x.text));
+    assert.ok(beforeFont.every(x=>x.markerCount>15&&x.inkCount===0));
+    assert.ok(painted.every(x=>x==='X'||x==='O'),'no stray script from a font-pending station unit');
+@@ -99,28 +99,29 @@
+    releaseFont();
+  }
+  await page.waitForFunction(()=>window.labels.filter(x=>x.vertical).length>=3,{},{timeout:15000});
+- const initial=await measure([220,480,740]);
++ const initial=await measure([35,480,740]);
+  const initialProbes=await probes();
+  const box=await page.locator('canvas.atlas-flat-preview').boundingBox();
+- const originX=initial[0].marker[0]+initial[0].offset[0];
++ const originX=initial[1].marker[0]+initial[1].offset[0];
+  const drag=async(from,to,target,sign)=>{
+    await page.mouse.move(box.x+from,box.y+485);await page.mouse.down();await page.mouse.move(box.x+to,box.y+485,{steps:8});await page.mouse.up();
+-   await page.waitForFunction(({target,sign})=>Math.sign(((Number(JSON.parse(localStorage.getItem('atlas_view')||'{}')?.c?.[0])+180)%360+360)%360-180)===sign&&window.labels.filter(x=>x.vertical).length>=3&&window.labels.some(x=>x.vertical&&Math.abs(x.x-target)<3),{target,sign},{timeout:5000}).catch(async e=>{console.error(await page.evaluate(()=>({hash:location.hash,labels:window.labels})));throw e});
++   await page.waitForFunction(({target,sign})=>Math.sign(((Number(JSON.parse(localStorage.getItem('atlas_view')||'{}')?.c?.[0])+180)%360+360)%360-180)===sign&&window.labels.filter(x=>x.vertical).length===(sign<0?2:3)&&window.labels.some(x=>x.vertical&&Math.abs(x.x-target)<3),{target,sign},{timeout:5000}).catch(async e=>{console.error(await page.evaluate(()=>({hash:location.hash,labels:window.labels})));throw e});
+    return page.evaluate(()=>JSON.parse(localStorage.getItem('atlas_view')).c);
+  };
+  const firstCenter=center;
+  const panCenter=await drag(500,400,originX-100,-1);
+- const afterPan=await measure([120,380,640]);
++ const afterPan=await measure([-65,380,640]);
+  const panProbes=await probes();
+  const returnCenter=await drag(400,500,originX,1);
+- const afterReturn=await measure([220,480,740]);
++ const afterReturn=await measure([35,480,740]);
+  const returnProbes=await probes();
+  await writeFile(process.argv[2],JSON.stringify({browser:browser.version(),substitute:!!substitute,fontGate,fontRequests,beforeFont,firstCenter,panCenter,returnCenter,initial,afterPan,afterReturn,beforeFontProbes,initialProbes,panProbes,returnProbes},null,2)+'\n');
+  for(const rows of [initial,afterPan,afterReturn])for(const [i,r] of rows.entries()){
++  if(rows===afterPan&&i===0){assert.equal(r.markerCount,0);assert.equal(r.inkCount,0);continue;}
+   assert.ok(r.markerCount>15&&r.inkCount>30&&r.offset,`real marker and caption ink ${i}`);
+   assert.ok(Math.abs(r.marker[1]-r.railRow)<1.5,`station ${i} lies on rendered rail`);
+-  assert.ok(r.inkBounds.every((x,k)=>Math.abs(x-rows[0].inkBounds[k])<=1.5),`station ${i} relative ink bounds: ${JSON.stringify(rows)}`);
+-  assert.ok(r.offset.every((x,k)=>Math.abs(x-rows[0].offset[k])<=1.5),`station ${i} offset follows its stop, not companion text: ${JSON.stringify(rows)}`);
++  assert.ok(r.inkBounds.every((x,k)=>Math.abs(x-rows[1].inkBounds[k])<=1.5),`station ${i} relative ink bounds: ${JSON.stringify(rows)}`);
++  assert.ok(r.offset.every((x,k)=>Math.abs(x-rows[1].offset[k])<=1.5),`station ${i} offset follows its stop, not companion text: ${JSON.stringify(rows)}`);
+  }
+  assert.deepEqual([initialProbes,panProbes,returnProbes],[['O'],['O'],['O']],'a vertical station anchor suppresses overlapping text only');
+ }finally{releaseFont();await browser?.close();server.closeAllConnections();server.close()}
