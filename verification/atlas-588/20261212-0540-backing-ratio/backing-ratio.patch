@@ -1,0 +1,24 @@
+--- scripts/profile-capture-overhead.mjs
++++ scripts/profile-backing-ratio.mjs
+@@ -108,6 +108,12 @@
+    })[stage];
+    for(const [path,marks] of Object.entries(modules)){
+      let body=await readFile('styles'+path,'utf8');
++     if(path==='/app.mjs' && process.env.ATLAS_BACKING_RATIO) {
++       const target='pixelRatio: devicePixelRatio / 2 ** settings.detail';
++       assert.equal(body.split(target).length,2);
++       const ratio=Number(process.env.ATLAS_BACKING_RATIO);
++       assert.ok([1,2].includes(ratio)); body=body.replace(target,'pixelRatio: '+ratio+' / 2 ** settings.detail');
++     }
+      if(path==='/app.mjs') {
+        const site="    gl.getExtension('WEBGL_lose_context')?.loseContext();";
+        assert.equal(body.split(site).length,2);
+@@ -347,7 +353,7 @@
+    await trace.send('IO.close',{handle:stream});
+   }
+   if(cpu)await writeFile(out+'/cpu-'+sample+'-'+mode+'.json',JSON.stringify((await cpu.send('Profiler.stop')).profile));
+-  await writeFile(out+'/sample-'+engine+'-'+sample+'-'+mode+(blank?'-blank':'')+'.json',JSON.stringify({mode,arm,engine,browser:browser.version(),screen,gpu,deviceScaleFactor:Number(process.env.ATLAS_SCALE_FACTOR??1),fixture:manifest.generation,blank,centre,started,ledger,errors,milestones,layers,overlay,observation}));
++  await writeFile(out+'/sample-'+engine+'-'+sample+'-'+mode+(blank?'-blank':'')+'.json',JSON.stringify({mode,arm,engine,browser:browser.version(),screen,gpu,deviceScaleFactor:Number(process.env.ATLAS_SCALE_FACTOR??1),forcedBackingRatio:Number(process.env.ATLAS_BACKING_RATIO??0),fixture:manifest.generation,blank,centre,started,ledger,errors,milestones,layers,overlay,observation}));
+   console.log(JSON.stringify({sample,mode,engine,blank,errors,counts:ledger.length,milestones:milestones.map(m=>[m.name,m.first.now,m.settled.web?.rail,m.settled.web?.station,m.settled.flat?.rail,m.settled.flat?.station,m.settled.fragment]),details:observation.details}));
+  }catch(error){console.error(mode,sample,error.stack);process.exitCode=1;}finally{await ctx.close();}
+ }
