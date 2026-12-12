@@ -1,0 +1,101 @@
+[
+  {
+    "browser": "chromium",
+    "version": "156.0.8078.4",
+    "arm": "stock",
+    "appDigest": "d16b0e0b6bf85adb9acb889f745ba72c9c849bbd43aff179b621166d8fe66df7",
+    "failed": {
+      "pointer": "1",
+      "keys": [
+        "atlas-shell-1",
+        "atlas-index-experiment"
+      ]
+    },
+    "failResult": {
+      "url": "/app.mjs?v=1",
+      "release": "1",
+      "style": "style-1"
+    },
+    "failNet": [],
+    "next": {
+      "url": "/app.mjs?v=2",
+      "release": "2",
+      "style": "style-2"
+    },
+    "lazyOld": "1",
+    "lazyNew": "2",
+    "newNet": [],
+    "rollback": {
+      "url": "/app.mjs?v=1",
+      "release": "1",
+      "style": "style-1"
+    },
+    "lazyAfterRollback": "2"
+  },
+  {
+    "browser": "chromium",
+    "version": "156.0.8078.4",
+    "arm": "raw",
+    "appDigest": "d16b0e0b6bf85adb9acb889f745ba72c9c849bbd43aff179b621166d8fe66df7",
+    "failed": {
+      "pointer": "1",
+      "keys": [
+        "atlas-shell-1",
+        "atlas-index-experiment"
+      ]
+    },
+    "failResult": {
+      "url": "/app.mjs?v=1",
+      "release": "1",
+      "style": "style-1"
+    },
+    "failNet": [],
+    "next": {
+      "url": "/source/app.mjs?v=1",
+      "release": "1",
+      "style": "style-1"
+    },
+    "lazyOld": "1",
+    "lazyNew": "1",
+    "newNet": [],
+    "rollback": {
+      "url": "/app.mjs?v=1",
+      "release": "1",
+      "style": "style-1"
+    },
+    "lazyAfterRollback": "1"
+  },
+  {
+    "browser": "chromium",
+    "version": "156.0.8078.4",
+    "arm": "reconstructed",
+    "appDigest": "d16b0e0b6bf85adb9acb889f745ba72c9c849bbd43aff179b621166d8fe66df7",
+    "failed": {
+      "pointer": "1",
+      "keys": [
+        "atlas-shell-1",
+        "atlas-index-experiment"
+      ]
+    },
+    "failResult": {
+      "url": "/app.mjs?v=1",
+      "release": "1",
+      "style": "style-1"
+    },
+    "failNet": [],
+    "next": {
+      "url": "/app.mjs?v=2",
+      "release": "2",
+      "style": "style-2"
+    },
+    "lazyOld": "1",
+    "lazyNew": "2",
+    "newNet": [],
+    "rollback": {
+      "url": "/app.mjs?v=1",
+      "release": "1",
+      "style": "style-1"
+    },
+    "lazyAfterRollback": "2"
+  }
+]
