@@ -1,0 +1,84 @@
+{
+  "stages": [
+    {
+      "stage": "cold",
+      "matchedPixels": true,
+      "pngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "zoom": 15.15,
+      "visibleLabels": [
+        28,
+        28
+      ]
+    },
+    {
+      "stage": "pan-out",
+      "matchedPixels": true,
+      "pngSha": "978f1606eb6286cbb269fb035f607c35200c59f49a6eedfee62cf92ef3d91a50",
+      "zoom": 15.15,
+      "visibleLabels": [
+        31,
+        31
+      ]
+    },
+    {
+      "stage": "pan-return",
+      "matchedPixels": true,
+      "pngSha": "12fbfe8e7a653e3e3fbddf82b3e25fb31842742acfdba39d425c85aa605b612f",
+      "zoom": 15.15,
+      "visibleLabels": [
+        29,
+        29
+      ]
+    },
+    {
+      "stage": "wheel-zoom",
+      "matchedPixels": true,
+      "pngSha": "1ccaed21990fbc1cbc2299f9cbc6d844628c9741d4ee75e8d759a1bba4b9b0be",
+      "zoom": 15.34339099271175,
+      "visibleLabels": [
+        25,
+        25
+      ]
+    },
+    {
+      "stage": "threshold-up",
+      "matchedPixels": true,
+      "pngSha": "f5e1810dbd5acc2b1352505530154a8569ced7313c941ff59dd9a23a0688f329",
+      "zoom": 16.34339099271175,
+      "visibleLabels": [
+        5,
+        5
+      ]
+    },
+    {
+      "stage": "threshold-back",
+      "matchedPixels": true,
+      "pngSha": "627ba1b11adb682e8ded3f2e0e78eed8d12754d347ebafda2e3a1efa43d61e8b",
+      "zoom": 15.34339099271175,
+      "visibleLabels": [
+        25,
+        25
+      ]
+    }
+  ],
+  "glyph": {
+    "before": [
+      [
+        "generate",
+        983040,
+        55.300000000046566,
+        256,
+        134281
+      ]
+    ],
+    "after": [
+      [
+        "generate",
+        983040,
+        31,
+        256,
+        134281
+      ]
+    ]
+  }
+}

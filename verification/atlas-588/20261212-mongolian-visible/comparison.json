@@ -1,0 +1,561 @@
+{
+  "labelFreeDifference": 16992,
+  "arms": {
+    "run-before": {
+      "n": 4,
+      "generationMedianMs": 41.29999999993015,
+      "firstPolledMedianMs": 1644.9499999999534,
+      "generationValuesMs": [
+        44.199999999953434,
+        33.9000000001397,
+        38.39999999990687,
+        45.699999999953434
+      ],
+      "firstPolledValuesMs": [
+        1647.0999999998603,
+        1600.3999999999069,
+        1642.8000000000466,
+        1861.6999999999534
+      ]
+    },
+    "run-after": {
+      "n": 4,
+      "generationMedianMs": 28.599999999976717,
+      "firstPolledMedianMs": 1657.8000000000466,
+      "generationValuesMs": [
+        31.699999999953434,
+        24.5,
+        25.5,
+        36.699999999953434
+      ],
+      "firstPolledValuesMs": [
+        1676.1999999999534,
+        1639.4000000001397,
+        1575.7999999998137,
+        1951.3999999999069
+      ]
+    },
+    "full-before": {
+      "n": 4,
+      "generationMedianMs": 38.949999999953434,
+      "firstPolledMedianMs": 1730.4999999998836,
+      "generationValuesMs": [
+        59.5,
+        39.800000000046566,
+        35.39999999990687,
+        38.0999999998603
+      ],
+      "firstPolledValuesMs": [
+        1803,
+        1582.7000000001863,
+        1722.8999999999069,
+        1738.0999999998603
+      ]
+    },
+    "full-after": {
+      "n": 4,
+      "generationMedianMs": 31.850000000093132,
+      "firstPolledMedianMs": 1688.1500000000233,
+      "generationValuesMs": [
+        24,
+        38.699999999953434,
+        38.300000000046566,
+        25.4000000001397
+      ],
+      "firstPolledValuesMs": [
+        1613.6999999999534,
+        1825.1999999999534,
+        1694.5,
+        1681.8000000000466
+      ]
+    }
+  },
+  "runs": [
+    {
+      "run": "run-1",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1647.0999999998603,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          44.199999999953434,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "run-2",
+      "arm": "after",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1676.1999999999534,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          31.699999999953434,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "run-3",
+      "arm": "after",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1639.4000000001397,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          24.5,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "run-4",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1600.3999999999069,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          33.9000000001397,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "run-5",
+      "arm": "after",
+      "browser": "156.0.8078.4",
+      "labels": [
+        0,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1575.7999999998137,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          25.5,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "run-6",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1642.8000000000466,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          38.39999999990687,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "run-7",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1861.6999999999534,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          45.699999999953434,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "run-8",
+      "arm": "after",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1951.3999999999069,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          36.699999999953434,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "full-1",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1803,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          59.5,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "full-2",
+      "arm": "after",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1613.6999999999534,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          24,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "full-3",
+      "arm": "after",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1825.1999999999534,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          38.699999999953434,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "full-4",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1582.7000000001863,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          39.800000000046566,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "full-5",
+      "arm": "after",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1694.5,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          38.300000000046566,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "full-6",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1722.8999999999069,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          35.39999999990687,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "full-7",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        24,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1738.0999999998603,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          38.0999999998603,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "full-8",
+      "arm": "after",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1681.8000000000466,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          25.4000000001397,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "good-after",
+      "arm": "after",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1797.7999999998137,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          33.300000000046566,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "good-before",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        28,
+        28
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1647.6999999999534,
+      "changedPixelsFromBaseline": 0,
+      "finalPngSha": "74049574d18e98b210b069049ec32913ecc835509adb6b7b098748f8954881a7",
+      "glyph": [
+        [
+          "generate",
+          983040,
+          43.5,
+          256,
+          134281
+        ]
+      ],
+      "requests": 24,
+      "tileBytes": 19862,
+      "tileLedgerSha": "031da90e7f05280d625623a9efbd700c593c57a85cec882da5d57beb08fdc592"
+    },
+    {
+      "run": "good-blank",
+      "arm": "before",
+      "browser": "156.0.8078.4",
+      "labels": [
+        0,
+        0
+      ],
+      "track": 62,
+      "station": 28,
+      "firstPolledMs": 1646.1999999999534,
+      "changedPixelsFromBaseline": 16992,
+      "finalPngSha": "dabbafb97dfc9cbb5532e00037d8494216b06d5effeb52f6bb100f462e89d565",
+      "glyph": [],
+      "requests": 24,
+      "tileBytes": 19130,
+      "tileLedgerSha": "ec6afaca5619fbe864beb136fc2f3ba44422f216e0f62e0128257e956301fa63"
+    }
+  ]
+}
