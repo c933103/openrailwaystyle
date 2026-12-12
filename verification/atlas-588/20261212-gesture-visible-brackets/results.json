@@ -1,0 +1,946 @@
+{
+  "webgl": {
+    "featureControls": {
+      "blank": [
+        1.2791178960469551e-05,
+        731,
+        429,
+        0,
+        150
+      ],
+      "no-rail": [
+        1.0,
+        480,
+        339,
+        0,
+        150
+      ],
+      "no-station": [
+        0.3186667859554291,
+        584,
+        321,
+        210,
+        318
+      ],
+      "controls": [
+        1.0,
+        480,
+        339,
+        210,
+        318
+      ]
+    },
+    "lossyControls": {
+      "blank": [
+        [
+          1.3656062037625816e-05,
+          733,
+          410,
+          0,
+          150
+        ],
+        [
+          1.3656062037625816e-05,
+          733,
+          410,
+          0,
+          150
+        ],
+        [
+          1.3656062037625816e-05,
+          733,
+          410,
+          0,
+          150
+        ]
+      ],
+      "no-rail": [
+        [
+          0.49565157294273376,
+          630,
+          234,
+          21,
+          234
+        ],
+        [
+          0.5105014443397522,
+          480,
+          339,
+          0,
+          150
+        ],
+        [
+          0.46727728843688965,
+          444,
+          326,
+          0,
+          150
+        ]
+      ],
+      "no-station": [
+        [
+          0.37695685029029846,
+          659,
+          215,
+          210,
+          212
+        ],
+        [
+          0.3960145115852356,
+          572,
+          320,
+          210,
+          317
+        ],
+        [
+          0.40796977281570435,
+          433,
+          331,
+          210,
+          304
+        ]
+      ],
+      "controls": [
+        [
+          0.4988022446632385,
+          630,
+          234,
+          210,
+          212
+        ],
+        [
+          0.5162033438682556,
+          480,
+          339,
+          210,
+          317
+        ],
+        [
+          0.46802833676338196,
+          444,
+          326,
+          210,
+          304
+        ]
+      ]
+    },
+    "thresholds": [
+      0.437623530626297,
+      115.5
+    ],
+    "trials": [
+      {
+        "trial": "00-webgl",
+        "phases": {
+          "pan-out": {
+            "inputMs": 3122,
+            "gestureMarkMs": 3097.5999999940395,
+            "capturedBracketFromInputMs": [
+              6.05,
+              22.71
+            ],
+            "firstPositiveTemplateScore": 0.4997,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              104
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                630,
+                234,
+                214
+              ]
+            ]
+          },
+          "pan-return": {
+            "inputMs": 4803.0999999940395,
+            "gestureMarkMs": 4787.399999991059,
+            "capturedBracketFromInputMs": [
+              8.21,
+              24.88
+            ],
+            "firstPositiveTemplateScore": 0.5019,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              104
+            ],
+            "featureLocations": [
+              [
+                630,
+                234,
+                214
+              ],
+              [
+                480,
+                339,
+                318
+              ]
+            ]
+          },
+          "wheel-zoom": {
+            "inputMs": 6634,
+            "gestureMarkMs": 6624.699999988079,
+            "capturedBracketFromInputMs": [
+              0,
+              93.9
+            ],
+            "firstPositiveTemplateScore": 0.5021,
+            "stationAndRailEndpointDisplacementPx": [
+              39.21734310225516,
+              13
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                443,
+                326,
+                305
+              ]
+            ]
+          }
+        },
+        "providerRequests": {
+          "cold": 24,
+          "pan-out": 12
+        },
+        "navigationHistory": "blank"
+      },
+      {
+        "trial": "03-webgl",
+        "phases": {
+          "pan-out": {
+            "inputMs": 3027.2999999970198,
+            "gestureMarkMs": 2994.5,
+            "capturedBracketFromInputMs": [
+              0,
+              30.72
+            ],
+            "firstPositiveTemplateScore": 0.4997,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              104
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                630,
+                234,
+                214
+              ]
+            ]
+          },
+          "pan-return": {
+            "inputMs": 4798.4000000059605,
+            "gestureMarkMs": 4784.29999999702,
+            "capturedBracketFromInputMs": [
+              9.54,
+              26.21
+            ],
+            "firstPositiveTemplateScore": 0.5019,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              104
+            ],
+            "featureLocations": [
+              [
+                630,
+                234,
+                214
+              ],
+              [
+                480,
+                339,
+                318
+              ]
+            ]
+          },
+          "wheel-zoom": {
+            "inputMs": 6468.4000000059605,
+            "gestureMarkMs": 6467.600000008941,
+            "capturedBracketFromInputMs": [
+              6.14,
+              89.47
+            ],
+            "firstPositiveTemplateScore": 0.5232,
+            "stationAndRailEndpointDisplacementPx": [
+              39.21734310225516,
+              13
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                443,
+                326,
+                305
+              ]
+            ]
+          }
+        },
+        "providerRequests": {
+          "cold": 24,
+          "pan-out": 12
+        },
+        "navigationHistory": "blank"
+      },
+      {
+        "trial": "05-webgl",
+        "phases": {
+          "pan-out": {
+            "inputMs": 4106,
+            "gestureMarkMs": 4084,
+            "capturedBracketFromInputMs": [
+              1.49,
+              18.16
+            ],
+            "firstPositiveTemplateScore": 0.4997,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              104
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                630,
+                234,
+                214
+              ]
+            ]
+          },
+          "pan-return": {
+            "inputMs": 5897.29999999702,
+            "gestureMarkMs": 5868.0999999940395,
+            "capturedBracketFromInputMs": [
+              10.12,
+              26.79
+            ],
+            "firstPositiveTemplateScore": 0.5019,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              104
+            ],
+            "featureLocations": [
+              [
+                630,
+                234,
+                214
+              ],
+              [
+                480,
+                339,
+                318
+              ]
+            ]
+          },
+          "wheel-zoom": {
+            "inputMs": 7587.199999988079,
+            "gestureMarkMs": 7582.5999999940395,
+            "capturedBracketFromInputMs": [
+              3.49,
+              86.82
+            ],
+            "firstPositiveTemplateScore": 0.5088,
+            "stationAndRailEndpointDisplacementPx": [
+              39.21734310225516,
+              13
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                443,
+                326,
+                305
+              ]
+            ]
+          }
+        },
+        "providerRequests": {
+          "cold": 24,
+          "pan-out": 12
+        },
+        "navigationHistory": "blank"
+      },
+      {
+        "trial": "06-webgl",
+        "phases": {
+          "pan-out": {
+            "inputMs": 3146.7999999970198,
+            "gestureMarkMs": 3122.7999999970198,
+            "capturedBracketFromInputMs": [
+              5.12,
+              21.79
+            ],
+            "firstPositiveTemplateScore": 0.4997,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              104
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                630,
+                234,
+                214
+              ]
+            ]
+          },
+          "pan-return": {
+            "inputMs": 4877.600000008941,
+            "gestureMarkMs": 4863.5,
+            "capturedBracketFromInputMs": [
+              7.59,
+              24.25
+            ],
+            "firstPositiveTemplateScore": 0.5019,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              104
+            ],
+            "featureLocations": [
+              [
+                630,
+                234,
+                214
+              ],
+              [
+                480,
+                339,
+                318
+              ]
+            ]
+          },
+          "wheel-zoom": {
+            "inputMs": 6542.20000000298,
+            "gestureMarkMs": 6539,
+            "capturedBracketFromInputMs": [
+              9.59,
+              92.92
+            ],
+            "firstPositiveTemplateScore": 0.5221,
+            "stationAndRailEndpointDisplacementPx": [
+              39.21734310225516,
+              13
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                443,
+                326,
+                305
+              ]
+            ]
+          }
+        },
+        "providerRequests": {
+          "cold": 24,
+          "pan-out": 12
+        },
+        "navigationHistory": "blank"
+      }
+    ]
+  },
+  "canvas": {
+    "featureControls": {
+      "blank": [
+        1.8468232156010345e-05,
+        599,
+        235,
+        0,
+        150
+      ],
+      "no-rail": [
+        1.0000001192092896,
+        480,
+        339,
+        0,
+        150
+      ],
+      "no-station": [
+        0.33213338255882263,
+        735,
+        316,
+        210,
+        318
+      ],
+      "controls": [
+        1.0000001192092896,
+        480,
+        339,
+        210,
+        318
+      ]
+    },
+    "lossyControls": {
+      "blank": [
+        [
+          2.2851036192150787e-05,
+          599,
+          164,
+          0,
+          150
+        ],
+        [
+          2.2851036192150787e-05,
+          599,
+          164,
+          0,
+          150
+        ],
+        [
+          2.2851036192150787e-05,
+          599,
+          164,
+          0,
+          150
+        ]
+      ],
+      "no-rail": [
+        [
+          0.6134565472602844,
+          630,
+          234,
+          73,
+          234
+        ],
+        [
+          0.5986587405204773,
+          480,
+          339,
+          0,
+          150
+        ],
+        [
+          0.6132234334945679,
+          432,
+          322,
+          0,
+          150
+        ]
+      ],
+      "no-station": [
+        [
+          0.4573368728160858,
+          431,
+          236,
+          210,
+          212
+        ],
+        [
+          0.47585687041282654,
+          599,
+          318,
+          210,
+          318
+        ],
+        [
+          0.4437779486179352,
+          430,
+          287,
+          210,
+          300
+        ]
+      ],
+      "controls": [
+        [
+          0.6256491541862488,
+          630,
+          234,
+          210,
+          212
+        ],
+        [
+          0.6083160042762756,
+          480,
+          339,
+          210,
+          317
+        ],
+        [
+          0.6132234930992126,
+          432,
+          322,
+          210,
+          300
+        ]
+      ]
+    },
+    "thresholds": [
+      0.5372578054666519,
+      141.5
+    ],
+    "trials": [
+      {
+        "trial": "01-canvas",
+        "phases": {
+          "pan-out": {
+            "inputMs": 1713.699999988079,
+            "gestureMarkMs": 1700.3999999910593,
+            "capturedBracketFromInputMs": [
+              8.73,
+              25.39
+            ],
+            "firstPositiveTemplateScore": 0.6177,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              105
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                630,
+                234,
+                213
+              ]
+            ]
+          },
+          "pan-return": {
+            "inputMs": 3440.7999999970198,
+            "gestureMarkMs": 3414.8999999910593,
+            "capturedBracketFromInputMs": [
+              0,
+              31.56
+            ],
+            "firstPositiveTemplateScore": 0.631,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              105
+            ],
+            "featureLocations": [
+              [
+                630,
+                234,
+                213
+              ],
+              [
+                480,
+                339,
+                318
+              ]
+            ]
+          },
+          "wheel-zoom": {
+            "inputMs": 5110.79999999702,
+            "gestureMarkMs": 5109,
+            "capturedBracketFromInputMs": [
+              11.49,
+              44.82
+            ],
+            "firstPositiveTemplateScore": 0.6132,
+            "stationAndRailEndpointDisplacementPx": [
+              50.92150822589606,
+              17
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                432,
+                322,
+                301
+              ]
+            ]
+          }
+        },
+        "providerRequests": {
+          "cold": 24,
+          "pan-out": 12
+        },
+        "navigationHistory": "blank"
+      },
+      {
+        "trial": "02-canvas",
+        "phases": {
+          "pan-out": {
+            "inputMs": 2151.300000011921,
+            "gestureMarkMs": 2134.6000000089407,
+            "capturedBracketFromInputMs": [
+              4.85,
+              21.52
+            ],
+            "firstPositiveTemplateScore": 0.6177,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              105
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                630,
+                234,
+                213
+              ]
+            ]
+          },
+          "pan-return": {
+            "inputMs": 3828.1000000089407,
+            "gestureMarkMs": 3816.2000000029802,
+            "capturedBracketFromInputMs": [
+              11.32,
+              27.98
+            ],
+            "firstPositiveTemplateScore": 0.631,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              105
+            ],
+            "featureLocations": [
+              [
+                630,
+                234,
+                213
+              ],
+              [
+                480,
+                339,
+                318
+              ]
+            ]
+          },
+          "wheel-zoom": {
+            "inputMs": 5497.70000000298,
+            "gestureMarkMs": 5496.600000008941,
+            "capturedBracketFromInputMs": [
+              8.32,
+              41.65
+            ],
+            "firstPositiveTemplateScore": 0.6132,
+            "stationAndRailEndpointDisplacementPx": [
+              50.92150822589606,
+              17
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                432,
+                322,
+                301
+              ]
+            ]
+          }
+        },
+        "providerRequests": {
+          "cold": 24,
+          "pan-out": 12
+        },
+        "navigationHistory": "blank"
+      },
+      {
+        "trial": "04-canvas",
+        "phases": {
+          "pan-out": {
+            "inputMs": 2468.7999999970198,
+            "gestureMarkMs": 2451.7000000029802,
+            "capturedBracketFromInputMs": [
+              6.79,
+              23.46
+            ],
+            "firstPositiveTemplateScore": 0.6177,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              105
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                630,
+                234,
+                213
+              ]
+            ]
+          },
+          "pan-return": {
+            "inputMs": 4133.5999999940395,
+            "gestureMarkMs": 4116,
+            "capturedBracketFromInputMs": [
+              8.59,
+              25.26
+            ],
+            "firstPositiveTemplateScore": 0.631,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              105
+            ],
+            "featureLocations": [
+              [
+                630,
+                234,
+                213
+              ],
+              [
+                480,
+                339,
+                318
+              ]
+            ]
+          },
+          "wheel-zoom": {
+            "inputMs": 5813.29999999702,
+            "gestureMarkMs": 5812,
+            "capturedBracketFromInputMs": [
+              12.16,
+              45.49
+            ],
+            "firstPositiveTemplateScore": 0.6132,
+            "stationAndRailEndpointDisplacementPx": [
+              50.92150822589606,
+              17
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                432,
+                322,
+                301
+              ]
+            ]
+          }
+        },
+        "providerRequests": {
+          "cold": 24,
+          "pan-out": 12
+        },
+        "navigationHistory": "blank"
+      },
+      {
+        "trial": "07-canvas",
+        "phases": {
+          "pan-out": {
+            "inputMs": 1767.5,
+            "gestureMarkMs": 1733.0999999940395,
+            "capturedBracketFromInputMs": [
+              0.04,
+              16.71
+            ],
+            "firstPositiveTemplateScore": 0.6177,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              105
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                630,
+                234,
+                213
+              ]
+            ]
+          },
+          "pan-return": {
+            "inputMs": 3405.0999999940395,
+            "gestureMarkMs": 3394.0999999940395,
+            "capturedBracketFromInputMs": [
+              12.38,
+              29.04
+            ],
+            "firstPositiveTemplateScore": 0.631,
+            "stationAndRailEndpointDisplacementPx": [
+              183.09833423600554,
+              105
+            ],
+            "featureLocations": [
+              [
+                630,
+                234,
+                213
+              ],
+              [
+                480,
+                339,
+                318
+              ]
+            ]
+          },
+          "wheel-zoom": {
+            "inputMs": 5086.9000000059605,
+            "gestureMarkMs": 5086.0999999940395,
+            "capturedBracketFromInputMs": [
+              13.84,
+              47.17
+            ],
+            "firstPositiveTemplateScore": 0.6132,
+            "stationAndRailEndpointDisplacementPx": [
+              50.92150822589606,
+              17
+            ],
+            "featureLocations": [
+              [
+                480,
+                339,
+                318
+              ],
+              [
+                432,
+                322,
+                301
+              ]
+            ]
+          }
+        },
+        "providerRequests": {
+          "cold": 24,
+          "pan-out": 12
+        },
+        "navigationHistory": "blank"
+      }
+    ]
+  }
+}
