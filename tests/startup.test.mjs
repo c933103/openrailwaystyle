@@ -1227,7 +1227,8 @@ test('incoming map links are consumed once; sharing still works before map initi
   });
   try {
     assert.equal(maps.length,0,'map libraries are still loading');
-    assert.equal(window.location.href,'https://example.org/openrailwaystyle/?ref=shared');
+    assert.equal(window.location.href,'https://example.org/openrailwaystyle/?ref=shared'+hash,
+      'keep the incoming fragment until the real renderer can start');
     assert.equal(window.history.length,1,'normalizing an incoming link does not push a new history entry');
     let copied='';
     Object.defineProperty(window.navigator,'clipboard',{configurable:true,value:{writeText:async value=>{copied=value;}}});
@@ -1253,17 +1254,18 @@ for(const scenario of [
  {delay:'libraries',initial:'#10/35/139/20/30',share:false},
  {delay:'labels',initial:'',share:false},
  {delay:'libraries',initial:'',share:true},
+ {delay:'libraries',initial:'',share:true,afterShare:'#13/87/163/18/24'},
  {delay:'labels',initial:'#10/35/139/20/30',share:true},
  {delay:'libraries',initial:'',share:false,invalidCold:'#not-a-map'},
  {delay:'labels',initial:'#10/35/139/20/30',share:false,invalidCold:''},
-]) test(`cold navigation keeps the newest view during ${scenario.delay} loading, share=${scenario.share}, invalid=${scenario.invalidCold ?? 'none'}`,async()=>{
+]) test(`cold navigation keeps the newest view during ${scenario.delay} loading, share=${scenario.share}, invalid=${scenario.invalidCold ?? 'none'}, later=${scenario.afterShare ?? 'none'}`,async()=>{
  const {dom,window,maps,errors,loadLibraries,loadLabels}=await start({
    delayLibraries:scenario.delay==='libraries',delayLabels:scenario.delay==='labels',
    search:'?ref=cold-navigation'+scenario.initial,
  });
  try {
    assert.equal(maps.length,0);
-   const newest='#12/89.7/162/25/40',expected=globeModule.parseViewHash(newest);
+   const newest='#12/89.7/162/25/40',expected=globeModule.parseViewHash(scenario.afterShare ?? newest);
    const writes=[],replace=window.history.replaceState.bind(window.history);
    window.history.replaceState=(...args)=>{writes.push(args);return replace(...args);};
    window.location.hash=newest;
@@ -1275,8 +1277,12 @@ for(const scenario of [
      await new Promise(resolve=>setTimeout(resolve,0));
      assert.equal(new URL(copied).hash,newest,'cold share uses the latest requested view');
      assert.equal(new URL(copied).searchParams.get('ref'),'cold-navigation');
-     assert.equal(window.location.hash,'');
-     assert.equal(writes.length,1,'only explicit link normalization rewrites the URL');
+     assert.equal(window.location.hash,newest,'do not consume the share fragment while WebGL is unknown');
+     assert.equal(writes.length,0);
+     if(scenario.afterShare){
+       window.location.hash=scenario.afterShare;
+       await new Promise(resolve=>setTimeout(resolve,0));
+     }
    }else{
      await new Promise(resolve=>setTimeout(resolve,0));
      assert.equal(window.location.hash,newest);assert.deepEqual(writes,[]);
@@ -1292,8 +1298,12 @@ for(const scenario of [
    assert.equal(maps.length,1);const map=maps[0];
    assert.deepEqual(map.lastJump,expected,'initialization applies the newest complete camera, not the startup snapshot');
    assert.equal(map.options.style.projection.type,'globe','a newly navigated polar view starts on the globe');
+   const mayConsume = scenario.share && scenario.invalidCold===undefined && !scenario.afterShare;
+   const expectedURL = mayConsume ? normalizedURL.split('#')[0] : normalizedURL;
+   const expectedWrites = before + (mayConsume ? 1 : 0);
+   assert.equal(window.location.href,expectedURL,'only the matching pending share is consumed at startup');
    map.handlers.moveend();
-   assert.equal(window.location.href,normalizedURL);assert.equal(writes.length,before);
+   assert.equal(window.location.href,expectedURL);assert.equal(writes.length,expectedWrites);
    for(const hash of ['#not-a-map','']){
      const calls=map.jumpCalls;window.location.hash=hash;
      await new Promise(resolve=>setTimeout(resolve,0));
@@ -1304,7 +1314,7 @@ for(const scenario of [
    assert.deepEqual(map.lastJump,globeModule.parseViewHash(later),'later explicit navigation remains live');
    map.onceHandlers['style.load'][0]();
    assert.deepEqual(map.lastJump,globeModule.parseViewHash(later),'late style readiness cannot restore an older destination');
-   assert.equal(writes.length,before,'fragment navigation and late readiness add no automatic rewrites');
+   assert.equal(writes.length,expectedWrites,'fragment navigation and late readiness add no automatic rewrites');
    assert.deepEqual(errors,[]);
  }finally{dom.window.close();}
 });
