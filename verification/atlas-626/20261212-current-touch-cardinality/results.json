@@ -1,0 +1,740 @@
+{
+  "browser": "159.0.8154.59",
+  "bundleHashes": {
+    "stock": "bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86",
+    "unqualified": "49dd2fcfce128ec126117ba39b96fad3131eb6bb3ad7a9a86523f413acfce611",
+    "singleStream": "efd210eb553269d1dddcc99642f3fd95a8ef4c3ad1ed28dfd0c5aa743a672883"
+  },
+  "globe-one": [
+    {
+      "config": {
+        "name": "globe-one",
+        "zoom": 4.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "globe",
+        "distance": 0,
+        "yaw": 0,
+        "shift": 122,
+        "contacts": 1
+      },
+      "mode": "stock",
+      "returnedPx": [
+        0,
+        0
+      ],
+      "returnedNormCSSpx": 0.0,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          15.332692780766138,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 23,
+      "mixedFrames": 0
+    },
+    {
+      "config": {
+        "name": "globe-one",
+        "zoom": 4.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "globe",
+        "distance": 0,
+        "yaw": 0,
+        "shift": 122,
+        "contacts": 1
+      },
+      "mode": "singleStream",
+      "returnedPx": [
+        0,
+        0
+      ],
+      "returnedNormCSSpx": 0.0,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          15.332692780766138,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 23,
+      "mixedFrames": 0
+    }
+  ],
+  "flat-one": [
+    {
+      "config": {
+        "name": "flat-one",
+        "zoom": 16.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "mercator",
+        "distance": 0,
+        "yaw": 0,
+        "shift": 122,
+        "contacts": 1
+      },
+      "mode": "stock",
+      "returnedPx": [
+        9.999999202381474,
+        1.676154965934984e-07
+      ],
+      "returnedNormCSSpx": 9.999999202381476,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 16.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "mercator"
+      },
+      "outward": {
+        "center": [
+          19.998860520700873,
+          20.000000000001435
+        ],
+        "zoom": 16.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "mercator"
+      },
+      "settled": {
+        "center": [
+          19.99990660006472,
+          20.000000000001435
+        ],
+        "zoom": 16.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "mercator"
+      },
+      "trustedMoves": 23,
+      "mixedFrames": 0
+    },
+    {
+      "config": {
+        "name": "flat-one",
+        "zoom": 16.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "mercator",
+        "distance": 0,
+        "yaw": 0,
+        "shift": 122,
+        "contacts": 1
+      },
+      "mode": "unqualified",
+      "returnedPx": [
+        -8.756464069392678e-07,
+        1.676154965934984e-07
+      ],
+      "returnedNormCSSpx": 8.915444939451619e-07,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 16.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "mercator"
+      },
+      "outward": {
+        "center": [
+          19.998860520700873,
+          20.000000000001435
+        ],
+        "zoom": 16.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "mercator"
+      },
+      "settled": {
+        "center": [
+          20.000000000008185,
+          20.000000000001435
+        ],
+        "zoom": 16.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "mercator"
+      },
+      "trustedMoves": 23,
+      "mixedFrames": 0
+    },
+    {
+      "config": {
+        "name": "flat-one",
+        "zoom": 16.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "mercator",
+        "distance": 0,
+        "yaw": 0,
+        "shift": 122,
+        "contacts": 1
+      },
+      "mode": "singleStream",
+      "returnedPx": [
+        -8.756464069392678e-07,
+        1.676154965934984e-07
+      ],
+      "returnedNormCSSpx": 8.915444939451619e-07,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 16.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "mercator"
+      },
+      "outward": {
+        "center": [
+          19.998860520700873,
+          20.000000000001435
+        ],
+        "zoom": 16.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "mercator"
+      },
+      "settled": {
+        "center": [
+          20.000000000008185,
+          20.000000000001435
+        ],
+        "zoom": 16.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "mercator"
+      },
+      "trustedMoves": 23,
+      "mixedFrames": 0
+    }
+  ],
+  "gesture": [
+    {
+      "config": {
+        "name": "globe-east",
+        "zoom": 4.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "globe",
+        "distance": 80,
+        "yaw": 0,
+        "shift": 122
+      },
+      "mode": "stock",
+      "returnedPx": [
+        0.03541996642218237,
+        -0.04905534420061031
+      ],
+      "returnedNormCSSpx": 0.06050620477264194,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          17.653096852432782,
+          19.938401636771843
+        ],
+        "zoom": 5.238038291357927,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          19.99864495192503,
+          19.99823649200026
+        ],
+        "zoom": 4.200016161230071,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 25,
+      "mixedFrames": 24
+    },
+    {
+      "config": {
+        "name": "globe-east",
+        "zoom": 4.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "globe",
+        "distance": 80,
+        "yaw": 0,
+        "shift": 122
+      },
+      "mode": "unqualified",
+      "returnedPx": [
+        -10.4569396963212,
+        -0.06189848480642013
+      ],
+      "returnedNormCSSpx": 10.457122894702895,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          17.653096852432782,
+          19.938401636771843
+        ],
+        "zoom": 5.238038291357927,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          20.400060780479407,
+          19.998223571776574
+        ],
+        "zoom": 4.200016279628534,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 25,
+      "mixedFrames": 25
+    },
+    {
+      "config": {
+        "name": "globe-east",
+        "zoom": 4.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "globe",
+        "distance": 80,
+        "yaw": 0,
+        "shift": 122
+      },
+      "mode": "singleStream",
+      "returnedPx": [
+        0.030973920746532713,
+        -0.046018579435894935
+      ],
+      "returnedNormCSSpx": 0.055471555050406345,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          17.653096852432782,
+          19.938401636771843
+        ],
+        "zoom": 5.238038291357927,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          19.998815042589968,
+          19.9983456608433
+        ],
+        "zoom": 4.200015160824326,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 24,
+      "mixedFrames": 23
+    },
+    {
+      "config": {
+        "name": "globe-west",
+        "zoom": 4.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "globe",
+        "distance": 80,
+        "yaw": 0,
+        "shift": -122
+      },
+      "mode": "stock",
+      "returnedPx": [
+        -0.04821097625463722,
+        -0.09618946389355187
+      ],
+      "returnedNormCSSpx": 0.10759512626301487,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          21.796311266590237,
+          19.930385904743222
+        ],
+        "zoom": 5.2381114914399465,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          20.001844388837526,
+          19.996542050217144
+        ],
+        "zoom": 4.20003168806197,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 24,
+      "mixedFrames": 23
+    },
+    {
+      "config": {
+        "name": "globe-west",
+        "zoom": 4.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "globe",
+        "distance": 80,
+        "yaw": 0,
+        "shift": -122
+      },
+      "mode": "unqualified",
+      "returnedPx": [
+        10.451202211619005,
+        -0.10865716672714143
+      ],
+      "returnedNormCSSpx": 10.451767029934754,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          21.796311266590237,
+          19.930385904743222
+        ],
+        "zoom": 5.2381114914399465,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          19.600158737968627,
+          19.996542050217144
+        ],
+        "zoom": 4.20003168806197,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 24,
+      "mixedFrames": 24
+    },
+    {
+      "config": {
+        "name": "globe-west",
+        "zoom": 4.2,
+        "center": [
+          20,
+          20
+        ],
+        "projection": "globe",
+        "distance": 80,
+        "yaw": 0,
+        "shift": -122
+      },
+      "mode": "singleStream",
+      "returnedPx": [
+        -0.04821097625463722,
+        -0.09618946389355187
+      ],
+      "returnedNormCSSpx": 0.10759512626301487,
+      "initial": {
+        "center": [
+          20,
+          20
+        ],
+        "zoom": 4.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          21.796311266590237,
+          19.930385904743222
+        ],
+        "zoom": 5.2381114914399465,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          20.001844388837526,
+          19.996542050217144
+        ],
+        "zoom": 4.20003168806197,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 24,
+      "mixedFrames": 23
+    }
+  ],
+  "globe-low": [
+    {
+      "config": {
+        "name": "globe-low",
+        "zoom": 2.2,
+        "center": [
+          163,
+          8
+        ],
+        "projection": "globe",
+        "distance": 60,
+        "yaw": 0,
+        "shift": 100,
+        "shiftY": 45
+      },
+      "mode": "stock",
+      "returnedPx": [
+        -3.8995867409247467,
+        -1.3495165227430448
+      ],
+      "returnedNormCSSpx": 4.126496285609932,
+      "initial": {
+        "center": [
+          163,
+          8
+        ],
+        "zoom": 2.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          165.2779879973857,
+          6.367430958178414
+        ],
+        "zoom": 2.9527944385013467,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          163.6360238142414,
+          7.7825128230723495
+        ],
+        "zoom": 2.10883655621107,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 24,
+      "mixedFrames": 0
+    },
+    {
+      "config": {
+        "name": "globe-low",
+        "zoom": 2.2,
+        "center": [
+          163,
+          8
+        ],
+        "projection": "globe",
+        "distance": 60,
+        "yaw": 0,
+        "shift": 100,
+        "shiftY": 45
+      },
+      "mode": "singleStream",
+      "returnedPx": [
+        -3.8995867409247467,
+        -1.3495165227430448
+      ],
+      "returnedNormCSSpx": 4.126496285609932,
+      "initial": {
+        "center": [
+          163,
+          8
+        ],
+        "zoom": 2.2,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "outward": {
+        "center": [
+          165.2779879973857,
+          6.367430958178414
+        ],
+        "zoom": 2.9527944385013467,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "settled": {
+        "center": [
+          163.6360238142414,
+          7.7825128230723495
+        ],
+        "zoom": 2.10883655621107,
+        "bearing": 0,
+        "pitch": 0,
+        "projection": "globe"
+      },
+      "trustedMoves": 24,
+      "mixedFrames": 0
+    }
+  ],
+  "main": "791e42819759bd9a99d35e5b1b27a492ba202f03",
+  "draft": "f5c1d0f179de2fe32bd7218345368dbca17b230f",
+  "actualMergeBase": "cd273146e4b01e3e5aeff0b1cc292e854a4b75ce",
+  "conflictPaths": [
+    "docs/maplibre-backport.md",
+    "scripts/build-browser.mjs",
+    "scripts/check-bathymetry-browser.mjs",
+    "scripts/check-first-party-assets-browser.mjs",
+    "scripts/check-maplibre-vector-demand-browser.mjs",
+    "scripts/check-rail-overview-browser.mjs",
+    "scripts/ci-plan.mjs",
+    "scripts/maplibre-backport.mjs",
+    "styles/app.mjs",
+    "styles/bathymetry.mjs",
+    "styles/cjk-font.mjs",
+    "styles/data-check.html",
+    "styles/data-check.mjs",
+    "styles/departures-ui.mjs",
+    "styles/elevation.mjs",
+    "styles/energy-network.mjs",
+    "styles/feature-inspector.mjs",
+    "styles/imagery.mjs",
+    "styles/index.html",
+    "styles/layer-semantics.mjs",
+    "styles/legend-ui.mjs",
+    "styles/map-controls.mjs",
+    "styles/map-model.mjs",
+    "styles/soviet-topo.mjs",
+    "styles/station-search-reader.mjs",
+    "styles/station-world.mjs",
+    "styles/status-ui.mjs",
+    "styles/sw.js",
+    "styles/terrain-3d.mjs",
+    "tests/maplibre-backport.test.mjs",
+    "tests/mongolian-shaping.test.mjs",
+    "tests/startup.test.mjs",
+    "tests/sw-install.test.mjs"
+  ],
+  "excluded": {
+    "globe-diagonal-tilted": "Stock did not rotate despite attempted 13 degree input; rotation gate failed, so the row and subsequent cases in the first run were not counted."
+  }
+}
