@@ -1,0 +1,165 @@
+{
+  "browser": "156.0.8078.4",
+  "fixtureWorkerSha256": "4132d0fd60e2dc0b328facccbd6bd05cb7bd4ce8cb2dea20d483ba21d21890b9",
+  "results": [
+    {
+      "publication": "early-negative",
+      "before": {
+        "ptr": "2",
+        "v2": [
+          "/app?v=2",
+          "/home"
+        ]
+      },
+      "stopObserved": "stopped",
+      "orphan": {
+        "ptr": "2",
+        "v2": [
+          "/app?v=2",
+          "/home"
+        ]
+      },
+      "offlineDocumentStatus": 200,
+      "after": {
+        "release": "2",
+        "style": ""
+      },
+      "offlineFallbackRequests": [
+        "/home",
+        "/style?v=2",
+        "/lazy?v=2"
+      ],
+      "retry": "ok",
+      "retryRequests": [
+        "/html?v=2",
+        "/app?v=2",
+        "/style?v=2",
+        "/lazy?v=2"
+      ],
+      "committed": {
+        "ptr": "2",
+        "v2": [
+          "/app?v=2",
+          "/home",
+          "/lazy?v=2",
+          "/style?v=2"
+        ]
+      },
+      "offlineNewAndOldLazyPass": true
+    },
+    {
+      "publication": "after-validation",
+      "before": {
+        "ptr": "1",
+        "v2": [
+          "/app?v=2",
+          "/home"
+        ]
+      },
+      "stopObserved": "stopped",
+      "orphan": {
+        "ptr": "1",
+        "v2": [
+          "/app?v=2",
+          "/home"
+        ]
+      },
+      "offlineDocumentStatus": 200,
+      "after": {
+        "release": "1",
+        "style": "style-1"
+      },
+      "offlineFallbackRequests": [
+        "/home"
+      ],
+      "retry": "ok",
+      "retryRequests": [
+        "/html?v=2",
+        "/app?v=2",
+        "/style?v=2",
+        "/lazy?v=2"
+      ],
+      "committed": {
+        "ptr": "2",
+        "v2": [
+          "/app?v=2",
+          "/home",
+          "/lazy?v=2",
+          "/style?v=2"
+        ]
+      },
+      "offlineNewAndOldLazyPass": true
+    },
+    {
+      "publication": "after-validation",
+      "before": {
+        "ptr": "1",
+        "v2": [
+          "/app?v=2",
+          "/home"
+        ]
+      },
+      "stopObserved": "stopped",
+      "orphan": {
+        "ptr": "1",
+        "v2": [
+          "/app?v=2",
+          "/home"
+        ]
+      },
+      "offlineDocumentStatus": 200,
+      "after": {
+        "release": "1",
+        "style": "style-1"
+      },
+      "offlineFallbackRequests": [
+        "/home"
+      ],
+      "retry": "ok",
+      "retryRequests": [
+        "/html?v=2",
+        "/app?v=2",
+        "/style?v=2",
+        "/lazy?v=2"
+      ],
+      "committed": {
+        "ptr": "2",
+        "v2": [
+          "/app?v=2",
+          "/home",
+          "/lazy?v=2",
+          "/style?v=2"
+        ]
+      },
+      "offlineNewAndOldLazyPass": true
+    }
+  ],
+  "overlapping": [
+    {
+      "serialized": false,
+      "mid": {
+        "p": "2",
+        "v2Present": true
+      },
+      "first": "obsolete corrupt stage",
+      "after": {
+        "p": "2",
+        "v2Present": false
+      },
+      "offlineStatusAfterCleanRetryOrRace": 503
+    },
+    {
+      "serialized": true,
+      "mid": {
+        "p": "1",
+        "v2Present": true
+      },
+      "first": "shared corrupt stage",
+      "after": {
+        "p": "1",
+        "v2Present": false
+      },
+      "offlineStatusAfterCleanRetryOrRace": 200
+    }
+  ]
+}
