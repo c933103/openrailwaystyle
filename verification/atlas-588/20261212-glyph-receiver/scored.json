@@ -1,0 +1,980 @@
+[
+  {
+    "arm": 0,
+    "fixtureHold": 1.829345703125,
+    "traceActorCount": 12,
+    "paths": "ae3324f0ece0a72796d764422660ddf79082fbbf44e47730cf5eee467292b50c",
+    "tileBytes": 20565,
+    "tileCount": 24,
+    "canvas": "644d759b1680f283b310cf49ce1723238872a55a94457f13bb27134c1fe954dc",
+    "milestones": {
+      "now": 1980.7000000029802,
+      "fragment": "",
+      "web": {
+        "rail": 62,
+        "station": 24,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "frameCount": 48,
+      "ready": "true",
+      "canvases": [
+        {
+          "name": "maplibregl-canvas",
+          "width": 960,
+          "height": 640,
+          "clientWidth": 960,
+          "clientHeight": 640
+        }
+      ],
+      "saved": [
+        [
+          "atlas_view",
+          "{\"c\":[31.25,46.375],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+        ]
+      ],
+      "inspector": false
+    },
+    "rows": [
+      {
+        "id": "1ts7r8pq3n",
+        "postToReceive": 19.301,
+        "preReceiverTask": 19.259,
+        "priorTaskOverlap": 18.894,
+        "uncoveredBeforeTask": 0.365,
+        "insideReceiverTask": 0.042,
+        "largestPrior": {
+          "start": 124153051706,
+          "wall": 44904,
+          "thread_cpu": 16933,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": [
+          "FireAnimationFrame",
+          "FunctionCall",
+          "ProxyMain::BeginMainFrame",
+          "ThreadControllerImpl::RunTask"
+        ]
+      },
+      {
+        "id": "otdbywuwxj",
+        "postToReceive": 17.329,
+        "preReceiverTask": 17.24,
+        "priorTaskOverlap": 9.408,
+        "uncoveredBeforeTask": 7.832,
+        "insideReceiverTask": 0.089,
+        "largestPrior": {
+          "start": 124153227960,
+          "wall": 4961,
+          "thread_cpu": 4662,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "b0rdc0phfg",
+        "postToReceive": 16.79,
+        "preReceiverTask": 16.739,
+        "priorTaskOverlap": 9.031,
+        "uncoveredBeforeTask": 7.708,
+        "insideReceiverTask": 0.051,
+        "largestPrior": {
+          "start": 124153227960,
+          "wall": 4961,
+          "thread_cpu": 4662,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "7hknuzldq5",
+        "postToReceive": 16.76,
+        "preReceiverTask": 16.707,
+        "priorTaskOverlap": 8.911,
+        "uncoveredBeforeTask": 7.796,
+        "insideReceiverTask": 0.053,
+        "largestPrior": {
+          "start": 124153227960,
+          "wall": 4961,
+          "thread_cpu": 4662,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "1zf1kqbdam",
+        "postToReceive": 12.9,
+        "preReceiverTask": 12.814,
+        "priorTaskOverlap": 9.907,
+        "uncoveredBeforeTask": 2.907,
+        "insideReceiverTask": 0.086,
+        "largestPrior": {
+          "start": 124153307060,
+          "wall": 9095,
+          "thread_cpu": 5057,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "3asuvlglzq",
+        "postToReceive": 12.432,
+        "preReceiverTask": 11.398,
+        "priorTaskOverlap": 10.5,
+        "uncoveredBeforeTask": 0.898,
+        "insideReceiverTask": 1.034,
+        "largestPrior": {
+          "start": 124152987254,
+          "wall": 6107,
+          "thread_cpu": 6016,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "vajivozalx",
+        "postToReceive": 10.928,
+        "preReceiverTask": 10.829,
+        "priorTaskOverlap": 9.406,
+        "uncoveredBeforeTask": 1.423,
+        "insideReceiverTask": 0.099,
+        "largestPrior": {
+          "start": 124153227960,
+          "wall": 4961,
+          "thread_cpu": 4662,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "6sf3uewpya",
+        "postToReceive": 9.275,
+        "preReceiverTask": 9.211,
+        "priorTaskOverlap": 8.978,
+        "uncoveredBeforeTask": 0.233,
+        "insideReceiverTask": 0.064,
+        "largestPrior": {
+          "start": 124152996313,
+          "wall": 6168,
+          "thread_cpu": 5653,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "z27wr8sljd",
+        "postToReceive": 9.092,
+        "preReceiverTask": 9.069,
+        "priorTaskOverlap": 8.858,
+        "uncoveredBeforeTask": 0.211,
+        "insideReceiverTask": 0.023,
+        "largestPrior": {
+          "start": 124153307060,
+          "wall": 9095,
+          "thread_cpu": 5057,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "5cc0p1y58x",
+        "postToReceive": 9.002,
+        "preReceiverTask": 8.961,
+        "priorTaskOverlap": 1.29,
+        "uncoveredBeforeTask": 7.671,
+        "insideReceiverTask": 0.041,
+        "largestPrior": {
+          "start": 124153011960,
+          "wall": 1256,
+          "thread_cpu": 1106,
+          "name": "ArmOrNotify",
+          "file": "mojo/public/cpp/system/simple_watcher.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "m7901115r0",
+        "postToReceive": 9.0,
+        "preReceiverTask": 8.954,
+        "priorTaskOverlap": 8.627,
+        "uncoveredBeforeTask": 0.327,
+        "insideReceiverTask": 0.046,
+        "largestPrior": {
+          "start": 124152987254,
+          "wall": 6107,
+          "thread_cpu": 6016,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "4phcnuqzai",
+        "postToReceive": 6.751,
+        "preReceiverTask": 6.554,
+        "priorTaskOverlap": 4.853,
+        "uncoveredBeforeTask": 1.701,
+        "insideReceiverTask": 0.197,
+        "largestPrior": {
+          "start": 124152973067,
+          "wall": 8187,
+          "thread_cpu": 7261,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      }
+    ]
+  },
+  {
+    "arm": 1,
+    "fixtureHold": 249.645751953125,
+    "traceActorCount": 12,
+    "paths": "ae3324f0ece0a72796d764422660ddf79082fbbf44e47730cf5eee467292b50c",
+    "tileBytes": 20565,
+    "tileCount": 24,
+    "canvas": "644d759b1680f283b310cf49ce1723238872a55a94457f13bb27134c1fe954dc",
+    "milestones": {
+      "now": 1718,
+      "fragment": "",
+      "web": {
+        "rail": 62,
+        "station": 28,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": true
+      },
+      "frameCount": 41,
+      "ready": "true",
+      "canvases": [
+        {
+          "name": "maplibregl-canvas",
+          "width": 960,
+          "height": 640,
+          "clientWidth": 960,
+          "clientHeight": 640
+        }
+      ],
+      "saved": [
+        [
+          "atlas_view",
+          "{\"c\":[31.25,46.375],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+        ]
+      ],
+      "inspector": false
+    },
+    "rows": [
+      {
+        "id": "62ly9huzxc",
+        "postToReceive": 2.448,
+        "preReceiverTask": 2.397,
+        "priorTaskOverlap": 0.717,
+        "uncoveredBeforeTask": 1.68,
+        "insideReceiverTask": 0.051,
+        "largestPrior": {
+          "start": 124157092997,
+          "wall": 256,
+          "thread_cpu": 238,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "5auif2canl",
+        "postToReceive": 2.419,
+        "preReceiverTask": 2.354,
+        "priorTaskOverlap": 0.414,
+        "uncoveredBeforeTask": 1.94,
+        "insideReceiverTask": 0.065,
+        "largestPrior": {
+          "start": 124157093371,
+          "wall": 475,
+          "thread_cpu": 384,
+          "name": "PostMessageToWorkerObject",
+          "file": "third_party/blink/renderer/core/workers/dedicated_worker_object_proxy.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "1aikj58dee",
+        "postToReceive": 1.094,
+        "preReceiverTask": 1.05,
+        "priorTaskOverlap": 0.352,
+        "uncoveredBeforeTask": 0.698,
+        "insideReceiverTask": 0.044,
+        "largestPrior": {
+          "start": 124156982339,
+          "wall": 299,
+          "thread_cpu": 52,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "4z7od6ngyd",
+        "postToReceive": 0.565,
+        "preReceiverTask": 0.525,
+        "priorTaskOverlap": 0.224,
+        "uncoveredBeforeTask": 0.301,
+        "insideReceiverTask": 0.04,
+        "largestPrior": {
+          "start": 124157114637,
+          "wall": 61,
+          "thread_cpu": 60,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "3a4ysw4m8k",
+        "postToReceive": 0.468,
+        "preReceiverTask": 0.382,
+        "priorTaskOverlap": 0.049,
+        "uncoveredBeforeTask": 0.333,
+        "insideReceiverTask": 0.086,
+        "largestPrior": {
+          "start": 124156975907,
+          "wall": 47,
+          "thread_cpu": 46,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "61u2iyal59",
+        "postToReceive": 0.149,
+        "preReceiverTask": 0.106,
+        "priorTaskOverlap": 0.042,
+        "uncoveredBeforeTask": 0.064,
+        "insideReceiverTask": 0.043,
+        "largestPrior": {
+          "start": 124157098276,
+          "wall": 42,
+          "thread_cpu": 42,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "7fbhviufdh",
+        "postToReceive": 0.145,
+        "preReceiverTask": 0.101,
+        "priorTaskOverlap": 0.05,
+        "uncoveredBeforeTask": 0.051,
+        "insideReceiverTask": 0.044,
+        "largestPrior": {
+          "start": 124157099040,
+          "wall": 43,
+          "thread_cpu": 42,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "77zdft9umt",
+        "postToReceive": 0.132,
+        "preReceiverTask": 0.1,
+        "priorTaskOverlap": 0.04,
+        "uncoveredBeforeTask": 0.06,
+        "insideReceiverTask": 0.032,
+        "largestPrior": {
+          "start": 124157116507,
+          "wall": 40,
+          "thread_cpu": 40,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "1pxv7krhf3",
+        "postToReceive": 0.126,
+        "preReceiverTask": 0.092,
+        "priorTaskOverlap": 0.031,
+        "uncoveredBeforeTask": 0.061,
+        "insideReceiverTask": 0.034,
+        "largestPrior": {
+          "start": 124156986138,
+          "wall": 31,
+          "thread_cpu": 30,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "ywuhvk0f7r",
+        "postToReceive": 0.126,
+        "preReceiverTask": 0.091,
+        "priorTaskOverlap": 0.035,
+        "uncoveredBeforeTask": 0.056,
+        "insideReceiverTask": 0.035,
+        "largestPrior": {
+          "start": 124156988751,
+          "wall": 35,
+          "thread_cpu": 35,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "1bvm4ems8o",
+        "postToReceive": 0.123,
+        "preReceiverTask": 0.092,
+        "priorTaskOverlap": 0.035,
+        "uncoveredBeforeTask": 0.057,
+        "insideReceiverTask": 0.031,
+        "largestPrior": {
+          "start": 124156984451,
+          "wall": 35,
+          "thread_cpu": 34,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "3i5v1gnq4v",
+        "postToReceive": 0.119,
+        "preReceiverTask": 0.086,
+        "priorTaskOverlap": 0.032,
+        "uncoveredBeforeTask": 0.054,
+        "insideReceiverTask": 0.033,
+        "largestPrior": {
+          "start": 124156979019,
+          "wall": 32,
+          "thread_cpu": 31,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      }
+    ]
+  },
+  {
+    "arm": 2,
+    "fixtureHold": 256.618896484375,
+    "traceActorCount": 12,
+    "paths": "ae3324f0ece0a72796d764422660ddf79082fbbf44e47730cf5eee467292b50c",
+    "tileBytes": 20565,
+    "tileCount": 24,
+    "canvas": "644d759b1680f283b310cf49ce1723238872a55a94457f13bb27134c1fe954dc",
+    "milestones": {
+      "now": 1700.9000000059605,
+      "fragment": "",
+      "web": {
+        "rail": 62,
+        "station": 24,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "frameCount": 31,
+      "ready": "true",
+      "canvases": [
+        {
+          "name": "maplibregl-canvas",
+          "width": 960,
+          "height": 640,
+          "clientWidth": 960,
+          "clientHeight": 640
+        }
+      ],
+      "saved": [
+        [
+          "atlas_view",
+          "{\"c\":[31.25,46.375],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+        ]
+      ],
+      "inspector": false
+    },
+    "rows": [
+      {
+        "id": "51nokfb4np",
+        "postToReceive": 38.278,
+        "preReceiverTask": 38.218,
+        "priorTaskOverlap": 36.331,
+        "uncoveredBeforeTask": 1.887,
+        "insideReceiverTask": 0.06,
+        "largestPrior": {
+          "start": 124161201140,
+          "wall": 28589,
+          "thread_cpu": 14516,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": [
+          "FireAnimationFrame",
+          "FunctionCall",
+          "ProxyMain::BeginMainFrame",
+          "ThreadControllerImpl::RunTask"
+        ]
+      },
+      {
+        "id": "3tsw6rwxm1",
+        "postToReceive": 37.035,
+        "preReceiverTask": 37.017,
+        "priorTaskOverlap": 35.114,
+        "uncoveredBeforeTask": 1.903,
+        "insideReceiverTask": 0.018,
+        "largestPrior": {
+          "start": 124161201140,
+          "wall": 28589,
+          "thread_cpu": 14516,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": [
+          "FireAnimationFrame",
+          "FunctionCall",
+          "ProxyMain::BeginMainFrame",
+          "ThreadControllerImpl::RunTask"
+        ]
+      },
+      {
+        "id": "72nx1tlz4i",
+        "postToReceive": 19.243,
+        "preReceiverTask": 19.217,
+        "priorTaskOverlap": 11.175,
+        "uncoveredBeforeTask": 8.042,
+        "insideReceiverTask": 0.026,
+        "largestPrior": {
+          "start": 124161295729,
+          "wall": 6971,
+          "thread_cpu": 6850,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "1d0v8mx0pf",
+        "postToReceive": 18.538,
+        "preReceiverTask": 18.357,
+        "priorTaskOverlap": 10.203,
+        "uncoveredBeforeTask": 8.154,
+        "insideReceiverTask": 0.181,
+        "largestPrior": {
+          "start": 124161295729,
+          "wall": 6971,
+          "thread_cpu": 6850,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "1kj3fs3dup",
+        "postToReceive": 14.673,
+        "preReceiverTask": 14.62,
+        "priorTaskOverlap": 14.386,
+        "uncoveredBeforeTask": 0.234,
+        "insideReceiverTask": 0.053,
+        "largestPrior": {
+          "start": 124161240800,
+          "wall": 13692,
+          "thread_cpu": 11090,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": [
+          "FireAnimationFrame",
+          "FunctionCall",
+          "ProxyMain::BeginMainFrame",
+          "ThreadControllerImpl::RunTask"
+        ]
+      },
+      {
+        "id": "440qpb7ibb",
+        "postToReceive": 14.469,
+        "preReceiverTask": 14.428,
+        "priorTaskOverlap": 14.197,
+        "uncoveredBeforeTask": 0.231,
+        "insideReceiverTask": 0.041,
+        "largestPrior": {
+          "start": 124161240800,
+          "wall": 13692,
+          "thread_cpu": 11090,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": [
+          "FireAnimationFrame",
+          "FunctionCall",
+          "ProxyMain::BeginMainFrame",
+          "ThreadControllerImpl::RunTask"
+        ]
+      },
+      {
+        "id": "qzd7oxr31b",
+        "postToReceive": 3.696,
+        "preReceiverTask": 3.625,
+        "priorTaskOverlap": 3.582,
+        "uncoveredBeforeTask": 0.043,
+        "insideReceiverTask": 0.071,
+        "largestPrior": {
+          "start": 124160617032,
+          "wall": 4740,
+          "thread_cpu": 4703,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "3cxrjexols",
+        "postToReceive": 2.262,
+        "preReceiverTask": 2.202,
+        "priorTaskOverlap": 2.067,
+        "uncoveredBeforeTask": 0.135,
+        "insideReceiverTask": 0.06,
+        "largestPrior": {
+          "start": 124160617032,
+          "wall": 4740,
+          "thread_cpu": 4703,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "3d6yrvdvz6",
+        "postToReceive": 0.812,
+        "preReceiverTask": 0.777,
+        "priorTaskOverlap": 0.599,
+        "uncoveredBeforeTask": 0.178,
+        "insideReceiverTask": 0.035,
+        "largestPrior": {
+          "start": 124160623018,
+          "wall": 844,
+          "thread_cpu": 330,
+          "name": "PostMessageToWorkerObject",
+          "file": "third_party/blink/renderer/core/workers/dedicated_worker_object_proxy.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "1vau3rv413",
+        "postToReceive": 0.501,
+        "preReceiverTask": 0.475,
+        "priorTaskOverlap": 0.092,
+        "uncoveredBeforeTask": 0.383,
+        "insideReceiverTask": 0.026,
+        "largestPrior": {
+          "start": 124160629900,
+          "wall": 67,
+          "thread_cpu": 67,
+          "name": "BeginRead",
+          "file": "third_party/blink/renderer/platform/loader/fetch/response_body_loader.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "2kw39ti9dl",
+        "postToReceive": 0.43,
+        "preReceiverTask": 0.393,
+        "priorTaskOverlap": 0.291,
+        "uncoveredBeforeTask": 0.102,
+        "insideReceiverTask": 0.037,
+        "largestPrior": {
+          "start": 124160627971,
+          "wall": 106,
+          "thread_cpu": 102,
+          "name": "PostTaskToMainThread",
+          "file": "third_party/blink/renderer/platform/loader/fetch/url_loader/background_url_loader.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "1grwei2kqg",
+        "postToReceive": 0.379,
+        "preReceiverTask": 0.282,
+        "priorTaskOverlap": 0.041,
+        "uncoveredBeforeTask": 0.241,
+        "insideReceiverTask": 0.097,
+        "largestPrior": {
+          "start": 124160615291,
+          "wall": 40,
+          "thread_cpu": 40,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      }
+    ]
+  },
+  {
+    "arm": 3,
+    "fixtureHold": 2.733154296875,
+    "traceActorCount": 12,
+    "paths": "ae3324f0ece0a72796d764422660ddf79082fbbf44e47730cf5eee467292b50c",
+    "tileBytes": 20565,
+    "tileCount": 24,
+    "canvas": "644d759b1680f283b310cf49ce1723238872a55a94457f13bb27134c1fe954dc",
+    "milestones": {
+      "now": 1630.7000000029802,
+      "fragment": "",
+      "web": {
+        "rail": 62,
+        "station": 11,
+        "tokyo": true,
+        "zoom": 15.15,
+        "centre": {
+          "lng": 31.25,
+          "lat": 46.375
+        },
+        "isMoving": false,
+        "tilesLoaded": false
+      },
+      "frameCount": 34,
+      "ready": "true",
+      "canvases": [
+        {
+          "name": "maplibregl-canvas",
+          "width": 960,
+          "height": 640,
+          "clientWidth": 960,
+          "clientHeight": 640
+        }
+      ],
+      "saved": [
+        [
+          "atlas_view",
+          "{\"c\":[31.25,46.375],\"z\":15.15,\"b\":0,\"p\":0,\"g\":false,\"t\":false}"
+        ]
+      ],
+      "inspector": false
+    },
+    "rows": [
+      {
+        "id": "361g4ye7nv",
+        "postToReceive": 43.497,
+        "preReceiverTask": 43.227,
+        "priorTaskOverlap": 9.007,
+        "uncoveredBeforeTask": 34.22,
+        "insideReceiverTask": 0.27,
+        "largestPrior": {
+          "start": 124165091229,
+          "wall": 6073,
+          "thread_cpu": 5743,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "2sqmyij9oj",
+        "postToReceive": 25.757,
+        "preReceiverTask": 25.726,
+        "priorTaskOverlap": 25.24,
+        "uncoveredBeforeTask": 0.486,
+        "insideReceiverTask": 0.031,
+        "largestPrior": {
+          "start": 124164966984,
+          "wall": 39323,
+          "thread_cpu": 22042,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": [
+          "FireAnimationFrame",
+          "FunctionCall",
+          "ProxyMain::BeginMainFrame",
+          "ThreadControllerImpl::RunTask"
+        ]
+      },
+      {
+        "id": "6q8i1fhew4",
+        "postToReceive": 5.575,
+        "preReceiverTask": 5.536,
+        "priorTaskOverlap": 4.697,
+        "uncoveredBeforeTask": 0.839,
+        "insideReceiverTask": 0.039,
+        "largestPrior": {
+          "start": 124165201232,
+          "wall": 4586,
+          "thread_cpu": 4272,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "3ro115xv1p",
+        "postToReceive": 3.801,
+        "preReceiverTask": 3.772,
+        "priorTaskOverlap": 0.886,
+        "uncoveredBeforeTask": 2.886,
+        "insideReceiverTask": 0.029,
+        "largestPrior": {
+          "start": 124165209977,
+          "wall": 489,
+          "thread_cpu": 483,
+          "name": "PostMessageToWorkerObject",
+          "file": "third_party/blink/renderer/core/workers/dedicated_worker_object_proxy.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "69a1176ykw",
+        "postToReceive": 2.711,
+        "preReceiverTask": 2.688,
+        "priorTaskOverlap": 2.548,
+        "uncoveredBeforeTask": 0.14,
+        "insideReceiverTask": 0.023,
+        "largestPrior": {
+          "start": 124164931829,
+          "wall": 615,
+          "thread_cpu": 388,
+          "name": "PostMessageToWorkerObject",
+          "file": "third_party/blink/renderer/core/workers/dedicated_worker_object_proxy.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "1a7tr630jy",
+        "postToReceive": 2.473,
+        "preReceiverTask": 2.441,
+        "priorTaskOverlap": 1.512,
+        "uncoveredBeforeTask": 0.929,
+        "insideReceiverTask": 0.032,
+        "largestPrior": {
+          "start": 124165207258,
+          "wall": 466,
+          "thread_cpu": 456,
+          "name": "PostMessageToWorkerObject",
+          "file": "third_party/blink/renderer/core/workers/dedicated_worker_object_proxy.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "mzr1jr7009",
+        "postToReceive": 1.227,
+        "preReceiverTask": 1.198,
+        "priorTaskOverlap": 0.969,
+        "uncoveredBeforeTask": 0.229,
+        "insideReceiverTask": 0.029,
+        "largestPrior": {
+          "start": 124165208330,
+          "wall": 526,
+          "thread_cpu": 506,
+          "name": "PostMessageToWorkerObject",
+          "file": "third_party/blink/renderer/core/workers/dedicated_worker_object_proxy.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "6rzk657bdh",
+        "postToReceive": 1.187,
+        "preReceiverTask": 1.156,
+        "priorTaskOverlap": 1.108,
+        "uncoveredBeforeTask": 0.048,
+        "insideReceiverTask": 0.031,
+        "largestPrior": {
+          "start": 124164934436,
+          "wall": 881,
+          "thread_cpu": 855,
+          "name": "ScheduledActionSendBeginMainFrame",
+          "file": "cc/trees/proxy_impl.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "ekzo0w9gtz",
+        "postToReceive": 0.422,
+        "preReceiverTask": 0.255,
+        "priorTaskOverlap": 0.04,
+        "uncoveredBeforeTask": 0.215,
+        "insideReceiverTask": 0.167,
+        "largestPrior": {
+          "start": 124164927837,
+          "wall": 38,
+          "thread_cpu": 38,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "71xdwwi2ix",
+        "postToReceive": 0.22,
+        "preReceiverTask": 0.148,
+        "priorTaskOverlap": 0.069,
+        "uncoveredBeforeTask": 0.079,
+        "insideReceiverTask": 0.072,
+        "largestPrior": {
+          "start": 124164942468,
+          "wall": 69,
+          "thread_cpu": 53,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "3c3f4k4hmz",
+        "postToReceive": 0.18,
+        "preReceiverTask": 0.148,
+        "priorTaskOverlap": 0.044,
+        "uncoveredBeforeTask": 0.104,
+        "insideReceiverTask": 0.032,
+        "largestPrior": {
+          "start": 124165229707,
+          "wall": 44,
+          "thread_cpu": 43,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      },
+      {
+        "id": "6x9uoe1sjq",
+        "postToReceive": 0.16,
+        "preReceiverTask": 0.101,
+        "priorTaskOverlap": 0.044,
+        "uncoveredBeforeTask": 0.057,
+        "insideReceiverTask": 0.059,
+        "largestPrior": {
+          "start": 124164937271,
+          "wall": 44,
+          "thread_cpu": 43,
+          "name": "ReportConsoleMessage",
+          "file": "third_party/blink/renderer/core/workers/threaded_object_proxy_base.cc"
+        },
+        "longNested": []
+      }
+    ]
+  }
+]
