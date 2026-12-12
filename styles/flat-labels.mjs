@@ -1,6 +1,6 @@
-import {flatMongolianLayout} from './flat-mongolian-label.mjs';
+import {flatMongolianLayout,flatMongolianRuns} from './flat-mongolian-label.mjs';
 import {TRACK_BADGES} from './map-model.mjs';
-import {hasMongolian,mongolianSegments} from './mongolian-text.mjs';
+import {hasMongolian} from './mongolian-text.mjs';
 import {featureFilter,latest,normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
 
 const curatedOverview = id => /^station-major-[3-6]-names$/.test(id);
@@ -291,7 +291,7 @@ function flatMeasuredLines(context,text,maxWidth) {
 // script runs grow away from it on the selected side and cannot move it.
 function flatStationScriptPlacement(context,text,label,font,mongolianFont){
   const {size,maxWidth}=label,lineHeight=size*1.2;
-  const blocks=text.split(/\r?\n/).map(line=>mongolianSegments(line));
+  const blocks=text.split(/\r?\n/).map(flatMongolianRuns);
   const collect=vertical=>blocks.map(parts=>parts.filter(part=>part.mongolian===vertical)
     .map(part=>part.text.trim()).filter(Boolean).join(' ')).filter(Boolean).join('\n');
   const traditional=collect(true), horizontal=collect(false);

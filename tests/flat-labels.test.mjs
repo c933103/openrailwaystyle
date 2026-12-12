@@ -390,3 +390,25 @@ test('typed station anchors keep the traditional column fixed across mixed scrip
   for(const [i,run] of runs.entries())assert.deepEqual(run.column,runs[0].column,anchor+' '+values[i]);
  }
 });
+
+test('mixed-script station text preserves native Mongolian joining controls and suffix separators',()=>{
+ const variants=['ᠠ\u200Dᠠ','ᠠ\u200Cᠠ','ᠠ\u180B\u200Dᠠ\u202Fᠠ','ᠠ\u200Dᠠ ᠠ\u200Cᠠ'];
+ const paint=label=>{
+  const ctx=context();
+  const record={label,px:130,py:140,size:16,opacity:1,haloWidth:0,padding:0,color:'black',
+   maxWidth:6,anchor:'bottom',feature:{id:1,properties:{id:'node-1'}}};
+  const groups=[{id:'station-provider-test-names',candidates:[record]}];
+  const count=drawFlatTextLabels(ctx,{width:300,height:280},groups,{getMongolianFont:()=> '16px "Atlas Mongolian"'});
+  assert.equal(count.get(groups[0].id),1);
+  return ctx.draws.filter(row=>row[0]==='fill').map(row=>row[1]);
+ };
+ for(const word of variants){
+  assert.deepEqual(paint(word),[word]);
+  for(const [label,other] of [[`Latin ${word}`,'Latin'],[`${word} Кирилл`,'Кирилл'],
+   [`Latin\r\n${word}`,'Latin']]){
+   const runs=paint(label);
+   assert.deepEqual(runs.filter(x=>x!==other),[word],label);
+   assert.ok(runs.includes(other),label);
+  }
+ }
+});

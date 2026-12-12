@@ -1,0 +1,50 @@
+{
+  "browser": "156.0.8078.4",
+  "inputs": {
+    "old": {
+      "token": "20261212-canvas-station-script-1",
+      "bundle": "df8cb378d97cb4fd64361cd74d79833899e0bc988e58f3d995e6151d75437d8a",
+      "worker": "daf6b42ff5bbb2ea034897adcf047283a688e240a5d621235f1858775349863e"
+    },
+    "new": {
+      "token": "20261212-canvas-station-script-2",
+      "bundle": "eb8303b3a17506ba6d9904764e05f0f327dfb9bdca4523830f5e32fb8c37679d",
+      "worker": "daf6b42ff5bbb2ea034897adcf047283a688e240a5d621235f1858775349863e"
+    }
+  },
+  "first": {
+    "scriptToken": "20261212-canvas-station-script-1",
+    "bundle": "df8cb378d97cb4fd64361cd74d79833899e0bc988e58f3d995e6151d75437d8a",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  },
+  "fallback": {
+    "scriptToken": "20261212-canvas-station-script-1",
+    "bundle": "df8cb378d97cb4fd64361cd74d79833899e0bc988e58f3d995e6151d75437d8a",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  },
+  "upgraded": {
+    "scriptToken": "20261212-canvas-station-script-2",
+    "bundle": "eb8303b3a17506ba6d9904764e05f0f327dfb9bdca4523830f5e32fb8c37679d",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  },
+  "offlineNew": {
+    "scriptToken": "20261212-canvas-station-script-2",
+    "bundle": "eb8303b3a17506ba6d9904764e05f0f327dfb9bdca4523830f5e32fb8c37679d",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  },
+  "offlineOld": {
+    "scriptToken": "20261212-canvas-station-script-1",
+    "bundle": "df8cb378d97cb4fd64361cd74d79833899e0bc988e58f3d995e6151d75437d8a",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  }
+}
