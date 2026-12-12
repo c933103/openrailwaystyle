@@ -1,0 +1,71 @@
+{
+  "renderer": "webgl",
+  "healthyMidzoom": true,
+  "providerTiles": 10,
+  "worldUnavailable": 1,
+  "results": [
+    {
+      "view": "dense",
+      "expected": 1.75,
+      "dots": [
+        1.75,
+        1.75,
+        1.75,
+        1.75
+      ],
+      "found": 4,
+      "pixel": {
+        "marker": {
+          "pixels": 4,
+          "peak": 38
+        },
+        "background": {
+          "pixels": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "view": "sparse",
+      "expected": 3.15,
+      "dots": [
+        3.0815539600131667,
+        3.0815539600131667,
+        3.0815539600131667
+      ],
+      "found": 3,
+      "pixel": {
+        "marker": {
+          "pixels": 6,
+          "peak": 273
+        },
+        "background": {
+          "pixels": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "view": "mixed",
+      "expected": 1.75,
+      "dots": [
+        1.7765009222151296,
+        1.7765009222151296,
+        1.7765009222151296,
+        1.7765009222151296,
+        1.7765009222151296
+      ],
+      "found": 5,
+      "pixel": {
+        "marker": {
+          "pixels": 4,
+          "peak": 38
+        },
+        "background": {
+          "pixels": 0,
+          "peak": 0
+        }
+      }
+    }
+  ]
+}

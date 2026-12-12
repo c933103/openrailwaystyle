@@ -1,0 +1,71 @@
+{
+  "renderer": "canvas",
+  "healthyMidzoom": true,
+  "providerTiles": 10,
+  "worldUnavailable": 4,
+  "results": [
+    {
+      "view": "dense",
+      "expected": 1.75,
+      "dots": [
+        1.7500000095367432,
+        1.7500000095367432,
+        1.7500000095367432,
+        1.7500000095367432
+      ],
+      "found": 10,
+      "pixel": {
+        "marker": {
+          "pixels": 4,
+          "peak": 169
+        },
+        "background": {
+          "pixels": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "view": "sparse",
+      "expected": 3.15,
+      "dots": [
+        3.112436040652527,
+        3.112436040652527,
+        3.112436040652527
+      ],
+      "found": 12,
+      "pixel": {
+        "marker": {
+          "pixels": 12,
+          "peak": 169
+        },
+        "background": {
+          "pixels": 0,
+          "peak": 0
+        }
+      }
+    },
+    {
+      "view": "mixed",
+      "expected": 1.75,
+      "dots": [
+        1.7780822222797736,
+        1.7780822222797736,
+        1.7780822222797736,
+        1.7780822222797736,
+        1.7780822222797736
+      ],
+      "found": 10,
+      "pixel": {
+        "marker": {
+          "pixels": 4,
+          "peak": 169
+        },
+        "background": {
+          "pixels": 0,
+          "peak": 0
+        }
+      }
+    }
+  ]
+}
