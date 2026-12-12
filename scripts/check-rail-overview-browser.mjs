@@ -3,16 +3,15 @@ import {readFile, mkdir, writeFile} from 'node:fs/promises';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import {launchBrowser} from './browser.mjs';
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {rendererFixture} from './browser-renderer-fixture.mjs';
 
 // Synthetic geometry tests the real generated cartography without downloading
 // provider tiles. These features never enter the production map or snapshots.
 const style = JSON.parse(await readFile('styles/world.style.json'));
-const app = await readFile('styles/app.mjs', 'utf8');
-const libraryPath = /loadScript\(new URL\('([^']+maplibre-gl[^']+\.js)'/.exec(app)?.[1];
+const {script:libraryPath}=await readPackagedMapLibreAssets();
 const base = (process.env.MAP_BASE_URL || 'http://127.0.0.1:4173/').replace(/\/?$/, '/');
-const library = libraryPath && new URL(libraryPath, base).href;
-assert.ok(library, 'use the application\'s pinned renderer');
+const library=new URL(libraryPath,base).href;
 const mainLayers = style.layers.filter(layer => /^(infrastructure|speed|electrification|control|gauge|loading|axle|owner|service)-overview(?:-system-[23])?$/.test(layer.id));
 assert.ok(mainLayers.length >= 9);
 // At zoom 7, the full-detail high railway tiles replace the low overview.

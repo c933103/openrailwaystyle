@@ -128,6 +128,85 @@ try{
   }
   return sample;
  };
+ const snapshotStationPaint=async()=>canvas?
+  page.locator('canvas.atlas-flat-preview').evaluate(e=>e.toDataURL('image/png')):
+  'data:image/png;base64,'+(await page.locator('canvas.maplibregl-canvas').screenshot({timeout:9000})).toString('base64');
+ const readRelativeStationPixels=async(w,expected)=>{
+  // At this zoom a 1.75 CSS-px ring can have a maximum contrast below
+  // the detail test's absolute threshold purely from subpixel coverage.
+  // Prove the nearby pixels come from the station layer via an exact
+  // current-view stations-off control, without changing product paint.
+  const on=await snapshotStationPaint();
+  let off;
+  if(canvas){
+   // Use a fresh document at the same fixture camera. A Canvas checkbox
+   // can finish updating style/admission before its current picture is
+   // replaced, so a new explicit URL is a better negative paint control.
+   const p=await ctx.newPage();
+   try {
+    const url=new URL(page.url());
+    url.searchParams.set('stations','0');
+    url.hash='#'+z+'/'+w.center[1]+'/'+w.center[0];
+    await p.goto(url.href,{waitUntil:'domcontentloaded'});
+    await p.waitForFunction(()=>document.querySelector('canvas.atlas-flat-preview')&&document.querySelector('#stations')?.checked===false);
+    const surface=p.locator('canvas.atlas-flat-preview');
+    let last,same=0;
+    for(let tries=0;tries<65;tries++){
+     const v=await surface.evaluate(e=>{
+      const g=e.getContext('2d'),a=g.getImageData(Math.floor(e.width/2),Math.floor(e.height/2),1,1).data[3];
+      return a===255?e.toDataURL('image/png'):null;
+     });
+     same=v&&v===last?same+1:0;last=v;
+     if(same===4){off=v;break;}
+     await p.waitForTimeout(75);
+    }
+    assert.ok(off,'off-view Canvas did not settle at the fixed camera');
+    assert.deepEqual(await p.locator('canvas.maplibregl-canvas').count(),0,'off control must use Canvas');
+   }finally{await p.close();}
+   assert.equal(await page.locator('#stations').isChecked(),true,'negative document cannot change active station setting');
+  }else{
+   await page.locator('#stations').evaluate(e=>{if(e.checked)e.click()});
+   for(let tries=0;tries<100;tries++){
+    const sample=await read(w);
+    if(sample&&sample.found===0)break;
+    await page.waitForTimeout(60);
+    if(tries===99)assert.fail('station toggle did not remove queryable stations');
+   }
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   for(let tries=0;tries<25;tries++){
+    off=await snapshotStationPaint();
+    if(off!==on)break;
+    await page.waitForTimeout(75);
+   }
+  }
+  const witness=await page.evaluate(async([a,b])=>{
+   const bitmap=async uri=>{
+    const i=new Image();i.src=uri;await i.decode();
+    const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;
+    const x=c.getContext('2d');x.drawImage(i,0,0);return [c.width,c.height,x.getImageData(0,0,c.width,c.height).data];
+   };
+   const [[w,h,first],[w2,h2,last]]=await Promise.all([bitmap(a),bitmap(b)]);
+   if(w!==w2||h!==h2)throw new Error('station on/off dimensions differ');
+   const sx=w/860,sy=h/640;
+   const measure=(cx,cy,half)=>{
+    let pixels=0,peak=0;
+    for(let y=Math.floor((cy-half)*sy);y<Math.ceil((cy+half)*sy);y++)
+     for(let x=Math.floor((cx-half)*sx);x<Math.ceil((cx+half)*sx);x++){
+      const i=4*(y*w+x), v=Math.abs(first[i]-last[i])+Math.abs(first[i+1]-last[i+1])+Math.abs(first[i+2]-last[i+2]);
+      if(v>0)pixels++;peak=Math.max(peak,v);
+     }
+    return {pixels,peak};
+   };
+   return {marker:measure(430,320,4),background:measure(430,302,4)};
+  },[on,off]);
+  assert.ok(witness.marker.pixels>0&&witness.marker.peak>=12,JSON.stringify({w:w.name,witness}));
+  assert.deepEqual(witness.background,{pixels:0,peak:0},'unrelated pixels do not change when hiding marker');
+  if(!canvas){
+   await page.locator('#stations').evaluate(e=>{if(!e.checked)e.click()});
+   await waitWidth(w,expected);
+  }
+  return witness;
+ };
  const readPixels=async()=>{
   const img=await page.locator(canvas?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas').screenshot({timeout:9000});
   return page.evaluate(async uri=>{
@@ -164,8 +243,8 @@ try{
   if(w!==start)await navigate(w.center);
   const expected=targetWidth(w.name==='sparse'&&!baseline?1.8:1);
   const sample=await waitWidth(w,expected);
-  const pixel=await readPixels();
-  assert.ok(pixel.ink>0&&pixel.width>0,JSON.stringify({w:w.name,pixel}));
+  const pixel=provider?await readRelativeStationPixels(w,expected):await readPixels();
+  if(!provider)assert.ok(pixel.ink>0&&pixel.width>0,JSON.stringify({w:w.name,pixel}));
   results.push({view:w.name,expected,...sample,pixel});
  }
  if(provider){

@@ -4,13 +4,14 @@ import {readFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import vtpbf from 'vt-pbf';
 import {launchBrowser} from './browser.mjs';
+import {MAPLIBRE_BACKPORT} from "../styles/map-controls.mjs";
 
 const fixture = rev => vtpbf.fromGeojsonVt({fixture:{features:[{
   type:1,geometry:[[rev==='already-old'?2368:2048,2048]],tags:{revision:rev},
 }]}});
 const baseline=process.env.ATLAS_VECTOR_BASELINE;
 const current=!baseline;
-const body=await readFile(baseline||'styles/vendor/maplibre-gl-5.24.0-atlas.7.js');
+const body=await readFile(baseline||'styles/'+MAPLIBRE_BACKPORT.target);
 const hosted=[], held=new Map();
 const holdVersions=new Set(['current3','obsolete3','already-old','already-new']);
 const wait=async(predicate)=>{for(let i=0;!predicate();i++){if(i>=120)throw Error('fixture did not reach its controlled state');await new Promise(r=>setTimeout(r,20));}};

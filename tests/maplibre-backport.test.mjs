@@ -4,10 +4,11 @@ import {readFile} from 'node:fs/promises';
 import {createHash,webcrypto} from 'node:crypto';
 import {JSDOM} from 'jsdom';
 import {build} from 'esbuild';
-import {MAPLIBRE_BACKPORT,MAPLIBRE_MONGOLIAN_EDITS,MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS,backportMapLibre524} from '../styles/map-controls.mjs';
+import {MAPLIBRE_BACKPORT,MAPLIBRE_MONGOLIAN_EDITS,MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS,MAPLIBRE_GLOBE_ANGLE_EDIT,backportMapLibre524} from '../styles/map-controls.mjs';
 import {verifyMapLibreBackportSource} from '../scripts/maplibre-backport.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
 import {buildAtlas5Text} from './fixtures/atlas5-maplibre.mjs';
+import {restoreAtlas7} from './fixtures/maplibre-historical.mjs';
 
 const root = new URL('../node_modules/maplibre-gl/', import.meta.url);
 const original = await readFile(new URL('dist/maplibre-gl.js', root));
@@ -16,7 +17,10 @@ const patched = Buffer.from(await backportMapLibre524(original, webcrypto.subtle
 // Never derive this scope from the production patch table at test time.
 const atlas6VectorAllowlist = JSON.parse(await readFile(new URL('./fixtures/maplibre-atlas6-vector-allowlist.json', import.meta.url), 'utf8'));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
-let atlas6Text=patched.toString('utf8');
+const [angleBefore,angleAfter]=MAPLIBRE_GLOBE_ANGLE_EDIT;
+const atlas7=restoreAtlas7(patched);
+assert.equal(digest(atlas7),MAPLIBRE_BACKPORT.atlas7Sha256);
+let atlas6Text=atlas7.toString('utf8');
 for(const [before,after] of MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS){
   assert.equal(atlas6Text.split(after).length,2);
   atlas6Text=atlas6Text.replace(after,()=>before);
@@ -138,13 +142,13 @@ test('atlas.7 changes only five reviewed symbol-retirement regions and upgrades 
   for(const [off,len,h,plen,ph] of allow){
     const prefix=atlas6.subarray(a,off);
     b+=prefix.length;
-    const next=patched.subarray(b,b+plen);
+    const next=atlas7.subarray(b,b+plen);
     assert.equal(digest(atlas6.subarray(off,off+len)),h);
     assert.equal(digest(next),ph);
     chunks.push(prefix,next);a=off+len;b+=plen;
   }
   chunks.push(atlas6.subarray(a));
-  assert.deepEqual(Buffer.concat(chunks),patched);
+  assert.deepEqual(Buffer.concat(chunks),atlas7);
   assert.deepEqual(Buffer.from(await backportMapLibre524(atlas6,webcrypto.subtle)),patched);
   await assert.rejects(backportMapLibre524(Buffer.concat([atlas6,Buffer.from(' ')]),webcrypto.subtle),/Unexpected MapLibre input/);
 });
@@ -203,4 +207,21 @@ test('retiring a painted symbol generation schedules one replacement frame, not 
       }
     }finally{dom.window.close();}
   }
+});
+
+test('globe inverse angle keeps finite valid directions, including rounded parallel poles',async()=>{
+  const extract=bytes=>{
+    const m=bytes.toString('utf8').match(/function\(t,e,n,r\)\{const i=Math\.sqrt\(t\*t\+e\*e\),s=Math\.sqrt\(n\*n\+r\*r\);t\/=i,e\/=i,n\/=s,r\/=s;const o=Math\.acos\(.{1,52}?\);return -e\*n\+t\*r>0\?o:-o\}/g);
+    assert.equal(m?.length,1);
+    return Function('return ('+m[0]+')')();
+  };
+  const old=extract(atlas7),next=extract(patched);
+  assert.ok(Number.isNaN(old(1,5,1,5)));
+  assert.ok(Number.isNaN(old(1,5,-1,-5)));
+  assert.equal(Math.abs(next(1,5,1,5)),0);
+  assert.equal(Math.abs(next(1,5,-1,-5)),Math.PI);
+  for(const z of [[1,0,0,1],[1,0,0,-1],[2,3,5,7],[3,4,-4,3],[3,4,4,-3],[1,5,1.0001,5]])
+    assert.equal(next(...z),old(...z));
+  assert.ok(Number.isNaN(next(0,0,1,5)));
+  assert.deepEqual(Buffer.from(await backportMapLibre524(atlas7,webcrypto.subtle)),patched);
 });
