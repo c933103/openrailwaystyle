@@ -33,6 +33,52 @@ try {
   const project=`http://127.0.0.1:${server.address().port}/atlas-project/`;
   const browser=await launchBrowser({executablePath:process.env.CHROMIUM_EXECUTABLE});
   try{
+    // A detached capability probe can pass, yet obtaining a context on
+    // the actual map (or loading its CSS) can still fail. Compare these
+    // paths to the explicit 2D preference and ordinary WebGL success.
+    for(const kind of ['late-context-failure','css-failure','canvas-preference','webgl-success']){
+      missingAsset=kind==='css-failure'?'/vendor/maplibre-gl-5.24.0.css':null;
+      const context=await browser.newContext({viewport:{width:1000,height:650}});
+      try{
+        await installEmptyMapProviders(context,project,{firstParty:'network'});
+        await context.addInitScript(kind=>{
+          sessionStorage.setItem('atlas_manual_projection','mercator');
+          if(kind==='canvas-preference')localStorage.setItem('atlas_disable_webgl','1');
+          const original=HTMLCanvasElement.prototype.getContext;
+          window.__atlasWebGLChecks=[];
+          HTMLCanvasElement.prototype.getContext=function(type,...args){
+            if(!/^webgl/.test(type))return original.call(this,type,...args);
+            const gl=kind==='late-context-failure'&&this.isConnected?null:original.call(this,type,...args);
+            window.__atlasWebGLChecks.push([this.isConnected,Boolean(gl)]);
+            return gl;
+          };
+        },kind);
+        const page=await context.newPage();
+        for(const [link,center] of [['#14/46.375/31.25',[31.25,46.375]],['#13/35.65/139.74',[139.74,35.65]]]){
+          await page.goto(project+'?mode=infrastructure&relief=0&testMarker=keep'+link,{waitUntil:'domcontentloaded'});
+          const canvas=page.locator(kind==='webgl-success'?'canvas.maplibregl-canvas':'canvas.atlas-flat-preview');
+          await canvas.waitFor({timeout:18000});
+          const state=await page.evaluate(()=>({href:location.href,checks:window.__atlasWebGLChecks,center:document.getElementById('map').dataset.flatCenter}));
+          const url=new URL(state.href);
+          assert.equal(url.searchParams.get('testMarker'),'keep',kind);
+          assert.equal(url.searchParams.has('mode'),false,kind);
+          if(kind==='webgl-success'){
+            assert.equal(url.hash,'',kind);
+            assert.ok(state.checks.some(([connected,ok])=>connected&&ok),kind);
+          }else{
+            assert.equal(url.hash,link,kind);
+            const renderedCenter=state.center.split(',').map(Number);
+            assert.ok(renderedCenter.every((value,index)=>Math.abs(value-center[index])<1e-8),kind);
+            if(kind==='canvas-preference')assert.deepEqual(state.checks,[],kind);
+            if(kind==='late-context-failure'){
+              assert.ok(state.checks.some(([connected,ok])=>!connected&&ok),'detached probe succeeds');
+              assert.ok(state.checks.some(([connected,ok])=>connected&&!ok),'actual attached map fails');
+            }
+          }
+        }
+      }finally{await context.close();}
+    }
+    missingAsset=null;
     for(const [asset,shouldRecover] of [
       ['/vendor/maplibre-gl-5.24.0.css',true], ['/vendor/pmtiles-4.2.1.js',false],
     ]){
