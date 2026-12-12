@@ -1,0 +1,970 @@
+{
+  "negativeControls": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "pixelMaskCounts": [
+    706,
+    174
+  ],
+  "rows": [
+    {
+      "arm": "on",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "count": 56,
+      "demWorkers": [
+        {
+          "durationMs": 3.72,
+          "script": "terrain-3d-worker.js",
+          "startMs": 1001.0
+        },
+        {
+          "durationMs": 47.73,
+          "script": "dem-worker.js",
+          "startMs": 1006.38
+        }
+      ],
+      "finalPixelScores": [
+        0.95,
+        0.99
+      ],
+      "group": "base",
+      "index": "0",
+      "mode": "webgl",
+      "payloadLedgerSha": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "pixelFrames": {
+        "both": [
+          1667.12,
+          1700.45
+        ],
+        "rail": [
+          1500.46,
+          1533.8
+        ],
+        "station": [
+          1667.12,
+          1700.45
+        ]
+      },
+      "pngSha": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "preProtocolLayerTreeStops": [
+        {
+          "durationMs": 284.82,
+          "startMs": 1052.22
+        }
+      ],
+      "stagesMs": {
+        "apply-settings-start": null,
+        "canvas-mount": null,
+        "constructor-return": 591.8,
+        "idle": 2210.1,
+        "load": 1931.5,
+        "railFirstProviderSend": 1352.8,
+        "railFirstTileProtocol": 1351.4,
+        "railFirstTileQueue": 1017.4,
+        "railMetadata": 991,
+        "render": 1040.3,
+        "stationFirstProviderSend": 1531.8,
+        "stationFirstTileProtocol": 1364.7,
+        "stationFirstTileQueue": 1019.1,
+        "stationMetadata": 991.3,
+        "style-callback": 955.2,
+        "style-inputs-ready": 556.8,
+        "style.load": 849,
+        "webgl-constructor": 575.7
+      }
+    },
+    {
+      "arm": "on",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "count": 56,
+      "demWorkers": [
+        {
+          "durationMs": 47.22,
+          "script": "dem-worker.js",
+          "startMs": 547.14
+        },
+        {
+          "durationMs": 1.85,
+          "script": "terrain-3d-worker.js",
+          "startMs": 548.83
+        }
+      ],
+      "finalPixelScores": [
+        0.95,
+        0.99
+      ],
+      "group": "base",
+      "index": "1",
+      "mode": "webgl",
+      "payloadLedgerSha": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "pixelFrames": {
+        "both": [
+          873.23,
+          889.9
+        ],
+        "rail": [
+          739.9,
+          756.57
+        ],
+        "station": [
+          873.23,
+          889.9
+        ]
+      },
+      "pngSha": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "preProtocolLayerTreeStops": [],
+      "stagesMs": {
+        "apply-settings-start": null,
+        "canvas-mount": null,
+        "constructor-return": 280.4,
+        "idle": null,
+        "load": 1298.7,
+        "railFirstProviderSend": 665.8,
+        "railFirstTileProtocol": 665.2,
+        "railFirstTileQueue": 560.6,
+        "railMetadata": 540.2,
+        "render": 582.5,
+        "stationFirstProviderSend": 765.1,
+        "stationFirstTileProtocol": 673,
+        "stationFirstTileQueue": 561.8,
+        "stationMetadata": 540.5,
+        "style-callback": 509.9,
+        "style-inputs-ready": 252.8,
+        "style.load": 444,
+        "webgl-constructor": 266.3
+      }
+    },
+    {
+      "arm": "on",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "count": 56,
+      "demWorkers": [
+        {
+          "durationMs": 1.68,
+          "script": "terrain-3d-worker.js",
+          "startMs": 583.62
+        },
+        {
+          "durationMs": 60.73,
+          "script": "dem-worker.js",
+          "startMs": 583.62
+        }
+      ],
+      "finalPixelScores": [
+        0.95,
+        0.99
+      ],
+      "group": "base",
+      "index": "2",
+      "mode": "webgl",
+      "payloadLedgerSha": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "pixelFrames": {
+        "both": [
+          964.01,
+          980.67
+        ],
+        "rail": [
+          830.68,
+          847.35
+        ],
+        "station": [
+          964.01,
+          980.67
+        ]
+      },
+      "pngSha": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "preProtocolLayerTreeStops": [],
+      "stagesMs": {
+        "apply-settings-start": null,
+        "canvas-mount": null,
+        "constructor-return": 290.7,
+        "idle": null,
+        "load": 1363.9,
+        "railFirstProviderSend": 733.9,
+        "railFirstTileProtocol": 733.3,
+        "railFirstTileQueue": 600,
+        "railMetadata": 575.9,
+        "render": 627.7,
+        "stationFirstProviderSend": 855.8,
+        "stationFirstTileProtocol": 749.6,
+        "stationFirstTileQueue": 601.8,
+        "stationMetadata": 576.3,
+        "style-callback": 544.2,
+        "style-inputs-ready": 261.2,
+        "style.load": 478.3,
+        "webgl-constructor": 276.4
+      }
+    },
+    {
+      "arm": "on",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "count": 56,
+      "demWorkers": [
+        {
+          "durationMs": 1.8,
+          "script": "terrain-3d-worker.js",
+          "startMs": 267.75
+        },
+        {
+          "durationMs": 4.78,
+          "script": "dem-worker.js",
+          "startMs": 268.06
+        }
+      ],
+      "group": "base",
+      "index": "3",
+      "mode": "canvas",
+      "payloadLedgerSha": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "pngSha": "f531dd46bd3e053ea068ea67064c7c06066d1bf318de1e3164e56a99ac18b036",
+      "stagesMs": {
+        "apply-settings-start": null,
+        "canvas-mount": 304.7,
+        "constructor-return": null,
+        "idle": null,
+        "load": null,
+        "railFirstProviderSend": 437.7,
+        "render": null,
+        "stationFirstProviderSend": 538.5,
+        "style-callback": null,
+        "style-inputs-ready": 238.1,
+        "style.load": null,
+        "webgl-constructor": null
+      }
+    },
+    {
+      "arm": "base",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 298.1,
+          "script": "dem-worker.js",
+          "startMs": 1075.73
+        },
+        {
+          "durationMs": 2.32,
+          "script": "terrain-3d-worker.js",
+          "startMs": 1087.02
+        }
+      ],
+      "finalPixelScores": [
+        1.0,
+        1.0
+      ],
+      "group": "fresh-0",
+      "index": "0",
+      "mode": "webgl",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pixelFrames": {
+        "both": [
+          1845.79,
+          1879.12
+        ],
+        "rail": [
+          1662.46,
+          1695.79
+        ],
+        "station": [
+          1845.79,
+          1879.12
+        ]
+      },
+      "pngSha": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+      "preProtocolLayerTreeStops": [
+        {
+          "durationMs": 208.26,
+          "startMs": 1152.06
+        }
+      ],
+      "stagesMs": {
+        "apply-settings-start": 1021.4,
+        "canvas-mount": null,
+        "constructor-return": 609.7,
+        "idle": 1919.5,
+        "load": 1919.1,
+        "railFirstProviderSend": 1524.2,
+        "railFirstTileProtocol": 1523.4,
+        "railFirstTileQueue": 1098.2,
+        "railMetadata": 1065.9,
+        "render": 1139.3,
+        "stationFirstProviderSend": 1709.9,
+        "stationFirstTileProtocol": 1531.7,
+        "stationFirstTileQueue": 1099.3,
+        "stationMetadata": 1066.2,
+        "style-callback": 1021.2,
+        "style-inputs-ready": 568.9,
+        "style.load": 877.1,
+        "webgl-constructor": 592.1
+      }
+    },
+    {
+      "arm": "lazy3d",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 48.71,
+          "script": "dem-worker.js",
+          "startMs": 800.68
+        }
+      ],
+      "finalPixelScores": [
+        1.0,
+        1.0
+      ],
+      "group": "fresh-1",
+      "index": "0",
+      "mode": "webgl",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pixelFrames": {
+        "both": [
+          1605.37,
+          1638.7
+        ],
+        "rail": [
+          988.72,
+          1505.37
+        ],
+        "station": [
+          1605.37,
+          1638.7
+        ]
+      },
+      "pngSha": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+      "preProtocolLayerTreeStops": [],
+      "stagesMs": {
+        "apply-settings-start": 750,
+        "canvas-mount": null,
+        "constructor-return": 466.9,
+        "idle": 1661.8,
+        "load": 1661.4,
+        "railFirstProviderSend": 931.3,
+        "railFirstTileProtocol": 930.7,
+        "railFirstTileQueue": 813.5,
+        "railMetadata": 789.6,
+        "render": 837.9,
+        "stationFirstProviderSend": 1498.3,
+        "stationFirstTileProtocol": 935.8,
+        "stationFirstTileQueue": 814.7,
+        "stationMetadata": 790.2,
+        "style-callback": 749.9,
+        "style-inputs-ready": 435.4,
+        "style.load": 672,
+        "webgl-constructor": 450.2
+      }
+    },
+    {
+      "arm": "lazy3d",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 55.47,
+          "script": "dem-worker.js",
+          "startMs": 920.82
+        }
+      ],
+      "finalPixelScores": [
+        1.0,
+        1.0
+      ],
+      "group": "fresh-2",
+      "index": "0",
+      "mode": "webgl",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pixelFrames": {
+        "both": [
+          1456.46,
+          1539.79
+        ],
+        "rail": [
+          1373.13,
+          1406.46
+        ],
+        "station": [
+          1456.46,
+          1539.79
+        ]
+      },
+      "pngSha": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+      "preProtocolLayerTreeStops": [
+        {
+          "durationMs": 245.64,
+          "startMs": 1028.19
+        }
+      ],
+      "stagesMs": {
+        "apply-settings-start": 873.5,
+        "canvas-mount": null,
+        "constructor-return": 579.3,
+        "idle": 1594.6,
+        "load": 1594,
+        "railFirstProviderSend": 1285.2,
+        "railFirstTileProtocol": 1284.5,
+        "railFirstTileQueue": 936.8,
+        "railMetadata": 908.5,
+        "render": 958.6,
+        "stationFirstProviderSend": 1412.9,
+        "stationFirstTileProtocol": 1292.1,
+        "stationFirstTileQueue": 939.2,
+        "stationMetadata": 908.8,
+        "style-callback": 873.4,
+        "style-inputs-ready": 551.2,
+        "style.load": 800.9,
+        "webgl-constructor": 566
+      }
+    },
+    {
+      "arm": "base",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 141.41,
+          "script": "dem-worker.js",
+          "startMs": 822.99
+        },
+        {
+          "durationMs": 3.11,
+          "script": "terrain-3d-worker.js",
+          "startMs": 823.32
+        }
+      ],
+      "finalPixelScores": [
+        1.0,
+        1.0
+      ],
+      "group": "fresh-3",
+      "index": "0",
+      "mode": "webgl",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pixelFrames": {
+        "both": [
+          1687.68,
+          1704.34
+        ],
+        "rail": [
+          1504.35,
+          1554.35
+        ],
+        "station": [
+          1687.68,
+          1704.34
+        ]
+      },
+      "pngSha": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+      "preProtocolLayerTreeStops": [
+        {
+          "durationMs": 367.14,
+          "startMs": 1029.2
+        }
+      ],
+      "stagesMs": {
+        "apply-settings-start": 777.3,
+        "canvas-mount": null,
+        "constructor-return": 486.3,
+        "idle": 1743.6,
+        "load": 1741,
+        "railFirstProviderSend": 1413.4,
+        "railFirstTileProtocol": 1412.6,
+        "railFirstTileQueue": 879.7,
+        "railMetadata": 812.5,
+        "render": 943.9,
+        "stationFirstProviderSend": 1570.5,
+        "stationFirstTileProtocol": 1421.5,
+        "stationFirstTileQueue": 904.4,
+        "stationMetadata": 812.9,
+        "style-callback": 777.2,
+        "style-inputs-ready": 451.3,
+        "style.load": 702.1,
+        "webgl-constructor": 468.9
+      }
+    },
+    {
+      "arm": "base",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 52.65,
+          "script": "dem-worker.js",
+          "startMs": 1042.36
+        },
+        {
+          "durationMs": 3.54,
+          "script": "terrain-3d-worker.js",
+          "startMs": 1043.02
+        }
+      ],
+      "finalPixelScores": [
+        1.0,
+        1.0
+      ],
+      "group": "fresh-4",
+      "index": "0",
+      "mode": "webgl",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pixelFrames": {
+        "both": [
+          1739.82,
+          1756.48
+        ],
+        "rail": [
+          1556.49,
+          1589.82
+        ],
+        "station": [
+          1739.82,
+          1756.48
+        ]
+      },
+      "pngSha": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+      "preProtocolLayerTreeStops": [
+        {
+          "durationMs": 290.25,
+          "startMs": 1098.91
+        }
+      ],
+      "stagesMs": {
+        "apply-settings-start": 975.5,
+        "canvas-mount": null,
+        "constructor-return": 588.3,
+        "idle": 1811.5,
+        "load": 1811.1,
+        "railFirstProviderSend": 1405.3,
+        "railFirstTileProtocol": 1404.7,
+        "railFirstTileQueue": 1058,
+        "railMetadata": 1022.9,
+        "render": 1078.4,
+        "stationFirstProviderSend": 1536.3,
+        "stationFirstTileProtocol": 1411.7,
+        "stationFirstTileQueue": 1059.8,
+        "stationMetadata": 1023.2,
+        "style-callback": 975.5,
+        "style-inputs-ready": 552.5,
+        "style.load": 844.3,
+        "webgl-constructor": 573.8
+      }
+    },
+    {
+      "arm": "constructor-only",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 51.58,
+          "script": "dem-worker.js",
+          "startMs": 787.28
+        },
+        {
+          "durationMs": 3.79,
+          "script": "terrain-3d-worker.js",
+          "startMs": 790.18
+        }
+      ],
+      "finalPixelScores": [
+        1.0,
+        1.0
+      ],
+      "group": "fresh-5",
+      "index": "0",
+      "mode": "webgl",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pixelFrames": {
+        "both": [
+          1541.21,
+          1607.88
+        ],
+        "rail": [
+          1457.88,
+          1491.22
+        ],
+        "station": [
+          1541.21,
+          1607.88
+        ]
+      },
+      "pngSha": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+      "preProtocolLayerTreeStops": [],
+      "stagesMs": {
+        "apply-settings-start": 736.9,
+        "canvas-mount": null,
+        "constructor-return": 455.5,
+        "idle": 1645.7,
+        "load": 1645.4,
+        "railFirstProviderSend": 920.5,
+        "railFirstTileProtocol": 919.9,
+        "railFirstTileQueue": 802.3,
+        "railMetadata": 775.5,
+        "render": 824.4,
+        "stationFirstProviderSend": 1487.3,
+        "stationFirstTileProtocol": 926.2,
+        "stationFirstTileQueue": 806.3,
+        "stationMetadata": 776,
+        "style-callback": 736.8,
+        "style-inputs-ready": 425.2,
+        "style.load": 662.7,
+        "webgl-constructor": 440.4
+      }
+    },
+    {
+      "arm": "constructor-only",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 2.37,
+          "script": "terrain-3d-worker.js",
+          "startMs": 791.46
+        },
+        {
+          "durationMs": 54.77,
+          "script": "dem-worker.js",
+          "startMs": 791.84
+        }
+      ],
+      "finalPixelScores": [
+        1.0,
+        1.0
+      ],
+      "group": "fresh-6",
+      "index": "0",
+      "mode": "webgl",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pixelFrames": {
+        "both": [
+          1665.41,
+          1682.08
+        ],
+        "rail": [
+          982.11,
+          1537.04
+        ],
+        "station": [
+          1665.41,
+          1682.08
+        ]
+      },
+      "pngSha": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+      "preProtocolLayerTreeStops": [],
+      "stagesMs": {
+        "apply-settings-start": 741.8,
+        "canvas-mount": null,
+        "constructor-return": 478.9,
+        "idle": 1703.7,
+        "load": 1703.3,
+        "railFirstProviderSend": 924.7,
+        "railFirstTileProtocol": 924,
+        "railFirstTileQueue": 806,
+        "railMetadata": 781.5,
+        "render": 832.8,
+        "stationFirstProviderSend": 1546.2,
+        "stationFirstTileProtocol": 930.6,
+        "stationFirstTileQueue": 807.5,
+        "stationMetadata": 782,
+        "style-callback": 741.7,
+        "style-inputs-ready": 448.5,
+        "style.load": 673.9,
+        "webgl-constructor": 463.8
+      }
+    },
+    {
+      "arm": "base",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 60.9,
+          "script": "dem-worker.js",
+          "startMs": 744.62
+        },
+        {
+          "durationMs": 2.02,
+          "script": "terrain-3d-worker.js",
+          "startMs": 744.77
+        }
+      ],
+      "finalPixelScores": [
+        1.0,
+        1.0
+      ],
+      "group": "fresh-7",
+      "index": "0",
+      "mode": "webgl",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pixelFrames": {
+        "both": [
+          1581.44,
+          1614.78
+        ],
+        "rail": [
+          964.8,
+          1448.12
+        ],
+        "station": [
+          1581.44,
+          1614.78
+        ]
+      },
+      "pngSha": "6919effe7c6195bde0e0cdad9fed868011df84785aa9c35938e441e73ab9a069",
+      "preProtocolLayerTreeStops": [],
+      "stagesMs": {
+        "apply-settings-start": 702.7,
+        "canvas-mount": null,
+        "constructor-return": 437.6,
+        "idle": 1652.7,
+        "load": 1652.4,
+        "railFirstProviderSend": 878.2,
+        "railFirstTileProtocol": 877.4,
+        "railFirstTileQueue": 759.8,
+        "railMetadata": 736.3,
+        "render": 789.4,
+        "stationFirstProviderSend": 1432.6,
+        "stationFirstTileProtocol": 884.3,
+        "stationFirstTileQueue": 760.8,
+        "stationMetadata": 736.6,
+        "style-callback": 702.7,
+        "style-inputs-ready": 405,
+        "style.load": 630,
+        "webgl-constructor": 423
+      }
+    },
+    {
+      "arm": "base",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 6.18,
+          "script": "dem-worker.js",
+          "startMs": 442.66
+        },
+        {
+          "durationMs": 2.06,
+          "script": "terrain-3d-worker.js",
+          "startMs": 443.14
+        }
+      ],
+      "fallback": {
+        "firstPaintCounts": {
+          "rail": 3,
+          "station": 1,
+          "t": 972.3999999985099,
+          "text": 3
+        },
+        "initialHash": "#15.15/46.375/31.25",
+        "mapLibreAssets": [],
+        "settledHash": "#15.15/46.375/31.25"
+      },
+      "group": "no-webgl-settled",
+      "index": "0",
+      "mode": "canvas",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pngSha": "d623f0e604855861d17f050751d09fc77617c0ca91fa4b881d7aa2de379ce268",
+      "stagesMs": {
+        "apply-settings-start": null,
+        "canvas-mount": 476.3,
+        "constructor-return": null,
+        "idle": null,
+        "load": null,
+        "railFirstProviderSend": 741.8,
+        "render": null,
+        "stationFirstProviderSend": 846.9,
+        "style-callback": null,
+        "style-inputs-ready": 413.4,
+        "style.load": null,
+        "webgl-constructor": null
+      }
+    },
+    {
+      "arm": "constructor-only",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 1.81,
+          "script": "terrain-3d-worker.js",
+          "startMs": 297.02
+        },
+        {
+          "durationMs": 3.34,
+          "script": "dem-worker.js",
+          "startMs": 297.05
+        }
+      ],
+      "fallback": {
+        "firstPaintCounts": {
+          "rail": 3,
+          "station": 1,
+          "t": 689,
+          "text": 3
+        },
+        "initialHash": "",
+        "mapLibreAssets": [
+          [
+            "maplibre-gl-5.24.0-atlas.10.js",
+            1069241
+          ],
+          [
+            "maplibre-gl-5.24.0.css",
+            70324
+          ]
+        ],
+        "settledHash": ""
+      },
+      "group": "no-webgl-settled",
+      "index": "1",
+      "mode": "canvas",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pngSha": "e977848f6cdb8085a45ab50b23c15cced98227c2579345ab4f768c614244b320",
+      "stagesMs": {
+        "apply-settings-start": null,
+        "canvas-mount": 326,
+        "constructor-return": null,
+        "idle": null,
+        "load": null,
+        "railFirstProviderSend": 449.6,
+        "render": null,
+        "stationFirstProviderSend": 536.4,
+        "style-callback": null,
+        "style-inputs-ready": 264.6,
+        "style.load": null,
+        "webgl-constructor": 284.1
+      }
+    },
+    {
+      "arm": "constructor-only",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 4.43,
+          "script": "dem-worker.js",
+          "startMs": 275.23
+        },
+        {
+          "durationMs": 2.26,
+          "script": "terrain-3d-worker.js",
+          "startMs": 277.79
+        }
+      ],
+      "fallback": {
+        "firstPaintCounts": {
+          "rail": 3,
+          "station": 1,
+          "t": 628.3000000044703,
+          "text": 3
+        },
+        "initialHash": "",
+        "mapLibreAssets": [
+          [
+            "maplibre-gl-5.24.0-atlas.10.js",
+            1069241
+          ],
+          [
+            "maplibre-gl-5.24.0.css",
+            70324
+          ]
+        ],
+        "settledHash": ""
+      },
+      "group": "no-webgl-settled",
+      "index": "2",
+      "mode": "canvas",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pngSha": "e977848f6cdb8085a45ab50b23c15cced98227c2579345ab4f768c614244b320",
+      "stagesMs": {
+        "apply-settings-start": null,
+        "canvas-mount": 309.7,
+        "constructor-return": null,
+        "idle": null,
+        "load": null,
+        "railFirstProviderSend": 440.1,
+        "render": null,
+        "stationFirstProviderSend": 526.4,
+        "style-callback": null,
+        "style-inputs-ready": 248.8,
+        "style.load": null,
+        "webgl-constructor": 266.2
+      }
+    },
+    {
+      "arm": "base",
+      "browser": "156.0.8078.4",
+      "bytes": 3317,
+      "count": 24,
+      "demWorkers": [
+        {
+          "durationMs": 4.67,
+          "script": "dem-worker.js",
+          "startMs": 263.07
+        },
+        {
+          "durationMs": 2.34,
+          "script": "terrain-3d-worker.js",
+          "startMs": 263.59
+        }
+      ],
+      "fallback": {
+        "firstPaintCounts": {
+          "rail": 3,
+          "station": 1,
+          "t": 662.3999999985099,
+          "text": 3
+        },
+        "initialHash": "#15.15/46.375/31.25",
+        "mapLibreAssets": [],
+        "settledHash": "#15.15/46.375/31.25"
+      },
+      "group": "no-webgl-settled",
+      "index": "3",
+      "mode": "canvas",
+      "payloadLedgerSha": "c352c3b76dd408d6ddc6a9704497598a282eca82e27caea264c9df13c75acb23",
+      "pngSha": "d623f0e604855861d17f050751d09fc77617c0ca91fa4b881d7aa2de379ce268",
+      "stagesMs": {
+        "apply-settings-start": null,
+        "canvas-mount": 297.8,
+        "constructor-return": null,
+        "idle": null,
+        "load": null,
+        "railFirstProviderSend": 459.4,
+        "render": null,
+        "stationFirstProviderSend": 555.8,
+        "style-callback": null,
+        "style-inputs-ready": 235.7,
+        "style.load": null,
+        "webgl-constructor": null
+      }
+    }
+  ]
+}
