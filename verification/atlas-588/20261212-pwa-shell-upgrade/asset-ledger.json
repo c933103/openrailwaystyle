@@ -1,0 +1,541 @@
+[
+  {
+    "path": "app.css",
+    "size": 29699,
+    "sha256": "e860ef342cda6a3d93a20a946ddb03708acac99b36988acbab1051c03ca25efc",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/flat-controls.css",
+    "size": 22656,
+    "sha256": "42bb1508a75327295563d3f10bb7281ea3e215475569dc5cb9dcb44c4a09958b",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "app.mjs",
+    "size": 226396,
+    "sha256": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "google-maps.mjs",
+    "size": 47289,
+    "sha256": "b9e41602afaaa3144b44201affe9d3dabe571612a21ccf20c5fadc038534b8b4",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/google-maps-loader.js",
+    "size": 2797,
+    "sha256": "689e201d4a88b58b3616a6cd9bbb7e0783c291b2457451864cb90b7a404ae5b2",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "shared-tile-protocols.mjs",
+    "size": 1150,
+    "sha256": "4b0368ace4f8e2b59ef6b56a050a8fff1404e94c3ee53bc8f3a1ecc6c48a0bb6",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "status-ui.mjs",
+    "size": 6685,
+    "sha256": "c51bc739bedce36b4dda8dfa00ba5bfcbecdb4f30c968b8473b7cb7039f27394",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "legend-ui.mjs",
+    "size": 17426,
+    "sha256": "7d2106c0efa5a2a4586d2e493c26efe3a35278a3a20b4049b38e0b4964611226",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "feature-inspector.mjs",
+    "size": 9529,
+    "sha256": "dd69253e7b2da0903700c25bc5d3a3bd1dec7e3f3ebaf1f8414bf58de2e08ee4",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "bathymetry.mjs",
+    "size": 13217,
+    "sha256": "400bdd508458e0775886622688f11c9fa01dcfbc135db7cf5d1843f99ba14f71",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "soviet-topo.mjs",
+    "size": 4693,
+    "sha256": "c5b85266f4cad029c7d8c984d9c629230c23c961e4c6933c40a7e9a631a4150b",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "soviet-coverage.mjs",
+    "size": 32870,
+    "sha256": "b8cd4ec68b52f68fa8574d39cec4e40e801278f69aa976e7fcf9da88c3404774",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "viewport-settle.mjs",
+    "size": 1848,
+    "sha256": "b17e6233a41d788c68fb35c9aec99d34fa690087afb0c72ec8066d20dccdbeb6",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "mode-tile-cache.mjs",
+    "size": 1248,
+    "sha256": "256e7a6c5df9ba79dcb50854375ede7e1c52cdc5d50b3c212b19a0f71ec9f446",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "terrain-3d.mjs",
+    "size": 17848,
+    "sha256": "3e366d9027f5642b3a9633f9043600f6476f3f8c7828316ec27052d891355b6e",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "imagery.mjs",
+    "size": 17904,
+    "sha256": "8be128f37a6199902d84a5d50c8ac6a0503297ba805dc567393c570df2fb8bdf",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "imagery-regions.mjs",
+    "size": 112621,
+    "sha256": "99cdf657a33589826b9bd31224e419c6733fe562398819b95381dd1e82dc9b95",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "map-model.mjs",
+    "size": 72661,
+    "sha256": "70d59a178d5287b32c7b8eb59d34e5f50e43dc87d0cf130377358dc9cf0e9fff",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "owner-color.mjs",
+    "size": 628,
+    "sha256": "61c530d2f1b0336fa4f52dd5ebd6c7dde59fd90279ebba57e7e867085ddbef48",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "layer-semantics.mjs",
+    "size": 8486,
+    "sha256": "3955dc5969a81834cbb349fa37dca257580df98c6a21161b50f13690f9ba87ab",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "map-controls.mjs",
+    "size": 63887,
+    "sha256": "2bef03a9b607e3b00c80e6ec420eb25ee26087b66b79cd77fc28e02dc7e7eee6",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "rail-provider-recovery.mjs",
+    "size": 19576,
+    "sha256": "ed2e505bdfadf2162e5e09466429c52ce9e2cd62a1361b1a5897b58c07377c36",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "track-coverage-recovery.mjs",
+    "size": 4310,
+    "sha256": "21dad287aae53ac463ab7aedc643f402f272296b2b8235cea555f65abb05c4cf",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "mainline-reference.mjs",
+    "size": 7342,
+    "sha256": "289cd672bf0b6be958caa680fe968974a5004269f54f79bc95f65f0a7fd2b928",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "station-world.mjs",
+    "size": 9807,
+    "sha256": "895571ef4ebd7c564aa05882a08d4b6ed524e7ed4d323e81e120f59ce5fa538f",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "station-fallback.mjs",
+    "size": 20407,
+    "sha256": "3325c929239d75804c8932726126a9dbef0b1bae3c47bab8636b05c65c50a6dc",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "station-search-reader.mjs",
+    "size": 7311,
+    "sha256": "855c09f16643e47e5e78804213b8ad78eac3b07b863350b2466c620083a0ad14",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "station-search-keys.mjs",
+    "size": 1456,
+    "sha256": "31b1ed68ceaa551579e4dc22cdb656743613cb9672ad1f2e740eeac45820eba2",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "railway-visibility.mjs",
+    "size": 1440,
+    "sha256": "654c445b3ae5d7a957236c85a2cff848caa7f928a5262bfb18056d1c2838f23e",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "platform-length.mjs",
+    "size": 37084,
+    "sha256": "65ee2ddee48053e705b03b883963463cfb251e37633af33222e1d36039fac143",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "context.mjs",
+    "size": 9256,
+    "sha256": "2bd0febb4f93022c8166b7035d91918a23067f193ad831074f7c4d4becd7e257",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "cjk-font.mjs",
+    "size": 4079,
+    "sha256": "138e7fc13894f2480b6b3aab64d8ff5beca9ad7245f1c342d8cd087203feba81",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "rare-han.mjs",
+    "size": 5664,
+    "sha256": "c334f3b00c7b81b46d580d9822aac28e2bd272b509d6f807cd35d62af970ecbc",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "world-font.mjs",
+    "size": 6295,
+    "sha256": "04d156952bd273ae434c3779d519c85f975b39fef84e3798a2dc5d68d19ca041",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "mongolian-text.mjs",
+    "size": 3903,
+    "sha256": "88e5d746a8b763348a46971b5cceabfad98f90191e5c00f7cff0e95b885938dc",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "mongolian-line-labels.mjs",
+    "size": 4906,
+    "sha256": "136f2115d2d20e78939d441be2b7e1f241cb7ca909bf1a086ea2ba6443550900",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "mongolian-shaping.mjs",
+    "size": 3221,
+    "sha256": "2d65a6d7110f2e4ee6751406c33623737ef07493d1cfe35581e567f2e88a7e18",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "crossing-tags.mjs",
+    "size": 616,
+    "sha256": "f368ea779970a9ea20fc9dc11e7bc0268a6652a31f613d8cfb9081f5367e2cb6",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "power-facilities.mjs",
+    "size": 17912,
+    "sha256": "12f63d572b989fc033746ad4c5ea28f89213b74fa4e3375031fb1e9c489f5014",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "energy-network.mjs",
+    "size": 3335,
+    "sha256": "cad628a7a70cb1d0b311e870a581c8f92cd37a7055ca797d1f7cb29852f1a3d5",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "energy-network-schema.mjs",
+    "size": 242,
+    "sha256": "fc7619677948d2e601eb1a7fc7f7104740464135402abbbba32de397064d5a86",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "data-ages.mjs",
+    "size": 1619,
+    "sha256": "43e9a02c001829a927163f6477e598e30784f9713eef59387275b3d0f8fb3200",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "draw.mjs",
+    "size": 54760,
+    "sha256": "1752fbb8c137e80ab9f35b98a6c473547748a6d9b8c12ba0d71674ab69ed4d25",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "elevation.mjs",
+    "size": 13609,
+    "sha256": "01f79ff13cce12d5d422c87ccb2051af212488da31633af37deadca0d6e76a14",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "terrain-requests.mjs",
+    "size": 4335,
+    "sha256": "69ea2c81d63815f82a08b518d9f3bfed7a1eb02cd995bbe4b3734c803d26cde9",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "dem-repair.mjs",
+    "size": 33203,
+    "sha256": "32449ac6f1a263ecc734ec1c56fd4242b6fae169f8dec923af995b82e76246d9",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "globe-drag.mjs",
+    "size": 18522,
+    "sha256": "9009687553a62e0138e86db7e05724e7ef2578ecbaa9ab76eba26672b39d3419",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "keyboard-pan.mjs",
+    "size": 7290,
+    "sha256": "6fb54e97b66efc72fdf1e207dcd2034fc4263c9dc0d2e1c79ad6c034233862ae",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "watch-map.mjs",
+    "size": 2025,
+    "sha256": "cb7009918c8c1b346e74a2a253eb0568ec53026dbbfd06bbfd33fe75fa191b77",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "tile-bundles.mjs",
+    "size": 5650,
+    "sha256": "adf98b4e9eef3465c10a48cc7794d342cb4e2c1a694e9a0e691ff4b50430e0af",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "service-frequency.mjs",
+    "size": 13028,
+    "sha256": "946caa5275d257e1f6bf44387b4f88cc39ff7f559c60bdefc2dbeacfa5eb99f0",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "service-status.mjs",
+    "size": 3706,
+    "sha256": "8ceb97821faf92111527ba01f9039ea660451aef79930f22d917becd8487e696",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "departures.mjs",
+    "size": 32552,
+    "sha256": "b9d93f087c31ddc38a3ad5a4d7b6d2904490f4bbbd63eb1c74be072c1b098570",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "departures-ui.mjs",
+    "size": 7052,
+    "sha256": "a6dc2e4638bb683f12efbe63ccf7ecf4d1952c224b1c7d9ec6708a62db3dd59e",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": false
+  },
+  {
+    "path": "polar.mjs",
+    "size": 6409,
+    "sha256": "83739f1b6258db4ec455fb1d2e4472c742de148db969c0733b1d6842260dab65",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "track-count.mjs",
+    "size": 42078,
+    "sha256": "03afc8b689525883161d666bf79533a5bd38be708dfe8959b6b1666720c9548f",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "track-tiles.mjs",
+    "size": 11662,
+    "sha256": "665feb84740ec66f06326894107766e995a3017bf93a51b5ffd5ffdad97157b2",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "han-region.mjs",
+    "size": 5209,
+    "sha256": "0b57832c9804378c2363b7f9333a5c75bde7d505d813a0deacaae6db5614d26b",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "han-region-data.mjs",
+    "size": 313757,
+    "sha256": "c0b12cab31263d422b7b309571ced455063d6b911c9f896c7523f57f9ca32818",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "loading-gauge-list.mjs",
+    "size": 2186,
+    "sha256": "a3b5c9e718dafa8eda52882845397f778f9ab14a650447bb2378ec31ee1bfaec",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "axle-load.mjs",
+    "size": 4173,
+    "sha256": "d079a0d79985d0dc2cae76659e2a129b204a4e892dc9acd91526c1328aaaee0a",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/tile-labels.js",
+    "size": 405636,
+    "sha256": "6b0e92b55e85336f53b50e536034e5a64823616ea3b6bd8a74b1873d2f473cc5",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/track-worker.js",
+    "size": 37208,
+    "sha256": "eccd546be959cc9d78bbf8c6b656f0a8a2cc48b53a857846b71fd31d913dd828",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/polar-layer.js",
+    "size": 46108,
+    "sha256": "ce4bf11e1f5e61d6e51cf55694a0ecd2392a9db08275e815e4e498b605762375",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/flat-browser.js",
+    "size": 245327,
+    "sha256": "9c318cbb00272995d394c305c99061d2a681d8dd1626d2f5469886860c9dd54c",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/maplibre-contour.js",
+    "size": 31197,
+    "sha256": "e558b23125a14d85fcffb7b5c556babbd7b99cdb6335a2ac5fa0221c4ae5436e",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/dem-worker.js",
+    "size": 40524,
+    "sha256": "6ab6b444cc2bfae0919d239c1a91e6c0fdf5f971f687c9d6258feda1644d82af",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/depth-worker.js",
+    "size": 20408,
+    "sha256": "c133863190c213d64838ee959d410ceace9fdaa85ebc065a7545463b6f4c21b5",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "vendor/terrain-3d-worker.js",
+    "size": 21488,
+    "sha256": "bef42b540a4973eb5d66ce0f57717b6092baca0ccd9642299e3cabff78ded57a",
+    "old_evidence": "identical packaged file was used by fixture",
+    "same_bytes": true
+  },
+  {
+    "path": "world.style.json",
+    "size": 2218977,
+    "sha256": "5b471a86659f980be18ba4ea15e8f2984194905e19b9daf22ae8f6f013cdbff1",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "major-stations.geojson",
+    "size": 95923,
+    "sha256": "51f0da6d83dd5870232b2b34126bc3f4667f127651b2c580fc42f5b9b26470c9",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "manifest.webmanifest",
+    "size": 799,
+    "sha256": "53610a541429e22aa1722ab03d87016e2c92fbb7a4f65268f36b6ce685a4a73f",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "atlas-icon.svg",
+    "size": 1036,
+    "sha256": "69d552ce10e7454b729287bf9c983fe60ac788ed02cd4d236556aa80d03cf666",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "atlas-icon-192.png",
+    "size": 5821,
+    "sha256": "1b3a87900a1264ea5c734f73ac2338ea98698f517b8af0933b176848da15b6a7",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "atlas-icon-512.png",
+    "size": 16829,
+    "sha256": "3eac3367ae0f48ab992e5c1c06e3eb966b3628b39418d8e0f2d8104a9cf2c79b",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "atlas-icon-maskable-512.png",
+    "size": 11192,
+    "sha256": "2cba5e961f08e0e29be09aa14f27356e674c04072403f175e2bb3b34c614d927",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  },
+  {
+    "path": "atlas-icon-touch-180.png",
+    "size": 3805,
+    "sha256": "3d88aa125da7548516c38331c2219f966745fb7e5f19eb79ce27e7d505ae2e29",
+    "old_evidence": "tracked 4f2e4803",
+    "same_bytes": true
+  }
+]
