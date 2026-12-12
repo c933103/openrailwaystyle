@@ -1,0 +1,694 @@
+[
+  {
+    "run": "held.json",
+    "https": false,
+    "staged": true,
+    "held": true,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 0,
+    "rollbackMs": 3508,
+    "rollbackResponses": [
+      {
+        "ms": 201,
+        "chosen": "new",
+        "atDelivery": "old",
+        "bodySha256": "a1625d903b25971301ece5e6eba6125fc716a7cd334521eb105b5d49540a56c0"
+      },
+      {
+        "ms": 1469,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": true,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "noauto.json",
+    "https": false,
+    "staged": true,
+    "held": false,
+    "suppressRegister": true,
+    "ok": true,
+    "autoInvocations": 0,
+    "rollbackMs": 2193,
+    "rollbackResponses": [
+      {
+        "ms": 12,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": false,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "normal.json",
+    "https": false,
+    "staged": true,
+    "held": false,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 0,
+    "rollbackMs": 2049,
+    "rollbackResponses": [
+      {
+        "ms": 10,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": false,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "stock.json",
+    "https": false,
+    "staged": false,
+    "held": false,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 0,
+    "rollbackMs": 2241,
+    "rollbackResponses": [
+      {
+        "ms": 13,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": false,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-held.json",
+    "https": true,
+    "staged": true,
+    "held": true,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 3518,
+    "rollbackResponses": [
+      {
+        "ms": 201,
+        "chosen": "new",
+        "atDelivery": "old",
+        "bodySha256": "a1625d903b25971301ece5e6eba6125fc716a7cd334521eb105b5d49540a56c0"
+      },
+      {
+        "ms": 1459,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": true,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-noauto.json",
+    "https": true,
+    "staged": true,
+    "held": false,
+    "suppressRegister": true,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 2191,
+    "rollbackResponses": [
+      {
+        "ms": 5,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": false,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-normal.json",
+    "https": true,
+    "staged": true,
+    "held": false,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 2122,
+    "rollbackResponses": [
+      {
+        "ms": 16,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": false,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-overlap-staged-1.json",
+    "https": true,
+    "staged": true,
+    "held": true,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 3418,
+    "rollbackResponses": [
+      {
+        "ms": 203,
+        "chosen": "new",
+        "atDelivery": "old",
+        "bodySha256": "a1625d903b25971301ece5e6eba6125fc716a7cd334521eb105b5d49540a56c0"
+      },
+      {
+        "ms": 1527,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": true,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-overlap-staged-2.json",
+    "https": true,
+    "staged": true,
+    "held": true,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 3323,
+    "rollbackResponses": [
+      {
+        "ms": 202,
+        "chosen": "new",
+        "atDelivery": "old",
+        "bodySha256": "a1625d903b25971301ece5e6eba6125fc716a7cd334521eb105b5d49540a56c0"
+      },
+      {
+        "ms": 1526,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": true,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-overlap-staged-3.json",
+    "https": true,
+    "staged": true,
+    "held": true,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 3339,
+    "rollbackResponses": [
+      {
+        "ms": 203,
+        "chosen": "new",
+        "atDelivery": "old",
+        "bodySha256": "a1625d903b25971301ece5e6eba6125fc716a7cd334521eb105b5d49540a56c0"
+      },
+      {
+        "ms": 1511,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": true,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-overlap-stock-1.json",
+    "https": true,
+    "staged": false,
+    "held": true,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 3405,
+    "rollbackResponses": [
+      {
+        "ms": 202,
+        "chosen": "new",
+        "atDelivery": "old",
+        "bodySha256": "daf6b42ff5bbb2ea034897adcf047283a688e240a5d621235f1858775349863e"
+      },
+      {
+        "ms": 1513,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": true,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-overlap-stock-2.json",
+    "https": true,
+    "staged": false,
+    "held": true,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 3328,
+    "rollbackResponses": [
+      {
+        "ms": 203,
+        "chosen": "new",
+        "atDelivery": "old",
+        "bodySha256": "daf6b42ff5bbb2ea034897adcf047283a688e240a5d621235f1858775349863e"
+      },
+      {
+        "ms": 1491,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": true,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-overlap-stock-3.json",
+    "https": true,
+    "staged": false,
+    "held": true,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 3383,
+    "rollbackResponses": [
+      {
+        "ms": 201,
+        "chosen": "new",
+        "atDelivery": "old",
+        "bodySha256": "daf6b42ff5bbb2ea034897adcf047283a688e240a5d621235f1858775349863e"
+      },
+      {
+        "ms": 1519,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": true,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  },
+  {
+    "run": "tls-stock.json",
+    "https": true,
+    "staged": false,
+    "held": false,
+    "suppressRegister": false,
+    "ok": true,
+    "autoInvocations": 3,
+    "rollbackMs": 2280,
+    "rollbackResponses": [
+      {
+        "ms": 11,
+        "chosen": "old",
+        "atDelivery": "old",
+        "bodySha256": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+      }
+    ],
+    "rollbackUpdateResolvingWithoutInstaller": false,
+    "workerStates": {
+      "0": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "1": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new",
+        "redundant"
+      ],
+      "2": [
+        "activated",
+        "activating",
+        "installed",
+        "installing",
+        "new"
+      ]
+    },
+    "harnessErrors": [],
+    "matchingLazyWorkerBeforeAndAfter": true
+  }
+]
