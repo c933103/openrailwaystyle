@@ -1,0 +1,198 @@
+{
+  "browser": "156.0.8078.4",
+  "substitute": false,
+  "fontGate": false,
+  "fontRequests": 1,
+  "beforeFont": null,
+  "firstCenter": [
+    179.98,
+    47.91
+  ],
+  "panCenter": [
+    -179.95133544921873,
+    47.90999999999999
+  ],
+  "returnCenter": [
+    179.98000000000002,
+    47.90999999999999
+  ],
+  "initial": [
+    {
+      "marker": [
+        34.5,
+        314.5
+      ],
+      "markerCount": 40,
+      "railRow": 314.5,
+      "inkCount": 366,
+      "inkBounds": [
+        -8.5,
+        -144.5,
+        8.5,
+        -13.5
+      ],
+      "offset": [
+        -0.3728904724121094,
+        -145.5301971435547
+      ]
+    },
+    {
+      "marker": [
+        479.5,
+        314.5
+      ],
+      "markerCount": 40,
+      "railRow": 314.5,
+      "inkCount": 366,
+      "inkBounds": [
+        -8.5,
+        -144.5,
+        8.5,
+        -13.5
+      ],
+      "offset": [
+        -0.372894287109375,
+        -145.5301971435547
+      ]
+    },
+    {
+      "marker": [
+        739.5,
+        314.5
+      ],
+      "markerCount": 40,
+      "railRow": 314.5,
+      "inkCount": 366,
+      "inkBounds": [
+        -8.5,
+        -144.5,
+        8.5,
+        -13.5
+      ],
+      "offset": [
+        -0.37286376953125,
+        -145.5301971435547
+      ]
+    }
+  ],
+  "afterPan": [
+    {
+      "marker": [
+        null,
+        null
+      ],
+      "markerCount": 0,
+      "railRow": 314.5,
+      "inkCount": 0,
+      "inkBounds": null,
+      "offset": null
+    },
+    {
+      "marker": [
+        379.5,
+        314.5
+      ],
+      "markerCount": 40,
+      "railRow": 314.5,
+      "inkCount": 366,
+      "inkBounds": [
+        -8.5,
+        -144.5,
+        8.5,
+        -13.5
+      ],
+      "offset": [
+        -0.372894287109375,
+        -145.5301971435547
+      ]
+    },
+    {
+      "marker": [
+        639.5,
+        314.5
+      ],
+      "markerCount": 40,
+      "railRow": 314.5,
+      "inkCount": 366,
+      "inkBounds": [
+        -8.5,
+        -144.5,
+        8.5,
+        -13.5
+      ],
+      "offset": [
+        -0.37286376953125,
+        -145.5301971435547
+      ]
+    }
+  ],
+  "afterReturn": [
+    {
+      "marker": [
+        34.5,
+        314.5
+      ],
+      "markerCount": 40,
+      "railRow": 314.5,
+      "inkCount": 366,
+      "inkBounds": [
+        -8.5,
+        -144.5,
+        8.5,
+        -13.5
+      ],
+      "offset": [
+        -0.3728904724121094,
+        -145.5301971435547
+      ]
+    },
+    {
+      "marker": [
+        479.5,
+        314.5
+      ],
+      "markerCount": 40,
+      "railRow": 314.5,
+      "inkCount": 366,
+      "inkBounds": [
+        -8.5,
+        -144.5,
+        8.5,
+        -13.5
+      ],
+      "offset": [
+        -0.372894287109375,
+        -145.5301971435547
+      ]
+    },
+    {
+      "marker": [
+        739.5,
+        314.5
+      ],
+      "markerCount": 40,
+      "railRow": 314.5,
+      "inkCount": 366,
+      "inkBounds": [
+        -8.5,
+        -144.5,
+        8.5,
+        -13.5
+      ],
+      "offset": [
+        -0.37286376953125,
+        -145.5301971435547
+      ]
+    }
+  ],
+  "beforeFontProbes": null,
+  "initialProbes": [
+    "O"
+  ],
+  "panProbes": [
+    "O"
+  ],
+  "returnProbes": [
+    "O"
+  ]
+}

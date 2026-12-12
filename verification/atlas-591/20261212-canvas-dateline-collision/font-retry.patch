@@ -1,0 +1,42 @@
+--- a/scripts/probe-wrap.mjs
++++ b/scripts/probe-wrap.mjs
+@@ -26,7 +26,8 @@
+  {id:'station-provider-fixture-names',type:'symbol',...source,filter:['in',['get','role'],['literal',['stop','probe']]],layout:{'text-field':['get','name'],'text-size':20,'text-anchor':'bottom','text-offset':[0,-.6],'text-max-width':12,'text-padding':0,'symbol-sort-key':['match',['get','role'],'stop',0,20]},paint:{'text-color':'#27ff7a'}},
+ ];
+ const substitute=process.env.ATLAS_BASE_BUNDLE?await readFile(process.env.ATLAS_BASE_BUNDLE):null;
+-const fontGate=process.env.ATLAS_HOLD_FONT==='1';
++const fontGate=true;
++const fontTimes=[];
+ let notifyFontRequest, releaseFont;
+ const fontRequested=new Promise(r=>notifyFontRequest=r);
+ const release=new Promise(r=>releaseFont=r);
+@@ -38,7 +39,7 @@
+  if(path==='/world.style.json')return send('application/json',JSON.stringify({...base,sources:{...base.sources,stationScriptFixture:{type:'vector',tiles:[origin+'/fixture_labels/{z}/{x}/{y}'],minzoom:10,maxzoom:10}},layers:[...base.layers,...layers]}));
+  if(path.startsWith('/fixture_labels/')){const t=ormVectorFixture(path,{fixture_labels:index});return send(t.contentType,t.body)}
+  if(path==='/fonts/world-v1/index.json')return send('application/json',JSON.stringify({families:{mongolian:{400:[24]}}}));
+- if(path==='/fonts/world-v1/mongolian-400-018.woff2'){fontRequests++;notifyFontRequest();return fontGate?void release.then(()=>send('font/woff2',woff)):send('font/woff2',woff);}
++ if(path==='/fonts/world-v1/mongolian-400-018.woff2'){fontRequests++;fontTimes.push(Date.now());notifyFontRequest();return fontRequests===1?void release.then(()=>{res.writeHead(503,{'cache-control':'no-store'}).end()}):send('font/woff2',woff);}
+  if(substitute&&path==='/vendor/flat-browser.js')return send('text/javascript',substitute);
+  return preview.emit('request',req,res);
+ });
+@@ -98,7 +99,10 @@
+    beforeFontProbes=await probes();assert.deepEqual(beforeFontProbes,['O','X'],'pending station text does not hold a collision slot');
+    releaseFont();
+  }
+- await page.waitForFunction(()=>window.labels.filter(x=>x.vertical).length>=3,{},{timeout:15000});
++ await page.waitForFunction(()=>window.labels.filter(x=>x.vertical).length>=3,{},{timeout:85000});
++ assert.equal(fontRequests,2,'one failed request then one successful retry');
++ const fontRetryMs=fontTimes[1]-fontTimes[0];
++ assert.ok(fontRetryMs>=59000,'normal retry backoff, not an immediate retry: '+fontRetryMs);
+  const initial=await measure([220,480,740]);
+  const initialProbes=await probes();
+  const box=await page.locator('canvas.atlas-flat-preview').boundingBox();
+@@ -115,7 +119,7 @@
+  const returnCenter=await drag(400,500,originX,1);
+  const afterReturn=await measure([220,480,740]);
+  const returnProbes=await probes();
+- await writeFile(process.argv[2],JSON.stringify({browser:browser.version(),substitute:!!substitute,fontGate,fontRequests,beforeFont,firstCenter,panCenter,returnCenter,initial,afterPan,afterReturn,beforeFontProbes,initialProbes,panProbes,returnProbes},null,2)+'\n');
++ await writeFile(process.argv[2],JSON.stringify({browser:browser.version(),substitute:!!substitute,fontGate,fontRequests,fontRetryMs,beforeFont,firstCenter,panCenter,returnCenter,initial,afterPan,afterReturn,beforeFontProbes,initialProbes,panProbes,returnProbes},null,2)+'\n');
+  for(const rows of [initial,afterPan,afterReturn])for(const [i,r] of rows.entries()){
+   assert.ok(r.markerCount>15&&r.inkCount>30&&r.offset,`real marker and caption ink ${i}`);
+   assert.ok(Math.abs(r.marker[1]-r.railRow)<1.5,`station ${i} lies on rendered rail`);
