@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261208-canvas-detail-readout-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261212-station-density-1';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

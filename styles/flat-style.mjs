@@ -28,6 +28,7 @@ export function compileFlatGeometryStyle(layer) {
     sourceLayer: layer['source-layer'],
     needGeometry,
     sort,
+    includes: (global,feature,canonical)=>filter(global,feature,canonical),
     visibleAt(zoom) {
       return layer.layout?.visibility !== 'none' &&
         zoom >= (layer.minzoom ?? -Infinity) && zoom < (layer.maxzoom ?? Infinity);

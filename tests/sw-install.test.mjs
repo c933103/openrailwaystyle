@@ -1,3 +1,4 @@
+import {restoreAtlas9} from './fixtures/maplibre-historical.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -87,7 +88,7 @@ function startWorker({version = 'new', fail = '', stores = new Map(), code = sou
     if (counts.active >= 3) await new Promise(resolve => queue.push(resolve));
     else counts.active++;
     counts.started++; counts.peak = Math.max(counts.peak, counts.active);
-    const legacy=new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.7.js')
+    const legacy=new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.10.js')
       ? {body:patchedMapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.3.js')
       ? {body:atlas3MapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.2.js')
       ? {body:priorMapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.1.js')
@@ -177,12 +178,12 @@ test('a staged Canvas renderer is available from the exact warm shell version of
 });
 
 test('a staged Canvas shell installs without either half of the WebGL pair but keeps common inputs strict',async()=>{
-  const worker = startWorker({canvasEntry:true,fail:'maplibre-gl-5.24.0-atlas.7.js'});
+  const worker = startWorker({canvasEntry:true,fail:'maplibre-gl-5.24.0-atlas.10.js'});
   await bounded(worker.lifecycle('install'));await worker.lifecycle('activate');
   worker.setOffline();
   assert.match(await (await worker.request('./',true)).text(),/data-flat-entry="staged"/);
   assert.match(await (await worker.request('vendor/flat-browser.js?v=new')).text(),/flat-browser/);
-  await assert.rejects(worker.request('vendor/maplibre-gl-5.24.0-atlas.7.js'));
+  await assert.rejects(worker.request('vendor/maplibre-gl-5.24.0-atlas.10.js'));
   await assert.rejects(worker.request('vendor/maplibre-gl-5.24.0.css'));
   const missing = startWorker({canvasEntry:true,fail:'pmtiles-4.2.1.js'});
   await assert.rejects(bounded(missing.lifecycle('install')), /truncated response/);
@@ -200,12 +201,12 @@ test('Canvas installation and navigation never fetch WebGL; an active WebGL page
   await bounded(worker.message('atlas:cache-webgl'));
   assert.equal(worker.requests.filter(url=>url.includes('maplibre-gl-')).length,2);
   worker.setOffline();
-  for(const asset of ['vendor/maplibre-gl-5.24.0-atlas.7.js','vendor/maplibre-gl-5.24.0.css']){
+  for(const asset of ['vendor/maplibre-gl-5.24.0-atlas.10.js','vendor/maplibre-gl-5.24.0.css']){
     assert.ok((await worker.request(asset)).ok,asset);
   }
 });
 
-for (const fail of ['map-model.mjs', 'flat-browser.js', 'maplibre-gl-5.24.0-atlas.7.js', 'maplibre-gl-5.24.0.css', 'pmtiles-4.2.1.js']) {
+for (const fail of ['map-model.mjs', 'flat-browser.js', 'maplibre-gl-5.24.0-atlas.10.js', 'maplibre-gl-5.24.0.css', 'pmtiles-4.2.1.js']) {
   test(`a truncated ${fail} response cannot publish or activate an incomplete shell`, async () => {
     const worker = startWorker({fail});
     await assert.rejects(bounded(worker.lifecycle('install')), /truncated response/);
@@ -490,8 +491,8 @@ test('first-party libraries install together and remain available offline with e
   await worker.lifecycle('activate');
   assert.ok(worker.requests.every(url => new URL(url).origin === new URL(scope).origin));
   worker.setOffline();
-  for (const path of ['vendor/maplibre-gl-5.24.0-atlas.7.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js']) {
-    const expected=path.endsWith('-atlas.7.js')?patchedMapLibre.toString('utf8'):`new: ${scope}${path}?v=new`;
+  for (const path of ['vendor/maplibre-gl-5.24.0-atlas.10.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js']) {
+    const expected=path.endsWith('-atlas.10.js')?patchedMapLibre.toString('utf8'):`new: ${scope}${path}?v=new`;
     assert.equal(await (await worker.request(path)).text(), expected);
     assert.equal(await (await worker.request(path+'?v=new')).text(), expected);
   }
@@ -550,7 +551,7 @@ for(const mode of ['tampered-bytes','crypto-unavailable'])test(`legacy cache mig
     else assert.equal(servedResponse.type,'error','serving must validate again before exposing the response');
   }
   next.setOffline();
-  assert.deepEqual(Buffer.from(await(await next.request('vendor/maplibre-gl-5.24.0-atlas.7.js')).arrayBuffer()),patchedMapLibre,'first-party installation remains independent of legacy recovery');
+  assert.deepEqual(Buffer.from(await(await next.request('vendor/maplibre-gl-5.24.0-atlas.10.js')).arrayBuffer()),patchedMapLibre,'first-party installation remains independent of legacy recovery');
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
 });
 
@@ -569,7 +570,7 @@ test('actual first-party worker migration serves fixed bytes to delayed old tabs
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
   const cache=next.stores.get(`atlas-shell-${generation}`);
   assert.ok(![...cache.keys()].some(url=>url.startsWith(scope+'vendor/maplibre-gl-5.24.0.js')),'original executable JS is not migrated');
-  cache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.7.js',new Response(Buffer.concat([patchedMapLibre,Buffer.from(' ')]),{headers:{'content-type':'text/javascript'}}));
+  cache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.10.js',new Response(Buffer.concat([patchedMapLibre,Buffer.from(' ')]),{headers:{'content-type':'text/javascript'}}));
   assert.equal((await next.request('vendor/maplibre-gl-5.24.0.js')).type,'error','modified legacy first-party bytes must not execute');
 });
 
@@ -1240,6 +1241,7 @@ test('warm reuse is serialized with two newer snapshots and never commits after 
 for(const [oldVersion,digest,oldCacheGeneration] of [
   [5,'d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c',123],
   [6,'8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70',125],
+  [7,'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',129],
 ])test(`a new Canvas shell preserves verified atlas.${oldVersion} for an offline old tab`,async()=>{
   const path=`vendor/maplibre-gl-5.24.0-atlas.${oldVersion}.js`,key=scope+path;
   const oldBytes=Buffer.from('fixture: already-verified old WebGL renderer');
@@ -1250,11 +1252,127 @@ for(const [oldVersion,digest,oldCacheGeneration] of [
   const oldCache=new Map([[key,new Response(oldBytes,{headers:{'content-type':'application/javascript'}})]]);
   const worker=startWorker({code,stores:new Map([[`atlas-shell-${oldCacheGeneration}`,oldCache]]),canvasEntry:true});
   await bounded(worker.lifecycle('install'));await worker.lifecycle('activate');
-  assert.ok(!worker.requests.includes(scope+'vendor/maplibre-gl-5.24.0-atlas.7.js'),
+  assert.ok(!worker.requests.includes(scope+'vendor/maplibre-gl-5.24.0-atlas.10.js'),
     'a Canvas cold install must not fetch the optional newer renderer');
   worker.setOffline();
   assert.deepEqual(Buffer.from(await(await worker.request(path)).arrayBuffer()),oldBytes);
   const cache=worker.stores.get(`atlas-shell-${generation}`);
   cache.set(key,new Response('not the verified renderer'));
   assert.equal((await worker.request(path)).type,'error','invalid old executable bytes must not run offline');
+});
+
+test('merged Canvas bundle gets a new offline generation and preserves the previous tab',async()=>{
+ const previous='20261209-curated-station-caption-1', html=readFileSync(new URL('../styles/index.html',import.meta.url),'utf8');
+ const version=html.match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
+ const path='vendor/flat-browser.js', url=new URL(path,scope).pathname;
+ // Distinct executable bytes at the same asset path exercise the deployed
+ // worker without depending on an untracked artifact in the unit test.
+ const before=`export const canvasBuild = 'before-retention';`;
+ const after=`export const canvasBuild = 'with-retention';`;
+ const old=startWorker({version:previous,canvasEntry:true,assetBodies:new Map([[url,before]]),rejectExternal:true});
+ await bounded(old.lifecycle('install')); await old.lifecycle('activate');
+ const next=startWorker({version,canvasEntry:true,stores:old.stores,assetBodies:new Map([[url,after]]),rejectExternal:true});
+ await bounded(next.request('./',true));
+ const current=await(await next.request(path+'?v='+version)).text();
+ assert.equal(createHash('sha256').update(current).digest('hex'),createHash('sha256').update(after).digest('hex'),'online installed user must receive the updated Canvas bytes');
+ next.setOffline();
+ assert.equal(await(await next.request(path+'?v='+version)).text(),after);
+ assert.equal(await(await next.request(path+'?v='+previous)).text(),before);
+ assert.ok(next.requests.every(t=>new URL(t).origin===new URL(scope).origin));
+});
+
+test('shell 131 preserves exact atlas.9 for old offline pages and rejects corrupted renderer bytes', async () => {
+  const previous='vendor/maplibre-gl-5.24.0-atlas.9.js', current='vendor/maplibre-gl-5.24.0-atlas.10.js';
+  const exactAtlas9=restoreAtlas9(patchedMapLibre);
+  assert.deepEqual(await backportMapLibre524(exactAtlas9,webcrypto.subtle),new Uint8Array(patchedMapLibre));
+  const before=new Map([[scope+previous,new Response(exactAtlas9,{headers:{'content-type':'application/javascript'}})]]);
+  const next=startWorker({version:'new',stores:new Map([['atlas-shell-130',before]]),rejectExternal:true});
+  await bounded(next.lifecycle('install')); await next.lifecycle('activate'); next.setOffline();
+  const read=async path=>Buffer.from(await(await next.request(path)).arrayBuffer());
+  assert.deepEqual(await read(previous+'?v=old'),exactAtlas9);
+  assert.deepEqual(await read(current),patchedMapLibre);
+  const cache=next.stores.get('atlas-shell-'+generation);
+  cache.set(scope+previous,new Response(new Uint8Array([1,2,3]),{headers:{'content-type':'text/javascript'}}));
+  assert.deepEqual(await read(previous),patchedMapLibre);
+  cache.set(scope+current,new Response(new Uint8Array([1,2,3]),{headers:{'content-type':'text/javascript'}}));
+  assert.equal((await next.request(previous)).type,'error');
+});
+
+for(const staleBytes of [false,true])test(`offline Canvas-first upgrade aliases only verified prior WebGL CSS (corrupt=${staleBytes})`,async()=>{
+  const path='vendor/maplibre-gl-5.24.0.css';
+  const genuine=legacyDistributions.get('https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css').body;
+  const previous=new Map([[scope+path+'?v=old',new Response(staleBytes ? Buffer.concat([genuine,Buffer.from(' ')]) : genuine,{headers:{'content-type':'text/css'}})]]);
+  const next=startWorker({version:'new',stores:new Map([['atlas-shell-130',previous]]),canvasEntry:true,rejectExternal:true});
+  await bounded(next.lifecycle('install')); await next.lifecycle('activate'); next.setOffline();
+  assert.ok(!next.requests.some(url=>url.includes('maplibre-gl-')),'activation must not fetch renderer assets for Canvas');
+  const cache=next.stores.get('atlas-shell-'+generation);
+  assert.equal(cache.has(scope+path),!staleBytes,'only verified CSS can be promoted to the untagged key');
+  if(!staleBytes)assert.deepEqual(Buffer.from(await(await next.request(path)).arrayBuffer()),genuine);
+});
+
+test('station world-copy fix is available to returning and offline Canvas users',async()=>{
+ const previous='20261210-worker-hidden-1';
+ const version=readFileSync(new URL('../styles/index.html',import.meta.url),'utf8')
+   .match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
+ assert.notEqual(version,previous);
+ const path='vendor/flat-browser.js', url=new URL(path,scope).pathname;
+ const before="export const canvasBuild = 'previous';";
+ const after="export const canvasBuild = 'world-copy';";
+ const old=startWorker({version:previous,canvasEntry:true,assetBodies:new Map([[url,before]]),rejectExternal:true});
+ await bounded(old.lifecycle('install'));await old.lifecycle('activate');
+ const next=startWorker({version,canvasEntry:true,stores:old.stores,assetBodies:new Map([[url,after]]),rejectExternal:true});
+ await bounded(next.request('./',true));
+ assert.equal(await(await next.request(path+'?v='+version)).text(),after);
+ next.setOffline();
+ assert.equal(await(await next.request(path+'?v='+version)).text(),after);
+ assert.equal(await(await next.request(path+'?v='+previous)).text(),before);
+});
+
+for (const canvasEntry of [false, true]) test(`shared-map-link update reaches returning ${canvasEntry ? 'Canvas' : 'WebGL'} shells`, async () => {
+  const previous = '20261211-canvas-station-copy-1';
+  const root = new URL('../styles/', import.meta.url);
+  const page = readFileSync(new URL('index.html', root), 'utf8');
+  const version = page.match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1];
+  assert.ok(version);
+  const key = new URL('app.mjs', scope).pathname;
+  const previousApp = '/* previous checkout with early shared-link removal */';
+  const currentApp = readFileSync(new URL('app.mjs', root), 'utf8');
+  const old = startWorker({version: previous, assetBodies: new Map([[key, previousApp]]), canvasEntry, rejectExternal: true});
+  await bounded(old.lifecycle('install'));
+  await old.lifecycle('activate');
+  const worker = startWorker({version, stores: old.stores, assetBodies: new Map([[key, currentApp]]), canvasEntry, rejectExternal: true});
+  await bounded(worker.request('./', true));
+  assert.equal((await (await worker.request('app.mjs?v=' + version)).text()) === currentApp, true,
+    'a returning online visit must serve the new shared-link application bytes');
+  worker.setOffline();
+  assert.equal((await (await worker.request('app.mjs?v=' + version)).text()) === currentApp, true,
+    'a repeat offline visit keeps the complete new application');
+  assert.equal(await (await worker.request('app.mjs?v=' + previous)).text(), previousApp,
+    'previously open tabs retain the matching prior version');
+  assert.deepEqual(await worker.stores.get(`atlas-shell-${generation}`).get(scope + '__versions').clone().json(), [version, previous]);
+  assert.ok(worker.requests.every(url => new URL(url).origin === new URL(scope).origin));
+});
+
+for (const canvasEntry of [false,true]) test(`station density uses required model from exact shell (${canvasEntry?'Canvas':'WebGL'})`,async()=>{
+ const root=new URL('../styles/',import.meta.url);
+ const previous='20261212-shared-map-link-1';
+ const version=readFileSync(new URL('index.html',root),'utf8').match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1];
+ const modelPath='map-model.mjs', modelUrl=new URL(modelPath,scope).pathname;
+ const currentModel=readFileSync(new URL(modelPath,root),'utf8');
+ const priorModel='export const oldModel = true;';
+ const station=readFileSync(new URL('station-world.mjs',root),'utf8');
+ assert.ok(version&&version!==previous);
+ assert.ok(station.includes(modelPath+'?v='+version),'WebGL station sizing must import the pinned model');
+ const old=startWorker({version:previous,canvasEntry,assetBodies:new Map([[modelUrl,priorModel]]),rejectExternal:true});
+ await bounded(old.lifecycle('install'));await old.lifecycle('activate');
+ const bodies=new Map([[modelUrl,currentModel]]);
+ const failed=startWorker({version,canvasEntry,stores:old.stores,assetBodies:bodies,fail:modelPath,rejectExternal:true});
+ assert.match(await (await failed.request('./',true)).text(),new RegExp('app\\.mjs\\?v='+previous));
+ const next=startWorker({version,canvasEntry,stores:old.stores,assetBodies:bodies,rejectExternal:true});
+ assert.match(await (await bounded(next.request('./',true))).text(),new RegExp('app\\.mjs\\?v='+version));
+ next.setOffline();
+ const installed=await (await next.request(modelPath+'?v='+version)).text();
+ assert.equal(installed,currentModel);
+ assert.match(installed,/export function viewportStationGrowth\(/);
+ assert.equal(await (await next.request(modelPath+'?v='+previous)).text(),priorModel);
 });

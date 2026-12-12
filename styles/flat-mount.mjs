@@ -1,3 +1,4 @@
+import {nextStationGrowth} from './map-model.mjs';
 import {flatKeyboardPan} from './keyboard-pan.mjs';
 import {isNeutralRailReference} from './railway-visibility.mjs';
 import {flatRailReferenceClip} from './flat-rail-reference.mjs';
@@ -183,6 +184,14 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     recoveryWake=Boolean(recoveryWake||reconnect);
     schedule();
   }
+  let paintedStationGrowth=1,previousGrowthAt;
+  function animateStationGrowth(target){
+    const now=performance.now();
+    paintedStationGrowth=nextStationGrowth(paintedStationGrowth,target,previousGrowthAt==null?16:now-previousGrowthAt);
+    if(paintedStationGrowth!==target){previousGrowthAt=now;schedule();}
+    else previousGrowthAt=undefined;
+    return paintedStationGrowth;
+  }
   function render() {
     frame=0;
     // Reconcile the current camera/settings before dispatching a recovery
@@ -227,11 +236,12 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     queue.update(plans);
     if(retry!==null)queue.retryFailed(retry);
     const tiles=queue.snapshot(),failedTiles=checkStations?tiles.errors.get(stationSource):null;
+    const stationFallbackSelected=Boolean(checkStations&&(metadataFailed||failedTiles?.length));
     stationFallbackMask=flatStationFallbackMask(checkStations?{metadataFailed,tiles:failedTiles??[]}: {});
     const overview=layers.some(layer=>layer.source==='stationMajor'&&!flatStationFallbackLayer(layer.id));
+    const curatedSelected=overview||stationSource==='stationMed'&&stationFallbackSelected;
     const curated=overview ? curatedOverview(camera)
-      : stationSource==='stationMed'&&checkStations&&(metadataFailed||failedTiles?.length)
-        ? curatedFallback(camera):[];
+      : curatedSelected ? curatedFallback(camera):[];
     if(curated.length)tiles.frame.set('stationMajor',curated);
     if(overview && layers.some(layer=>layer.source==='stationMajor'&&layer.type==='symbol'))onCuratedOverview?.(camera);
     visibleFrame=tiles.frame;
@@ -248,12 +258,17 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
       return [id,{tiles:drawn,state:errors.has(id)||entry?.error?'failed':
         tiles.errors.has(id)?'failed':!entry?.value||seen<count?'loading':'ready'}];
     }));
-    if(curated.length)sourceFrame.set('stationMajor',{tiles:curated,state:'ready'});
+    // The bundled curated source is complete even in a viewport with no
+    // stations. An unselected fallback does not create a source obligation.
+    if(curatedSelected)sourceFrame.set('stationMajor',{tiles:curated,state:'ready'});
     for(const id of tiles.errors.keys()) errors.add(id);
     paintedSymbols=[];
     const railClip=flatRailReferenceClip(camera,{metadataFailed:railError,failed:tiles.errors.get(railSource),planned:plans.get(railSource)?.tiles});
     const targets=legendLayers?.(), legendFeatures=[];
     const rendered=draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
+      stationCoverage:source=>sourceFrame.get(source)?.state==='ready',
+      stationLayerSelected:id=>!flatStationFallbackLayer(id)||stationFallbackSelected,
+      stationGrowthFrame:animateStationGrowth,
       onLegendFeature:targets?.size?properties=>legendFeatures.push({properties}):undefined,allowFeature:fallbackLayers?allowFeature:undefined,
       layerClip:id=>isNeutralRailReference({id})?railClip:null,onSymbol:({id,source,sourceLayer},label,bounds)=>{
       if(!interactiveLayer?.(id))return;
