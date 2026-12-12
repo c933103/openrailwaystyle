@@ -1,0 +1,737 @@
+{
+  "groups": {
+    "blank": {
+      "median_max_teardown_ms": 274.97799999999995,
+      "median_pixel_ms": 1566.565,
+      "median_sum_teardown_ms": 274.97799999999995,
+      "n": 4,
+      "pixel_first_ms": [
+        1935.754,
+        1523.211,
+        1591.8,
+        1541.33
+      ],
+      "query_ms": [
+        1933.300000011921,
+        1517.8999999910593,
+        1552.300000011921,
+        1503.2000000029802
+      ],
+      "teardown_counts": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "same-origin": {
+      "median_max_teardown_ms": 222.36149999999998,
+      "median_pixel_ms": 1588.3625000000002,
+      "median_sum_teardown_ms": 305.7355,
+      "n": 4,
+      "pixel_first_ms": [
+        1704.274,
+        1582.372,
+        1453.796,
+        1594.353
+      ],
+      "query_ms": [
+        1706,
+        1591.7000000029802,
+        1472.9000000059605,
+        1590.0999999940395
+      ],
+      "teardown_counts": [
+        2,
+        2,
+        2,
+        2
+      ]
+    }
+  },
+  "masks": [
+    535,
+    168
+  ],
+  "negativeControls": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "rows": [
+    {
+      "arm": "blank",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "canvasPngHash": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "captureEventMs": 2310.129,
+      "case": "00-blank",
+      "dpr": 1,
+      "finalScores": [
+        1.0,
+        1.0
+      ],
+      "firstQueryWitnessMs": 1933.300000011921,
+      "firstRailMs": 1735.762,
+      "firstStationMs": 1935.754,
+      "frameReporter": [
+        {
+          "displayTraceId": "-8095656173131941001",
+          "finishSwapMs": [
+            1943.146
+          ],
+          "state": "STATE_PRESENTED_PARTIAL"
+        }
+      ],
+      "payloadLedgerHash": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "positiveImageBracketMs": [
+        1802.426,
+        1935.754
+      ],
+      "primerSameRenderer": false,
+      "railFirstProtocolMs": 1133.1000000089407,
+      "retiredTasks": [
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        }
+      ],
+      "stationFirstProtocolMs": 1135.2000000029802,
+      "stops": [
+        [
+          1206.743,
+          1437.651,
+          230.908
+        ]
+      ],
+      "targetScores": [
+        1.0,
+        1.0
+      ],
+      "tiles": 56,
+      "viewport": [
+        {
+          "clientHeight": 640,
+          "clientWidth": 960,
+          "height": 640,
+          "name": "maplibregl-canvas",
+          "width": 960
+        }
+      ]
+    },
+    {
+      "arm": "same-origin",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "canvasPngHash": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "captureEventMs": 1951.77,
+      "case": "01-same-origin",
+      "dpr": 1,
+      "finalScores": [
+        1.0,
+        1.0
+      ],
+      "firstQueryWitnessMs": 1706,
+      "firstRailMs": 1554.28,
+      "firstStationMs": 1704.274,
+      "frameReporter": [
+        {
+          "displayTraceId": "321683805915366271",
+          "finishSwapMs": [
+            1718.11
+          ],
+          "state": "STATE_PRESENTED_ALL"
+        },
+        {
+          "displayTraceId": "321683805915366266",
+          "finishSwapMs": [
+            1717.181
+          ],
+          "state": "STATE_PRESENTED_PARTIAL"
+        }
+      ],
+      "payloadLedgerHash": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "positiveImageBracketMs": [
+        1670.942,
+        1704.274
+      ],
+      "primerSameRenderer": true,
+      "railFirstProtocolMs": 837.5999999940395,
+      "retiredTasks": [
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        },
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        }
+      ],
+      "stationFirstProtocolMs": 839.5,
+      "stops": [
+        [
+          910.665,
+          1224.038,
+          313.373
+        ],
+        [
+          1241.77,
+          1339.676,
+          97.906
+        ]
+      ],
+      "targetScores": [
+        1.0,
+        1.0
+      ],
+      "tiles": 56,
+      "viewport": [
+        {
+          "clientHeight": 640,
+          "clientWidth": 960,
+          "height": 640,
+          "name": "maplibregl-canvas",
+          "width": 960
+        }
+      ]
+    },
+    {
+      "arm": "same-origin",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "canvasPngHash": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "captureEventMs": 1804.239,
+      "case": "02-same-origin",
+      "dpr": 1,
+      "finalScores": [
+        1.0,
+        1.0
+      ],
+      "firstQueryWitnessMs": 1591.7000000029802,
+      "firstRailMs": 1432.378,
+      "firstStationMs": 1582.372,
+      "frameReporter": [
+        {
+          "displayTraceId": "9208947115908992297",
+          "finishSwapMs": [
+            1596.066
+          ],
+          "state": "STATE_PRESENTED_ALL"
+        },
+        {
+          "displayTraceId": "9208947115908992303",
+          "finishSwapMs": [
+            1594.788
+          ],
+          "state": "STATE_PRESENTED_PARTIAL"
+        }
+      ],
+      "payloadLedgerHash": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "positiveImageBracketMs": [
+        1565.706,
+        1582.372
+      ],
+      "primerSameRenderer": true,
+      "railFirstProtocolMs": 826.2000000029802,
+      "retiredTasks": [
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        },
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        }
+      ],
+      "stationFirstProtocolMs": 827.7000000029802,
+      "stops": [
+        [
+          913.056,
+          1124.776,
+          211.72
+        ],
+        [
+          1140.43,
+          1222.589,
+          82.159
+        ]
+      ],
+      "targetScores": [
+        1.0,
+        1.0
+      ],
+      "tiles": 56,
+      "viewport": [
+        {
+          "clientHeight": 640,
+          "clientWidth": 960,
+          "height": 640,
+          "name": "maplibregl-canvas",
+          "width": 960
+        }
+      ]
+    },
+    {
+      "arm": "blank",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "canvasPngHash": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "captureEventMs": 1692.444,
+      "case": "03-blank",
+      "dpr": 1,
+      "finalScores": [
+        1.0,
+        1.0
+      ],
+      "firstQueryWitnessMs": 1517.8999999910593,
+      "firstRailMs": 1389.883,
+      "firstStationMs": 1523.211,
+      "frameReporter": [
+        {
+          "displayTraceId": "4553713533804039552",
+          "finishSwapMs": [
+            1548.457
+          ],
+          "state": "STATE_PRESENTED_ALL"
+        },
+        {
+          "displayTraceId": "4553713533804039576",
+          "finishSwapMs": [
+            1546.865
+          ],
+          "state": "STATE_PRESENTED_PARTIAL"
+        }
+      ],
+      "payloadLedgerHash": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "positiveImageBracketMs": [
+        1506.545,
+        1523.211
+      ],
+      "primerSameRenderer": false,
+      "railFirstProtocolMs": 811,
+      "retiredTasks": [
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        }
+      ],
+      "stationFirstProtocolMs": 814.5999999940395,
+      "stops": [
+        [
+          1034.942,
+          1311.486,
+          276.544
+        ]
+      ],
+      "targetScores": [
+        1.0,
+        1.0
+      ],
+      "tiles": 56,
+      "viewport": [
+        {
+          "clientHeight": 640,
+          "clientWidth": 960,
+          "height": 640,
+          "name": "maplibregl-canvas",
+          "width": 960
+        }
+      ]
+    },
+    {
+      "arm": "same-origin",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "canvasPngHash": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "captureEventMs": 1669.777,
+      "case": "04-same-origin",
+      "dpr": 1,
+      "finalScores": [
+        1.0,
+        1.0
+      ],
+      "firstQueryWitnessMs": 1472.9000000059605,
+      "firstRailMs": 1320.468,
+      "firstStationMs": 1453.796,
+      "frameReporter": [
+        {
+          "displayTraceId": "-4220212447025928747",
+          "finishSwapMs": [
+            1471.511
+          ],
+          "state": "STATE_PRESENTED_ALL"
+        },
+        {
+          "displayTraceId": "-4220212447025928752",
+          "finishSwapMs": [
+            1468.734
+          ],
+          "state": "STATE_PRESENTED_PARTIAL"
+        }
+      ],
+      "payloadLedgerHash": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "positiveImageBracketMs": [
+        1437.13,
+        1453.796
+      ],
+      "primerSameRenderer": true,
+      "railFirstProtocolMs": 754.7000000029802,
+      "retiredTasks": [
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        },
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        }
+      ],
+      "stationFirstProtocolMs": 756.2000000029802,
+      "stops": [
+        [
+          859.439,
+          1048.947,
+          189.508
+        ],
+        [
+          1062.212,
+          1152.936,
+          90.724
+        ]
+      ],
+      "targetScores": [
+        1.0,
+        1.0
+      ],
+      "tiles": 56,
+      "viewport": [
+        {
+          "clientHeight": 640,
+          "clientWidth": 960,
+          "height": 640,
+          "name": "maplibregl-canvas",
+          "width": 960
+        }
+      ]
+    },
+    {
+      "arm": "blank",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "canvasPngHash": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "captureEventMs": 1767.69,
+      "case": "05-blank",
+      "dpr": 1,
+      "finalScores": [
+        1.0,
+        1.0
+      ],
+      "firstQueryWitnessMs": 1552.300000011921,
+      "firstRailMs": 1441.806,
+      "firstStationMs": 1591.8,
+      "frameReporter": [
+        {
+          "displayTraceId": "2689248394903862670",
+          "finishSwapMs": [
+            1612.834
+          ],
+          "state": "STATE_PRESENTED_ALL"
+        },
+        {
+          "displayTraceId": "2689248394903862774",
+          "finishSwapMs": [
+            1611.052
+          ],
+          "state": "STATE_PRESENTED_PARTIAL"
+        }
+      ],
+      "payloadLedgerHash": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "positiveImageBracketMs": [
+        1575.134,
+        1591.8
+      ],
+      "primerSameRenderer": false,
+      "railFirstProtocolMs": 817.4000000059605,
+      "retiredTasks": [
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        }
+      ],
+      "stationFirstProtocolMs": 823.2000000029802,
+      "stops": [
+        [
+          1034.181,
+          1334.633,
+          300.452
+        ]
+      ],
+      "targetScores": [
+        1.0,
+        1.0
+      ],
+      "tiles": 56,
+      "viewport": [
+        {
+          "clientHeight": 640,
+          "clientWidth": 960,
+          "height": 640,
+          "name": "maplibregl-canvas",
+          "width": 960
+        }
+      ]
+    },
+    {
+      "arm": "blank",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "canvasPngHash": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "captureEventMs": 1721.155,
+      "case": "06-blank",
+      "dpr": 1,
+      "finalScores": [
+        1.0,
+        1.0
+      ],
+      "firstQueryWitnessMs": 1503.2000000029802,
+      "firstRailMs": 1408.002,
+      "firstStationMs": 1541.33,
+      "frameReporter": [
+        {
+          "displayTraceId": "-1718698322688837476",
+          "finishSwapMs": [
+            1549.288
+          ],
+          "state": "STATE_PRESENTED_ALL"
+        },
+        {
+          "displayTraceId": "-1718698322688837487",
+          "finishSwapMs": [
+            1548.465
+          ],
+          "state": "STATE_PRESENTED_PARTIAL"
+        }
+      ],
+      "payloadLedgerHash": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "positiveImageBracketMs": [
+        1507.998,
+        1541.33
+      ],
+      "primerSameRenderer": false,
+      "railFirstProtocolMs": 769.9000000059605,
+      "retiredTasks": [
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        }
+      ],
+      "stationFirstProtocolMs": 771.5,
+      "stops": [
+        [
+          1032.135,
+          1305.547,
+          273.412
+        ]
+      ],
+      "targetScores": [
+        1.0,
+        1.0
+      ],
+      "tiles": 56,
+      "viewport": [
+        {
+          "clientHeight": 640,
+          "clientWidth": 960,
+          "height": 640,
+          "name": "maplibregl-canvas",
+          "width": 960
+        }
+      ]
+    },
+    {
+      "arm": "same-origin",
+      "browser": "156.0.8078.4",
+      "bytes": 9203,
+      "canvasPngHash": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "captureEventMs": 1826.02,
+      "case": "07-same-origin",
+      "dpr": 1,
+      "finalScores": [
+        1.0,
+        1.0
+      ],
+      "firstQueryWitnessMs": 1590.0999999940395,
+      "firstRailMs": 1444.359,
+      "firstStationMs": 1594.353,
+      "frameReporter": [
+        {
+          "displayTraceId": "4545703445127513613",
+          "finishSwapMs": [
+            1608.56
+          ],
+          "state": "STATE_PRESENTED_ALL"
+        },
+        {
+          "displayTraceId": "4545703445127513608",
+          "finishSwapMs": [
+            1607.582
+          ],
+          "state": "STATE_PRESENTED_PARTIAL"
+        }
+      ],
+      "payloadLedgerHash": "482b74125e31fc74ae0f847f752ab2844922639bc105205a2fb86197a94b93df",
+      "positiveImageBracketMs": [
+        1577.687,
+        1594.353
+      ],
+      "primerSameRenderer": true,
+      "railFirstProtocolMs": 781.5999999940395,
+      "retiredTasks": [
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        },
+        {
+          "finishGL": true,
+          "stack": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          }
+        }
+      ],
+      "stationFirstProtocolMs": 783.4000000059605,
+      "stops": [
+        [
+          927.824,
+          1160.827,
+          233.003
+        ],
+        [
+          1176.318,
+          1260.907,
+          84.589
+        ]
+      ],
+      "targetScores": [
+        1.0,
+        1.0
+      ],
+      "tiles": 56,
+      "viewport": [
+        {
+          "clientHeight": 640,
+          "clientWidth": 960,
+          "height": 640,
+          "name": "maplibregl-canvas",
+          "width": 960
+        }
+      ]
+    }
+  ]
+}
