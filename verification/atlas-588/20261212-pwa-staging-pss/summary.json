@@ -1,0 +1,1654 @@
+{
+  "atomic": [
+    {
+      "arm": "stage",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 346.50261899999987,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 164.17837199999985,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 92.22122399999989,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "wasm",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 257.35247700000036,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 99.83818400000018,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 69.45422099999996,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "cap-4",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 286.7870330000005,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 121.39815499999986,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 77.04175399999986,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "cap-4",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 252.33118599999943,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 116.61321099999986,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 82.54420799999934,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "wasm",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 253.926152,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 83.25284999999894,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 80.04714899999999,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "stage",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 248.71486499999992,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 91.41835299999912,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 69.39963700000044,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "stage",
+      "inject": "",
+      "corrupt": true,
+      "verifiedHashes": 78,
+      "reused": 61,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 304.63464700000077,
+          "requests": 18,
+          "bytes": 2668742,
+          "gzipBytes": 249139,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 102.65041500000007,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 86.19853400000102,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "stage",
+      "inject": "mismatch",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "failure",
+          "ms": 216.50443000000087,
+          "requests": 17,
+          "bytes": 449797,
+          "gzipBytes": 155242,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261211-canvas-station-copy-1",
+          "newPins": 0
+        },
+        {
+          "label": "upgrade",
+          "ms": 331.4098049999993,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 96.16751600000134,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 98.44005800000014,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "stage",
+      "inject": "503",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "failure",
+          "ms": 149.7679190000017,
+          "requests": 17,
+          "bytes": 440236,
+          "gzipBytes": 151943,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261211-canvas-station-copy-1",
+          "newPins": 0
+        },
+        {
+          "label": "upgrade",
+          "ms": 227.14176700000098,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 100.87201400000049,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 182.31630900000164,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    }
+  ],
+  "firefox": [
+    {
+      "arm": "stage",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 1112.3851789999999,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 158,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 508.0207899999996,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 4,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "origin-drop",
+          "ms": 484.32316399999945,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "stage",
+      "inject": "",
+      "corrupt": true,
+      "verifiedHashes": 78,
+      "reused": 61,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 833.6273770000007,
+          "requests": 18,
+          "bytes": 2668742,
+          "gzipBytes": 249139,
+          "assetWrites": 158,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 276.95262899999943,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 4,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "origin-drop",
+          "ms": 347.306509,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "stage",
+      "inject": "mismatch",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "failure",
+          "ms": 354.17003099999965,
+          "requests": 17,
+          "bytes": 449797,
+          "gzipBytes": 155242,
+          "assetWrites": 2,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261211-canvas-station-copy-1",
+          "newPins": 0
+        },
+        {
+          "label": "upgrade",
+          "ms": 842.451473000001,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 158,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 292.12974400000166,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 4,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "origin-drop",
+          "ms": 415.42087500000343,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    },
+    {
+      "arm": "stage",
+      "inject": "503",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "failure",
+          "ms": 355.9275259999995,
+          "requests": 17,
+          "bytes": 440236,
+          "gzipBytes": 151943,
+          "assetWrites": 2,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261211-canvas-station-copy-1",
+          "newPins": 0
+        },
+        {
+          "label": "upgrade",
+          "ms": 748.7812720000002,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 158,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 300.8958899999998,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 4,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "origin-drop",
+          "ms": 485.5059829999991,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ]
+    }
+  ],
+  "race": [
+    {
+      "arm": "stage",
+      "inject": "late-mismatch",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 983.9644749999998,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 144.61283300000014,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 143.37501299999985,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "precommit": {
+        "scratch": [
+          true
+        ],
+        "stagedKeys": [
+          "/__atlas_probe_staging"
+        ],
+        "newPins": 0,
+        "hashesNew": false,
+        "versions": [
+          "20261211-canvas-station-copy-1"
+        ]
+      },
+      "raced": [
+        {
+          "token": "20261211-canvas-station-copy-1",
+          "newPins": 0,
+          "scratch": [],
+          "versions": [
+            {
+              "versions": [
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ]
+        },
+        {
+          "token": "20261211-canvas-station-copy-1",
+          "newPins": 0,
+          "scratch": [],
+          "versions": [
+            {
+              "versions": [
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "heldResponses": 2
+    },
+    {
+      "arm": "stage",
+      "inject": "late-503",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 613.2821449999992,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 117.19109500000013,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 295.56362199999967,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "precommit": {
+        "scratch": [
+          true
+        ],
+        "stagedKeys": [
+          "/__atlas_probe_staging"
+        ],
+        "newPins": 0,
+        "hashesNew": false,
+        "versions": [
+          "20261211-canvas-station-copy-1"
+        ]
+      },
+      "raced": [
+        {
+          "token": "20261211-canvas-station-copy-1",
+          "newPins": 0,
+          "scratch": [],
+          "versions": [
+            {
+              "versions": [
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ]
+        },
+        {
+          "token": "20261211-canvas-station-copy-1",
+          "newPins": 0,
+          "scratch": [],
+          "versions": [
+            {
+              "versions": [
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "heldResponses": 2
+    }
+  ],
+  "memory-clean": [
+    {
+      "arm": "stage",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 529.2656889999998,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 229.08878800000002,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 86.56518800000003,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 347736.0,
+        "maxSample": 411481,
+        "increase": 63745.0,
+        "samples": 16,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "wasm",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 346.1710700000003,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 85.65271699999994,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 64.28869799999939,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 346636.0,
+        "maxSample": 407997,
+        "increase": 61361.0,
+        "samples": 13,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "cap-4",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 431.79108499999893,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 183.83957699999883,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 167.8073370000002,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 347553.0,
+        "maxSample": 407948,
+        "increase": 60395.0,
+        "samples": 11,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "cap-4",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 314.61381999999867,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 109.26557200000025,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 78.72363799999948,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 345945.0,
+        "maxSample": 402517,
+        "increase": 56572.0,
+        "samples": 12,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "wasm",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 336.2429009999996,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 218.92320200000177,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 67.73184799999945,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 345556.0,
+        "maxSample": 411361,
+        "increase": 65805.0,
+        "samples": 13,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "stage",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 519.7603979999985,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 94.12509899999714,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 62.25343400000202,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 347172.0,
+        "maxSample": 404681,
+        "increase": 57509.0,
+        "samples": 18,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "wasm",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 339.58083500000066,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 92.19868100000167,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 65.39147200000298,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 347265.0,
+        "maxSample": 408547,
+        "increase": 61282.0,
+        "samples": 13,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "stage",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 347.6759999999995,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 169.94465599999967,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 96.25968099999955,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 346268.0,
+        "maxSample": 406157,
+        "increase": 59889.0,
+        "samples": 13,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "cap-4",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 301.6602300000013,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 120.67944200000056,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 81.23583599999984,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 347006.0,
+        "maxSample": 398227,
+        "increase": 51221.0,
+        "samples": 11,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "cap-4",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 265.8722499999967,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 101.98333799999818,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 73.36623400000099,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 347083.0,
+        "maxSample": 402537,
+        "increase": 55454.0,
+        "samples": 10,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "stage",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 287.9797729999991,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 96.55446900000243,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 91.07600399999501,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 346543.0,
+        "maxSample": 397944,
+        "increase": 51401.0,
+        "samples": 11,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "arm": "wasm",
+      "inject": "",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "upgrade",
+          "ms": 314.6809429999994,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 102.6342039999945,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 72.09439700000075,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "PssKiB": {
+        "baseline": 345382.0,
+        "maxSample": 406593,
+        "increase": 61211.0,
+        "samples": 12,
+        "processCountRange": [
+          7,
+          7
+        ]
+      }
+    }
+  ],
+  "quota": [
+    {
+      "arm": "stage",
+      "inject": "cache-write-failure",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 62,
+      "phases": [
+        {
+          "label": "failure-cache-put",
+          "ms": 262.541739,
+          "requests": 17,
+          "bytes": 449765,
+          "gzipBytes": 155225,
+          "assetWrites": 18,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261211-canvas-station-copy-1",
+          "newPins": 9
+        },
+        {
+          "label": "upgrade",
+          "ms": 345.71457199999986,
+          "requests": 14,
+          "bytes": 199258,
+          "gzipBytes": 74731,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 116.72197700000015,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 90.56367099999989,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "quota": {
+        "observed": 1,
+        "oldShellStillServed": true,
+        "remainingPartialPins": 9
+      }
+    }
+  ],
+  "quota-stock": [
+    {
+      "arm": "stock",
+      "inject": "cache-write-failure",
+      "corrupt": false,
+      "verifiedHashes": 78,
+      "reused": 0,
+      "phases": [
+        {
+          "label": "failure-cache-put",
+          "ms": 300.349829,
+          "requests": 78,
+          "bytes": 4684368,
+          "gzipBytes": 952125,
+          "assetWrites": 18,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261211-canvas-station-copy-1",
+          "newPins": 9
+        },
+        {
+          "label": "upgrade",
+          "ms": 425.2726340000004,
+          "requests": 69,
+          "bytes": 4310705,
+          "gzipBytes": 838910,
+          "assetWrites": 156,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "repeat",
+          "ms": 133.6201500000002,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        },
+        {
+          "label": "offline",
+          "ms": 138.25202700000045,
+          "requests": 0,
+          "bytes": 0,
+          "gzipBytes": 0,
+          "assetWrites": 0,
+          "fromWorker": true,
+          "scratchCount": 0,
+          "version": "20261212-shared-map-link-1",
+          "newPins": 78
+        }
+      ],
+      "quota": {
+        "observed": 1,
+        "oldShellStillServed": true,
+        "remainingPartialPins": 9
+      }
+    }
+  ],
+  "memorySummary": {
+    "cap-4": {
+      "DclMsMinMedianMax": [
+        265.87,
+        308.14,
+        431.79
+      ],
+      "PeakPssIncreaseMiBMinMedianMax": [
+        50.02,
+        54.7,
+        58.98
+      ],
+      "PeakAbsolutePssMiBMinMedianMax": [
+        388.89,
+        393.09,
+        398.39
+      ]
+    },
+    "wasm": {
+      "DclMsMinMedianMax": [
+        314.68,
+        337.91,
+        346.17
+      ],
+      "PeakPssIncreaseMiBMinMedianMax": [
+        59.78,
+        59.88,
+        64.26
+      ],
+      "PeakAbsolutePssMiBMinMedianMax": [
+        397.06,
+        398.7,
+        401.72
+      ]
+    },
+    "stage": {
+      "DclMsMinMedianMax": [
+        287.98,
+        433.72,
+        529.27
+      ],
+      "PeakPssIncreaseMiBMinMedianMax": [
+        50.2,
+        57.32,
+        62.25
+      ],
+      "PeakAbsolutePssMiBMinMedianMax": [
+        388.62,
+        395.92,
+        401.84
+      ]
+    }
+  }
+}
