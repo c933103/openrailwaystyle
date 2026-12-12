@@ -1,0 +1,18 @@
+# Browser compositor finish during Railway Atlas startup
+
+Dec 12 :40 UTC, exact application `4f2e4803469d08ae243ed7f8ce6a6d08403d1764`, packaged Chromium 156.0.8078.4 / CDP revision f842f52ef39fd97b449eb27cff414bf05a98ddce, headless SwiftShader, loopback synthetic sparse corridor, Track Counts on. All provider traffic was routed to fixtures. Eight fresh browser processes alternated enabling and omitting the Chromium compositor screenshot trace category (ABBA/BAAB); the late settled screenshot was retained in both arms.
+
+| Trace setting or control | Samples | Renderer teardown elapsed |
+| --- | ---: | ---: |
+| Continuous screenshot trace | 4 | 253–304 ms |
+| No continuous screenshot trace | 4 | 332–490 ms |
+| Static page, without Atlas | 2 | 2–3 ms |
+| Minimal one-clear WebGL page, without Atlas | 2 | 27–82 ms |
+
+The continuously captured arm contains 40–45 trace screenshot events; the other has zero, with one late screenshot copy per run. All eight application runs produced 56 fixture responses, 9,203 bytes and the same settled PNG SHA-256. Each first positive feature poll saw three rail features and one station; the pause ended before these polls, but started after the first rail protocol in all eight. This is not first-visible/presentation timing for the no-capture arm, and the interval may overlap other work. The preceding matched capture study showed some pauses before the first protocol; do not assume the ordering is invariant.
+
+The outer wait is a renderer-main task posted by Blink's `WidgetBase::Shutdown` (trace scheduling delay 1,000 ms, not its blocking duration), containing `LayerTreeHost::~LayerTreeHost` and `ProxyMain::Stop`. In all eight runs, the compositor's `FinishGLOnImplThread` occupies nearly all of the wait, with a contemporaneous long GPU scheduler task; spans are elapsed trace intervals, not additive CPU time. [Chromium main source](https://chromium.googlesource.com/chromium/src/+/main/cc/trees/proxy_main.cc#953) explicitly waits for the compositor; [the compositor implementation](https://chromium.googlesource.com/chromium/src/+/HEAD/cc/trees/proxy_impl.cc#374) finishes the raster context before signalling. These public sources describe the mechanism; exact trace build is identified above, but its public code snapshot wasn't independently fetched.
+
+Continuous screenshot tracing is not necessary for this local pause. A short version reproduces on a plain page before any Atlas code; one WebGL clear is associated with a larger wait in these four samples. This does not yet identify the expensive GPU commands, show that a single app canvas causes the wait, or generalize to Safari, hardware GPU or mobile. This wait is not tile decoding; don't select a Wasm port to fix it. Compare the same camera/inputs under an acceleration-capable browser and distinguish renderer host cross-navigation or GPU work using independently matched traces before considering changes. No product changes.
+
+Reproduce with the two harnesses saved as `scripts/profile-capture-overhead.mjs` and `scripts/profile-widget-control.mjs` in a packaged checkout of the exact app, and set CHROMIUM_EXECUTABLE to the specified executable. Run `run.sh` with the packaged checkout in its sibling `base/`, or use the script's environment variables and directory names. In the same checkout, run `node scripts/profile-widget-control.mjs <capture directory>`. `python score.py <capture directory>` produces canonical `results.json`. Off-machine raw archive SHA-256: 83477922aef3e6a9a0dc3ab57bd4c3017c10835c9526cfd1a7081c103e966255; checksum manifest included in the archive. A fresh restored archive passed every raw checksum and reproduced the summary exactly.
