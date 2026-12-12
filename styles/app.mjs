@@ -211,6 +211,7 @@ function webglAvailable() {
 }
 let useFlat = stagedFlatEntry && (explicitFlat || !webglAvailable());
 let webglStartupFailure = '';
+let webglConfirmedForURL = false;
 if (stagedFlatEntry) {
   $('flat-preview-preference').hidden=false;
   const toggle=$('disable-webgl');
@@ -633,16 +634,19 @@ function renderLegend() {
 }
 function saveSettings() {
   writeCookie(SETTINGS_COOKIE, JSON.stringify({...Object.fromEntries(SETTING_KEYS.map(key => [key, settings[key]])), attributionOpen: settings.attributionOpen}));
+  normalizeSettingsURL();
+}
+function normalizeSettingsURL() {
   const url = new URL(location.href);
   const hasSettings = SETTING_PARAMS.some(key => url.searchParams.has(key)) || url.searchParams.has('terrain3d');
   const hasView = Boolean(parseViewHash(url.hash));
   if (hasView) linkedViewHash = url.hash;
   // Normalize shared links once, not on every pan/zoom. Preserve unrelated
   // query parameters, non-map anchors and the current browser history state.
-  if (hasSettings || (hasView && !useFlat)) {
+  if (hasSettings || (hasView && webglConfirmedForURL)) {
     for (const key of SETTING_PARAMS) url.searchParams.delete(key);
     url.searchParams.delete('terrain3d');
-    if (hasView && !useFlat) url.hash = '';
+    if (hasView && webglConfirmedForURL) url.hash = '';
     history.replaceState(history.state, '', url);
   }
 }
@@ -2115,6 +2119,12 @@ async function initialize() {
       $('maplibre-css')?.removeAttribute('href');
       webglStartupFailure = 'the WebGL map could not start';
       useFlat = true;
+    }
+    // The probe and library checks do not guarantee the real map obtains
+    // a context. Keep the shared URL until construction actually succeeds.
+    if (!useFlat) {
+      webglConfirmedForURL = true;
+      normalizeSettingsURL();
     }
   }
   if (useFlat) {
