@@ -1,0 +1,646 @@
+{
+  "controls": [
+    {
+      "arm": "control-0-static",
+      "has_webgl": false,
+      "renderer": "HeadlessChrome/156.0.8078.4",
+      "stops": [
+        {
+          "duration_ms": 3.192,
+          "start_ms": 1025.191
+        }
+      ]
+    },
+    {
+      "arm": "control-1-webgl-once",
+      "has_webgl": true,
+      "renderer": "HeadlessChrome/156.0.8078.4",
+      "stops": [
+        {
+          "duration_ms": 27.114,
+          "start_ms": 1010.81
+        }
+      ]
+    },
+    {
+      "arm": "control-2-webgl-once",
+      "has_webgl": true,
+      "renderer": "HeadlessChrome/156.0.8078.4",
+      "stops": [
+        {
+          "duration_ms": 82.374,
+          "start_ms": 1010.614
+        }
+      ]
+    },
+    {
+      "arm": "control-3-static",
+      "has_webgl": false,
+      "renderer": "HeadlessChrome/156.0.8078.4",
+      "stops": [
+        {
+          "duration_ms": 1.95,
+          "start_ms": 1009.52
+        }
+      ]
+    }
+  ],
+  "full_app": [
+    {
+      "arm": "00-screenshot-omit-0",
+      "bytes": 9203,
+      "errors": [],
+      "first_feature_poll_ms": 1907.9,
+      "first_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": false,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "frame_capture_count": 45,
+      "rail_protocol_ms": 1112.7,
+      "renderer_stops": [
+        {
+          "begin_before_rail": false,
+          "begin_before_witness": true,
+          "duration_ms": 281.386,
+          "end_before_rail": false,
+          "end_before_witness": true,
+          "end_ms": 1495.157,
+          "finish_gl_spans": [
+            {
+              "duration_ms": 277.247,
+              "start_ms": 1213.914
+            }
+          ],
+          "gpu_scheduler_spans": [
+            {
+              "duration_ms": 276.09,
+              "start_ms": 1214.681
+            }
+          ],
+          "on": "CrRendererMain",
+          "start_ms": 1213.771,
+          "task": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          },
+          "thread_event_wall_ms": {
+            "Compositor": 280.92,
+            "CrGpuMain": 279.128,
+            "VizCompositorThread": 2.189
+          }
+        }
+      ],
+      "screenshot_copy_count": 46,
+      "settled_sha256": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "settled_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": true,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "station_protocol_ms": 1116,
+      "transfers": 56
+    },
+    {
+      "arm": "01-screenshot-omit-1",
+      "bytes": 9203,
+      "errors": [],
+      "first_feature_poll_ms": 1756.6,
+      "first_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": false,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "frame_capture_count": 0,
+      "rail_protocol_ms": 817.9,
+      "renderer_stops": [
+        {
+          "begin_before_rail": false,
+          "begin_before_witness": true,
+          "duration_ms": 490.166,
+          "end_before_rail": false,
+          "end_before_witness": true,
+          "end_ms": 1521.46,
+          "finish_gl_spans": [
+            {
+              "duration_ms": 485.526,
+              "start_ms": 1031.341
+            }
+          ],
+          "gpu_scheduler_spans": [
+            {
+              "duration_ms": 479.299,
+              "start_ms": 1032.665
+            }
+          ],
+          "on": "CrRendererMain",
+          "start_ms": 1031.294,
+          "task": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          },
+          "thread_event_wall_ms": {
+            "Compositor": 489.956,
+            "CrGpuMain": 480.074,
+            "VizCompositorThread": 12.552
+          }
+        }
+      ],
+      "screenshot_copy_count": 1,
+      "settled_sha256": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "settled_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": true,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "station_protocol_ms": 819.6,
+      "transfers": 56
+    },
+    {
+      "arm": "02-screenshot-omit-1",
+      "bytes": 9203,
+      "errors": [],
+      "first_feature_poll_ms": 1578.8,
+      "first_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": false,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "frame_capture_count": 0,
+      "rail_protocol_ms": 752.3,
+      "renderer_stops": [
+        {
+          "begin_before_rail": false,
+          "begin_before_witness": true,
+          "duration_ms": 420.194,
+          "end_before_rail": false,
+          "end_before_witness": true,
+          "end_ms": 1453.885,
+          "finish_gl_spans": [
+            {
+              "duration_ms": 415.768,
+              "start_ms": 1033.727
+            }
+          ],
+          "gpu_scheduler_spans": [
+            {
+              "duration_ms": 414.987,
+              "start_ms": 1033.912
+            }
+          ],
+          "on": "CrRendererMain",
+          "start_ms": 1033.691,
+          "task": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          },
+          "thread_event_wall_ms": {
+            "Compositor": 420.114,
+            "CrGpuMain": 415.696,
+            "VizCompositorThread": 1.797
+          }
+        }
+      ],
+      "screenshot_copy_count": 1,
+      "settled_sha256": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "settled_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": true,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "station_protocol_ms": 753.8,
+      "transfers": 56
+    },
+    {
+      "arm": "03-screenshot-omit-0",
+      "bytes": 9203,
+      "errors": [],
+      "first_feature_poll_ms": 1581,
+      "first_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": false,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "frame_capture_count": 43,
+      "rail_protocol_ms": 844.4,
+      "renderer_stops": [
+        {
+          "begin_before_rail": false,
+          "begin_before_witness": true,
+          "duration_ms": 303.581,
+          "end_before_rail": false,
+          "end_before_witness": true,
+          "end_ms": 1339.815,
+          "finish_gl_spans": [
+            {
+              "duration_ms": 298.52,
+              "start_ms": 1036.269
+            }
+          ],
+          "gpu_scheduler_spans": [
+            {
+              "duration_ms": 294.505,
+              "start_ms": 1036.598
+            }
+          ],
+          "on": "CrRendererMain",
+          "start_ms": 1036.234,
+          "task": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          },
+          "thread_event_wall_ms": {
+            "Compositor": 303.542,
+            "CrGpuMain": 294.853,
+            "VizCompositorThread": 1.802
+          }
+        }
+      ],
+      "screenshot_copy_count": 44,
+      "settled_sha256": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "settled_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": true,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "station_protocol_ms": 846.3,
+      "transfers": 56
+    },
+    {
+      "arm": "04-screenshot-omit-1",
+      "bytes": 9203,
+      "errors": [],
+      "first_feature_poll_ms": 1528.6,
+      "first_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": false,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "frame_capture_count": 0,
+      "rail_protocol_ms": 739.9,
+      "renderer_stops": [
+        {
+          "begin_before_rail": false,
+          "begin_before_witness": true,
+          "duration_ms": 389.628,
+          "end_before_rail": false,
+          "end_before_witness": true,
+          "end_ms": 1424.297,
+          "finish_gl_spans": [
+            {
+              "duration_ms": 387.581,
+              "start_ms": 1034.72
+            }
+          ],
+          "gpu_scheduler_spans": [
+            {
+              "duration_ms": 385.493,
+              "start_ms": 1034.95
+            }
+          ],
+          "on": "CrRendererMain",
+          "start_ms": 1034.669,
+          "task": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          },
+          "thread_event_wall_ms": {
+            "Compositor": 389.589,
+            "CrGpuMain": 386.324,
+            "VizCompositorThread": 1.275
+          }
+        }
+      ],
+      "screenshot_copy_count": 1,
+      "settled_sha256": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "settled_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": true,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "station_protocol_ms": 741.4,
+      "transfers": 56
+    },
+    {
+      "arm": "05-screenshot-omit-0",
+      "bytes": 9203,
+      "errors": [],
+      "first_feature_poll_ms": 1657.5,
+      "first_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": false,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "frame_capture_count": 40,
+      "rail_protocol_ms": 964.1,
+      "renderer_stops": [
+        {
+          "begin_before_rail": false,
+          "begin_before_witness": true,
+          "duration_ms": 296.858,
+          "end_before_rail": false,
+          "end_before_witness": true,
+          "end_ms": 1332.993,
+          "finish_gl_spans": [
+            {
+              "duration_ms": 295.967,
+              "start_ms": 1036.177
+            }
+          ],
+          "gpu_scheduler_spans": [
+            {
+              "duration_ms": 2.005,
+              "start_ms": 1036.993
+            },
+            {
+              "duration_ms": 292.351,
+              "start_ms": 1039.386
+            }
+          ],
+          "on": "CrRendererMain",
+          "start_ms": 1036.135,
+          "task": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          },
+          "thread_event_wall_ms": {
+            "Compositor": 296.796,
+            "CrGpuMain": 295.773,
+            "VizCompositorThread": 1.606
+          }
+        }
+      ],
+      "screenshot_copy_count": 41,
+      "settled_sha256": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "settled_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": true,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "station_protocol_ms": 965.6,
+      "transfers": 56
+    },
+    {
+      "arm": "06-screenshot-omit-0",
+      "bytes": 9203,
+      "errors": [],
+      "first_feature_poll_ms": 1638.9,
+      "first_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": false,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "frame_capture_count": 40,
+      "rail_protocol_ms": 990.9,
+      "renderer_stops": [
+        {
+          "begin_before_rail": false,
+          "begin_before_witness": true,
+          "duration_ms": 253.403,
+          "end_before_rail": false,
+          "end_before_witness": true,
+          "end_ms": 1300.204,
+          "finish_gl_spans": [
+            {
+              "duration_ms": 252.264,
+              "start_ms": 1046.844
+            }
+          ],
+          "gpu_scheduler_spans": [
+            {
+              "duration_ms": 250.571,
+              "start_ms": 1048.316
+            }
+          ],
+          "on": "CrRendererMain",
+          "start_ms": 1046.801,
+          "task": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          },
+          "thread_event_wall_ms": {
+            "Compositor": 253.343,
+            "CrGpuMain": 252.316,
+            "VizCompositorThread": 1.476
+          }
+        }
+      ],
+      "screenshot_copy_count": 42,
+      "settled_sha256": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "settled_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": true,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "station_protocol_ms": 992.6,
+      "transfers": 56
+    },
+    {
+      "arm": "07-screenshot-omit-1",
+      "bytes": 9203,
+      "errors": [],
+      "first_feature_poll_ms": 1623,
+      "first_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": false,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "frame_capture_count": 0,
+      "rail_protocol_ms": 804,
+      "renderer_stops": [
+        {
+          "begin_before_rail": false,
+          "begin_before_witness": true,
+          "duration_ms": 331.638,
+          "end_before_rail": false,
+          "end_before_witness": true,
+          "end_ms": 1361.426,
+          "finish_gl_spans": [
+            {
+              "duration_ms": 327.469,
+              "start_ms": 1029.827
+            }
+          ],
+          "gpu_scheduler_spans": [
+            {
+              "duration_ms": 326.934,
+              "start_ms": 1030.045
+            }
+          ],
+          "on": "CrRendererMain",
+          "start_ms": 1029.788,
+          "task": {
+            "chrome_task_annotator": {
+              "delay_policy": "FLEXIBLE_NO_SOONER",
+              "task_delay_us": 1000000
+            },
+            "src_file": "third_party/blink/renderer/platform/widget/widget_base.cc",
+            "src_func": "Shutdown",
+            "src_line": 341
+          },
+          "thread_event_wall_ms": {
+            "Compositor": 329.666,
+            "CrGpuMain": 327.483,
+            "VizCompositorThread": 1.207
+          }
+        }
+      ],
+      "screenshot_copy_count": 1,
+      "settled_sha256": "d4a20be3bdc5773ac1907236779689db093767468dea4045f70e3e38e41a721b",
+      "settled_witness": {
+        "centre": {
+          "lat": 46.375,
+          "lng": 31.25
+        },
+        "isMoving": false,
+        "rail": 3,
+        "station": 1,
+        "tilesLoaded": true,
+        "tokyo": true,
+        "zoom": 15.15
+      },
+      "station_protocol_ms": 805.7,
+      "transfers": 56
+    }
+  ]
+}
