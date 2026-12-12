@@ -1,0 +1,7 @@
+# Deliver the station-label fix to returning Canvas users
+The old and new builds have different Canvas renderer bytes. A known shell version deliberately serves cached versioned bytes first; the ordinary release token, not a new worker/cache algorithm, distinguishes this bundle. Every first-party version literal matches the new HTML release. The underlying stock worker is byte-for-byte unchanged.
+
+Build main 21d8d90c81a824c79247cf891499bf95eff6bf18 and this change with the locked dependencies. Set CHROMIUM_EXECUTABLE to Chromium 156 and run `node verification/atlas-591/canvas-release/offline-probe.mjs /path/main/styles /path/candidate/styles output.json`.
+The full application, classic dedicated track worker and existing service worker use one loopback origin. No public tile source is queried. Inject 503 for the new required Canvas JS. The saved complete old app opens and its dedicated worker responds. Clear the fault, navigate again, then go browser-offline. An older open tab and a new visit both continue using their own bundle and native track workers. The result checks exact Canvas bundle bytes; actual map content is a separate witness in the mounted Canvas regression. This does not cover whole-origin eviction, Safari/physical devices or the still-unresolved station position and WebGL paths.
+
+`tests/sw-install.test.mjs` adds the failure + retry + offline old/new test. It fails the new-version gate on the exact prior source, so a changed bundle cannot reuse the last production token unnoticed.
