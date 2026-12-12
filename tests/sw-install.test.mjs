@@ -1327,3 +1327,28 @@ test('station world-copy fix is available to returning and offline Canvas users'
  assert.equal(await(await next.request(path+'?v='+version)).text(),after);
  assert.equal(await(await next.request(path+'?v='+previous)).text(),before);
 });
+
+for (const canvasEntry of [false, true]) test(`shared-map-link update reaches returning ${canvasEntry ? 'Canvas' : 'WebGL'} shells`, async () => {
+  const previous = '20261211-canvas-station-copy-1';
+  const root = new URL('../styles/', import.meta.url);
+  const page = readFileSync(new URL('index.html', root), 'utf8');
+  const version = page.match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1];
+  assert.ok(version);
+  const key = new URL('app.mjs', scope).pathname;
+  const previousApp = '/* previous checkout with early shared-link removal */';
+  const currentApp = readFileSync(new URL('app.mjs', root), 'utf8');
+  const old = startWorker({version: previous, assetBodies: new Map([[key, previousApp]]), canvasEntry, rejectExternal: true});
+  await bounded(old.lifecycle('install'));
+  await old.lifecycle('activate');
+  const worker = startWorker({version, stores: old.stores, assetBodies: new Map([[key, currentApp]]), canvasEntry, rejectExternal: true});
+  await bounded(worker.request('./', true));
+  assert.equal((await (await worker.request('app.mjs?v=' + version)).text()) === currentApp, true,
+    'a returning online visit must serve the new shared-link application bytes');
+  worker.setOffline();
+  assert.equal((await (await worker.request('app.mjs?v=' + version)).text()) === currentApp, true,
+    'a repeat offline visit keeps the complete new application');
+  assert.equal(await (await worker.request('app.mjs?v=' + previous)).text(), previousApp,
+    'previously open tabs retain the matching prior version');
+  assert.deepEqual(await worker.stores.get(`atlas-shell-${generation}`).get(scope + '__versions').clone().json(), [version, previous]);
+  assert.ok(worker.requests.every(url => new URL(url).origin === new URL(scope).origin));
+});
