@@ -703,6 +703,9 @@ jobs:
       - name: Verify indexed search in Firefox Canvas
         if: contains(matrix.checks, 'check-station-search-index-browser.mjs')
         run: node scripts/check-station-search-index-browser.mjs --firefox
+      - name: Verify healthy midzoom station dots in Chromium WebGL
+        if: contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
+        run: node scripts/check-station-viewport-growth-browser.mjs --healthy-midzoom
       - name: Verify shared station sizing in Firefox Canvas at 2×
         if: contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
         env:

@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261209-viewport-station-reconcile-2';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261212-station-density-1';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;

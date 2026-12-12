@@ -1,4 +1,4 @@
-import {STATION_GROWTH_LAYERS,GROWTH_HALO,stationGrowthIdentity,viewportStationGrowth} from './station-viewport-growth.mjs';
+import {STATION_GROWTH_LAYERS,GROWTH_HALO,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs';
 import {latest, normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
 import {drawFlatRasterLayer} from './flat-raster.mjs';
 import {flatReliefPaint} from './flat-relief.mjs';

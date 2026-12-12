@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {nextStationGrowth,stationGrowthIdentity,viewportStationGrowth,GROWTH_MAX} from '../styles/station-viewport-growth.mjs';
+import {nextStationGrowth,stationGrowthIdentity,viewportStationGrowth,GROWTH_MAX} from '../styles/map-model.mjs';
 import {createStationViewPaint,measureWebglStationGrowth} from '../styles/station-world.mjs';
 
 const p=(id,x,y=100)=>({id,x,y}), W=400,H=250, g=(pts,opts)=>viewportStationGrowth(pts,W,H,opts);

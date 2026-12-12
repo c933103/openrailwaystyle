@@ -1,4 +1,4 @@
-import {nextStationGrowth} from './station-viewport-growth.mjs';
+import {nextStationGrowth} from './map-model.mjs';
 import {flatKeyboardPan} from './keyboard-pan.mjs';
 import {isNeutralRailReference} from './railway-visibility.mjs';
 import {flatRailReferenceClip} from './flat-rail-reference.mjs';
