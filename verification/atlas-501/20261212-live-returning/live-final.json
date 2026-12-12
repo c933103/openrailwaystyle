@@ -1,0 +1,53 @@
+{
+  "seen": {
+    "permitted": 2,
+    "blocked": 14
+  },
+  "oldAppSha256": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+  "liveAppSha256": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965",
+  "cases": [
+    {
+      "mode": "late-webgl",
+      "responseFromWorker": true,
+      "documentUrl": "https://10671435.xyz/?testMarker=keep#14/46.375/31.25",
+      "token": "20261212-shared-map-link-1",
+      "center": "31.25,46.37499999999999",
+      "checks": [
+        [
+          false,
+          true
+        ],
+        [
+          true,
+          false
+        ],
+        [
+          true,
+          false
+        ]
+      ],
+      "versions": [
+        "20261212-shared-map-link-1",
+        "20261211-canvas-station-copy-1"
+      ],
+      "oldPinned": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+      "newPinned": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965",
+      "pass": true
+    },
+    {
+      "mode": "explicit-canvas",
+      "responseFromWorker": true,
+      "documentUrl": "https://10671435.xyz/?testMarker=keep#14/46.375/31.25",
+      "token": "20261212-shared-map-link-1",
+      "center": "31.25,46.37499999999999",
+      "checks": [],
+      "versions": [
+        "20261212-shared-map-link-1",
+        "20261211-canvas-station-copy-1"
+      ],
+      "oldPinned": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+      "newPinned": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965",
+      "pass": true
+    }
+  ]
+}
