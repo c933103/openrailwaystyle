@@ -1376,3 +1376,24 @@ for (const canvasEntry of [false,true]) test(`station density uses required mode
  assert.match(installed,/export function viewportStationGrowth\(/);
  assert.equal(await (await next.request(modelPath+'?v='+previous)).text(),priorModel);
 });
+
+test('a Canvas station-script update serves the new renderer and preserves the older offline tab',async()=>{
+  const previous='20261212-station-density-1';
+  const root=new URL('../styles/',import.meta.url);
+  const html=readFileSync(new URL('index.html',root),'utf8');
+  const version=html.match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1];
+  assert.ok(version&&version!==previous,'a changed compiled renderer must have a new immutable shell version');
+  const asset='vendor/flat-browser.js', url=new URL(asset,scope).pathname;
+  const before='export const renderer = "combined station label box";';
+  const after='export const renderer = "station-relative script anchor";';
+  const old=startWorker({version:previous,canvasEntry:true,assetBodies:new Map([[url,before]]),rejectExternal:true});
+  await bounded(old.lifecycle('install'));await old.lifecycle('activate');
+  const failed=startWorker({version,stores:old.stores,canvasEntry:true,fail:asset,rejectExternal:true});
+  assert.match(await(await bounded(failed.request('./',true))).text(),new RegExp('app\\.mjs\\?v='+previous));
+  const next=startWorker({version,stores:old.stores,canvasEntry:true,assetBodies:new Map([[url,after]]),rejectExternal:true});
+  assert.match(await(await bounded(next.request('./',true))).text(),new RegExp('app\\.mjs\\?v='+version));
+  next.setOffline();
+  assert.equal(await(await next.request(asset+'?v='+version)).text(),after);
+  assert.equal(await(await next.request(asset+'?v='+previous)).text(),before);
+  assert.ok(next.requests.every(u=>new URL(u).origin===new URL(scope).origin));
+});

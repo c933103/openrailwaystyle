@@ -1,0 +1,610 @@
+[
+  {
+    "anchor": "bottom",
+    "test": "vert only",
+    "draws": 1,
+    "count": 217,
+    "relativeInk": [
+      -6,
+      -52,
+      9,
+      -10
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        -52.416664123535156
+      ]
+    ],
+    "hitCount": 1
+  },
+  {
+    "anchor": "bottom",
+    "test": "inline short",
+    "draws": 1,
+    "count": 217,
+    "relativeInk": [
+      -6,
+      -52,
+      9,
+      -10
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        -52.416664123535156
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "bottom",
+    "test": "inline long",
+    "draws": 1,
+    "count": 217,
+    "relativeInk": [
+      -6,
+      -52,
+      9,
+      -10
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        -52.416664123535156
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "bottom",
+    "test": "inline reverse",
+    "draws": 1,
+    "count": 217,
+    "relativeInk": [
+      -6,
+      -52,
+      9,
+      -10
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        -52.416664123535156
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "bottom",
+    "test": "row short",
+    "draws": 1,
+    "count": 217,
+    "relativeInk": [
+      -6,
+      -52,
+      9,
+      -10
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        -52.416664123535156
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "bottom",
+    "test": "row long",
+    "draws": 1,
+    "count": 217,
+    "relativeInk": [
+      -6,
+      -52,
+      9,
+      -10
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        -52.416664123535156
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "bottom",
+    "test": "row reverse",
+    "draws": 1,
+    "count": 217,
+    "relativeInk": [
+      -6,
+      -52,
+      9,
+      -10
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        -52.416664123535156
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "bottom",
+    "test": "extra horizontal row",
+    "draws": 1,
+    "count": 217,
+    "relativeInk": [
+      -6,
+      -52,
+      9,
+      -10
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        -52.416664123535156
+      ]
+    ],
+    "hitCount": 3
+  },
+  {
+    "anchor": "top",
+    "test": "vert only",
+    "draws": 1,
+    "count": 219,
+    "relativeInk": [
+      -6,
+      9,
+      9,
+      51
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        8
+      ]
+    ],
+    "hitCount": 1
+  },
+  {
+    "anchor": "top",
+    "test": "inline short",
+    "draws": 1,
+    "count": 219,
+    "relativeInk": [
+      -6,
+      9,
+      9,
+      51
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        8
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "top",
+    "test": "inline long",
+    "draws": 1,
+    "count": 219,
+    "relativeInk": [
+      -6,
+      9,
+      9,
+      51
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        8
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "top",
+    "test": "inline reverse",
+    "draws": 1,
+    "count": 219,
+    "relativeInk": [
+      -6,
+      9,
+      9,
+      51
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        8
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "top",
+    "test": "row short",
+    "draws": 1,
+    "count": 219,
+    "relativeInk": [
+      -6,
+      9,
+      9,
+      51
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        8
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "top",
+    "test": "row long",
+    "draws": 1,
+    "count": 219,
+    "relativeInk": [
+      -6,
+      9,
+      9,
+      51
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        8
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "top",
+    "test": "row reverse",
+    "draws": 1,
+    "count": 219,
+    "relativeInk": [
+      -6,
+      9,
+      9,
+      51
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        8
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "top",
+    "test": "extra horizontal row",
+    "draws": 1,
+    "count": 219,
+    "relativeInk": [
+      -6,
+      9,
+      9,
+      51
+    ],
+    "relativeOrigin": [
+      [
+        -0.674285888671875,
+        8
+      ]
+    ],
+    "hitCount": 3
+  },
+  {
+    "anchor": "left",
+    "test": "vert only",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      14,
+      -21,
+      29,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        20,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 1
+  },
+  {
+    "anchor": "left",
+    "test": "inline short",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      14,
+      -21,
+      29,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        20,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "left",
+    "test": "inline long",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      14,
+      -21,
+      29,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        20,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "left",
+    "test": "inline reverse",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      14,
+      -21,
+      29,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        20,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "left",
+    "test": "row short",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      14,
+      -21,
+      29,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        20,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "left",
+    "test": "row long",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      14,
+      -21,
+      29,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        20,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "left",
+    "test": "row reverse",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      14,
+      -21,
+      29,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        20,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "left",
+    "test": "extra horizontal row",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      14,
+      -21,
+      29,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        20,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 3
+  },
+  {
+    "anchor": "right",
+    "test": "vert only",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      -27,
+      -21,
+      -12,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        -21.34857177734375,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 1
+  },
+  {
+    "anchor": "right",
+    "test": "inline short",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      -27,
+      -21,
+      -12,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        -21.34857177734375,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "right",
+    "test": "inline long",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      -27,
+      -21,
+      -12,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        -21.34857177734375,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "right",
+    "test": "inline reverse",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      -27,
+      -21,
+      -12,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        -21.34857177734375,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "right",
+    "test": "row short",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      -27,
+      -21,
+      -12,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        -21.34857177734375,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "right",
+    "test": "row long",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      -27,
+      -21,
+      -12,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        -21.34857177734375,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "right",
+    "test": "row reverse",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      -27,
+      -21,
+      -12,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        -21.34857177734375,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 2
+  },
+  {
+    "anchor": "right",
+    "test": "extra horizontal row",
+    "draws": 1,
+    "count": 213,
+    "relativeInk": [
+      -27,
+      -21,
+      -12,
+      20
+    ],
+    "relativeOrigin": [
+      [
+        -21.34857177734375,
+        -22.208328247070312
+      ]
+    ],
+    "hitCount": 3
+  }
+]
