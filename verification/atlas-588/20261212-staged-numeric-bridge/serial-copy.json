@@ -1,0 +1,122 @@
+{
+  "browser": "156.0.8078.4",
+  "inputs": {
+    "old": {
+      "token": "20261210-globe-angle-1",
+      "bundle": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+      "worker": "26f89b12b64af44f044b486011fa21b9cb88c4b40e8dd877bbdcd05e2ce30d3e"
+    },
+    "new": {
+      "token": "20261212-station-density-1",
+      "bundle": "957a36883270c19cf31222fcabf0a450e630300ddd43831d45c4bddfef469b24",
+      "worker": "daf6b42ff5bbb2ea034897adcf047283a688e240a5d621235f1858775349863e"
+    }
+  },
+  "variant": true,
+  "gzip": true,
+  "failure": {
+    "kind": "copy",
+    "corruptedResponses": 0,
+    "order": {
+      "ending": "redundant",
+      "previousControls": true,
+      "root": false,
+      "partialKeys": 6,
+      "caches": [
+        "atlas-shell-130",
+        "atlas-shell-stage-unpublished",
+        "atlas-pwa2-stage-unpublished",
+        "atlas-shell-131"
+      ]
+    },
+    "fallback": {
+      "scriptToken": "20261210-globe-angle-1",
+      "bundle": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+      "status": 200,
+      "workerId": "fixture-native",
+      "workerResult": true
+    }
+  },
+  "transfer": {
+    "requests": 24,
+    "bytes": 455594,
+    "representation": 1306225,
+    "paths": [
+      "app.mjs",
+      "bathymetry.mjs",
+      "cjk-font.mjs",
+      "departures-ui.mjs",
+      "elevation.mjs",
+      "energy-network.mjs",
+      "feature-inspector.mjs",
+      "imagery.mjs",
+      "layer-semantics.mjs",
+      "legend-ui.mjs",
+      "map-controls.mjs",
+      "map-model.mjs",
+      "soviet-topo.mjs",
+      "station-fallback.mjs",
+      "station-search-reader.mjs",
+      "station-world.mjs",
+      "status-ui.mjs",
+      "terrain-3d.mjs",
+      "vendor/dem-worker.js",
+      "vendor/depth-worker.js",
+      "vendor/flat-browser.js",
+      "vendor/terrain-3d-worker.js",
+      "vendor/tile-labels.js",
+      "vendor/track-worker.js"
+    ],
+    "scriptBytes": 11983
+  },
+  "bridged": {
+    "root": true,
+    "app": true,
+    "alias": true,
+    "reuseEncoding": null
+  },
+  "before": [
+    "atlas-shell-130",
+    "atlas-shell-stage-unpublished",
+    "atlas-pwa2-stage-unpublished"
+  ],
+  "afterUpgrade": [
+    "atlas-pwa2-stage-unpublished",
+    "atlas-shell-131"
+  ],
+  "afterRollback": [
+    "atlas-pwa2-stage-unpublished",
+    "atlas-shell-130"
+  ],
+  "first": {
+    "scriptToken": "20261210-globe-angle-1",
+    "bundle": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  },
+  "upgraded": {
+    "scriptToken": "20261212-station-density-1",
+    "bundle": "957a36883270c19cf31222fcabf0a450e630300ddd43831d45c4bddfef469b24",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  },
+  "retainedBy131": {
+    "status": 200,
+    "hash": "d044e0659a7df0cd20cbed751f9b6db957bc8927d4807eaa0ae79c02c3efaf68",
+    "worker": true
+  },
+  "retainedBy130": {
+    "status": 200,
+    "hash": "eccd546be959cc9d78bbf8c6b656f0a8a2cc48b53a857846b71fd31d913dd828",
+    "worker": true
+  },
+  "offlineRollback": {
+    "scriptToken": "20261210-globe-angle-1",
+    "bundle": "3b7f99a6417e9fa132044fec9b2ee30ce4f75f1980165e87ed3d27f5c69e58c6",
+    "status": 200,
+    "workerId": "fixture-native",
+    "workerResult": true
+  }
+}
