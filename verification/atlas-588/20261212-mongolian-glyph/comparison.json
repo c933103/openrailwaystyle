@@ -1,0 +1,152 @@
+{
+  "chromium": {
+    "engine": "156.0.8078.4",
+    "fixture": "35a431c9048f9ae7dd248ec075bc975a501dda32ee8f7f756168d8d0733a15b5",
+    "cases": [
+      {
+        "range": "0x1800",
+        "arms": [
+          {
+            "n": 8,
+            "median": 9.8,
+            "minimum": 8.599999994039536,
+            "maximum": 13.5,
+            "actualDraws": 177,
+            "glyphs": 171,
+            "digest": "cf8f6feead588f8856ae8b2ebf397a8842feadee125e0060398297eb90ac7c4b"
+          },
+          {
+            "n": 8,
+            "median": 9.3,
+            "minimum": 8.700000002980232,
+            "maximum": 10.799999997019768,
+            "actualDraws": 177,
+            "glyphs": 171,
+            "digest": "cf8f6feead588f8856ae8b2ebf397a8842feadee125e0060398297eb90ac7c4b"
+          }
+        ]
+      },
+      {
+        "range": "0xf0000",
+        "arms": [
+          {
+            "n": 8,
+            "median": 24.45,
+            "minimum": 22.799999997019768,
+            "maximum": 28.599999994039536,
+            "actualDraws": 449,
+            "glyphs": 256,
+            "digest": "64740b00ecca27e8a2a465f8be9e226856489aebffdc9d6008915d2a1163075a"
+          },
+          {
+            "n": 8,
+            "median": 16.1,
+            "minimum": 14.700000002980232,
+            "maximum": 17.299999997019768,
+            "actualDraws": 257,
+            "glyphs": 256,
+            "digest": "64740b00ecca27e8a2a465f8be9e226856489aebffdc9d6008915d2a1163075a"
+          }
+        ]
+      },
+      {
+        "range": "0xf0300",
+        "arms": [
+          {
+            "n": 8,
+            "median": 29.85,
+            "minimum": 28.099999994039536,
+            "maximum": 34.79999999701977,
+            "actualDraws": 513,
+            "glyphs": 256,
+            "digest": "c5086a84c16342fc849fe4121df2579485a8ddac703d747df40195a5441dbbd9"
+          },
+          {
+            "n": 8,
+            "median": 17.3,
+            "minimum": 15.700000002980232,
+            "maximum": 19.400000005960464,
+            "actualDraws": 273,
+            "glyphs": 256,
+            "digest": "c5086a84c16342fc849fe4121df2579485a8ddac703d747df40195a5441dbbd9"
+          }
+        ]
+      }
+    ]
+  },
+  "firefox": {
+    "engine": "157.0",
+    "fixture": "35a431c9048f9ae7dd248ec075bc975a501dda32ee8f7f756168d8d0733a15b5",
+    "cases": [
+      {
+        "range": "0x1800",
+        "arms": [
+          {
+            "n": 8,
+            "median": 12.0,
+            "minimum": 11,
+            "maximum": 14,
+            "actualDraws": 177,
+            "glyphs": 171,
+            "digest": "3282f64f71ba18d6e8ac3edd05c2624e270dc9a3dd97b2789f50b68a24f39035"
+          },
+          {
+            "n": 8,
+            "median": 11.5,
+            "minimum": 9,
+            "maximum": 13,
+            "actualDraws": 177,
+            "glyphs": 171,
+            "digest": "3282f64f71ba18d6e8ac3edd05c2624e270dc9a3dd97b2789f50b68a24f39035"
+          }
+        ]
+      },
+      {
+        "range": "0xf0000",
+        "arms": [
+          {
+            "n": 8,
+            "median": 28.5,
+            "minimum": 27,
+            "maximum": 35,
+            "actualDraws": 449,
+            "glyphs": 256,
+            "digest": "93bc6f2d827ab25cbae876161f21995efb30e6023636791a2a251996325db76e"
+          },
+          {
+            "n": 8,
+            "median": 18.5,
+            "minimum": 17,
+            "maximum": 20,
+            "actualDraws": 257,
+            "glyphs": 256,
+            "digest": "93bc6f2d827ab25cbae876161f21995efb30e6023636791a2a251996325db76e"
+          }
+        ]
+      },
+      {
+        "range": "0xf0300",
+        "arms": [
+          {
+            "n": 8,
+            "median": 31.0,
+            "minimum": 29,
+            "maximum": 56,
+            "actualDraws": 513,
+            "glyphs": 256,
+            "digest": "391bc3cd25eecd4f5ebbb7f7bf788aedd52d9847d55ec21be2a48fa9326d071a"
+          },
+          {
+            "n": 8,
+            "median": 21.0,
+            "minimum": 18,
+            "maximum": 27,
+            "actualDraws": 273,
+            "glyphs": 256,
+            "digest": "391bc3cd25eecd4f5ebbb7f7bf788aedd52d9847d55ec21be2a48fa9326d071a"
+          }
+        ]
+      }
+    ]
+  }
+}
