@@ -1,0 +1,386 @@
+[
+  {
+    "renderer": "webgl",
+    "inject": false,
+    "oldToken": "20261211-canvas-station-copy-1",
+    "newToken": "20261212-shared-map-link-1",
+    "steps": [
+      {
+        "label": "upgrade",
+        "ms": 431.7469030000002,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": ""
+        },
+        "requests": 78,
+        "successful": 78,
+        "bytes": 4684368
+      },
+      {
+        "label": "repeat",
+        "ms": 225.040211,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": ""
+        },
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0
+      },
+      {
+        "label": "offline",
+        "ms": 312.41947999999957,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": ""
+        },
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0
+      }
+    ],
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096"
+  },
+  {
+    "renderer": "canvas",
+    "inject": false,
+    "oldToken": "20261211-canvas-station-copy-1",
+    "newToken": "20261212-shared-map-link-1",
+    "steps": [
+      {
+        "label": "upgrade",
+        "ms": 312.00979000000007,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": "#11/35.68/139.76"
+        },
+        "requests": 78,
+        "successful": 78,
+        "bytes": 4684368
+      },
+      {
+        "label": "repeat",
+        "ms": 92.76054699999986,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": "#11/35.68/139.76"
+        },
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0
+      },
+      {
+        "label": "offline",
+        "ms": 75.53460900000027,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": "#11/35.68/139.76"
+        },
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0
+      }
+    ],
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096"
+  },
+  {
+    "renderer": "canvas",
+    "inject": true,
+    "oldToken": "20261211-canvas-station-copy-1",
+    "newToken": "20261212-shared-map-link-1",
+    "steps": [
+      {
+        "label": "failure",
+        "ms": 194.0748569999996,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261211-canvas-station-copy-1",
+          "versions": [
+            {
+              "versions": [
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": null
+          },
+          "controlled": true,
+          "hash": "#11/35.68/139.76"
+        },
+        "requests": 78,
+        "successful": 77,
+        "bytes": 4674839
+      },
+      {
+        "label": "upgrade",
+        "ms": 484.7106240000003,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": "#11/35.68/139.76"
+        },
+        "requests": 78,
+        "successful": 78,
+        "bytes": 4684368
+      },
+      {
+        "label": "repeat",
+        "ms": 382.3281989999996,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": "#11/35.68/139.76"
+        },
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0
+      },
+      {
+        "label": "offline",
+        "ms": 277.39048100000036,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": "#11/35.68/139.76"
+        },
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0
+      }
+    ],
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096"
+  },
+  {
+    "renderer": "webgl",
+    "inject": true,
+    "oldToken": "20261211-canvas-station-copy-1",
+    "newToken": "20261212-shared-map-link-1",
+    "steps": [
+      {
+        "label": "failure",
+        "ms": 354.4837729999999,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261211-canvas-station-copy-1",
+          "versions": [
+            {
+              "versions": [
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": null
+          },
+          "controlled": true,
+          "hash": ""
+        },
+        "requests": 78,
+        "successful": 77,
+        "bytes": 4674839
+      },
+      {
+        "label": "upgrade",
+        "ms": 601.4422489999997,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": ""
+        },
+        "requests": 78,
+        "successful": 78,
+        "bytes": 4684368
+      },
+      {
+        "label": "repeat",
+        "ms": 146.71589800000038,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": ""
+        },
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0
+      },
+      {
+        "label": "offline",
+        "ms": 250.32600600000114,
+        "fromWorker": true,
+        "effective": {
+          "token": "20261212-shared-map-link-1",
+          "versions": [
+            {
+              "versions": [
+                "20261212-shared-map-link-1",
+                "20261211-canvas-station-copy-1"
+              ]
+            }
+          ],
+          "hashes": {
+            "20261211-canvas-station-copy-1": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096",
+            "20261212-shared-map-link-1": "2f452bcb902b8fb3d17fd6d9278a8d8e3ae296610858596f7eaad607acc52965"
+          },
+          "controlled": true,
+          "hash": ""
+        },
+        "requests": 0,
+        "successful": 0,
+        "bytes": 0
+      }
+    ],
+    "oldTabHash": "9974ed1b19f4f486c75f064dc98b6dd8fd4db9bd669e9aab6c5429deae2fb096"
+  }
+]
