@@ -1,0 +1,36 @@
+name: Check separate-source station label handoff in Atlas
+on:
+  push:
+    branches: ['verification/atlas-591-full-app-handoff-20261213']
+    paths: ['.github/workflows/station-full-app-handoff.yml', 'verification/atlas-591/20261213-full-app-handoff/**']
+permissions:
+  contents: read
+jobs:
+  check-native-alias-paint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.x'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Compare pixels with separate curated/provider station sources
+        run: |
+          mkdir -p label-evidence
+          git rev-parse HEAD HEAD^{tree} > label-evidence/revision.txt
+          status=0
+          for variant in base unguarded guarded; do
+            ATLAS_VARIANT="$variant" node verification/atlas-591/20261213-full-app-handoff/full-app.mjs || status=1
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: full-app-handoff
+          path: label-evidence/
