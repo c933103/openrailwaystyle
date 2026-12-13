@@ -1,0 +1,106 @@
+{
+  "base-edge": {
+    "painted": 6,
+    "markerPixels": 41,
+    "inkAt2And3": [
+      0,
+      754
+    ]
+  },
+  "edge": {
+    "painted": 7,
+    "markerPixels": 41,
+    "inkAt2And3": [
+      761,
+      754
+    ]
+  },
+  "base-right": {
+    "painted": 6,
+    "markerPixels": 41,
+    "inkAt2And3": [
+      791,
+      0
+    ]
+  },
+  "right": {
+    "painted": 7,
+    "markerPixels": 41,
+    "inkAt2And3": [
+      791,
+      759
+    ]
+  },
+  "base-center": {
+    "painted": 7,
+    "markerPixels": 41,
+    "inkAt2And3": [
+      791,
+      754
+    ]
+  },
+  "center": {
+    "painted": 7,
+    "markerPixels": 41,
+    "inkAt2And3": [
+      791,
+      754
+    ]
+  },
+  "ffbase-edge": {
+    "painted": 6,
+    "markerPixels": 40,
+    "inkAt2And3": [
+      0,
+      650
+    ]
+  },
+  "ffedge": {
+    "painted": 7,
+    "markerPixels": 40,
+    "inkAt2And3": [
+      660,
+      650
+    ]
+  },
+  "ffbase-right": {
+    "painted": 6,
+    "markerPixels": 40,
+    "inkAt2And3": [
+      664,
+      0
+    ]
+  },
+  "ffright": {
+    "painted": 7,
+    "markerPixels": 40,
+    "inkAt2And3": [
+      664,
+      664
+    ]
+  },
+  "ffbase-center": {
+    "painted": 7,
+    "markerPixels": 40,
+    "inkAt2And3": [
+      664,
+      650
+    ]
+  },
+  "ffcenter": {
+    "painted": 7,
+    "markerPixels": 40,
+    "inkAt2And3": [
+      664,
+      650
+    ]
+  },
+  "near": {
+    "painted": 4,
+    "markerPixels": 41,
+    "inkAt2And3": [
+      0,
+      754
+    ]
+  }
+}
