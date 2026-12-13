@@ -1,0 +1,186 @@
+{
+  "punct": {
+    "previousCandidateDeltaCssPx": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        27.08053,
+        0.12157
+      ],
+      [
+        0.0,
+        24.0
+      ],
+      [
+        -30.32106,
+        -12.18922
+      ],
+      [
+        0.0,
+        48.0
+      ]
+    ],
+    "sharedSpanOnlyDeltaCssPx": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        28.68072,
+        -0.5254
+      ],
+      [
+        -0.04474,
+        24.45515
+      ],
+      [
+        -28.97058,
+        -10.65942
+      ],
+      [
+        -0.04474,
+        48.45515
+      ]
+    ],
+    "independentBasisAndLocalFrameDeltaCssPx": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "preservedLayoutSuffix": {
+      "originalStrongNativeInk": 211,
+      "overdrawnNativeInk": 12,
+      "newNativeInk": 0,
+      "maxPurpleBlendResidualRgb": 0.594
+    }
+  },
+  "digits": {
+    "previousCandidateDeltaCssPx": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        29.78154,
+        0.10424
+      ],
+      [
+        0.0,
+        24.0
+      ],
+      [
+        -33.30714,
+        -11.72143
+      ],
+      [
+        0.0,
+        48.0
+      ]
+    ],
+    "sharedSpanOnlyDeltaCssPx": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        28.87417,
+        1.201
+      ],
+      [
+        0.0,
+        24.0
+      ],
+      [
+        -28.89313,
+        -11.48995
+      ],
+      [
+        0.09668,
+        37.90132
+      ]
+    ],
+    "independentBasisAndLocalFrameDeltaCssPx": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0
+      ]
+    ],
+    "preservedLayoutSuffix": {
+      "originalStrongNativeInk": 266,
+      "overdrawnNativeInk": 4,
+      "newNativeInk": 0,
+      "maxPurpleBlendResidualRgb": 0.594
+    }
+  },
+  "markerGuard-colored": {
+    "strongMarkerPixelsBefore": [
+      120,
+      73,
+      62,
+      120,
+      120
+    ],
+    "strongMarkerPixelsAfter": [
+      120,
+      120,
+      120,
+      120,
+      120
+    ],
+    "figureUsesSecondSite": true,
+    "movementByChoosingDifferentValidAnchorAllowed": true
+  },
+  "markerGuard-authored": {
+    "strongMarkerPixelsBefore": [
+      120,
+      59,
+      60,
+      120,
+      120
+    ],
+    "strongMarkerPixelsAfter": [
+      120,
+      120,
+      120,
+      120,
+      120
+    ],
+    "figureUsesSecondSite": true,
+    "movementByChoosingDifferentValidAnchorAllowed": true
+  }
+}
