@@ -1,0 +1,13 @@
+--- a/styles/flat-mongolian-label.mjs
++++ b/styles/flat-mongolian-label.mjs
+@@ -34,7 +34,9 @@
+     const append=current?current+' '+word:word;
+     if(measure(append)<=limit){current=append;continue;}
+     flush();
+-    if(measure(word)<=limit){current=word;continue;}
++    // MVS and legacy NNBSP need the surrounding word for contextual shaping.
++    // Keep that shaping unit intact; downstream fit sees its actual rectangle.
++    if(measure(word)<=limit || /[\u180E\u202F]/u.test(word)){current=word;continue;}
+     // Do not split a variation selector or combining mark from its base.
+     // Keep the letter's joining form at a forced break in a long word.
+     const letters=units(word);
