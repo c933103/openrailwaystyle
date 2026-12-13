@@ -1,0 +1,82 @@
+[
+  {
+    "scenario": 0,
+    "label_ink_colored_plain_intersection_xor": [
+      302,
+      302,
+      302,
+      0
+    ],
+    "traditional_pixels_in_plain": 149,
+    "traditional_pixels_colored": 149,
+    "marker_pixels": 32,
+    "rail_pixels_shared": 2067,
+    "rail_pixels_mask_xor": 0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  {
+    "scenario": 1,
+    "label_ink_colored_plain_intersection_xor": [
+      616,
+      619,
+      616,
+      3
+    ],
+    "traditional_pixels_in_plain": 149,
+    "traditional_pixels_colored": 149,
+    "marker_pixels": 32,
+    "rail_pixels_shared": 2067,
+    "rail_pixels_mask_xor": 0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  {
+    "scenario": 2,
+    "label_ink_colored_plain_intersection_xor": [
+      1541,
+      1567,
+      1541,
+      26
+    ],
+    "traditional_pixels_in_plain": 149,
+    "traditional_pixels_colored": 149,
+    "marker_pixels": 32,
+    "rail_pixels_shared": 2067,
+    "rail_pixels_mask_xor": 0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  {
+    "scenario": 3,
+    "label_ink_colored_plain_intersection_xor": [
+      1541,
+      1567,
+      1541,
+      26
+    ],
+    "traditional_pixels_in_plain": 149,
+    "traditional_pixels_colored": 149,
+    "marker_pixels": 32,
+    "rail_pixels_shared": 2067,
+    "rail_pixels_mask_xor": 0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  {
+    "scenario": 4,
+    "label_ink_colored_plain_intersection_xor": [
+      1866,
+      1886,
+      1866,
+      20
+    ],
+    "traditional_pixels_in_plain": 149,
+    "traditional_pixels_colored": 149,
+    "marker_pixels": 32,
+    "rail_pixels_shared": 2067,
+    "rail_pixels_mask_xor": 0,
+    "dx": 0.0,
+    "dy": 0.0
+  }
+]

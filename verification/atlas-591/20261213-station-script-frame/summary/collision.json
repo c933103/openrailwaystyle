@@ -1,0 +1,108 @@
+[
+  {
+    "mode": "far-control",
+    "target": 1,
+    "obstacle": 1,
+    "marker": 1,
+    "camera": [
+      10,
+      [
+        106.908,
+        47.908
+      ]
+    ],
+    "anchor": [
+      "top"
+    ],
+    "traditional": {
+      "count": 149,
+      "x": 418.6442953020134,
+      "y": 310.28187919463085
+    },
+    "horizontal": {
+      "count": 407,
+      "x": 514.0712530712531,
+      "y": 310.8992628992629
+    },
+    "obstacle_ink": {
+      "count": 239,
+      "x": 663.2635983263598,
+      "y": 308.76987447698747
+    },
+    "marker_ink": {
+      "count": 32,
+      "x": 419.5,
+      "y": 275.5
+    }
+  },
+  {
+    "mode": "companion-blocked",
+    "target": 0,
+    "obstacle": 1,
+    "marker": 1,
+    "camera": [
+      10,
+      [
+        106.908,
+        47.908
+      ]
+    ],
+    "anchor": [],
+    "traditional": {
+      "count": 0,
+      "x": null,
+      "y": null
+    },
+    "horizontal": {
+      "count": 0,
+      "x": null,
+      "y": null
+    },
+    "obstacle_ink": {
+      "count": 239,
+      "x": 480.26359832635984,
+      "y": 308.76987447698747
+    },
+    "marker_ink": {
+      "count": 32,
+      "x": 419.5,
+      "y": 275.5
+    }
+  },
+  {
+    "mode": "alternate-bottom",
+    "target": 1,
+    "obstacle": 1,
+    "marker": 1,
+    "camera": [
+      10,
+      [
+        106.908,
+        47.908
+      ]
+    ],
+    "anchor": [
+      "bottom"
+    ],
+    "traditional": {
+      "count": 145,
+      "x": 418.8758620689655,
+      "y": 239.33793103448275
+    },
+    "horizontal": {
+      "count": 364,
+      "x": 513.0906593406594,
+      "y": 239.74175824175825
+    },
+    "obstacle_ink": {
+      "count": 239,
+      "x": 480.26359832635984,
+      "y": 308.76987447698747
+    },
+    "marker_ink": {
+      "count": 32,
+      "x": 419.5,
+      "y": 275.5
+    }
+  }
+]
