@@ -1,0 +1,106 @@
+{
+  "key": "7/65/62",
+  "bundle": "3/4/3.bundle.gz",
+  "releases": {
+    "previous": {
+      "canonicalStationSha256": "926764566a600fd43563a652364adbc25efd450099483530e9a0f0bc8a72364a",
+      "bundleSha256": "7247a7e51edf6fbc1b45b37e93c90533a8990a16a7f557bf1e2670998037fde8",
+      "anchorIdentity": "30b687dd1c1c480e2843948b832f3e88bcbee7220b83a64407d0ef547a8ebb37"
+    },
+    "revisionOnly": {
+      "canonicalStationSha256": "af1c4843686205af064bf372267e6400e5f18a3eb8987b6b288bcb0661613acf",
+      "bundleSha256": "7247a7e51edf6fbc1b45b37e93c90533a8990a16a7f557bf1e2670998037fde8",
+      "anchorIdentity": "d3321a71ca1b164301f930e6565dc03288a2c09f1a016854a0730232f78610e0"
+    },
+    "moved": {
+      "canonicalStationSha256": "caa0e201d49e40cca8b1fb01c8f5d1274d21ce86a4a08e46030cc144a8973f2f",
+      "bundleSha256": "37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c",
+      "anchorIdentity": "1e4e6ab174911092630f120e8d5f17d0d39d9a262a98fdb7ccda6d1b0fa6b8cc"
+    }
+  },
+  "old": {
+    "calls": [
+      "/station-points/manifest.json",
+      "/station-points/index.json",
+      "/station-points/3/4/3.bundle.gz"
+    ],
+    "bytes": "ff01dde128712ff0c2ef40f20903d535b143961d96af7944018231559dcd1602",
+    "features": [
+      "node-44",
+      "way-44"
+    ]
+  },
+  "updated": {
+    "calls": [
+      "/station-points/manifest.json",
+      "/station-points/index.json",
+      "/station-points/3/4/3.bundle.gz"
+    ],
+    "bytes": "9113c4d32377696f75fbbdab3bd0fb48e2f3b123b2aec996b2f11d4015812158",
+    "features": [
+      "node-44",
+      "way-44"
+    ]
+  },
+  "mixed": {
+    "calls": [
+      "/station-points/manifest.json",
+      "/station-points/index.json",
+      "/station-points/3/4/3.bundle.gz"
+    ],
+    "bytes": "ff01dde128712ff0c2ef40f20903d535b143961d96af7944018231559dcd1602",
+    "features": [
+      "node-44",
+      "way-44"
+    ]
+  },
+  "sameGeometry": {
+    "calls": [
+      "/station-points/manifest.json",
+      "/station-points/index.json",
+      "/station-points/3/4/3.bundle.gz"
+    ],
+    "bytes": "ff01dde128712ff0c2ef40f20903d535b143961d96af7944018231559dcd1602",
+    "features": [
+      "node-44",
+      "way-44"
+    ]
+  },
+  "versioned": {
+    "calls": [
+      "/station-points/37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c/manifest.json",
+      "/station-points/37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c/index.json",
+      "/station-points/37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c/3/4/3.bundle.gz"
+    ],
+    "bytes": "9113c4d32377696f75fbbdab3bd0fb48e2f3b123b2aec996b2f11d4015812158",
+    "features": [
+      "node-44",
+      "way-44"
+    ]
+  },
+  "mismatch": {
+    "calls": [
+      "/station-points/37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c/manifest.json",
+      "/station-points/37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c/index.json",
+      "/station-points/37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c/3/4/3.bundle.gz"
+    ],
+    "error": "Station bundle digest mismatch"
+  },
+  "missing": {
+    "calls": [
+      "/station-points/37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c/manifest.json",
+      "/station-points/37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c/index.json",
+      "/station-points/37db269b6ae4ab319ab3f1f868a03c944b67ad4fe0cd3bda1afcfeef4dcaf85c/3/4/3.bundle.gz"
+    ],
+    "error": "Tile bundle returned 404"
+  },
+  "detail": {
+    "source": "stations",
+    "layer": "standard_railway_text_stations",
+    "layoutVersionFields": [
+      false,
+      false
+    ],
+    "protocol": "https"
+  }
+}
