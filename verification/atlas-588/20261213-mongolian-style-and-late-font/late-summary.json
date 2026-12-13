@@ -1,0 +1,373 @@
+{
+  "samePhasePixelDiff": {
+    "webgl-0-infrastructure-return.png": 0,
+    "webgl-0-speed.png": 0,
+    "webgl-0-stable-infrastructure.png": 0,
+    "webgl-0-font-pending.png": 0,
+    "webgl-0-cold.png": 0
+  },
+  "readyVsUndelayedPixelDiff": {
+    "before:stable-infrastructure": 0,
+    "after:stable-infrastructure": 0,
+    "before:speed": 0,
+    "after:speed": 0,
+    "before:infrastructure-return": 0,
+    "after:infrastructure-return": 0
+  },
+  "arms": {
+    "before": {
+      "fontSlices": [
+        {
+          "phase": "cold",
+          "start": 2908.806259,
+          "finished": 14411.236061,
+          "size": 33848
+        }
+      ],
+      "generation": [
+        [
+          "generate",
+          983040,
+          59.20000000111759,
+          256,
+          149502,
+          "cold"
+        ],
+        [
+          "generate",
+          983040,
+          31.699999999254942,
+          256,
+          134281,
+          "font-arriving"
+        ]
+      ],
+      "pending": {
+        "rail": 62,
+        "station": 28,
+        "labels": [
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠲᠥᠮᠥᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠰᠠᠶᠢᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠰᠠᠶᠢᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠲᠥᠮᠥᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠲᠥᠮᠥᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠰᠠᠶᠢᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠰᠠᠶᠢᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠲᠥᠮᠥᠷ"
+          ]
+        ]
+      },
+      "phaseLabels": {
+        "cold": 0,
+        "font-pending": 28,
+        "stable-infrastructure": 28,
+        "speed": 28,
+        "infrastructure-return": 28
+      },
+      "assets": [
+        [
+          "cold",
+          "/fonts/Noto%20Sans%20Bold/0-255.pbf",
+          1797129952934.3943,
+          1797129952936.3289,
+          115882
+        ],
+        [
+          "cold",
+          "/fonts/Noto%20Sans%20Bold/983040-983295.pbf",
+          1797129953258.4814,
+          1797129953259.976,
+          0
+        ],
+        [
+          "font-arriving",
+          "/fonts/Noto%20Sans%20Bold/983040-983295.pbf",
+          1797129966084.9963,
+          1797129966086.1357,
+          0
+        ]
+      ],
+      "pendingToReadyPixels": 13075
+    },
+    "after": {
+      "fontSlices": [
+        {
+          "phase": "cold",
+          "start": 2762.228459,
+          "finished": 14265.150243,
+          "size": 33848
+        }
+      ],
+      "generation": [
+        [
+          "generate",
+          983040,
+          54.80000000074506,
+          256,
+          149502,
+          "cold"
+        ],
+        [
+          "generate",
+          983040,
+          22.200000001117587,
+          256,
+          134281,
+          "font-arriving"
+        ]
+      ],
+      "pending": {
+        "rail": 62,
+        "station": 28,
+        "labels": [
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠲᠥᠮᠥᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠰᠠᠶᠢᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠰᠠᠶᠢᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠲᠥᠮᠥᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠲᠥᠮᠥᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠰᠠᠶᠢᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠪᠠᠭᠠᠲᠤᠷ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠤᠯᠠᠭᠠᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠬᠡᠷᠡᠮ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠰᠠᠶᠢᠨ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠮᠣᠩᠭᠣᠯ"
+          ],
+          [
+            "station-detail-small-names",
+            "ᠲᠥᠮᠥᠷ"
+          ]
+        ]
+      },
+      "phaseLabels": {
+        "cold": 0,
+        "font-pending": 28,
+        "stable-infrastructure": 28,
+        "speed": 28,
+        "infrastructure-return": 28
+      },
+      "assets": [
+        [
+          "cold",
+          "/fonts/Noto%20Sans%20Bold/0-255.pbf",
+          1797129952776.3723,
+          1797129952777.0042,
+          115882
+        ],
+        [
+          "cold",
+          "/fonts/Noto%20Sans%20Bold/983040-983295.pbf",
+          1797129952984.2886,
+          1797129952985.9517,
+          0
+        ],
+        [
+          "font-arriving",
+          "/fonts/Noto%20Sans%20Bold/983040-983295.pbf",
+          1797129965835.9258,
+          1797129965837.3887,
+          0
+        ]
+      ],
+      "pendingToReadyPixels": 13075
+    }
+  }
+}
