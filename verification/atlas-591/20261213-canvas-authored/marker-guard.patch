@@ -1,0 +1,35 @@
+--- flat-labels.mjs
++++ flat-labels.mjs
+@@ -66,6 +66,7 @@
+       }};
+   }
+   const usesLegacyTokens=typeof layer.layout['text-field']==='string';
++  const measuredFixtureRadius=Number(layer.metadata?.['atlas:fixture-marker-outer-radius']??0);
+   const expressions=Object.entries(properties).map(([key,[section,name]])=>{
+     const spec=latest[section+'_symbol'][name];
+     return [key,normalizePropertyExpression(layer[section]?.[name]??spec.default,spec)];
+@@ -103,7 +104,7 @@
+           collision:badgeCollision.evaluate(global,feature,state,canonical).values}};
+       }
+       const icon=iconName?Object.fromEntries(iconExpressions.map(([k,e])=>[k,e.evaluate(global,feature,state,canonical)])):null;
+-      return {...values,label,...(icon?{iconName,...icon}:{})};
++      return {...values,label,measuredFixtureRadius,...(icon?{iconName,...icon}:{})};
+     },
+   };
+ }
+@@ -433,6 +434,15 @@
+             left:x+rect.left,right:x+rect.right,top:y+rect.top,bottom:y+rect.bottom,
+           })):[{left:x,right:x+width,top:y,bottom:y+height}];
+           const rects=hits.map(rect=>({left:rect.left-margin,right:rect.right+margin,top:rect.top-margin,bottom:rect.bottom+margin}));
++          if(nativeReference&&label.measuredFixtureRadius>0){
++            const safe=label.measuredFixtureRadius+1;
++            const intersectsMarker=rect=>{
++              const x=Math.max(rect.left,Math.min(px,rect.right));
++              const y=Math.max(rect.top,Math.min(py,rect.bottom));
++              return (x-px)**2+(y-py)**2<safe**2;
++            };
++            if(rects.some(r=>intersectsMarker(r)||r.left<0||r.top<0||r.right>camera.width||r.bottom>camera.height))continue;
++          }
+           if(!label.allow&&rects.some(collides))continue;
+           if(!label.ignore)for(const rect of rects)add(rect);
+           drawn.push({label,lines,widths,width,x,y,lineHeight,font:context.font,layout:actualLayout});

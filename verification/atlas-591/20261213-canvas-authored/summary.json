@@ -1,0 +1,312 @@
+{
+  "chromium": {
+    "stock": {
+      "marker": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 41
+    },
+    "firstNativeMaxDisplacement": {
+      "nonStationWithoutTetherCssPx": 115.1416,
+      "orderedWithoutTetherCssPx": 115.1416,
+      "orderedWithTetherCssPx": 0.0
+    },
+    "ordered": {
+      "marker": [
+        41,
+        41,
+        41,
+        41,
+        21,
+        41,
+        41,
+        41
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 41
+    },
+    "guarded": {
+      "marker": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 41
+    },
+    "topOnlyGuarded": {
+      "marker": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 41
+    },
+    "edgeBaseline": {
+      "marker": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 41
+    },
+    "edgeOrdered": {
+      "marker": [
+        41,
+        41,
+        41,
+        41,
+        21,
+        41,
+        41,
+        41
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 41
+    },
+    "edgeGuarded": {
+      "marker": [
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41,
+        41
+      ],
+      "painted": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 41
+    },
+    "edgeLongPrefixStartCssX": -150.2179,
+    "secondSiteNativeDigitsOriginal": {
+      "marker": [
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35,
+        35
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 35
+    },
+    "secondSiteNativeDigitsOrdered": {
+      "marker": [
+        35,
+        35,
+        35,
+        35,
+        18,
+        35,
+        35,
+        35
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 35
+    }
+  },
+  "firefox": {
+    "stock": {
+      "marker": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 40
+    },
+    "ordered": {
+      "marker": [
+        40,
+        40,
+        40,
+        40,
+        23,
+        40,
+        40,
+        40
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 40
+    },
+    "guarded": {
+      "marker": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "painted": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 40
+    },
+    "edgeGuarded": {
+      "marker": [
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ],
+      "painted": [
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "noLabel": 40
+    }
+  },
+  "unchangedRelativePaintPositions": "ordered without/with the station tether in Chromium, and selected fallback vs tether-only in Chromium and Firefox, all seven label cases"
+}
