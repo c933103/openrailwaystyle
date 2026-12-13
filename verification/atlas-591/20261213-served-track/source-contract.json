@@ -1,0 +1,15 @@
+{
+  "sourceVersion": 7,
+  "worldTileProperties": {
+    "id": "node-41",
+    "osm_type": "node",
+    "osm_id": "41",
+    "feature": "station",
+    "station": "train",
+    "name": "Fixture",
+    "state": "present"
+  },
+  "detailPointAndNameSource": "stations",
+  "detailSourceLayer": "standard_railway_text_stations",
+  "detailMaxzoom": 16
+}
