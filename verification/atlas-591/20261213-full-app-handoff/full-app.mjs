@@ -19,14 +19,22 @@ function boundedPlacement(code) {
  assert.equal(code.split(loss).length,2);
  assert.equal(code.split(gate).length,2);
  return code.replace(loss,
-   "if(lost){this.__atlasOwnerLossFrom=this.placement;(globalThis.__atlasUrgent??=[]).push([i.id,lost,performance.now()]);}")
+   "if(lost){this.__atlasOwnerLosses??=new WeakSet;this.__atlasOwnerLosses.add(this.placement);(globalThis.__atlasUrgent??=[]).push([i.id,lost,performance.now()]);}")
   .replace(gate,
-   "(a||!this.pauseablePlacement||this.pauseablePlacement.isDone()&&this.__atlasOwnerLossFrom===this.placement||this.pauseablePlacement.isDone()");
+   "(a||!this.pauseablePlacement||this.pauseablePlacement.isDone()&&this.__atlasOwnerLosses?.has(this.placement)||this.pauseablePlacement.isDone()");
 }
 const sha=b=>createHash('sha256').update(b).digest('hex'), baseCode=await readFile('styles/vendor/maplibre-gl-5.24.0-atlas.10.js');
 const configuredArm=process.env.ATLAS_VARIANT??'base';
 const arm=configuredArm==='guarded'?'guarded-refresh':configuredArm==='unguarded'?'guarded-bounded':configuredArm;
-const patch=arm==='base'?baseCode:Buffer.from(arm==='guarded-bounded'?boundedPlacement(instrument(baseCode.toString(),true,true,true)):instrument(baseCode.toString(),true,true,true));
+let patch=arm==='base'?baseCode:Buffer.from(arm==='guarded-bounded'?boundedPlacement(instrument(baseCode.toString(),true,true,true)):instrument(baseCode.toString(),true,true,true));
+// Observe whether bucket changes landed inside a not-yet-committed pass.
+function watchBuckets(code) {
+ const key="const o=this.crossTileSymbolIndex.addLayer(i,n[i.source],e.center.lng);r||(r=o);";
+ assert.equal(code.split(key).length,2);
+ return code.replace(key,key+
+   "if(o&&globalThis.__atlasOverlapPhase){(globalThis.__atlasBucketChanges??=[]).push({phase:globalThis.__atlasOverlapPhase,layer:i.id,active:!!this.pauseablePlacement&&!this.pauseablePlacement.isDone(),at:performance.now()});}");
+}
+patch=Buffer.from(watchBuckets(patch.toString()));
 const worldStyle=JSON.parse(await readFile('styles/world.style.json','utf8')),
  baseIntegrity=await readFile('styles/map-controls.mjs','utf8');
 assert.equal(baseIntegrity.split(sha(baseCode)).length,2);
@@ -90,7 +98,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   await page.route(u=>u.href.startsWith(base)&&u.pathname==='/world.style.json',r=>r.fulfill({json:worldStyle}));
   await page.route(u=>u.href.startsWith(base)&&u.pathname==='/major-stations.geojson',r=>r.fulfill({json:hubs}));
-  if(arm!=='base'){
+  {
    await page.route(u=>u.href.startsWith(base)&&u.pathname==='/map-controls.mjs',r=>r.fulfill({contentType:'text/javascript',body:baseIntegrity.replace(sha(baseCode),sha(patch))}));
    await page.route(u=>u.href.startsWith(base)&&u.pathname==='/vendor/maplibre-gl-5.24.0-atlas.10.js',r=>r.fulfill({contentType:'text/javascript',body:patch}));
   }
@@ -148,10 +156,26 @@ try{
     const map=window.fixtureMap,src=map.getSource('stationMajor');
     const orig=src.serialize().data;
     if(!orig||orig.type!=='FeatureCollection'||(test!=='provider-high-fail'&&!orig.features.some(f=>f.properties.id===id&&f.properties.atlas_name)))throw new Error('Not the real localized data');
-    const placementMs=[], nativeUpdate=map.style._updatePlacement;
-    map.style._updatePlacement=function(...args){const start=performance.now();try{return nativeUpdate.apply(this,args);}finally{placementMs.push([phase,performance.now()-start]);}};
+    const placementMs=[], nativeUpdate=map.style._updatePlacement, passReplacements=[];
+    const passProto=Object.getPrototypeOf(map.style.pauseablePlacement), nativeContinue=passProto.continuePlacement;
+    let phase='steady', slicedFrames=0, activeSends=0, releaseAt=0;
+    // Deliberately defer continuation in one separately labelled test phase.
+    // This is fixture pressure, not a production budget or effect estimate.
+    passProto.continuePlacement=function(...args){
+      if(phase==='overlap-paced'&&!this._forceFullPlacement&&performance.now()<releaseAt){
+        slicedFrames++;return;
+      }
+      return nativeContinue.apply(this,args);
+    };
+    map.style._updatePlacement=function(...args){
+      const start=performance.now(),before=this.pauseablePlacement, active=!!before&&!before.isDone();
+      try{return nativeUpdate.apply(this,args);}finally{
+        placementMs.push([phase,performance.now()-start]);
+        if(active&&this.pauseablePlacement!==before)passReplacements.push({phase,at:performance.now(),nativeForce:!!args[4]});
+      }
+    };
     const denseDrawn=map.getLayer('fixture-dense-background')?map.queryRenderedFeatures({layers:['fixture-dense-background']}).length:0;
-    const frames=[], gl=map.getCanvas().getContext('webgl2');let phase='steady';
+    const frames=[], gl=map.getCanvas().getContext('webgl2');
     const pix=(pos,isMajor=false)=>{const {x,y}=map.project(pos), w=121,h=53;const a=new Uint8Array(w*h*4);gl.readPixels(Math.floor(x)-60,gl.drawingBufferHeight-Math.floor(y)-26,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
     const take=()=>{
       const rows=map.queryRenderedFeatures().filter(f=>f.layer.type==='symbol'&&[id,id2,id3].includes(f.properties.id));
@@ -160,7 +184,7 @@ try{
         urgent:globalThis.__atlasUrgent?.length??0});
     };
     map.on('render',take);
-    async function record(name,cb,ms=700){phase=name;cb();const start=performance.now();await new Promise(done=>{
+    async function record(name,cb,ms=700){phase=name;globalThis.__atlasOverlapPhase=name;cb();const start=performance.now();await new Promise(done=>{
        const tick=()=>{if(performance.now()-start>=ms){done();return;}map.triggerRepaint();requestAnimationFrame(tick);};tick();
     });}
     await record('steady',()=>{});
@@ -169,9 +193,33 @@ try{
     await record('rapid',()=>{src.setData({type:'FeatureCollection',features:[]});setTimeout(()=>src.setData(orig),65);});
     await record('zoom-provider-threshold',()=>map.jumpTo({zoom:8.1}),5000);
     await record('zoom-return',()=>map.jumpTo({zoom:6.7}),1000);
+    if(test==='healthy-dense'){
+      const empty={type:'FeatureCollection',features:[]};
+      await record('overlap-natural',()=>{
+        src.setData(empty);
+        setTimeout(()=>src.setData(orig),72);
+        setTimeout(()=>src.setData(empty),136);
+        setTimeout(()=>src.setData(orig),219);
+      },1300);
+      await record('overlap-paced',()=>{
+        releaseAt=performance.now()+450;
+        const seek=()=>{
+          if(performance.now()>=releaseAt-175)return;
+          if(map.style.pauseablePlacement&&!map.style.pauseablePlacement.isDone()){
+            activeSends++;src.setData(empty);
+            setTimeout(()=>src.setData(orig),110);
+            return;
+          }
+          map.triggerRepaint();requestAnimationFrame(seek);
+        };
+        requestAnimationFrame(seek);
+      },1500);
+    }
+    globalThis.__atlasOverlapPhase=null;
     map.off('render',take);
+    passProto.continuePlacement=nativeContinue;
     map.style._updatePlacement=nativeUpdate;
-    return {denseDrawn,placementMs,frames,transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
+    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
   },{id,id2,id3,curated,provider,other,test});
   rows.push({test,during,cold,upper,back,network,errors,lifecycle});
  console.log(JSON.stringify({arm,test,during,cold,upper,back,errors}));
@@ -181,3 +229,4 @@ try{
  await writeFile(`label-evidence/full-app-${arm}.json`,JSON.stringify({arm,base:sha(baseCode),lib:sha(patch),rows},null,2)+'\n');
 }finally{await browser.close();await server.close();}
 if(rows.some(r=>r.fixtureError))process.exitCode=1;
+
