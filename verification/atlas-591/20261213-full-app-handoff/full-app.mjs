@@ -47,9 +47,20 @@ function watchBuckets(code) {
  assert.equal(matches.length,1,'expected exactly one native placement time check');
  const point='z=(e,d,b)=>{var P,z;if(i[e.crossTileID])return;';
  assert.equal(code.split(point).length,2);
- return code.replace(limit,"$1=()=>!this._forceFullPlacement&&((globalThis.__atlasWorkSliceUntil??0)>performance.now()||$2)")
+ return code.replace(limit,"$1=()=>!this._forceFullPlacement&&(globalThis.__atlasShouldHoldPass?.(this)===true||$2)")
  .replace(point,point+"if(globalThis.__atlasOverlapPhase){(this.__atlasFixturePlacedLayers??=new Set).add(a.layers[0].id);}")
- .replace(key,key+"if(o&&globalThis.__atlasOverlapPhase){(globalThis.__atlasBucketChanges??=[]).push({phase:globalThis.__atlasOverlapPhase,layer:i.id,active:!!this.pauseablePlacement&&!this.pauseablePlacement.isDone(),alreadyPlaced:this.pauseablePlacement?.placement?.__atlasFixturePlacedLayers?.has(i.id)??false,at:performance.now()});}");
+ .replace(key,key+`if(o&&globalThis.__atlasOverlapPhase){
+    const pass=this.pauseablePlacement,w=globalThis.__atlasFixtureWrite;
+    const state={phase:globalThis.__atlasOverlapPhase,layer:i.id,active:!!pass&&!pass.isDone(),alreadyPlaced:pass?.placement?.__atlasFixturePlacedLayers?.has(i.id)??false,at:performance.now()};
+    if(w&&w.pass===pass&&i.id===w.layer&&state.active&&state.alreadyPlaced){
+      const byZoom=this.crossTileSymbolIndex.layerIndexes[i.id]?.usedCrossTileIDs;
+      if(this.placement?.__atlasStationOwners?.get(w.identity)===w.owner&&!Object.values(byZoom??{}).some(z=>z[w.owner])){
+        Object.assign(state,{identity:w.identity,token:w.token,generation:w.generation,lostOwner:w.owner});
+        w.observed=true;
+      }
+    }
+    (globalThis.__atlasBucketChanges??=[]).push(state);
+  }`);
 }
 patch=Buffer.from(watchBuckets(patch.toString()));
 const worldStyle=JSON.parse(await readFile('styles/world.style.json','utf8')),
@@ -145,7 +156,7 @@ try{
     const m=window.fixtureMap;
     const features=Array.from({length:4160},(_,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[12.15+0.058*(i%65),15.72+0.038*Math.floor(i/65)]},properties:{n:'Background '+i}}));
     const src='fixture-dense-background';m.addSource(src,{type:'geojson',data:{type:'FeatureCollection',features}});
-    m.addLayer({id:src,type:'symbol',source:src,layout:{'text-field':['get','n'],'text-font':['DejaVu Sans Book'],'text-size':11,'text-padding':1},paint:{'text-color':'#456789'}});
+    m.addLayer({id:src,type:'symbol',source:src,layout:{'text-field':['get','n'],'text-font':['DejaVu Sans Book'],'text-size':11,'text-padding':1},paint:{'text-color':'#456789'}},'station-major-6-names');
    });
    await page.waitForFunction(()=>window.fixtureMap.queryRenderedFeatures({layers:['fixture-dense-background']}).length>35,null,{timeout:12000});
   }
@@ -169,13 +180,28 @@ try{
   await page.waitForTimeout(1000);const upper=await state();
   await page.evaluate(()=>window.fixtureMap.jumpTo({zoom:6.7}));
   await page.waitForTimeout(1000);const back=await state();
-  const lifecycle=await page.evaluate(async ({id,id2,id3,curated,provider,other,test})=>{
+  const lifecycle=await page.evaluate(async ({id,id2,id3,curated,provider,other,test,arm})=>{
     const map=window.fixtureMap,src=map.getSource('stationMajor');
     const orig=src.serialize().data;
     if(!orig||orig.type!=='FeatureCollection'||(test!=='provider-high-fail'&&!orig.features.some(f=>f.properties.id===id&&f.properties.atlas_name)))throw new Error('Not the real localized data');
     const placementMs=[], nativeUpdate=map.style._updatePlacement, passReplacements=[];
     const passProto=Object.getPrototypeOf(map.style.pauseablePlacement), nativeContinue=passProto.continuePlacement;
     let phase='steady', slicedFrames=0, activeSends=0, releaseAt=0;
+    const handoffWrites=[];
+    const targetLayer='station-major-6-names', identity='0/'+id;
+    const generations=new WeakMap();
+    let generationSeq=0;
+    const stationOwner=pass=>{
+      const id=pass?.placement?.__atlasStationOwners?.get(identity);
+      return pass?.placement?.__atlasOwnerIds?.get(targetLayer)?.has(id)?id:null;
+    };
+    globalThis.__atlasShouldHoldPass=pass=>{
+      if(phase!=='overlap-paced'||arm==='base'||!(performance.now()<releaseAt))return false;
+      const state=globalThis.__atlasFixtureWrite;
+      if(state)return state.pass===pass&&!state.observed;
+      const owner=stationOwner(pass);
+      return owner!=null&&map.style.placement?.__atlasStationOwners?.get(identity)===owner;
+    };
     // Deliberately defer continuation in one separately labelled test phase.
     // This is fixture pressure, not a production budget or effect estimate.
     passProto.continuePlacement=function(...args){
@@ -223,28 +249,41 @@ try{
         setTimeout(()=>src.setData(empty),136);
         setTimeout(()=>src.setData(orig),219);
       },1300);
-      await record('overlap-paced',()=>{
-        releaseAt=performance.now()+450;
-        globalThis.__atlasWorkSliceUntil=releaseAt;
-        const seek=()=>{
-          if(performance.now()>=releaseAt-175)return;
-          if(slicedFrames>0&&map.style.pauseablePlacement&&!map.style.pauseablePlacement.isDone()){
-            activeSends++;src.setData(empty);
-            setTimeout(()=>src.setData(orig),110);
-            return;
-          }
-          map.triggerRepaint();requestAnimationFrame(seek);
-        };
-        requestAnimationFrame(seek);
-      },1500);
+      if(arm!=='base'){
+        await record('overlap-paced',()=>{
+          releaseAt=performance.now()+5500; // Harness watchdog, not a production timer.
+          // Start native placement with a tiny camera move.
+          const c=map.getCenter();
+          map.jumpTo({center:[c.lng+0.00035,c.lat]});
+          const seek=()=>{
+            if(phase!=='overlap-paced'||performance.now()>=releaseAt-650)return;
+            const pass=map.style.pauseablePlacement, owner=stationOwner(pass);
+            if(pass&&!pass.isDone()&&owner!=null&&map.style.placement?.__atlasStationOwners?.get(identity)===owner){
+              let generation=generations.get(pass);
+              if(generation===undefined){generation=++generationSeq;generations.set(pass,generation);}
+              const write={phase,layer:targetLayer,identity,token:handoffWrites.length+1,generation,owner,at:performance.now(),alreadyPlaced:true};
+              handoffWrites.push(write);
+              globalThis.__atlasFixtureWrite={...write,pass,observed:false};
+              activeSends++;
+              src.setData(empty);
+              return;
+            }
+            map.triggerRepaint();requestAnimationFrame(seek);
+          };
+          requestAnimationFrame(seek);
+        },6500);
+        globalThis.__atlasFixtureWrite=null;
+        await record('overlap-paced-restore',()=>src.setData(orig),900);
+      }
     }
     globalThis.__atlasOverlapPhase=null;
-    globalThis.__atlasWorkSliceUntil=0;
+    globalThis.__atlasFixtureWrite=null;
+    globalThis.__atlasShouldHoldPass=null;
     map.off('render',take);
     passProto.continuePlacement=nativeContinue;
     map.style._updatePlacement=nativeUpdate;
-    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
-  },{id,id2,id3,curated,provider,other,test});
+    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,handoffWrites,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
+  },{id,id2,id3,curated,provider,other,test,arm});
   rows.push({test,during,cold,upper,back,network,errors,lifecycle});
  console.log(JSON.stringify({arm,test,during,cold,upper,back,errors}));
   await context.close();
