@@ -1,0 +1,19 @@
+# Railway Atlas #588: Mongolian WebGL style reload and late font recovery
+
+Pinned main: `791e42819759bd9a99d35e5b1b27a492ba202f03` (tree `630dd6d7ca3a79fe25c269416397a54be4bbc3d7`). Chromium headless 156.0.8078.4, software WebGL, 960×640 DPR 1, Mercator z15.15, local full application and pinned MapLibre 5.24.0 atlas.10. All tile/font responses are local fixtures intercepted by the network guard; there is no public ORM or font load. The candidate is the earlier synchronous per-range isolated-letter memoization (included patch), not a new implementation.
+
+## Style replacement
+
+Each run awaited tiles and queried station labels, selected Speed through the app UI, verified a different MapLibre style identity, and returned to Infrastructure. Settled maps were compared pixel by pixel in addition to checking camera, station names, geometry and tile paths. The name-free control changed 16,984–16,992 pixels; the screenshots were sensitive to label output. There were two paired cold runs per arm at each density, one short-held-font run per arm (450 ms), and a name-free control. At identical phases screenshots between variants matched exactly. The 24 route requests per run matched between policy arms; no additional contextual range generation or font slice read occurred during style replacement. The unchanged name sets contain 28 placed labels in the dense fixture and 1 in the sparse fixture. The fixture's infrastructure-track query intentionally returns zero in Speed; that is not a missing-rail test.
+
+Median isolated range generation, before → candidate: **40.4 → 28.6 ms** dense, **39.55 → 30.05 ms** sparse (2/arm). The first geometry-and-placement poll varied (sparse old 1,598–1,833 ms vs candidate 1,617–1,667; dense old 1,543–1,745 vs candidate 1,601–1,779). No repeatable startup or frame-rate benefit is established by these samples. A placement poll is not a compositor or display timestamp.
+
+## Full-application late slice
+
+Held the actual fixture font slice for 11.5 s, longer than the stock 8 s wait; did not change application waits. While pending, the fallback range (149,502 bytes) drew a different font with 62 infrastructure rail features and 28 station markers. After the existing late-load callback, both arms generated the ready-font range (134,281 bytes) and changed 13,075 pixels. The candidate matched stock pixel-for-pixel before and after the font response and matched the immediate-font image at all three corresponding settled style phases. The later generation ran once per arm. The test harness disabled Playwright's screenshot-only wait for document fonts so it could capture a genuinely pending bitmap; it did not modify application behavior. These two late cases ran concurrently; do not infer timing gains from them.
+
+Native Firefox on this isolated runner had usable Canvas but refused both WebGL probes. An isolated display start did not bind its socket. No Firefox WebGL or native Safari result, no claim of physical paint or real-provider performance. Keep #588/#631 open; do not add Wasm or ship based on these results. Next run a matched accelerated/browser case and link any proposed change to an end-to-end benefit or independently justified bounded CPU goal.
+
+## Replay
+
+In a disposable source checkout at the pinned revision, prepare locked dependencies and build the repository's browser assets. Run `bash build-variants.sh /path/to/disposable-checkout` with the evidence folder intact. Set `CHROMIUM_EXECUTABLE` to the pinned local browser. Run `bash run-cycles.sh /path/to/disposable-checkout /path/to/output`, then `bash run-late-pair.sh /path/to/disposable-checkout /path/to/output`. The Python comparisons require Pillow. Raw samples, screenshots and logs are in `raw.tar.xz` split into binary `raw.part-*`; concatenate in lexical order and verify `SHA256SUMS` before extracting. The scripts do not deploy or use live provider requests.

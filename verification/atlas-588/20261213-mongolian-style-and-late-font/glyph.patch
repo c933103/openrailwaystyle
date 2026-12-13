@@ -1,0 +1,51 @@
+--- a/styles/glyph-fallback.mjs
++++ b/styles/glyph-fallback.mjs
+@@ -246,12 +246,21 @@
+   // several pixels at 24 px, which left the stacked column's joining
+   // spine broken at nearly every joint). The bitmap is then rotated
+   // into the vertical orientation the shaping layer stacks.
+-  const drawForm = (code, families, weight) => {
++  const drawForm = (code, families, weight, formMemo) => {
+     const decoded = decodeMongolianForm(code);
+     if (!decoded) return null;
+     const {sdf, sentinel} = instance(families, weight, undefined);
+     const letter = String.fromCodePoint(decoded.base);
+-    const plain = sdf.draw(letter);
++    // Each contextual variant checks the same isolated letter. Reuse it
++    // only in this synchronous augmentation; a late-loading slice must
++    // not carry the earlier font's pixels to the next generation.
++    let byLetter = formMemo?.get(sdf);
++    if (formMemo && !byLetter) formMemo.set(sdf, byLetter = new Map());
++    let plain = byLetter?.get(letter);
++    if (!plain) {
++      plain = sdf.draw(letter);
++      byLetter?.set(letter, plain);
++    }
+     if (!plain.glyphWidth || !plain.glyphHeight || isSentinel(plain, sentinel)) return null;
+     const selector = decoded.fvs ? String.fromCodePoint(MONGOLIAN_FVS_CODEPOINTS[decoded.fvs]) : '';
+     const prefix = decoded.form >= 2 ? '\u200D' : '';
+@@ -266,9 +275,9 @@
+     return rotateFormGlyph({bitmap: drawn.data, width: drawn.glyphWidth, height: drawn.glyphHeight,
+       left: drawn.glyphLeft, top: drawn.glyphTop - ascent, advance}, ascent);
+   };
+-  return (char, {families, weight, lang}) => {
++  return (char, {families, weight, lang}, formMemo) => {
+     const code = char.codePointAt(0);
+-    if (isMongolianFormCode(code)) return drawForm(code, families, weight);
++    if (isMongolianFormCode(code)) return drawForm(code, families, weight, formMemo);
+     const {sdf, sentinel} = instance(families, weight, lang);
+     const drawn = sdf.draw(char);
+     if (!drawn.glyphWidth || !drawn.glyphHeight) {
+@@ -328,8 +337,10 @@
+         try { await worldFonts.ensure(requests); } catch { /* slices are best effort; drawing proceeds */ }
+       }
+       const generated = [];
++      let formMemo;
+       for (const {code, route} of missing) {
+-        const glyph = drawGlyph(String.fromCodePoint(code), {families: route.families, weight, lang: route.lang});
++        if (!formMemo && isMongolianFormCode(code)) formMemo = new WeakMap();
++        const glyph = drawGlyph(String.fromCodePoint(code), {families: route.families, weight, lang: route.lang}, formMemo);
+         if (glyph) generated.push({id: code, ...glyph});
+       }
+       if (!generated.length) return remember(key, block, bytes);
+
