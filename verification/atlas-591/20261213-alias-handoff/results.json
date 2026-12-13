@@ -1,0 +1,145 @@
+{
+  "scope": "owner opacity splice only; fixtures provide synthetic native cross-tile IDs and placed flags",
+  "exhaustive": {
+    "pairings": 4096,
+    "priorViolatedSurvivor": 864,
+    "guardedViolatedSurvivor": 0
+  },
+  "sourceSHA256": "7f2dd2164d92ca2a19797690517080cbb69fd5527135722f2cba78f148eaeb5c",
+  "originalPass": 6,
+  "guardedPass": 8,
+  "results": [
+    {
+      "name": "ordinary many-alias handoff",
+      "want": {
+        "10": "hide",
+        "20": "show"
+      },
+      "baseline": {
+        "10": "hide",
+        "20": "show"
+      },
+      "guarded": {
+        "10": "hide",
+        "20": "show"
+      }
+    },
+    {
+      "name": "alias reassigned, but old native symbol still owns another placed name",
+      "want": {
+        "10": "retain",
+        "20": "show",
+        "30": "retain"
+      },
+      "baseline": {
+        "10": "hide",
+        "20": "show",
+        "30": "retain"
+      },
+      "guarded": {
+        "10": "retain",
+        "20": "show",
+        "30": "retain"
+      }
+    },
+    {
+      "name": "alias reassigned with retained owner appearing first in the next map",
+      "want": {
+        "10": "retain",
+        "20": "show"
+      },
+      "baseline": {
+        "10": "hide",
+        "20": "show"
+      },
+      "guarded": {
+        "10": "retain",
+        "20": "show"
+      }
+    },
+    {
+      "name": "stale owner entry is not enough to preserve undrawable text",
+      "want": {
+        "10": "hide",
+        "20": "show"
+      },
+      "baseline": {
+        "10": "hide",
+        "20": "show"
+      },
+      "guarded": {
+        "10": "hide",
+        "20": "show"
+      }
+    },
+    {
+      "name": "world copies stay independent",
+      "want": {
+        "10": "hide",
+        "11": "retain",
+        "20": "show"
+      },
+      "baseline": {
+        "10": "hide",
+        "11": "retain",
+        "20": "show"
+      },
+      "guarded": {
+        "10": "hide",
+        "11": "retain",
+        "20": "show"
+      }
+    },
+    {
+      "name": "old owner changes away and becomes new owner of a different key",
+      "want": {
+        "10": "show",
+        "11": "hide",
+        "20": "show"
+      },
+      "baseline": {
+        "10": "show",
+        "11": "hide",
+        "20": "show"
+      },
+      "guarded": {
+        "10": "show",
+        "11": "hide",
+        "20": "show"
+      }
+    },
+    {
+      "name": "no matching old key leaves placement fade unchanged",
+      "want": {
+        "10": "retain",
+        "20": "retain"
+      },
+      "baseline": {
+        "10": "retain",
+        "20": "retain"
+      },
+      "guarded": {
+        "10": "retain",
+        "20": "retain"
+      }
+    },
+    {
+      "name": "unaffected typed node and way with same number",
+      "want": {
+        "10": "hide",
+        "11": "retain",
+        "20": "show"
+      },
+      "baseline": {
+        "10": "hide",
+        "11": "retain",
+        "20": "show"
+      },
+      "guarded": {
+        "10": "hide",
+        "11": "retain",
+        "20": "show"
+      }
+    }
+  ]
+}
