@@ -1,0 +1,533 @@
+{
+  "arm": "base",
+  "base": "bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86",
+  "lib": "bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86",
+  "rows": [
+    {
+      "test": "healthy",
+      "during": {
+        "z": 6.7,
+        "visible": [
+          [
+            "node-97002",
+            "stationMajor",
+            "station-major-6-names",
+            "Central"
+          ],
+          [
+            "node-97003",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ],
+          [
+            "node-97002",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ]
+        ],
+        "dots": [
+          "node-97002"
+        ],
+        "pixels": [
+          12,
+          0,
+          0
+        ],
+        "ready": false
+      },
+      "cold": {
+        "z": 6.7,
+        "visible": [
+          [
+            "node-97002",
+            "stationMajor",
+            "station-major-6-names",
+            "Central"
+          ],
+          [
+            "node-97003",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ],
+          [
+            "node-97002",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ]
+        ],
+        "dots": [
+          "node-97002"
+        ],
+        "pixels": [
+          12,
+          0,
+          0
+        ],
+        "ready": true
+      },
+      "upper": {
+        "z": 7.15,
+        "visible": [
+          [
+            "node-97003",
+            "stationMed",
+            "station-stationMed-normal-names",
+            "Central"
+          ],
+          [
+            "node-97002",
+            "stationMed",
+            "station-stationMed-normal-names",
+            "Central"
+          ]
+        ],
+        "dots": [
+          "node-97002"
+        ],
+        "pixels": [
+          0,
+          0,
+          0
+        ],
+        "ready": true
+      },
+      "back": {
+        "z": 6.7,
+        "visible": [
+          [
+            "node-97002",
+            "stationMajor",
+            "station-major-6-names",
+            "Central"
+          ],
+          [
+            "node-97003",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ],
+          [
+            "node-97002",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ]
+        ],
+        "dots": [
+          "node-97002"
+        ],
+        "pixels": [
+          12,
+          0,
+          0
+        ],
+        "ready": true
+      },
+      "network": [
+        [
+          "/standard_railway_line_low/6/34/29",
+          34
+        ],
+        [
+          "/standard_railway_line_low/6/34/28",
+          34
+        ],
+        [
+          "/standard_railway_line_low/6/35/29",
+          34
+        ],
+        [
+          "/standard_railway_line_low/6/35/28",
+          34
+        ],
+        [
+          "/standard_railway_text_stations_low/6/34/29",
+          223
+        ],
+        [
+          "/standard_railway_text_stations_low/6/34/28",
+          43
+        ],
+        [
+          "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/138/116",
+          409
+        ],
+        [
+          "/standard_railway_text_stations_low/6/35/29",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_low/6/35/28",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/68/58",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/68/59",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/69/58",
+          223
+        ],
+        [
+          "/standard_railway_text_stations_med/7/69/59",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/68/56",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/68/57",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/69/56",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/69/57",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/70/58",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/70/59",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/71/58",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/71/59",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/70/56",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/70/57",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/71/56",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/71/57",
+          43
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/69/58",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/68/58",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/69/59",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/69/57",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/70/58",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/68/59",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/68/57",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/70/59",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/70/57",
+          50
+        ]
+      ],
+      "errors": []
+    },
+    {
+      "test": "no-curated-name",
+      "during": {
+        "z": 6.7,
+        "visible": [
+          [
+            "node-97003",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ],
+          [
+            "node-97002",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ]
+        ],
+        "dots": [
+          "node-97002"
+        ],
+        "pixels": [
+          0,
+          0,
+          0
+        ],
+        "ready": false
+      },
+      "cold": {
+        "z": 6.7,
+        "visible": [
+          [
+            "node-97003",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ],
+          [
+            "node-97002",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ]
+        ],
+        "dots": [
+          "node-97002"
+        ],
+        "pixels": [
+          0,
+          0,
+          0
+        ],
+        "ready": true
+      },
+      "upper": {
+        "z": 7.15,
+        "visible": [
+          [
+            "node-97003",
+            "stationMed",
+            "station-stationMed-normal-names",
+            "Central"
+          ],
+          [
+            "node-97002",
+            "stationMed",
+            "station-stationMed-normal-names",
+            "Central"
+          ]
+        ],
+        "dots": [
+          "node-97002"
+        ],
+        "pixels": [
+          0,
+          0,
+          0
+        ],
+        "ready": true
+      },
+      "back": {
+        "z": 6.7,
+        "visible": [
+          [
+            "node-97003",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ],
+          [
+            "node-97002",
+            "stationLow",
+            "station-stationLow-normal-names",
+            "Central"
+          ]
+        ],
+        "dots": [
+          "node-97002"
+        ],
+        "pixels": [
+          0,
+          0,
+          0
+        ],
+        "ready": true
+      },
+      "network": [
+        [
+          "/standard_railway_line_low/6/34/29",
+          34
+        ],
+        [
+          "/standard_railway_line_low/6/34/28",
+          34
+        ],
+        [
+          "/standard_railway_line_low/6/35/29",
+          34
+        ],
+        [
+          "/standard_railway_line_low/6/35/28",
+          34
+        ],
+        [
+          "/standard_railway_text_stations_low/6/34/29",
+          223
+        ],
+        [
+          "/standard_railway_text_stations_low/6/34/28",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_low/6/35/29",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_low/6/35/28",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/68/58",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/68/59",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/69/58",
+          223
+        ],
+        [
+          "/standard_railway_text_stations_med/7/69/59",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/68/56",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/68/57",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/69/56",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/69/57",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/70/58",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/70/59",
+          43
+        ],
+        [
+          "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/138/116",
+          268
+        ],
+        [
+          "/standard_railway_text_stations_med/7/71/58",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/71/59",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/70/56",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/70/57",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/71/56",
+          43
+        ],
+        [
+          "/standard_railway_text_stations_med/7/71/57",
+          43
+        ],
+        [
+          "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/139/116",
+          268
+        ],
+        [
+          "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/137/116",
+          268
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/69/58",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/68/58",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/69/59",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/69/57",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/70/58",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/68/59",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/68/57",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/70/59",
+          50
+        ],
+        [
+          "/railway_line_high,railway_text_km/7/70/57",
+          50
+        ],
+        [
+          "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/138/117",
+          268
+        ],
+        [
+          "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/138/115",
+          268
+        ]
+      ],
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "librarySHA256": "bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86",
+  "baseSHA256": "bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86",
+  "candidate": false,
+  "fixtureGlyphSHA256": "8cacfee41fb15f2973bcab503f519e9ae8159ef77381d6331690d48a4355eb3f",
+  "browser": "156.0.8078.4",
+  "checks": [
+    {
+      "mode": "two-sources-two-layers",
+      "feats": [
+        {
+          "role": "curated",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "curated"
+        },
+        {
+          "role": "provider",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        456,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "node-1"
+      ]
+    },
+    {
+      "mode": "one-source-two-layers",
+      "feats": [
+        {
+          "role": "curated",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "curated"
+        },
+        {
+          "role": "provider",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        456,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "node-1",
+        "node-1"
+      ]
+    },
+    {
+      "mode": "one-source-one-layer",
+      "feats": [
+        {
+          "role": "curated",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "mixed"
+        },
+        {
+          "role": "provider",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "mixed"
+        }
+      ],
+      "ink": [
+        456,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "node-1",
+        "node-1"
+      ]
+    },
+    {
+      "mode": "separate-identities",
+      "feats": [
+        {
+          "role": "curated",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "curated"
+        },
+        {
+          "role": "provider",
+          "id": "node-2",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        456,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "node-2"
+      ]
+    },
+    {
+      "mode": "separate-object-types",
+      "feats": [
+        {
+          "role": "curated",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "curated"
+        },
+        {
+          "role": "provider",
+          "id": "way-1",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        456,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "way-1"
+      ]
+    },
+    {
+      "mode": "offscreen-curated",
+      "feats": [
+        {
+          "role": "provider",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        null,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "node-1"
+      ]
+    },
+    {
+      "mode": "empty-curated",
+      "feats": [
+        {
+          "role": "provider",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        0,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "node-1"
+      ]
+    },
+    {
+      "mode": "near-edge-curated",
+      "feats": [
+        {
+          "role": "provider",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        null,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "node-1"
+      ]
+    },
+    {
+      "mode": "alias-curated",
+      "feats": [
+        {
+          "role": "curated",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "curated"
+        },
+        {
+          "role": "provider",
+          "id": "way-2",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        456,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "way-2"
+      ]
+    },
+    {
+      "mode": "unrelated-collision",
+      "feats": [
+        {
+          "role": "provider",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        0,
+        449
+      ],
+      "blockers": [
+        {
+          "role": "other",
+          "id": "node-3",
+          "name": "Other label",
+          "layer": "blocker"
+        }
+      ],
+      "mark": [
+        "node-1"
+      ]
+    },
+    {
+      "mode": "forced-overlap",
+      "feats": [
+        {
+          "role": "curated",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "curated"
+        },
+        {
+          "role": "provider",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        514,
+        514
+      ],
+      "blockers": [],
+      "mark": [
+        "node-1"
+      ]
+    },
+    {
+      "mode": "actual-collision-control",
+      "feats": [
+        {
+          "role": "curated",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "curated"
+        }
+      ],
+      "ink": [
+        456,
+        456
+      ],
+      "blockers": [],
+      "mark": [
+        "node-1"
+      ]
+    },
+    {
+      "mode": "unmarked-symbols",
+      "feats": [
+        {
+          "role": "curated",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "curated"
+        },
+        {
+          "role": "provider",
+          "id": "node-1",
+          "name": "Central",
+          "layer": "provider"
+        }
+      ],
+      "ink": [
+        456,
+        449
+      ],
+      "blockers": [],
+      "mark": [
+        "node-1"
+      ]
+    }
+  ]
+}
