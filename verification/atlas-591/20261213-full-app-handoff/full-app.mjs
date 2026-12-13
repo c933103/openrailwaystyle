@@ -52,7 +52,9 @@ function watchBuckets(code) {
  .replace(key,key+`if(o&&globalThis.__atlasOverlapPhase){
     const pass=this.pauseablePlacement,w=globalThis.__atlasFixtureWrite;
     const state={phase:globalThis.__atlasOverlapPhase,layer:i.id,active:!!pass&&!pass.isDone(),alreadyPlaced:pass?.placement?.__atlasFixturePlacedLayers?.has(i.id)??false,at:performance.now()};
-    if(w&&w.pass===pass&&i.id===w.layer&&state.active&&state.alreadyPlaced){
+    if(w&&w.committed===this.placement&&i.id===w.layer&&state.active&&
+        (w.ordinal>1||(w.pass===pass&&state.alreadyPlaced))){
+      state.sameActivePass=w.pass===pass;
       const byZoom=this.crossTileSymbolIndex.layerIndexes[i.id]?.usedCrossTileIDs;
       if(this.placement?.__atlasStationOwners?.get(w.identity)===w.owner&&!Object.values(byZoom??{}).some(z=>z[w.owner])){
         Object.assign(state,{identity:w.identity,token:w.token,generation:w.generation,lostOwner:w.owner});
@@ -191,6 +193,8 @@ try{
     const targetLayer='station-major-6-names', identity='0/'+id;
     const generations=new WeakMap();
     let generationSeq=0;
+    let repeatedCommitted=false;
+    const repeatAcknowledged=[];
     const stationOwner=pass=>{
       const id=pass?.placement?.__atlasStationOwners?.get(identity);
       return pass?.placement?.__atlasOwnerIds?.get(targetLayer)?.has(id)?id:null;
@@ -198,7 +202,13 @@ try{
     globalThis.__atlasShouldHoldPass=pass=>{
       if(phase!=='overlap-paced'||arm==='base'||!(performance.now()<releaseAt))return false;
       const state=globalThis.__atlasFixtureWrite;
-      if(state)return state.pass===pass&&!state.observed;
+      if(state) {
+        // Keep the former committed generation in use while three independent
+        // source writes reach the native layer, irrespective of pass restarts.
+        // Still release on a commit change or watchdog expiry.
+        if(state.committed!==map.style.placement)return false;
+        return !(state.ordinal===3&&state.observed);
+      }
       const owner=stationOwner(pass);
       return owner!=null&&map.style.placement?.__atlasStationOwners?.get(identity)===owner;
     };
@@ -219,7 +229,8 @@ try{
       const start=performance.now(),before=this.pauseablePlacement, active=!!before&&!before.isDone();
       try{return nativeUpdate.apply(this,args);}finally{
         placementMs.push([phase,performance.now()-start]);
-        if(active&&this.pauseablePlacement!==before)passReplacements.push({phase,at:performance.now(),nativeForce:!!args[4]});
+        if(active&&this.pauseablePlacement!==before)passReplacements.push({phase,at:performance.now(),nativeForce:!!args[4],
+          repeatToken:globalThis.__atlasFixtureWrite?.token??null});
       }
     };
     const denseDrawn=map.getLayer('fixture-dense-background')?map.queryRenderedFeatures({layers:['fixture-dense-background']}).length:0;
@@ -255,18 +266,34 @@ try{
           // Start native placement with a tiny camera move.
           const c=map.getCenter();
           map.jumpTo({center:[c.lng+0.00035,c.lat]});
+          let priorCommit=null, formerOwner=null;
           const seek=()=>{
             if(phase!=='overlap-paced'||performance.now()>=releaseAt-650)return;
-            const pass=map.style.pauseablePlacement, owner=stationOwner(pass);
-            if(pass&&!pass.isDone()&&owner!=null&&map.style.placement?.__atlasStationOwners?.get(identity)===owner){
-              let generation=generations.get(pass);
-              if(generation===undefined){generation=++generationSeq;generations.set(pass,generation);}
-              const write={phase,layer:targetLayer,identity,token:handoffWrites.length+1,generation,owner,at:performance.now(),alreadyPlaced:true};
+            const pass=map.style.pauseablePlacement, commit=map.style.placement;
+            const prior=globalThis.__atlasFixtureWrite;
+            if(prior?.observed&&!repeatAcknowledged.includes(prior.token))repeatAcknowledged.push(prior.token);
+            if(repeatAcknowledged.length===3){repeatedCommitted=priorCommit===prior.committed;return;}
+            const ordinal=handoffWrites.length+1;
+            const eligible=ordinal===1
+              ? pass&&!pass.isDone()&&stationOwner(pass)!=null&&commit?.__atlasStationOwners?.get(identity)===stationOwner(pass)
+              : prior?.observed&&pass&&!pass.isDone()&&commit===priorCommit;
+            if(eligible&&ordinal<=3) {
+              if(ordinal===1){priorCommit=commit; formerOwner=stationOwner(pass);}
+              let generation=generations.get(commit);
+              if(generation===undefined){generation=++generationSeq;generations.set(commit,generation);}
+              const write={phase,layer:targetLayer,identity,token:handoffWrites.length+1,ordinal,generation,
+                owner:formerOwner,at:performance.now(),alreadyPlaced:stationOwner(pass)===formerOwner};
               handoffWrites.push(write);
-              globalThis.__atlasFixtureWrite={...write,pass,observed:false};
+              globalThis.__atlasFixtureWrite={...write,pass,committed:commit,observed:false};
               activeSends++;
-              src.setData(empty);
-              return;
+              // Change the same source's real native layer each time, retaining
+              // loss of its old target. Only unrelated typed IDs vary.
+              const unrelated=Array.from({length:ordinal-1},(_,i)=>({
+                type:'Feature',id:97100+i,geometry:{type:'Point',coordinates:[14.24+i*0.46,15.18+i*0.16]},
+                properties:{id:'node-'+(97100+i),osm_type:'node',osm_id:97100+i,
+                  tier:6,rank:1,feature:'station',station:'train',atlas_name:'Unrelated '+i}
+              }));
+              src.setData({type:'FeatureCollection',features:unrelated});
             }
             map.triggerRepaint();requestAnimationFrame(seek);
           };
@@ -282,7 +309,7 @@ try{
     map.off('render',take);
     passProto.continuePlacement=nativeContinue;
     map.style._updatePlacement=nativeUpdate;
-    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,handoffWrites,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
+    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,handoffWrites,repeatedCommitted,repeatAcknowledged,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
   },{id,id2,id3,curated,provider,other,test,arm});
   rows.push({test,during,cold,upper,back,network,errors,lifecycle});
  console.log(JSON.stringify({arm,test,during,cold,upper,back,errors}));
