@@ -1,0 +1,433 @@
+{
+  "chrome": {
+    "browser": "156.0.8078.4",
+    "mounted": {
+      "edge": {
+        "candidateColumns": [
+          0,
+          1,
+          0
+        ],
+        "candidateInGreen": 204,
+        "candidateMarker": [
+          {
+            "n": 41,
+            "rail": 1050,
+            "x": 609.3170731707318,
+            "y": 496.4146341463415
+          },
+          {
+            "n": 41,
+            "rail": 2048,
+            "x": 609.3170731707318,
+            "y": 396.4146341463415
+          },
+          {
+            "n": 41,
+            "rail": 1050,
+            "x": 609.3170731707318,
+            "y": 496.4146341463415
+          }
+        ],
+        "positions": [
+          "initial",
+          "in",
+          "return"
+        ],
+        "stockColumns": [
+          3,
+          3,
+          3
+        ],
+        "stockMarker": [
+          {
+            "n": 41,
+            "rail": 1050,
+            "x": 609.3170731707318,
+            "y": 496.4146341463415
+          },
+          {
+            "n": 41,
+            "rail": 2048,
+            "x": 609.3170731707318,
+            "y": 396.4146341463415
+          },
+          {
+            "n": 41,
+            "rail": 1050,
+            "x": 609.3170731707318,
+            "y": 496.4146341463415
+          }
+        ]
+      },
+      "legacy": {
+        "candidateColumns": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "candidate_green_pixels": 204,
+        "candidate_multiline_rail_ink": 2048,
+        "marker_pixels": 41,
+        "stockColumns": [
+          3,
+          3,
+          3,
+          3,
+          0,
+          0
+        ],
+        "stock_green_pixels": 204,
+        "stock_multiline_rail_ink": 2048
+      },
+      "mvs": {
+        "candidateColumns": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "candidate_green_pixels": 100,
+        "candidate_multiline_rail_ink": 2048,
+        "marker_pixels": 41,
+        "stockColumns": [
+          2,
+          2,
+          2,
+          2,
+          0,
+          0
+        ],
+        "stock_green_pixels": 128,
+        "stock_multiline_rail_ink": 2048
+      },
+      "punct": {
+        "candidateColumns": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          0
+        ],
+        "candidate_green_pixels": 262,
+        "candidate_multiline_rail_ink": 1971,
+        "marker_pixels": 41,
+        "stockColumns": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          0
+        ],
+        "stock_green_pixels": 262,
+        "stock_multiline_rail_ink": 1971
+      }
+    },
+    "nativeLayout": {
+      "legacy": {
+        "candidateHeight": 64.004,
+        "equalsUnconstrainedInk": true,
+        "fixed": 1,
+        "stock": 3,
+        "stockHeight": 24,
+        "width": 64.004
+      },
+      "longMvs": {
+        "candidateHeight": 201,
+        "equalsUnconstrainedInk": true,
+        "fixed": 1,
+        "stock": 2,
+        "stockHeight": 177,
+        "width": 201
+      },
+      "mvs": {
+        "candidateHeight": 33,
+        "equalsUnconstrainedInk": true,
+        "fixed": 1,
+        "stock": 2,
+        "stockHeight": 24,
+        "width": 33
+      },
+      "punct": {
+        "candidateHeight": 24,
+        "equalsUnconstrainedInk": true,
+        "fixed": 2,
+        "stock": 2,
+        "stockHeight": 24,
+        "width": 72
+      },
+      "space": {
+        "candidateHeight": 24,
+        "equalsUnconstrainedInk": false,
+        "fixed": 2,
+        "stock": 2,
+        "stockHeight": 24,
+        "width": 48
+      },
+      "word": {
+        "candidateHeight": 24,
+        "equalsUnconstrainedInk": false,
+        "fixed": 3,
+        "stock": 3,
+        "stockHeight": 24,
+        "width": 46
+      }
+    }
+  },
+  "ff": {
+    "browser": "157.0",
+    "mounted": {
+      "alternate_anchor_multiline": [
+        {
+          "marker": {
+            "n": 40,
+            "rail": 1993,
+            "x": 419.2,
+            "y": 275.5
+          },
+          "native": [
+            {
+              "advance": 19.08333396911621,
+              "fill": "#27ff7a",
+              "font": "20px \"Atlas Mongolian\"",
+              "rotated": true,
+              "text": "ᠲᠠ‍",
+              "x": 419.2890319824219,
+              "y": 291.9994812011719
+            },
+            {
+              "advance": 16.91666603088379,
+              "fill": "#27ff7a",
+              "font": "20px \"Atlas Mongolian\"",
+              "rotated": true,
+              "text": "‍ᠪ ",
+              "x": 444.5915222167969,
+              "y": 291.9994812011719
+            },
+            {
+              "advance": 15.716666221618652,
+              "fill": "#27ff7a",
+              "font": "20px \"Atlas Mongolian\"",
+              "rotated": true,
+              "text": "ᠠ‍",
+              "x": 469.8940124511719,
+              "y": 291.9994812011719
+            },
+            {
+              "advance": 11.333333015441895,
+              "fill": "#27ff7a",
+              "font": "20px \"Atlas Mongolian\"",
+              "rotated": true,
+              "text": "‍ᠨ",
+              "x": 493.8940124511719,
+              "y": 291.9994812011719
+            }
+          ]
+        },
+        {
+          "marker": {
+            "n": 40,
+            "rail": 2048,
+            "x": 419.2,
+            "y": 275.5
+          },
+          "native": [
+            {
+              "advance": 61.58333206176758,
+              "fill": "#27ff7a",
+              "font": "20px \"Atlas Mongolian\"",
+              "rotated": true,
+              "text": "ᠲᠠᠪ ᠠᠨ",
+              "x": 418.7890319824219,
+              "y": 197.94947814941406
+            }
+          ]
+        }
+      ],
+      "edge": {
+        "candidateColumns": [
+          0,
+          1,
+          0
+        ],
+        "candidateInGreen": 169,
+        "candidateMarker": [
+          {
+            "n": 40,
+            "rail": 1098,
+            "x": 609.2,
+            "y": 496.5
+          },
+          {
+            "n": 40,
+            "rail": 2048,
+            "x": 609.2,
+            "y": 396.5
+          },
+          {
+            "n": 40,
+            "rail": 1098,
+            "x": 609.2,
+            "y": 496.5
+          }
+        ],
+        "positions": [
+          "initial",
+          "in",
+          "return"
+        ],
+        "stockColumns": [
+          4,
+          4,
+          4
+        ],
+        "stockMarker": [
+          {
+            "n": 40,
+            "rail": 1098,
+            "x": 609.2,
+            "y": 496.5
+          },
+          {
+            "n": 40,
+            "rail": 2048,
+            "x": 609.2,
+            "y": 396.5
+          },
+          {
+            "n": 40,
+            "rail": 1098,
+            "x": 609.2,
+            "y": 496.5
+          }
+        ]
+      },
+      "legacy": {
+        "candidateColumns": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "candidate_green_pixels": 169,
+        "candidate_multiline_rail_ink": 2048,
+        "marker_pixels": 40,
+        "stockColumns": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          0
+        ],
+        "stock_green_pixels": 164,
+        "stock_multiline_rail_ink": 1993
+      },
+      "mvs": {
+        "candidateColumns": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0
+        ],
+        "candidate_green_pixels": 84,
+        "candidate_multiline_rail_ink": 2048,
+        "marker_pixels": 40,
+        "stockColumns": [
+          2,
+          2,
+          2,
+          2,
+          0,
+          0
+        ],
+        "stock_green_pixels": 85,
+        "stock_multiline_rail_ink": 2048
+      },
+      "punct": {
+        "candidateColumns": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          0
+        ],
+        "candidate_green_pixels": 233,
+        "candidate_multiline_rail_ink": 1988,
+        "marker_pixels": 40,
+        "stockColumns": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          0
+        ],
+        "stock_green_pixels": 233,
+        "stock_multiline_rail_ink": 1988
+      }
+    },
+    "nativeLayout": {
+      "legacy": {
+        "candidateHeight": 62.05,
+        "equalsUnconstrainedInk": true,
+        "fixed": 1,
+        "stock": 4,
+        "stockHeight": 24,
+        "width": 61.583
+      },
+      "longMvs": {
+        "candidateHeight": 184.617,
+        "equalsUnconstrainedInk": true,
+        "fixed": 1,
+        "stock": 2,
+        "stockHeight": 175.683,
+        "width": 184.617
+      },
+      "mvs": {
+        "candidateHeight": 33.65,
+        "equalsUnconstrainedInk": true,
+        "fixed": 1,
+        "stock": 2,
+        "stockHeight": 24,
+        "width": 33.65
+      },
+      "punct": {
+        "candidateHeight": 24,
+        "equalsUnconstrainedInk": false,
+        "fixed": 4,
+        "stock": 4,
+        "stockHeight": 24,
+        "width": 74.15
+      },
+      "space": {
+        "candidateHeight": 24,
+        "equalsUnconstrainedInk": false,
+        "fixed": 3,
+        "stock": 3,
+        "stockHeight": 24,
+        "width": 48.033
+      },
+      "word": {
+        "candidateHeight": 24,
+        "equalsUnconstrainedInk": false,
+        "fixed": 3,
+        "stock": 3,
+        "stockHeight": 24,
+        "width": 43.95
+      }
+    }
+  }
+}
