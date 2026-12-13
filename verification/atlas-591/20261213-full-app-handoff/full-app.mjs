@@ -366,19 +366,6 @@ try{
         ft.properties.atlas_name='Central East';
       // An ordinary same-ID, same-anchor source update, not a withdrawal.
       // Do not force placement, sleep for a chosen collision boundary, or hold a pass.
-      // In a separate, normal placement phase, force a known stationary grid
-      // blocker and remove it again, without holding or restarting placement.
-      await record('provider-control-blocked',()=>{
-        src.setData(empty);
-        const blocker='fixture-admission-control';
-        map.addSource(blocker,{type:'geojson',data:{type:'FeatureCollection',features:[
-          {type:'Feature',geometry:{type:'Point',coordinates:provider},properties:{}}]}});
-        map.addLayer({id:blocker,source:blocker,type:'symbol',
-          layout:{'text-field':'Central collision control','text-font':['Noto Sans Bold'],
-            'text-size':23,'text-padding':25,'text-allow-overlap':true,'text-ignore-placement':false},
-          paint:{'text-color':'#79b9f5','text-halo-width':0}});
-      },1300);
-      await record('provider-control-unblocked',()=>{map.removeLayer('fixture-admission-control');map.removeSource('fixture-admission-control');},1200);
       await record('compatible-natural',()=>src.setData(relabel),2200);
       await record('compatible-restore',()=>src.setData(orig),900);
       await record('overlap-natural',()=>{
@@ -437,6 +424,20 @@ try{
         globalThis.__atlasFixtureWrite=null;
         await record('overlap-paced-restore',()=>src.setData(orig),900);
       }
+      // In a separate, normal placement phase, force a known stationary grid
+      // blocker and remove it again, without holding or restarting placement.
+      await record('provider-control-blocked',()=>{
+        src.setData(empty);
+        const blocker='fixture-admission-control';
+        map.addSource(blocker,{type:'geojson',data:{type:'FeatureCollection',features:[
+          {type:'Feature',geometry:{type:'Point',coordinates:provider},properties:{}}]}});
+        map.addLayer({id:blocker,source:blocker,type:'symbol',
+          layout:{'text-field':'Central collision control','text-font':['Noto Sans Bold'],
+            'text-size':23,'text-padding':25,'text-allow-overlap':true,'text-ignore-placement':false},
+          paint:{'text-color':'#79b9f5','text-halo-width':0}});
+      },1300);
+      await record('provider-control-unblocked',()=>{map.removeLayer('fixture-admission-control');map.removeSource('fixture-admission-control');},1200);
+      await record('provider-control-restore',()=>src.setData(orig),500);
     }
     globalThis.__atlasOverlapPhase=null;
     globalThis.__atlasFixtureWrite=null;
