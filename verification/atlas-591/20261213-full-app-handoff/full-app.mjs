@@ -215,6 +215,14 @@ try{
     // Deliberately defer continuation in one separately labelled test phase.
     // This is fixture pressure, not a production budget or effect estimate.
     passProto.continuePlacement=function(...args){
+      const write=globalThis.__atlasFixtureWrite;
+      // A candidate-induced replacement sets the constructed pass's own
+      // force flag, even when the outer renderer call's input flag was false.
+      // Native time-slicing then ignores shouldHoldPass. Hold this fixture
+      // continuation itself until the last source change reaches the layer.
+      if(phase==='overlap-paced'&&write&&performance.now()<releaseAt&&
+         write.committed===map.style.placement&&
+         (write.ordinal<3||!write.observed))return;
       const beforeIndex=this._currentPlacementIndex, b=this._inProgressLayer;
       const before=[b?._currentTileIndex,b?._currentPartIndex];
       const result=nativeContinue.apply(this,args);
@@ -230,7 +238,7 @@ try{
       try{return nativeUpdate.apply(this,args);}finally{
         placementMs.push([phase,performance.now()-start]);
         if(active&&this.pauseablePlacement!==before)passReplacements.push({phase,at:performance.now(),nativeForce:!!args[4],
-          repeatToken:globalThis.__atlasFixtureWrite?.token??null});
+          repeatToken:globalThis.__atlasFixtureWrite?.token??null,constructedForce:this.pauseablePlacement?._forceFullPlacement===true});
       }
     };
     const denseDrawn=map.getLayer('fixture-dense-background')?map.queryRenderedFeatures({layers:['fixture-dense-background']}).length:0;
