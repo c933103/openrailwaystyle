@@ -12,10 +12,21 @@ import {installEmptyMapProviders} from '../../../scripts/browser-renderer-fixtur
 import {serveAtlasAppFixture} from '../../../scripts/atlas-app-browser-fixture.mjs';
 import {ormVectorFixture} from '../../../scripts/orm-vector-fixture.mjs';
 import {instrument} from './instrument.mjs';
+
+function boundedPlacement(code) {
+ const loss="if(lost){a=true;(globalThis.__atlasUrgent??=[]).push([i.id,lost,performance.now()]);}";
+ const gate="(a||!this.pauseablePlacement||this.pauseablePlacement.isDone()";
+ assert.equal(code.split(loss).length,2);
+ assert.equal(code.split(gate).length,2);
+ return code.replace(loss,
+   "if(lost){this.__atlasOwnerLossFrom=this.placement;(globalThis.__atlasUrgent??=[]).push([i.id,lost,performance.now()]);}")
+  .replace(gate,
+   "(a||!this.pauseablePlacement||this.pauseablePlacement.isDone()&&this.__atlasOwnerLossFrom===this.placement||this.pauseablePlacement.isDone()");
+}
 const sha=b=>createHash('sha256').update(b).digest('hex'), baseCode=await readFile('styles/vendor/maplibre-gl-5.24.0-atlas.10.js');
 const configuredArm=process.env.ATLAS_VARIANT??'base';
-const arm=configuredArm==='guarded'?'guarded-refresh':configuredArm;
-const patch=arm==='base'?baseCode:Buffer.from(instrument(baseCode.toString(),true,arm==='guarded-refresh',arm==='guarded-refresh'));
+const arm=configuredArm==='guarded'?'guarded-refresh':configuredArm==='unguarded'?'guarded-bounded':configuredArm;
+const patch=arm==='base'?baseCode:Buffer.from(arm==='guarded-bounded'?boundedPlacement(instrument(baseCode.toString(),true,true,true)):instrument(baseCode.toString(),true,true,true));
 const worldStyle=JSON.parse(await readFile('styles/world.style.json','utf8')),
  baseIntegrity=await readFile('styles/map-controls.mjs','utf8');
 assert.equal(baseIntegrity.split(sha(baseCode)).length,2);
@@ -65,7 +76,7 @@ const manifest={complete:true,schema:1,license:'ODbL-1.0',minzoom:3,maxzoom:7,st
 const server=await serveAtlasAppFixture(), base=server.origin+'/', browser=await launchBrowser({engine:'chromium',executablePath:process.env.CHROMIUM_EXECUTABLE});
 const glyph=await readFile('tests/fixtures/browser-glyphs/0-255.pbf'), rows=[];
 try{
- for(const test of ['healthy','provider-high-fail']){
+ for(const test of ['healthy','provider-high-fail','healthy-dense']){
   try {
   const page=await browser.newPage({viewport:{width:1320,height:760},serviceWorkers:'block'});
   const context=page.context(), errors=[], network=[];
@@ -90,7 +101,7 @@ try{
   await page.route('https://openrailwaymap.app/**',async r=>{
    const u=new URL(r.request().url()), path=u.pathname;
    const res=ormVectorFixture(path,{standard_railway_text_stations_low:low,standard_railway_text_stations_med:low,
-     standard_railway_text_stations:test==='healthy'?high:undefined},undefined,{emptyLayers:true});
+     standard_railway_text_stations:test!=='provider-high-fail'?high:undefined},undefined,{emptyLayers:true});
    if(!res)return r.fallback();
    const [,layers,tileZoom]=path.split('/');
    if(layers?.split(',').includes('standard_railway_text_stations')&&Number(tileZoom)>=8){
@@ -104,6 +115,15 @@ try{
   await page.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:15000});
   await page.evaluate(async()=>{window.fixtureMap=(await import(document.querySelector('script[type="module"]').src)).map;});
   await page.evaluate(()=>{const m=window.fixtureMap;for(const l of m.getStyle().layers){if(l.metadata?.['atlas:station-placement']){m.setPaintProperty(l.id,'text-color',l.source==='stationMajor'?'#00ff25':'#f900ec');m.setPaintProperty(l.id,'text-halo-width',0);}else if(l.id==='station-basemap-fallback-names'){m.setPaintProperty(l.id,'text-color','#f57900');m.setPaintProperty(l.id,'text-halo-width',0);}}});
+  if(test==='healthy-dense'){
+   await page.evaluate(async()=>{
+    const m=window.fixtureMap;
+    const features=Array.from({length:4160},(_,i)=>({type:'Feature',geometry:{type:'Point',coordinates:[12.15+0.058*(i%65),15.72+0.038*Math.floor(i/65)]},properties:{n:'Background '+i}}));
+    const src='fixture-dense-background';m.addSource(src,{type:'geojson',data:{type:'FeatureCollection',features}});
+    m.addLayer({id:src,type:'symbol',source:src,layout:{'text-field':['get','n'],'text-font':['DejaVu Sans Book'],'text-size':11,'text-padding':1},paint:{'text-color':'#456789'}});
+   });
+   await page.waitForFunction(()=>window.fixtureMap.queryRenderedFeatures({layers:['fixture-dense-background']}).length>35,null,{timeout:12000});
+  }
   const state=()=>page.evaluate(({id,id2,id3,curated,provider,marker,other})=>{
     const m=window.fixtureMap,z=m.getZoom(), style=m.getStyle(), q=m.queryRenderedFeatures(),
       names=q.filter(f=>([id,id2,id3].includes(f.properties.id))&&style.layers.find(l=>l.id===f.layer.id)?.type==='symbol');
@@ -117,7 +137,7 @@ try{
   },{id,id2,id3,curated,provider,marker,other});
   await page.waitForFunction(id2=>window.fixtureMap?.queryRenderedFeatures().some(f=>f.layer.type==='symbol'&&f.properties.id===id2),id2,{timeout:10000});
   const during=await state();
-  if(test==='healthy')await page.waitForFunction(id=>window.fixtureMap.querySourceFeatures('stationMajor').some(f=>f.properties.id===id&&f.properties.atlas_name),id,{timeout:10000});
+  if(test!=='provider-high-fail')await page.waitForFunction(id=>window.fixtureMap.querySourceFeatures('stationMajor').some(f=>f.properties.id===id&&f.properties.atlas_name),id,{timeout:10000});
   await page.waitForTimeout(1000);
   const cold=await state();
   await page.evaluate(()=>window.fixtureMap.jumpTo({zoom:7.15}));
@@ -127,7 +147,10 @@ try{
   const lifecycle=await page.evaluate(async ({id,id2,id3,curated,provider,other,test})=>{
     const map=window.fixtureMap,src=map.getSource('stationMajor');
     const orig=src.serialize().data;
-    if(!orig||orig.type!=='FeatureCollection'||(test==='healthy'&&!orig.features.some(f=>f.properties.id===id&&f.properties.atlas_name)))throw new Error('Not the real localized data');
+    if(!orig||orig.type!=='FeatureCollection'||(test!=='provider-high-fail'&&!orig.features.some(f=>f.properties.id===id&&f.properties.atlas_name)))throw new Error('Not the real localized data');
+    const placementMs=[], nativeUpdate=map.style._updatePlacement;
+    map.style._updatePlacement=function(...args){const start=performance.now();try{return nativeUpdate.apply(this,args);}finally{placementMs.push([phase,performance.now()-start]);}};
+    const denseDrawn=map.getLayer('fixture-dense-background')?map.queryRenderedFeatures({layers:['fixture-dense-background']}).length:0;
     const frames=[], gl=map.getCanvas().getContext('webgl2');let phase='steady';
     const pix=(pos,isMajor=false)=>{const {x,y}=map.project(pos), w=121,h=53;const a=new Uint8Array(w*h*4);gl.readPixels(Math.floor(x)-60,gl.drawingBufferHeight-Math.floor(y)-26,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
     const take=()=>{
@@ -147,7 +170,8 @@ try{
     await record('zoom-provider-threshold',()=>map.jumpTo({zoom:8.1}),5000);
     await record('zoom-return',()=>map.jumpTo({zoom:6.7}),1000);
     map.off('render',take);
-    return {frames,transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
+    map.style._updatePlacement=nativeUpdate;
+    return {denseDrawn,placementMs,frames,transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
   },{id,id2,id3,curated,provider,other,test});
   rows.push({test,during,cold,upper,back,network,errors,lifecycle});
  console.log(JSON.stringify({arm,test,during,cold,upper,back,errors}));
