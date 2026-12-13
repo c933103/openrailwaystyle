@@ -77,7 +77,7 @@ const hubs=collection({...point(curated,{id,osm_ids:id,osm_type:'node',osm_id:97
 worldStyle.sources.stationMajor.data=hubs;
 for(const layer of worldStyle.layers){
  if(layer.type==='symbol'&&['stationMajor','stationLow','stationMed','stations'].includes(layer.source))
-   { layer.metadata={...layer.metadata,'atlas:station-placement':true}; layer.paint={...layer.paint,'text-color':layer.source==='stationMajor'?'#00ff25':'#f900ec','text-halo-width':0}; }
+   { layer.metadata={...layer.metadata,'atlas:station-placement':true}; layer.paint={...layer.paint,'text-color':layer.source==='stationMajor'?['case',['==',['get','fixture_replay_witness'],true],'#00e6ff','#00ff25']:'#f900ec','text-halo-width':0}; }
 }
 const index=v=>geojsonvt(v,{maxZoom:16,indexMaxZoom:6,extent:4096,buffer:64,tolerance:0});
 const low=index(collection(point(provider,{id:id3,osm_ids:id3+';'+id,name:'Central',...common}),point(other,{id:id2,name:'Central',...common})));
@@ -152,7 +152,7 @@ try{
   await page.goto(base+'?mode=infrastructure&background=map&language=en&detail=0&stations=1&names=0&relief=0&inactive=0&trackCounts=0&transport=0&destinations=0&constraints=0#6.7/15/15',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('body[data-map-ready="true"]',{state:'attached',timeout:15000});
   await page.evaluate(async()=>{window.fixtureMap=(await import(document.querySelector('script[type="module"]').src)).map;});
-  await page.evaluate(()=>{const m=window.fixtureMap;for(const l of m.getStyle().layers){if(l.metadata?.['atlas:station-placement']){m.setPaintProperty(l.id,'text-color',l.source==='stationMajor'?'#00ff25':'#f900ec');m.setPaintProperty(l.id,'text-halo-width',0);}else if(l.id==='station-basemap-fallback-names'){m.setPaintProperty(l.id,'text-color','#f57900');m.setPaintProperty(l.id,'text-halo-width',0);}}});
+  await page.evaluate(()=>{const m=window.fixtureMap;for(const l of m.getStyle().layers){if(l.metadata?.['atlas:station-placement']){m.setPaintProperty(l.id,'text-color',l.source==='stationMajor'?['case',['==',['get','fixture_replay_witness'],true],'#00e6ff','#00ff25']:'#f900ec');m.setPaintProperty(l.id,'text-halo-width',0);}else if(l.id==='station-basemap-fallback-names'){m.setPaintProperty(l.id,'text-color','#f57900');m.setPaintProperty(l.id,'text-halo-width',0);}}});
   if(test==='healthy-dense'){
    await page.evaluate(async()=>{
     const m=window.fixtureMap;
@@ -168,7 +168,7 @@ try{
     const visible=names.map(f=>[f.properties.id,f.source,f.layer.id,f.properties.atlas_name||f.properties.name]);
     const dots=m.getLayer('station-world-dots')?m.queryRenderedFeatures({layers:['station-world-dots']}).map(f=>f.properties.id):[];
     const gl=m.getCanvas().getContext('webgl2');
-    const pix=(pos,isMajor=false)=>{const {x,y}=m.project(pos);const a=new Uint8Array(81*39*4);gl.readPixels(Math.floor(x)-40,gl.drawingBufferHeight-Math.floor(y)-19,81,39,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
+    const pix=(pos,isMajor=false)=>{const {x,y}=m.project(pos);const a=new Uint8Array(81*39*4);gl.readPixels(Math.floor(x)-40,gl.drawingBufferHeight-Math.floor(y)-19,81,39,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor==='witness' ? a[i+2]>170&&a[i+1]>130&&a[i+2]>a[i]+100&&a[i+1]>a[i]+90 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
     const paint=style.layers.filter(l=>l.metadata?.['atlas:station-placement']).map(l=>[l.id,l.source,l.paint?.['text-color']]);
     const fallback=q.filter(f=>f.layer.id==='station-basemap-fallback-names').map(f=>f.properties.name);
     return {z,visible,dots,paint,fallback,pixels:{curated:pix(curated,true),provider:pix(provider),providerAtCurated:pix(curated),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback')},ready:m.isStyleLoaded()};
@@ -248,12 +248,12 @@ try{
       }
     };
     const denseDrawn=map.getLayer('fixture-dense-background')?map.queryRenderedFeatures({layers:['fixture-dense-background']}).length:0;
-    const frames=[], gl=map.getCanvas().getContext('webgl2');
-    const pix=(pos,isMajor=false)=>{const {x,y}=map.project(pos), w=121,h=53;const a=new Uint8Array(w*h*4);gl.readPixels(Math.floor(x)-60,gl.drawingBufferHeight-Math.floor(y)-26,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
+    const frames=[], gl=map.getCanvas().getContext('webgl2'), witnessPos=[curated[0]+0.37,curated[1]+0.29];
+    const pix=(pos,isMajor=false)=>{const {x,y}=map.project(pos), w=121,h=53;const a=new Uint8Array(w*h*4);gl.readPixels(Math.floor(x)-60,gl.drawingBufferHeight-Math.floor(y)-26,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor==='witness' ? a[i+2]>170&&a[i+1]>130&&a[i+2]>a[i]+100&&a[i+1]>a[i]+90 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
     const take=()=>{
       const rows=map.queryRenderedFeatures().filter(f=>f.layer.type==='symbol'&&[id,id2,id3].includes(f.properties.id));
       frames.push({phase,ms:performance.now(),providers:map.querySourceFeatures('stations').filter(f=>f.properties.id===id||String(f.properties.osm_ids??'').split(';').includes(id)).length,
-        names:rows.map(f=>[f.source,f.properties.id,f.properties.osm_ids??null]),fallback:map.queryRenderedFeatures().filter(f=>f.layer.id==='station-basemap-fallback-names').map(f=>f.properties.name),projected:[curated,provider,other].map(at=>((p)=>[p.x,p.y])(map.project(at))),pixels:{curated:pix(curated,true),provider:pix(provider),providerAtCurated:pix(curated),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback')}, owners:map.style.placement?.__atlasStationOwners?[...map.style.placement.__atlasStationOwners]:[],preferred:map.querySourceFeatures('stationMajor').filter(f=>f.properties.id===id&&f.properties.atlas_name).length,
+        names:rows.map(f=>[f.source,f.properties.id,f.properties.osm_ids??null]),fallback:map.queryRenderedFeatures().filter(f=>f.layer.id==='station-basemap-fallback-names').map(f=>f.properties.name),projected:[curated,provider,other].map(at=>((p)=>[p.x,p.y])(map.project(at))),pixels:{curated:pix(curated,true),provider:pix(provider),providerAtCurated:pix(curated),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback'),fixtureWitness:pix(witnessPos,'witness')}, owners:map.style.placement?.__atlasStationOwners?[...map.style.placement.__atlasStationOwners]:[],preferred:map.querySourceFeatures('stationMajor').filter(f=>f.properties.id===id&&f.properties.atlas_name).length,
         urgent:globalThis.__atlasUrgent?.length??0});
     };
     map.on('render',take);
@@ -312,9 +312,9 @@ try{
               const template=orig.features.find(f=>f.properties.id===id);
               const otherId=97100+ordinal;
               const unrelated=[{...template,type:'Feature',id:otherId,
-                geometry:{type:'Point',coordinates:[curated[0]+0.37,curated[1]+0.29]},
+                geometry:{type:'Point',coordinates:witnessPos},
                 properties:{...template?.properties,id:'node-'+otherId,osm_ids:'node-'+otherId,osm_id:otherId,
-                  tier:6,rank:1,feature:'station',station:'train',atlas_name:write.witness}}];
+                  tier:6,rank:1,feature:'station',station:'train',atlas_name:write.witness,fixture_replay_witness:true}}];
               src.setData({type:'FeatureCollection',features:unrelated});
             }
             map.triggerRepaint();requestAnimationFrame(seek);
