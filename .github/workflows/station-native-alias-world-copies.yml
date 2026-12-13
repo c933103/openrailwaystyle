@@ -1,0 +1,32 @@
+name: Check station alias handoff in two world copies
+on:
+  push:
+    branches: ['verification/atlas-591-native-alias-paint-20261213']
+    paths: ['.github/workflows/station-native-alias-world-copies.yml', 'verification/atlas-591/20261213-native-alias-world-copies/**']
+permissions:
+  contents: read
+jobs:
+  check-native-alias-paint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.x'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Compare pixels with identical native placement inputs
+        run: |
+          mkdir -p label-evidence
+          git rev-parse HEAD HEAD^{tree} > label-evidence/revision.txt
+          node verification/atlas-591/20261213-native-alias-world-copies/world-copies.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-alias-world-copies
+          path: label-evidence/
