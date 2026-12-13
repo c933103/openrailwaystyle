@@ -13,26 +13,43 @@ import {serveAtlasAppFixture} from '../../../scripts/atlas-app-browser-fixture.m
 import {ormVectorFixture} from '../../../scripts/orm-vector-fixture.mjs';
 import {instrument} from './instrument.mjs';
 
-function boundedPlacement(code) {
- const loss="if(lost){a=true;(globalThis.__atlasUrgent??=[]).push([i.id,lost,performance.now()]);}";
- const gate="(a||!this.pauseablePlacement||this.pauseablePlacement.isDone()";
- assert.equal(code.split(loss).length,2);
- assert.equal(code.split(gate).length,2);
- return code.replace(loss,
-   "if(lost){this.__atlasOwnerLosses??=new WeakSet;this.__atlasOwnerLosses.add(this.placement);(globalThis.__atlasUrgent??=[]).push([i.id,lost,performance.now()]);}")
-  .replace(gate,
-   "(a||!this.pauseablePlacement||this.pauseablePlacement.isDone()&&this.__atlasOwnerLosses?.has(this.placement)||this.pauseablePlacement.isDone()");
+function ownerOnce(code) {
+ const count="let lost=0;\n        for(const id of ids)if(!zooms.some(z=>z[id]))lost++;";
+ const apply="if(lost){a=true;(globalThis.__atlasUrgent??=[]).push([i.id,lost,performance.now()]);}";
+ for(const k of [count,apply])assert.equal(code.split(k).length,2,k);
+ return code.replace(count,"const lost=[];for(const id of ids)if(!zooms.some(z=>z[id]))lost.push(id);")
+ .replace(apply,`if(lost.length){
+   this.__atlasRefreshedOwners??=new WeakMap;
+   const old=this.placement;
+   let pending=this.__atlasRefreshedOwners.get(old);
+   if(!pending)this.__atlasRefreshedOwners.set(old,pending=new Set);
+   let firstLoss=false;
+   for(const id of lost) {
+     const key=i.id+':'+id;
+     if(!pending.has(key)){pending.add(key);firstLoss=true;}
+   }
+   if(firstLoss){
+     a=true;
+     (globalThis.__atlasUrgent??=[]).push([i.id,lost.length,performance.now()]);
+   }
+ }`);
 }
 const sha=b=>createHash('sha256').update(b).digest('hex'), baseCode=await readFile('styles/vendor/maplibre-gl-5.24.0-atlas.10.js');
 const configuredArm=process.env.ATLAS_VARIANT??'base';
-const arm=configuredArm==='guarded'?'guarded-refresh':configuredArm==='unguarded'?'guarded-bounded':configuredArm;
-let patch=arm==='base'?baseCode:Buffer.from(arm==='guarded-bounded'?boundedPlacement(instrument(baseCode.toString(),true,true,true)):instrument(baseCode.toString(),true,true,true));
+const arm=configuredArm==='guarded'?'guarded-refresh':configuredArm==='unguarded'?'guarded-owner-once':configuredArm;
+let patch=arm==='base'?baseCode:Buffer.from(arm==='guarded-owner-once'?ownerOnce(instrument(baseCode.toString(),true,true,true)):instrument(baseCode.toString(),true,true,true));
 // Observe whether bucket changes landed inside a not-yet-committed pass.
 function watchBuckets(code) {
  const key="const o=this.crossTileSymbolIndex.addLayer(i,n[i.source],e.center.lng);r||(r=o);";
  assert.equal(code.split(key).length,2);
- return code.replace(key,key+
-   "if(o&&globalThis.__atlasOverlapPhase){(globalThis.__atlasBucketChanges??=[]).push({phase:globalThis.__atlasOverlapPhase,layer:i.id,active:!!this.pauseablePlacement&&!this.pauseablePlacement.isDone(),at:performance.now()});}");
+ const limit=/([A-Za-z_$][\w$]*)=\(\)=>!this\._forceFullPlacement&&([A-Za-z_$][\w$]*\(\)-[A-Za-z_$][\w$]*>2)/g;
+ const matches=[...code.matchAll(limit)];
+ assert.equal(matches.length,1,'expected exactly one native placement time check');
+ const point='z=(e,d,b)=>{var P,z;if(i[e.crossTileID])return;';
+ assert.equal(code.split(point).length,2);
+ return code.replace(limit,"$1=()=>!this._forceFullPlacement&&((globalThis.__atlasWorkSliceUntil??0)>performance.now()||$2)")
+ .replace(point,point+"if(globalThis.__atlasOverlapPhase){(this.__atlasFixturePlacedLayers??=new Set).add(a.layers[0].id);}")
+ .replace(key,key+"if(o&&globalThis.__atlasOverlapPhase){(globalThis.__atlasBucketChanges??=[]).push({phase:globalThis.__atlasOverlapPhase,layer:i.id,active:!!this.pauseablePlacement&&!this.pauseablePlacement.isDone(),alreadyPlaced:this.pauseablePlacement?.placement?.__atlasFixturePlacedLayers?.has(i.id)??false,at:performance.now()});}");
 }
 patch=Buffer.from(watchBuckets(patch.toString()));
 const worldStyle=JSON.parse(await readFile('styles/world.style.json','utf8')),
@@ -162,10 +179,15 @@ try{
     // Deliberately defer continuation in one separately labelled test phase.
     // This is fixture pressure, not a production budget or effect estimate.
     passProto.continuePlacement=function(...args){
-      if(phase==='overlap-paced'&&!this._forceFullPlacement&&performance.now()<releaseAt){
-        slicedFrames++;return;
+      const beforeIndex=this._currentPlacementIndex, b=this._inProgressLayer;
+      const before=[b?._currentTileIndex,b?._currentPartIndex];
+      const result=nativeContinue.apply(this,args);
+      if(phase==='overlap-paced'&&!this._forceFullPlacement&&performance.now()<releaseAt&&!this.isDone()){
+        const after=this._inProgressLayer;
+        if(beforeIndex!==this._currentPlacementIndex||before[0]!==after?._currentTileIndex||before[1]!==after?._currentPartIndex)
+          slicedFrames++;
       }
-      return nativeContinue.apply(this,args);
+      return result;
     };
     map.style._updatePlacement=function(...args){
       const start=performance.now(),before=this.pauseablePlacement, active=!!before&&!before.isDone();
@@ -179,7 +201,7 @@ try{
     const pix=(pos,isMajor=false)=>{const {x,y}=map.project(pos), w=121,h=53;const a=new Uint8Array(w*h*4);gl.readPixels(Math.floor(x)-60,gl.drawingBufferHeight-Math.floor(y)-26,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
     const take=()=>{
       const rows=map.queryRenderedFeatures().filter(f=>f.layer.type==='symbol'&&[id,id2,id3].includes(f.properties.id));
-      frames.push({phase,ms:performance.now(),providers:map.querySourceFeatures('stations').filter(f=>f.properties.id===id).length,
+      frames.push({phase,ms:performance.now(),providers:map.querySourceFeatures('stations').filter(f=>f.properties.id===id||String(f.properties.osm_ids??'').split(';').includes(id)).length,
         names:rows.map(f=>[f.source,f.properties.id,f.properties.osm_ids??null]),fallback:map.queryRenderedFeatures().filter(f=>f.layer.id==='station-basemap-fallback-names').map(f=>f.properties.name),projected:[curated,provider,other].map(at=>((p)=>[p.x,p.y])(map.project(at))),pixels:{curated:pix(curated,true),provider:pix(provider),providerAtCurated:pix(curated),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback')}, owners:map.style.placement?.__atlasStationOwners?[...map.style.placement.__atlasStationOwners]:[],preferred:map.querySourceFeatures('stationMajor').filter(f=>f.properties.id===id&&f.properties.atlas_name).length,
         urgent:globalThis.__atlasUrgent?.length??0});
     };
@@ -203,9 +225,10 @@ try{
       },1300);
       await record('overlap-paced',()=>{
         releaseAt=performance.now()+450;
+        globalThis.__atlasWorkSliceUntil=releaseAt;
         const seek=()=>{
           if(performance.now()>=releaseAt-175)return;
-          if(map.style.pauseablePlacement&&!map.style.pauseablePlacement.isDone()){
+          if(slicedFrames>0&&map.style.pauseablePlacement&&!map.style.pauseablePlacement.isDone()){
             activeSends++;src.setData(empty);
             setTimeout(()=>src.setData(orig),110);
             return;
@@ -216,6 +239,7 @@ try{
       },1500);
     }
     globalThis.__atlasOverlapPhase=null;
+    globalThis.__atlasWorkSliceUntil=0;
     map.off('render',take);
     passProto.continuePlacement=nativeContinue;
     map.style._updatePlacement=nativeUpdate;
