@@ -49,7 +49,9 @@ function watchBuckets(code) {
  assert.equal(code.split(point).length,2);
  return code.replace(limit,"$1=()=>!this._forceFullPlacement&&(globalThis.__atlasShouldHoldPass?.(this)===true||$2)")
  .replace(point,point+"if(globalThis.__atlasOverlapPhase){(this.__atlasFixturePlacedLayers??=new Set).add(a.layers[0].id);}")
- .replace(key,key+`if(o&&globalThis.__atlasOverlapPhase){
+ .replace(key,key+`if(globalThis.__atlasOverlapPhase==='compatible-natural'||globalThis.__atlasOverlapPhase==='overlap-paced')
+    globalThis.__atlasObserveDrawableCandidates?.(i,n[i.source]??[]);
+  if(o&&globalThis.__atlasOverlapPhase){
     const pass=this.pauseablePlacement,w=globalThis.__atlasFixtureWrite;
     const state={phase:globalThis.__atlasOverlapPhase,layer:i.id,active:!!pass&&!pass.isDone(),alreadyPlaced:pass?.placement?.__atlasFixturePlacedLayers?.has(i.id)??false,at:performance.now(),attemptToken:w?.token??null,renderableTiles:(n[i.source]??[]).map(t=>String(t.tileID?.key??t.tileID??''))};
     if(w&&w.committed===this.placement&&i.id===w.layer&&state.active&&
@@ -241,6 +243,7 @@ try{
     };
     map.style._updatePlacement=function(...args){
       const start=performance.now(),before=this.pauseablePlacement, active=!!before&&!before.isDone();
+      candidateMap=new Map;
       try{return nativeUpdate.apply(this,args);}finally{
         placementMs.push([phase,performance.now()-start]);
         if(active&&this.pauseablePlacement!==before)passReplacements.push({phase,at:performance.now(),nativeForce:!!args[4],
@@ -248,13 +251,48 @@ try{
       }
     };
     const denseDrawn=map.getLayer('fixture-dense-background')?map.queryRenderedFeatures({layers:['fixture-dense-background']}).length:0;
+    const wantedLayers=new Set(map.getStyle().layers.filter(l=>l.metadata?.['atlas:station-placement']&&l.type==='symbol').map(l=>l.id));
+    let candidateMap=new Map;
+    const watchedBuckets=new WeakMap();
+    const sameStation=v=>[v.id,...String(v.osm_ids??'').split(';')]
+      .some(key=>key===id||(typeof key==='string'&&key.startsWith(id+'-')));
+    // Copy primitive evidence only; never retain native bucket/texture ownership.
+    globalThis.__atlasObserveDrawableCandidates=(layer,tiles)=>{
+      if(!wantedLayers.has(layer.id))return;
+      for(const tile of tiles){
+        const b=tile.getBucket(layer),fi=tile.latestFeatureIndex;
+        if(!b?.symbolInstances||!fi||b.layerIds[0]!==layer.id)continue;
+        let hits=watchedBuckets.get(b);
+        if(!hits){
+          const vt=fi.loadVTLayers()[fi.sourceLayerCoder.decode(b.sourceLayerIndex)];
+          hits=[];
+          if(vt)for(let n=0;n<b.symbolInstances.length;n++){
+            const instance=b.symbolInstances.get(n), f=vt.feature(instance.featureIndex)?.properties;
+            if(f&&sameStation(f))hits.push({index:n,text:f.atlas_name||f.name||null});
+          }
+          watchedBuckets.set(b,hits);
+        }
+        for(const hit of hits){
+          const instance=b.symbolInstances.get(hit.index);
+          const tileKey=String(tile.tileID.key);
+          candidateMap.set(layer.id+'/'+tileKey+'/'+hit.index,
+            {layer:layer.id,source:layer.source,wrap:tile.tileID.wrap,tile:tileKey,id:instance.crossTileID,text:hit.text});
+        }
+      }
+    };
     const frames=[], gl=map.getCanvas().getContext('webgl2'), witnessPos=[curated[0]+0.37,curated[1]+0.29];
     const pix=(pos,isMajor=false)=>{const {x,y}=map.project(pos), w=121,h=53;const a=new Uint8Array(w*h*4);gl.readPixels(Math.floor(x)-60,gl.drawingBufferHeight-Math.floor(y)-26,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor==='witness' ? a[i+2]>170&&a[i+1]>130&&a[i+2]>a[i]+100&&a[i+1]>a[i]+90 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
     const take=()=>{
       const rows=map.queryRenderedFeatures().filter(f=>f.layer.type==='symbol'&&[id,id2,id3].includes(f.properties.id));
       frames.push({phase,ms:performance.now(),providers:map.querySourceFeatures('stations').filter(f=>f.properties.id===id||String(f.properties.osm_ids??'').split(';').includes(id)).length,
         names:rows.map(f=>[f.source,f.properties.id,f.properties.osm_ids??null]),fallback:map.queryRenderedFeatures().filter(f=>f.layer.id==='station-basemap-fallback-names').map(f=>f.properties.name),projected:[curated,provider,other].map(at=>((p)=>[p.x,p.y])(map.project(at))),pixels:{curated:pix(curated,true),provider:pix(provider),providerAtCurated:pix(curated),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback'),fixtureWitness:pix(witnessPos,'witness')}, owners:map.style.placement?.__atlasStationOwners?[...map.style.placement.__atlasStationOwners]:[],preferred:map.querySourceFeatures('stationMajor').filter(f=>f.properties.id===id&&f.properties.atlas_name).length,
-        urgent:globalThis.__atlasUrgent?.length??0});
+        urgent:globalThis.__atlasUrgent?.length??0,
+        renderable:phase==='compatible-natural'||phase==='overlap-paced'?[...candidateMap.values()].map(c=>{
+          const p=map.style.placement;
+          const opacity=p?.opacities?.[c.id]?.text;
+          return {...c,committedText:p?.placements?.[c.id]?.text??false,
+            opacity:opacity?{placed:opacity.placed,opacity:opacity.opacity}:null};
+        }):null});
     };
     map.on('render',take);
     async function record(name,cb,ms=700){phase=name;globalThis.__atlasOverlapPhase=name;cb();const start=performance.now();await new Promise(done=>{
@@ -268,6 +306,13 @@ try{
     await record('zoom-return',()=>map.jumpTo({zoom:6.7}),1000);
     if(test==='healthy-dense'){
       const empty={type:'FeatureCollection',features:[]};
+      const relabel=structuredClone(orig);
+      for(const ft of relabel.features)if(ft.properties.id===id)
+        ft.properties.atlas_name='Central East';
+      // An ordinary same-ID, same-anchor source update, not a withdrawal.
+      // Do not force placement, sleep for a chosen collision boundary, or hold a pass.
+      await record('compatible-natural',()=>src.setData(relabel),2200);
+      await record('compatible-restore',()=>src.setData(orig),900);
       await record('overlap-natural',()=>{
         src.setData(empty);
         setTimeout(()=>src.setData(orig),72);
@@ -328,6 +373,7 @@ try{
     globalThis.__atlasOverlapPhase=null;
     globalThis.__atlasFixtureWrite=null;
     globalThis.__atlasShouldHoldPass=null;
+    globalThis.__atlasObserveDrawableCandidates=null;
     map.off('render',take);
     passProto.continuePlacement=nativeContinue;
     map.style._updatePlacement=nativeUpdate;
