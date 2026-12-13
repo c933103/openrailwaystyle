@@ -13,7 +13,9 @@ import {serveAtlasAppFixture} from '../../../scripts/atlas-app-browser-fixture.m
 import {ormVectorFixture} from '../../../scripts/orm-vector-fixture.mjs';
 import {instrument} from './instrument.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex'), baseCode=await readFile('styles/vendor/maplibre-gl-5.24.0-atlas.10.js');
-const arm=process.env.ATLAS_VARIANT??'base', patch=arm==='base'?baseCode:Buffer.from(instrument(baseCode.toString(),true,false,arm==='guarded'));
+const configuredArm=process.env.ATLAS_VARIANT??'base';
+const arm=configuredArm==='guarded'?'guarded-refresh':configuredArm;
+const patch=arm==='base'?baseCode:Buffer.from(instrument(baseCode.toString(),true,arm==='guarded-refresh',arm==='guarded-refresh'));
 const worldStyle=JSON.parse(await readFile('styles/world.style.json','utf8')),
  baseIntegrity=await readFile('styles/map-controls.mjs','utf8');
 assert.equal(baseIntegrity.split(sha(baseCode)).length,2);
@@ -111,7 +113,7 @@ try{
     const pix=(pos,isMajor=false)=>{const {x,y}=m.project(pos);const a=new Uint8Array(81*39*4);gl.readPixels(Math.floor(x)-40,gl.drawingBufferHeight-Math.floor(y)-19,81,39,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
     const paint=style.layers.filter(l=>l.metadata?.['atlas:station-placement']).map(l=>[l.id,l.source,l.paint?.['text-color']]);
     const fallback=q.filter(f=>f.layer.id==='station-basemap-fallback-names').map(f=>f.properties.name);
-    return {z,visible,dots,paint,fallback,pixels:{curated:pix(curated,true),provider:pix(provider),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback')},ready:m.isStyleLoaded()};
+    return {z,visible,dots,paint,fallback,pixels:{curated:pix(curated,true),provider:pix(provider),providerAtCurated:pix(curated),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback')},ready:m.isStyleLoaded()};
   },{id,id2,id3,curated,provider,marker,other});
   await page.waitForFunction(id2=>window.fixtureMap?.queryRenderedFeatures().some(f=>f.layer.type==='symbol'&&f.properties.id===id2),id2,{timeout:10000});
   const during=await state();
@@ -131,7 +133,7 @@ try{
     const take=()=>{
       const rows=map.queryRenderedFeatures().filter(f=>f.layer.type==='symbol'&&[id,id2,id3].includes(f.properties.id));
       frames.push({phase,ms:performance.now(),providers:map.querySourceFeatures('stations').filter(f=>f.properties.id===id).length,
-        names:rows.map(f=>[f.source,f.properties.id,f.properties.osm_ids??null]),fallback:map.queryRenderedFeatures().filter(f=>f.layer.id==='station-basemap-fallback-names').map(f=>f.properties.name),projected:[curated,provider,other].map(at=>((p)=>[p.x,p.y])(map.project(at))),pixels:{curated:pix(curated,true),provider:pix(provider),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback')}, owners:map.style.placement?.__atlasStationOwners?[...map.style.placement.__atlasStationOwners]:[],preferred:map.querySourceFeatures('stationMajor').filter(f=>f.properties.id===id&&f.properties.atlas_name).length,
+        names:rows.map(f=>[f.source,f.properties.id,f.properties.osm_ids??null]),fallback:map.queryRenderedFeatures().filter(f=>f.layer.id==='station-basemap-fallback-names').map(f=>f.properties.name),projected:[curated,provider,other].map(at=>((p)=>[p.x,p.y])(map.project(at))),pixels:{curated:pix(curated,true),provider:pix(provider),providerAtCurated:pix(curated),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback')}, owners:map.style.placement?.__atlasStationOwners?[...map.style.placement.__atlasStationOwners]:[],preferred:map.querySourceFeatures('stationMajor').filter(f=>f.properties.id===id&&f.properties.atlas_name).length,
         urgent:globalThis.__atlasUrgent?.length??0});
     };
     map.on('render',take);
@@ -142,10 +144,10 @@ try{
     await record('empty',()=>src.setData({type:'FeatureCollection',features:[]}));
     await record('restore',()=>src.setData(orig));
     await record('rapid',()=>{src.setData({type:'FeatureCollection',features:[]});setTimeout(()=>src.setData(orig),65);});
-    await record('zoom-provider-threshold',()=>map.jumpTo({zoom:8.1}),2500);
+    await record('zoom-provider-threshold',()=>map.jumpTo({zoom:8.1}),5000);
     await record('zoom-return',()=>map.jumpTo({zoom:6.7}),1000);
     map.off('render',take);
-    return {frames,transitions:globalThis.__atlasOwnerTransitions??[]};
+    return {frames,transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
   },{id,id2,id3,curated,provider,other,test});
   rows.push({test,during,cold,upper,back,network,errors,lifecycle});
  console.log(JSON.stringify({arm,test,during,cold,upper,back,errors}));
