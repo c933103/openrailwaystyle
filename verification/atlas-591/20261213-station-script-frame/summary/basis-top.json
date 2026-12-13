@@ -1,0 +1,82 @@
+[
+  {
+    "scenario": 0,
+    "label_ink_colored_plain_intersection_xor": [
+      298,
+      298,
+      298,
+      0
+    ],
+    "traditional_pixels_in_plain": 128,
+    "traditional_pixels_colored": 128,
+    "marker_pixels": 32,
+    "rail_pixels_shared": 2067,
+    "rail_pixels_mask_xor": 0,
+    "dx": 0.0,
+    "dy": 0.0
+  },
+  {
+    "scenario": 1,
+    "label_ink_colored_plain_intersection_xor": [
+      618,
+      624,
+      618,
+      6
+    ],
+    "traditional_pixels_in_plain": 128,
+    "traditional_pixels_colored": 128,
+    "marker_pixels": 32,
+    "rail_pixels_shared": 2067,
+    "rail_pixels_mask_xor": 0,
+    "dx": 28.84375,
+    "dy": 1.1953125
+  },
+  {
+    "scenario": 2,
+    "label_ink_colored_plain_intersection_xor": [
+      1493,
+      1531,
+      1493,
+      38
+    ],
+    "traditional_pixels_in_plain": 125,
+    "traditional_pixels_colored": 125,
+    "marker_pixels": 32,
+    "rail_pixels_shared": 2067,
+    "rail_pixels_mask_xor": 0,
+    "dx": 57.91224999999997,
+    "dy": 12.527312499999994
+  },
+  {
+    "scenario": 3,
+    "label_ink_colored_plain_intersection_xor": [
+      1500,
+      1528,
+      1500,
+      28
+    ],
+    "traditional_pixels_in_plain": 126,
+    "traditional_pixels_colored": 126,
+    "marker_pixels": 32,
+    "rail_pixels_shared": 2067,
+    "rail_pixels_mask_xor": 0,
+    "dx": -49.216765873015845,
+    "dy": -11.368179563492049
+  },
+  {
+    "scenario": 4,
+    "label_ink_colored_plain_intersection_xor": [
+      1812,
+      1877,
+      1812,
+      65
+    ],
+    "traditional_pixels_in_plain": 128,
+    "traditional_pixels_colored": 128,
+    "marker_pixels": 29,
+    "rail_pixels_shared": 2064,
+    "rail_pixels_mask_xor": 0,
+    "dx": -0.05172413793104624,
+    "dy": 24.258620689655174
+  }
+]
