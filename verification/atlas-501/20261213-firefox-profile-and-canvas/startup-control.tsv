@@ -1,0 +1,9 @@
+case	exit	observation
+default Playwright blank Firefox	1	Could not find profile folder
+writable TMPDIR only	1	Could not find profile folder
+writable HOME only	1	Could not find profile folder
+writable XDG_CONFIG_HOME only	1	Could not find profile folder
+writable XDG_CACHE_HOME only	1	Could not find profile folder
+writable XDG_CONFIG_HOME and XDG_CACHE_HOME only	0	Firefox 157.0
+isolated environment except inherited XDG_CONFIG_HOME	1	Could not find profile folder
+isolated environment except inherited XDG_CACHE_HOME	1	Could not find profile folder
