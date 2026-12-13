@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
+import {stationOverviewData,mercatorLocation,STATION_TILE_LAYER} from '../../../scripts/station-overview.mjs';
+import {bundleKey,decodeBundle} from '../../../styles/tile-bundles.mjs';
+import {flatVectorTile} from '../../../styles/flat-vector.mjs';
+const lon=106.8167,lat=47.9086,z=7;
+const [x,y]=mercatorLocation(lon,lat,z).map(Math.floor);
+const source={id:'node-41',osm_type:'node',osm_id:41,osm_version:7,lon,lat,feature:'station',station:'train',name:'Fixture',state:'present'};
+const built=stationOverviewData([source]);
+const archived=gunzipSync(built.archives.get('3/'+bundleKey(z,x,y,3)+'.bundle.gz'));
+const tile=decodeBundle(archived).get([z,x,y].join('/'));
+const feature=flatVectorTile(tile).layer(STATION_TILE_LAYER)[0];
+assert.equal(feature.properties.id,source.id);
+assert.equal(Object.hasOwn(feature.properties,'osm_version'),false);
+const style=JSON.parse(await readFile('styles/world.style.json','utf8'));
+const circle=style.layers.find(x=>x.id==='station-stations-dots');
+const label=style.layers.find(x=>x.id==='station-detail-normal-names');
+assert.equal(circle.source,label.source);
+assert.equal(circle['source-layer'],label['source-layer']);
+assert.equal(circle.source,'stations');
+console.log(JSON.stringify({sourceVersion:source.osm_version,worldTileProperties:feature.properties,
+  detailPointAndNameSource:circle.source,detailSourceLayer:circle['source-layer'],detailMaxzoom:style.sources.stations.maxzoom},null,2));

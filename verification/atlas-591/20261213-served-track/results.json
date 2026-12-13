@@ -1,0 +1,834 @@
+{
+  "parallel-webgl": {
+    "changedPixelsIn9pxSquares": {
+      "old": 29,
+      "proved": 73,
+      "stale": 0,
+      "ambiguous": 0
+    },
+    "stockGapCssPx": 24.007316073388438,
+    "candidateGapCssPx": 1.6530093834452254e-08,
+    "raw": [
+      {
+        "scene": "parallel",
+        "zoom": 17.3,
+        "mode": "webgl",
+        "arm": "stock",
+        "trail": [
+          "/fixtureRail/14/13052/5700",
+          "/fixtureRail/14/13052/5701",
+          "/fixtureRail/14/13052/5702",
+          "/fixtureRail/14/13053/5700",
+          "/fixtureRail/14/13053/5701",
+          "/fixtureRail/14/13053/5702",
+          "/fixtureRail/14/13054/5700",
+          "/fixtureRail/14/13054/5701",
+          "/fixtureRail/14/13054/5702",
+          "/fixtureRail/16/52213/22805",
+          "/fixtureRail/16/52213/22806",
+          "/fixtureStation/14/13052/5700",
+          "/fixtureStation/14/13052/5701",
+          "/fixtureStation/14/13052/5702",
+          "/fixtureStation/14/13053/5700",
+          "/fixtureStation/14/13053/5701",
+          "/fixtureStation/14/13053/5702",
+          "/fixtureStation/14/13054/5700",
+          "/fixtureStation/14/13054/5701",
+          "/fixtureStation/14/13054/5702",
+          "/fixtureStation/16/52213/22805",
+          "/fixtureStation/16/52213/22806",
+          "/fixtureStation/17/104426/45611",
+          "/fixtureStation/17/104426/45612",
+          "/fixtureStation/17/104427/45611",
+          "/fixtureStation/17/104427/45612"
+        ],
+        "evidence": [
+          {
+            "id": "node-41",
+            "kind": "matched",
+            "sourceCoordinate": [
+              106.81613355601803,
+              47.90855326815922
+            ],
+            "mvtMarker": [
+              310.00062703198324,
+              306.0552838950406
+            ],
+            "servedRailVertex": [
+              310.00062703198324,
+              330.0625999552665
+            ],
+            "paintedMarker": [
+              310.00062703976687,
+              306.05528388187804
+            ],
+            "distance": 24.007316073388438
+          },
+          {
+            "id": "node-42",
+            "kind": "stale",
+            "sourceCoordinate": [
+              106.81676535892097,
+              47.90857371334475
+            ],
+            "mvtMarker": [
+              454.96788170334725,
+              298.97620351830733
+            ],
+            "servedRailVertex": [
+              454.96788170334725,
+              274.96888745808144
+            ],
+            "paintedMarker": [
+              454.967881704747,
+              298.9762035062943
+            ],
+            "distance": 24.007316048212886
+          },
+          {
+            "id": "node-43",
+            "kind": "ambiguous",
+            "sourceCoordinate": [
+              106.81748430705193,
+              47.90852406073731
+            ],
+            "mvtMarker": [
+              619.9412330915661,
+              315.90443920179996
+            ],
+            "servedRailVertex": [
+              619.9412330915661,
+              339.91175526202585
+            ],
+            "paintedMarker": [
+              619.9412330978219,
+              315.90443918951627
+            ],
+            "distance": 24.00731607250958
+          }
+        ]
+      },
+      {
+        "scene": "parallel",
+        "zoom": 17.3,
+        "mode": "webgl",
+        "arm": "candidate",
+        "trail": [
+          "/fixtureRail/14/13052/5700",
+          "/fixtureRail/14/13052/5701",
+          "/fixtureRail/14/13052/5702",
+          "/fixtureRail/14/13053/5700",
+          "/fixtureRail/14/13053/5701",
+          "/fixtureRail/14/13053/5702",
+          "/fixtureRail/14/13054/5700",
+          "/fixtureRail/14/13054/5701",
+          "/fixtureRail/14/13054/5702",
+          "/fixtureRail/16/52213/22805",
+          "/fixtureRail/16/52213/22806",
+          "/fixtureStation/14/13052/5700",
+          "/fixtureStation/14/13052/5701",
+          "/fixtureStation/14/13052/5702",
+          "/fixtureStation/14/13053/5700",
+          "/fixtureStation/14/13053/5701",
+          "/fixtureStation/14/13053/5702",
+          "/fixtureStation/14/13054/5700",
+          "/fixtureStation/14/13054/5701",
+          "/fixtureStation/14/13054/5702",
+          "/fixtureStation/16/52213/22805",
+          "/fixtureStation/16/52213/22806",
+          "/fixtureStation/17/104426/45611",
+          "/fixtureStation/17/104426/45612",
+          "/fixtureStation/17/104427/45611",
+          "/fixtureStation/17/104427/45612"
+        ],
+        "evidence": [
+          {
+            "id": "node-41",
+            "kind": "matched",
+            "sourceCoordinate": [
+              106.81613355601803,
+              47.90855326815922
+            ],
+            "mvtMarker": [
+              310.00062703198324,
+              330.0625999552665
+            ],
+            "servedRailVertex": [
+              310.00062703198324,
+              330.0625999552665
+            ],
+            "paintedMarker": [
+              310.00062703976687,
+              330.06259994068364
+            ],
+            "distance": 1.6530093834452254e-08
+          },
+          {
+            "id": "node-42",
+            "kind": "stale",
+            "sourceCoordinate": [
+              106.81676535892097,
+              47.90857371334475
+            ],
+            "mvtMarker": [
+              454.96788170334725,
+              298.97620351830733
+            ],
+            "servedRailVertex": [
+              454.96788170334725,
+              274.96888745808144
+            ],
+            "paintedMarker": [
+              454.967881704747,
+              298.9762035062943
+            ],
+            "distance": 24.007316048212886
+          },
+          {
+            "id": "node-43",
+            "kind": "ambiguous",
+            "sourceCoordinate": [
+              106.81748430705193,
+              47.90852406073731
+            ],
+            "mvtMarker": [
+              619.9412330915661,
+              315.90443920179996
+            ],
+            "servedRailVertex": [
+              619.9412330915661,
+              339.91175526202585
+            ],
+            "paintedMarker": [
+              619.9412330978219,
+              315.90443918951627
+            ],
+            "distance": 24.00731607250958
+          }
+        ]
+      }
+    ]
+  },
+  "parallel-canvas": {
+    "changedPixelsIn9pxSquares": {
+      "old": 42,
+      "proved": 80,
+      "stale": 0,
+      "ambiguous": 0
+    },
+    "stockGapCssPx": 24.00731606022589,
+    "candidateGapCssPx": 0,
+    "raw": [
+      {
+        "scene": "parallel",
+        "zoom": 17.3,
+        "mode": "canvas",
+        "arm": "stock",
+        "trail": [
+          "/fixtureRail/14/13052/5700",
+          "/fixtureRail/14/13052/5701",
+          "/fixtureRail/14/13052/5702",
+          "/fixtureRail/14/13053/5700",
+          "/fixtureRail/14/13053/5701",
+          "/fixtureRail/14/13053/5702",
+          "/fixtureRail/14/13054/5700",
+          "/fixtureRail/14/13054/5701",
+          "/fixtureRail/14/13054/5702",
+          "/fixtureRail/16/52213/22805",
+          "/fixtureRail/16/52213/22806",
+          "/fixtureStation/14/13052/5700",
+          "/fixtureStation/14/13052/5701",
+          "/fixtureStation/14/13052/5702",
+          "/fixtureStation/14/13053/5700",
+          "/fixtureStation/14/13053/5701",
+          "/fixtureStation/14/13053/5702",
+          "/fixtureStation/14/13054/5700",
+          "/fixtureStation/14/13054/5701",
+          "/fixtureStation/14/13054/5702",
+          "/fixtureStation/16/52213/22805",
+          "/fixtureStation/16/52213/22806",
+          "/fixtureStation/17/104426/45611",
+          "/fixtureStation/17/104426/45612",
+          "/fixtureStation/17/104427/45611",
+          "/fixtureStation/17/104427/45612"
+        ],
+        "evidence": [
+          {
+            "id": "node-41",
+            "kind": "matched",
+            "sourceCoordinate": [
+              106.81613355601803,
+              47.90855326815922
+            ],
+            "mvtMarker": [
+              310.00062703198324,
+              306.0552838950406
+            ],
+            "servedRailVertex": [
+              310.00062703198324,
+              330.0625999552665
+            ],
+            "paintedMarker": [
+              310.00062703198324,
+              306.0552838950406
+            ],
+            "distance": 24.00731606022589
+          },
+          {
+            "id": "node-42",
+            "kind": "stale",
+            "sourceCoordinate": [
+              106.81676535892097,
+              47.90857371334475
+            ],
+            "mvtMarker": [
+              454.96788170334725,
+              298.97620351830733
+            ],
+            "servedRailVertex": [
+              454.96788170334725,
+              274.96888745808144
+            ],
+            "paintedMarker": [
+              454.96788170334725,
+              298.97620351830733
+            ],
+            "distance": 24.00731606022589
+          },
+          {
+            "id": "node-43",
+            "kind": "ambiguous",
+            "sourceCoordinate": [
+              106.81748430705193,
+              47.90852406073731
+            ],
+            "mvtMarker": [
+              619.9412330915661,
+              315.90443920179996
+            ],
+            "servedRailVertex": [
+              619.9412330915661,
+              339.91175526202585
+            ],
+            "paintedMarker": [
+              619.9412330915661,
+              315.90443920179996
+            ],
+            "distance": 24.00731606022589
+          }
+        ]
+      },
+      {
+        "scene": "parallel",
+        "zoom": 17.3,
+        "mode": "canvas",
+        "arm": "candidate",
+        "trail": [
+          "/fixtureRail/14/13052/5700",
+          "/fixtureRail/14/13052/5701",
+          "/fixtureRail/14/13052/5702",
+          "/fixtureRail/14/13053/5700",
+          "/fixtureRail/14/13053/5701",
+          "/fixtureRail/14/13053/5702",
+          "/fixtureRail/14/13054/5700",
+          "/fixtureRail/14/13054/5701",
+          "/fixtureRail/14/13054/5702",
+          "/fixtureRail/16/52213/22805",
+          "/fixtureRail/16/52213/22806",
+          "/fixtureStation/14/13052/5700",
+          "/fixtureStation/14/13052/5701",
+          "/fixtureStation/14/13052/5702",
+          "/fixtureStation/14/13053/5700",
+          "/fixtureStation/14/13053/5701",
+          "/fixtureStation/14/13053/5702",
+          "/fixtureStation/14/13054/5700",
+          "/fixtureStation/14/13054/5701",
+          "/fixtureStation/14/13054/5702",
+          "/fixtureStation/16/52213/22805",
+          "/fixtureStation/16/52213/22806",
+          "/fixtureStation/17/104426/45611",
+          "/fixtureStation/17/104426/45612",
+          "/fixtureStation/17/104427/45611",
+          "/fixtureStation/17/104427/45612"
+        ],
+        "evidence": [
+          {
+            "id": "node-41",
+            "kind": "matched",
+            "sourceCoordinate": [
+              106.81613355601803,
+              47.90855326815922
+            ],
+            "mvtMarker": [
+              310.00062703198324,
+              330.0625999552665
+            ],
+            "servedRailVertex": [
+              310.00062703198324,
+              330.0625999552665
+            ],
+            "paintedMarker": [
+              310.00062703198324,
+              330.0625999552665
+            ],
+            "distance": 0
+          },
+          {
+            "id": "node-42",
+            "kind": "stale",
+            "sourceCoordinate": [
+              106.81676535892097,
+              47.90857371334475
+            ],
+            "mvtMarker": [
+              454.96788170334725,
+              298.97620351830733
+            ],
+            "servedRailVertex": [
+              454.96788170334725,
+              274.96888745808144
+            ],
+            "paintedMarker": [
+              454.96788170334725,
+              298.97620351830733
+            ],
+            "distance": 24.00731606022589
+          },
+          {
+            "id": "node-43",
+            "kind": "ambiguous",
+            "sourceCoordinate": [
+              106.81748430705193,
+              47.90852406073731
+            ],
+            "mvtMarker": [
+              619.9412330915661,
+              315.90443920179996
+            ],
+            "servedRailVertex": [
+              619.9412330915661,
+              339.91175526202585
+            ],
+            "paintedMarker": [
+              619.9412330915661,
+              315.90443920179996
+            ],
+            "distance": 24.00731606022589
+          }
+        ]
+      }
+    ]
+  },
+  "urban-webgl": {
+    "changedPixelsIn9pxSquares": {
+      "old": 41,
+      "proved": 39,
+      "stale": 0,
+      "ambiguous": 0
+    },
+    "stockGapCssPx": 44.7992358460794,
+    "candidateGapCssPx": 2.9263609275552796e-08,
+    "raw": [
+      {
+        "scene": "urban",
+        "zoom": 18.2,
+        "mode": "webgl",
+        "arm": "stock",
+        "trail": [
+          "/fixtureRail/14/14551/6450",
+          "/fixtureRail/14/14551/6451",
+          "/fixtureRail/14/14551/6452",
+          "/fixtureRail/14/14552/6450",
+          "/fixtureRail/14/14552/6451",
+          "/fixtureRail/14/14552/6452",
+          "/fixtureRail/14/14553/6450",
+          "/fixtureRail/14/14553/6451",
+          "/fixtureRail/14/14553/6452",
+          "/fixtureRail/16/58209/25806",
+          "/fixtureStation/14/14551/6450",
+          "/fixtureStation/14/14551/6451",
+          "/fixtureStation/14/14551/6452",
+          "/fixtureStation/14/14552/6450",
+          "/fixtureStation/14/14552/6451",
+          "/fixtureStation/14/14552/6452",
+          "/fixtureStation/14/14553/6450",
+          "/fixtureStation/14/14553/6451",
+          "/fixtureStation/14/14553/6452",
+          "/fixtureStation/16/58209/25806",
+          "/fixtureStation/18/232838/103226",
+          "/fixtureStation/18/232838/103227",
+          "/fixtureStation/18/232839/103226",
+          "/fixtureStation/18/232839/103227"
+        ],
+        "evidence": [
+          {
+            "id": "node-41",
+            "kind": "matched",
+            "sourceCoordinate": [
+              139.75543355601803,
+              35.68094337112899
+            ],
+            "mvtMarker": [
+              197.25971839906856,
+              320.0612586636271
+            ],
+            "servedRailVertex": [
+              197.25971839906856,
+              364.86049450851147
+            ],
+            "paintedMarker": [
+              197.25971842798694,
+              320.06125866243207
+            ],
+            "distance": 44.7992358460794
+          },
+          {
+            "id": "node-42",
+            "kind": "stale",
+            "sourceCoordinate": [
+              139.75606535892098,
+              35.680968146265
+            ],
+            "mvtMarker": [
+              467.77818100087006,
+              306.8512275811611
+            ],
+            "servedRailVertex": [
+              467.77818100087006,
+              262.0519917362767
+            ],
+            "paintedMarker": [
+              467.7781810190486,
+              306.8512275783495
+            ],
+            "distance": 44.79923584207279
+          },
+          {
+            "id": "node-43",
+            "kind": "ambiguous",
+            "sourceCoordinate": [
+              139.75678430705193,
+              35.680907978064205
+            ],
+            "mvtMarker": [
+              775.6293401400753,
+              338.4404323435797
+            ],
+            "servedRailVertex": [
+              775.6293401400753,
+              383.23966818846384
+            ],
+            "paintedMarker": [
+              775.6293401433134,
+              338.44043234463396
+            ],
+            "distance": 44.79923584382988
+          }
+        ]
+      },
+      {
+        "scene": "urban",
+        "zoom": 18.2,
+        "mode": "webgl",
+        "arm": "candidate",
+        "trail": [
+          "/fixtureRail/14/14551/6450",
+          "/fixtureRail/14/14551/6451",
+          "/fixtureRail/14/14551/6452",
+          "/fixtureRail/14/14552/6450",
+          "/fixtureRail/14/14552/6451",
+          "/fixtureRail/14/14552/6452",
+          "/fixtureRail/14/14553/6450",
+          "/fixtureRail/14/14553/6451",
+          "/fixtureRail/14/14553/6452",
+          "/fixtureRail/16/58209/25806",
+          "/fixtureStation/14/14551/6450",
+          "/fixtureStation/14/14551/6451",
+          "/fixtureStation/14/14551/6452",
+          "/fixtureStation/14/14552/6450",
+          "/fixtureStation/14/14552/6451",
+          "/fixtureStation/14/14552/6452",
+          "/fixtureStation/14/14553/6450",
+          "/fixtureStation/14/14553/6451",
+          "/fixtureStation/14/14553/6452",
+          "/fixtureStation/16/58209/25806",
+          "/fixtureStation/18/232838/103226",
+          "/fixtureStation/18/232838/103227",
+          "/fixtureStation/18/232839/103226",
+          "/fixtureStation/18/232839/103227"
+        ],
+        "evidence": [
+          {
+            "id": "node-41",
+            "kind": "matched",
+            "sourceCoordinate": [
+              139.75543355601803,
+              35.68094337112899
+            ],
+            "mvtMarker": [
+              197.25971839906856,
+              364.86049450851147
+            ],
+            "servedRailVertex": [
+              197.25971839906856,
+              364.86049450851147
+            ],
+            "paintedMarker": [
+              197.25971842798694,
+              364.8604945040297
+            ],
+            "distance": 2.9263609275552796e-08
+          },
+          {
+            "id": "node-42",
+            "kind": "stale",
+            "sourceCoordinate": [
+              139.75606535892098,
+              35.680968146265
+            ],
+            "mvtMarker": [
+              467.77818100087006,
+              306.8512275811611
+            ],
+            "servedRailVertex": [
+              467.77818100087006,
+              262.0519917362767
+            ],
+            "paintedMarker": [
+              467.7781810190486,
+              306.8512275783495
+            ],
+            "distance": 44.79923584207279
+          },
+          {
+            "id": "node-43",
+            "kind": "ambiguous",
+            "sourceCoordinate": [
+              139.75678430705193,
+              35.680907978064205
+            ],
+            "mvtMarker": [
+              775.6293401400753,
+              338.4404323435797
+            ],
+            "servedRailVertex": [
+              775.6293401400753,
+              383.23966818846384
+            ],
+            "paintedMarker": [
+              775.6293401433134,
+              338.44043234463396
+            ],
+            "distance": 44.79923584382988
+          }
+        ]
+      }
+    ]
+  },
+  "urban-canvas": {
+    "changedPixelsIn9pxSquares": {
+      "old": 30,
+      "proved": 30,
+      "stale": 0,
+      "ambiguous": 0
+    },
+    "stockGapCssPx": 44.79923584488438,
+    "candidateGapCssPx": 0,
+    "raw": [
+      {
+        "scene": "urban",
+        "zoom": 18.2,
+        "mode": "canvas",
+        "arm": "stock",
+        "trail": [
+          "/fixtureRail/14/14551/6450",
+          "/fixtureRail/14/14551/6451",
+          "/fixtureRail/14/14551/6452",
+          "/fixtureRail/14/14552/6450",
+          "/fixtureRail/14/14552/6451",
+          "/fixtureRail/14/14552/6452",
+          "/fixtureRail/14/14553/6450",
+          "/fixtureRail/14/14553/6451",
+          "/fixtureRail/14/14553/6452",
+          "/fixtureRail/16/58209/25806",
+          "/fixtureStation/14/14551/6450",
+          "/fixtureStation/14/14551/6451",
+          "/fixtureStation/14/14551/6452",
+          "/fixtureStation/14/14552/6450",
+          "/fixtureStation/14/14552/6451",
+          "/fixtureStation/14/14552/6452",
+          "/fixtureStation/14/14553/6450",
+          "/fixtureStation/14/14553/6451",
+          "/fixtureStation/14/14553/6452",
+          "/fixtureStation/16/58209/25806",
+          "/fixtureStation/18/232838/103226",
+          "/fixtureStation/18/232838/103227",
+          "/fixtureStation/18/232839/103226",
+          "/fixtureStation/18/232839/103227"
+        ],
+        "evidence": [
+          {
+            "id": "node-41",
+            "kind": "matched",
+            "sourceCoordinate": [
+              139.75543355601803,
+              35.68094337112899
+            ],
+            "mvtMarker": [
+              197.25971839906856,
+              320.0612586636271
+            ],
+            "servedRailVertex": [
+              197.25971839906856,
+              364.86049450851147
+            ],
+            "paintedMarker": [
+              197.25971839906856,
+              320.0612586636271
+            ],
+            "distance": 44.79923584488438
+          },
+          {
+            "id": "node-42",
+            "kind": "stale",
+            "sourceCoordinate": [
+              139.75606535892098,
+              35.680968146265
+            ],
+            "mvtMarker": [
+              467.77818100087006,
+              306.8512275811611
+            ],
+            "servedRailVertex": [
+              467.77818100087006,
+              262.0519917362767
+            ],
+            "paintedMarker": [
+              467.77818100087006,
+              306.8512275811611
+            ],
+            "distance": 44.79923584488438
+          },
+          {
+            "id": "node-43",
+            "kind": "ambiguous",
+            "sourceCoordinate": [
+              139.75678430705193,
+              35.680907978064205
+            ],
+            "mvtMarker": [
+              775.6293401400753,
+              338.4404323435797
+            ],
+            "servedRailVertex": [
+              775.6293401400753,
+              383.23966818846384
+            ],
+            "paintedMarker": [
+              775.6293401400753,
+              338.4404323435797
+            ],
+            "distance": 44.79923584488415
+          }
+        ]
+      },
+      {
+        "scene": "urban",
+        "zoom": 18.2,
+        "mode": "canvas",
+        "arm": "candidate",
+        "trail": [
+          "/fixtureRail/14/14551/6450",
+          "/fixtureRail/14/14551/6451",
+          "/fixtureRail/14/14551/6452",
+          "/fixtureRail/14/14552/6450",
+          "/fixtureRail/14/14552/6451",
+          "/fixtureRail/14/14552/6452",
+          "/fixtureRail/14/14553/6450",
+          "/fixtureRail/14/14553/6451",
+          "/fixtureRail/14/14553/6452",
+          "/fixtureRail/16/58209/25806",
+          "/fixtureStation/14/14551/6450",
+          "/fixtureStation/14/14551/6451",
+          "/fixtureStation/14/14551/6452",
+          "/fixtureStation/14/14552/6450",
+          "/fixtureStation/14/14552/6451",
+          "/fixtureStation/14/14552/6452",
+          "/fixtureStation/14/14553/6450",
+          "/fixtureStation/14/14553/6451",
+          "/fixtureStation/14/14553/6452",
+          "/fixtureStation/16/58209/25806",
+          "/fixtureStation/18/232838/103226",
+          "/fixtureStation/18/232838/103227",
+          "/fixtureStation/18/232839/103226",
+          "/fixtureStation/18/232839/103227"
+        ],
+        "evidence": [
+          {
+            "id": "node-41",
+            "kind": "matched",
+            "sourceCoordinate": [
+              139.75543355601803,
+              35.68094337112899
+            ],
+            "mvtMarker": [
+              197.25971839906856,
+              364.86049450851147
+            ],
+            "servedRailVertex": [
+              197.25971839906856,
+              364.86049450851147
+            ],
+            "paintedMarker": [
+              197.25971839906856,
+              364.86049450851147
+            ],
+            "distance": 0
+          },
+          {
+            "id": "node-42",
+            "kind": "stale",
+            "sourceCoordinate": [
+              139.75606535892098,
+              35.680968146265
+            ],
+            "mvtMarker": [
+              467.77818100087006,
+              306.8512275811611
+            ],
+            "servedRailVertex": [
+              467.77818100087006,
+              262.0519917362767
+            ],
+            "paintedMarker": [
+              467.77818100087006,
+              306.8512275811611
+            ],
+            "distance": 44.79923584488438
+          },
+          {
+            "id": "node-43",
+            "kind": "ambiguous",
+            "sourceCoordinate": [
+              139.75678430705193,
+              35.680907978064205
+            ],
+            "mvtMarker": [
+              775.6293401400753,
+              338.4404323435797
+            ],
+            "servedRailVertex": [
+              775.6293401400753,
+              383.23966818846384
+            ],
+            "paintedMarker": [
+              775.6293401400753,
+              338.4404323435797
+            ],
+            "distance": 44.79923584488415
+          }
+        ]
+      }
+    ]
+  }
+}
