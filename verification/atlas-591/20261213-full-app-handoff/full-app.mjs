@@ -51,7 +51,7 @@ function watchBuckets(code) {
  .replace(point,point+"if(globalThis.__atlasOverlapPhase){(this.__atlasFixturePlacedLayers??=new Set).add(a.layers[0].id);}")
  .replace(key,key+`if(o&&globalThis.__atlasOverlapPhase){
     const pass=this.pauseablePlacement,w=globalThis.__atlasFixtureWrite;
-    const state={phase:globalThis.__atlasOverlapPhase,layer:i.id,active:!!pass&&!pass.isDone(),alreadyPlaced:pass?.placement?.__atlasFixturePlacedLayers?.has(i.id)??false,at:performance.now()};
+    const state={phase:globalThis.__atlasOverlapPhase,layer:i.id,active:!!pass&&!pass.isDone(),alreadyPlaced:pass?.placement?.__atlasFixturePlacedLayers?.has(i.id)??false,at:performance.now(),attemptToken:w?.token??null,renderableTiles:(n[i.source]??[]).map(t=>String(t.tileID?.key??t.tileID??''))};
     if(w&&w.committed===this.placement&&i.id===w.layer&&state.active&&
         (w.ordinal>1||(w.pass===pass&&state.alreadyPlaced))){
       state.sameActivePass=w.pass===pass;
@@ -189,7 +189,13 @@ try{
     const placementMs=[], nativeUpdate=map.style._updatePlacement, passReplacements=[];
     const passProto=Object.getPrototypeOf(map.style.pauseablePlacement), nativeContinue=passProto.continuePlacement;
     let phase='steady', slicedFrames=0, activeSends=0, releaseAt=0;
-    const handoffWrites=[];
+    const handoffWrites=[], sourceTrace=[];
+    const recordSource=e=>{
+      const w=globalThis.__atlasFixtureWrite;
+      if(phase!=='overlap-paced'||!w||e.sourceId!=='stationMajor'||sourceTrace.length>=180)return;
+      sourceTrace.push({token:w.token,at:performance.now(),stage:'source-event',type:e.sourceDataType??null,tile:String(e.coord?.key??''),loaded:e.isSourceLoaded===true});
+    };
+    map.on('sourcedata',recordSource);
     const targetLayer='station-major-6-names', identity='0/'+id;
     const generations=new WeakMap();
     let generationSeq=0;
@@ -279,6 +285,13 @@ try{
             if(phase!=='overlap-paced'||performance.now()>=releaseAt-650)return;
             const pass=map.style.pauseablePlacement, commit=map.style.placement;
             const prior=globalThis.__atlasFixtureWrite;
+            if(prior&&!prior.sourceVisible&&sourceTrace.length<180){
+              const matches=map.querySourceFeatures('stationMajor').filter(f=>f.properties.atlas_name===prior.witness&&f.properties.tier===6);
+              if(matches.length){
+                prior.sourceVisible=true;
+                sourceTrace.push({token:prior.token,stage:'query-source',type:'fixture-witness',at:performance.now(),matches:matches.length});
+              }
+            }
             if(prior?.observed&&!repeatAcknowledged.includes(prior.token))repeatAcknowledged.push(prior.token);
             if(repeatAcknowledged.length===3){repeatedCommitted=priorCommit===prior.committed;return;}
             const ordinal=handoffWrites.length+1;
@@ -290,17 +303,18 @@ try{
               let generation=generations.get(commit);
               if(generation===undefined){generation=++generationSeq;generations.set(commit,generation);}
               const write={phase,layer:targetLayer,identity,token:handoffWrites.length+1,ordinal,generation,
-                owner:formerOwner,at:performance.now(),alreadyPlaced:stationOwner(pass)===formerOwner};
+                owner:formerOwner,at:performance.now(),alreadyPlaced:stationOwner(pass)===formerOwner,witness:'Replay witness '+ordinal};
               handoffWrites.push(write);
               globalThis.__atlasFixtureWrite={...write,pass,committed:commit,observed:false};
               activeSends++;
               // Change the same source's real native layer each time, retaining
               // loss of its old target. Only unrelated typed IDs vary.
-              const unrelated=Array.from({length:ordinal-1},(_,i)=>({
-                type:'Feature',id:97100+i,geometry:{type:'Point',coordinates:[14.24+i*0.46,15.18+i*0.16]},
-                properties:{id:'node-'+(97100+i),osm_type:'node',osm_id:97100+i,
-                  tier:6,rank:1,feature:'station',station:'train',atlas_name:'Unrelated '+i}
-              }));
+              const template=orig.features.find(f=>f.properties.id===id);
+              const otherId=97100+ordinal;
+              const unrelated=[{...template,type:'Feature',id:otherId,
+                geometry:{type:'Point',coordinates:[curated[0]+0.37,curated[1]+0.29]},
+                properties:{...template?.properties,id:'node-'+otherId,osm_ids:'node-'+otherId,osm_id:otherId,
+                  tier:6,rank:1,feature:'station',station:'train',atlas_name:write.witness}}];
               src.setData({type:'FeatureCollection',features:unrelated});
             }
             map.triggerRepaint();requestAnimationFrame(seek);
@@ -317,7 +331,8 @@ try{
     map.off('render',take);
     passProto.continuePlacement=nativeContinue;
     map.style._updatePlacement=nativeUpdate;
-    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,handoffWrites,repeatedCommitted,repeatAcknowledged,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
+    map.off('sourcedata',recordSource);
+    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,handoffWrites,sourceTrace,repeatedCommitted,repeatAcknowledged,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
   },{id,id2,id3,curated,provider,other,test,arm});
   rows.push({test,during,cold,upper,back,network,errors,lifecycle});
  console.log(JSON.stringify({arm,test,during,cold,upper,back,errors}));
