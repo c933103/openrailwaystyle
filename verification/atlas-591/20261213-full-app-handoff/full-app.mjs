@@ -67,6 +67,39 @@ function watchBuckets(code) {
   }`);
 }
 patch=Buffer.from(watchBuckets(patch.toString()));
+// Collect the actual layout decision at the native entry point. Never run a
+// counterfactual placement against the live collision index or change its order.
+function watchAdmission(code){
+ const start=code.indexOf('placeLayerBucketPart(e,i,o){');
+ const end=code.indexOf('storeCollisionData(e,t,i,o,a,r){',start);
+ assert(start>0&&end>start);
+ let part=code.slice(start,end);
+ function replace(old,next){assert.equal(part.split(old).length,2,old);part=part.replace(old,next);}
+ const entry='z=(e,d,b)=>{var P,z;if(i[e.crossTileID])return;';
+ replace(entry,`z=(e,d,b)=>{var P,z;
+   const atlasAdmission=globalThis.__atlasBeginAdmission?.(this,a,e,I);
+   if(i[e.crossTileID]){if(atlasAdmission)atlasAdmission.decision='native-seen';return;}`);
+ const alias='this.placements[e.crossTileID]=new dt(!1,!1,!0);';
+ if(part.includes(alias))replace(alias,`if(atlasAdmission){atlasAdmission.decision='typed-owner';atlasAdmission.owner=atlasKeys.map(k=>this.__atlasStationOwners.get(k)).find(x=>x!==undefined)??null;}`+alias);
+ const fade='if(u)return void(this.placements[e.crossTileID]=new dt(!1,!1,!1));';
+ replace(fade,`if(u){if(atlasAdmission)atlasAdmission.decision='fade-only';return void(this.placements[e.crossTileID]=new dt(!1,!1,!1));}
+ if(atlasAdmission)this.collisionIndex.__atlasFixtureBoxWitness=atlasAdmission.boxes;`);
+ const done='const q=D&&j.placeable;';
+ replace(done,`if(atlasAdmission){
+   this.collisionIndex.__atlasFixtureBoxWitness=null;
+   Object.assign(atlasAdmission,{decision:(R||C)&&!B?.occluded?'accepted':'native-rejected',
+     offscreen:!!A,occluded:!!B?.occluded,textCollisionMode:g});
+ } const q=D&&j.placeable;`);
+ code=code.slice(0,start)+part+code.slice(end);
+ const grid='b||"always"!==t&&this.grid.hitTest(m,f,g,v,t,l)?';
+ assert.equal(code.split(grid).length,2);
+ return code.replace('return b||(b=d.perspectiveRatio<this.perspectiveRatioCutoff),b||(b=!this.isInsideGrid(m,f,g,v)),'+grid,
+ `b||(b=d.perspectiveRatio<this.perspectiveRatioCutoff),b||(b=!this.isInsideGrid(m,f,g,v));
+  const atlasGridHit=!b&&"always"!==t&&this.grid.hitTest(m,f,g,v,t,l);
+  this.__atlasFixtureBoxWitness?.push(b?(x?'occluded':'outside-grid-or-perspective'):atlasGridHit?'grid-collision':'available');
+  return b||atlasGridHit?`);
+}
+patch=Buffer.from(watchAdmission(patch.toString()));
 const worldStyle=JSON.parse(await readFile('styles/world.style.json','utf8')),
  baseIntegrity=await readFile('styles/map-controls.mjs','utf8');
 assert.equal(baseIntegrity.split(sha(baseCode)).length,2);
@@ -280,6 +313,25 @@ try{
         }
       }
     };
+    const admissionByPlacement=new WeakMap(), decisionFeatures=new WeakMap();
+    globalThis.__atlasBeginAdmission=(placement,bucket,instance,tile)=>{
+      if(!wantedLayers.has(bucket.layerIds[0])||!['empty','provider-control-blocked','provider-control-unblocked','compatible-natural','overlap-natural','overlap-paced','overlap-paced-restore'].includes(phase))return;
+      let match=decisionFeatures.get(bucket);
+      if(!match){match=new Map;decisionFeatures.set(bucket,match);}
+      if(!match.has(instance.featureIndex)){
+        const q=placement.retainedQueryData[bucket.bucketInstanceId], f=q.featureIndex;
+        const props=f.loadVTLayers()[f.sourceLayerCoder.decode(q.sourceLayerIndex)]?.feature(instance.featureIndex)?.properties;
+        match.set(instance.featureIndex,!!props&&sameStation(props));
+      }
+      if(!match.get(instance.featureIndex))return;
+      let entries=admissionByPlacement.get(placement);
+      if(!entries){entries=new Map;admissionByPlacement.set(placement,entries);}
+      const layer=bucket.layerIds[0], tileKey=String(tile.key);
+      const sample={layer,tile:tileKey,wrap:tile.wrap,id:instance.crossTileID,decision:'entered',boxes:[]};
+      entries.set(layer+'/'+tileKey+'/'+instance.crossTileID+'/'+entries.size,sample);
+      return sample;
+    };
+    const admissionFor=placement=>[...admissionByPlacement.get(placement)?.values()??[]];
     const frames=[], gl=map.getCanvas().getContext('webgl2'), witnessPos=[curated[0]+0.37,curated[1]+0.29];
     const pix=(pos,isMajor=false)=>{const {x,y}=map.project(pos), w=121,h=53;const a=new Uint8Array(w*h*4);gl.readPixels(Math.floor(x)-60,gl.drawingBufferHeight-Math.floor(y)-26,w,h,gl.RGBA,gl.UNSIGNED_BYTE,a);let n=0;for(let i=0;i<a.length;i+=4)if(isMajor==='fallback' ? a[i]>150&&a[i+1]>50&&a[i+1]<175&&a[i+2]<45&&a[i]>a[i+1]+35 : isMajor==='witness' ? a[i+2]>170&&a[i+1]>130&&a[i+2]>a[i]+100&&a[i+1]>a[i]+90 : isMajor ? a[i+1]>130&&a[i+1]>a[i]+65&&a[i+1]>a[i+2]+45 : a[i]>135&&a[i+2]>110&&a[i]>a[i+1]+50&&a[i+2]>a[i+1]+45)n++;return n;};
     const take=()=>{
@@ -287,6 +339,9 @@ try{
       frames.push({phase,ms:performance.now(),providers:map.querySourceFeatures('stations').filter(f=>f.properties.id===id||String(f.properties.osm_ids??'').split(';').includes(id)).length,
         names:rows.map(f=>[f.source,f.properties.id,f.properties.osm_ids??null]),fallback:map.queryRenderedFeatures().filter(f=>f.layer.id==='station-basemap-fallback-names').map(f=>f.properties.name),projected:[curated,provider,other].map(at=>((p)=>[p.x,p.y])(map.project(at))),pixels:{curated:pix(curated,true),provider:pix(provider),providerAtCurated:pix(curated),neighbour:pix(other),fallback:pix(provider,'fallback'),fallbackNeighbour:pix(other,'fallback'),fixtureWitness:pix(witnessPos,'witness')}, owners:map.style.placement?.__atlasStationOwners?[...map.style.placement.__atlasStationOwners]:[],preferred:map.querySourceFeatures('stationMajor').filter(f=>f.properties.id===id&&f.properties.atlas_name).length,
         urgent:globalThis.__atlasUrgent?.length??0,
+        admission:{active:admissionFor(map.style.pauseablePlacement?.placement),
+          activePending:!!map.style.pauseablePlacement&&!map.style.pauseablePlacement.isDone(),
+          committed:admissionFor(map.style.placement)},
         renderable:phase==='compatible-natural'||phase==='overlap-paced'?[...candidateMap.values()].map(c=>{
           const p=map.style.placement;
           const opacity=p?.opacities?.[c.id]?.text;
@@ -311,6 +366,19 @@ try{
         ft.properties.atlas_name='Central East';
       // An ordinary same-ID, same-anchor source update, not a withdrawal.
       // Do not force placement, sleep for a chosen collision boundary, or hold a pass.
+      // In a separate, normal placement phase, force a known stationary grid
+      // blocker and remove it again, without holding or restarting placement.
+      await record('provider-control-blocked',()=>{
+        src.setData(empty);
+        const blocker='fixture-admission-control';
+        map.addSource(blocker,{type:'geojson',data:{type:'FeatureCollection',features:[
+          {type:'Feature',geometry:{type:'Point',coordinates:provider},properties:{}}]}});
+        map.addLayer({id:blocker,source:blocker,type:'symbol',
+          layout:{'text-field':'Central collision control','text-font':['Noto Sans Bold'],
+            'text-size':23,'text-padding':25,'text-allow-overlap':true,'text-ignore-placement':false},
+          paint:{'text-color':'#79b9f5','text-halo-width':0}});
+      },1300);
+      await record('provider-control-unblocked',()=>{map.removeLayer('fixture-admission-control');map.removeSource('fixture-admission-control');},1200);
       await record('compatible-natural',()=>src.setData(relabel),2200);
       await record('compatible-restore',()=>src.setData(orig),900);
       await record('overlap-natural',()=>{
@@ -374,6 +442,7 @@ try{
     globalThis.__atlasFixtureWrite=null;
     globalThis.__atlasShouldHoldPass=null;
     globalThis.__atlasObserveDrawableCandidates=null;
+    globalThis.__atlasBeginAdmission=null;
     map.off('render',take);
     passProto.continuePlacement=nativeContinue;
     map.style._updatePlacement=nativeUpdate;
