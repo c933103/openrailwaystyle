@@ -1,0 +1,757 @@
+{
+  "crop": [
+    330,
+    56,
+    790,
+    505
+  ],
+  "groups": {
+    "geojson": {
+      "stock": {
+        "01-curated-present": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            482,
+            0
+          ],
+          "rgbSha256": "ef78db0599d56cd3f1d2eb728aa24132ff50acbd0a450fbc011b955a1571ee31"
+        },
+        "02-name-pending": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            0,
+            0
+          ],
+          "rgbSha256": "774faa6606d7dbd09a01878237630766c14a363e78c1d1656caf9fad43dec5dc"
+        },
+        "03-name-ready": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            482,
+            0
+          ],
+          "rgbSha256": "ef78db0599d56cd3f1d2eb728aa24132ff50acbd0a450fbc011b955a1571ee31"
+        },
+        "04-curated-collides": {
+          "features": [
+            "block",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            0,
+            750
+          ],
+          "rgbSha256": "c61170e979cbd873b8fba2d008dc705b723d194889bd350ca5a3167443f02326"
+        },
+        "05-removed-blocker": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            482,
+            0
+          ],
+          "rgbSha256": "ef78db0599d56cd3f1d2eb728aa24132ff50acbd0a450fbc011b955a1571ee31"
+        },
+        "06-fractional-pan": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1087,
+            474,
+            0
+          ],
+          "rgbSha256": "b83e9e84ec4489e79222d100e1dc39e87720ca45b98125d4bbea3d2d7182ce00"
+        },
+        "07-return": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            482,
+            0
+          ],
+          "rgbSha256": "ef78db0599d56cd3f1d2eb728aa24132ff50acbd0a450fbc011b955a1571ee31"
+        },
+        "08-malformed-alias": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            482,
+            0
+          ],
+          "rgbSha256": "ef78db0599d56cd3f1d2eb728aa24132ff50acbd0a450fbc011b955a1571ee31"
+        },
+        "09-stale-language": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            0,
+            0
+          ],
+          "rgbSha256": "774faa6606d7dbd09a01878237630766c14a363e78c1d1656caf9fad43dec5dc"
+        }
+      },
+      "candidate": {
+        "01-curated-present": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            721,
+            482,
+            0
+          ],
+          "rgbSha256": "9986ad1d946dbded7d61b205e13506f0ad60fdc2f8ad9bcbac15e327fc5a69f4"
+        },
+        "02-name-pending": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            0,
+            0
+          ],
+          "rgbSha256": "774faa6606d7dbd09a01878237630766c14a363e78c1d1656caf9fad43dec5dc"
+        },
+        "03-name-ready": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            721,
+            482,
+            0
+          ],
+          "rgbSha256": "9986ad1d946dbded7d61b205e13506f0ad60fdc2f8ad9bcbac15e327fc5a69f4"
+        },
+        "04-curated-collides": {
+          "features": [
+            "block",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            0,
+            750
+          ],
+          "rgbSha256": "c61170e979cbd873b8fba2d008dc705b723d194889bd350ca5a3167443f02326"
+        },
+        "05-removed-blocker": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            721,
+            482,
+            0
+          ],
+          "rgbSha256": "9986ad1d946dbded7d61b205e13506f0ad60fdc2f8ad9bcbac15e327fc5a69f4"
+        },
+        "06-fractional-pan": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            702,
+            474,
+            0
+          ],
+          "rgbSha256": "eb62a2e75751f3f4eed7129c9435fab90f72e44f8701fade421c8e2c37c57afa"
+        },
+        "07-return": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            721,
+            482,
+            0
+          ],
+          "rgbSha256": "9986ad1d946dbded7d61b205e13506f0ad60fdc2f8ad9bcbac15e327fc5a69f4"
+        },
+        "08-malformed-alias": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            482,
+            0
+          ],
+          "rgbSha256": "ef78db0599d56cd3f1d2eb728aa24132ff50acbd0a450fbc011b955a1571ee31"
+        },
+        "09-stale-language": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1081,
+            0,
+            0
+          ],
+          "rgbSha256": "774faa6606d7dbd09a01878237630766c14a363e78c1d1656caf9fad43dec5dc"
+        }
+      }
+    },
+    "vector": {
+      "stock": {
+        "01-curated-present": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            482,
+            0
+          ],
+          "rgbSha256": "f87826082326feacb95cc5fd3fede1adb48720226f6d0a8c066066b4ea7c3f63"
+        },
+        "02-name-pending": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            0,
+            0
+          ],
+          "rgbSha256": "818287a646fb547f33172dd95cad0eee813f0cc8e8d71ba6bfb6b2b545c5f1e9"
+        },
+        "03-name-ready": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            482,
+            0
+          ],
+          "rgbSha256": "f87826082326feacb95cc5fd3fede1adb48720226f6d0a8c066066b4ea7c3f63"
+        },
+        "04-curated-collides": {
+          "features": [
+            "block",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            0,
+            750
+          ],
+          "rgbSha256": "eec8a7b9831e082ef127a94ad5b5b94fdf3bb5fb6206b4a4c7720c5422d873bb"
+        },
+        "05-removed-blocker": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            482,
+            0
+          ],
+          "rgbSha256": "f87826082326feacb95cc5fd3fede1adb48720226f6d0a8c066066b4ea7c3f63"
+        },
+        "06-fractional-pan": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1122,
+            474,
+            0
+          ],
+          "rgbSha256": "ea3afcc91e82b9518f239a405c87c4f6f73de13b7ef230c30f2631edda18a7c8"
+        },
+        "07-return": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            482,
+            0
+          ],
+          "rgbSha256": "f87826082326feacb95cc5fd3fede1adb48720226f6d0a8c066066b4ea7c3f63"
+        },
+        "08-malformed-alias": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            482,
+            0
+          ],
+          "rgbSha256": "f87826082326feacb95cc5fd3fede1adb48720226f6d0a8c066066b4ea7c3f63"
+        },
+        "09-stale-language": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            0,
+            0
+          ],
+          "rgbSha256": "818287a646fb547f33172dd95cad0eee813f0cc8e8d71ba6bfb6b2b545c5f1e9"
+        }
+      },
+      "candidate": {
+        "01-curated-present": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            739,
+            482,
+            0
+          ],
+          "rgbSha256": "66261d38de05e6a0789a90d137530ffb7624adeb905b5659b342c74c6cc79ad3"
+        },
+        "02-name-pending": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            0,
+            0
+          ],
+          "rgbSha256": "818287a646fb547f33172dd95cad0eee813f0cc8e8d71ba6bfb6b2b545c5f1e9"
+        },
+        "03-name-ready": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            739,
+            482,
+            0
+          ],
+          "rgbSha256": "66261d38de05e6a0789a90d137530ffb7624adeb905b5659b342c74c6cc79ad3"
+        },
+        "04-curated-collides": {
+          "features": [
+            "block",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            0,
+            750
+          ],
+          "rgbSha256": "eec8a7b9831e082ef127a94ad5b5b94fdf3bb5fb6206b4a4c7720c5422d873bb"
+        },
+        "05-removed-blocker": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            739,
+            482,
+            0
+          ],
+          "rgbSha256": "66261d38de05e6a0789a90d137530ffb7624adeb905b5659b342c74c6cc79ad3"
+        },
+        "06-fractional-pan": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            742,
+            474,
+            0
+          ],
+          "rgbSha256": "63c11ffb379c1542399ce63b1aa1537ea27c33cae085200971ed28b5c13906aa"
+        },
+        "07-return": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            739,
+            482,
+            0
+          ],
+          "rgbSha256": "66261d38de05e6a0789a90d137530ffb7624adeb905b5659b342c74c6cc79ad3"
+        },
+        "08-malformed-alias": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            482,
+            0
+          ],
+          "rgbSha256": "f87826082326feacb95cc5fd3fede1adb48720226f6d0a8c066066b4ea7c3f63"
+        },
+        "09-stale-language": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1103,
+            0,
+            0
+          ],
+          "rgbSha256": "818287a646fb547f33172dd95cad0eee813f0cc8e8d71ba6bfb6b2b545c5f1e9"
+        }
+      }
+    },
+    "seam": {
+      "stock": {
+        "01-curated-present": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            488,
+            0
+          ],
+          "rgbSha256": "72b58f7ec941ea7833781b6a9d742eac82af536e2f9f75de08ef6b2f111ecbd4"
+        },
+        "02-name-pending": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            0,
+            0
+          ],
+          "rgbSha256": "c8eba9d7670b043d17b1ad81b19f88481c9a72b542f9f7d51bf24faf36b3f749"
+        },
+        "03-name-ready": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            488,
+            0
+          ],
+          "rgbSha256": "72b58f7ec941ea7833781b6a9d742eac82af536e2f9f75de08ef6b2f111ecbd4"
+        },
+        "04-curated-collides": {
+          "features": [
+            "block",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            0,
+            753
+          ],
+          "rgbSha256": "c3ce369621ef2f29a40374e2a44a9ac12c4e8e2170438f4af197d1f518665389"
+        },
+        "05-removed-blocker": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            488,
+            0
+          ],
+          "rgbSha256": "72b58f7ec941ea7833781b6a9d742eac82af536e2f9f75de08ef6b2f111ecbd4"
+        },
+        "06-fractional-pan": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1131,
+            474,
+            0
+          ],
+          "rgbSha256": "4bc05bf3fa15251fe69bd06fb4daf2b4a8eac9ca9dab430b9807cfac2fd6f6a4"
+        },
+        "07-return": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            488,
+            0
+          ],
+          "rgbSha256": "72b58f7ec941ea7833781b6a9d742eac82af536e2f9f75de08ef6b2f111ecbd4"
+        },
+        "08-malformed-alias": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            488,
+            0
+          ],
+          "rgbSha256": "72b58f7ec941ea7833781b6a9d742eac82af536e2f9f75de08ef6b2f111ecbd4"
+        },
+        "09-stale-language": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            0,
+            0
+          ],
+          "rgbSha256": "c8eba9d7670b043d17b1ad81b19f88481c9a72b542f9f7d51bf24faf36b3f749"
+        }
+      },
+      "candidate": {
+        "01-curated-present": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            740,
+            488,
+            0
+          ],
+          "rgbSha256": "3a5e9f11023b59939c2e8d4443017b3067edfa1ff3acaf3801476fafe27c877a"
+        },
+        "02-name-pending": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            0,
+            0
+          ],
+          "rgbSha256": "c8eba9d7670b043d17b1ad81b19f88481c9a72b542f9f7d51bf24faf36b3f749"
+        },
+        "03-name-ready": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            740,
+            488,
+            0
+          ],
+          "rgbSha256": "3a5e9f11023b59939c2e8d4443017b3067edfa1ff3acaf3801476fafe27c877a"
+        },
+        "04-curated-collides": {
+          "features": [
+            "block",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            0,
+            753
+          ],
+          "rgbSha256": "c3ce369621ef2f29a40374e2a44a9ac12c4e8e2170438f4af197d1f518665389"
+        },
+        "05-removed-blocker": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            740,
+            488,
+            0
+          ],
+          "rgbSha256": "3a5e9f11023b59939c2e8d4443017b3067edfa1ff3acaf3801476fafe27c877a"
+        },
+        "06-fractional-pan": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            746,
+            474,
+            0
+          ],
+          "rgbSha256": "5e00481db6039122972efd16a52960e132349d76ddda10c602143c43fb049324"
+        },
+        "07-return": {
+          "features": [
+            "node-48120",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            740,
+            488,
+            0
+          ],
+          "rgbSha256": "3a5e9f11023b59939c2e8d4443017b3067edfa1ff3acaf3801476fafe27c877a"
+        },
+        "08-malformed-alias": {
+          "features": [
+            "node-48120",
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            488,
+            0
+          ],
+          "rgbSha256": "72b58f7ec941ea7833781b6a9d742eac82af536e2f9f75de08ef6b2f111ecbd4"
+        },
+        "09-stale-language": {
+          "features": [
+            "node-48123",
+            "node-48129",
+            "way-48123"
+          ],
+          "ink": [
+            1100,
+            0,
+            0
+          ],
+          "rgbSha256": "c8eba9d7670b043d17b1ad81b19f88481c9a72b542f9f7d51bf24faf36b3f749"
+        }
+      }
+    }
+  }
+}
