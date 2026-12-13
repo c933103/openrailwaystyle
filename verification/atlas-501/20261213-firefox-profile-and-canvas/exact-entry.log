@@ -1,0 +1,10 @@
+Firefox staged Canvas: clicked painted station, loaded a timetabled board, and opened the correct train schedule without prefetch.
+Canvas thematic legend follows visible, painted gauge; offscreen and transparent values are excluded.
+Canvas Power: painted current/former electrification signals, real detail panels, zoom gate and cached snapshot.
+Canvas Power: production facility polygon with clear/unselectable hole, facility point and conductor rail paint and open details; snapshots are gated and cached.
+Canvas Service: idle expiry refreshes the existing line and an open detail panel, without refetching.
+Error
+Error
+Firefox real Atlas entry: rails and point/line labels painted with automatic and explicit Canvas, no GL library/CSS, preference persisted, station toggling repainted without remount or rail refetch, rails and stations inspected, search destinations selected, loaded station found despite remote outage and nearby transport and its painted icon opened, drawing created, edited, profiled, restored and round-tripped as GeoJSON, in-progress measurement restored and profiled after renderer preference reload, pan committed, simulated multi-touch zoom and cancellation verified, passive polar view preserved, actual constructor context refusal and separate missing renderer JS/CSS recovered without reloading, and style errors surfaced.
+
+EXIT 0

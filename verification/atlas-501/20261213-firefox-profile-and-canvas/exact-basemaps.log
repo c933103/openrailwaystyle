@@ -1,0 +1,11 @@
+Map: real styled background pixels and rail present
+Satellite: real styled background pixels and rail absent
+Hybrid: real styled background pixels and rail present
+Hybrid: pale contrast casing is visible around the same rail stroke
+Carto: real styled background pixels and rail present
+Public historical map: real styled background pixels and rail present
+Map restored: real styled background pixels and rail present
+Carto normal detail: real styled background pixels and rail present
+More detail: vector z11–13 and raster z12–14 visibly drive the same ground pixels; scale, centre and saved drawing are unchanged.
+
+EXIT 0
