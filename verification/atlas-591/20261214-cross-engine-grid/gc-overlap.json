@@ -1,0 +1,42 @@
+{
+  "exact-a": {
+    "tail_callback_gc_pairs_ms": [
+      [
+        240.5,
+        12.1
+      ],
+      [
+        253.3,
+        21.75
+      ]
+    ],
+    "all_callbacks": 36,
+    "callbacks_with_observed_gc_overlap": 22,
+    "whole_pending_ms": 4417.57,
+    "whole_gc_ms": 192.46,
+    "overlap_ms": 166.46,
+    "drift_ms": -0.034,
+    "all_callbacks_total_ms": 3094.5,
+    "pixel": "71aec5ee716833dfb2d0862ac18fcefed7cf28098e741f6ed62fdd3c67431990"
+  },
+  "grid-a": {
+    "tail_callback_gc_pairs_ms": [
+      [
+        81,
+        10.26
+      ],
+      [
+        86.5,
+        13.58
+      ]
+    ],
+    "all_callbacks": 36,
+    "callbacks_with_observed_gc_overlap": 23,
+    "whole_pending_ms": 3782.18,
+    "whole_gc_ms": 144.95,
+    "overlap_ms": 126.93,
+    "drift_ms": 0.081,
+    "all_callbacks_total_ms": 2459.3,
+    "pixel": "71aec5ee716833dfb2d0862ac18fcefed7cf28098e741f6ed62fdd3c67431990"
+  }
+}
