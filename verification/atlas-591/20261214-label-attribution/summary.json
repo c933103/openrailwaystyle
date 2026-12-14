@@ -1,0 +1,902 @@
+{
+  "same_painted_text_coordinates": {
+    "pre": {
+      "untraced": 10,
+      "traced": 10,
+      "common": 10
+    },
+    "pending": {
+      "untraced": 10,
+      "traced": 10,
+      "common": 10
+    },
+    "post": {
+      "untraced": 10,
+      "traced": 10,
+      "common": 10
+    }
+  },
+  "pending_visual_match": {
+    "samples": 10,
+    "distinct_per_field": {
+      "pixel": 1,
+      "names": 1,
+      "positions": 1,
+      "background": 1,
+      "hash": 1
+    },
+    "sha256_png_data_url": "71aec5ee716833dfb2d0862ac18fcefed7cf28098e741f6ed62fdd3c67431990",
+    "names": [
+      "PeerMarker",
+      "AlphaMarker"
+    ],
+    "background": 13
+  },
+  "results": {
+    "trace-mobile": {
+      "contexts": [
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              69.65,
+              90.2
+            ],
+            "prepare": [
+              0.0,
+              0.6
+            ],
+            "density": [
+              0.0,
+              0.9
+            ],
+            "geometry": [
+              16.85,
+              25.7
+            ],
+            "candidates": [
+              25.55,
+              34
+            ],
+            "layout": [
+              21.5,
+              33.9
+            ],
+            "capture": [
+              0.0,
+              0.9
+            ],
+            "decode": [
+              0.15,
+              1.1
+            ],
+            "total": [
+              65.55,
+              85.3
+            ]
+          }
+        },
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              66.85,
+              92
+            ],
+            "prepare": [
+              0.05,
+              0.5
+            ],
+            "density": [
+              0.0,
+              1
+            ],
+            "geometry": [
+              16.2,
+              30.9
+            ],
+            "candidates": [
+              25.0,
+              34.5
+            ],
+            "layout": [
+              22.0,
+              33
+            ],
+            "capture": [
+              0.0,
+              0.1
+            ],
+            "decode": [
+              0.1,
+              3.1
+            ],
+            "total": [
+              63.9,
+              85.1
+            ]
+          }
+        }
+      ],
+      "sha": "fd11727fae3b0e08aa4a34320dc1214043f185c35f2a84cadefdf478ff416dbb",
+      "arm_median_p95": {
+        "callback": [
+          68.25,
+          91.1
+        ],
+        "prepare": [
+          0.03,
+          0.55
+        ],
+        "density": [
+          0.0,
+          0.95
+        ],
+        "geometry": [
+          16.52,
+          28.3
+        ],
+        "candidates": [
+          25.27,
+          34.25
+        ],
+        "layout": [
+          21.75,
+          33.45
+        ],
+        "capture": [
+          0.0,
+          0.5
+        ],
+        "decode": [
+          0.12,
+          2.1
+        ],
+        "total": [
+          64.72,
+          85.2
+        ]
+      }
+    },
+    "exact-mobile": {
+      "contexts": [
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              64.05,
+              173.9
+            ]
+          }
+        },
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              74.4,
+              290.1
+            ]
+          }
+        }
+      ],
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "arm_median_p95": {
+        "callback": [
+          69.22,
+          232.0
+        ]
+      }
+    },
+    "optimized-matched-mobile": {
+      "contexts": [
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              72.2,
+              112.1
+            ],
+            "prepare": [
+              0.0,
+              1
+            ],
+            "density": [
+              0.0,
+              0.8
+            ],
+            "geometry": [
+              18.0,
+              24.7
+            ],
+            "candidates": [
+              23.9,
+              60.1
+            ],
+            "layout": [
+              27.35,
+              49.4
+            ],
+            "capture": [
+              0.0,
+              0.8
+            ],
+            "decode": [
+              0.15,
+              1.6
+            ],
+            "total": [
+              70.2,
+              104
+            ]
+          }
+        },
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              71.3,
+              110.5
+            ],
+            "prepare": [
+              0.0,
+              0.8
+            ],
+            "density": [
+              0.0,
+              1
+            ],
+            "geometry": [
+              19.5,
+              28.5
+            ],
+            "candidates": [
+              23.4,
+              32.7
+            ],
+            "layout": [
+              25.65,
+              38
+            ],
+            "capture": [
+              0.0,
+              0.9
+            ],
+            "decode": [
+              0.2,
+              1.5
+            ],
+            "total": [
+              68.9,
+              94.4
+            ]
+          }
+        }
+      ],
+      "sha": "50baaa09ed56f69724434c7e702d8081444c32d2f1be6b11b36677e6cc3fe06b",
+      "arm_median_p95": {
+        "callback": [
+          71.75,
+          111.3
+        ],
+        "prepare": [
+          0.0,
+          0.9
+        ],
+        "density": [
+          0.0,
+          0.9
+        ],
+        "geometry": [
+          18.75,
+          26.6
+        ],
+        "candidates": [
+          23.65,
+          46.4
+        ],
+        "layout": [
+          26.5,
+          43.7
+        ],
+        "capture": [
+          0.0,
+          0.85
+        ],
+        "decode": [
+          0.17,
+          1.55
+        ],
+        "total": [
+          69.55,
+          99.2
+        ]
+      }
+    },
+    "trace-matched-mobile": {
+      "contexts": [
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              77.4,
+              114.8
+            ],
+            "prepare": [
+              0.0,
+              0.7
+            ],
+            "density": [
+              0.1,
+              1.3
+            ],
+            "geometry": [
+              16.7,
+              24.6
+            ],
+            "candidates": [
+              30.4,
+              48.3
+            ],
+            "layout": [
+              27.9,
+              54.4
+            ],
+            "capture": [
+              0.0,
+              0.1
+            ],
+            "decode": [
+              0.1,
+              0.9
+            ],
+            "total": [
+              75.65,
+              111.7
+            ]
+          }
+        },
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              68.55,
+              85.4
+            ],
+            "prepare": [
+              0.0,
+              0.6
+            ],
+            "density": [
+              0.0,
+              0.4
+            ],
+            "geometry": [
+              17.4,
+              24
+            ],
+            "candidates": [
+              24.7,
+              38.9
+            ],
+            "layout": [
+              21.7,
+              30.8
+            ],
+            "capture": [
+              0.0,
+              0.1
+            ],
+            "decode": [
+              0.2,
+              1.9
+            ],
+            "total": [
+              65.55,
+              83.6
+            ]
+          }
+        }
+      ],
+      "sha": "fd11727fae3b0e08aa4a34320dc1214043f185c35f2a84cadefdf478ff416dbb",
+      "arm_median_p95": {
+        "callback": [
+          72.97,
+          100.1
+        ],
+        "prepare": [
+          0.0,
+          0.65
+        ],
+        "density": [
+          0.05,
+          0.85
+        ],
+        "geometry": [
+          17.05,
+          24.3
+        ],
+        "candidates": [
+          27.55,
+          43.6
+        ],
+        "layout": [
+          24.8,
+          42.6
+        ],
+        "capture": [
+          0.0,
+          0.1
+        ],
+        "decode": [
+          0.15,
+          1.4
+        ],
+        "total": [
+          70.6,
+          97.65
+        ]
+      }
+    },
+    "rev-trace-matched-mobile": {
+      "contexts": [
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              68.95,
+              108
+            ],
+            "prepare": [
+              0.05,
+              0.7
+            ],
+            "density": [
+              0.0,
+              0.8
+            ],
+            "geometry": [
+              17.9,
+              46.2
+            ],
+            "candidates": [
+              24.1,
+              38.1
+            ],
+            "layout": [
+              19.65,
+              44.2
+            ],
+            "capture": [
+              0.0,
+              0.3
+            ],
+            "decode": [
+              0.15,
+              1.3
+            ],
+            "total": [
+              66.95,
+              104.9
+            ]
+          }
+        },
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              69.85,
+              126.6
+            ],
+            "prepare": [
+              0.0,
+              0.9
+            ],
+            "density": [
+              0.0,
+              0.7
+            ],
+            "geometry": [
+              17.25,
+              28.2
+            ],
+            "candidates": [
+              26.85,
+              33.7
+            ],
+            "layout": [
+              23.1,
+              76.1
+            ],
+            "capture": [
+              0.0,
+              0.5
+            ],
+            "decode": [
+              0.1,
+              1.2
+            ],
+            "total": [
+              67.05,
+              119.1
+            ]
+          }
+        }
+      ],
+      "sha": "fd11727fae3b0e08aa4a34320dc1214043f185c35f2a84cadefdf478ff416dbb",
+      "arm_median_p95": {
+        "callback": [
+          69.4,
+          117.3
+        ],
+        "prepare": [
+          0.03,
+          0.8
+        ],
+        "density": [
+          0.0,
+          0.75
+        ],
+        "geometry": [
+          17.57,
+          37.2
+        ],
+        "candidates": [
+          25.48,
+          35.9
+        ],
+        "layout": [
+          21.38,
+          60.15
+        ],
+        "capture": [
+          0.0,
+          0.4
+        ],
+        "decode": [
+          0.12,
+          1.25
+        ],
+        "total": [
+          67.0,
+          112.0
+        ]
+      }
+    },
+    "rev-optimized-matched-mobile": {
+      "contexts": [
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              61.05,
+              102.4
+            ],
+            "prepare": [
+              0.0,
+              0.9
+            ],
+            "density": [
+              0.0,
+              0.9
+            ],
+            "geometry": [
+              15.55,
+              32.3
+            ],
+            "candidates": [
+              16.3,
+              36.1
+            ],
+            "layout": [
+              22.85,
+              43.1
+            ],
+            "capture": [
+              0.0,
+              0.2
+            ],
+            "decode": [
+              0.2,
+              1.2
+            ],
+            "total": [
+              58.65,
+              101.4
+            ]
+          }
+        },
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              67.95,
+              119.1
+            ],
+            "prepare": [
+              0.0,
+              1.5
+            ],
+            "density": [
+              0.0,
+              0.9
+            ],
+            "geometry": [
+              21.2,
+              30.2
+            ],
+            "candidates": [
+              20.75,
+              30.9
+            ],
+            "layout": [
+              23.7,
+              71.4
+            ],
+            "capture": [
+              0.0,
+              0.5
+            ],
+            "decode": [
+              0.3,
+              0.9
+            ],
+            "total": [
+              64.55,
+              113.4
+            ]
+          }
+        }
+      ],
+      "sha": "50baaa09ed56f69724434c7e702d8081444c32d2f1be6b11b36677e6cc3fe06b",
+      "arm_median_p95": {
+        "callback": [
+          64.5,
+          110.75
+        ],
+        "prepare": [
+          0.0,
+          1.2
+        ],
+        "density": [
+          0.0,
+          0.9
+        ],
+        "geometry": [
+          18.38,
+          31.25
+        ],
+        "candidates": [
+          18.52,
+          33.5
+        ],
+        "layout": [
+          23.27,
+          57.25
+        ],
+        "capture": [
+          0.0,
+          0.35
+        ],
+        "decode": [
+          0.25,
+          1.05
+        ],
+        "total": [
+          61.6,
+          107.4
+        ]
+      }
+    },
+    "exact-matched-mobile": {
+      "contexts": [
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              68.85,
+              89.7
+            ]
+          }
+        },
+        {
+          "n": 36,
+          "targets_present": 36,
+          "positions": [
+            "111bcc5a4b97b9a74968153ed48b51142ccd108a65d774076981654ed9b646f1",
+            "3130782d33e0de6b288b90dc25c20e7869992014778c6d8c67db5431bd5c7e18",
+            "7d7b8d27718e11121ace90daa0906b6e05a7cb13807109e004484df1f0b34902",
+            "7ef7c53135804227b1759a0f7df1c54a109a91c5667ec578c232753ac7f74e08",
+            "7f3660cda8a4438464cc77cdd66b54ee2dace115eb5774a75a19541a51866765",
+            "8fa0de8367f49df7d8013eb326926cd25977f2d4052b0c3114b2e1be1c82451f",
+            "9644d76eaa643acb6984d66cb9c6b0a14338c0d691fd069fd34e9868e4324e5f",
+            "b2754479a898b049692f0b17955bb32aed0464b383e8fb0124927994ab4d8050",
+            "b455de50576c0169847e89d785092f601c294017fd08842ecfe35b75bfc188e2",
+            "b674fdf415ba04d10e122d6eb7da03dc223fbafd844be4e180383fadc1d7390e"
+          ],
+          "median_p95": {
+            "callback": [
+              72.25,
+              100.2
+            ]
+          }
+        }
+      ],
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "arm_median_p95": {
+        "callback": [
+          70.55,
+          94.95
+        ]
+      }
+    }
+  }
+}
