@@ -1,0 +1,1006 @@
+[
+  {
+    "test": "profile-baseline-desktop.json",
+    "bundle": "50110bd2802d45b0600c002c5f397afe7cf80418bfd877d6450d45795c07144c",
+    "window": [
+      1024,
+      720
+    ],
+    "cpu_throttle": 1,
+    "chromium": "156.0.8078.4",
+    "pre": {
+      "replicates": [
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 16.700000002980232,
+          "paint_callback_p95_ms": 48,
+          "animation_interval_p95_ms": 33.30000000000018,
+          "animation_interval_max_ms": 50.100000000000364,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 39,
+          "paint_callback_p50_ms": 14.5,
+          "paint_callback_p95_ms": 26.399999991059303,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 450,
+          "frames_with_target_name": 39,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 39,
+          "paint_callback_p50_ms": 14.800000011920929,
+          "paint_callback_p95_ms": 29,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 33.40000000000009,
+          "frames_with_target_name": 39,
+          "max_background_labels": 19
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 39,
+        "paint_callback_p50_ms": 14.8,
+        "paint_callback_p95_ms": 29,
+        "animation_interval_p95_ms": 16.8,
+        "animation_interval_max_ms": 50.1,
+        "frames_with_target_name": 39,
+        "max_background_labels": 19
+      }
+    },
+    "pending": {
+      "replicates": [
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 9,
+          "paint_callback_p95_ms": 12.400000005960464,
+          "animation_interval_p95_ms": 16.699999999999818,
+          "animation_interval_max_ms": 16.799999999999272,
+          "frames_with_target_name": 0,
+          "max_background_labels": 14
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 8.600000008940697,
+          "paint_callback_p95_ms": 12.700000002980232,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 16.800000000000182,
+          "frames_with_target_name": 0,
+          "max_background_labels": 14
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 9.300000011920929,
+          "paint_callback_p95_ms": 11.599999994039536,
+          "animation_interval_p95_ms": 16.700000000000273,
+          "animation_interval_max_ms": 33.40000000000009,
+          "frames_with_target_name": 0,
+          "max_background_labels": 14
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 38,
+        "paint_callback_p50_ms": 9,
+        "paint_callback_p95_ms": 12.4,
+        "animation_interval_p95_ms": 16.7,
+        "animation_interval_max_ms": 16.8,
+        "frames_with_target_name": 0,
+        "max_background_labels": 14
+      }
+    },
+    "post": {
+      "replicates": [
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 19.799999997019768,
+          "paint_callback_p95_ms": 28.5,
+          "animation_interval_p95_ms": 33.399999999999636,
+          "animation_interval_max_ms": 1066.5999999999995,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 19.30000001192093,
+          "paint_callback_p95_ms": 26.700000002980232,
+          "animation_interval_p95_ms": 16.700000000000728,
+          "animation_interval_max_ms": 950,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 19.600000008940697,
+          "paint_callback_p95_ms": 30.099999994039536,
+          "animation_interval_p95_ms": 116.70000000000073,
+          "animation_interval_max_ms": 833.3000000000002,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 38,
+        "paint_callback_p50_ms": 19.6,
+        "paint_callback_p95_ms": 28.5,
+        "animation_interval_p95_ms": 33.4,
+        "animation_interval_max_ms": 950,
+        "frames_with_target_name": 38,
+        "max_background_labels": 19
+      }
+    },
+    "heap_delta_pending_MiB_by_run": [
+      0.8235,
+      0.8462,
+      0.8397
+    ],
+    "heap_delta_settled_MiB_by_run": [
+      0.9165,
+      0.9217,
+      0.9239
+    ]
+  },
+  {
+    "test": "profile-baseline-mobile.json",
+    "bundle": "50110bd2802d45b0600c002c5f397afe7cf80418bfd877d6450d45795c07144c",
+    "window": [
+      480,
+      824
+    ],
+    "cpu_throttle": 4,
+    "chromium": "156.0.8078.4",
+    "pre": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 83.5,
+          "paint_callback_p95_ms": 104.29999999701977,
+          "animation_interval_p95_ms": 100,
+          "animation_interval_max_ms": 116.69999999999982,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 37,
+          "paint_callback_p50_ms": 90.3999999910593,
+          "paint_callback_p95_ms": 151,
+          "animation_interval_p95_ms": 166.60000000000036,
+          "animation_interval_max_ms": 599.8999999999996,
+          "frames_with_target_name": 37,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 65.5,
+          "paint_callback_p95_ms": 118.20000000298023,
+          "animation_interval_p95_ms": 100,
+          "animation_interval_max_ms": 249.89999999999964,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36,
+        "paint_callback_p50_ms": 83.5,
+        "paint_callback_p95_ms": 118.2,
+        "animation_interval_p95_ms": 100,
+        "animation_interval_max_ms": 249.9,
+        "frames_with_target_name": 36,
+        "max_background_labels": 17
+      }
+    },
+    "pending": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 33.400000005960464,
+          "paint_callback_p95_ms": 74.09999999403954,
+          "animation_interval_p95_ms": 83.30000000000109,
+          "animation_interval_max_ms": 266.7000000000007,
+          "frames_with_target_name": 0,
+          "max_background_labels": 11
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 42.1000000089407,
+          "paint_callback_p95_ms": 64.29999999701977,
+          "animation_interval_p95_ms": 66.70000000000073,
+          "animation_interval_max_ms": 100,
+          "frames_with_target_name": 0,
+          "max_background_labels": 11
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 33.79999999701977,
+          "paint_callback_p95_ms": 56.900000005960464,
+          "animation_interval_p95_ms": 50,
+          "animation_interval_max_ms": 116.60000000000036,
+          "frames_with_target_name": 0,
+          "max_background_labels": 11
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36,
+        "paint_callback_p50_ms": 33.8,
+        "paint_callback_p95_ms": 64.3,
+        "animation_interval_p95_ms": 66.7,
+        "animation_interval_max_ms": 116.6,
+        "frames_with_target_name": 0,
+        "max_background_labels": 11
+      }
+    },
+    "post": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 73.6000000089407,
+          "paint_callback_p95_ms": 175.29999999701977,
+          "animation_interval_p95_ms": 100,
+          "animation_interval_max_ms": 366.7000000000007,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 73.3999999910593,
+          "paint_callback_p95_ms": 309.8999999910593,
+          "animation_interval_p95_ms": 99.89999999999964,
+          "animation_interval_max_ms": 483.39999999999964,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 74.70000000298023,
+          "paint_callback_p95_ms": 119.20000000298023,
+          "animation_interval_p95_ms": 116.70000000000073,
+          "animation_interval_max_ms": 300,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36,
+        "paint_callback_p50_ms": 73.6,
+        "paint_callback_p95_ms": 175.3,
+        "animation_interval_p95_ms": 100,
+        "animation_interval_max_ms": 366.7,
+        "frames_with_target_name": 36,
+        "max_background_labels": 17
+      }
+    },
+    "heap_delta_pending_MiB_by_run": [
+      0.7726,
+      0.7804,
+      0.7787
+    ],
+    "heap_delta_settled_MiB_by_run": [
+      0.8855,
+      0.8881,
+      0.879
+    ]
+  },
+  {
+    "test": "profile-candidate-desktop.json",
+    "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+    "window": [
+      1024,
+      720
+    ],
+    "cpu_throttle": 1,
+    "chromium": "156.0.8078.4",
+    "pre": {
+      "replicates": [
+        {
+          "paint_frames": 39,
+          "paint_callback_p50_ms": 15.5,
+          "paint_callback_p95_ms": 51.3999999910593,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 183.30000000000018,
+          "frames_with_target_name": 39,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 39,
+          "paint_callback_p50_ms": 14.099999994039536,
+          "paint_callback_p95_ms": 37.80000001192093,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 300,
+          "frames_with_target_name": 39,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 39,
+          "paint_callback_p50_ms": 20.5,
+          "paint_callback_p95_ms": 37.70000000298023,
+          "animation_interval_p95_ms": 33.399999999999636,
+          "animation_interval_max_ms": 400,
+          "frames_with_target_name": 39,
+          "max_background_labels": 19
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 39,
+        "paint_callback_p50_ms": 15.5,
+        "paint_callback_p95_ms": 37.8,
+        "animation_interval_p95_ms": 16.8,
+        "animation_interval_max_ms": 300,
+        "frames_with_target_name": 39,
+        "max_background_labels": 19
+      }
+    },
+    "pending": {
+      "replicates": [
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 18.399999991059303,
+          "paint_callback_p95_ms": 33.20000000298023,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 33.400000000000546,
+          "frames_with_target_name": 38,
+          "max_background_labels": 16
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 16.799999997019768,
+          "paint_callback_p95_ms": 20,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 16.800000000000182,
+          "frames_with_target_name": 38,
+          "max_background_labels": 16
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 17.399999991059303,
+          "paint_callback_p95_ms": 33.20000000298023,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 83.30000000000018,
+          "frames_with_target_name": 38,
+          "max_background_labels": 16
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 38,
+        "paint_callback_p50_ms": 17.4,
+        "paint_callback_p95_ms": 33.2,
+        "animation_interval_p95_ms": 16.8,
+        "animation_interval_max_ms": 33.4,
+        "frames_with_target_name": 38,
+        "max_background_labels": 16
+      }
+    },
+    "post": {
+      "replicates": [
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 18.100000008940697,
+          "paint_callback_p95_ms": 32.79999999701977,
+          "animation_interval_p95_ms": 83.29999999999927,
+          "animation_interval_max_ms": 1399.9000000000005,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 19.600000008940697,
+          "paint_callback_p95_ms": 40.70000000298023,
+          "animation_interval_p95_ms": 100,
+          "animation_interval_max_ms": 483.2999999999993,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 18.099999994039536,
+          "paint_callback_p95_ms": 31.600000008940697,
+          "animation_interval_p95_ms": 100,
+          "animation_interval_max_ms": 183.40000000000055,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 38,
+        "paint_callback_p50_ms": 18.1,
+        "paint_callback_p95_ms": 32.8,
+        "animation_interval_p95_ms": 100,
+        "animation_interval_max_ms": 483.3,
+        "frames_with_target_name": 38,
+        "max_background_labels": 19
+      }
+    },
+    "heap_delta_pending_MiB_by_run": [
+      1.1408,
+      1.1227,
+      1.1125
+    ],
+    "heap_delta_settled_MiB_by_run": [
+      0.9461,
+      0.958,
+      0.9407
+    ]
+  },
+  {
+    "test": "profile-candidate-mobile.json",
+    "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+    "window": [
+      480,
+      824
+    ],
+    "cpu_throttle": 4,
+    "chromium": "156.0.8078.4",
+    "pre": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 66.6000000089407,
+          "paint_callback_p95_ms": 107.29999999701977,
+          "animation_interval_p95_ms": 99.89999999999964,
+          "animation_interval_max_ms": 450,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 69.5,
+          "paint_callback_p95_ms": 109.19999998807907,
+          "animation_interval_p95_ms": 100,
+          "animation_interval_max_ms": 200,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 37,
+          "paint_callback_p50_ms": 85.3999999910593,
+          "paint_callback_p95_ms": 129.79999999701977,
+          "animation_interval_p95_ms": 133.29999999999927,
+          "animation_interval_max_ms": 133.40000000000055,
+          "frames_with_target_name": 37,
+          "max_background_labels": 17
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36,
+        "paint_callback_p50_ms": 69.5,
+        "paint_callback_p95_ms": 109.2,
+        "animation_interval_p95_ms": 100,
+        "animation_interval_max_ms": 200,
+        "frames_with_target_name": 36,
+        "max_background_labels": 17
+      }
+    },
+    "pending": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 63.69999998807907,
+          "paint_callback_p95_ms": 191.70000000298023,
+          "animation_interval_p95_ms": 83.40000000000146,
+          "animation_interval_max_ms": 250,
+          "frames_with_target_name": 36,
+          "max_background_labels": 13
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 68.1000000089407,
+          "paint_callback_p95_ms": 108.70000000298023,
+          "animation_interval_p95_ms": 99.89999999999964,
+          "animation_interval_max_ms": 416.59999999999854,
+          "frames_with_target_name": 36,
+          "max_background_labels": 13
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 77.90000000596046,
+          "paint_callback_p95_ms": 168,
+          "animation_interval_p95_ms": 116.60000000000036,
+          "animation_interval_max_ms": 316.7000000000007,
+          "frames_with_target_name": 36,
+          "max_background_labels": 13
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36,
+        "paint_callback_p50_ms": 68.1,
+        "paint_callback_p95_ms": 168,
+        "animation_interval_p95_ms": 99.9,
+        "animation_interval_max_ms": 316.7,
+        "frames_with_target_name": 36,
+        "max_background_labels": 13
+      }
+    },
+    "post": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 76.79999999701977,
+          "paint_callback_p95_ms": 314.90000000596046,
+          "animation_interval_p95_ms": 100.09999999999854,
+          "animation_interval_max_ms": 433.2000000000007,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 69.79999999701977,
+          "paint_callback_p95_ms": 87.20000000298023,
+          "animation_interval_p95_ms": 83.39999999999964,
+          "animation_interval_max_ms": 149.89999999999964,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 86.30000001192093,
+          "paint_callback_p95_ms": 134.79999999701977,
+          "animation_interval_p95_ms": 116.59999999999854,
+          "animation_interval_max_ms": 550.0000000000018,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36,
+        "paint_callback_p50_ms": 76.8,
+        "paint_callback_p95_ms": 134.8,
+        "animation_interval_p95_ms": 100.1,
+        "animation_interval_max_ms": 433.2,
+        "frames_with_target_name": 36,
+        "max_background_labels": 17
+      }
+    },
+    "heap_delta_pending_MiB_by_run": [
+      1.0953,
+      1.0541,
+      1.0457
+    ],
+    "heap_delta_settled_MiB_by_run": [
+      0.9126,
+      0.9124,
+      0.9115
+    ]
+  },
+  {
+    "test": "profile-reverse-baseline-desktop.json",
+    "bundle": "50110bd2802d45b0600c002c5f397afe7cf80418bfd877d6450d45795c07144c",
+    "window": [
+      1024,
+      720
+    ],
+    "cpu_throttle": 1,
+    "chromium": "156.0.8078.4",
+    "pre": {
+      "replicates": [
+        {
+          "paint_frames": 39,
+          "paint_callback_p50_ms": 18,
+          "paint_callback_p95_ms": 34.900000005960464,
+          "animation_interval_p95_ms": 33.30000000000018,
+          "animation_interval_max_ms": 1316.6,
+          "frames_with_target_name": 39,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 13.600000008940697,
+          "paint_callback_p95_ms": 23.700000002980232,
+          "animation_interval_p95_ms": 16.799999999999727,
+          "animation_interval_max_ms": 466.60000000000014,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 38.5,
+        "paint_callback_p50_ms": 15.8,
+        "paint_callback_p95_ms": 29.3,
+        "animation_interval_p95_ms": 25.05,
+        "animation_interval_max_ms": 891.6,
+        "frames_with_target_name": 38.5,
+        "max_background_labels": 19.0
+      }
+    },
+    "pending": {
+      "replicates": [
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 8.700000002980232,
+          "paint_callback_p95_ms": 12.799999997019768,
+          "animation_interval_p95_ms": 16.700000000000728,
+          "animation_interval_max_ms": 16.800000000000182,
+          "frames_with_target_name": 0,
+          "max_background_labels": 14
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 9,
+          "paint_callback_p95_ms": 25.299999997019768,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 66.59999999999991,
+          "frames_with_target_name": 0,
+          "max_background_labels": 14
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 38.0,
+        "paint_callback_p50_ms": 8.85,
+        "paint_callback_p95_ms": 19.05,
+        "animation_interval_p95_ms": 16.75,
+        "animation_interval_max_ms": 41.7,
+        "frames_with_target_name": 0.0,
+        "max_background_labels": 14.0
+      }
+    },
+    "post": {
+      "replicates": [
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 18.799999997019768,
+          "paint_callback_p95_ms": 32.400000005960464,
+          "animation_interval_p95_ms": 50,
+          "animation_interval_max_ms": 683.3000000000002,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 18.400000005960464,
+          "paint_callback_p95_ms": 60.3999999910593,
+          "animation_interval_p95_ms": 66.80000000000018,
+          "animation_interval_max_ms": 966.5999999999995,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 38.0,
+        "paint_callback_p50_ms": 18.6,
+        "paint_callback_p95_ms": 46.4,
+        "animation_interval_p95_ms": 58.4,
+        "animation_interval_max_ms": 824.95,
+        "frames_with_target_name": 38.0,
+        "max_background_labels": 19.0
+      }
+    },
+    "heap_delta_pending_MiB_by_run": [
+      0.8455,
+      0.8476
+    ],
+    "heap_delta_settled_MiB_by_run": [
+      0.9296,
+      0.9257
+    ]
+  },
+  {
+    "test": "profile-reverse-baseline-mobile.json",
+    "bundle": "50110bd2802d45b0600c002c5f397afe7cf80418bfd877d6450d45795c07144c",
+    "window": [
+      480,
+      824
+    ],
+    "cpu_throttle": 4,
+    "chromium": "156.0.8078.4",
+    "pre": {
+      "replicates": [
+        {
+          "paint_frames": 37,
+          "paint_callback_p50_ms": 74.30000001192093,
+          "paint_callback_p95_ms": 119.5,
+          "animation_interval_p95_ms": 100,
+          "animation_interval_max_ms": 200,
+          "frames_with_target_name": 37,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 37,
+          "paint_callback_p50_ms": 81.90000000596046,
+          "paint_callback_p95_ms": 155,
+          "animation_interval_p95_ms": 150,
+          "animation_interval_max_ms": 400,
+          "frames_with_target_name": 37,
+          "max_background_labels": 17
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 37.0,
+        "paint_callback_p50_ms": 78.1,
+        "paint_callback_p95_ms": 137.25,
+        "animation_interval_p95_ms": 125.0,
+        "animation_interval_max_ms": 300.0,
+        "frames_with_target_name": 37.0,
+        "max_background_labels": 17.0
+      }
+    },
+    "pending": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 35.5,
+          "paint_callback_p95_ms": 61.400000005960464,
+          "animation_interval_p95_ms": 50,
+          "animation_interval_max_ms": 116.60000000000036,
+          "frames_with_target_name": 0,
+          "max_background_labels": 11
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 38.6000000089407,
+          "paint_callback_p95_ms": 68.59999999403954,
+          "animation_interval_p95_ms": 50.100000000000364,
+          "animation_interval_max_ms": 316.7000000000007,
+          "frames_with_target_name": 0,
+          "max_background_labels": 11
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36.0,
+        "paint_callback_p50_ms": 37.05,
+        "paint_callback_p95_ms": 65.0,
+        "animation_interval_p95_ms": 50.05,
+        "animation_interval_max_ms": 216.65,
+        "frames_with_target_name": 0.0,
+        "max_background_labels": 11.0
+      }
+    },
+    "post": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 88.6000000089407,
+          "paint_callback_p95_ms": 483.29999999701977,
+          "animation_interval_p95_ms": 116.70000000000073,
+          "animation_interval_max_ms": 666.7000000000007,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 76.3999999910593,
+          "paint_callback_p95_ms": 108.70000000298023,
+          "animation_interval_p95_ms": 116.60000000000036,
+          "animation_interval_max_ms": 416.59999999999854,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36.0,
+        "paint_callback_p50_ms": 82.5,
+        "paint_callback_p95_ms": 296.0,
+        "animation_interval_p95_ms": 116.65,
+        "animation_interval_max_ms": 541.65,
+        "frames_with_target_name": 36.0,
+        "max_background_labels": 17.0
+      }
+    },
+    "heap_delta_pending_MiB_by_run": [
+      0.7868,
+      0.7791
+    ],
+    "heap_delta_settled_MiB_by_run": [
+      0.8838,
+      0.8875
+    ]
+  },
+  {
+    "test": "profile-reverse-candidate-desktop.json",
+    "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+    "window": [
+      1024,
+      720
+    ],
+    "cpu_throttle": 1,
+    "chromium": "156.0.8078.4",
+    "pre": {
+      "replicates": [
+        {
+          "paint_frames": 39,
+          "paint_callback_p50_ms": 13,
+          "paint_callback_p95_ms": 42.8999999910593,
+          "animation_interval_p95_ms": 33.30000000000007,
+          "animation_interval_max_ms": 1449.9,
+          "frames_with_target_name": 39,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 39,
+          "paint_callback_p50_ms": 14.899999991059303,
+          "paint_callback_p95_ms": 49.70000000298023,
+          "animation_interval_p95_ms": 33.39999999999998,
+          "animation_interval_max_ms": 400,
+          "frames_with_target_name": 39,
+          "max_background_labels": 19
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 39.0,
+        "paint_callback_p50_ms": 13.95,
+        "paint_callback_p95_ms": 46.3,
+        "animation_interval_p95_ms": 33.35,
+        "animation_interval_max_ms": 924.95,
+        "frames_with_target_name": 39.0,
+        "max_background_labels": 19.0
+      }
+    },
+    "pending": {
+      "replicates": [
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 16.900000005960464,
+          "paint_callback_p95_ms": 20.799999997019768,
+          "animation_interval_p95_ms": 66.69999999999982,
+          "animation_interval_max_ms": 316.6999999999998,
+          "frames_with_target_name": 38,
+          "max_background_labels": 16
+        },
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 17.599999994039536,
+          "paint_callback_p95_ms": 25.600000008940697,
+          "animation_interval_p95_ms": 16.800000000000182,
+          "animation_interval_max_ms": 66.69999999999982,
+          "frames_with_target_name": 38,
+          "max_background_labels": 16
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 38.0,
+        "paint_callback_p50_ms": 17.25,
+        "paint_callback_p95_ms": 23.2,
+        "animation_interval_p95_ms": 41.75,
+        "animation_interval_max_ms": 191.7,
+        "frames_with_target_name": 38.0,
+        "max_background_labels": 16.0
+      }
+    },
+    "post": {
+      "replicates": [
+        {
+          "paint_frames": 38,
+          "paint_callback_p50_ms": 17.700000002980232,
+          "paint_callback_p95_ms": 24.799999997019768,
+          "animation_interval_p95_ms": 83.39999999999964,
+          "animation_interval_max_ms": 133.40000000000055,
+          "frames_with_target_name": 38,
+          "max_background_labels": 19
+        },
+        {
+          "paint_frames": 39,
+          "paint_callback_p50_ms": 17.899999991059303,
+          "paint_callback_p95_ms": 27.700000002980232,
+          "animation_interval_p95_ms": 66.80000000000018,
+          "animation_interval_max_ms": 116.70000000000073,
+          "frames_with_target_name": 39,
+          "max_background_labels": 19
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 38.5,
+        "paint_callback_p50_ms": 17.8,
+        "paint_callback_p95_ms": 26.25,
+        "animation_interval_p95_ms": 75.1,
+        "animation_interval_max_ms": 125.05,
+        "frames_with_target_name": 38.5,
+        "max_background_labels": 19.0
+      }
+    },
+    "heap_delta_pending_MiB_by_run": [
+      1.1236,
+      1.1197
+    ],
+    "heap_delta_settled_MiB_by_run": [
+      0.9492,
+      0.9611
+    ]
+  },
+  {
+    "test": "profile-reverse-candidate-mobile.json",
+    "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+    "window": [
+      480,
+      824
+    ],
+    "cpu_throttle": 4,
+    "chromium": "156.0.8078.4",
+    "pre": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 105,
+          "paint_callback_p95_ms": 159,
+          "animation_interval_p95_ms": 150,
+          "animation_interval_max_ms": 250,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 37,
+          "paint_callback_p50_ms": 79.5,
+          "paint_callback_p95_ms": 149.40000000596046,
+          "animation_interval_p95_ms": 116.69999999999982,
+          "animation_interval_max_ms": 500,
+          "frames_with_target_name": 37,
+          "max_background_labels": 17
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36.5,
+        "paint_callback_p50_ms": 92.25,
+        "paint_callback_p95_ms": 154.2,
+        "animation_interval_p95_ms": 133.35,
+        "animation_interval_max_ms": 375.0,
+        "frames_with_target_name": 36.5,
+        "max_background_labels": 17.0
+      }
+    },
+    "pending": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 71.90000000596046,
+          "paint_callback_p95_ms": 114.40000000596046,
+          "animation_interval_p95_ms": 100,
+          "animation_interval_max_ms": 316.60000000000036,
+          "frames_with_target_name": 36,
+          "max_background_labels": 13
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 63.20000000298023,
+          "paint_callback_p95_ms": 131.90000000596046,
+          "animation_interval_p95_ms": 100,
+          "animation_interval_max_ms": 250,
+          "frames_with_target_name": 36,
+          "max_background_labels": 13
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36.0,
+        "paint_callback_p50_ms": 67.55,
+        "paint_callback_p95_ms": 123.15,
+        "animation_interval_p95_ms": 100.0,
+        "animation_interval_max_ms": 283.3,
+        "frames_with_target_name": 36.0,
+        "max_background_labels": 13.0
+      }
+    },
+    "post": {
+      "replicates": [
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 78,
+          "paint_callback_p95_ms": 375.29999999701977,
+          "animation_interval_p95_ms": 100.10000000000218,
+          "animation_interval_max_ms": 483.2999999999993,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        },
+        {
+          "paint_frames": 36,
+          "paint_callback_p50_ms": 66.8999999910593,
+          "paint_callback_p95_ms": 89.29999999701977,
+          "animation_interval_p95_ms": 83.39999999999964,
+          "animation_interval_max_ms": 250,
+          "frames_with_target_name": 36,
+          "max_background_labels": 17
+        }
+      ],
+      "median_of_replicates": {
+        "paint_frames": 36.0,
+        "paint_callback_p50_ms": 72.45,
+        "paint_callback_p95_ms": 232.3,
+        "animation_interval_p95_ms": 91.75,
+        "animation_interval_max_ms": 366.65,
+        "frames_with_target_name": 36.0,
+        "max_background_labels": 17.0
+      }
+    },
+    "heap_delta_pending_MiB_by_run": [
+      1.0901,
+      1.0854
+    ],
+    "heap_delta_settled_MiB_by_run": [
+      0.9195,
+      0.9015
+    ]
+  }
+]
