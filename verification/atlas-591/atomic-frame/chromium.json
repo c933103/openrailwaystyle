@@ -1,0 +1,422 @@
+{
+  "engine": "156.0.8078.4",
+  "vendor": "bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86",
+  "results": [
+    {
+      "backend": "webgl",
+      "before": {
+        "chosen": "curated",
+        "text": "Central",
+        "ink": {
+          "old": 516,
+          "next": 0,
+          "peer": 503,
+          "block": 0,
+          "nextCenterX": null
+        }
+      },
+      "aAccepted": true,
+      "pending": {
+        "chosen": "curated",
+        "text": "Central",
+        "ink": {
+          "old": 516,
+          "next": 0,
+          "peer": 503,
+          "block": 0,
+          "nextCenterX": null
+        }
+      },
+      "prematureSwitch": {
+        "old": 0,
+        "next": 0,
+        "peer": 503,
+        "block": 0,
+        "nextCenterX": null
+      },
+      "b": {
+        "status": "failed"
+      },
+      "staleAccepted": false,
+      "collisionCandidate": {
+        "old": 0,
+        "next": 0,
+        "peer": 503,
+        "block": 935,
+        "nextCenterX": null
+      },
+      "collision": {
+        "chosen": "curated",
+        "text": "Central",
+        "ink": {
+          "old": 516,
+          "next": 0,
+          "peer": 503,
+          "block": 935,
+          "nextCenterX": null
+        }
+      },
+      "promoted": {
+        "chosen": "provider",
+        "text": "New Junction",
+        "ink": {
+          "old": 0,
+          "next": 928,
+          "peer": 503,
+          "block": 0,
+          "nextCenterX": 430.89
+        }
+      },
+      "revisionWaiting": {
+        "chosen": "provider",
+        "text": "New Junction",
+        "ink": {
+          "old": 0,
+          "next": 928,
+          "peer": 503,
+          "block": 0,
+          "nextCenterX": 430.89
+        }
+      },
+      "revisionPresented": {
+        "chosen": "provider",
+        "text": "Revised Name",
+        "ink": {
+          "old": 0,
+          "next": 1099,
+          "peer": 503,
+          "block": 0,
+          "nextCenterX": 438.69
+        }
+      },
+      "returned": {
+        "chosen": "curated",
+        "text": "Central",
+        "ink": {
+          "old": 516,
+          "next": 0,
+          "peer": 503,
+          "block": 0,
+          "nextCenterX": null
+        }
+      },
+      "retired": {
+        "chosen": null,
+        "text": null,
+        "ink": {
+          "old": 0,
+          "next": 0,
+          "peer": 503,
+          "block": 0,
+          "nextCenterX": null
+        }
+      },
+      "frames": [
+        {
+          "chosen": "curated",
+          "text": "Central",
+          "ink": {
+            "old": 516,
+            "next": 0,
+            "peer": 503,
+            "block": 0,
+            "nextCenterX": null
+          }
+        },
+        {
+          "chosen": "curated",
+          "text": "Central",
+          "ink": {
+            "old": 516,
+            "next": 0,
+            "peer": 503,
+            "block": 0,
+            "nextCenterX": null
+          }
+        },
+        {
+          "chosen": "curated",
+          "text": "Central",
+          "ink": {
+            "old": 516,
+            "next": 0,
+            "peer": 503,
+            "block": 935,
+            "nextCenterX": null
+          }
+        },
+        {
+          "chosen": "provider",
+          "text": "New Junction",
+          "ink": {
+            "old": 0,
+            "next": 928,
+            "peer": 503,
+            "block": 0,
+            "nextCenterX": 430.89
+          }
+        },
+        {
+          "chosen": "provider",
+          "text": "New Junction",
+          "ink": {
+            "old": 0,
+            "next": 928,
+            "peer": 503,
+            "block": 0,
+            "nextCenterX": 430.89
+          }
+        },
+        {
+          "chosen": "provider",
+          "text": "Revised Name",
+          "ink": {
+            "old": 0,
+            "next": 1099,
+            "peer": 503,
+            "block": 0,
+            "nextCenterX": 438.69
+          }
+        },
+        {
+          "chosen": "curated",
+          "text": "Central",
+          "ink": {
+            "old": 516,
+            "next": 0,
+            "peer": 503,
+            "block": 0,
+            "nextCenterX": null
+          }
+        },
+        {
+          "chosen": null,
+          "text": null,
+          "ink": {
+            "old": 0,
+            "next": 0,
+            "peer": 503,
+            "block": 0,
+            "nextCenterX": null
+          }
+        }
+      ],
+      "stockErrors": [],
+      "requests": [
+        "/tiles/outdated",
+        "/tiles/a",
+        "/tiles/b",
+        "/tiles/revised",
+        "/tiles/empty"
+      ]
+    },
+    {
+      "backend": "canvas",
+      "before": {
+        "chosen": "curated",
+        "text": "Central",
+        "ink": {
+          "old": 508,
+          "next": 0,
+          "peer": 476,
+          "block": 0,
+          "nextCenterX": null
+        }
+      },
+      "aAccepted": true,
+      "pending": {
+        "chosen": "curated",
+        "text": "Central",
+        "ink": {
+          "old": 508,
+          "next": 0,
+          "peer": 476,
+          "block": 0,
+          "nextCenterX": null
+        }
+      },
+      "prematureSwitch": {
+        "old": 0,
+        "next": 0,
+        "peer": 476,
+        "block": 0,
+        "nextCenterX": null
+      },
+      "b": {
+        "status": "failed"
+      },
+      "staleAccepted": false,
+      "collisionCandidate": {
+        "old": 0,
+        "next": 0,
+        "peer": 476,
+        "block": 812,
+        "nextCenterX": null
+      },
+      "collision": {
+        "chosen": "curated",
+        "text": "Central",
+        "ink": {
+          "old": 508,
+          "next": 0,
+          "peer": 476,
+          "block": 812,
+          "nextCenterX": null
+        }
+      },
+      "promoted": {
+        "chosen": "provider",
+        "text": "New Junction",
+        "ink": {
+          "old": 0,
+          "next": 835,
+          "peer": 476,
+          "block": 0,
+          "nextCenterX": 436.49
+        }
+      },
+      "revisionWaiting": {
+        "chosen": "provider",
+        "text": "New Junction",
+        "ink": {
+          "old": 0,
+          "next": 835,
+          "peer": 476,
+          "block": 0,
+          "nextCenterX": 436.49
+        }
+      },
+      "revisionPresented": {
+        "chosen": "provider",
+        "text": "Revised Name",
+        "ink": {
+          "old": 0,
+          "next": 959,
+          "peer": 476,
+          "block": 0,
+          "nextCenterX": 437.6
+        }
+      },
+      "returned": {
+        "chosen": "curated",
+        "text": "Central",
+        "ink": {
+          "old": 508,
+          "next": 0,
+          "peer": 476,
+          "block": 0,
+          "nextCenterX": null
+        }
+      },
+      "retired": {
+        "chosen": null,
+        "text": null,
+        "ink": {
+          "old": 0,
+          "next": 0,
+          "peer": 476,
+          "block": 0,
+          "nextCenterX": null
+        }
+      },
+      "frames": [
+        {
+          "chosen": "curated",
+          "text": "Central",
+          "ink": {
+            "old": 508,
+            "next": 0,
+            "peer": 476,
+            "block": 0,
+            "nextCenterX": null
+          }
+        },
+        {
+          "chosen": "curated",
+          "text": "Central",
+          "ink": {
+            "old": 508,
+            "next": 0,
+            "peer": 476,
+            "block": 0,
+            "nextCenterX": null
+          }
+        },
+        {
+          "chosen": "curated",
+          "text": "Central",
+          "ink": {
+            "old": 508,
+            "next": 0,
+            "peer": 476,
+            "block": 812,
+            "nextCenterX": null
+          }
+        },
+        {
+          "chosen": "provider",
+          "text": "New Junction",
+          "ink": {
+            "old": 0,
+            "next": 835,
+            "peer": 476,
+            "block": 0,
+            "nextCenterX": 436.49
+          }
+        },
+        {
+          "chosen": "provider",
+          "text": "New Junction",
+          "ink": {
+            "old": 0,
+            "next": 835,
+            "peer": 476,
+            "block": 0,
+            "nextCenterX": 436.49
+          }
+        },
+        {
+          "chosen": "provider",
+          "text": "Revised Name",
+          "ink": {
+            "old": 0,
+            "next": 959,
+            "peer": 476,
+            "block": 0,
+            "nextCenterX": 437.6
+          }
+        },
+        {
+          "chosen": "curated",
+          "text": "Central",
+          "ink": {
+            "old": 508,
+            "next": 0,
+            "peer": 476,
+            "block": 0,
+            "nextCenterX": null
+          }
+        },
+        {
+          "chosen": null,
+          "text": null,
+          "ink": {
+            "old": 0,
+            "next": 0,
+            "peer": 476,
+            "block": 0,
+            "nextCenterX": null
+          }
+        }
+      ],
+      "stockErrors": [],
+      "requests": [
+        "/tiles/outdated",
+        "/tiles/a",
+        "/tiles/b",
+        "/tiles/revised",
+        "/tiles/empty"
+      ]
+    }
+  ]
+}
