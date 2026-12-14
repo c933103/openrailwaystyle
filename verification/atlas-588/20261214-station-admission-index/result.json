@@ -1,0 +1,798 @@
+{
+  "builds": {
+    "exact": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+    "index": "f464130d14f510cf75daff438bfa5af76835ffe7726d3c0c42288eb2634cc4d5",
+    "diag": "31f10756a16a176959304aac6675b348e4f0227d6b177167da716b5e7fb674e1"
+  },
+  "matched": [
+    "chromium:192:plain",
+    "chromium:768:desktop",
+    "chromium:768:mixed",
+    "chromium:768:plain",
+    "firefox:192:plain",
+    "firefox:768:mixed"
+  ],
+  "painted": 580,
+  "diagnostic": {
+    "chromium": {
+      "sampleFrames": 36,
+      "tail": [
+        {
+          "callback": 83.20000000298023,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        },
+        {
+          "callback": 77,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        },
+        {
+          "callback": 74.79999999701977,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        },
+        {
+          "callback": 70.40000000596046,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        },
+        {
+          "callback": 70,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        }
+      ],
+      "fields": {
+        "calls": [
+          84,
+          84
+        ],
+        "bypass": [
+          63,
+          63
+        ],
+        "hits": [
+          21,
+          21
+        ],
+        "misses": [
+          0,
+          0
+        ],
+        "scanned": [
+          0,
+          0
+        ],
+        "admitted": [
+          728,
+          728
+        ]
+      }
+    },
+    "firefox": {
+      "sampleFrames": 36,
+      "tail": [
+        {
+          "callback": 24,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        },
+        {
+          "callback": 23,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        },
+        {
+          "callback": 22,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        },
+        {
+          "callback": 20,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        },
+        {
+          "callback": 20,
+          "hits": 21,
+          "misses": 0,
+          "scanned": 0
+        }
+      ],
+      "fields": {
+        "calls": [
+          84,
+          84
+        ],
+        "bypass": [
+          63,
+          63
+        ],
+        "hits": [
+          21,
+          21
+        ],
+        "misses": [
+          0,
+          0
+        ],
+        "scanned": [
+          0,
+          0
+        ],
+        "admitted": [
+          728,
+          728
+        ]
+      }
+    }
+  },
+  "runs": [
+    {
+      "path": "chromium-192-plain-exact.json",
+      "k": "chromium:192:plain",
+      "arm": "exact",
+      "parts": {
+        "pre": {
+          "n": 37,
+          "callback": [
+            20.8,
+            33.3
+          ],
+          "raf": [
+            16.7,
+            33.3
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            17.4,
+            27.2
+          ],
+          "raf": [
+            16.7,
+            16.8
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            22.4,
+            29.5
+          ],
+          "raf": [
+            16.7,
+            33.4
+          ]
+        }
+      },
+      "heap": 22877880
+    },
+    {
+      "path": "chromium-192-plain-index.json",
+      "k": "chromium:192:plain",
+      "arm": "index",
+      "parts": {
+        "pre": {
+          "n": 37,
+          "callback": [
+            17.8,
+            38.6
+          ],
+          "raf": [
+            16.7,
+            33.3
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            18.4,
+            27.6
+          ],
+          "raf": [
+            16.7,
+            16.8
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            19.7,
+            30.2
+          ],
+          "raf": [
+            16.7,
+            33.3
+          ]
+        }
+      },
+      "heap": 22901668
+    },
+    {
+      "path": "chromium-768-desktop-exact.json",
+      "k": "chromium:768:desktop",
+      "arm": "exact",
+      "parts": {
+        "pre": {
+          "n": 38,
+          "callback": [
+            13.2,
+            22.3
+          ],
+          "raf": [
+            16.7,
+            16.7
+          ]
+        },
+        "pending": {
+          "n": 38,
+          "callback": [
+            16.3,
+            19.5
+          ],
+          "raf": [
+            16.7,
+            16.8
+          ]
+        },
+        "post": {
+          "n": 38,
+          "callback": [
+            16.8,
+            21.3
+          ],
+          "raf": [
+            16.7,
+            16.7
+          ]
+        }
+      },
+      "heap": 23445956
+    },
+    {
+      "path": "chromium-768-desktop-index.json",
+      "k": "chromium:768:desktop",
+      "arm": "index",
+      "parts": {
+        "pre": {
+          "n": 39,
+          "callback": [
+            11,
+            30.5
+          ],
+          "raf": [
+            16.7,
+            33.4
+          ]
+        },
+        "pending": {
+          "n": 38,
+          "callback": [
+            12.8,
+            16.9
+          ],
+          "raf": [
+            16.7,
+            16.8
+          ]
+        },
+        "post": {
+          "n": 38,
+          "callback": [
+            13.7,
+            17
+          ],
+          "raf": [
+            16.7,
+            16.7
+          ]
+        }
+      },
+      "heap": 23442320
+    },
+    {
+      "path": "chromium-768-mixed-exact-r2.json",
+      "k": "chromium:768:mixed",
+      "arm": "exact",
+      "parts": {
+        "pre": {
+          "n": 37,
+          "callback": [
+            67.5,
+            121.5
+          ],
+          "raf": [
+            16.7,
+            100
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            58.8,
+            80.8
+          ],
+          "raf": [
+            16.7,
+            66.8
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            68.6,
+            239.9
+          ],
+          "raf": [
+            16.7,
+            83.4
+          ]
+        }
+      },
+      "heap": 23296268
+    },
+    {
+      "path": "chromium-768-mixed-exact.json",
+      "k": "chromium:768:mixed",
+      "arm": "exact",
+      "parts": {
+        "pre": {
+          "n": 37,
+          "callback": [
+            70.9,
+            134.4
+          ],
+          "raf": [
+            16.7,
+            100.1
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            68,
+            210.5
+          ],
+          "raf": [
+            16.7,
+            83.4
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            71.7,
+            86.9
+          ],
+          "raf": [
+            16.7,
+            83.4
+          ]
+        }
+      },
+      "heap": 23254584
+    },
+    {
+      "path": "chromium-768-mixed-index-r2.json",
+      "k": "chromium:768:mixed",
+      "arm": "index",
+      "parts": {
+        "pre": {
+          "n": 37,
+          "callback": [
+            51,
+            81.6
+          ],
+          "raf": [
+            16.7,
+            83.3
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            53.9,
+            89.4
+          ],
+          "raf": [
+            16.7,
+            83.4
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            53.3,
+            81.7
+          ],
+          "raf": [
+            16.8,
+            66.7
+          ]
+        }
+      },
+      "heap": 23331584
+    },
+    {
+      "path": "chromium-768-mixed-index.json",
+      "k": "chromium:768:mixed",
+      "arm": "index",
+      "parts": {
+        "pre": {
+          "n": 36,
+          "callback": [
+            55.2,
+            81.1
+          ],
+          "raf": [
+            16.7,
+            66.7
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            66.1,
+            104.6
+          ],
+          "raf": [
+            16.7,
+            83.4
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            60.4,
+            197.3
+          ],
+          "raf": [
+            16.7,
+            66.8
+          ]
+        }
+      },
+      "heap": 23286512
+    },
+    {
+      "path": "chromium-768-plain-exact.json",
+      "k": "chromium:768:plain",
+      "arm": "exact",
+      "parts": {
+        "pre": {
+          "n": 36,
+          "callback": [
+            64.5,
+            125.1
+          ],
+          "raf": [
+            16.7,
+            100.1
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            63.3,
+            92.1
+          ],
+          "raf": [
+            16.7,
+            83.4
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            64.7,
+            92.6
+          ],
+          "raf": [
+            16.7,
+            83.4
+          ]
+        }
+      },
+      "heap": 23257676
+    },
+    {
+      "path": "chromium-768-plain-index.json",
+      "k": "chromium:768:plain",
+      "arm": "index",
+      "parts": {
+        "pre": {
+          "n": 36,
+          "callback": [
+            55.9,
+            103.5
+          ],
+          "raf": [
+            16.7,
+            83.3
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            52.8,
+            74.6
+          ],
+          "raf": [
+            16.7,
+            66.7
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            60.8,
+            76.5
+          ],
+          "raf": [
+            16.7,
+            66.7
+          ]
+        }
+      },
+      "heap": 23310976
+    },
+    {
+      "path": "firefox-192-plain-exact.json",
+      "k": "firefox:192:plain",
+      "arm": "exact",
+      "parts": {
+        "pre": {
+          "n": 36,
+          "callback": [
+            7,
+            20
+          ],
+          "raf": [
+            17.08,
+            17.18
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            7,
+            14
+          ],
+          "raf": [
+            17.1,
+            17.18
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            7,
+            10
+          ],
+          "raf": [
+            17.06,
+            17.16
+          ]
+        }
+      },
+      "heap": null
+    },
+    {
+      "path": "firefox-192-plain-index.json",
+      "k": "firefox:192:plain",
+      "arm": "index",
+      "parts": {
+        "pre": {
+          "n": 36,
+          "callback": [
+            6,
+            10
+          ],
+          "raf": [
+            16.22,
+            17.16
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            7,
+            10
+          ],
+          "raf": [
+            16.58,
+            17.18
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            6,
+            9
+          ],
+          "raf": [
+            16.76,
+            17.24
+          ]
+        }
+      },
+      "heap": null
+    },
+    {
+      "path": "firefox-768-mixed-exact-r2.json",
+      "k": "firefox:768:mixed",
+      "arm": "exact",
+      "parts": {
+        "pre": {
+          "n": 36,
+          "callback": [
+            21,
+            38
+          ],
+          "raf": [
+            17.18,
+            33.38
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            20,
+            25
+          ],
+          "raf": [
+            17.14,
+            33.36
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            20,
+            37
+          ],
+          "raf": [
+            17.16,
+            33.46
+          ]
+        }
+      },
+      "heap": null
+    },
+    {
+      "path": "firefox-768-mixed-exact.json",
+      "k": "firefox:768:mixed",
+      "arm": "exact",
+      "parts": {
+        "pre": {
+          "n": 37,
+          "callback": [
+            18,
+            42
+          ],
+          "raf": [
+            17.12,
+            33.6
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            19,
+            28
+          ],
+          "raf": [
+            17.12,
+            33.48
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            21,
+            32
+          ],
+          "raf": [
+            17.16,
+            33.68
+          ]
+        }
+      },
+      "heap": null
+    },
+    {
+      "path": "firefox-768-mixed-index-r2.json",
+      "k": "firefox:768:mixed",
+      "arm": "index",
+      "parts": {
+        "pre": {
+          "n": 36,
+          "callback": [
+            16,
+            24
+          ],
+          "raf": [
+            17.1,
+            33.3
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            16,
+            44
+          ],
+          "raf": [
+            17.08,
+            33.32
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            19,
+            33
+          ],
+          "raf": [
+            17.14,
+            33.58
+          ]
+        }
+      },
+      "heap": null
+    },
+    {
+      "path": "firefox-768-mixed-index.json",
+      "k": "firefox:768:mixed",
+      "arm": "index",
+      "parts": {
+        "pre": {
+          "n": 36,
+          "callback": [
+            18,
+            49
+          ],
+          "raf": [
+            17.14,
+            34.22
+          ]
+        },
+        "pending": {
+          "n": 36,
+          "callback": [
+            19,
+            46
+          ],
+          "raf": [
+            17.14,
+            34.2
+          ]
+        },
+        "post": {
+          "n": 36,
+          "callback": [
+            15,
+            27
+          ],
+          "raf": [
+            17.12,
+            33.3
+          ]
+        }
+      },
+      "heap": null
+    }
+  ]
+}
