@@ -1,0 +1,28 @@
+{
+  "comparisons": 1290,
+  "nonnull": 840,
+  "realLayers": 87,
+  "realComparisons": 1827,
+  "supportedVisible": 100,
+  "groups": {
+    "other": {
+      "layers": 16,
+      "values": 272,
+      "kinds": {
+        "source": 10,
+        "constant": 250,
+        "camera": 12
+      }
+    },
+    "station": {
+      "layers": 29,
+      "values": 493,
+      "kinds": {
+        "source": 86,
+        "constant": 349,
+        "composite": 28,
+        "camera": 30
+      }
+    }
+  }
+}
