@@ -1,0 +1,248 @@
+{
+  "first": "curated-before-vector-failure",
+  "vendor": "vendor/maplibre-gl-5.24.0-atlas.10.js",
+  "sha256": "bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86",
+  "before": {
+    "source": [
+      "node-101",
+      "node-102",
+      "node-103"
+    ],
+    "labels": [
+      "node-101:provider",
+      "node-102:provider",
+      "node-103:provider"
+    ],
+    "markers": [
+      "node-101:provider",
+      "node-102:provider",
+      "node-103:provider"
+    ],
+    "boxes": [
+      {
+        "red": 183,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      },
+      {
+        "red": 0,
+        "green": 0,
+        "marker": [
+          5,
+          5,
+          5,
+          255
+        ]
+      },
+      {
+        "red": 174,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      },
+      {
+        "red": 187,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "staged": {
+    "source": [
+      "node-101",
+      "node-102",
+      "node-103"
+    ],
+    "labels": [
+      "node-101:provider",
+      "node-102:provider",
+      "node-103:provider"
+    ],
+    "markers": [
+      "node-101:provider",
+      "node-102:provider",
+      "node-103:provider"
+    ],
+    "boxes": [
+      {
+        "red": 183,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      },
+      {
+        "red": 0,
+        "green": 0,
+        "marker": [
+          5,
+          5,
+          5,
+          255
+        ]
+      },
+      {
+        "red": 174,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      },
+      {
+        "red": 187,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "partial": {
+    "source": [
+      "node-101",
+      "node-102",
+      "node-103"
+    ],
+    "labels": [
+      "node-101:provider",
+      "node-102:provider",
+      "node-103:curated",
+      "node-103:provider"
+    ],
+    "markers": [
+      "node-101:provider",
+      "node-102:provider",
+      "node-103:curated",
+      "node-103:provider"
+    ],
+    "boxes": [
+      {
+        "red": 183,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      },
+      {
+        "red": 0,
+        "green": 201,
+        "marker": [
+          12,
+          239,
+          64,
+          255
+        ]
+      },
+      {
+        "red": 174,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      },
+      {
+        "red": 187,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "settled": {
+    "source": [
+      "node-102",
+      "node-103"
+    ],
+    "labels": [
+      "node-102:provider",
+      "node-103:curated"
+    ],
+    "markers": [
+      "node-101:provider",
+      "node-102:provider",
+      "node-103:curated",
+      "node-103:provider"
+    ],
+    "boxes": [
+      {
+        "red": 0,
+        "green": 0,
+        "marker": [
+          5,
+          5,
+          5,
+          255
+        ]
+      },
+      {
+        "red": 0,
+        "green": 201,
+        "marker": [
+          12,
+          239,
+          64,
+          255
+        ]
+      },
+      {
+        "red": 0,
+        "green": 0,
+        "marker": [
+          5,
+          5,
+          5,
+          255
+        ]
+      },
+      {
+        "red": 187,
+        "green": 0,
+        "marker": [
+          234,
+          16,
+          32,
+          255
+        ]
+      }
+    ],
+    "errors": [
+      "Error: AJAXError: Service Unavailable (503): http://127.0.0.1:<port>/tiles/1/5/15/14"
+    ]
+  }
+}

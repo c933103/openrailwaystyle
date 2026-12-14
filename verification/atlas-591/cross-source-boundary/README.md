@@ -1,0 +1,11 @@
+# #591 WebGL: a station handoff between actual native sources
+
+This is diagnostic evidence, not a production correction. Base: `791e42819759bd9a99d35e5b1b27a492ba202f03`, packaged MapLibre atlas.10 SHA-256 `bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86`. Only loopback requests; no external map or tile traffic.
+
+From the built Atlas root, run `node verification/atlas-591/cross-source-boundary/run.mjs CASE` with `CHROMIUM_EXECUTABLE` if needed. Cases: `vector-first`, `curated-first`, `curated-before-vector-failure`. Provider is a real native vector source with local MVT bytes; its update uses setTiles and a gated HTTP response. Curated is a real GeoJSON source with setData; only native worker responses are held after the real worker prepares them. This tests the packaged renderer's source boundaries, not the Atlas application's request/orchestration control flow.
+
+One typed station identity moves from the western provider tile to curated in the east. Keeping both updates pending preserves the original. Applying the successful provider update first leaves zero matching marker or label pixels until curated commits; applying curated first paints both station positions simultaneously (183 old and 201 new label pixels). Both independently keyed stations labelled "Central" paint throughout successful cases, so display text is not an identity key.
+
+Failing only the west provider replacement with HTTP 503 still lets the unaffected provider east tile and ready curated station paint. The failed tile's original pixels disappear in the renderer, including an independent station in that tile. In the captured frame the rendered circle query still reported the old western entries even though paint does not contain them. Source, query and actual paint cannot be substituted for one another.
+
+A fix must preserve a valid representation across a cross-source handoff by typed identity and visible world copy. It must distinguish failure from successful absence, allow unrelated ready tiles/identities to advance, and not use a timer or wait for all sources. Replaying the failure case with reverse ownership and retry/recovery, style supersession and multiple world copies in the actual application remains open. No production change or deployment.
