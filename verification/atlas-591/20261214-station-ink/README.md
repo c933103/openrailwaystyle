@@ -1,0 +1,34 @@
+# Canvas station paint work: controlled qualification
+
+Evidence only, not proposed for production or applied to draft #635. Exact source `2ce86c4da568b7826a66336d07b0902bd07bea60`; deployed/main comparison base `6df8fb9a79712406df0596009170990e20539b74`. Exact baseline bundle SHA-256 `efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257`; exact production-style Git blob `7db066bdf0fe958dd7d67629d93445ebedc88cfe`. All provider traffic was fulfilled by the existing Playwright fixture; there are no live tile requests.
+
+Two independent variants:
+1. **Deferred ink:** for provider point-station text only, evaluate text color and halo color only when a label is actually drawn. Those expressions are not used to pick text, filter, sort, compute geometry or collision, decide visibility, choose a font, or route clicks. Keep opacity and halo width in the existing pre-placement step. All input objects are retained for the same frame, not a cross-frame memo. Badge, icon, arrow, non-provider and other paths are unchanged. Existing map hit collection reads the feature and its bounds/coordinates, not color or halo color. No claim for a caller that mutates captured features/state during drawing.
+2. **Assembly only:** run the same property expressions in the same order, but write each result directly to its fixed-key record instead of allocating a map result and a temporary two-key pair per expression. Compare separately from deferred evaluation. This source simplification does not identify machine/JIT allocations without an allocation trace.
+
+## Method
+
+- 480 × 824 loopback full app; same 768-feature station cloud, same two intentionally gated replacement tiles, real input through Playwright, stable baseline/candidate contents. Firefox 157 runs natively; Chromium 156 4× CDP CPU slowdown. Reversed serial orders, fresh context, 36 drawn callbacks per pending arm. Counter and color/pixel arms are separate from main timing comparisons. Callback and animation gaps, not hardware/frame presentation. Do not compare milliseconds across engines. A single dense synthetic workload is not representative of devices, all stations, or WebGL.
+- Unit controls separately track draw arguments, stroke widths/colors, opacity, hitboxes, mixed CJK/traditional Mongolian, missing font, different identities with equal captions, world copies, programmatic feature state and zoom-dependent palettes, and non-provider fallback. These are deterministic Canvas-interface controls, not browser language-shaping acceptance.
+- Firefox pixel-only mixed-size fixture invokes two actually visible text colors, preserves halos and all decoded pixels; exact-vs-exact is a control. PNG ancillary Firefox deBG is omitted only after verifying every chunk CRC and exact decoded pixels before and after. The baked visual JSON documents the original PNG data URL digest (not the archive file hash). Compare RGBA, not that PNG digest. No archived browser state, public upstream traffic, or confidential data.
+- This does not resolve the separate cross-tile empty-first station handoff or WebGL behavior. Never justify blank maps or changes in placements with performance.
+
+## Reproduce
+
+1. Check out exact #635 head, restore package dependencies, and run the normal build so the style and loopback assets match. Copy original `styles/flat-labels.mjs` to `baseline.mjs`; verify Git blob `330f16948856bbf245571aacb815074833b3c4b4`. Build Canvas arms with `node_modules/.bin/esbuild styles/flat-browser.mjs --bundle --minify --platform=browser --target=es2022 --format=esm --legal-comments=eof --outfile=ARM.js`. Copy the two archived fixture scripts into repository `scripts/`.
+2. `python make.py defer` creates deferred source; `python make.py audit-eager` and `python make.py audit-defer` enable the per-frame count only in those arms. `python make-assembly.py` derives the isolated assembly variant. Both generators always start from `baseline.mjs`. For source controls, copy baseline/defer/assembly sources to `styles/lazy-ink-baseline.mjs`, `styles/lazy-ink-candidate.mjs`, `styles/assembly-candidate.mjs` then run `node controls.mjs` and `node controls.mjs --assembly`.
+3. Run each fresh-browser arm as `ATLAS_ENGINE=firefox ATLAS_EXECUTABLE=/valid/browser ATLAS_PROFILE_FORM=mobile ATLAS_PROFILE_REPS=1 ATLAS_DENSITY=768 ATLAS_PROFILE_BUNDLE=exact.js node scripts/paint-fixture.mjs`. Different arm names select the bundle but not the input. For pixels use `paint-pixels.mjs` and matching `ATLAS_CAPTURE_TAG`. Check normalized PNGs with `normalize-png.py`. Crossed orders: Firefox exact-A, defer-A, defer-B, exact-B; Chromium defer-A, exact-A, exact-B, defer-B. Firefox assembly exact-C, assembly-C, assembly-D, exact-D; Chromium assembly-C, exact-C, exact-D, assembly-D. Count runs and mixed-size pixel runs are independent diagnostics.
+4. Recompute `python summarize.py .` (Pillow required). `sha256sum -c SHA256SUMS` verifies the evidence. If reading a partitioned tar, concatenate the parts in lexical order and compare the archive digest before restoring to an empty directory.
+
+## Result
+
+| Variant | Browser | Pending callback p95 exact → variant, two crossed pairs (ms) | Pending rAF gap p95 exact → variant (ms) |
+|---|---|---:|---:|
+| Deferred ink | Firefox | 48 → 32; 56 → 55 | 50.2 → 33.46; 49.46 → 33.7 |
+| Deferred ink | Chromium | 158.6 → 248.8; 95.4 → 97.7 | 100 → 99.9; 83.3 → 83.4 |
+| Record assembly only | Firefox | 68 → 54; 33 → 31 | 50.84 → 33.6; 33.38 → 33.36 |
+| Record assembly only | Chromium | 191.6 → 114.3; 98.6 → 97.4 | 100 → 100; 83.3 → 83.4 |
+
+The separate count arms resolve a median 770 resolved candidates and execute **1,540 → 35** paint expression calls (Firefox) or **1,540 → 30** (Chromium). This is 97.7%/98.1% less paint-expression evaluation, not a CPU-time or allocation measurement. Chromium does not get a reproducible frame benefit, so reject promotion of deferred paint despite counts and visual equality. The assembly-only prototype leaves every expression in place and does not capture extra state. It is the more useful next candidate but its second crossed comparison is close to noise; notably Chromium's second median callback increased from 64.85 to 69.4 ms. Do not ship on this evidence. Next isolate candidate resolution from placement on repeated, low-overhead fixed work, cross density and independent profiles, and then verify unchanged actual inspector hits and request/admission behavior.
+
+Within each browser and fixture, all stored pre/pending/settled movement signature sets agreed and both controlled targets persisted on all pending samples. The four mixed-size Firefox decoded screenshots (two exact controls, deferred, assembly) have identical RGBA SHA-256 `aab47b1c2e6936c6b0e887686c3121aa4aaf6a6a6ad34215f8a468d4bda0f6b7`. Non-browser interface checks passed four cases per candidate. No change to `main`, #635, production, WebGL, or deployed behavior.
