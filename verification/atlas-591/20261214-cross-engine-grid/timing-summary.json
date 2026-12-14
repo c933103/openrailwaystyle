@@ -1,0 +1,708 @@
+{
+  "firefox-768": {
+    "arms": {
+      "exact-a": {
+        "version": "157.0",
+        "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+        "throttle": null,
+        "callback": {
+          "n": 36,
+          "median": 24.0,
+          "p95": 39
+        },
+        "gap": {
+          "n": 45,
+          "median": 17.28,
+          "p95": 49.78
+        },
+        "background": 15,
+        "gc": null
+      },
+      "grid-a": {
+        "version": "157.0",
+        "bundle": "2b28ca9bae8d2a8561d9606a73768be4cbdcfd541d008b1ab2a271fb41f1bc77",
+        "throttle": null,
+        "callback": {
+          "n": 36,
+          "median": 31.0,
+          "p95": 74
+        },
+        "gap": {
+          "n": 46,
+          "median": 33.37,
+          "p95": 66.26
+        },
+        "background": 15,
+        "gc": null
+      },
+      "grid-b": {
+        "version": "157.0",
+        "bundle": "2b28ca9bae8d2a8561d9606a73768be4cbdcfd541d008b1ab2a271fb41f1bc77",
+        "throttle": null,
+        "callback": {
+          "n": 36,
+          "median": 22.0,
+          "p95": 32
+        },
+        "gap": {
+          "n": 48,
+          "median": 17.17,
+          "p95": 33.52
+        },
+        "background": 15,
+        "gc": null
+      },
+      "exact-b": {
+        "version": "157.0",
+        "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+        "throttle": null,
+        "callback": {
+          "n": 36,
+          "median": 24.5,
+          "p95": 46
+        },
+        "gap": {
+          "n": 45,
+          "median": 17.24,
+          "p95": 34.22
+        },
+        "background": 15,
+        "gc": null
+      }
+    },
+    "same_pending_pixels": false,
+    "pixel_hashes": [
+      "0f3a013806ffa1321dcbe1d82cb485397d2981ddbdf3f26a8ff6f923e69d9867",
+      "4fd1e8b67c5347d1ae915111f5e60590917f05e6950bb640cd84e8519ff85f1c",
+      "61848f15bb5d1bc5d21682313dfdedc5d5e5f1635c882476811c9c424442fc1f",
+      "6189ed48eaa1da60719431fed48beb36e77e4744b9a456b6be098db18be09f23"
+    ],
+    "same_moving_layout": {
+      "pre": true,
+      "pending": true,
+      "post": true
+    },
+    "moving_layout_counts": {
+      "pre": [
+        10
+      ],
+      "pending": [
+        10
+      ],
+      "post": [
+        10
+      ]
+    }
+  },
+  "firefox-192": {
+    "arms": {
+      "exact-a": {
+        "version": "157.0",
+        "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+        "throttle": null,
+        "callback": {
+          "n": 36,
+          "median": 7.0,
+          "p95": 16
+        },
+        "gap": {
+          "n": 41,
+          "median": 16.36,
+          "p95": 17.32
+        },
+        "background": 7,
+        "gc": null
+      },
+      "grid-a": {
+        "version": "157.0",
+        "bundle": "2b28ca9bae8d2a8561d9606a73768be4cbdcfd541d008b1ab2a271fb41f1bc77",
+        "throttle": null,
+        "callback": {
+          "n": 36,
+          "median": 8.0,
+          "p95": 13
+        },
+        "gap": {
+          "n": 43,
+          "median": 16.66,
+          "p95": 17.24
+        },
+        "background": 7,
+        "gc": null
+      },
+      "grid-b": {
+        "version": "157.0",
+        "bundle": "2b28ca9bae8d2a8561d9606a73768be4cbdcfd541d008b1ab2a271fb41f1bc77",
+        "throttle": null,
+        "callback": {
+          "n": 36,
+          "median": 7.0,
+          "p95": 18
+        },
+        "gap": {
+          "n": 42,
+          "median": 16.33,
+          "p95": 17.24
+        },
+        "background": 7,
+        "gc": null
+      },
+      "exact-b": {
+        "version": "157.0",
+        "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+        "throttle": null,
+        "callback": {
+          "n": 36,
+          "median": 7.5,
+          "p95": 19
+        },
+        "gap": {
+          "n": 40,
+          "median": 16.45,
+          "p95": 17.2
+        },
+        "background": 7,
+        "gc": null
+      }
+    },
+    "same_pending_pixels": false,
+    "pixel_hashes": [
+      "13ead56d33ac24471cd4114daa4ab76898776e056e5ab18fee5885e5e4e06884",
+      "6c3c33dab5e600905746d23a146da30cf245e01aa5fa9772881afde211119847",
+      "9a0d63072a68b1430e83d5160555bf9204cbb1d536f65e92f3efc51c545598c3",
+      "9b7ddc5c12583d7b527496a3c5c6c5ad45dab800e4174fa7b7d264b3d5f13145"
+    ],
+    "same_moving_layout": {
+      "pre": true,
+      "pending": true,
+      "post": true
+    },
+    "moving_layout_counts": {
+      "pre": [
+        10
+      ],
+      "pending": [
+        10
+      ],
+      "post": [
+        10
+      ]
+    }
+  },
+  "chromium-192": {
+    "arms": {
+      "exact-a": {
+        "version": "156.0.8078.4",
+        "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+        "throttle": 4,
+        "callback": {
+          "n": 36,
+          "median": 21.55,
+          "p95": 37.3
+        },
+        "gap": {
+          "n": 93,
+          "median": 16.7,
+          "p95": 33.3
+        },
+        "background": 8,
+        "gc": null
+      },
+      "grid-a": {
+        "version": "156.0.8078.4",
+        "bundle": "2b28ca9bae8d2a8561d9606a73768be4cbdcfd541d008b1ab2a271fb41f1bc77",
+        "throttle": 4,
+        "callback": {
+          "n": 36,
+          "median": 20.65,
+          "p95": 38.4
+        },
+        "gap": {
+          "n": 94,
+          "median": 16.7,
+          "p95": 33.4
+        },
+        "background": 8,
+        "gc": null
+      },
+      "grid-b": {
+        "version": "156.0.8078.4",
+        "bundle": "2b28ca9bae8d2a8561d9606a73768be4cbdcfd541d008b1ab2a271fb41f1bc77",
+        "throttle": 4,
+        "callback": {
+          "n": 36,
+          "median": 22.4,
+          "p95": 54.6
+        },
+        "gap": {
+          "n": 94,
+          "median": 16.7,
+          "p95": 33.4
+        },
+        "background": 8,
+        "gc": null
+      },
+      "exact-b": {
+        "version": "156.0.8078.4",
+        "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+        "throttle": 4,
+        "callback": {
+          "n": 36,
+          "median": 27.8,
+          "p95": 126.4
+        },
+        "gap": {
+          "n": 107,
+          "median": 16.7,
+          "p95": 50.1
+        },
+        "background": 8,
+        "gc": null
+      }
+    },
+    "same_pending_pixels": true,
+    "pixel_hashes": [
+      "f2a629c6c3c5a33fdac7f3cc554223e9a4ab7575a73c09892106f23a7b251dc4"
+    ],
+    "same_moving_layout": {
+      "pre": true,
+      "pending": true,
+      "post": true
+    },
+    "moving_layout_counts": {
+      "pre": [
+        10
+      ],
+      "pending": [
+        10
+      ],
+      "post": [
+        10
+      ]
+    }
+  },
+  "chromium-768-gc": {
+    "arms": {
+      "exact-a": {
+        "version": "156.0.8078.4",
+        "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+        "throttle": 4,
+        "callback": {
+          "n": 36,
+          "median": 73.75,
+          "p95": 243.8
+        },
+        "gap": {
+          "n": 91,
+          "median": 16.7,
+          "p95": 83.4
+        },
+        "background": 13,
+        "gc": {
+          "durationMs": 3910.19,
+          "count": 28,
+          "pauseMs": 166.74,
+          "events": [
+            {
+              "name": "MinorGC",
+              "durationMs": 2.882,
+              "before": 29161556,
+              "after": 25409024
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.086,
+              "before": 28829796,
+              "after": 25196652
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.975,
+              "before": 29491144,
+              "after": 25592556
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 5.232,
+              "before": 33865540,
+              "after": 25706084
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 15.678,
+              "before": 34310656,
+              "after": 25765752
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.582,
+              "before": 34269000,
+              "after": 26177488
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 47.637,
+              "before": 34389320,
+              "after": 26306384
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 6.28,
+              "before": 34639028,
+              "after": 26358436
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.198,
+              "before": 34909076,
+              "after": 26732940
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 5.153,
+              "before": 35265304,
+              "after": 26912276
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.601,
+              "before": 35586284,
+              "after": 27011240
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.983,
+              "before": 35550704,
+              "after": 27357616
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 2.988,
+              "before": 35719288,
+              "after": 27393924
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.547,
+              "before": 35942288,
+              "after": 27764524
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.185,
+              "before": 34728068,
+              "after": 27726564
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.422,
+              "before": 36456164,
+              "after": 28090208
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.097,
+              "before": 36644592,
+              "after": 28371332
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.465,
+              "before": 36716716,
+              "after": 28371060
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.333,
+              "before": 37005156,
+              "after": 28835972
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 0.774,
+              "before": 35820820,
+              "after": 28681072
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.854,
+              "before": 37279892,
+              "after": 29071496
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 7.17,
+              "before": 37572032,
+              "after": 29366040
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 0.662,
+              "before": 37722384,
+              "after": 29376940
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 5.611,
+              "before": 37871080,
+              "after": 29741496
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.177,
+              "before": 36721108,
+              "after": 29675560
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.514,
+              "before": 38446000,
+              "after": 30078780
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.62,
+              "before": 38535640,
+              "after": 30335584
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.032,
+              "before": 38208280,
+              "after": 30316408
+            }
+          ]
+        }
+      },
+      "grid-a": {
+        "version": "156.0.8078.4",
+        "bundle": "2b28ca9bae8d2a8561d9606a73768be4cbdcfd541d008b1ab2a271fb41f1bc77",
+        "throttle": 4,
+        "callback": {
+          "n": 36,
+          "median": 67.65,
+          "p95": 284.2
+        },
+        "gap": {
+          "n": 97,
+          "median": 16.7,
+          "p95": 83.4
+        },
+        "background": 13,
+        "gc": {
+          "durationMs": 4354.69,
+          "count": 31,
+          "pauseMs": 156.48,
+          "events": [
+            {
+              "name": "MinorGC",
+              "durationMs": 6.807,
+              "before": 28037084,
+              "after": 24130184
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.436,
+              "before": 28117676,
+              "after": 24070712
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.94,
+              "before": 28188344,
+              "after": 24297624
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.866,
+              "before": 28355596,
+              "after": 24565096
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 2.783,
+              "before": 27755632,
+              "after": 24360236
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 22.865,
+              "before": 28705100,
+              "after": 24781436
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.882,
+              "before": 28813604,
+              "after": 24686896
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.209,
+              "before": 28854372,
+              "after": 24917340
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 2.442,
+              "before": 29034224,
+              "after": 25292876
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.435,
+              "before": 29289684,
+              "after": 25212124
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.349,
+              "before": 33683452,
+              "after": 25546164
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.309,
+              "before": 33839796,
+              "after": 25712840
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.044,
+              "before": 33731140,
+              "after": 25696868
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 9.653,
+              "before": 34232892,
+              "after": 25919312
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.335,
+              "before": 34379088,
+              "after": 26301508
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.436,
+              "before": 34565772,
+              "after": 26440940
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 5.776,
+              "before": 35307472,
+              "after": 26656100
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 6.619,
+              "before": 35275280,
+              "after": 26924372
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.013,
+              "before": 35406640,
+              "after": 26937016
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.625,
+              "before": 35523256,
+              "after": 27385604
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.883,
+              "before": 34306948,
+              "after": 27314236
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.396,
+              "before": 36083596,
+              "after": 27682972
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.772,
+              "before": 36203068,
+              "after": 27951952
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.137,
+              "before": 36280140,
+              "after": 27947848
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.47,
+              "before": 36542320,
+              "after": 28319840
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 3.06,
+              "before": 35372956,
+              "after": 28229944
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.104,
+              "before": 36829036,
+              "after": 28635452
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 4.117,
+              "before": 36990276,
+              "after": 28921932
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 8.769,
+              "before": 37278424,
+              "after": 28984892
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 6.868,
+              "before": 37492376,
+              "after": 29323112
+            },
+            {
+              "name": "MinorGC",
+              "durationMs": 1.08,
+              "before": 37657156,
+              "after": 29296684
+            }
+          ]
+        }
+      }
+    },
+    "same_pending_pixels": true,
+    "pixel_hashes": [
+      "71aec5ee716833dfb2d0862ac18fcefed7cf28098e741f6ed62fdd3c67431990"
+    ],
+    "same_moving_layout": {
+      "pre": true,
+      "pending": true,
+      "post": true
+    },
+    "moving_layout_counts": {
+      "pre": [
+        10
+      ],
+      "pending": [
+        10
+      ],
+      "post": [
+        10
+      ]
+    }
+  }
+}
