@@ -4,9 +4,10 @@ import {hasMongolian} from './mongolian-text.mjs';
 import {featureFilter,latest,normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
 
 const curatedOverview = id => /^station-major-[3-6]-names$/.test(id);
-const providerOverview = id => /^station-station(?:Low|Med)-[a-z-]+-names$/.test(id);
+const providerStation = id => /^station-(?:stationLow|stationMed|stations|detail)-[a-z-]+-names$/.test(id);
+const mediumOverview = id => /^station-stationMed-[a-z-]+-names$/.test(id);
 const typedStationId = id => typeof id==='string' && /^(?:node|way|relation)-[1-9]\d*$/.test(id);
-export const flatLabelPriority = id => curatedOverview(id)?2:id.startsWith('station-')?1:0;
+export const flatLabelPriority = id => curatedOverview(id)?3:mediumOverview(id)?2:id.startsWith('station-')?1:0;
 
 const contextPoint = layer => layer.layout?.['symbol-placement'] == null &&
   /^context-(transport|destinations|constraints)-.+-label$/.test(layer.id) &&
@@ -341,7 +342,7 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
     const alpha=context.globalAlpha;
     context.textBaseline='middle';context.textAlign='left';
     for(const {id,candidates} of groups) {
-      const curated=curatedOverview(id), provider=providerOverview(id);
+      const curated=curatedOverview(id), provider=providerStation(id);
       let count=0;
       for(const label of candidates.sort((a,b)=>(a.sort??0)-(b.sort??0))){
         const props=label.feature?.properties;
@@ -351,12 +352,17 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
         // name must leave the normal provider fallback available.
         if(curated && overviewLanguage && props?.atlas_language && props.atlas_language!==overviewLanguage)continue;
         const worldCopy=label.worldCopy??0;
+        const readyCurated=curated && overviewLanguage && props?.atlas_language===overviewLanguage &&
+          typeof props.atlas_name==='string' && props.atlas_name.trim();
+        const identities=readyCurated ? [...new Set([objectId,
+          ...(typeof props.osm_ids==='string'?props.osm_ids.split(';'):[])].filter(typedStationId))]
+          : provider && typedStationId(objectId) ? [objectId] : [];
         // Tile wrap numbers disagree across the antimeridian. For an already
         // matched typed identity, compare the projected unwrapped copy instead.
-        if(provider && acceptedStationAnchors.get(objectId)?.some(anchor=>
+        if(identities.some(identity=>acceptedStationAnchors.get(identity)?.some(anchor=>
           Number.isFinite(anchor.worldLongitude)&&Number.isFinite(label.worldLongitude)
             ? Math.abs(anchor.worldLongitude-label.worldLongitude)<0.5
-            : anchor.worldCopy===worldCopy))continue;
+            : anchor.worldCopy===worldCopy)))continue;
         const {label:text,size,px,py,haloWidth,padding=0}=label;
         if(label.arrow){
           const {size,offset,haloWidth}=label.arrow;
@@ -468,10 +474,8 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
           if(!label.ignore)for(const rect of rects)add(rect);
           drawn.push({label,lines,widths,width,x,y,lineHeight,font:context.font,layout:actualLayout});
           textRects=hits;
-          if(curated && overviewLanguage && props?.atlas_language===overviewLanguage &&
-             typeof props.atlas_name==='string' && props.atlas_name.trim() && hits.length){
-            const ids=new Set([objectId,...(typeof props.osm_ids==='string'?props.osm_ids.split(';'):[])].filter(typedStationId));
-            for(const identity of ids){
+          if(hits.length){
+            for(const identity of identities){
               const anchors=acceptedStationAnchors.get(identity)??[];
               anchors.push({worldCopy,worldLongitude:label.worldLongitude});
               acceptedStationAnchors.set(identity,anchors);

@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261212-canvas-station-script-2';
+import {SEARCH_API} from './map-model.mjs?v=20261214-canvas-station-labels';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

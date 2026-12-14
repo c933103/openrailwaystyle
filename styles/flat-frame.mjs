@@ -163,8 +163,9 @@ export function compileFlatFrame(layers) {
         }
         layerDraws.set(id,draws);
       }
-      // Accepted curated stations claim their identities before provider
-      // overview labels. Other railway labels still place before basemap text.
+      // Current-language curated stations place first. In the overlapping
+      // provider zoom bands, try the finer source before the coarser source.
+      // Only actual placement claims a name; other rail labels still precede basemap text.
       labels.sort((a,b)=>flatLabelPriority(b.id)-flatLabelPriority(a.id));
       const groups=new Map(labels.map(group=>[group.id,group]));
       if(labels.length)for(const [id,count] of drawFlatTextLabels(context,camera,labels,{getIcon,getMongolianFont,getCjkFont,overviewLanguage,
