@@ -1,0 +1,773 @@
+{
+  "bundles": {
+    "exact": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+    "split": "0c2080a0ef38e2ff4d80a82d343e862b01514cc509106b953f3045d81cc91098",
+    "membership": "e5e84e8794b36da2ec9e160c986273b5826aa8a8713e66a19a4b7c98ce2320c2"
+  },
+  "rejected": [
+    {
+      "name": "chromium-192-membership-a.json",
+      "sha": "999aa44b2dd594b4eb700d89db715db133d7cf6f3afe714ebbd1571e7b3dfec0"
+    },
+    {
+      "name": "chromium-768-membership-a.json",
+      "sha": "999aa44b2dd594b4eb700d89db715db133d7cf6f3afe714ebbd1571e7b3dfec0"
+    }
+  ],
+  "cases": [
+    {
+      "engine": "chromium",
+      "fixture": "homogeneous",
+      "density": 192,
+      "throttle": 4,
+      "version": "156.0.8078.4",
+      "visual": {
+        "rgba": "df0bfc664b7abb0b796d977f031ade619656b48e607dea3a8d517d51db225139",
+        "background": 8,
+        "names": [
+          "PeerMarker",
+          "AlphaMarker"
+        ],
+        "positions": [
+          [
+            "PeerMarker",
+            382.7,
+            699.6,
+            "#123e52",
+            1
+          ],
+          [
+            "AlphaMarker",
+            137.6,
+            416.9,
+            "#123e52",
+            1
+          ]
+        ],
+        "hash": ""
+      },
+      "runs": [
+        {
+          "name": "chromium-192-exact-a.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            18.5,
+            25.4
+          ],
+          "rafMs": [
+            16.7,
+            16.8
+          ],
+          "waitingHeap": 22868872,
+          "markers": null
+        },
+        {
+          "name": "chromium-192-exact-b.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            20.9,
+            30.6
+          ],
+          "rafMs": [
+            16.7,
+            33.3
+          ],
+          "waitingHeap": 22875096,
+          "markers": null
+        },
+        {
+          "name": "chromium-192-membership-b.json",
+          "arm": "membership",
+          "frames": 36,
+          "callbackMs": [
+            19.3,
+            38.2
+          ],
+          "rafMs": [
+            16.7,
+            33.3
+          ],
+          "waitingHeap": 22873792,
+          "markers": null
+        },
+        {
+          "name": "chromium-192-split-a.json",
+          "arm": "split",
+          "frames": 36,
+          "callbackMs": [
+            21.4,
+            28.2
+          ],
+          "rafMs": [
+            16.7,
+            33.3
+          ],
+          "waitingHeap": 22907248,
+          "markers": {
+            "batches": [
+              214,
+              214
+            ],
+            "filters": [
+              1358,
+              1358
+            ],
+            "filterRejected": [
+              1164,
+              1164
+            ],
+            "expressions": [
+              194,
+              194
+            ],
+            "emitted": [
+              194,
+              194
+            ],
+            "pointScans": [
+              1358,
+              1358
+            ],
+            "batchMs": [
+              7.8,
+              10.7
+            ],
+            "filterMs": [
+              3.1,
+              5.5
+            ],
+            "expressionMs": [
+              2.5,
+              5
+            ],
+            "unattributedBatchMs": [
+              1.7,
+              4.3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "fixture": "homogeneous",
+      "density": 768,
+      "throttle": 4,
+      "version": "156.0.8078.4",
+      "visual": {
+        "rgba": "07f3ade116ed57820ca8f112a182aef1f1d999f792a613ec7fbcf9103249aee9",
+        "background": 13,
+        "names": [
+          "PeerMarker",
+          "AlphaMarker"
+        ],
+        "positions": [
+          [
+            "PeerMarker",
+            382.7,
+            699.6,
+            "#123e52",
+            1
+          ],
+          [
+            "AlphaMarker",
+            137.6,
+            416.9,
+            "#123e52",
+            1
+          ]
+        ],
+        "hash": ""
+      },
+      "runs": [
+        {
+          "name": "chromium-768-exact-a.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            65.8,
+            97.3
+          ],
+          "rafMs": [
+            16.7,
+            83.4
+          ],
+          "waitingHeap": 23254572,
+          "markers": null
+        },
+        {
+          "name": "chromium-768-exact-b.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            62.2,
+            88.8
+          ],
+          "rafMs": [
+            16.7,
+            83.3
+          ],
+          "waitingHeap": 23251448,
+          "markers": null
+        },
+        {
+          "name": "chromium-768-membership-b.json",
+          "arm": "membership",
+          "frames": 36,
+          "callbackMs": [
+            58.6,
+            78.5
+          ],
+          "rafMs": [
+            16.7,
+            66.8
+          ],
+          "waitingHeap": 23253864,
+          "markers": null
+        },
+        {
+          "name": "chromium-768-split-a.json",
+          "arm": "split",
+          "frames": 36,
+          "callbackMs": [
+            69.6,
+            117.2
+          ],
+          "rafMs": [
+            16.7,
+            83.4
+          ],
+          "waitingHeap": 23250084,
+          "markers": {
+            "batches": [
+              214,
+              214
+            ],
+            "filters": [
+              5390,
+              5390
+            ],
+            "filterRejected": [
+              4620,
+              4620
+            ],
+            "expressions": [
+              770,
+              770
+            ],
+            "emitted": [
+              770,
+              770
+            ],
+            "pointScans": [
+              5390,
+              5390
+            ],
+            "batchMs": [
+              33.4,
+              65.7
+            ],
+            "filterMs": [
+              14.6,
+              34.7
+            ],
+            "expressionMs": [
+              10.1,
+              17
+            ],
+            "unattributedBatchMs": [
+              9.1,
+              17.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "fixture": "mixed",
+      "density": 768,
+      "throttle": 4,
+      "version": "156.0.8078.4",
+      "visual": {
+        "rgba": "88079d2172779872367e9821244791ae06b41f2ac2a557a57185132c33b6ce54",
+        "background": 15,
+        "names": [
+          "PeerMarker",
+          "AlphaMarker"
+        ],
+        "positions": [
+          [
+            "PeerMarker",
+            382.7,
+            699.6,
+            "#123e52",
+            1
+          ],
+          [
+            "AlphaMarker",
+            137.6,
+            416.9,
+            "#123e52",
+            1
+          ]
+        ],
+        "hash": ""
+      },
+      "runs": [
+        {
+          "name": "chromium-768-exact-mix.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            60.4,
+            218.5
+          ],
+          "rafMs": [
+            16.7,
+            83.4
+          ],
+          "waitingHeap": 23314328,
+          "markers": null
+        },
+        {
+          "name": "chromium-768-membership-mix.json",
+          "arm": "membership",
+          "frames": 36,
+          "callbackMs": [
+            61.1,
+            257.3
+          ],
+          "rafMs": [
+            16.7,
+            83.4
+          ],
+          "waitingHeap": 23317656,
+          "markers": null
+        },
+        {
+          "name": "chromium-768-split-mix.json",
+          "arm": "split",
+          "frames": 36,
+          "callbackMs": [
+            73,
+            104.3
+          ],
+          "rafMs": [
+            16.7,
+            100
+          ],
+          "waitingHeap": 23316396,
+          "markers": {
+            "batches": [
+              214,
+              214
+            ],
+            "filters": [
+              5390,
+              5390
+            ],
+            "filterRejected": [
+              4661,
+              4661
+            ],
+            "expressions": [
+              729,
+              729
+            ],
+            "emitted": [
+              729,
+              729
+            ],
+            "pointScans": [
+              5390,
+              5390
+            ],
+            "batchMs": [
+              33.6,
+              58.2
+            ],
+            "filterMs": [
+              13.7,
+              23
+            ],
+            "expressionMs": [
+              11.8,
+              23.8
+            ],
+            "unattributedBatchMs": [
+              9.8,
+              15.1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "fixture": "homogeneous",
+      "density": 192,
+      "throttle": null,
+      "version": "157.0",
+      "visual": {
+        "rgba": "262c6e826752be4168a3d9904c1295c3c25137f8d1c1cf6ef6a0c3468ad69795",
+        "background": 7,
+        "names": [
+          "PeerMarker",
+          "AlphaMarker"
+        ],
+        "positions": [
+          [
+            "PeerMarker",
+            382.7,
+            699.6,
+            "#123e52",
+            1
+          ],
+          [
+            "AlphaMarker",
+            137.8,
+            416.9,
+            "#123e52",
+            1
+          ]
+        ],
+        "hash": ""
+      },
+      "runs": [
+        {
+          "name": "firefox-192-exact-a.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            6,
+            10
+          ],
+          "rafMs": [
+            16.68,
+            17.14
+          ],
+          "waitingHeap": null,
+          "markers": null
+        },
+        {
+          "name": "firefox-192-exact-b.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            6,
+            11
+          ],
+          "rafMs": [
+            16.7,
+            17.2
+          ],
+          "waitingHeap": null,
+          "markers": null
+        },
+        {
+          "name": "firefox-192-membership-a.json",
+          "arm": "membership",
+          "frames": 36,
+          "callbackMs": [
+            6,
+            9
+          ],
+          "rafMs": [
+            17.06,
+            17.16
+          ],
+          "waitingHeap": null,
+          "markers": null
+        },
+        {
+          "name": "firefox-192-membership-b.json",
+          "arm": "membership",
+          "frames": 36,
+          "callbackMs": [
+            6,
+            9
+          ],
+          "rafMs": [
+            17.04,
+            17.18
+          ],
+          "waitingHeap": null,
+          "markers": null
+        },
+        {
+          "name": "firefox-192-split-a.json",
+          "arm": "split",
+          "frames": 36,
+          "callbackMs": [
+            7,
+            10
+          ],
+          "rafMs": [
+            16.34,
+            17.22
+          ],
+          "waitingHeap": null,
+          "markers": {
+            "batches": [
+              214,
+              214
+            ],
+            "filters": [
+              1358,
+              1358
+            ],
+            "filterRejected": [
+              1164,
+              1164
+            ],
+            "expressions": [
+              194,
+              194
+            ],
+            "emitted": [
+              194,
+              194
+            ],
+            "pointScans": [
+              1358,
+              1358
+            ],
+            "batchMs": [
+              2,
+              3
+            ],
+            "filterMs": [
+              1,
+              2
+            ],
+            "expressionMs": [
+              1,
+              2
+            ],
+            "unattributedBatchMs": [
+              0,
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "fixture": "homogeneous",
+      "density": 768,
+      "throttle": null,
+      "version": "157.0",
+      "visual": {
+        "rgba": "1390a4755a22e95127ba0af586a850654dd8c9958eedb2d2e1460aea6bc30aad",
+        "background": 15,
+        "names": [
+          "PeerMarker",
+          "AlphaMarker"
+        ],
+        "positions": [
+          [
+            "PeerMarker",
+            382.7,
+            699.6,
+            "#123e52",
+            1
+          ],
+          [
+            "AlphaMarker",
+            137.8,
+            416.9,
+            "#123e52",
+            1
+          ]
+        ],
+        "hash": ""
+      },
+      "runs": [
+        {
+          "name": "firefox-768-exact-a.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            20,
+            36
+          ],
+          "rafMs": [
+            17.14,
+            33.38
+          ],
+          "waitingHeap": null,
+          "markers": null
+        },
+        {
+          "name": "firefox-768-exact-b.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            18,
+            24
+          ],
+          "rafMs": [
+            17.1,
+            33.3
+          ],
+          "waitingHeap": null,
+          "markers": null
+        },
+        {
+          "name": "firefox-768-membership-a.json",
+          "arm": "membership",
+          "frames": 36,
+          "callbackMs": [
+            19,
+            26
+          ],
+          "rafMs": [
+            17.12,
+            33.34
+          ],
+          "waitingHeap": null,
+          "markers": null
+        },
+        {
+          "name": "firefox-768-membership-b.json",
+          "arm": "membership",
+          "frames": 36,
+          "callbackMs": [
+            22,
+            56
+          ],
+          "rafMs": [
+            17.16,
+            34.2
+          ],
+          "waitingHeap": null,
+          "markers": null
+        },
+        {
+          "name": "firefox-768-split-a.json",
+          "arm": "split",
+          "frames": 36,
+          "callbackMs": [
+            22,
+            42
+          ],
+          "rafMs": [
+            17.18,
+            50
+          ],
+          "waitingHeap": null,
+          "markers": {
+            "batches": [
+              214,
+              214
+            ],
+            "filters": [
+              5390,
+              5390
+            ],
+            "filterRejected": [
+              4620,
+              4620
+            ],
+            "expressions": [
+              770,
+              770
+            ],
+            "emitted": [
+              770,
+              770
+            ],
+            "pointScans": [
+              5390,
+              5390
+            ],
+            "batchMs": [
+              9,
+              15
+            ],
+            "filterMs": [
+              3,
+              6
+            ],
+            "expressionMs": [
+              4,
+              7
+            ],
+            "unattributedBatchMs": [
+              3,
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "fixture": "mixed",
+      "density": 768,
+      "throttle": null,
+      "version": "157.0",
+      "visual": {
+        "rgba": "c765bc11a5c89f4280824a393eb36316e4568e68a67e2fb74cf527739dc87ab6",
+        "background": 15,
+        "names": [
+          "PeerMarker",
+          "AlphaMarker"
+        ],
+        "positions": [
+          [
+            "PeerMarker",
+            382.7,
+            699.6,
+            "#123e52",
+            1
+          ],
+          [
+            "AlphaMarker",
+            137.8,
+            416.9,
+            "#123e52",
+            1
+          ]
+        ],
+        "hash": ""
+      },
+      "runs": [
+        {
+          "name": "firefox-768-exact-mix.json",
+          "arm": "exact",
+          "frames": 36,
+          "callbackMs": [
+            20,
+            36
+          ],
+          "rafMs": [
+            17.14,
+            33.5
+          ],
+          "waitingHeap": null,
+          "markers": null
+        },
+        {
+          "name": "firefox-768-membership-mix.json",
+          "arm": "membership",
+          "frames": 36,
+          "callbackMs": [
+            19,
+            31
+          ],
+          "rafMs": [
+            17.1,
+            33.52
+          ],
+          "waitingHeap": null,
+          "markers": null
+        }
+      ]
+    }
+  ]
+}
