@@ -1,0 +1,118 @@
+--- a/styles/flat-labels.mjs
++++ b/styles/flat-labels.mjs
+@@ -35,6 +35,46 @@
+   color:['paint','text-color'], opacity:['paint','text-opacity'], halo:['paint','text-halo-color'],
+   haloWidth:['paint','text-halo-width'],
+ };
++// Admit only stationary data predicates. Unsupported/new filter forms
++// use the existing resolver rather than speculating about their inputs.
++const stableAdmissionOps=new Set(['all','any','none','!','==','!=','<','<=','>','>=',
++  'in','!in','has','!has','get','zoom','match','coalesce','geometry-type','id','case']);
++function stableAdmissionFilter(value){
++  if(!Array.isArray(value))return value==null||['string','boolean','number'].includes(typeof value);
++  const [op,...args]=value;
++  if(op==='literal')return args.length===1;
++  if(op==='match')return args.length>=4&&args.every((arg,i)=>i>0&&i%2===1
++    &&Array.isArray(arg)?arg.every(v=>['string','number'].includes(typeof v)):stableAdmissionFilter(arg));
++  return stableAdmissionOps.has(op)&&args.every(stableAdmissionFilter);
++}
++
++// One exact filter zoom per compiled layer. Weak keys neither pin a PBF
++// nor keep a replaced feature array alive. Packed indexes store only offsets;
++// never project, store label text/style, or include the changing fallback mask.
++function compileStationSelection(filter){
++  let byArray=new WeakMap(), zoom, entries=0, bytes=0;
++  return (features,tile,global)=>{
++    if(features.length<32||features.length>8192||!Number.isFinite(global.zoom))return null;
++    if(zoom!==global.zoom || entries>=64 || bytes>=32768){
++      byArray=new WeakMap();zoom=global.zoom;entries=bytes=0;
++    }
++    const {x,y,z}=tile;
++    const prev=byArray.get(features);
++    if(prev&&prev.x===x&&prev.y===y&&prev.z===z)return prev.indexes;
++    const canonical={x,y,z};
++    const included=[];
++    for(let i=0;i<features.length;i++){
++      const f=features[i];
++      if(f.type===1&&filter(global,f,canonical))included.push(i);
++    }
++    const indexes=Uint16Array.from(included);
++    if(bytes+indexes.byteLength<=32768){
++      byArray.set(features,{x,y,z,indexes});entries++;bytes+=indexes.byteLength;
++    }
++    return indexes;
++  };
++}
++
+ export function compileFlatTextLabel(layer) {
+   if(!flatTextLabel(layer)) return null;
+   const {filter,needGeometry}=featureFilter(layer.filter);
+@@ -82,10 +122,9 @@
+     const spec=latest[section+'_symbol'][name];
+     return [key,normalizePropertyExpression(layer[section]?.[name]??spec.default,spec)];
+   }):[];
+-  return {
+-    sourceLayer:layer['source-layer'],placement,
+-    resolve(global,feature,canonical,state={},filterGlobal=global) {
+-      if((placement==='point'?feature.type!==1:feature.type!==2&&feature.type!==3)||!filter(filterGlobal,feature,canonical)) return null;
++  const stationSelection=placement==='point'&&providerStation(layer.id)&&stableAdmissionFilter(layer.filter)
++    ? compileStationSelection(filter):null;
++  const resolveIncluded=(global,feature,canonical,state)=>{
+       const values=Object.fromEntries(expressions.map(([k,e])=>[k,e.evaluate(global,feature,state,canonical)]));
+       // Only name text is rendered here. Formatted text, not icon/glyph
+       // positioning data, comes from the same MVT property expression.
+@@ -105,17 +144,24 @@
+       }
+       const icon=iconName?Object.fromEntries(iconExpressions.map(([k,e])=>[k,e.evaluate(global,feature,state,canonical)])):null;
+       return {...values,label,...(icon?{iconName,...icon}:{})};
+-    },
+   };
++  return {sourceLayer:layer['source-layer'],placement,stationSelection,resolveIncluded,
++    resolve(global,feature,canonical,state={},filterGlobal=global) {
++      if((placement==='point'?feature.type!==1:feature.type!==2&&feature.type!==3)||!filter(filterGlobal,feature,canonical))return null;
++      return resolveIncluded(global,feature,canonical,state);
++    }};
+ }
+ 
+-export function flatLabelCandidates(compiled,features,tile,camera,global,featureState,filterGlobal=global) {
++export function flatLabelCandidates(compiled,features,tile,camera,global,featureState,filterGlobal=global,indexes=null,liveMask=null) {
+   const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
+   const {x,y,z}=tile,canonical={x,y,z};
+   // Equivalent render copies have the same wrap at every source tile zoom.
+   const worldCopy=Math.floor((tile.worldX??x)/(2**z));
+   const candidates=[];
+-  for(const feature of features) {
++  const count=indexes===null?features.length:indexes.length;
++  for(let i=0;i<count;i++){
++    const feature=features[indexes===null?i:indexes[i]];
++    if(liveMask&&!liveMask(feature))continue;
+     const {id,extent,paths}=feature;
+     if(compiled.directed){
+       if(feature.type!==2)continue;
+@@ -141,7 +187,9 @@
+       if(u<0||u>=1||v<0||v>=1) continue;
+       const px=a*u+c*v+tx,py=b*u+d*v+ty;
+       if(px< -64||px>camera.width+64||py< -64||py>camera.height+64)continue;
+-      if(label===undefined)label=compiled.resolve(global,feature,canonical,featureState(id)??{},filterGlobal);
++      if(label===undefined)label=indexes===null
++        ? compiled.resolve(global,feature,canonical,featureState(id)??{},filterGlobal)
++        : compiled.resolveIncluded(global,feature,canonical,featureState(id)??{});
+       if(label)candidates.push({...label,px,py,feature,worldCopy,worldLongitude:((tile.worldX??x)+u)/2**z});
+     }
+   }
+--- a/styles/flat-frame.mjs
++++ b/styles/flat-frame.mjs
+@@ -120,9 +120,11 @@
+           for (const {tile,vector} of tiles){
+             if(!vector)continue;
+             const name=layer.label.sourceLayer, decodedFeatures=decodedLayer(vector,name);
+-            const features=allowFeature?decodedFeatures.filter(feature=>allowFeature(id,feature,tile)):decodedFeatures;
++            const indexes=layer.label.stationSelection?.(decodedFeatures,tile,filterGlobal)??null;
++            const liveMask=allowFeature?feature=>allowFeature(id,feature,tile):null;
++            const features=indexes===null&&liveMask?decodedFeatures.filter(liveMask):decodedFeatures;
+             for(const candidate of flatLabelCandidates(layer.label,features,tile,camera,global,
+-              featureId=>featureState(source,name,featureId),filterGlobal)) candidates.push(candidate);
++              featureId=>featureState(source,name,featureId),filterGlobal,indexes,indexes===null?null:liveMask)) candidates.push(candidate);
+           }
+           labels.push({id,candidates,source,sourceLayer:layer.label.sourceLayer});
+           continue;

@@ -1,0 +1,12 @@
+{
+  "indexed": 28,
+  "parityCases": 1344,
+  "admitted": 23189,
+  "trimmed": 234859,
+  "baselineCold": 752,
+  "candidateCold": 768,
+  "exactWarmReads": 752,
+  "indexWarmReads": 0,
+  "capAndBypass": true,
+  "worldMasksAndTwelveZoombands": true
+}
