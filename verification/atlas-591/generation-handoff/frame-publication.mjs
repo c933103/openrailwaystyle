@@ -53,10 +53,12 @@ export function stageUntilPlacement(code) {
   }
   // From here through placement, opacity and return to the painter, there is
   // no await. A carried-over sliced pass would break the publication boundary.
+  this.__atlasAtomicPublishing=received.length>0;
   if(received.length)a=true;
   `);
   const end='return !this.pauseablePlacement.isDone()||this.placement.hasTransitions(c())}_releaseSymbolFadeTiles()';
   one(end,`
+  this.__atlasAtomicPublishing=false;
   if(received.length){
     const rows=(globalThis.__atlasPublicationFrames??=[]);
     if(rows.length<500)rows.push({at:performance.now(),elapsed:performance.now()-stagedStart,

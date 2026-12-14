@@ -263,7 +263,10 @@ try{
       // force flag, even when the outer renderer call's input flag was false.
       // Native time-slicing then ignores shouldHoldPass. Hold this fixture
       // continuation itself until the last source change reaches the layer.
-      if(phase==='overlap-paced'&&write&&performance.now()<releaseAt&&
+      // Hold the comparable old incremental pass, not the candidate's explicitly
+      // synchronous transaction. It may commit after only one paced write;
+      // measure repeat coverage separately rather than calling it equivalent.
+      if(map.style.__atlasAtomicPublishing!==true&&phase==='overlap-paced'&&write&&performance.now()<releaseAt&&
          write.committed===map.style.placement&&
          (write.ordinal<3||!write.observed))return;
       const beforeIndex=this._currentPlacementIndex, b=this._inProgressLayer;

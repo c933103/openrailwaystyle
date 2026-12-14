@@ -34,10 +34,10 @@ function observe(candidate){
     placement:old,pauseablePlacement:{isDone:()=>false,continuePlacement(){},placement:{setStale(){}}}};
   build(candidate).call(style,{center:{lng:0},zoom:1},false,300,true);
   return {painted:a.drawable,query:style.placement.data,
-    activeSlot:stages.has(a),outOfView:off.drawable,outSlot:stages.has(off)};
+    activeSlot:stages.has(a),outOfView:off.drawable,outSlot:stages.has(off),publicationActive:style.__atlasAtomicPublishing};
 }
 test('native style boundary swaps tile and query placement in the same turn',()=>{
-  const want={painted:'new',query:['new'],activeSlot:false,outOfView:'outside',outSlot:true};
+  const want={painted:'new',query:['new'],activeSlot:false,outOfView:'outside',outSlot:true,publicationActive:false};
   assert.notDeepEqual(observe(false),want,'old boundary cannot consume staged tile');
   assert.deepEqual(observe(true),want);
 });
