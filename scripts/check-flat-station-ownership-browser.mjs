@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
-import {chromium,firefox} from 'playwright';
+import {launchBrowser} from './browser.mjs';
 
 const root=process.env.ATLAS_FIXTURE_ROOT??fileURLToPath(new URL('../',import.meta.url));
 const asset=resolve(root,'styles/flat-frame.mjs');
@@ -35,9 +35,11 @@ const origin='http://127.0.0.1:'+server.address().port;
 let browser;
 try{
   const firefoxPath=process.env.FIREFOX_EXECUTABLE;
-  browser=firefoxPath||process.env.ATLAS_FIXTURE_ENGINE==='firefox'?await firefox.launch({headless:true,executablePath:firefoxPath,firefoxUserPrefs:{'webgl.disabled':true}}):
-    await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox']});
-  const page=await browser.newPage();
+  browser=firefoxPath||process.env.ATLAS_FIXTURE_ENGINE==='firefox'
+    ? await launchBrowser({engine:'firefox',executablePath:firefoxPath,firefoxUserPrefs:{'webgl.disabled':true}})
+    : await launchBrowser({executablePath:process.env.CHROMIUM_EXECUTABLE});
+  const context=await browser.newContext();
+  const page=await context.newPage();
   await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
   await page.goto(origin);
   const rows=await page.evaluate(async layers=>{
