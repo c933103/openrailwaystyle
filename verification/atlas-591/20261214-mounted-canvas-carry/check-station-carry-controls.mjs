@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import {osmObject} from '../styles/map-model.mjs';
+
+const code=await readFile('scripts/station-inflight-carry.prototype.mjs','utf8');
+const create=vm.runInNewContext(code+'\ncreateStationInFlightCarry',{osmObject});
+const vector=(...points)=>({layer:()=>points});
+const tile=(z,x,y,worldX=x)=>({z,x,y,worldX});
+const item=(tile,...features)=>({tile,vector:vector(...features)});
+const point=(id,x,y,type='node')=>({type:1,extent:1,paths:[[{x,y}]],properties:{id:type+'-'+id,name:'Same'}});
+const revision={},otherRevision={};
+const plan=(r,...copies)=>({revision:r,tiles:copies.map(c=>({copies:[c],canonical:c}))});
+const retained=(carry,request,original,coverage='loading',errors=[])=>carry({plan:request,tiles:original,coverage,errors});
+const ids=tiles=>Array.from(tiles,i=>[i.tile.worldX,Array.from(i.vector.layer('standard_railway_text_stations'),p=>p.properties.id)]);
+const left=tile(2,0,0,0),leftWrap=tile(2,0,0,4);
+const child0=tile(3,0,0,0),child0Wrap=tile(3,0,0,8),child1=tile(3,1,0,1),child1Wrap=tile(3,1,0,9);
+const old=[item(left,point(9,.25,.2),point(9,.75,.3,'way'),point(8,1.002,.2)),
+  item(leftWrap,point(9,.25,.2),point(9,.75,.3,'way'))];
+const carry=create();
+const seed=()=>retained(carry,plan(revision,left,leftWrap),old,'ready');
+const request=plan(revision,child0,child0Wrap,child1,child1Wrap);
+seed();
+assert.deepEqual(ids(retained(carry,request,[])),[[0,['node-9','way-9']],[4,['node-9','way-9']]]);
+const now=[item(child1,point(9,.6,.2))];
+assert.deepEqual(ids(retained(carry,request,now)),[[1,['node-9']],[4,['node-9','way-9']]]);
+const terminal=[{tile:child0},{tile:child1Wrap}];
+assert.deepEqual(ids(retained(carry,request,now,'failed',terminal)),[[1,['node-9']],[4,['node-9']]]);
+const empty=[item(child0),item(child0Wrap),item(child1),item(child1Wrap)];
+assert.deepEqual(ids(retained(carry,request,empty,'ready')),[[0,[]],[8,[]],[1,[]],[9,[]]]);
+assert.deepEqual(ids(retained(carry,plan(revision,left),[])),[],'validated empty may not leave an old owner');
+seed();
+assert.deepEqual(ids(retained(carry,plan(otherRevision,child0),[])),[],'no coverage carry across revisions');
+seed();
+assert.deepEqual(ids(retained(carry,undefined,[])),[],'inactive source clears memory');
+assert.deepEqual(ids(retained(carry,request,[])),[]);
+console.log('6 coverage controls passed: wrapped copies, typed relocation, terminal failure, authoritative empty, revision, source removal.');

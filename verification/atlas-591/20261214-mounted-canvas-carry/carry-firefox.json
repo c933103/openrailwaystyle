@@ -1,0 +1,451 @@
+{
+  "version": "157.0",
+  "engine": "firefox",
+  "prototype": true,
+  "bundleSha256": "4e77ffb2fb112abe0aea83f637168df909adbb7e8b2cbe077b62bb29f1390b08",
+  "baselineBundleSha256": "50110bd2802d45b0600c002c5f397afe7cf80418bfd877d6450d45795c07144c",
+  "results": [
+    {
+      "scenario": "replaced",
+      "before": {
+        "draws": 29,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "AlphaMarker",
+            410,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          14,
+          14
+        ],
+        "fixedInk": [],
+        "markerCentres": [
+          [
+            458,
+            344,
+            2.0309999999999997
+          ],
+          [
+            853,
+            678,
+            2.0309999999999997
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3"
+      },
+      "pending": {
+        "draws": 49,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "AlphaMarker",
+            410,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          6,
+          5
+        ],
+        "fixedInk": [
+          6,
+          5
+        ],
+        "markerCentres": [
+          [
+            458,
+            344,
+            0.9949999999999999
+          ],
+          [
+            853,
+            678,
+            0.9949999999999999
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3 · tile detail: high"
+      },
+      "partial": {
+        "draws": 50,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "BetaMarker",
+            441,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          4,
+          5
+        ],
+        "fixedInk": [
+          0,
+          5
+        ],
+        "markerCentres": [
+          [
+            485,
+            344,
+            0.9949999999999999
+          ],
+          [
+            853,
+            678,
+            0.9949999999999999
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3 · tile detail: high"
+      },
+      "after": {
+        "draws": 52,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            699
+          ],
+          [
+            "BetaMarker",
+            441,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          11,
+          10
+        ],
+        "fixedInk": [
+          0,
+          10
+        ],
+        "markerCentres": [
+          [
+            485,
+            344,
+            1.34906073158218
+          ],
+          [
+            853,
+            678,
+            1.34906073158218
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3 · tile detail: high"
+      },
+      "reverted": {
+        "draws": 77,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "AlphaMarker",
+            410,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          10,
+          9
+        ],
+        "fixedInk": [],
+        "markerCentres": [
+          [
+            458,
+            344,
+            1.451998978974142
+          ],
+          [
+            853,
+            678,
+            1.451998978974142
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3"
+      },
+      "held": 2,
+      "afterDelivered": 2,
+      "firstEligiblePendingNames": [
+        "AlphaMarker",
+        "PeerMarker"
+      ]
+    },
+    {
+      "scenario": "empty",
+      "before": {
+        "draws": 27,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "AlphaMarker",
+            410,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          14,
+          14
+        ],
+        "fixedInk": [],
+        "markerCentres": [
+          [
+            458,
+            344,
+            2.0309999999999997
+          ],
+          [
+            853,
+            678,
+            2.0309999999999997
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3"
+      },
+      "pending": {
+        "draws": 42,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "AlphaMarker",
+            410,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          6,
+          5
+        ],
+        "fixedInk": [
+          6,
+          5
+        ],
+        "markerCentres": [
+          [
+            458,
+            344,
+            1.0084323755315936
+          ],
+          [
+            853,
+            678,
+            1.0084323755315936
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3 · tile detail: high"
+      },
+      "partial": null,
+      "after": {
+        "draws": 44,
+        "names": [],
+        "markers": 0,
+        "markerInk": [],
+        "fixedInk": [
+          0,
+          0
+        ],
+        "markerCentres": [],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3 · tile detail: high"
+      },
+      "reverted": {
+        "draws": 62,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "AlphaMarker",
+            410,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          9,
+          10
+        ],
+        "fixedInk": [],
+        "markerCentres": [
+          [
+            458,
+            344,
+            1.707407159894801
+          ],
+          [
+            853,
+            678,
+            1.707407159894801
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3"
+      },
+      "held": 2,
+      "afterDelivered": 2,
+      "firstEligiblePendingNames": [
+        "AlphaMarker",
+        "PeerMarker"
+      ]
+    },
+    {
+      "scenario": "failed",
+      "before": {
+        "draws": 29,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "AlphaMarker",
+            410,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          14,
+          14
+        ],
+        "fixedInk": [],
+        "markerCentres": [
+          [
+            458,
+            344,
+            2.0309999999999997
+          ],
+          [
+            853,
+            678,
+            2.0309999999999997
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3"
+      },
+      "pending": {
+        "draws": 42,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "AlphaMarker",
+            410,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          6,
+          5
+        ],
+        "fixedInk": [
+          6,
+          5
+        ],
+        "markerCentres": [
+          [
+            458,
+            344,
+            1.0169458261380107
+          ],
+          [
+            853,
+            678,
+            1.0169458261380107
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3 · tile detail: high"
+      },
+      "partial": null,
+      "after": {
+        "draws": 50,
+        "names": [],
+        "markers": 0,
+        "markerInk": [],
+        "fixedInk": [
+          0,
+          0
+        ],
+        "markerCentres": [],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3 · tile detail: high"
+      },
+      "reverted": {
+        "draws": 54,
+        "names": [
+          [
+            "PeerMarker",
+            809,
+            698
+          ],
+          [
+            "AlphaMarker",
+            410,
+            365
+          ]
+        ],
+        "markers": 2,
+        "markerInk": [
+          8,
+          8
+        ],
+        "fixedInk": [],
+        "markerCentres": [
+          [
+            458,
+            344,
+            1.256503351987377
+          ],
+          [
+            853,
+            678,
+            1.256503351987377
+          ]
+        ],
+        "coverage": "55.67610° N, 12.56830° E · zoom 10.3"
+      },
+      "held": 4,
+      "afterDelivered": 4,
+      "firstEligiblePendingNames": [
+        "AlphaMarker",
+        "PeerMarker"
+      ]
+    }
+  ]
+}
