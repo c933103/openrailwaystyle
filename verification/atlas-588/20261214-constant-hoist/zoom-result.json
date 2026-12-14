@@ -1,0 +1,66 @@
+{
+  "chromium": {
+    "equal": true,
+    "baselineReturnHashEqual": false,
+    "stages": [
+      {
+        "z": 10.3,
+        "hash": "c64c61fa3838b88cffb2de4cf173f61b32b8da550e775161721b105b9196f8b0",
+        "names": [
+          "PeerMarker",
+          "BetaMarker"
+        ],
+        "background": 9
+      },
+      {
+        "z": 11.3,
+        "hash": "12a51957859ab761dbd69b307ced63de65a3166f3c2040cc3f51dd446c3c32ec",
+        "names": [
+          "AlphaMarker"
+        ],
+        "background": 9
+      },
+      {
+        "z": 10.3,
+        "hash": "3c33f24724c217bf9874dfffe1789361c50a2d7ac72670b929203bdd8fdbb80f",
+        "names": [
+          "PeerMarker",
+          "BetaMarker"
+        ],
+        "background": 9
+      }
+    ]
+  },
+  "firefox": {
+    "equal": true,
+    "baselineReturnHashEqual": true,
+    "stages": [
+      {
+        "z": 10.3,
+        "hash": "786909c3a84feb98098e260c7062e0b2ba9d039aa21296bc389215c6f44ae8ef",
+        "names": [
+          "PeerMarker",
+          "BetaMarker"
+        ],
+        "background": 8
+      },
+      {
+        "z": 11.3,
+        "hash": "d2eebadb3c7a1cc35a13e671057ca3eccf558545ba248c78f2d56f318cc878b6",
+        "names": [
+          "AlphaMarker"
+        ],
+        "background": 9
+      },
+      {
+        "z": 10.3,
+        "hash": "786909c3a84feb98098e260c7062e0b2ba9d039aa21296bc389215c6f44ae8ef",
+        "names": [
+          "PeerMarker",
+          "BetaMarker"
+        ],
+        "background": 8
+      }
+    ]
+  }
+}
