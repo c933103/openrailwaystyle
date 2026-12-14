@@ -1,0 +1,40 @@
+name: Compare staged native station tile publication
+on:
+  push:
+    branches: ['verification/atlas-591-staged-frame-20261214']
+    paths: ['.github/workflows/station-staged-frame.yml', 'verification/atlas-591/**']
+permissions:
+  contents: read
+jobs:
+  native-station-frame:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [guarded, staged-frame]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.x'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise native tile publication, placement and pixels
+        env:
+          ATLAS_VARIANT: ${{ matrix.variant }}
+        run: |
+          mkdir -p label-evidence
+          git rev-parse HEAD HEAD^{tree} > label-evidence/revision.txt
+          node verification/atlas-591/20261213-full-app-handoff/full-app.mjs
+          set -o pipefail
+          python verification/atlas-591/generation-handoff/frame-results.py label-evidence/full-app-*.json | tee label-evidence/staged-summary.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: station-frame-${{ matrix.variant }}
+          path: label-evidence/

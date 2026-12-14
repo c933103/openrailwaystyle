@@ -12,6 +12,7 @@ import {installEmptyMapProviders} from '../../../scripts/browser-renderer-fixtur
 import {serveAtlasAppFixture} from '../../../scripts/atlas-app-browser-fixture.mjs';
 import {ormVectorFixture} from '../../../scripts/orm-vector-fixture.mjs';
 import {instrument} from './instrument.mjs';
+import {stageUntilPlacement} from '../generation-handoff/frame-publication.mjs';
 
 function ownerOnce(code) {
  const count="let lost=0;\n        for(const id of ids)if(!zooms.some(z=>z[id]))lost++;";
@@ -38,6 +39,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex'), baseCode=await readFi
 const configuredArm=process.env.ATLAS_VARIANT??'base';
 const arm=configuredArm==='guarded'?'guarded-refresh':configuredArm==='unguarded'?'guarded-owner-once':configuredArm;
 let patch=arm==='base'?baseCode:Buffer.from(arm==='guarded-owner-once'?ownerOnce(instrument(baseCode.toString(),true,true,true)):instrument(baseCode.toString(),true,true,true));
+if(arm==='staged-frame')patch=Buffer.from(stageUntilPlacement(patch.toString()));
 // Observe whether bucket changes landed inside a not-yet-committed pass.
 function watchBuckets(code) {
  const key="const o=this.crossTileSymbolIndex.addLayer(i,n[i.source],e.center.lng);r||(r=o);";
@@ -149,7 +151,7 @@ const manifest={complete:true,schema:1,license:'ODbL-1.0',minzoom:3,maxzoom:7,st
 const server=await serveAtlasAppFixture(), base=server.origin+'/', browser=await launchBrowser({engine:'chromium',executablePath:process.env.CHROMIUM_EXECUTABLE});
 const glyph=await readFile('tests/fixtures/browser-glyphs/0-255.pbf'), rows=[];
 try{
- for(const test of ['healthy','provider-high-fail','healthy-dense']){
+ for(const test of (process.env.ATLAS_CASES??'healthy,provider-high-fail,healthy-dense').split(',')){
   try {
   const page=await browser.newPage({viewport:{width:1320,height:760},serviceWorkers:'block'});
   const context=page.context(), errors=[], network=[];
@@ -448,7 +450,7 @@ try{
     passProto.continuePlacement=nativeContinue;
     map.style._updatePlacement=nativeUpdate;
     map.off('sourcedata',recordSource);
-    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,handoffWrites,sourceTrace,repeatedCommitted,repeatAcknowledged,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[]};
+    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,handoffWrites,sourceTrace,repeatedCommitted,repeatAcknowledged,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[],publications:globalThis.__atlasPublicationFrames??[]};
   },{id,id2,id3,curated,provider,other,test,arm});
   rows.push({test,during,cold,upper,back,network,errors,lifecycle});
  console.log(JSON.stringify({arm,test,during,cold,upper,back,errors}));
