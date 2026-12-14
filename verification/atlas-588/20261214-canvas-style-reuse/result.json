@@ -1,0 +1,1142 @@
+{
+  "quality": {
+    "checked": [
+      "same decoded feature and complete style context reuses style result",
+      "fractional ground zoom invalidates camera expressions",
+      "independent filter zoom changes membership without changing paint scale",
+      "canonical coordinate change prevents reuse",
+      "same typed station ID cannot leak name across fresh tile generation",
+      "recompiled language cannot reuse old label",
+      "legacy token substitution stays feature-specific",
+      "feature-state layer bypass preserves hide and restore",
+      "pan, wrap, coordinates, order and inspectable feature remain uncached",
+      "off-view candidate culling and return still use projected positions"
+    ],
+    "specCounts": {
+      "layers": 87,
+      "eligible": 42,
+      "eligibleStation": 29,
+      "ineligible": [
+        "terrain-contour-labels",
+        "terrain-seabed-contour-labels",
+        "terrain-seabed-contour-labels-close",
+        "conveying-arrows",
+        "conveying-arrows-back",
+        "speed-labels",
+        "electrification-labels",
+        "control-labels",
+        "gauge-labels",
+        "loading-labels",
+        "axle-labels",
+        "owner-labels",
+        "place_label_other-placement",
+        "infrastructure-crossing-marks",
+        "place_label_other",
+        "road-labels",
+        "context-constraints-indigenous-area-label",
+        "context-constraints-religious-label",
+        "context-constraints-heritage-label",
+        "context-destinations-hospital-label",
+        "context-destinations-university-label",
+        "context-destinations-school-label",
+        "context-destinations-shopping-label",
+        "context-destinations-sport-label",
+        "context-destinations-visitor-label",
+        "context-destinations-hotel-label",
+        "context-destinations-culture-label",
+        "context-destinations-civic-label",
+        "context-transport-bike-parking-label",
+        "context-transport-bus-stop-label",
+        "context-transport-taxi-label",
+        "context-transport-bike-rental-label",
+        "context-transport-airport-label",
+        "context-transport-bus-label",
+        "context-transport-ferry-label",
+        "context-transport-aerialway-label",
+        "context-transport-port-label",
+        "service-names",
+        "railway-names",
+        "aerialway-names",
+        "inactive-names",
+        "inactive-detail-names",
+        "infrastructure-track-count",
+        "infrastructure-station-tracks",
+        "country_label"
+      ]
+    }
+  },
+  "runs": {
+    "chromium-192-exact-a.json": {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "density": 192,
+      "throttle": 4,
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "metrics": {
+        "pre": {
+          "n": 37,
+          "withBoth": 37,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 27.9,
+          "paintMsP95": 110,
+          "gapMsP95": 50
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            7,
+            8
+          ],
+          "paintMsP50": 22.9,
+          "paintMsP95": 38.9,
+          "gapMsP95": 33.4
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 33,
+          "paintMsP95": 68,
+          "gapMsP95": 50
+        }
+      },
+      "pendingRgba": "df0bfc664b7abb0b796d977f031ade619656b48e607dea3a8d517d51db225139",
+      "encodedPngSha256": "f2a629c6c3c5a33fdac7f3cc554223e9a4ab7575a73c09892106f23a7b251dc4",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.6,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 8,
+      "gcHeapKiB": {
+        "pre": 21316,
+        "pending": 22331,
+        "post": 22309
+      }
+    },
+    "chromium-192-exact-b.json": {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "density": 192,
+      "throttle": 4,
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "metrics": {
+        "pre": {
+          "n": 37,
+          "withBoth": 37,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 21.3,
+          "paintMsP95": 55.6,
+          "gapMsP95": 49.9
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            7,
+            8
+          ],
+          "paintMsP50": 19.6,
+          "paintMsP95": 33.3,
+          "gapMsP95": 33.3
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 23.5,
+          "paintMsP95": 37.1,
+          "gapMsP95": 33.3
+        }
+      },
+      "pendingRgba": "df0bfc664b7abb0b796d977f031ade619656b48e607dea3a8d517d51db225139",
+      "encodedPngSha256": "f2a629c6c3c5a33fdac7f3cc554223e9a4ab7575a73c09892106f23a7b251dc4",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.6,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 8,
+      "gcHeapKiB": {
+        "pre": 21312,
+        "pending": 22337,
+        "post": 22303
+      }
+    },
+    "chromium-192-memo-a.json": {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "density": 192,
+      "throttle": 4,
+      "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+      "metrics": {
+        "pre": {
+          "n": 37,
+          "withBoth": 37,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 19.9,
+          "paintMsP95": 36.7,
+          "gapMsP95": 33.4
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            7,
+            8
+          ],
+          "paintMsP50": 17.6,
+          "paintMsP95": 59.3,
+          "gapMsP95": 33.4
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 18.8,
+          "paintMsP95": 36,
+          "gapMsP95": 33.3
+        }
+      },
+      "pendingRgba": "df0bfc664b7abb0b796d977f031ade619656b48e607dea3a8d517d51db225139",
+      "encodedPngSha256": "f2a629c6c3c5a33fdac7f3cc554223e9a4ab7575a73c09892106f23a7b251dc4",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.6,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 8,
+      "gcHeapKiB": {
+        "pre": 21450,
+        "pending": 22573,
+        "post": 22526
+      }
+    },
+    "chromium-192-memo-b.json": {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "density": 192,
+      "throttle": 4,
+      "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+      "metrics": {
+        "pre": {
+          "n": 37,
+          "withBoth": 37,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 19.7,
+          "paintMsP95": 37.8,
+          "gapMsP95": 33.4
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            7,
+            8
+          ],
+          "paintMsP50": 16.8,
+          "paintMsP95": 39.6,
+          "gapMsP95": 33.4
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 19,
+          "paintMsP95": 76.6,
+          "gapMsP95": 33.3
+        }
+      },
+      "pendingRgba": "df0bfc664b7abb0b796d977f031ade619656b48e607dea3a8d517d51db225139",
+      "encodedPngSha256": "f2a629c6c3c5a33fdac7f3cc554223e9a4ab7575a73c09892106f23a7b251dc4",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.6,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 8,
+      "gcHeapKiB": {
+        "pre": 21446,
+        "pending": 22576,
+        "post": 22513
+      }
+    },
+    "chromium-768-exact-a.json": {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "density": 768,
+      "throttle": 4,
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "metrics": {
+        "pre": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            16,
+            17
+          ],
+          "paintMsP50": 61.4,
+          "paintMsP95": 86.8,
+          "gapMsP95": 83.3
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            12,
+            13
+          ],
+          "paintMsP50": 65.4,
+          "paintMsP95": 140.3,
+          "gapMsP95": 83.4
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            16,
+            17
+          ],
+          "paintMsP50": 66.8,
+          "paintMsP95": 222.8,
+          "gapMsP95": 83.4
+        }
+      },
+      "pendingRgba": "07f3ade116ed57820ca8f112a182aef1f1d999f792a613ec7fbcf9103249aee9",
+      "encodedPngSha256": "71aec5ee716833dfb2d0862ac18fcefed7cf28098e741f6ed62fdd3c67431990",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.6,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 13,
+      "gcHeapKiB": {
+        "pre": 21643,
+        "pending": 22720,
+        "post": 22602
+      }
+    },
+    "chromium-768-exact-b.json": {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "density": 768,
+      "throttle": 4,
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "metrics": {
+        "pre": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            16,
+            17
+          ],
+          "paintMsP50": 64.9,
+          "paintMsP95": 86.3,
+          "gapMsP95": 83.4
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            12,
+            13
+          ],
+          "paintMsP50": 56.9,
+          "paintMsP95": 91.4,
+          "gapMsP95": 83.3
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            16,
+            17
+          ],
+          "paintMsP50": 70.8,
+          "paintMsP95": 187.5,
+          "gapMsP95": 83.4
+        }
+      },
+      "pendingRgba": "07f3ade116ed57820ca8f112a182aef1f1d999f792a613ec7fbcf9103249aee9",
+      "encodedPngSha256": "71aec5ee716833dfb2d0862ac18fcefed7cf28098e741f6ed62fdd3c67431990",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.6,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 13,
+      "gcHeapKiB": {
+        "pre": 21645,
+        "pending": 22698,
+        "post": 22596
+      }
+    },
+    "chromium-768-memo-a.json": {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "density": 768,
+      "throttle": 4,
+      "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+      "metrics": {
+        "pre": {
+          "n": 37,
+          "withBoth": 37,
+          "background": [
+            16,
+            17
+          ],
+          "paintMsP50": 56,
+          "paintMsP95": 91.3,
+          "gapMsP95": 83.2
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            12,
+            13
+          ],
+          "paintMsP50": 47.6,
+          "paintMsP95": 123.9,
+          "gapMsP95": 66.7
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            16,
+            17
+          ],
+          "paintMsP50": 52.5,
+          "paintMsP95": 78.5,
+          "gapMsP95": 66.7
+        }
+      },
+      "pendingRgba": "07f3ade116ed57820ca8f112a182aef1f1d999f792a613ec7fbcf9103249aee9",
+      "encodedPngSha256": "71aec5ee716833dfb2d0862ac18fcefed7cf28098e741f6ed62fdd3c67431990",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.6,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 13,
+      "gcHeapKiB": {
+        "pre": 22307,
+        "pending": 23641,
+        "post": 23378
+      }
+    },
+    "chromium-768-memo-b.json": {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "density": 768,
+      "throttle": 4,
+      "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+      "metrics": {
+        "pre": {
+          "n": 37,
+          "withBoth": 37,
+          "background": [
+            16,
+            17
+          ],
+          "paintMsP50": 43.2,
+          "paintMsP95": 71.1,
+          "gapMsP95": 66.7
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            12,
+            13
+          ],
+          "paintMsP50": 47,
+          "paintMsP95": 59.9,
+          "gapMsP95": 66.7
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            16,
+            17
+          ],
+          "paintMsP50": 55.5,
+          "paintMsP95": 80.1,
+          "gapMsP95": 83.3
+        }
+      },
+      "pendingRgba": "07f3ade116ed57820ca8f112a182aef1f1d999f792a613ec7fbcf9103249aee9",
+      "encodedPngSha256": "71aec5ee716833dfb2d0862ac18fcefed7cf28098e741f6ed62fdd3c67431990",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.6,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 13,
+      "gcHeapKiB": {
+        "pre": 22291,
+        "pending": 23679,
+        "post": 23378
+      }
+    },
+    "firefox-192-exact-a.json": {
+      "engine": "firefox",
+      "version": "157.0",
+      "density": 192,
+      "throttle": null,
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "metrics": {
+        "pre": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 8,
+          "paintMsP95": 15,
+          "gapMsP95": 17.22
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            7,
+            8
+          ],
+          "paintMsP50": 7,
+          "paintMsP95": 10,
+          "gapMsP95": 17.16
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 8,
+          "paintMsP95": 14,
+          "gapMsP95": 17.24
+        }
+      },
+      "pendingRgba": "262c6e826752be4168a3d9904c1295c3c25137f8d1c1cf6ef6a0c3468ad69795",
+      "encodedPngSha256": "846f04f66a2e2cc9b9070f801a5e0b2a36275fdcedabb03d9e05ea635caee8a7",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.8,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 7,
+      "gcHeapKiB": {
+        "pre": null,
+        "pending": null,
+        "post": null
+      }
+    },
+    "firefox-192-exact-b.json": {
+      "engine": "firefox",
+      "version": "157.0",
+      "density": 192,
+      "throttle": null,
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "metrics": {
+        "pre": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 15,
+          "paintMsP95": 31,
+          "gapMsP95": 33.68
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            7,
+            8
+          ],
+          "paintMsP50": 9,
+          "paintMsP95": 15,
+          "gapMsP95": 17.3
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 10,
+          "paintMsP95": 16,
+          "gapMsP95": 17.2
+        }
+      },
+      "pendingRgba": "262c6e826752be4168a3d9904c1295c3c25137f8d1c1cf6ef6a0c3468ad69795",
+      "encodedPngSha256": "fa81bbd7b1255243d07c2b98d5a0e12a44f7019493e2a95772a9815a2577ab87",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.8,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 7,
+      "gcHeapKiB": {
+        "pre": null,
+        "pending": null,
+        "post": null
+      }
+    },
+    "firefox-192-memo-a.json": {
+      "engine": "firefox",
+      "version": "157.0",
+      "density": 192,
+      "throttle": null,
+      "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+      "metrics": {
+        "pre": {
+          "n": 37,
+          "withBoth": 37,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 7,
+          "paintMsP95": 26,
+          "gapMsP95": 17.24
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            7,
+            8
+          ],
+          "paintMsP50": 9,
+          "paintMsP95": 49,
+          "gapMsP95": 33.42
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 7,
+          "paintMsP95": 17,
+          "gapMsP95": 17.24
+        }
+      },
+      "pendingRgba": "262c6e826752be4168a3d9904c1295c3c25137f8d1c1cf6ef6a0c3468ad69795",
+      "encodedPngSha256": "d0419cd9bef689bfdf01aacddd13cb4c504b86ee3231f0c26f730382f3e721a6",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.8,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 7,
+      "gcHeapKiB": {
+        "pre": null,
+        "pending": null,
+        "post": null
+      }
+    },
+    "firefox-192-memo-b.json": {
+      "engine": "firefox",
+      "version": "157.0",
+      "density": 192,
+      "throttle": null,
+      "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+      "metrics": {
+        "pre": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 7,
+          "paintMsP95": 25,
+          "gapMsP95": 17.2
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            7,
+            8
+          ],
+          "paintMsP50": 7,
+          "paintMsP95": 22,
+          "gapMsP95": 17.44
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            8,
+            9
+          ],
+          "paintMsP50": 7,
+          "paintMsP95": 18,
+          "gapMsP95": 17.24
+        }
+      },
+      "pendingRgba": "262c6e826752be4168a3d9904c1295c3c25137f8d1c1cf6ef6a0c3468ad69795",
+      "encodedPngSha256": "a244a574303e0ef94786e5fff04d8a4a8754d7d77da8bbceb8728fa840da4fa9",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.8,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 7,
+      "gcHeapKiB": {
+        "pre": null,
+        "pending": null,
+        "post": null
+      }
+    },
+    "firefox-768-exact-a.json": {
+      "engine": "firefox",
+      "version": "157.0",
+      "density": 768,
+      "throttle": null,
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "metrics": {
+        "pre": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            17,
+            19
+          ],
+          "paintMsP50": 22,
+          "paintMsP95": 31,
+          "gapMsP95": 33.34
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            15,
+            16
+          ],
+          "paintMsP50": 22,
+          "paintMsP95": 32,
+          "gapMsP95": 33.52
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            17,
+            19
+          ],
+          "paintMsP50": 22,
+          "paintMsP95": 35,
+          "gapMsP95": 33.62
+        }
+      },
+      "pendingRgba": "1390a4755a22e95127ba0af586a850654dd8c9958eedb2d2e1460aea6bc30aad",
+      "encodedPngSha256": "26a65175ea64b50c2e284d7119a56665ab907f8367dbb33fc1da87e921590d3e",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.8,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 15,
+      "gcHeapKiB": {
+        "pre": null,
+        "pending": null,
+        "post": null
+      }
+    },
+    "firefox-768-exact-b.json": {
+      "engine": "firefox",
+      "version": "157.0",
+      "density": 768,
+      "throttle": null,
+      "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "metrics": {
+        "pre": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            17,
+            19
+          ],
+          "paintMsP50": 23,
+          "paintMsP95": 43,
+          "gapMsP95": 49.76
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            15,
+            16
+          ],
+          "paintMsP50": 22,
+          "paintMsP95": 32,
+          "gapMsP95": 33.44
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            17,
+            19
+          ],
+          "paintMsP50": 24,
+          "paintMsP95": 33,
+          "gapMsP95": 33.96
+        }
+      },
+      "pendingRgba": "1390a4755a22e95127ba0af586a850654dd8c9958eedb2d2e1460aea6bc30aad",
+      "encodedPngSha256": "3279005a52c591240637427d518433aa52f2bbb0e43d48fc5663bf5444472b47",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.8,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 15,
+      "gcHeapKiB": {
+        "pre": null,
+        "pending": null,
+        "post": null
+      }
+    },
+    "firefox-768-memo-a.json": {
+      "engine": "firefox",
+      "version": "157.0",
+      "density": 768,
+      "throttle": null,
+      "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+      "metrics": {
+        "pre": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            17,
+            19
+          ],
+          "paintMsP50": 17,
+          "paintMsP95": 28,
+          "gapMsP95": 33.76
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            15,
+            16
+          ],
+          "paintMsP50": 21,
+          "paintMsP95": 36,
+          "gapMsP95": 33.56
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            17,
+            19
+          ],
+          "paintMsP50": 20,
+          "paintMsP95": 33,
+          "gapMsP95": 33.44
+        }
+      },
+      "pendingRgba": "1390a4755a22e95127ba0af586a850654dd8c9958eedb2d2e1460aea6bc30aad",
+      "encodedPngSha256": "36f0dcae8530d8dff4e3291f54a6c57db7d2ae25973490419c6ba88d4ea4975f",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.8,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 15,
+      "gcHeapKiB": {
+        "pre": null,
+        "pending": null,
+        "post": null
+      }
+    },
+    "firefox-768-memo-b.json": {
+      "engine": "firefox",
+      "version": "157.0",
+      "density": 768,
+      "throttle": null,
+      "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+      "metrics": {
+        "pre": {
+          "n": 37,
+          "withBoth": 37,
+          "background": [
+            17,
+            19
+          ],
+          "paintMsP50": 20,
+          "paintMsP95": 36,
+          "gapMsP95": 33.42
+        },
+        "pending": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            15,
+            16
+          ],
+          "paintMsP50": 15,
+          "paintMsP95": 32,
+          "gapMsP95": 33.28
+        },
+        "post": {
+          "n": 36,
+          "withBoth": 36,
+          "background": [
+            17,
+            19
+          ],
+          "paintMsP50": 15,
+          "paintMsP95": 27,
+          "gapMsP95": 17.2
+        }
+      },
+      "pendingRgba": "1390a4755a22e95127ba0af586a850654dd8c9958eedb2d2e1460aea6bc30aad",
+      "encodedPngSha256": "dc22c5bf5dc02af87a7dc87580caf2d70e4b8f053cd814562b7d636aa85ad416",
+      "viewportHash": "",
+      "candidatePaint": [
+        [
+          "PeerMarker",
+          382.7,
+          699.6,
+          "#123e52",
+          1
+        ],
+        [
+          "AlphaMarker",
+          137.8,
+          416.9,
+          "#123e52",
+          1
+        ]
+      ],
+      "background": 15,
+      "gcHeapKiB": {
+        "pre": null,
+        "pending": null,
+        "post": null
+      }
+    }
+  }
+}
