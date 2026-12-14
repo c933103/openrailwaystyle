@@ -51,7 +51,7 @@ function watchBuckets(code) {
  assert.equal(code.split(point).length,2);
  return code.replace(limit,"$1=()=>!this._forceFullPlacement&&(globalThis.__atlasShouldHoldPass?.(this)===true||$2)")
  .replace(point,point+"if(globalThis.__atlasOverlapPhase){(this.__atlasFixturePlacedLayers??=new Set).add(a.layers[0].id);}")
- .replace(key,key+`if(globalThis.__atlasOverlapPhase==='compatible-natural'||globalThis.__atlasOverlapPhase==='overlap-paced')
+ .replace(key,key+`if(globalThis.__atlasOverlapPhase==='compatible-natural'||globalThis.__atlasOverlapPhase==='overlap-paced'||globalThis.__atlasOverlapPhase==='repeat-independent')
     globalThis.__atlasObserveDrawableCandidates?.(i,n[i.source]??[]);
   if(o&&globalThis.__atlasOverlapPhase){
     const pass=this.pauseablePlacement,w=globalThis.__atlasFixtureWrite;
@@ -226,7 +226,7 @@ try{
     const placementMs=[], nativeUpdate=map.style._updatePlacement, passReplacements=[];
     const passProto=Object.getPrototypeOf(map.style.pauseablePlacement), nativeContinue=passProto.continuePlacement;
     let phase='steady', slicedFrames=0, activeSends=0, releaseAt=0;
-    const handoffWrites=[], sourceTrace=[];
+    const handoffWrites=[], sourceTrace=[], independentWrites=[];
     const recordSource=e=>{
       const w=globalThis.__atlasFixtureWrite;
       if(phase!=='overlap-paced'||!w||e.sourceId!=='stationMajor'||sourceTrace.length>=180)return;
@@ -320,7 +320,7 @@ try{
     };
     const admissionByPlacement=new WeakMap(), decisionFeatures=new WeakMap();
     globalThis.__atlasBeginAdmission=(placement,bucket,instance,tile)=>{
-      if(!wantedLayers.has(bucket.layerIds[0])||!['empty','provider-control-blocked','provider-control-unblocked','compatible-natural','overlap-natural','overlap-paced','overlap-paced-restore'].includes(phase))return;
+      if(!wantedLayers.has(bucket.layerIds[0])||!['empty','provider-control-blocked','provider-control-unblocked','compatible-natural','overlap-natural','overlap-paced','overlap-paced-restore','repeat-independent'].includes(phase))return;
       let match=decisionFeatures.get(bucket);
       if(!match){match=new Map;decisionFeatures.set(bucket,match);}
       if(!match.has(instance.featureIndex)){
@@ -347,7 +347,7 @@ try{
         admission:{active:admissionFor(map.style.pauseablePlacement?.placement),
           activePending:!!map.style.pauseablePlacement&&!map.style.pauseablePlacement.isDone(),
           committed:admissionFor(map.style.placement)},
-        renderable:phase==='compatible-natural'||phase==='overlap-paced'?[...candidateMap.values()].map(c=>{
+        renderable:['compatible-natural','overlap-paced','repeat-independent'].includes(phase)?[...candidateMap.values()].map(c=>{
           const p=map.style.placement;
           const opacity=p?.opacities?.[c.id]?.text;
           return {...c,committedText:p?.placements?.[c.id]?.text??false,
@@ -429,6 +429,36 @@ try{
         globalThis.__atlasFixtureWrite=null;
         await record('overlap-paced-restore',()=>src.setData(orig),900);
       }
+      // Repeat after ordinary source visibility, regardless of which placement
+      // object happens to be committed. Same witness IDs/data for both arms.
+      // This is an independent case, not a replacement for the held-pass control.
+      await record('repeat-independent',()=>{
+        const template=orig.features.find(f=>f.properties.id===id);
+        const started=performance.now();
+        const next=()=>{
+          if(phase!=='repeat-independent'||performance.now()-started>=7600)return;
+          let w=independentWrites.at(-1);
+          if(w&&!w.visibleAt){
+            const seen=map.querySourceFeatures('stationMajor').some(f=>f.properties.id===w.id);
+            if(seen){w.visibleAt=performance.now();w.queryPresent=true;}
+          }
+          if(independentWrites.length===3&&w?.visibleAt)return;
+          if(!w||w.visibleAt){
+            const ordinal=independentWrites.length+1;
+            const otherId=97200+ordinal;
+            w={id:'node-'+otherId,submittedAt:performance.now(),visibleAt:null};
+            independentWrites.push(w);
+            src.setData({type:'FeatureCollection',features:[
+              {...template,id:otherId,geometry:{type:'Point',coordinates:witnessPos},
+               properties:{...template.properties,id:w.id,osm_ids:w.id,osm_id:otherId,
+                atlas_name:'Independent witness '+ordinal,fixture_replay_witness:true}}
+            ]});
+          }
+          map.triggerRepaint(); requestAnimationFrame(next);
+        };
+        requestAnimationFrame(next);
+      },8300);
+      await record('repeat-independent-restore',()=>src.setData(orig),850);
       // In a separate, normal placement phase, force a known stationary grid
       // blocker and remove it again, without holding or restarting placement.
       await record('provider-control-blocked',()=>{
@@ -453,7 +483,7 @@ try{
     passProto.continuePlacement=nativeContinue;
     map.style._updatePlacement=nativeUpdate;
     map.off('sourcedata',recordSource);
-    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,handoffWrites,sourceTrace,repeatedCommitted,repeatAcknowledged,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[],publications:globalThis.__atlasPublicationFrames??[]};
+    return {denseDrawn,placementMs,frames,slicedFrames,activeSends,handoffWrites,sourceTrace,repeatedCommitted,repeatAcknowledged,passReplacements,bucketChanges:globalThis.__atlasBucketChanges??[],transitions:globalThis.__atlasOwnerTransitions??[],forced:globalThis.__atlasUrgent??[],publications:globalThis.__atlasPublicationFrames??[],independentWrites};
   },{id,id2,id3,curated,provider,other,test,arm});
   rows.push({test,during,cold,upper,back,network,errors,lifecycle});
  console.log(JSON.stringify({arm,test,during,cold,upper,back,errors}));
