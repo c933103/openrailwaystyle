@@ -23,6 +23,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
+      - run: node --test verification/atlas-591/generation-handoff/frame-publication.test.mjs
       - run: npx playwright install --with-deps chromium
       - name: Exercise native tile publication, placement and pixels
         env:
