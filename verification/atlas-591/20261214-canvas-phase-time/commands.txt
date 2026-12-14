@@ -1,0 +1,10 @@
+./run-phases.sh chromium 768 exact-a phase-a phase-b exact-b
+./run-phases.sh chromium 192 phase-a exact-a exact-b phase-b
+ATLAS_LEAN=0 ./run-phases.sh chromium 768 exact-full phase-full
+./run-phases.sh firefox 768 phase-a exact-a exact-b phase-b
+./run-phases.sh firefox 192 exact-a phase-a phase-b exact-b
+./run-phases.sh chromium 768 exact-offa
+./run-phase-off.sh chromium 768 phase-offa phase-offb
+./run-phases.sh chromium 768 exact-offb
+./run-phase-rgba.sh firefox 768 exact-rgba phase-rgba
+./run-phase-rgba.sh firefox 192 phase-rgba exact-rgba
