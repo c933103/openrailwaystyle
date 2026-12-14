@@ -1,0 +1,570 @@
+[
+  {
+    "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+    "engine": "chromium",
+    "density": 192,
+    "throttle": 4,
+    "width": 480,
+    "height": 824,
+    "version": "156.0.8078.4",
+    "runs": [
+      {
+        "i": 0,
+        "visual": {
+          "pixel": "f2a629c6c3c5a33fdac7f3cc554223e9a4ab7575a73c09892106f23a7b251dc4",
+          "rgba": "df0bfc664b7abb0b796d977f031ade619656b48e607dea3a8d517d51db225139",
+          "names": [
+            "PeerMarker",
+            "AlphaMarker"
+          ],
+          "positions": [
+            [
+              "PeerMarker",
+              382.7,
+              699.6,
+              "#123e52",
+              1
+            ],
+            [
+              "AlphaMarker",
+              137.6,
+              416.9,
+              "#123e52",
+              1
+            ]
+          ],
+          "background": 8,
+          "hash": ""
+        },
+        "zoom": [
+          {
+            "hash": "c64c61fa3838b88cffb2de4cf173f61b32b8da550e775161721b105b9196f8b0",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 10.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "PeerMarker",
+              "BetaMarker"
+            ],
+            "background": 9,
+            "positions": [
+              [
+                "PeerMarker",
+                382.7,
+                699.7,
+                "#123e52",
+                1
+              ],
+              [
+                "BetaMarker",
+                169.3,
+                417,
+                "#123e52",
+                1
+              ]
+            ]
+          },
+          {
+            "hash": "12a51957859ab761dbd69b307ced63de65a3166f3c2040cc3f51dd446c3c32ec",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 11.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "AlphaMarker"
+            ],
+            "background": 9,
+            "positions": [
+              [
+                "AlphaMarker",
+                83,
+                401.4,
+                "#123e52",
+                1
+              ]
+            ]
+          },
+          {
+            "hash": "3c33f24724c217bf9874dfffe1789361c50a2d7ac72670b929203bdd8fdbb80f",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 10.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "PeerMarker",
+              "BetaMarker"
+            ],
+            "background": 9,
+            "positions": [
+              [
+                "PeerMarker",
+                382.7,
+                699.7,
+                "#123e52",
+                1
+              ],
+              [
+                "BetaMarker",
+                169.3,
+                417,
+                "#123e52",
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+    "engine": "chromium",
+    "density": 192,
+    "throttle": 4,
+    "width": 480,
+    "height": 824,
+    "version": "156.0.8078.4",
+    "runs": [
+      {
+        "i": 0,
+        "visual": {
+          "pixel": "f2a629c6c3c5a33fdac7f3cc554223e9a4ab7575a73c09892106f23a7b251dc4",
+          "rgba": "df0bfc664b7abb0b796d977f031ade619656b48e607dea3a8d517d51db225139",
+          "names": [
+            "PeerMarker",
+            "AlphaMarker"
+          ],
+          "positions": [
+            [
+              "PeerMarker",
+              382.7,
+              699.6,
+              "#123e52",
+              1
+            ],
+            [
+              "AlphaMarker",
+              137.6,
+              416.9,
+              "#123e52",
+              1
+            ]
+          ],
+          "background": 8,
+          "hash": ""
+        },
+        "zoom": [
+          {
+            "hash": "c64c61fa3838b88cffb2de4cf173f61b32b8da550e775161721b105b9196f8b0",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 10.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "PeerMarker",
+              "BetaMarker"
+            ],
+            "background": 9,
+            "positions": [
+              [
+                "PeerMarker",
+                382.7,
+                699.7,
+                "#123e52",
+                1
+              ],
+              [
+                "BetaMarker",
+                169.3,
+                417,
+                "#123e52",
+                1
+              ]
+            ]
+          },
+          {
+            "hash": "12a51957859ab761dbd69b307ced63de65a3166f3c2040cc3f51dd446c3c32ec",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 11.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "AlphaMarker"
+            ],
+            "background": 9,
+            "positions": [
+              [
+                "AlphaMarker",
+                83,
+                401.4,
+                "#123e52",
+                1
+              ]
+            ]
+          },
+          {
+            "hash": "3c33f24724c217bf9874dfffe1789361c50a2d7ac72670b929203bdd8fdbb80f",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 10.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "PeerMarker",
+              "BetaMarker"
+            ],
+            "background": 9,
+            "positions": [
+              [
+                "PeerMarker",
+                382.7,
+                699.7,
+                "#123e52",
+                1
+              ],
+              [
+                "BetaMarker",
+                169.3,
+                417,
+                "#123e52",
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sha": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+    "engine": "firefox",
+    "density": 192,
+    "throttle": null,
+    "width": 480,
+    "height": 824,
+    "version": "157.0",
+    "runs": [
+      {
+        "i": 0,
+        "visual": {
+          "pixel": "8b527cd2d2c0c03136941528c852d86a120c93e5893659520b9e02056110ae3d",
+          "rgba": "262c6e826752be4168a3d9904c1295c3c25137f8d1c1cf6ef6a0c3468ad69795",
+          "names": [
+            "PeerMarker",
+            "AlphaMarker"
+          ],
+          "positions": [
+            [
+              "PeerMarker",
+              382.7,
+              699.6,
+              "#123e52",
+              1
+            ],
+            [
+              "AlphaMarker",
+              137.8,
+              416.9,
+              "#123e52",
+              1
+            ]
+          ],
+          "background": 7,
+          "hash": ""
+        },
+        "zoom": [
+          {
+            "hash": "786909c3a84feb98098e260c7062e0b2ba9d039aa21296bc389215c6f44ae8ef",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 10.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "PeerMarker",
+              "BetaMarker"
+            ],
+            "background": 8,
+            "positions": [
+              [
+                "PeerMarker",
+                382.7,
+                699.7,
+                "#123e52",
+                1
+              ],
+              [
+                "BetaMarker",
+                169.1,
+                417,
+                "#123e52",
+                1
+              ]
+            ]
+          },
+          {
+            "hash": "d2eebadb3c7a1cc35a13e671057ca3eccf558545ba248c78f2d56f318cc878b6",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 11.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "AlphaMarker"
+            ],
+            "background": 9,
+            "positions": [
+              [
+                "AlphaMarker",
+                83.2,
+                401.4,
+                "#123e52",
+                1
+              ]
+            ]
+          },
+          {
+            "hash": "786909c3a84feb98098e260c7062e0b2ba9d039aa21296bc389215c6f44ae8ef",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 10.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "PeerMarker",
+              "BetaMarker"
+            ],
+            "background": 8,
+            "positions": [
+              [
+                "PeerMarker",
+                382.7,
+                699.7,
+                "#123e52",
+                1
+              ],
+              [
+                "BetaMarker",
+                169.1,
+                417,
+                "#123e52",
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "sha": "2bc46b4cdcf869bc46f087505e338ff5349563bd4fb3ed8b936887563ce9a5f0",
+    "engine": "firefox",
+    "density": 192,
+    "throttle": null,
+    "width": 480,
+    "height": 824,
+    "version": "157.0",
+    "runs": [
+      {
+        "i": 0,
+        "visual": {
+          "pixel": "b85d7a5fd67c9b2d1abaa18a5848abf4e09459a0227abb7b919f1adfee917bb8",
+          "rgba": "262c6e826752be4168a3d9904c1295c3c25137f8d1c1cf6ef6a0c3468ad69795",
+          "names": [
+            "PeerMarker",
+            "AlphaMarker"
+          ],
+          "positions": [
+            [
+              "PeerMarker",
+              382.7,
+              699.6,
+              "#123e52",
+              1
+            ],
+            [
+              "AlphaMarker",
+              137.8,
+              416.9,
+              "#123e52",
+              1
+            ]
+          ],
+          "background": 7,
+          "hash": ""
+        },
+        "zoom": [
+          {
+            "hash": "786909c3a84feb98098e260c7062e0b2ba9d039aa21296bc389215c6f44ae8ef",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 10.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "PeerMarker",
+              "BetaMarker"
+            ],
+            "background": 8,
+            "positions": [
+              [
+                "PeerMarker",
+                382.7,
+                699.7,
+                "#123e52",
+                1
+              ],
+              [
+                "BetaMarker",
+                169.1,
+                417,
+                "#123e52",
+                1
+              ]
+            ]
+          },
+          {
+            "hash": "d2eebadb3c7a1cc35a13e671057ca3eccf558545ba248c78f2d56f318cc878b6",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 11.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "AlphaMarker"
+            ],
+            "background": 9,
+            "positions": [
+              [
+                "AlphaMarker",
+                83.2,
+                401.4,
+                "#123e52",
+                1
+              ]
+            ]
+          },
+          {
+            "hash": "786909c3a84feb98098e260c7062e0b2ba9d039aa21296bc389215c6f44ae8ef",
+            "view": {
+              "c": [
+                12.568299999999994,
+                55.676100000000005
+              ],
+              "z": 10.3,
+              "b": 0,
+              "p": 0,
+              "g": false,
+              "t": false,
+              "d": 0
+            },
+            "names": [
+              "PeerMarker",
+              "BetaMarker"
+            ],
+            "background": 8,
+            "positions": [
+              [
+                "PeerMarker",
+                382.7,
+                699.7,
+                "#123e52",
+                1
+              ],
+              [
+                "BetaMarker",
+                169.1,
+                417,
+                "#123e52",
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
