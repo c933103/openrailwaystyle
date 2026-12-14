@@ -138,6 +138,13 @@ jobs:
         run: timeout 70s node scripts/check-flat-station-ownership-browser.mjs
         env:
           ATLAS_FIXTURE_ENGINE: firefox
+      - name: Preserve pending Canvas station paint and honor terminal tiles in Firefox
+        if: matrix.engine == 'firefox'
+        run: |
+          timeout 100s node scripts/check-flat-station-continuity-browser.mjs
+          ATLAS_STATION_SPARSE=1 timeout 100s node scripts/check-flat-station-continuity-browser.mjs
+        env:
+          ATLAS_FIXTURE_ENGINE: firefox
       - name: Preserve standard controls and unfinished work across renderer switches
         if: matrix.engine == 'chromium'
         run: timeout 240s node scripts/check-flat-entry-firefox.mjs --chromium-switch
