@@ -133,6 +133,11 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify provider station labels at their Canvas zoom overlap in Firefox
+        if: matrix.engine == 'firefox'
+        run: timeout 70s node scripts/check-flat-station-ownership-browser.mjs
+        env:
+          ATLAS_FIXTURE_ENGINE: firefox
       - name: Preserve standard controls and unfinished work across renderer switches
         if: matrix.engine == 'chromium'
         run: timeout 240s node scripts/check-flat-entry-firefox.mjs --chromium-switch
