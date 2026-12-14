@@ -1,0 +1,22 @@
+{
+  "confirm-grid-a": {
+    "callback_median": 81.0,
+    "callback_p95": 142.3,
+    "samples": 36
+  },
+  "confirm-exact-a": {
+    "callback_median": 74.25,
+    "callback_p95": 260.6,
+    "samples": 36
+  },
+  "confirm-exact-b": {
+    "callback_median": 85.65,
+    "callback_p95": 247.4,
+    "samples": 36
+  },
+  "confirm-grid-b": {
+    "callback_median": 80.45,
+    "callback_p95": 148.9,
+    "samples": 36
+  }
+}
