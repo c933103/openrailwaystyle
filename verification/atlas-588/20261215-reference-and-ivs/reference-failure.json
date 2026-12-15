@@ -1,0 +1,77 @@
+{
+  "exactHead": "deb274714609d338b3bbb2d468ee7b58bb361fee",
+  "comparatorHead": "6df8fb9a79712406df0596009170990e20539b74",
+  "generation": "b0bbe9ea2e5243c366465d72",
+  "artifact": "https://github.com/c933103/openrailwaystyle/actions/runs/49479897200/artifacts/16851586553",
+  "sha256": "51b190a1aff885d37c16204697257edd1cbf8592b4d1599a73892d64f50c5012",
+  "sourceReadinessDeadlineMs": 35000,
+  "caseStart": "2026-12-15T06:36:34.657Z",
+  "failedRunCompletedCases": 635,
+  "comparatorCompletedCases": 840,
+  "comparatorDurationMs": 449,
+  "painted": 6,
+  "profile": "safari",
+  "projection": "mercator",
+  "name": "France–Paris",
+  "zoom": 6,
+  "expected": [
+    "chain-2abc68ccf7c01",
+    "chain-44ba2ee6f2fe0",
+    "chain-f743a59abf8b8",
+    "chain-ed65ecd2290d8",
+    "chain-ba603c3bf8d86",
+    "chain-86699faf70122",
+    "chain-936a0930f78ae",
+    "chain-955220e8b9a4b",
+    "chain-0b8b27ada78b3",
+    "chain-87dbe689e8555",
+    "chain-a557f273dfe3c",
+    "chain-86dc7f3489274",
+    "chain-7c6d6a7df72a9",
+    "chain-26f2bafa75238",
+    "chain-f6ef17f29bd11",
+    "chain-29a57fddc4ed4"
+  ],
+  "pending": [],
+  "events": [
+    {
+      "kind": "asset-start",
+      "at": 1797316594682,
+      "id": 117,
+      "asset": "generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz"
+    },
+    {
+      "kind": "asset-start",
+      "at": 1797316594685,
+      "id": 118,
+      "asset": "generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz"
+    },
+    {
+      "kind": "asset-response",
+      "at": 1797316594719,
+      "id": 117,
+      "status": 200
+    },
+    {
+      "kind": "asset-finished",
+      "at": 1797316594722,
+      "id": 117,
+      "elapsedMs": 40
+    },
+    {
+      "kind": "asset-response",
+      "at": 1797316594728,
+      "id": 118,
+      "status": 200
+    },
+    {
+      "kind": "asset-finished",
+      "at": 1797316594729,
+      "id": 118,
+      "elapsedMs": 44
+    }
+  ],
+  "diagnostic": {
+    "unavailable": "source failure diagnostics exceeded 5000 ms"
+  }
+}
