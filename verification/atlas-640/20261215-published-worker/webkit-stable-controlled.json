@@ -1,0 +1,293 @@
+{
+  "trace": {
+    "messages": [
+      {
+        "ordinal": 0,
+        "type": "LT",
+        "uid": 2,
+        "ack": null,
+        "token": 1,
+        "bytes": 64,
+        "at": 546,
+        "canonical": {
+          "z": 6,
+          "x": 33,
+          "y": 30,
+          "key": "1i966"
+        }
+      },
+      {
+        "ordinal": 1,
+        "type": "RT",
+        "uid": 2,
+        "ack": null,
+        "token": 1,
+        "bytes": 64,
+        "at": 548,
+        "canonical": {
+          "z": 6,
+          "x": 33,
+          "y": 30,
+          "key": "1i966"
+        }
+      },
+      {
+        "ordinal": 2,
+        "type": "RT",
+        "uid": 2,
+        "ack": 1,
+        "token": 1,
+        "bytes": 0,
+        "at": 727,
+        "canonical": {
+          "z": 6,
+          "x": 33,
+          "y": 30,
+          "key": "1i966"
+        }
+      },
+      {
+        "ordinal": 3,
+        "type": "RT",
+        "uid": 2,
+        "ack": 1,
+        "token": 2,
+        "bytes": 64,
+        "at": 740,
+        "canonical": {
+          "z": 6,
+          "x": 33,
+          "y": 30,
+          "key": "1i966"
+        }
+      },
+      {
+        "ordinal": 4,
+        "type": "RT",
+        "uid": 2,
+        "ack": 2,
+        "token": 3,
+        "bytes": 64,
+        "at": 754,
+        "canonical": {
+          "z": 6,
+          "x": 33,
+          "y": 30,
+          "key": "1i966"
+        }
+      },
+      {
+        "ordinal": 5,
+        "type": "RT",
+        "uid": 2,
+        "ack": 3,
+        "token": null,
+        "bytes": 0,
+        "at": 767,
+        "canonical": {
+          "z": 6,
+          "x": 33,
+          "y": 30,
+          "key": "1i966"
+        }
+      },
+      {
+        "ordinal": 6,
+        "type": "RT",
+        "uid": 2,
+        "ack": null,
+        "token": 4,
+        "bytes": 64,
+        "at": 781,
+        "canonical": {
+          "z": 6,
+          "x": 33,
+          "y": 30,
+          "key": "1i966"
+        }
+      },
+      {
+        "ordinal": 7,
+        "type": "LT",
+        "uid": 3,
+        "ack": null,
+        "token": 1,
+        "bytes": 64,
+        "at": 811,
+        "canonical": {
+          "z": 6,
+          "x": 33,
+          "y": 30,
+          "key": "1i966"
+        }
+      },
+      {
+        "ordinal": 8,
+        "type": "LT",
+        "uid": 4,
+        "ack": null,
+        "token": null,
+        "bytes": 0,
+        "at": 835,
+        "canonical": {
+          "z": 6,
+          "x": 40,
+          "y": 30,
+          "key": "1ig66"
+        }
+      },
+      {
+        "ordinal": 8,
+        "type": "LT",
+        "uid": 5,
+        "ack": null,
+        "token": null,
+        "bytes": 0,
+        "at": 835,
+        "canonical": {
+          "z": 6,
+          "x": 39,
+          "y": 30,
+          "key": "1if66"
+        }
+      }
+    ],
+    "checkpoints": [
+      {
+        "name": "winning render before losing reply",
+        "uid": 2,
+        "bytes": 64,
+        "data": "loaded",
+        "paint": [
+          11
+        ],
+        "raw": [
+          11
+        ]
+      },
+      {
+        "name": "after losing reply or catch",
+        "uid": 2,
+        "bytes": 64,
+        "data": "loaded",
+        "paint": [
+          11
+        ],
+        "raw": [
+          11
+        ]
+      },
+      {
+        "name": "steady relayout",
+        "uid": 2,
+        "bytes": 64,
+        "data": "loaded",
+        "paint": [
+          11
+        ],
+        "raw": [
+          11
+        ]
+      },
+      {
+        "name": "first new data",
+        "uid": 2,
+        "bytes": 64,
+        "data": "loaded",
+        "paint": [
+          21
+        ],
+        "raw": [
+          21
+        ]
+      },
+      {
+        "name": "second new data",
+        "uid": 2,
+        "bytes": 64,
+        "data": "loaded",
+        "paint": [
+          31
+        ],
+        "raw": [
+          31
+        ]
+      },
+      {
+        "name": "empty",
+        "uid": 2,
+        "bytes": 0,
+        "data": "loaded",
+        "paint": [],
+        "raw": []
+      },
+      {
+        "name": "repopulated",
+        "uid": 2,
+        "bytes": 64,
+        "data": "loaded",
+        "paint": [
+          41
+        ],
+        "raw": [
+          41
+        ]
+      },
+      {
+        "name": "recreated",
+        "uid": 3,
+        "bytes": 64,
+        "data": "loaded",
+        "paint": [
+          51
+        ],
+        "raw": [
+          51
+        ]
+      },
+      {
+        "name": "fractional zoom",
+        "uid": 3,
+        "bytes": 64,
+        "data": "loaded",
+        "paint": [
+          51
+        ],
+        "raw": [
+          51
+        ]
+      },
+      {
+        "name": "pan return",
+        "uid": 3,
+        "bytes": 64,
+        "data": "loaded",
+        "paint": [
+          51
+        ],
+        "raw": [
+          51
+        ]
+      }
+    ],
+    "errors": [],
+    "timings": [],
+    "notices": [],
+    "steady": {
+      "ordinal": 2,
+      "type": "RT",
+      "uid": 2,
+      "ack": 1,
+      "token": 1,
+      "bytes": 0,
+      "at": 727,
+      "canonical": {
+        "z": 6,
+        "x": 33,
+        "y": 30,
+        "key": "1i966"
+      }
+    }
+  },
+  "outbound": []
+}
