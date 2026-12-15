@@ -1,0 +1,177 @@
+{
+  "inputs": {
+    "referenceCommit": "7b88c21df4be1430ceb05946e97119056aea8ad0",
+    "testedTree": "9d312a3d605b940d5df88ea8bb3b34a2ca3f59c8",
+    "sourceCommit": "6f5da9e86935ac0856254db40d95f94100bf20fc",
+    "generation": "b0bbe9ea2e5243c366465d72",
+    "rendererSHA256": "0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d",
+    "environment": "Debian 13, Node 24.24.0, Playwright WebKit 27.2 v2370 Debian MiniBrowser WPE headless; CI uses Ubuntu 26.04"
+  },
+  "runs": {
+    "bounded-paris": {
+      "logSHA256": "2701b100f33c9b940bea6aea60e8e5afdd83d12febfc3c22daad12a1f5ed6d8b",
+      "finished": true,
+      "caseCount": 7,
+      "paris": [
+        [
+          -0.1,
+          732,
+          7
+        ],
+        [
+          0,
+          90,
+          9
+        ],
+        [
+          3,
+          789,
+          20
+        ],
+        [
+          4,
+          593,
+          5
+        ],
+        [
+          5,
+          633,
+          5
+        ],
+        [
+          6,
+          455,
+          6
+        ],
+        [
+          7,
+          334,
+          10
+        ]
+      ],
+      "last": "2026-12-15T08:45:51.790Z"
+    },
+    "direct-paris": {
+      "logSHA256": "39b7dcf6571e9d53b7fb4e5c8115ac97060bae71736da43c269266d86c1d1848",
+      "finished": true,
+      "caseCount": 2,
+      "paris": [
+        [
+          6,
+          761,
+          6
+        ],
+        [
+          7,
+          341,
+          10
+        ]
+      ],
+      "last": "2026-12-15T08:46:04.519Z"
+    },
+    "portable-direct": {
+      "logSHA256": "903d4ffe8175ea14c69826ea76661580c6f4dd5cf2a0a2c55ed1f7bc54d13734",
+      "finished": true,
+      "caseCount": 2,
+      "paris": [
+        [
+          6,
+          734,
+          6
+        ],
+        [
+          7,
+          275,
+          10
+        ]
+      ],
+      "last": "2026-12-15T08:48:17.984Z"
+    },
+    "prefix-run": {
+      "logSHA256": "055e083eef5ec6c7a455f6ed6f19a17fdae1e5b69e066e38c8469a3ffbac8b7c",
+      "finished": true,
+      "caseCount": 77,
+      "paris": [
+        [
+          -0.1,
+          371,
+          7
+        ],
+        [
+          0,
+          65,
+          9
+        ],
+        [
+          3,
+          599,
+          20
+        ],
+        [
+          4,
+          763,
+          5
+        ],
+        [
+          5,
+          648,
+          5
+        ],
+        [
+          6,
+          544,
+          6
+        ],
+        [
+          7,
+          321,
+          10
+        ]
+      ],
+      "last": "2026-12-15T08:48:16.225Z"
+    },
+    "server": {
+      "HTTP200": 21,
+      "HTTP404": 0
+    },
+    "direct-server": {
+      "HTTP200": 12,
+      "HTTP404": 0
+    },
+    "prefix-server": {
+      "HTTP200": 122,
+      "HTTP404": 0
+    }
+  },
+  "ci": {
+    "pr": {
+      "run": 49490816418,
+      "job": 152356892768,
+      "cases": 840,
+      "result": "pass",
+      "parisMercatorZ6Ms": 393
+    },
+    "mainAttempt1": {
+      "run": 49498071286,
+      "job": 152381320650,
+      "result": "timeout",
+      "completedBeforeFailure": 635,
+      "profile": "safari",
+      "projection": "mercator",
+      "view": "France\u2013Paris",
+      "zoom": 6,
+      "point": "source readiness",
+      "caseAssetHTTP": [
+        200,
+        200
+      ],
+      "caseAssetCompletedMs": [
+        29,
+        35
+      ],
+      "pending": 0,
+      "postFailurePageEvaluateTimedOut": true,
+      "diagnosticsArtifact": 16857934425
+    }
+  }
+}
