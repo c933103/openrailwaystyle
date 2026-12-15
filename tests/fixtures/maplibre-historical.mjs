@@ -18,7 +18,14 @@ function pin(bytes, expected) {
   assert.equal(createHash('sha256').update(bytes).digest('hex'), expected);
   return bytes;
 }
-export function restoreAtlas9(atlas10) {
+export function restoreAtlas10(atlas11) {
+  const text = replaceOnce(Buffer.from(atlas11).toString('utf8'),
+    'r=((i-55296)<<10)+(r-56320)+65536,i=null',
+    'r=i-55296<<10|r-56320|65536,i=null');
+  return pin(Buffer.from(text), 'bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86');
+}
+export function restoreAtlas9(atlas11) {
+  const atlas10 = restoreAtlas10(atlas11);
   const text = workerReversals.reduce((source, [from,to]) => replaceOnce(source, from, to), Buffer.from(atlas10).toString('utf8'));
   return pin(Buffer.from(text),'222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c');
 }

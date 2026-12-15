@@ -1026,19 +1026,33 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   atlas7Sha256: '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',
   atlas9Target: 'vendor/maplibre-gl-5.24.0-atlas.9.js',
   atlas9Sha256: '222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c',
-  sha256: 'bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.10.js',
+  atlas10Sha256: 'bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86',
+  atlas10Target: 'vendor/maplibre-gl-5.24.0-atlas.10.js',
+  sha256: '0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.11.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
+  const repairUtf8 = async atlas10 => {
+    if (await digest(atlas10) !== MAPLIBRE_BACKPORT.atlas10Sha256) throw new Error('Unexpected MapLibre output (atlas.10 intermediate)');
+    const source = new TextDecoder('utf-8', {fatal:true}).decode(atlas10);
+    // The bundled pbf writer joins UTF-16 surrogates with OR. Use addition
+    // for the plane offset; it can carry into bits set by the lead surrogate.
+    const bad = 'r=i-55296<<10|r-56320|65536,i=null';
+    const fixed = 'r=((i-55296)<<10)+(r-56320)+65536,i=null';
+    if (source.split(bad).length !== 2) throw new Error('Unexpected MapLibre bundled UTF-8 writer');
+    const out = new TextEncoder().encode(source.replace(bad, fixed));
+    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
+    return out;
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas10Sha256) return repairUtf8(bytes);
   const finish = async atlas9 => {
     if (await digest(atlas9) !== MAPLIBRE_BACKPORT.atlas9Sha256) throw new Error('Unexpected MapLibre output (atlas.9 intermediate)');
     const out = new TextEncoder().encode(deferHiddenWorkerLayers(new TextDecoder('utf-8', {fatal:true}).decode(atlas9)));
-    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
-    return out;
+    return repairUtf8(out);
   };
   if (inputHash === MAPLIBRE_BACKPORT.atlas9Sha256) return finish(bytes);
   if ([MAPLIBRE_BACKPORT.atlas5Sha256, MAPLIBRE_BACKPORT.atlas6Sha256, MAPLIBRE_BACKPORT.atlas7Sha256].includes(inputHash)) {
