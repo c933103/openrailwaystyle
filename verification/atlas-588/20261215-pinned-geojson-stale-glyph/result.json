@@ -1,0 +1,187 @@
+{
+  "chromium": "156.0.8078.4",
+  "baselineVendorSha256": "0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d",
+  "candidateVendorSha256": "e230fa43596aaca34a6e1128f7c7f7bd08419bf4c692c846aab8f42e6dcf7f11",
+  "baselineColdMaps": 20,
+  "candidateMatchingColdMaps": 20,
+  "heldOrFailed": [
+    {
+      "type": "vector",
+      "layout": "shared",
+      "arm": "held",
+      "railBeforeSlowResponse": false,
+      "ordinaryBeforeSlowResponse": false
+    },
+    {
+      "type": "vector",
+      "layout": "shared",
+      "arm": "failure",
+      "railBeforeSlowResponse": false,
+      "ordinaryBeforeSlowResponse": false
+    },
+    {
+      "type": "vector",
+      "layout": "split-source",
+      "arm": "held",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    },
+    {
+      "type": "vector",
+      "layout": "split-source",
+      "arm": "failure",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    },
+    {
+      "type": "vector",
+      "layout": "split-tile",
+      "arm": "held",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    },
+    {
+      "type": "vector",
+      "layout": "split-tile",
+      "arm": "failure",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    },
+    {
+      "type": "vector",
+      "layout": "no-optional",
+      "arm": "held",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    },
+    {
+      "type": "geojson",
+      "layout": "shared",
+      "arm": "held",
+      "railBeforeSlowResponse": false,
+      "ordinaryBeforeSlowResponse": false
+    },
+    {
+      "type": "geojson",
+      "layout": "shared",
+      "arm": "failure",
+      "railBeforeSlowResponse": false,
+      "ordinaryBeforeSlowResponse": false
+    },
+    {
+      "type": "geojson",
+      "layout": "split-source",
+      "arm": "held",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    },
+    {
+      "type": "geojson",
+      "layout": "split-source",
+      "arm": "failure",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    },
+    {
+      "type": "geojson",
+      "layout": "split-tile",
+      "arm": "held",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    },
+    {
+      "type": "geojson",
+      "layout": "split-tile",
+      "arm": "failure",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    },
+    {
+      "type": "geojson",
+      "layout": "no-optional",
+      "arm": "held",
+      "railBeforeSlowResponse": true,
+      "ordinaryBeforeSlowResponse": true
+    }
+  ],
+  "generation": [
+    {
+      "case": "replace",
+      "stock": {
+        "noOldAfterReplacement": false,
+        "staleInkFrames": 7,
+        "currentBeforeOldReply": true,
+        "finalClean": false
+      },
+      "candidate": {
+        "noOldAfterReplacement": true,
+        "staleInkFrames": 0,
+        "currentBeforeOldReply": true,
+        "finalClean": true
+      },
+      "stockAfterPanReturn": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "candidateAfterPanReturn": [
+        101,
+        103,
+        4
+      ]
+    },
+    {
+      "case": "replace-failure",
+      "stock": {
+        "noOldAfterReplacement": false,
+        "staleInkFrames": 7,
+        "currentBeforeOldReply": true,
+        "finalClean": false
+      },
+      "candidate": {
+        "noOldAfterReplacement": true,
+        "staleInkFrames": 0,
+        "currentBeforeOldReply": true,
+        "finalClean": true
+      },
+      "stockAfterPanReturn": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "candidateAfterPanReturn": [
+        101,
+        103,
+        4
+      ]
+    },
+    {
+      "case": "replace-twice",
+      "stock": {
+        "noOldAfterReplacement": false,
+        "staleInkFrames": 10,
+        "currentBeforeOldReply": true,
+        "finalClean": false
+      },
+      "candidate": {
+        "noOldAfterReplacement": true,
+        "staleInkFrames": 0,
+        "currentBeforeOldReply": true,
+        "finalClean": true
+      },
+      "stockAfterPanReturn": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "candidateAfterPanReturn": [
+        201,
+        203,
+        4
+      ]
+    }
+  ]
+}
