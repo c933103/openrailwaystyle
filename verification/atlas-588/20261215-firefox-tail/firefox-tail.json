@@ -1,0 +1,179 @@
+{
+  "firefox-768-mixed-diag.json": {
+    "all": {
+      "n": 36,
+      "median": 17,
+      "p95": 23,
+      "max": 24,
+      "gte34": 0
+    },
+    "exclude_first_8": {
+      "n": 28,
+      "median": 16,
+      "p95": 23,
+      "max": 24,
+      "gte34": 0
+    },
+    "exclude_first_400ms": {
+      "n": 15,
+      "median": 18,
+      "p95": 24,
+      "max": 24,
+      "gte34": 0
+    },
+    "tails": [],
+    "paint_gap_p95": 50.48,
+    "raf_p95": 33.28,
+    "gc": null,
+    "archive_sha256": "bee5c18fcbd0e51747bdfa0e33e69897c7e83ffd40484776772b7c2107bb7e74"
+  },
+  "firefox-768-mixed-exact-r2.json": {
+    "all": {
+      "n": 36,
+      "median": 20,
+      "p95": 25,
+      "max": 26,
+      "gte34": 0
+    },
+    "exclude_first_8": {
+      "n": 28,
+      "median": 20,
+      "p95": 25,
+      "max": 26,
+      "gte34": 0
+    },
+    "exclude_first_400ms": {
+      "n": 18,
+      "median": 20,
+      "p95": 26,
+      "max": 26,
+      "gte34": 0
+    },
+    "tails": [],
+    "paint_gap_p95": 50.52,
+    "raf_p95": 33.36,
+    "gc": null,
+    "archive_sha256": "bed611dbfd1de09a6a573212dd282491d431699fa8be280444c326cb9688b0e8"
+  },
+  "firefox-768-mixed-exact.json": {
+    "all": {
+      "n": 36,
+      "median": 19,
+      "p95": 28,
+      "max": 33,
+      "gte34": 0
+    },
+    "exclude_first_8": {
+      "n": 28,
+      "median": 19,
+      "p95": 28,
+      "max": 33,
+      "gte34": 0
+    },
+    "exclude_first_400ms": {
+      "n": 18,
+      "median": 20,
+      "p95": 28,
+      "max": 28,
+      "gte34": 0
+    },
+    "tails": [],
+    "paint_gap_p95": 34.24,
+    "raf_p95": 33.48,
+    "gc": null,
+    "archive_sha256": "272d9503d7546e4bca071a00a2e123c8c711c075bb249156e2c6c7794df5f002"
+  },
+  "firefox-768-mixed-index-r2.json": {
+    "all": {
+      "n": 36,
+      "median": 16,
+      "p95": 44,
+      "max": 48,
+      "gte34": 2
+    },
+    "exclude_first_8": {
+      "n": 28,
+      "median": 17,
+      "p95": 44,
+      "max": 48,
+      "gte34": 2
+    },
+    "exclude_first_400ms": {
+      "n": 18,
+      "median": 17,
+      "p95": 22,
+      "max": 22,
+      "gte34": 0
+    },
+    "tails": [
+      {
+        "i": 8,
+        "elapsed": 133.16,
+        "ms": 44,
+        "index": null,
+        "background": 13
+      },
+      {
+        "i": 16,
+        "elapsed": 299.54,
+        "ms": 48,
+        "index": null,
+        "background": 15
+      }
+    ],
+    "paint_gap_p95": 50.42,
+    "raf_p95": 33.32,
+    "gc": null,
+    "archive_sha256": "daf603f07e0ee261e869ab3f1ff8e310b8246342b7f44d204fe79b76a1bd2a7d"
+  },
+  "firefox-768-mixed-index.json": {
+    "all": {
+      "n": 36,
+      "median": 19,
+      "p95": 46,
+      "max": 53,
+      "gte34": 3
+    },
+    "exclude_first_8": {
+      "n": 28,
+      "median": 19,
+      "p95": 26,
+      "max": 46,
+      "gte34": 1
+    },
+    "exclude_first_400ms": {
+      "n": 21,
+      "median": 18,
+      "p95": 25,
+      "max": 26,
+      "gte34": 0
+    },
+    "tails": [
+      {
+        "i": 0,
+        "elapsed": 0.0,
+        "ms": 41,
+        "index": null,
+        "background": 15
+      },
+      {
+        "i": 1,
+        "elapsed": 33.0,
+        "ms": 53,
+        "index": null,
+        "background": 15
+      },
+      {
+        "i": 10,
+        "elapsed": 266.38,
+        "ms": 46,
+        "index": null,
+        "background": 13
+      }
+    ],
+    "paint_gap_p95": 50.34,
+    "raf_p95": 34.2,
+    "gc": null,
+    "archive_sha256": "b9b1d507fb561fbebb47c7d75cb94678ca3bb763276b34232f33b4c51d124acf"
+  }
+}
