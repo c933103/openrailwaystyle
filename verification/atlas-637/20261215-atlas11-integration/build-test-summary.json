@@ -1,0 +1,46 @@
+{
+  "atlas11-focused.log": [
+    "ℹ tests 193",
+    "ℹ pass 193",
+    "ℹ fail 0",
+    "ℹ skipped 0",
+    "ℹ duration_ms 12066.178297"
+  ],
+  "atlas11-full-rerun.log": [],
+  "atlas11-legacy-browser.log": [
+    "PASS: real MapLibre, stylesheet and PMTiles load from root/project URLs with public code CDNs blocked; zero CDN requests",
+    "PASS: native Web Crypto accepts exact cached upstream JS/CSS and rejects correct-MIME tampering or unavailable crypto without a CDN request"
+  ],
+  "atlas11-build.log": [
+    "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+    "",
+    "> build",
+    "> node scripts/build-style.mjs && node scripts/build-browser.mjs",
+    "",
+    "Built world.style.json: 378 layers"
+  ],
+  "atlas11-negative.err": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+    "+ actual - expected",
+    "",
+    "  [",
+    "    201552,",
+    "+   852224",
+    "-   917760",
+    "  ]",
+    "",
+    "    at file:///tmp/atlas0640-ivs/atlas11/scripts/check-maplibre-worker-unicode-browser.mjs:67:111",
+    "    at Array.forEach (<anonymous>)",
+    "    at file:///tmp/atlas0640-ivs/atlas11/scripts/check-maplibre-worker-unicode-browser.mjs:67:11 {",
+    "  generatedMessage: true,",
+    "  code: 'ERR_ASSERTION',",
+    "  actual: [Array],",
+    "  expected: [Array],",
+    "  operator: 'deepStrictEqual',",
+    "  diff: 'simple'",
+    "}"
+  ],
+  "tested_source": "5b852d3ee0b53fb2dc8dc1f348fc937116177d78",
+  "test_tree": "9d312a3d605b940d5df88ea8bb3b34a2ca3f59c8",
+  "renderer_sha256": "0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d"
+}
