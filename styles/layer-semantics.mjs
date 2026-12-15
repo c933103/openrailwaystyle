@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261214-canvas-station-labels';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261215-maplibre-worker-utf8';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
