@@ -1,0 +1,177 @@
+{
+  "cases": 64,
+  "locallyTransmittedFontBytes": [
+    15202540,
+    2464
+  ],
+  "settledCropAlphaHashAndColoredInk": {
+    "shared": [
+      [
+        3258050773,
+        384
+      ],
+      [
+        1346741572,
+        1835
+      ],
+      [
+        3258050773,
+        384
+      ],
+      [
+        1524200750,
+        625
+      ]
+    ],
+    "split-source": [
+      [
+        3258050773,
+        384
+      ],
+      [
+        3735797431,
+        1835
+      ],
+      [
+        3258050773,
+        384
+      ],
+      [
+        1524200750,
+        625
+      ]
+    ],
+    "split-tile": [
+      [
+        3258050773,
+        384
+      ],
+      [
+        3735797431,
+        1835
+      ],
+      [
+        3258050773,
+        384
+      ],
+      [
+        1524200750,
+        625
+      ]
+    ],
+    "no-pair": [
+      [
+        3258050773,
+        384
+      ],
+      [
+        961621022,
+        1835
+      ],
+      [
+        3258050773,
+        384
+      ],
+      [
+        2851063989,
+        688
+      ]
+    ]
+  },
+  "heldArms": {
+    "timing.jsonl": {
+      "shared": {
+        "n": 4,
+        "firstRenderBeforeFontResponseEnd": {
+          "independent": 4,
+          "ordinary": 0,
+          "rail": 0,
+          "other": 0
+        },
+        "medianRenderMilliseconds": {
+          "independent": 190,
+          "ordinary": 1174,
+          "rail": 1174,
+          "other": 1174
+        }
+      },
+      "split-source": {
+        "n": 4,
+        "firstRenderBeforeFontResponseEnd": {
+          "independent": 4,
+          "ordinary": 4,
+          "rail": 4,
+          "other": 0
+        },
+        "medianRenderMilliseconds": {
+          "independent": 167,
+          "ordinary": 549,
+          "rail": 549,
+          "other": 1302
+        }
+      },
+      "split-tile": {
+        "n": 4,
+        "firstRenderBeforeFontResponseEnd": {
+          "independent": 4,
+          "ordinary": 4,
+          "rail": 4,
+          "other": 0
+        },
+        "medianRenderMilliseconds": {
+          "independent": 174,
+          "ordinary": 426,
+          "rail": 426,
+          "other": 1109
+        }
+      }
+    },
+    "timing-shard.jsonl": {
+      "shared": {
+        "n": 4,
+        "firstRenderBeforeFontResponseEnd": {
+          "independent": 4,
+          "ordinary": 0,
+          "rail": 0,
+          "other": 0
+        },
+        "medianRenderMilliseconds": {
+          "independent": 223,
+          "ordinary": 889,
+          "rail": 889,
+          "other": 889
+        }
+      },
+      "split-source": {
+        "n": 4,
+        "firstRenderBeforeFontResponseEnd": {
+          "independent": 4,
+          "ordinary": 4,
+          "rail": 4,
+          "other": 0
+        },
+        "medianRenderMilliseconds": {
+          "independent": 206,
+          "ordinary": 568,
+          "rail": 568,
+          "other": 943
+        }
+      },
+      "split-tile": {
+        "n": 4,
+        "firstRenderBeforeFontResponseEnd": {
+          "independent": 4,
+          "ordinary": 4,
+          "rail": 4,
+          "other": 0
+        },
+        "medianRenderMilliseconds": {
+          "independent": 166,
+          "ordinary": 463,
+          "rail": 463,
+          "other": 826
+        }
+      }
+    }
+  }
+}

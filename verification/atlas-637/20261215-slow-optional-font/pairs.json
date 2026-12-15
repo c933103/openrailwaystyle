@@ -1,0 +1,30 @@
+{
+  "preview-SC.otf": {
+    "pairs": {
+      "\u666e\udb40\udd00": "cid07045",
+      "\u666e\udb40\udd01": "cid42672",
+      "\u6ce8\udb40\udd00": "cid08193",
+      "\u6ce8\udb40\udd01": "cid42914",
+      "\u6ce8\udb40\udd02": "cid45959",
+      "\u901a\udb40\udd00": "cid28415",
+      "\u901a\udb40\udd01": "cid44845",
+      "\u901a\udb40\udd02": "cid28415",
+      "\ud884\udf50\udb40\udd00": "cid43519"
+    },
+    "sha256": "49199b8eed627e0ce46efed10c9b44b9e1da8b9bb54106971d433d2b4ef57f48"
+  },
+  "preview-TC.otf": {
+    "pairs": {
+      "\u666e\udb40\udd00": "cid07045",
+      "\u666e\udb40\udd01": "cid42672",
+      "\u6ce8\udb40\udd00": "cid08193",
+      "\u6ce8\udb40\udd01": "cid42914",
+      "\u6ce8\udb40\udd02": "cid45959",
+      "\u901a\udb40\udd00": "cid28415",
+      "\u901a\udb40\udd01": "cid44845",
+      "\u901a\udb40\udd02": "cid28415",
+      "\ud884\udf50\udb40\udd00": "cid43519"
+    },
+    "sha256": "5f0c508d7f1763859a63cd89e46a71ef51f51f1da32af390b3da30ee5c3d190e"
+  }
+}
