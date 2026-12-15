@@ -1,0 +1,64 @@
+{
+  "SC": {
+    "ttcIndex": 2,
+    "file": "preview-SC.otf",
+    "sha256": "49199b8eed627e0ce46efed10c9b44b9e1da8b9bb54106971d433d2b4ef57f48",
+    "tableSha256": {
+      "cmap": "6d34c286324992839cb1d5c1c63740e9d362fe6b9105315659a6a7fc781daf9d",
+      "CFF ": "f9a42a3be308ed9f3dd20ea059b46b628ea51fc802b23d9759cf9f6b1c3beb7a",
+      "GSUB": "f73377b383cf10bbc4b2cca0b04ed446da62bdebd49e855ca9ac0484ce2ff453",
+      "GPOS": "cf2b01dbebbd68e77c92567c4502868036916a505cd540bc09347636baae06e5",
+      "hmtx": "9016806420d9f5a4206636144a4e1d785997ae35a360352aed164484943e547c",
+      "vmtx": "7d97e4849e49aa2446d1a93f9d52c61949529d62bc6d0302220887bd0403465d",
+      "name": "d3825412787a6fe63655cebf41b607b2ea2d8f1c4afffb67e7da454b2b0c381d"
+    },
+    "nominal": {
+      "31350": "cid45958",
+      "6CE8": "cid23281",
+      "666E": "cid20427",
+      "901A": "cid40288"
+    },
+    "variations": {
+      "666E+E0100": "cid07045",
+      "6CE8+E0100": "cid08193",
+      "901A+E0100": "cid28415",
+      "31350+E0100": "cid43519",
+      "666E+E0101": "cid42672",
+      "6CE8+E0101": "cid42914",
+      "901A+E0101": "cid44845",
+      "6CE8+E0102": "cid45959",
+      "901A+E0102": "cid28415"
+    }
+  },
+  "TC": {
+    "ttcIndex": 3,
+    "file": "preview-TC.otf",
+    "sha256": "5f0c508d7f1763859a63cd89e46a71ef51f51f1da32af390b3da30ee5c3d190e",
+    "tableSha256": {
+      "cmap": "72e1f1fc329bd8303f6036457e875b49bcd6bd9672157ccbf9857cdc292ff61d",
+      "CFF ": "f9a42a3be308ed9f3dd20ea059b46b628ea51fc802b23d9759cf9f6b1c3beb7a",
+      "GSUB": "9ae06b97b1febee780f3f6848fa25a2ca0202275cddaceb5df17ccdb2998cdaf",
+      "GPOS": "4f0e88b74db61c372be241d4c4914fb53544d00b17860984d217c4548eb4dde3",
+      "hmtx": "9016806420d9f5a4206636144a4e1d785997ae35a360352aed164484943e547c",
+      "vmtx": "7d97e4849e49aa2446d1a93f9d52c61949529d62bc6d0302220887bd0403465d",
+      "name": "953ac86ac95eaba8c83ab370b48569f4630eaad522e08db602738c604570032e"
+    },
+    "nominal": {
+      "31350": "cid45941",
+      "6CE8": "cid23281",
+      "666E": "cid20427",
+      "901A": "cid40289"
+    },
+    "variations": {
+      "666E+E0100": "cid07045",
+      "6CE8+E0100": "cid08193",
+      "901A+E0100": "cid28415",
+      "31350+E0100": "cid43519",
+      "666E+E0101": "cid42672",
+      "6CE8+E0101": "cid42914",
+      "901A+E0101": "cid44845",
+      "6CE8+E0102": "cid45959",
+      "901A+E0102": "cid28415"
+    }
+  }
+}
