@@ -1,6 +1,6 @@
 # MapLibre bounded runtime repairs
 
-Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.10.js`: the official MapLibre GL
+Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.11.js`: the official MapLibre GL
 JS 5.24.0 distribution with symbol retirement invalidation, ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
 label shaping repair described below, and the attribution fix from upstream commit
 [`1da69f3cd913a39fa948708e01478663bf48bc27`](https://github.com/maplibre/maplibre-gl-js/commit/1da69f3cd913a39fa948708e01478663bf48bc27).
@@ -221,3 +221,12 @@ new offline page. A worker upgrade preserves the verified old executable for
 existing tabs and retains the already-cached, verified MapLibre CSS at its
 plain URL. A fresh Canvas-first install still needs neither WebGL asset.
 The shell handling is not an offline guarantee for uncached map tiles.
+
+
+### atlas.11: preserve supplementary Unicode in the worker's virtual tile
+
+Atlas backports one arithmetic correction to the pinned MapLibre worker's
+bundled PBF writer. Adding the supplementary plane offset after joining the
+UTF-16 surrogate payloads preserves the carry that bitwise OR loses. This is
+not a glyph-shaping change. The generated `atlas.11` SHA-256 is
+`0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d`.

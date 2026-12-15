@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261214-canvas-station-labels';
+import {clock, trainSchedule} from './departures.mjs?v=20261215-maplibre-worker-utf8';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

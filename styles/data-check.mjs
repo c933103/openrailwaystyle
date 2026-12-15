@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261214-canvas-station-labels';
+import {SEARCH_API} from './map-model.mjs?v=20261215-maplibre-worker-utf8';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

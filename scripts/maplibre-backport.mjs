@@ -14,6 +14,13 @@ export async function verifyMapLibreBackportSource(root = 'node_modules/maplibre
   assert.equal(createHash('sha256').update(mapBytes).digest('hex'),
     'a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901');
   const map = JSON.parse(mapBytes), index = map.sources.indexOf('../src/util/dom.ts');
+  const pbfPath = '../node_modules/pbf/index.js';
+  assert.equal(map.sources.filter(path => path === pbfPath).length, 1);
+  const bundledPbf = map.sourcesContent[map.sources.indexOf(pbfPath)];
+  assert.equal(createHash('sha256').update(bundledPbf).digest('hex'),
+    '2ed4c1b4184b61946771788c6c6691bf4e683b751f9d9189236e3e5b7ac329fd');
+  assert.equal(bundledPbf.split('c = lead - 0xD800 << 10 | c - 0xDC00 | 0x10000;').length, 2);
+  assert.equal(bundledPbf, await readFile(`${root}/node_modules/pbf/index.js`, 'utf8'));
   const angleSource=await readFile(`${root}/src/util/util.ts`, 'utf8');
   assert.equal(createHash('sha256').update(angleSource).digest('hex'),
     '2ae8b36ef18efc2cf4292a9e8e6e3409848d66b95afd840309e99041e31b7af2');
