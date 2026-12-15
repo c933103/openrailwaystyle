@@ -1,0 +1,20 @@
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+const project=resolve(process.argv[2]);
+const mode=process.argv[3];
+const src=p=>pathToFileURL(resolve(project,p)).href;
+const require=createRequire(src('package.json'));
+const Pbf=(await import(pathToFileURL(require.resolve('pbf')).href)).default;
+const {VectorTile}=(await import(pathToFileURL(require.resolve('@mapbox/vector-tile')).href)).default;
+if(mode==='patch')await import(src('styles/pbf-utf8.mjs'));
+const {ormVectorFixture}=await import(src('scripts/checks/orm-vector-fixture.mjs'));
+const cases=[[0x31350],[0x31350,0xe0100],[0x2eda5,0xe0100],[0x2eda5,0xe0101],[0x41,0x180e,0x182e],[0x2a700],[0x32430]];
+const out=ormVectorFixture('/standard_railway_text_stations,empty/10/1/2.pbf',{standard_railway_text_stations:{getTile:()=>({features:cases.map((seq,i)=>({id:i+1,type:1,geometry:[[12+i,18+i]],tags:{name:String.fromCodePoint(...seq)}}))})}},undefined,{emptyLayers:true});
+const layer=new VectorTile(new Pbf(out.body)).layers.standard_railway_text_stations;
+const actual=cases.map((_,i)=>[...layer.feature(i).properties.name].map(c=>c.codePointAt(0)));
+for(let i=0;i<cases.length;i++)assert.deepEqual(layer.feature(i).loadGeometry()[0].map(p=>[p.x,p.y]),[[12+i,18+i]]);
+console.log(JSON.stringify({mode,actual:actual.map(a=>a.map(p=>p.toString(16))),expected:cases.map(a=>a.map(p=>p.toString(16)))},null,2));
+if(mode!=='stock')assert.deepEqual(actual,cases);
+else{assert.deepEqual(actual[0],cases[0]);assert.deepEqual(actual[1],[0x31350,0xd0100]);assert.deepEqual(actual[2],[0x1eda5,0xd0100]);}
