@@ -3,6 +3,7 @@ import {restoreAtlas7} from './fixtures/maplibre-historical.mjs';
 // retain their contexts on Node 24 even after JSDOM closes and GC runs.
 import {globeModule,test,encodeTile,assert,readFile,createHash,vm,gzipSync,net,https,frequencyModule,unmockedRequests,html,code,style,legacyDistributions,start,ALL_PROBES} from './startup-harness.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
+import {restoreOwnershipOnly} from './fixtures/maplibre-historical.mjs';
 
 
 for (const styleLoaded of [false, true]) test(`startup observes ${styleLoaded ? 'already loaded' : 'cold'} style readiness`, async () => {
@@ -570,10 +571,11 @@ test('new app recovers verified already-patched first-party cache bytes without 
   } finally {result.dom.window.close();}
 });
 
-test('new app upgrades exact atlas.3 cached bytes when atlas.4 installation is interrupted',async()=>{
+test('new app upgrades exact atlas.3 cached bytes when current installation is interrupted',async()=>{
   const scope='https://example.org/openrailwaystyle/';
   const original=legacyDistributions.find(library=>library.sourceSha256).body.toString('utf8');
-  const patchedText=legacyDistributions.find(library=>library.sourceSha256).patchedBody.toString('utf8');
+  const patched=legacyDistributions.find(library=>library.sourceSha256).patchedBody;
+  const patchedText=restoreOwnershipOnly(patched).toString('utf8');
   // atlas.3 = upstream + the attribution and worker repairs + the
   // atlas.3 Mongolian span and hooks (fixtures/atlas3-maplibre.mjs,
   // pinned by the backport test to the previous distribution's hash).
@@ -1087,7 +1089,7 @@ test('controls work while the map is still loading, and settings take effect onc
     const head = html.match(/<head>([\s\S]*?)<\/head>/)[1];
     assert.doesNotMatch(head,/<script\b[^>]*\bsrc=/i,'the HTML head must not load parser-blocking scripts');
     const libraries = [...window.document.head.querySelectorAll('script[src]')].map(node => new URL(node.src).pathname.split('/').at(-1)).sort();
-    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.11.js','pmtiles-4.2.1.js']);
+    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.12.js','pmtiles-4.2.1.js']);
     window.document.querySelector('[data-mode="electrification"]').click();
     assert.equal(window.document.querySelector('[data-mode="electrification"]').getAttribute('aria-pressed'),'true');
     const units = window.document.getElementById('units');

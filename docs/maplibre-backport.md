@@ -1,6 +1,6 @@
 # MapLibre bounded runtime repairs
 
-Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.11.js`: the official MapLibre GL
+Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.12.js`: the official MapLibre GL
 JS 5.24.0 distribution with symbol retirement invalidation, ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
 label shaping repair described below, and the attribution fix from upstream commit
 [`1da69f3cd913a39fa948708e01478663bf48bc27`](https://github.com/maplibre/maplibre-gl-js/commit/1da69f3cd913a39fa948708e01478663bf48bc27).
@@ -36,7 +36,7 @@ is installed by the application on its own painter instance. It does not change
 these bounded distribution repairs.
 
 The shared `backportMapLibre524` helper checks both hashes and the unique
-replacement count. Only the exact upstream, atlas.3, atlas.4, atlas.5 and atlas.6 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
+replacement count. Only the exact upstream, atlas.3–atlas.7, atlas.9, atlas.10 and atlas.11 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
 binary. Generated vendor files remain uncommitted. A successful build removes
 the obsolete original JavaScript artifact from reused output directories.
 
@@ -47,7 +47,9 @@ the obsolete original JavaScript artifact from reused output directories.
 | Previous atlas.4 JavaScript | `d0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150` |
 | Previous atlas.5 JavaScript | `d8680fdaa15e2ed5345d3f913612ff4122b64d2a0487ef7175f137741c10018c` |
 | Previous atlas.6 JavaScript | `8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70` |
-| Current atlas.7 JavaScript | `270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038` |
+| Previous atlas.7 JavaScript | `270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038` |
+| Previous atlas.11 JavaScript | `0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d` |
+| Current atlas.12 JavaScript | `2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c` |
 | Original `src/source/geojson_worker_source.ts` | `ede54a37fe4e9a5ba5a80941127ed5942d0d9d77ad921af3138c46d488b3cb14` |
 | Original `src/util/dom.ts` | `185a0ae3e1f09e40d3cfa2b40fa863be7b814526cea45479e89e38545c932364` |
 | Original distribution source map | `a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901` |
@@ -230,3 +232,18 @@ bundled PBF writer. Adding the supplementary plane offset after joining the
 UTF-16 surrogate payloads preserves the carry that bitwise OR loses. This is
 not a glyph-shaping change. The generated `atlas.11` SHA-256 is
 `0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d`.
+
+## Mutable GeoJSON tile ownership
+
+After a source update, an older renderer completion may not install data or signal tile readiness. Its worker rejection also may not restore a displaced or removed worker tile, and its cleanup clears only its own pending parse state. Otherwise a later layout reload can reparse old data even after the newer tile was drawn. The fix leaves active errors, independent sources and the ordinary glyph fallback unchanged. See issue #640.
+
+A worker reply carrying raw feature data can lose ownership after it has left
+the worker. The next valid reply would then draw the same bucket but have no
+matching data for rendered-feature queries. The GeoJSON worker assigns each
+worker tile a serial scoped to its actual worker (not a recycled renderer tile
+UID). The source acknowledges a token only after the current reply installs its
+data. A missing or mismatched acknowledgement returns the current bytes; a
+settled reload of the same tile sends no additional raw data. If an empty
+replacement wins, old raw bytes and the source acknowledgement are cleared.
+A recreated source cannot borrow another source's per-tile acknowledgement.
+Normal vector tiles and the Canvas renderer do not use this path.
