@@ -1,0 +1,3471 @@
+{
+  "full_positions_per_phase": {
+    "pending": 10,
+    "post": 10,
+    "pre": 10
+  },
+  "runs": {
+    "collision192": {
+      "bundle": "e90847f611d9cae8fc99a954ac30ecc615690aeac877b6a560c0c17133783d6a",
+      "firefox": "157.0",
+      "runs": [
+        {
+          "pending": {
+            "cuts": {
+              "accepted": {
+                "median": 11.0,
+                "p95": 11
+              },
+              "candidate": {
+                "median": 2.0,
+                "p95": 6
+              },
+              "candidates": {
+                "median": 183.0,
+                "p95": 183
+              },
+              "collision": {
+                "median": 0.0,
+                "p95": 3
+              },
+              "collisionChecks": {
+                "median": 711.0,
+                "p95": 711
+              },
+              "drawing": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 2.0,
+                "p95": 5
+              },
+              "hits": {
+                "median": 700.0,
+                "p95": 700
+              },
+              "insertChecks": {
+                "median": 11.0,
+                "p95": 11
+              },
+              "pairChecks": {
+                "median": 969.0,
+                "p95": 1008
+              },
+              "placement": {
+                "median": 3.0,
+                "p95": 8
+              }
+            },
+            "raf_p95": 17.2,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 11,
+                  "candidate": 6,
+                  "candidates": 183,
+                  "collision": 3,
+                  "collisionChecks": 711,
+                  "drawing": 2,
+                  "geometry": 4,
+                  "hits": 700,
+                  "insert": 0,
+                  "insertChecks": 11,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 969,
+                  "placement": 38
+                },
+                "ms": 55
+              },
+              {
+                "cuts": {
+                  "accepted": 11,
+                  "candidate": 6,
+                  "candidates": 183,
+                  "collision": 1,
+                  "collisionChecks": 711,
+                  "drawing": 1,
+                  "geometry": 5,
+                  "hits": 700,
+                  "insert": 0,
+                  "insertChecks": 11,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 949,
+                  "placement": 6
+                },
+                "ms": 24
+              },
+              {
+                "cuts": {
+                  "accepted": 11,
+                  "candidate": 10,
+                  "candidates": 183,
+                  "collision": 0,
+                  "collisionChecks": 711,
+                  "drawing": 1,
+                  "geometry": 2,
+                  "hits": 700,
+                  "insert": 0,
+                  "insertChecks": 11,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 1008,
+                  "placement": 8
+                },
+                "ms": 24
+              }
+            ],
+            "wall_median": 8.0,
+            "wall_p95": 24
+          },
+          "post": {
+            "cuts": {
+              "accepted": {
+                "median": 12.0,
+                "p95": 12
+              },
+              "candidate": {
+                "median": 2.0,
+                "p95": 3
+              },
+              "candidates": {
+                "median": 183.0,
+                "p95": 183
+              },
+              "collision": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "collisionChecks": {
+                "median": 709.0,
+                "p95": 709
+              },
+              "drawing": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 1.0,
+                "p95": 6
+              },
+              "hits": {
+                "median": 697.0,
+                "p95": 697
+              },
+              "insertChecks": {
+                "median": 12.0,
+                "p95": 12
+              },
+              "pairChecks": {
+                "median": 1078.0,
+                "p95": 1142
+              },
+              "placement": {
+                "median": 2.0,
+                "p95": 4
+              }
+            },
+            "raf_p95": 17.2,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 4,
+                  "candidates": 183,
+                  "collision": 0,
+                  "collisionChecks": 709,
+                  "drawing": 2,
+                  "geometry": 26,
+                  "hits": 697,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 998,
+                  "placement": 4
+                },
+                "ms": 51
+              },
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 1,
+                  "candidates": 183,
+                  "collision": 0,
+                  "collisionChecks": 709,
+                  "drawing": 0,
+                  "geometry": 6,
+                  "hits": 697,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 1078,
+                  "placement": 4
+                },
+                "ms": 12
+              },
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 3,
+                  "candidates": 183,
+                  "collision": 1,
+                  "collisionChecks": 709,
+                  "drawing": 1,
+                  "geometry": 2,
+                  "hits": 697,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 1053,
+                  "placement": 3
+                },
+                "ms": 10
+              }
+            ],
+            "wall_median": 7.0,
+            "wall_p95": 12
+          },
+          "pre": {
+            "cuts": {
+              "accepted": {
+                "median": 12.0,
+                "p95": 12
+              },
+              "candidate": {
+                "median": 2.0,
+                "p95": 3
+              },
+              "candidates": {
+                "median": 171.0,
+                "p95": 171
+              },
+              "collision": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "collisionChecks": {
+                "median": 661.0,
+                "p95": 661
+              },
+              "drawing": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 1.0,
+                "p95": 3
+              },
+              "hits": {
+                "median": 649.0,
+                "p95": 649
+              },
+              "insertChecks": {
+                "median": 12.0,
+                "p95": 12
+              },
+              "pairChecks": {
+                "median": 961.0,
+                "p95": 998
+              },
+              "placement": {
+                "median": 2.0,
+                "p95": 4
+              }
+            },
+            "raf_p95": 17.18,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 2,
+                  "candidates": 171,
+                  "collision": 0,
+                  "collisionChecks": 661,
+                  "drawing": 0,
+                  "geometry": 1,
+                  "hits": 649,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 961,
+                  "placement": 3
+                },
+                "ms": 13
+              },
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 3,
+                  "candidates": 171,
+                  "collision": 1,
+                  "collisionChecks": 661,
+                  "drawing": 1,
+                  "geometry": 3,
+                  "hits": 649,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 967,
+                  "placement": 3
+                },
+                "ms": 12
+              },
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 3,
+                  "candidates": 171,
+                  "collision": 0,
+                  "collisionChecks": 661,
+                  "drawing": 0,
+                  "geometry": 2,
+                  "hits": 649,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 998,
+                  "placement": 4
+                },
+                "ms": 11
+              }
+            ],
+            "wall_median": 7.0,
+            "wall_p95": 12
+          }
+        },
+        {
+          "pending": {
+            "cuts": {
+              "accepted": {
+                "median": 11.0,
+                "p95": 11
+              },
+              "candidate": {
+                "median": 2.0,
+                "p95": 4
+              },
+              "candidates": {
+                "median": 183.0,
+                "p95": 183
+              },
+              "collision": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "collisionChecks": {
+                "median": 711.0,
+                "p95": 711
+              },
+              "drawing": {
+                "median": 0.0,
+                "p95": 2
+              },
+              "geometry": {
+                "median": 1.0,
+                "p95": 4
+              },
+              "hits": {
+                "median": 700.0,
+                "p95": 700
+              },
+              "insertChecks": {
+                "median": 11.0,
+                "p95": 11
+              },
+              "pairChecks": {
+                "median": 969.0,
+                "p95": 1008
+              },
+              "placement": {
+                "median": 2.0,
+                "p95": 7
+              }
+            },
+            "raf_p95": 17.16,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 11,
+                  "candidate": 4,
+                  "candidates": 183,
+                  "collision": 2,
+                  "collisionChecks": 711,
+                  "drawing": 3,
+                  "geometry": 3,
+                  "hits": 700,
+                  "insert": 0,
+                  "insertChecks": 11,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 970,
+                  "placement": 7
+                },
+                "ms": 19
+              },
+              {
+                "cuts": {
+                  "accepted": 11,
+                  "candidate": 4,
+                  "candidates": 183,
+                  "collision": 0,
+                  "collisionChecks": 711,
+                  "drawing": 0,
+                  "geometry": 2,
+                  "hits": 700,
+                  "insert": 0,
+                  "insertChecks": 11,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 1008,
+                  "placement": 8
+                },
+                "ms": 16
+              },
+              {
+                "cuts": {
+                  "accepted": 11,
+                  "candidate": 2,
+                  "candidates": 183,
+                  "collision": 1,
+                  "collisionChecks": 711,
+                  "drawing": 0,
+                  "geometry": 5,
+                  "hits": 700,
+                  "insert": 0,
+                  "insertChecks": 11,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 942,
+                  "placement": 4
+                },
+                "ms": 14
+              }
+            ],
+            "wall_median": 7.0,
+            "wall_p95": 16
+          },
+          "post": {
+            "cuts": {
+              "accepted": {
+                "median": 12.0,
+                "p95": 12
+              },
+              "candidate": {
+                "median": 2.0,
+                "p95": 3
+              },
+              "candidates": {
+                "median": 183.0,
+                "p95": 183
+              },
+              "collision": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "collisionChecks": {
+                "median": 709.0,
+                "p95": 709
+              },
+              "drawing": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 1.0,
+                "p95": 2
+              },
+              "hits": {
+                "median": 697.0,
+                "p95": 697
+              },
+              "insertChecks": {
+                "median": 12.0,
+                "p95": 12
+              },
+              "pairChecks": {
+                "median": 1078.0,
+                "p95": 1142
+              },
+              "placement": {
+                "median": 2.0,
+                "p95": 3
+              }
+            },
+            "raf_p95": 17.18,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 1,
+                  "candidates": 183,
+                  "collision": 0,
+                  "collisionChecks": 709,
+                  "drawing": 1,
+                  "geometry": 1,
+                  "hits": 697,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 1034,
+                  "placement": 3
+                },
+                "ms": 9
+              },
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 1,
+                  "candidates": 183,
+                  "collision": 1,
+                  "collisionChecks": 709,
+                  "drawing": 1,
+                  "geometry": 2,
+                  "hits": 697,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 952,
+                  "placement": 4
+                },
+                "ms": 9
+              },
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 2,
+                  "candidates": 183,
+                  "collision": 0,
+                  "collisionChecks": 709,
+                  "drawing": 0,
+                  "geometry": 3,
+                  "hits": 697,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 1100,
+                  "placement": 2
+                },
+                "ms": 8
+              }
+            ],
+            "wall_median": 7.0,
+            "wall_p95": 9
+          },
+          "pre": {
+            "cuts": {
+              "accepted": {
+                "median": 12.0,
+                "p95": 12
+              },
+              "candidate": {
+                "median": 2.0,
+                "p95": 3
+              },
+              "candidates": {
+                "median": 171.0,
+                "p95": 171
+              },
+              "collision": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "collisionChecks": {
+                "median": 661.0,
+                "p95": 661
+              },
+              "drawing": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 1.0,
+                "p95": 2
+              },
+              "hits": {
+                "median": 649.0,
+                "p95": 649
+              },
+              "insertChecks": {
+                "median": 12.0,
+                "p95": 12
+              },
+              "pairChecks": {
+                "median": 961.0,
+                "p95": 998
+              },
+              "placement": {
+                "median": 2.0,
+                "p95": 4
+              }
+            },
+            "raf_p95": 17.16,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 3,
+                  "candidates": 171,
+                  "collision": 0,
+                  "collisionChecks": 661,
+                  "drawing": 1,
+                  "geometry": 1,
+                  "hits": 649,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 951,
+                  "placement": 1
+                },
+                "ms": 15
+              },
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 2,
+                  "candidates": 171,
+                  "collision": 0,
+                  "collisionChecks": 661,
+                  "drawing": 1,
+                  "geometry": 1,
+                  "hits": 649,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 998,
+                  "placement": 3
+                },
+                "ms": 10
+              },
+              {
+                "cuts": {
+                  "accepted": 12,
+                  "candidate": 3,
+                  "candidates": 171,
+                  "collision": 0,
+                  "collisionChecks": 661,
+                  "drawing": 1,
+                  "geometry": 1,
+                  "hits": 649,
+                  "insert": 0,
+                  "insertChecks": 12,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 984,
+                  "placement": 2
+                },
+                "ms": 9
+              }
+            ],
+            "wall_median": 7.0,
+            "wall_p95": 10
+          }
+        }
+      ]
+    },
+    "collision768": {
+      "bundle": "e90847f611d9cae8fc99a954ac30ecc615690aeac877b6a560c0c17133783d6a",
+      "firefox": "157.0",
+      "runs": [
+        {
+          "pending": {
+            "cuts": {
+              "accepted": {
+                "median": 21.0,
+                "p95": 21
+              },
+              "candidate": {
+                "median": 9.0,
+                "p95": 15
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "collision": {
+                "median": 1.0,
+                "p95": 3
+              },
+              "collisionChecks": {
+                "median": 2881.0,
+                "p95": 2881
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 4.0,
+                "p95": 12
+              },
+              "hits": {
+                "median": 2860.0,
+                "p95": 2860
+              },
+              "insert": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "insertChecks": {
+                "median": 21.0,
+                "p95": 21
+              },
+              "pairChecks": {
+                "median": 4660.0,
+                "p95": 4897
+              },
+              "placement": {
+                "median": 8.0,
+                "p95": 23
+              }
+            },
+            "raf_p95": 33.36,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 24,
+                  "candidates": 729,
+                  "collision": 5,
+                  "collisionChecks": 2881,
+                  "drawing": 1,
+                  "geometry": 12,
+                  "hits": 2860,
+                  "insert": 1,
+                  "insertChecks": 21,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4382,
+                  "placement": 27
+                },
+                "ms": 65
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 12,
+                  "candidates": 729,
+                  "collision": 3,
+                  "collisionChecks": 2881,
+                  "drawing": 1,
+                  "geometry": 11,
+                  "hits": 2860,
+                  "insert": 0,
+                  "insertChecks": 21,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4897,
+                  "placement": 20
+                },
+                "ms": 44
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 9,
+                  "candidates": 729,
+                  "collision": 2,
+                  "collisionChecks": 2881,
+                  "drawing": 1,
+                  "geometry": 4,
+                  "hits": 2860,
+                  "insert": 0,
+                  "insertChecks": 21,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4546,
+                  "placement": 23
+                },
+                "ms": 38
+              }
+            ],
+            "wall_median": 22.0,
+            "wall_p95": 44
+          },
+          "post": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 7.0,
+                "p95": 13
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "collision": {
+                "median": 1.0,
+                "p95": 3
+              },
+              "collisionChecks": {
+                "median": 2880.0,
+                "p95": 2880
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 2
+              },
+              "geometry": {
+                "median": 4.0,
+                "p95": 7
+              },
+              "hits": {
+                "median": 2858.0,
+                "p95": 2858
+              },
+              "insert": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "insertChecks": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "pairChecks": {
+                "median": 4846.0,
+                "p95": 5170
+              },
+              "placement": {
+                "median": 8.0,
+                "p95": 19
+              }
+            },
+            "raf_p95": 33.38,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 14,
+                  "candidates": 729,
+                  "collision": 3,
+                  "collisionChecks": 2880,
+                  "drawing": 1,
+                  "geometry": 7,
+                  "hits": 2858,
+                  "insert": 0,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4700,
+                  "placement": 23
+                },
+                "ms": 47
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 10,
+                  "candidates": 729,
+                  "collision": 0,
+                  "collisionChecks": 2880,
+                  "drawing": 1,
+                  "geometry": 4,
+                  "hits": 2858,
+                  "insert": 0,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4323,
+                  "placement": 19
+                },
+                "ms": 36
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 9,
+                  "candidates": 729,
+                  "collision": 1,
+                  "collisionChecks": 2880,
+                  "drawing": 0,
+                  "geometry": 10,
+                  "hits": 2858,
+                  "insert": 0,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4846,
+                  "placement": 7
+                },
+                "ms": 30
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 36
+          },
+          "pre": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 8.0,
+                "p95": 13
+              },
+              "candidates": {
+                "median": 680.0,
+                "p95": 680
+              },
+              "collision": {
+                "median": 0.5,
+                "p95": 2
+              },
+              "collisionChecks": {
+                "median": 2683.0,
+                "p95": 2683
+              },
+              "drawing": {
+                "median": 0.5,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 3.0,
+                "p95": 9
+              },
+              "hits": {
+                "median": 2661.0,
+                "p95": 2661
+              },
+              "insert": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "insertChecks": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "pairChecks": {
+                "median": 4367.0,
+                "p95": 4596
+              },
+              "placement": {
+                "median": 7.0,
+                "p95": 18
+              }
+            },
+            "raf_p95": 33.44,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 15,
+                  "candidates": 680,
+                  "collision": 3,
+                  "collisionChecks": 2683,
+                  "drawing": 1,
+                  "geometry": 9,
+                  "hits": 2661,
+                  "insert": 1,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4447,
+                  "placement": 19
+                },
+                "ms": 48
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 8,
+                  "candidates": 680,
+                  "collision": 2,
+                  "collisionChecks": 2683,
+                  "drawing": 1,
+                  "geometry": 3,
+                  "hits": 2661,
+                  "insert": 0,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4500,
+                  "placement": 18
+                },
+                "ms": 35
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 13,
+                  "candidates": 680,
+                  "collision": 2,
+                  "collisionChecks": 2683,
+                  "drawing": 1,
+                  "geometry": 10,
+                  "hits": 2661,
+                  "insert": 0,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4447,
+                  "placement": 7
+                },
+                "ms": 35
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 35
+          }
+        },
+        {
+          "pending": {
+            "cuts": {
+              "accepted": {
+                "median": 21.0,
+                "p95": 21
+              },
+              "candidate": {
+                "median": 8.5,
+                "p95": 15
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "collision": {
+                "median": 1.0,
+                "p95": 3
+              },
+              "collisionChecks": {
+                "median": 2881.0,
+                "p95": 2881
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 3
+              },
+              "geometry": {
+                "median": 4.0,
+                "p95": 8
+              },
+              "hits": {
+                "median": 2860.0,
+                "p95": 2860
+              },
+              "insert": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "insertChecks": {
+                "median": 21.0,
+                "p95": 21
+              },
+              "pairChecks": {
+                "median": 4660.0,
+                "p95": 4897
+              },
+              "placement": {
+                "median": 8.0,
+                "p95": 24
+              }
+            },
+            "raf_p95": 33.64,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 12,
+                  "candidates": 729,
+                  "collision": 3,
+                  "collisionChecks": 2881,
+                  "drawing": 0,
+                  "geometry": 3,
+                  "hits": 2860,
+                  "insert": 0,
+                  "insertChecks": 21,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4730,
+                  "placement": 36
+                },
+                "ms": 53
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 9,
+                  "candidates": 729,
+                  "collision": 1,
+                  "collisionChecks": 2881,
+                  "drawing": 0,
+                  "geometry": 12,
+                  "hits": 2860,
+                  "insert": 6,
+                  "insertChecks": 21,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4800,
+                  "placement": 24
+                },
+                "ms": 47
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 15,
+                  "candidates": 729,
+                  "collision": 1,
+                  "collisionChecks": 2881,
+                  "drawing": 1,
+                  "geometry": 4,
+                  "hits": 2860,
+                  "insert": 1,
+                  "insertChecks": 21,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4866,
+                  "placement": 21
+                },
+                "ms": 42
+              }
+            ],
+            "wall_median": 23.5,
+            "wall_p95": 47
+          },
+          "post": {
+            "cuts": {
+              "accepted": {
+                "median": 22,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 6,
+                "p95": 11
+              },
+              "candidates": {
+                "median": 729,
+                "p95": 729
+              },
+              "collision": {
+                "median": 1,
+                "p95": 2
+              },
+              "collisionChecks": {
+                "median": 2880,
+                "p95": 2880
+              },
+              "drawing": {
+                "median": 1,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 3,
+                "p95": 6
+              },
+              "hits": {
+                "median": 2858,
+                "p95": 2858
+              },
+              "insert": {
+                "median": 0,
+                "p95": 0
+              },
+              "insertChecks": {
+                "median": 22,
+                "p95": 22
+              },
+              "pairChecks": {
+                "median": 4846,
+                "p95": 5170
+              },
+              "placement": {
+                "median": 7,
+                "p95": 10
+              }
+            },
+            "raf_p95": 33.34,
+            "samples": 39,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 11,
+                  "candidates": 729,
+                  "collision": 2,
+                  "collisionChecks": 2880,
+                  "drawing": 1,
+                  "geometry": 6,
+                  "hits": 2858,
+                  "insert": 1,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4323,
+                  "placement": 10
+                },
+                "ms": 30
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 7,
+                  "candidates": 729,
+                  "collision": 0,
+                  "collisionChecks": 2880,
+                  "drawing": 0,
+                  "geometry": 10,
+                  "hits": 2858,
+                  "insert": 0,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4477,
+                  "placement": 7
+                },
+                "ms": 28
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 13,
+                  "candidates": 729,
+                  "collision": 0,
+                  "collisionChecks": 2880,
+                  "drawing": 0,
+                  "geometry": 4,
+                  "hits": 2858,
+                  "insert": 0,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4700,
+                  "placement": 8
+                },
+                "ms": 27
+              }
+            ],
+            "wall_median": 20,
+            "wall_p95": 28
+          },
+          "pre": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 8.0,
+                "p95": 14
+              },
+              "candidates": {
+                "median": 680.0,
+                "p95": 680
+              },
+              "collision": {
+                "median": 1.0,
+                "p95": 5
+              },
+              "collisionChecks": {
+                "median": 2683.0,
+                "p95": 2683
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 3
+              },
+              "geometry": {
+                "median": 3.0,
+                "p95": 7
+              },
+              "hits": {
+                "median": 2661.0,
+                "p95": 2661
+              },
+              "insert": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "insertChecks": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "pairChecks": {
+                "median": 4367.0,
+                "p95": 4596
+              },
+              "placement": {
+                "median": 7.0,
+                "p95": 29
+              }
+            },
+            "raf_p95": 33.4,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 10,
+                  "candidates": 680,
+                  "collision": 1,
+                  "collisionChecks": 2683,
+                  "drawing": 6,
+                  "geometry": 12,
+                  "hits": 2661,
+                  "insert": 3,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4596,
+                  "placement": 52
+                },
+                "ms": 92
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 22,
+                  "candidates": 680,
+                  "collision": 3,
+                  "collisionChecks": 2683,
+                  "drawing": 1,
+                  "geometry": 7,
+                  "hits": 2661,
+                  "insert": 0,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4362,
+                  "placement": 29
+                },
+                "ms": 62
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 8,
+                  "candidates": 680,
+                  "collision": 5,
+                  "collisionChecks": 2683,
+                  "drawing": 1,
+                  "geometry": 5,
+                  "hits": 2661,
+                  "insert": 0,
+                  "insertChecks": 22,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 4291,
+                  "placement": 25
+                },
+                "ms": 41
+              }
+            ],
+            "wall_median": 22.0,
+            "wall_p95": 62
+          }
+        }
+      ]
+    },
+    "control": {
+      "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "firefox": "157.0",
+      "runs": [
+        {
+          "pending": {
+            "cuts": {},
+            "raf_p95": 33.42,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 39
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 28
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 26
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 28
+          },
+          "post": {
+            "cuts": {},
+            "raf_p95": 33.48,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 48
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 41
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 39
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 41
+          },
+          "pre": {
+            "cuts": {},
+            "raf_p95": 33.4,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 45
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 38
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 33
+              }
+            ],
+            "wall_median": 19.5,
+            "wall_p95": 38
+          }
+        },
+        {
+          "pending": {
+            "cuts": {},
+            "raf_p95": 33.32,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 54
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 42
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 31
+              }
+            ],
+            "wall_median": 19.0,
+            "wall_p95": 42
+          },
+          "post": {
+            "cuts": {},
+            "raf_p95": 33.38,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 44
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 30
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 28
+              }
+            ],
+            "wall_median": 20.5,
+            "wall_p95": 30
+          },
+          "pre": {
+            "cuts": {},
+            "raf_p95": 33.38,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 40
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 39
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 0
+                },
+                "ms": 24
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 39
+          }
+        }
+      ]
+    },
+    "control-A": {
+      "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "firefox": "157.0",
+      "runs": [
+        {
+          "pending": {
+            "cuts": {},
+            "raf_p95": 33.38,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 66
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 49
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 34
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 49
+          },
+          "post": {
+            "cuts": {},
+            "raf_p95": 33.34,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 32
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 28
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 27
+              }
+            ],
+            "wall_median": 19.0,
+            "wall_p95": 28
+          },
+          "pre": {
+            "cuts": {},
+            "raf_p95": 33.38,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 54
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 54
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 28
+              }
+            ],
+            "wall_median": 20.0,
+            "wall_p95": 54
+          }
+        }
+      ]
+    },
+    "control-B": {
+      "bundle": "efcd5928ebb4264588d71b501f72a039ccaaa5d774663d33414416b9641f5257",
+      "firefox": "157.0",
+      "runs": [
+        {
+          "pending": {
+            "cuts": {},
+            "raf_p95": 33.44,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 102
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 27
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 26
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 27
+          },
+          "post": {
+            "cuts": {},
+            "raf_p95": 33.64,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 34
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 32
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 25
+              }
+            ],
+            "wall_median": 20.0,
+            "wall_p95": 32
+          },
+          "pre": {
+            "cuts": {},
+            "raf_p95": 33.4,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 25
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 24
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 23
+              }
+            ],
+            "wall_median": 18.0,
+            "wall_p95": 24
+          }
+        }
+      ]
+    },
+    "grid-A": {
+      "bundle": "2b28ca9bae8d2a8561d9606a73768be4cbdcfd541d008b1ab2a271fb41f1bc77",
+      "firefox": "157.0",
+      "runs": [
+        {
+          "pending": {
+            "cuts": {},
+            "raf_p95": 33.54,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 54
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 48
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 37
+              }
+            ],
+            "wall_median": 21.5,
+            "wall_p95": 48
+          },
+          "post": {
+            "cuts": {},
+            "raf_p95": 33.32,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 32
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 24
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 23
+              }
+            ],
+            "wall_median": 18.0,
+            "wall_p95": 24
+          },
+          "pre": {
+            "cuts": {},
+            "raf_p95": 33.9,
+            "samples": 39,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 67
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 53
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 37
+              }
+            ],
+            "wall_median": 21,
+            "wall_p95": 53
+          }
+        }
+      ]
+    },
+    "grid-B": {
+      "bundle": "2b28ca9bae8d2a8561d9606a73768be4cbdcfd541d008b1ab2a271fb41f1bc77",
+      "firefox": "157.0",
+      "runs": [
+        {
+          "pending": {
+            "cuts": {},
+            "raf_p95": 33.3,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 31
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 25
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 25
+              }
+            ],
+            "wall_median": 19.0,
+            "wall_p95": 25
+          },
+          "post": {
+            "cuts": {},
+            "raf_p95": 33.38,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 23
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 23
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 22
+              }
+            ],
+            "wall_median": 20.0,
+            "wall_p95": 23
+          },
+          "pre": {
+            "cuts": {},
+            "raf_p95": 33.3,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 28
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 25
+              },
+              {
+                "cuts": {
+                  "accepted": 0,
+                  "candidate": 0,
+                  "candidates": 0,
+                  "collision": 0,
+                  "collisionChecks": 0,
+                  "drawing": 0,
+                  "geometry": 0,
+                  "hits": 0,
+                  "insert": 0,
+                  "insertChecks": 0,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "pairChecks": 0,
+                  "placement": 0
+                },
+                "ms": 23
+              }
+            ],
+            "wall_median": 18.0,
+            "wall_p95": 25
+          }
+        }
+      ]
+    },
+    "instrumented": {
+      "bundle": "e02af9d468f9618539bf760bc515115c32acc1f3f8ee3a1162ddafcf8a53069d",
+      "firefox": "157.0",
+      "runs": [
+        {
+          "pending": {
+            "cuts": {
+              "accepted": {
+                "median": 21.0,
+                "p95": 21
+              },
+              "candidate": {
+                "median": 8.0,
+                "p95": 13
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "drawing": {
+                "median": 0.0,
+                "p95": 2
+              },
+              "geometry": {
+                "median": 3.0,
+                "p95": 5
+              },
+              "placement": {
+                "median": 7.0,
+                "p95": 10
+              }
+            },
+            "raf_p95": 33.38,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 9,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 6,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 11
+                },
+                "ms": 29
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 14,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 3,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 8
+                },
+                "ms": 27
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 9,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 3,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 10
+                },
+                "ms": 24
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 27
+          },
+          "post": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 7.0,
+                "p95": 11
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 2
+              },
+              "geometry": {
+                "median": 3.0,
+                "p95": 4
+              },
+              "placement": {
+                "median": 6.0,
+                "p95": 8
+              }
+            },
+            "raf_p95": 33.32,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 11,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 3,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 9
+                },
+                "ms": 27
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 13,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 4,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 6
+                },
+                "ms": 27
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 8,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 3,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 8
+                },
+                "ms": 26
+              }
+            ],
+            "wall_median": 19.0,
+            "wall_p95": 27
+          },
+          "pre": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 7.0,
+                "p95": 14
+              },
+              "candidates": {
+                "median": 680.0,
+                "p95": 680
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 2
+              },
+              "geometry": {
+                "median": 4.0,
+                "p95": 8
+              },
+              "placement": {
+                "median": 7.0,
+                "p95": 12
+              }
+            },
+            "raf_p95": 33.52,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 11,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 7,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 11
+                },
+                "ms": 34
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 14,
+                  "candidates": 680,
+                  "drawing": 0,
+                  "geometry": 10,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 8
+                },
+                "ms": 34
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 14,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 7,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 8
+                },
+                "ms": 33
+              }
+            ],
+            "wall_median": 22.0,
+            "wall_p95": 34
+          }
+        },
+        {
+          "pending": {
+            "cuts": {
+              "accepted": {
+                "median": 21.0,
+                "p95": 21
+              },
+              "candidate": {
+                "median": 8.0,
+                "p95": 15
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 2
+              },
+              "geometry": {
+                "median": 4.0,
+                "p95": 12
+              },
+              "placement": {
+                "median": 7.0,
+                "p95": 15
+              }
+            },
+            "raf_p95": 33.42,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 20,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 15,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 9
+                },
+                "ms": 46
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 13,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 8,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 15
+                },
+                "ms": 40
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 11,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 5,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 18
+                },
+                "ms": 37
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 40
+          },
+          "post": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 7.0,
+                "p95": 9
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "drawing": {
+                "median": 0.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 3.0,
+                "p95": 5
+              },
+              "placement": {
+                "median": 7.0,
+                "p95": 11
+              }
+            },
+            "raf_p95": 33.36,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 15,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 4,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 11
+                },
+                "ms": 33
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 8,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 5,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 11
+                },
+                "ms": 25
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 7,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 3,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 10
+                },
+                "ms": 23
+              }
+            ],
+            "wall_median": 20.0,
+            "wall_p95": 25
+          },
+          "pre": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 8.0,
+                "p95": 12
+              },
+              "candidates": {
+                "median": 680.0,
+                "p95": 680
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 3.0,
+                "p95": 7
+              },
+              "placement": {
+                "median": 7.0,
+                "p95": 12
+              }
+            },
+            "raf_p95": 33.42,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 13,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 7,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 12
+                },
+                "ms": 38
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 7,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 7,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 13
+                },
+                "ms": 30
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 9,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 5,
+                  "nativeCount": 0,
+                  "nativeMeasure": 0,
+                  "placement": 8
+                },
+                "ms": 27
+              }
+            ],
+            "wall_median": 21.5,
+            "wall_p95": 30
+          }
+        }
+      ]
+    },
+    "native": {
+      "bundle": "e02af9d468f9618539bf760bc515115c32acc1f3f8ee3a1162ddafcf8a53069d",
+      "firefox": "157.0",
+      "runs": [
+        {
+          "pending": {
+            "cuts": {
+              "accepted": {
+                "median": 21.0,
+                "p95": 21
+              },
+              "candidate": {
+                "median": 10.0,
+                "p95": 18
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 4.0,
+                "p95": 11
+              },
+              "nativeCount": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "nativeMeasure": {
+                "median": 4.0,
+                "p95": 7
+              },
+              "placement": {
+                "median": 8.0,
+                "p95": 14
+              }
+            },
+            "raf_p95": 33.42,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 17,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 11,
+                  "nativeCount": 729,
+                  "nativeMeasure": 2,
+                  "placement": 22
+                },
+                "ms": 52
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 18,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 11,
+                  "nativeCount": 729,
+                  "nativeMeasure": 4,
+                  "placement": 7
+                },
+                "ms": 39
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 18,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 3,
+                  "nativeCount": 729,
+                  "nativeMeasure": 4,
+                  "placement": 9
+                },
+                "ms": 33
+              }
+            ],
+            "wall_median": 25.5,
+            "wall_p95": 39
+          },
+          "post": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 7.0,
+                "p95": 14
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 4.0,
+                "p95": 7
+              },
+              "nativeCount": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "nativeMeasure": {
+                "median": 4.0,
+                "p95": 7
+              },
+              "placement": {
+                "median": 8.0,
+                "p95": 12
+              }
+            },
+            "raf_p95": 33.56,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 17,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 10,
+                  "nativeCount": 729,
+                  "nativeMeasure": 4,
+                  "placement": 8
+                },
+                "ms": 39
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 14,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 4,
+                  "nativeCount": 729,
+                  "nativeMeasure": 4,
+                  "placement": 10
+                },
+                "ms": 31
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 7,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 4,
+                  "nativeCount": 729,
+                  "nativeMeasure": 5,
+                  "placement": 11
+                },
+                "ms": 29
+              }
+            ],
+            "wall_median": 23.0,
+            "wall_p95": 31
+          },
+          "pre": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 7.0,
+                "p95": 11
+              },
+              "candidates": {
+                "median": 680.0,
+                "p95": 680
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 3.5,
+                "p95": 5
+              },
+              "nativeCount": {
+                "median": 680.0,
+                "p95": 680
+              },
+              "nativeMeasure": {
+                "median": 4.0,
+                "p95": 6
+              },
+              "placement": {
+                "median": 7.0,
+                "p95": 13
+              }
+            },
+            "raf_p95": 33.38,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 11,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 5,
+                  "nativeCount": 680,
+                  "nativeMeasure": 0,
+                  "placement": 13
+                },
+                "ms": 34
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 9,
+                  "candidates": 680,
+                  "drawing": 0,
+                  "geometry": 3,
+                  "nativeCount": 680,
+                  "nativeMeasure": 4,
+                  "placement": 14
+                },
+                "ms": 28
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 7,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 9,
+                  "nativeCount": 680,
+                  "nativeMeasure": 6,
+                  "placement": 8
+                },
+                "ms": 27
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 28
+          }
+        },
+        {
+          "pending": {
+            "cuts": {
+              "accepted": {
+                "median": 21.0,
+                "p95": 21
+              },
+              "candidate": {
+                "median": 9.0,
+                "p95": 12
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 4.0,
+                "p95": 8
+              },
+              "nativeCount": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "nativeMeasure": {
+                "median": 4.0,
+                "p95": 7
+              },
+              "placement": {
+                "median": 8.0,
+                "p95": 16
+              }
+            },
+            "raf_p95": 33.4,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 9,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 4,
+                  "nativeCount": 729,
+                  "nativeMeasure": 6,
+                  "placement": 9
+                },
+                "ms": 35
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 9,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 4,
+                  "nativeCount": 729,
+                  "nativeMeasure": 4,
+                  "placement": 19
+                },
+                "ms": 34
+              },
+              {
+                "cuts": {
+                  "accepted": 21,
+                  "candidate": 10,
+                  "candidates": 729,
+                  "drawing": 1,
+                  "geometry": 3,
+                  "nativeCount": 729,
+                  "nativeMeasure": 5,
+                  "placement": 16
+                },
+                "ms": 31
+              }
+            ],
+            "wall_median": 23.0,
+            "wall_p95": 34
+          },
+          "post": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 8.0,
+                "p95": 11
+              },
+              "candidates": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "drawing": {
+                "median": 0.0,
+                "p95": 2
+              },
+              "geometry": {
+                "median": 4.0,
+                "p95": 6
+              },
+              "nativeCount": {
+                "median": 729.0,
+                "p95": 729
+              },
+              "nativeMeasure": {
+                "median": 4.0,
+                "p95": 8
+              },
+              "placement": {
+                "median": 9.0,
+                "p95": 19
+              }
+            },
+            "raf_p95": 33.48,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 9,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 4,
+                  "nativeCount": 729,
+                  "nativeMeasure": 10,
+                  "placement": 22
+                },
+                "ms": 36
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 8,
+                  "candidates": 729,
+                  "drawing": 0,
+                  "geometry": 3,
+                  "nativeCount": 729,
+                  "nativeMeasure": 5,
+                  "placement": 19
+                },
+                "ms": 34
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 10,
+                  "candidates": 729,
+                  "drawing": 2,
+                  "geometry": 5,
+                  "nativeCount": 729,
+                  "nativeMeasure": 6,
+                  "placement": 13
+                },
+                "ms": 33
+              }
+            ],
+            "wall_median": 23.0,
+            "wall_p95": 34
+          },
+          "pre": {
+            "cuts": {
+              "accepted": {
+                "median": 22.0,
+                "p95": 22
+              },
+              "candidate": {
+                "median": 7.0,
+                "p95": 21
+              },
+              "candidates": {
+                "median": 680.0,
+                "p95": 680
+              },
+              "drawing": {
+                "median": 1.0,
+                "p95": 1
+              },
+              "geometry": {
+                "median": 3.0,
+                "p95": 9
+              },
+              "nativeCount": {
+                "median": 680.0,
+                "p95": 680
+              },
+              "nativeMeasure": {
+                "median": 4.0,
+                "p95": 6
+              },
+              "placement": {
+                "median": 7.0,
+                "p95": 17
+              }
+            },
+            "raf_p95": 33.42,
+            "samples": 38,
+            "top_three": [
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 21,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 39,
+                  "nativeCount": 680,
+                  "nativeMeasure": 8,
+                  "placement": 26
+                },
+                "ms": 101
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 21,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 9,
+                  "nativeCount": 680,
+                  "nativeMeasure": 5,
+                  "placement": 17
+                },
+                "ms": 54
+              },
+              {
+                "cuts": {
+                  "accepted": 22,
+                  "candidate": 9,
+                  "candidates": 680,
+                  "drawing": 1,
+                  "geometry": 4,
+                  "nativeCount": 680,
+                  "nativeMeasure": 5,
+                  "placement": 14
+                },
+                "ms": 29
+              }
+            ],
+            "wall_median": 21.0,
+            "wall_p95": 54
+          }
+        }
+      ]
+    }
+  },
+  "visual": {
+    "192": {
+      "background": 9,
+      "hash": "",
+      "names": [
+        "PeerMarker",
+        "AlphaMarker"
+      ],
+      "rgba": "0ce14d406115968410e36516e1174a970b2d362d0872c22c5f7a7d4154a2b5b4"
+    },
+    "768": {
+      "background": 19,
+      "hash": "",
+      "names": [
+        "PeerMarker",
+        "AlphaMarker"
+      ],
+      "rgba": "c12123db9f7a8ffb2e959aaa22363a88fbd3b92915b079a3d25b24879698d9b5"
+    }
+  }
+}
