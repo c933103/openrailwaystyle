@@ -12,7 +12,7 @@ import {MAPLIBRE_BACKPORT, MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS} from '../styles/m
 import {BROWSER_LIBRARIES} from './browser-libraries.mjs';
 import {buildAtlas3Text} from '../tests/fixtures/atlas3-maplibre.mjs';
 import {buildAtlas5Text} from '../tests/fixtures/atlas5-maplibre.mjs';
-import {restoreAtlas7,restoreAtlas9,restoreAtlas10,restoreAtlas11} from '../tests/fixtures/maplibre-historical.mjs';
+import {restoreAtlas7,restoreAtlas9,restoreAtlas10,restoreAtlas11,restoreOwnershipOnly} from '../tests/fixtures/maplibre-historical.mjs';
 
 // Exercise the public attribution control with inert local markup. No event
 // handler is invoked. Assert the DOM before and after a real style reload.
@@ -123,11 +123,11 @@ try {
       if(mode==='previous-patched-cache'&&library.sourceSha256){
         // atlas.3 includes the attribution and worker repairs plus the
         // atlas.3 Mongolian shaping span and hooks. Rebuild its exact
-        // bytes from the upstream distribution and the current atlas.4
-        // distribution (fixtures/atlas3-maplibre.mjs) and verify the
-        // fixture before browser startup.
+        // bytes using the pinned pre-ACK parser; the current parser
+        // would incorrectly copy modern readback logic into atlas.3.
+        // Verify the unchanged historical digest before browser startup.
         const current=await readFile(new URL(`../styles/${library.target}`,import.meta.url),'utf8');
-        bytes=Buffer.from(buildAtlas3Text(bytes.toString('utf8'),current));
+        bytes=Buffer.from(buildAtlas3Text(bytes.toString('utf8'),restoreOwnershipOnly(current).toString('utf8')));
         assert.equal(createHash('sha256').update(bytes).digest('hex'),MAPLIBRE_BACKPORT.previousSha256,'previous cache fixture must be exact atlas.3');
       }
       if(historical&&library.sourceSha256){
