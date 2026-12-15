@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261215-maplibre-geojson-owner';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261215-curated-station-ingress';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
