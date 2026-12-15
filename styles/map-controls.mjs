@@ -1014,6 +1014,13 @@ function deferHiddenWorkerLayers(source) {
   }
   return source;
 }
+// For mutable GeoJSON, ownership must survive both worker and renderer completion.
+export const MAPLIBRE_GEOJSON_OWNERSHIP_EDITS = Object.freeze([
+  ["loadTile(t){return e._(this,void 0,void 0,(function*(){const{uid:e}=t,i=new s(t);i.abort=new AbortController;try{const s=this.loadVectorTile(t);if(!s)return null;const{vectorTile:r,rawData:o}=s;i.vectorTile=r,this.tileState.markLoaded(e,i);const n={rawData:o};this.tileState.setParsing(e,n);try{return yield this._parseWorkerTile(i,t,n)}finally{this.tileState.clearParsing(e);}}catch(t){throw i.status=\"done\",this.tileState.markLoaded(e,i),t}}))}",
+   "loadTile(t){return e._(this,void 0,void 0,(function*(){const{uid:e}=t,i=new s(t);i.abort=new AbortController;let attached=false;try{const s=this.loadVectorTile(t);if(!s)return null;const{vectorTile:r,rawData:o}=s;i.vectorTile=r,this.tileState.markLoaded(e,i);attached=true;const n={rawData:o};this.tileState.setParsing(e,n);try{return yield this._parseWorkerTile(i,t,n)}finally{if(this.tileState.parsing[e]===n)this.tileState.clearParsing(e);}}catch(t){i.status=\"done\";if(!attached||this.tileState.getLoaded(e)===i)this.tileState.markLoaded(e,i);throw t}}))}"],
+  ["e.abortController=new AbortController;const o=yield this.actor.sendAsync({type:t,data:i},e.abortController);delete e.abortController,e.unloadVectorData(),e.aborted||e.loadVectorData(o,this.map.painter,\"RT\"===t);",
+   "const atlasGeoOwner=new AbortController;e.abortController=atlasGeoOwner;let o;try{o=yield this.actor.sendAsync({type:t,data:i},atlasGeoOwner)}catch(atlasErr){if(e.abortController!==atlasGeoOwner||e.aborted||this._removed)return{atlasObsolete:true};delete e.abortController;throw atlasErr}if(e.abortController!==atlasGeoOwner||e.aborted||this._removed)return{atlasObsolete:true};delete e.abortController;e.unloadVectorData(),e.loadVectorData(o,this.map.painter,\"RT\"===t);"]
+]);
 export const MAPLIBRE_BACKPORT = Object.freeze({
   upstreamSha256: '45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb',
   previousSha256: 'a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed',
@@ -1028,14 +1035,28 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   atlas9Sha256: '222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c',
   atlas10Sha256: 'bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86',
   atlas10Target: 'vendor/maplibre-gl-5.24.0-atlas.10.js',
-  sha256: '0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.11.js',
+  atlas11Sha256: '0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d',
+  atlas11Target: 'vendor/maplibre-gl-5.24.0-atlas.11.js',
+  sha256: '753b7709977e238e5ed110fa990914dda719a901c713a15dc0269241d867e14d',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.12.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
+  const repairGeoJsonOwnership = async atlas11 => {
+    if (await digest(atlas11) !== MAPLIBRE_BACKPORT.atlas11Sha256) throw new Error('Unexpected MapLibre output (atlas.11 intermediate)');
+    let source = new TextDecoder('utf-8', {fatal:true}).decode(atlas11);
+    for (const [before, after] of MAPLIBRE_GEOJSON_OWNERSHIP_EDITS) {
+      if (source.split(before).length !== 2) throw new Error('Unexpected MapLibre GeoJSON ownership code');
+      source = source.replace(before, () => after);
+    }
+    const out = new TextEncoder().encode(source);
+    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
+    return out;
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas11Sha256) return repairGeoJsonOwnership(bytes);
   const repairUtf8 = async atlas10 => {
     if (await digest(atlas10) !== MAPLIBRE_BACKPORT.atlas10Sha256) throw new Error('Unexpected MapLibre output (atlas.10 intermediate)');
     const source = new TextDecoder('utf-8', {fatal:true}).decode(atlas10);
@@ -1045,8 +1066,7 @@ export async function backportMapLibre524(bytes, subtle) {
     const fixed = 'r=((i-55296)<<10)+(r-56320)+65536,i=null';
     if (source.split(bad).length !== 2) throw new Error('Unexpected MapLibre bundled UTF-8 writer');
     const out = new TextEncoder().encode(source.replace(bad, fixed));
-    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
-    return out;
+    return repairGeoJsonOwnership(out);
   };
   if (inputHash === MAPLIBRE_BACKPORT.atlas10Sha256) return repairUtf8(bytes);
   const finish = async atlas9 => {
