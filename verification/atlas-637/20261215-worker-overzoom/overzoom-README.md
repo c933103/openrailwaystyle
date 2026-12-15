@@ -1,0 +1,9 @@
+# MapLibre worker vector overscaling: exact Unicode query regression
+
+Chromium 156 SwiftShader; local-only version-2 MVT, eight points; provider traffic blocked and none attempted. Generate the uncorrupted fixture with the exact main `styles/pbf-utf8.mjs` helper from deb274714609d338b3bbb2d468ee7b58bb361fee placed at `main/styles/pbf-utf8.mjs` beside the test. Set ATLAS_PROJECT to an Atlas checkout with npm dependencies and ATLAS_BROWSER to the Chromium executable. Rebuild `glyph-candidate.js` using `make-vendor-control.py` in the previous packet (77b0be2f33524d589c9eaecfd9fd6edbaa1641c8).
+
+Run `node worker-overzoom.cjs STOCK stock` to characterize the exact old behavior, `node worker-overzoom.cjs STOCK candidate` to verify the test fails on old bytes, and `node worker-overzoom.cjs PATCHED candidate` to enforce exact preservation. Browser logs are compacted by removing JSON whitespace only.
+
+Both vendors read the original canonical z0 tile correctly. With experimental worker overscaling enabled, the browser obtains all tiles from that same z0 endpoint and produces canonical z3 tiles inside the worker. Old bytes corrupt four of eight names in both source and rendered feature queries; corrected bytes preserve all eight. Both modes preserve all point IDs, properties besides the name, and screen placement within 1.5 CSS px. Explicit U+FFFD and Mongolian controls survive; this does not test unpaired UTF-16 replacement behavior. The experimental map option was not found in current Atlas application source; this is a packaged renderer regression, not evidence that production activates it. The separate Atlas GeoJSON corruption does not require that option.
+
+Firefox browser startup was not verified in this harness. No production integration, visual shaping fix, renderer version change, or rollout in this packet.
