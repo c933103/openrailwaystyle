@@ -1021,6 +1021,15 @@ export const MAPLIBRE_GEOJSON_OWNERSHIP_EDITS = Object.freeze([
   ["e.abortController=new AbortController;const o=yield this.actor.sendAsync({type:t,data:i},e.abortController);delete e.abortController,e.unloadVectorData(),e.aborted||e.loadVectorData(o,this.map.painter,\"RT\"===t);",
    "const atlasGeoOwner=new AbortController;e.abortController=atlasGeoOwner;let o;try{o=yield this.actor.sendAsync({type:t,data:i},atlasGeoOwner)}catch(atlasErr){if(e.abortController!==atlasGeoOwner||e.aborted||this._removed)return{atlasObsolete:true};delete e.abortController;throw atlasErr}if(e.abortController!==atlasGeoOwner||e.aborted||this._removed)return{atlasObsolete:true};delete e.abortController;e.unloadVectorData(),e.loadVectorData(o,this.map.painter,\"RT\"===t);"]
 ]);
+// A worker reply is not an acknowledgement: it may lose renderer ownership.
+// Use one serial per worker scope and record acceptance on the source that
+// actually installed the bytes. Weak keys avoid retaining removed tiles.
+export const MAPLIBRE_GEOJSON_RAW_EDITS = Object.freeze([
+  ["class p{constructor(e,t,i,s=f){", "let atlasGeoRawSerial=0;class p{constructor(e,t,i,s=f){"],
+  ["_parseWorkerTile(t,i,s){return e._(this,void 0,void 0,(function*(){this._atlasPendingRaw||(this._atlasPendingRaw=new WeakMap);s&&this._atlasPendingRaw.set(t,s);const n=this._atlasPendingRaw.get(t);let r=yield t.parse(t.vectorTile,this.layerIndex,this.availableImages,this.actor,i.subdivisionGranularity);if(n){const{rawData:i}=n;r=e.e({rawTileData:i.slice(0),encoding:\"mvt\"},r);this._atlasPendingRaw.delete(t);}return r}))}", "_parseWorkerTile(t,i,s){return e._(this,void 0,void 0,(function*(){this._atlasPendingRaw||(this._atlasPendingRaw=new WeakMap);s&&this._atlasPendingRaw.set(t,s);const n=this._atlasPendingRaw.get(t);const token=t.atlasRawToken??(t.atlasRawToken=++atlasGeoRawSerial);let r=yield t.parse(t.vectorTile,this.layerIndex,this.availableImages,this.actor,i.subdivisionGranularity);r.atlasRawToken=token;if(i.atlasRawToken!==token){const raw=n?n.rawData.slice(0):h(t.vectorTile).rawData;r=e.e({rawTileData:raw,encoding:\"mvt\"},r);}if(this._atlasPendingRaw.get(t)===n)this._atlasPendingRaw.delete(t);return r}))}"],
+  ["const atlasGeoOwner=new AbortController;", "this._atlasAcceptedRaw||(this._atlasAcceptedRaw=new WeakMap);const accepted=this._atlasAcceptedRaw.get(e);i.atlasRawToken=e.latestRawTileData?accepted:undefined;const atlasGeoOwner=new AbortController;"],
+  ["e.unloadVectorData(),e.loadVectorData(o,this.map.painter,\"RT\"===t);", "e.unloadVectorData();if(!o||o.atlasRawToken!==i.atlasRawToken){e.latestRawTileData=undefined;e.latestEncoding=undefined;}e.loadVectorData(o,this.map.painter,\"RT\"===t);if(o?.rawTileData||o?.atlasRawToken===i.atlasRawToken&&e.latestRawTileData)this._atlasAcceptedRaw.set(e,o.atlasRawToken);else this._atlasAcceptedRaw.delete(e);"]
+]);
 export const MAPLIBRE_BACKPORT = Object.freeze({
   upstreamSha256: '45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb',
   previousSha256: 'a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed',
@@ -1037,7 +1046,7 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   atlas10Target: 'vendor/maplibre-gl-5.24.0-atlas.10.js',
   atlas11Sha256: '0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d',
   atlas11Target: 'vendor/maplibre-gl-5.24.0-atlas.11.js',
-  sha256: '753b7709977e238e5ed110fa990914dda719a901c713a15dc0269241d867e14d',
+  sha256: '2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c',
   target: 'vendor/maplibre-gl-5.24.0-atlas.12.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
@@ -1048,7 +1057,7 @@ export async function backportMapLibre524(bytes, subtle) {
   const repairGeoJsonOwnership = async atlas11 => {
     if (await digest(atlas11) !== MAPLIBRE_BACKPORT.atlas11Sha256) throw new Error('Unexpected MapLibre output (atlas.11 intermediate)');
     let source = new TextDecoder('utf-8', {fatal:true}).decode(atlas11);
-    for (const [before, after] of MAPLIBRE_GEOJSON_OWNERSHIP_EDITS) {
+    for (const [before, after] of [...MAPLIBRE_GEOJSON_OWNERSHIP_EDITS, ...MAPLIBRE_GEOJSON_RAW_EDITS]) {
       if (source.split(before).length !== 2) throw new Error('Unexpected MapLibre GeoJSON ownership code');
       source = source.replace(before, () => after);
     }
