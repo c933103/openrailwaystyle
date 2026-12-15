@@ -177,11 +177,29 @@ try {
           headers:{'content-type':asset.target.endsWith('.css')?'text/css':'application/javascript'}}));
       }
     },{base,assets,mode,historicalCacheName:historical?.name});
-    await page.route(url=>targets.has(url.href),route=>{blocked.push(route.request().url());return route.abort('blockedbyclient');});
+    // Force one valid arrival order: the common PMTiles error reaches the UI
+    // before the renderer stylesheet's fallback starts hashing.
+    let releaseCss;
+    const cssGate=mode==='tampered-atlas10-cache'?new Promise(resolve=>{releaseCss=resolve;}):null;
+    await page.route(url=>targets.has(url.href),async route=>{
+      const url=route.request().url();
+      blocked.push(url);
+      if(cssGate&&url.endsWith('.css'))await cssGate;
+      return route.abort('blockedbyclient');
+    });
     await page.goto(base+'?language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#5/30/114',{waitUntil:'domcontentloaded'});
     if(readyModes.has(mode))await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
     else await page.waitForFunction(()=>document.getElementById('map-status').textContent.includes('Map libraries could not load'),null,{timeout:10000});
-    await page.waitForFunction(()=>window.__legacyPending===0);
+    if(cssGate){
+      try {
+        await page.waitForFunction(()=>window.__legacyDigests.length===2&&window.__legacyPending===0);
+      } finally { releaseCss(); }
+    }
+    // An idle digest counter can mean the stylesheet has not started, not
+    // that all three fallbacks have finished. For tampered entries, require
+    // the actual rejection evidence before inspecting the page.
+    const expectedTamperedDigests=mode.startsWith('tampered-')?assets.length:0;
+    await page.waitForFunction(expected=>window.__legacyPending===0&&window.__legacyDigests.length>=expected,expectedTamperedDigests);
     const actual=await page.evaluate(()=>{
       const link=document.getElementById('maplibre-css'),fallback=link.nextElementSibling;
       return {ready:document.body.dataset.mapReady==='true',version:window.maplibregl?.getVersion(),
@@ -202,7 +220,7 @@ try {
         [expectedSource(row),expectedSource(row),...(mode==='atlas10-cache'?[]:[MAPLIBRE_BACKPORT.atlas9Sha256]),MAPLIBRE_BACKPORT.atlas10Sha256,row.sha256]:[row.sha256]).sort());
     }else{
       assert.equal(actual.ready,false);assert.equal(actual.blobScripts,0);assert.equal(actual.recoveredCss,false);
-      assert.equal(actual.digests.length,mode.startsWith('tampered-')?3:0);
+      assert.equal(actual.digests.length,expectedTamperedDigests,mode);
       assert.ok(actual.digests.every(row=>!assets.some(asset=>(asset.sourceSha256||asset.sha256)===row.sha256)));
     }
     const attribution=actual.ready?await checkAttribution(page):null;
