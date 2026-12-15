@@ -1,0 +1,478 @@
+{
+  "SC": [
+    {
+      "arm": "baseline",
+      "ink": [
+        412,
+        412,
+        412,
+        706,
+        706,
+        706,
+        1743
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "previewRequests": 0
+    },
+    {
+      "arm": "preview",
+      "ink": [
+        761,
+        664,
+        761,
+        708,
+        659,
+        708,
+        1697
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "bare-first",
+      "ink": [
+        412,
+        664,
+        412,
+        706,
+        659,
+        706,
+        1743
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        4,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "pair-first",
+      "ink": [
+        412,
+        664,
+        412,
+        706,
+        659,
+        706,
+        1743
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        2,
+        5,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "reject",
+      "ink": [
+        412,
+        412,
+        412,
+        706,
+        706,
+        706,
+        1743
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "delay",
+      "ink": [
+        412,
+        664,
+        412,
+        706,
+        659,
+        706,
+        1743
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "collision-off",
+      "ink": [
+        412,
+        412,
+        412,
+        706,
+        706,
+        706,
+        141
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "previewRequests": 0
+    },
+    {
+      "arm": "collision-on",
+      "ink": [
+        412,
+        664,
+        412,
+        706,
+        659,
+        706,
+        181
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "previewRequests": 1
+    }
+  ],
+  "TC": [
+    {
+      "arm": "baseline",
+      "ink": [
+        412,
+        412,
+        412,
+        706,
+        706,
+        706,
+        1783
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "previewRequests": 0
+    },
+    {
+      "arm": "preview",
+      "ink": [
+        664,
+        664,
+        664,
+        708,
+        659,
+        708,
+        1745
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "bare-first",
+      "ink": [
+        412,
+        664,
+        412,
+        706,
+        659,
+        706,
+        1783
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        4,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "pair-first",
+      "ink": [
+        412,
+        664,
+        412,
+        706,
+        659,
+        706,
+        1783
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        2,
+        5,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "reject",
+      "ink": [
+        412,
+        412,
+        412,
+        706,
+        706,
+        706,
+        1783
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "delay",
+      "ink": [
+        412,
+        664,
+        412,
+        706,
+        659,
+        706,
+        1783
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "previewRequests": 1
+    },
+    {
+      "arm": "collision-off",
+      "ink": [
+        412,
+        412,
+        412,
+        706,
+        706,
+        706,
+        141
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "previewRequests": 0
+    },
+    {
+      "arm": "collision-on",
+      "ink": [
+        412,
+        664,
+        412,
+        706,
+        659,
+        706,
+        181
+      ],
+      "renderedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "warmedIds": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "previewRequests": 1
+    }
+  ]
+}
