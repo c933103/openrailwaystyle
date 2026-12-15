@@ -20,6 +20,13 @@ const geoJsonOwnerReversals = [
     "e.abortController=new AbortController;const o=yield this.actor.sendAsync({type:t,data:i},e.abortController);delete e.abortController,e.unloadVectorData(),e.aborted||e.loadVectorData(o,this.map.painter,\"RT\"===t);"
   ]
 ];
+// Independent fixed pre-ACK version, pinned to the exact draft that lost lookup data.
+const geoJsonRawReversals = [
+  ["e.unloadVectorData();if(!o||o.atlasRawToken!==i.atlasRawToken){e.latestRawTileData=undefined;e.latestEncoding=undefined;}e.loadVectorData(o,this.map.painter,\"RT\"===t);if(o?.rawTileData||o?.atlasRawToken===i.atlasRawToken&&e.latestRawTileData)this._atlasAcceptedRaw.set(e,o.atlasRawToken);else this._atlasAcceptedRaw.delete(e);", "e.unloadVectorData(),e.loadVectorData(o,this.map.painter,\"RT\"===t);"],
+  ["this._atlasAcceptedRaw||(this._atlasAcceptedRaw=new WeakMap);const accepted=this._atlasAcceptedRaw.get(e);i.atlasRawToken=e.latestRawTileData?accepted:undefined;const atlasGeoOwner=new AbortController;", "const atlasGeoOwner=new AbortController;"],
+  ["_parseWorkerTile(t,i,s){return e._(this,void 0,void 0,(function*(){this._atlasPendingRaw||(this._atlasPendingRaw=new WeakMap);s&&this._atlasPendingRaw.set(t,s);const n=this._atlasPendingRaw.get(t);const token=t.atlasRawToken??(t.atlasRawToken=++atlasGeoRawSerial);let r=yield t.parse(t.vectorTile,this.layerIndex,this.availableImages,this.actor,i.subdivisionGranularity);r.atlasRawToken=token;if(i.atlasRawToken!==token){const raw=n?n.rawData.slice(0):h(t.vectorTile).rawData;r=e.e({rawTileData:raw,encoding:\"mvt\"},r);}if(this._atlasPendingRaw.get(t)===n)this._atlasPendingRaw.delete(t);return r}))}", "_parseWorkerTile(t,i,s){return e._(this,void 0,void 0,(function*(){this._atlasPendingRaw||(this._atlasPendingRaw=new WeakMap);s&&this._atlasPendingRaw.set(t,s);const n=this._atlasPendingRaw.get(t);let r=yield t.parse(t.vectorTile,this.layerIndex,this.availableImages,this.actor,i.subdivisionGranularity);if(n){const{rawData:i}=n;r=e.e({rawTileData:i.slice(0),encoding:\"mvt\"},r);this._atlasPendingRaw.delete(t);}return r}))}"],
+  ["let atlasGeoRawSerial=0;class p{constructor(e,t,i,s=f){", "class p{constructor(e,t,i,s=f){"]
+];
 function replaceOnce(text, from, to) {
   assert.equal(text.split(from).length, 2, 'exactly one historical edit point');
   return text.replace(from, () => to);
@@ -28,8 +35,12 @@ function pin(bytes, expected) {
   assert.equal(createHash('sha256').update(bytes).digest('hex'), expected);
   return bytes;
 }
+export function restoreOwnershipOnly(current) {
+  const text = geoJsonRawReversals.reduce((bytes,[from,to])=>replaceOnce(bytes,from,to),Buffer.from(current).toString('utf8'));
+  return pin(Buffer.from(text), '753b7709977e238e5ed110fa990914dda719a901c713a15dc0269241d867e14d');
+}
 export function restoreAtlas11(current) {
-  const text = geoJsonOwnerReversals.reduce((bytes,[from,to])=>replaceOnce(bytes,from,to),Buffer.from(current).toString('utf8'));
+  const text = geoJsonOwnerReversals.reduce((bytes,[from,to])=>replaceOnce(bytes,from,to),restoreOwnershipOnly(current).toString('utf8'));
   return pin(Buffer.from(text),'0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d');
 }
 export function restoreAtlas10(current) {

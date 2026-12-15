@@ -34,6 +34,8 @@ export async function verifyMapLibreBackportSource(root = 'node_modules/maplibre
     ['src/source/vector_tile_worker_source.ts', 'abf4253185c46ed604b46d6ffc7e499a2997d091a3a848e8b5d942b1047d30ef'],
     ['src/style/style.ts', 'd7c145463897f3a07cb379c5d29df18c2793ffa359eccf70ee8b03e7f83816d8'],
     ['src/ui/map.ts', '796a5bb616f87ee26de1241c5375db0569a6a5ce0122954e16ce1c11c574763e'],
+    ['src/tile/tile.ts', 'e40cf65d5ff780cc1cbd043196c8e5487814c31268f4fd3386befb0778aa6aab'],
+    ['src/source/vector_tile_overzoomed.ts', '44fe65749c92fe0f47e1c95d7bd88da115e62b8f65827649a8a78022fb3af136'],
     ['src/tile/tile_manager.ts', '85eb7378a8e127d8d99c931899c2c87a49dd388f0c538ff74647a2972ee326ce'],
     ['src/util/ajax.ts', '6218f2bebd558afd5ae92b256a44bbdc5428be0b55d203f4882a32e5a08aa557'],
   ];

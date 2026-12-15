@@ -3,10 +3,12 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {createHash,webcrypto} from 'node:crypto';
 import {MAPLIBRE_BACKPORT,MAPLIBRE_GEOJSON_OWNERSHIP_EDITS,backportMapLibre524} from '../styles/map-controls.mjs';
+import {restoreOwnershipOnly} from './fixtures/maplibre-historical.mjs';
 const bytes = await readFile(new URL('../node_modules/maplibre-gl/dist/maplibre-gl.js', import.meta.url));
 const deployed = Buffer.from(await backportMapLibre524(bytes, webcrypto.subtle)).toString('utf8');
 const hash=s=>createHash('sha256').update(s).digest('hex');
-let source=deployed;
+const ownershipOnly=restoreOwnershipOnly(deployed).toString('utf8');
+let source=ownershipOnly;
 for(const [before,after] of MAPLIBRE_GEOJSON_OWNERSHIP_EDITS){
  assert.equal(source.split(after).length,2);
  source=source.replace(after,()=>before);
@@ -20,7 +22,7 @@ assert.ok(start>0&&source.indexOf(begin,start+1)===-1);
 const end=source.indexOf('abortTile(t){',start);
 const methods=source.slice(start,end);
 const patched=methods.replace(oldWorker,()=>newWorker);
-assert.ok(deployed.includes(patched));
+assert.ok(ownershipOnly.includes(patched));
 const reload=[...source.matchAll(/reloadTile\([te]\)\{[^{}]+this\._reloadLoadedTile\([te]\)[^{}]+\}/g)].find(m=>m[0].includes('this.loadTile('))?.[0];
 assert.ok(reload);
 const e={e:Object.assign,_:(self,_args,_promise,generator)=>new Promise((resolve,reject)=>{

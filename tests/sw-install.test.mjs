@@ -1,4 +1,4 @@
-import {restoreAtlas9,restoreAtlas10,restoreAtlas11} from './fixtures/maplibre-historical.mjs';
+import {restoreAtlas9,restoreAtlas10,restoreAtlas11,restoreOwnershipOnly} from './fixtures/maplibre-historical.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -22,6 +22,7 @@ const legacyDistributions=new Map(BROWSER_LIBRARIES.map(library=>[
 
 const patchedMapLibre=Buffer.from(await backportMapLibre524(
   legacyDistributions.get('https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js').body,webcrypto.subtle));
+const ownershipOnlyMapLibre=restoreOwnershipOnly(patchedMapLibre);
 const previousMapLibre=Buffer.from(legacyDistributions.get('https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js').body.toString('utf8')
   .replace('of e.attributes)d.isPossiblyDangerous','of Array.from(e.attributes))d.isPossiblyDangerous').replace('//# sourceMappingURL=maplibre-gl.js.map\n',''));
 // atlas.2 = atlas.1 plus the GeoJSON worker repair the current backport
@@ -30,12 +31,12 @@ const workerMethod=text=>{
   const matches=[...text.matchAll(/_parseWorkerTile\(t,i,s\)\{return e\._\(this,void 0,void 0,\(function\*\(\)\{[\s\S]*?return r\}\)\)\}/g)].filter(match=>match[0].includes('encoding:"mvt"'));
   assert.equal(matches.length,1);return matches[0][0];
 };
-const priorMapLibre=Buffer.from(previousMapLibre.toString('utf8').replace(workerMethod(previousMapLibre.toString('utf8')),workerMethod(patchedMapLibre.toString('utf8'))));
+const priorMapLibre=Buffer.from(previousMapLibre.toString('utf8').replace(workerMethod(previousMapLibre.toString('utf8')),workerMethod(ownershipOnlyMapLibre.toString('utf8'))));
 // atlas.3 = atlas.2 plus the Mongolian shaping span and hooks
 // (fixtures/atlas3-maplibre.mjs, pinned by the backport test).
 const atlas3MapLibre=Buffer.from(buildAtlas3Text(
   legacyDistributions.get('https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js').body.toString('utf8'),
-  patchedMapLibre.toString('utf8')));
+  ownershipOnlyMapLibre.toString('utf8')));
 
 // Installing workers have a small network concurrency budget. A fetch resolves
 // at headers, but its slot is only released when the response body is consumed.

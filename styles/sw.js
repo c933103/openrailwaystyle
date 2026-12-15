@@ -33,7 +33,7 @@ const LEGACY_LIBRARIES = {
 // compatible, so future requests to either old JS URL receive verified fixed
 // bytes. Do not migrate original executable JS into the replacement cache.
 const MAPLIBRE_PATCHED = new URL('vendor/maplibre-gl-5.24.0-atlas.12.js', self.registration.scope).href;
-const MAPLIBRE_PATCHED_SHA256 = '753b7709977e238e5ed110fa990914dda719a901c713a15dc0269241d867e14d';
+const MAPLIBRE_PATCHED_SHA256 = '2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c';
 const MAPLIBRE_PREVIOUS = new URL('vendor/maplibre-gl-5.24.0-atlas.6.js', self.registration.scope).href;
 const MAPLIBRE_PREVIOUS_SHA256 = '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70';
 const MAPLIBRE_ATLAS5 = new URL('vendor/maplibre-gl-5.24.0-atlas.5.js', self.registration.scope).href;
