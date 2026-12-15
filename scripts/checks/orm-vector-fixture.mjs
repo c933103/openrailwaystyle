@@ -1,3 +1,5 @@
+// Share the production string writer so rare-Han test data is not corrupted before it enters the renderer.
+import '../../styles/pbf-utf8.mjs';
 import vtpbf from 'vt-pbf';
 
 // Browser fixtures must support the provider's direct XYZ contract as well as
