@@ -10,6 +10,16 @@ const workerReversals = [
  ['if(t.every(x=>x.layout?.visibility==="none"))continue;const i=t.map((x=>{if(this._layers[x.id])return this._layers[x.id];const y=this._layers[x.id]=e.bT(x,s);y._featureFilter=e.ah(y.filter,s);return y;})),s=i[0];if(s.isHidden())continue;',
   'const i=t.map((e=>this._layers[e.id])),s=i[0];if(s.isHidden())continue;'],
 ];
+const geoJsonOwnerReversals = [
+  [
+    "loadTile(t){return e._(this,void 0,void 0,(function*(){const{uid:e}=t,i=new s(t);i.abort=new AbortController;let attached=false;try{const s=this.loadVectorTile(t);if(!s)return null;const{vectorTile:r,rawData:o}=s;i.vectorTile=r,this.tileState.markLoaded(e,i);attached=true;const n={rawData:o};this.tileState.setParsing(e,n);try{return yield this._parseWorkerTile(i,t,n)}finally{if(this.tileState.parsing[e]===n)this.tileState.clearParsing(e);}}catch(t){i.status=\"done\";if(!attached||this.tileState.getLoaded(e)===i)this.tileState.markLoaded(e,i);throw t}}))}",
+    "loadTile(t){return e._(this,void 0,void 0,(function*(){const{uid:e}=t,i=new s(t);i.abort=new AbortController;try{const s=this.loadVectorTile(t);if(!s)return null;const{vectorTile:r,rawData:o}=s;i.vectorTile=r,this.tileState.markLoaded(e,i);const n={rawData:o};this.tileState.setParsing(e,n);try{return yield this._parseWorkerTile(i,t,n)}finally{this.tileState.clearParsing(e);}}catch(t){throw i.status=\"done\",this.tileState.markLoaded(e,i),t}}))}"
+  ],
+  [
+    "const atlasGeoOwner=new AbortController;e.abortController=atlasGeoOwner;let o;try{o=yield this.actor.sendAsync({type:t,data:i},atlasGeoOwner)}catch(atlasErr){if(e.abortController!==atlasGeoOwner||e.aborted||this._removed)return{atlasObsolete:true};delete e.abortController;throw atlasErr}if(e.abortController!==atlasGeoOwner||e.aborted||this._removed)return{atlasObsolete:true};delete e.abortController;e.unloadVectorData(),e.loadVectorData(o,this.map.painter,\"RT\"===t);",
+    "e.abortController=new AbortController;const o=yield this.actor.sendAsync({type:t,data:i},e.abortController);delete e.abortController,e.unloadVectorData(),e.aborted||e.loadVectorData(o,this.map.painter,\"RT\"===t);"
+  ]
+];
 function replaceOnce(text, from, to) {
   assert.equal(text.split(from).length, 2, 'exactly one historical edit point');
   return text.replace(from, () => to);
@@ -18,19 +28,23 @@ function pin(bytes, expected) {
   assert.equal(createHash('sha256').update(bytes).digest('hex'), expected);
   return bytes;
 }
-export function restoreAtlas10(atlas11) {
-  const text = replaceOnce(Buffer.from(atlas11).toString('utf8'),
+export function restoreAtlas11(current) {
+  const text = geoJsonOwnerReversals.reduce((bytes,[from,to])=>replaceOnce(bytes,from,to),Buffer.from(current).toString('utf8'));
+  return pin(Buffer.from(text),'0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d');
+}
+export function restoreAtlas10(current) {
+  const text = replaceOnce(restoreAtlas11(current).toString('utf8'),
     'r=((i-55296)<<10)+(r-56320)+65536,i=null',
     'r=i-55296<<10|r-56320|65536,i=null');
   return pin(Buffer.from(text), 'bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86');
 }
-export function restoreAtlas9(atlas11) {
-  const atlas10 = restoreAtlas10(atlas11);
+export function restoreAtlas9(current) {
+  const atlas10 = restoreAtlas10(current);
   const text = workerReversals.reduce((source, [from,to]) => replaceOnce(source, from, to), Buffer.from(atlas10).toString('utf8'));
   return pin(Buffer.from(text),'222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c');
 }
-export function restoreAtlas7(atlas10) {
-  const text=replaceOnce(restoreAtlas9(atlas10).toString('utf8'),
+export function restoreAtlas7(current) {
+  const text=replaceOnce(restoreAtlas9(current).toString('utf8'),
     'Math.acos(Math.max(-1,Math.min(1,t*n+e*r)));return -e*n+t*r>0?o:-o',
     'Math.acos(t*n+e*r);return -e*n+t*r>0?o:-o');
   return pin(Buffer.from(text),'270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038');

@@ -29,6 +29,7 @@ export async function verifyMapLibreBackportSource(root = 'node_modules/maplibre
 
   const demandSources = [
     ['src/style/style_layer_index.ts', '8a33791b2c122a7fc6cd06e77a30d33f87e2a5d8c9ef7b9731cb6ba69be2b1d2'],
+    ['src/source/geojson_source.ts', 'e99e3802e6c58e25a41a332e28b7e27aa35d39f3a4bbcea805bbc495e776ef3b'],
     ['src/source/vector_tile_source.ts', '56c194decefe9278c8ad7d12529ce505b06730ee7ce79d83c4ad17b8a64966e5'],
     ['src/source/vector_tile_worker_source.ts', 'abf4253185c46ed604b46d6ffc7e499a2997d091a3a848e8b5d942b1047d30ef'],
     ['src/style/style.ts', 'd7c145463897f3a07cb379c5d29df18c2793ffa359eccf70ee8b03e7f83816d8'],
