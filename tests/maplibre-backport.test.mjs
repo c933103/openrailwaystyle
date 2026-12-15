@@ -8,7 +8,7 @@ import {MAPLIBRE_BACKPORT,MAPLIBRE_MONGOLIAN_EDITS,MAPLIBRE_SYMBOL_FADE_RELEASE_
 import {verifyMapLibreBackportSource} from '../scripts/maplibre-backport.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
 import {buildAtlas5Text} from './fixtures/atlas5-maplibre.mjs';
-import {restoreAtlas7,restoreAtlas10} from './fixtures/maplibre-historical.mjs';
+import {restoreAtlas7,restoreAtlas10,restoreOwnershipOnly} from './fixtures/maplibre-historical.mjs';
 
 const root = new URL('../node_modules/maplibre-gl/', import.meta.url);
 const original = await readFile(new URL('dist/maplibre-gl.js', root));
@@ -64,7 +64,7 @@ test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian an
     const matches=[...text.matchAll(/_parseWorkerTile\(t,i,s\)\{return e\._\(this,void 0,void 0,\(function\*\(\)\{[\s\S]*?return r\}\)\)\}/g)].filter(match=>match[0].includes('encoding:"mvt"'));
     assert.equal(matches.length,1);return matches[0][0];
   };
-  const fixedMethod=workerMethod(Buffer.from(patched).toString('utf8'));
+  const fixedMethod=workerMethod(restoreOwnershipOnly(patched).toString('utf8'));
   assert.notEqual(workerMethod(expected),fixedMethod);
   expected=expected.replace(workerMethod(expected),fixedMethod);
   for(const [editOriginal,editReplacement] of MAPLIBRE_MONGOLIAN_EDITS)expected=expected.replace(editOriginal,editReplacement);
@@ -103,7 +103,7 @@ test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian an
 test('the exact prior atlas.3 cache is upgraded to the same current distribution',async()=>{
   // atlas.3 = upstream + the attribution and worker repairs + the
   // atlas.3 Mongolian span and hooks (see fixtures/atlas3-maplibre.mjs).
-  const previous=Buffer.from(buildAtlas3Text(original.toString('utf8'),Buffer.from(patched).toString('utf8')));
+  const previous=Buffer.from(buildAtlas3Text(original.toString('utf8'),restoreOwnershipOnly(patched).toString('utf8')));
   assert.equal(digest(previous),MAPLIBRE_BACKPORT.previousSha256);
   assert.deepEqual(Buffer.from(await backportMapLibre524(previous,webcrypto.subtle)),Buffer.from(patched));
   await assert.rejects(backportMapLibre524(Buffer.concat([previous,Buffer.from(' ')]),webcrypto.subtle),/Unexpected MapLibre input/);
