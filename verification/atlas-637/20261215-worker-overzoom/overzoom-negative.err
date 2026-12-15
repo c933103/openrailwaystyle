@@ -1,0 +1,19 @@
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    201552,
++   852224
+-   917760
+  ]
+
+    at /tmp/atlas0640-ivs/worker-overzoom.cjs:53:111
+    at Array.forEach (<anonymous>)
+    at /tmp/atlas0640-ivs/worker-overzoom.cjs:53:11 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [Array],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
