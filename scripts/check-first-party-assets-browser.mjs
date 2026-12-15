@@ -12,7 +12,7 @@ import {MAPLIBRE_BACKPORT, MAPLIBRE_SYMBOL_FADE_RELEASE_EDITS} from '../styles/m
 import {BROWSER_LIBRARIES} from './browser-libraries.mjs';
 import {buildAtlas3Text} from '../tests/fixtures/atlas3-maplibre.mjs';
 import {buildAtlas5Text} from '../tests/fixtures/atlas5-maplibre.mjs';
-import {restoreAtlas7,restoreAtlas9} from '../tests/fixtures/maplibre-historical.mjs';
+import {restoreAtlas7,restoreAtlas9,restoreAtlas10} from '../tests/fixtures/maplibre-historical.mjs';
 
 // Exercise the public attribution control with inert local markup. No event
 // handler is invoked. Assert the DOM before and after a real style reload.
@@ -45,12 +45,13 @@ async function checkAttribution(page) {
 const {script:mapLibreScript,css:mapLibreCss}=await readPackagedMapLibreAssets();
 const server=await serveAtlasAppFixture(),browser=await launchBrowser();
 const report=[];
-const readyModes=new Set(['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache','atlas6-cache','atlas7-cache','atlas9-cache']);
+const readyModes=new Set(['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache','atlas6-cache','atlas7-cache','atlas9-cache','atlas10-cache']);
 const historicalCaches={
   'atlas5-cache':{target:MAPLIBRE_BACKPORT.atlas5Target,sha256:MAPLIBRE_BACKPORT.atlas5Sha256,name:'atlas-shell-123',build:buildAtlas5Text},
   'atlas6-cache':{target:MAPLIBRE_BACKPORT.atlas6Target,sha256:MAPLIBRE_BACKPORT.atlas6Sha256,name:'atlas-shell-125',build:text=>text},
   'atlas7-cache':{target:MAPLIBRE_BACKPORT.atlas7Target,sha256:MAPLIBRE_BACKPORT.atlas7Sha256,name:'atlas-shell-129',build:text=>text},
   'atlas9-cache':{target:MAPLIBRE_BACKPORT.atlas9Target,sha256:MAPLIBRE_BACKPORT.atlas9Sha256,name:'atlas-shell-130',build:restoreAtlas9},
+  'atlas10-cache':{target:MAPLIBRE_BACKPORT.atlas10Target,sha256:MAPLIBRE_BACKPORT.atlas10Sha256,name:'atlas-shell-132',build:restoreAtlas10},
 };
 function checkedAtlas7Text(published){
   assert.equal(createHash('sha256').update(published).digest('hex'),MAPLIBRE_BACKPORT.sha256,'the packaged current distribution is exact');
@@ -112,7 +113,7 @@ try {
   // Exercise native Web Crypto and actual cached upstream scripts. Seed only
   // the old Cache Storage keys, without warming HTTP/stylesheet caches for
   // the new first-party URLs. Cache keys must not become network requests.
-  for(const mode of ['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache','tampered-atlas5-cache','atlas6-cache','tampered-atlas6-cache','atlas7-cache','tampered-atlas7-cache','atlas9-cache','tampered-atlas9-cache','tampered-cache','crypto-unavailable']){
+  for(const mode of ['exact-cache','first-party-cache','patched-cache','previous-patched-cache','atlas5-cache','tampered-atlas5-cache','atlas6-cache','tampered-atlas6-cache','atlas7-cache','tampered-atlas7-cache','atlas9-cache','tampered-atlas9-cache','atlas10-cache','tampered-atlas10-cache','tampered-cache','crypto-unavailable']){
     const base=server.origin+'/atlas-project/',context=await browser.newContext({viewport:{width:1000,height:720}});
     const page=await context.newPage(),cdnRequests=[],blocked=[];
     const historical=Object.hasOwn(historicalCaches,mode.replace(/^tampered-/,''))?historicalCaches[mode.replace(/^tampered-/,'')]:null;
@@ -131,7 +132,7 @@ try {
       if(historical&&library.sourceSha256){
         const current=await readFile(new URL(`../styles/${library.target}`,import.meta.url),'utf8');
         let prior=current;
-        if(mode.replace(/^tampered-/,'')!=='atlas9-cache'){
+        if(!['atlas9-cache','atlas10-cache'].includes(mode.replace(/^tampered-/,''))){
           const atlas7=checkedAtlas7Text(current);
           prior=historical.target===MAPLIBRE_BACKPORT.atlas7Target?atlas7:checkedAtlas6Text(atlas7);
         }
@@ -196,9 +197,9 @@ try {
       assert.equal(actual.blobScripts,2);assert.equal(actual.recoveredCss,true,JSON.stringify(actual));assert.equal(actual.cssBeforeApp,true);
       const expectedSource=lib=>historical?.sha256??(mode==='previous-patched-cache'?MAPLIBRE_BACKPORT.previousSha256:lib.sourceSha256);
       // App cache admission and the backport each verify the input, then
-      // the backport verifies the atlas.9 intermediate and the final asset.
+      // the backport verifies the required intermediate pins and final bytes.
       assert.deepEqual(actual.digests.map(row=>row.sha256).sort(),assets.flatMap(row=>row.sourceSha256&&mode!=='patched-cache'?
-        [expectedSource(row),expectedSource(row),MAPLIBRE_BACKPORT.atlas9Sha256,row.sha256]:[row.sha256]).sort());
+        [expectedSource(row),expectedSource(row),...(mode==='atlas10-cache'?[]:[MAPLIBRE_BACKPORT.atlas9Sha256]),MAPLIBRE_BACKPORT.atlas10Sha256,row.sha256]:[row.sha256]).sort());
     }else{
       assert.equal(actual.ready,false);assert.equal(actual.blobScripts,0);assert.equal(actual.recoveredCss,false);
       assert.equal(actual.digests.length,mode.startsWith('tampered-')?3:0);
