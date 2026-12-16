@@ -1,0 +1,426 @@
+{
+  "main": "0689d079c27b7d13c1b61e8f09c55327e0f439f9",
+  "exact_predecessor_replay": "5cb40b6bb3781f73a72f01ad34c922a4e9ddb380",
+  "served_app": {
+    "url": "https://10671435.xyz/app.mjs?v=20261216-canvas-raster-admission",
+    "exact_app_git_blob": "6b054c468e49b1f37253a78dc69f6f8d5f87db64",
+    "sha256": "637d030962bb052199e907aace26df83fe3c020ca1bde0a93fc2f05bee19fcec"
+  },
+  "fixture_bundle_sha256": "ebb25261f704d2571b1c2669df2cd1b6475cef346be1016dee8d7b7e0c3d6564",
+  "browser_binary_sha256": "b1e32173f639e0eee91aae2fef4c370c623e3a26a7c9ba68a20349657ff41933",
+  "browser_binary_package": "Debian trixie signed archive chromium-headless-shell 156.0.8078.79-1~deb13u1",
+  "limitations": "Real browser Canvas with real mount, exact App excerpts, synthetic transport. Does not measure elapsed performance, full app startup or WebGL. Firefox launch failed before page load; no Firefox result. The ordinary Debian Chromium application hit a local singleton socket error; official Debian headless shell succeeded. No external reads by fixture. Mobile viewport and DPR only, not mobile device or CPU.",
+  "harness": "const fs=require('node:fs');const {chromium,firefox}=require('playwright');\nconst {join}=require('node:path');\nconst exe=process.argv[3];\n(async()=>{\n const kind=process.argv[2];\n const b=await ({chromium,firefox})[kind].launch({executablePath:exe,headless:true,timeout:25000, ...(kind==='chromium'?{args:['--disable-dev-shm-usage','--disable-background-networking']}:{firefoxUserPrefs:{'gfx.webrender.software':true}})});\n try{\n  const mobile=process.argv[4]==='mobile';\n  const viewport=mobile?{width:390,height:660}:{width:640,height:480};\n  const dpr=mobile?2:1;\n  const p=await b.newPage({viewport,deviceScaleFactor:dpr});\n  const external=[];\n  await p.route('**/*',r=>{\n   if(r.request().url()==='http://127.0.0.1:38878/')return r.fulfill({contentType:'text/html',body:'<!doctype html><meta charset=UTF-8><div id=\"map\" style=\"width:'+(mobile?360:500)+'px;height:'+(mobile?580:360)+'px\"></div>'});\n   external.push(r.request().url());return r.abort();\n  });\n  await p.goto('http://127.0.0.1:38878/');\n  for(const nm of ['bundle.js','matrix.mjs'])await p.addScriptTag({content:fs.readFileSync(join(__dirname,nm),'utf8')});\n  const result=await p.evaluate(()=>window.runFixture());\n  if(external.length) throw Error('external request count '+external.length);\n  console.log(JSON.stringify({browser:kind,version:b.version(),viewport,dpr,unexpectedRequests:external.length,...result},null,2));\n }finally{await b.close();}\n})().catch(e=>{console.error(e);process.exit(1);});\n",
+  "desktop": {
+    "browser": "chromium",
+    "version": "156.0.8078.79",
+    "viewport": {
+      "width": 640,
+      "height": 480
+    },
+    "dpr": 1,
+    "unexpectedRequests": 0,
+    "renderer": "mounted Canvas 2D",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.79 Safari/537.36",
+    "cases": [
+      {
+        "v": "stock",
+        "mode": "hidden",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "hidden",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "dot",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "dot",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "fallback",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "fallback",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "pan",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "pan",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "zoom",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "zoom",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "detail",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "detail",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "rapid",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "rapid",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "stock",
+        "mode": "steady",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "steady",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "stock",
+        "mode": "genuine-miss",
+        "awayCount": 5,
+        "total": 5,
+        "named": false,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "genuine-miss",
+        "awayCount": 5,
+        "total": 5,
+        "named": false,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "recovery-hidden",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "recovery-hidden",
+        "awayCount": 1,
+        "total": 6,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "recovery-visible",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "recovery-visible",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "stock",
+        "mode": "recovery-all-failed",
+        "awayCount": 10,
+        "total": 10,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "recovery-all-failed",
+        "awayCount": 10,
+        "total": 10,
+        "named": true,
+        "providerDuringAway": true
+      }
+    ]
+  },
+  "mobile": {
+    "browser": "chromium",
+    "version": "156.0.8078.79",
+    "viewport": {
+      "width": 390,
+      "height": 660
+    },
+    "dpr": 2,
+    "unexpectedRequests": 0,
+    "renderer": "mounted Canvas 2D",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.79 Safari/537.36",
+    "cases": [
+      {
+        "v": "stock",
+        "mode": "hidden",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "hidden",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "dot",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "dot",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "fallback",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "fallback",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "pan",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "pan",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "zoom",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "zoom",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "detail",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "detail",
+        "awayCount": 1,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "rapid",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "rapid",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "stock",
+        "mode": "steady",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "steady",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "stock",
+        "mode": "genuine-miss",
+        "awayCount": 5,
+        "total": 5,
+        "named": false,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "genuine-miss",
+        "awayCount": 5,
+        "total": 5,
+        "named": false,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "recovery-hidden",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "recovery-hidden",
+        "awayCount": 1,
+        "total": 6,
+        "named": true,
+        "providerDuringAway": false
+      },
+      {
+        "v": "stock",
+        "mode": "recovery-visible",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "recovery-visible",
+        "awayCount": 5,
+        "total": 5,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "stock",
+        "mode": "recovery-all-failed",
+        "awayCount": 10,
+        "total": 10,
+        "named": true,
+        "providerDuringAway": true
+      },
+      {
+        "v": "resume-cancelled",
+        "mode": "recovery-all-failed",
+        "awayCount": 10,
+        "total": 10,
+        "named": true,
+        "providerDuringAway": true
+      }
+    ]
+  }
+}
