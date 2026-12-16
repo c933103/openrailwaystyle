@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261215-maplibre-geojson-owner';
+import {clock, trainSchedule} from './departures.mjs?v=20261216-canvas-raster-admission';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
