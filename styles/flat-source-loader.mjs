@@ -1,5 +1,6 @@
 import {createFlatVectorLayerCache,flatVectorTile} from './flat-vector.mjs';
 import {flatHttpError} from './flat-recovery.mjs';
+import {DEFAULT_FLAT_TILE_CONCURRENCY} from './flat-tile-requests.mjs';
 
 const tiledTypes = new Set(['vector', 'raster', 'raster-dem']);
 const fields = ['tiles', 'minzoom', 'maxzoom', 'tileSize', 'bounds', 'scheme', 'attribution', 'encoding'];
@@ -42,10 +43,53 @@ export function flatTileURL(source, {z,x,y}, {pixelRatio = 1} = {}) {
   });
 }
 
+// Bitmap decoding cannot be cancelled once createImageBitmap has started.
+// Retiring a view must free the caller's tile slot promptly, without letting
+// detached decodes evade the renderer's existing raster concurrency budget.
+function createBoundedRasterDecoder(decode) {
+  const queued = new Set();
+  let decoding = 0;
+  function pump() {
+    for (const job of queued) {
+      if (decoding >= DEFAULT_FLAT_TILE_CONCURRENCY) return;
+      queued.delete(job);
+      ++decoding;
+      void Promise.resolve().then(() => {
+        job.signal.throwIfAborted();
+        return decode(job.bytes);
+      }).then(image => {
+        if (!job.cancelled) job.resolve(image);
+        else {
+          // A cancelled bitmap has no viewport owner.
+          try { image.close?.(); } catch {}
+        }
+      }, error => { if (!job.cancelled) job.reject(error); }).finally(() => {
+        job.signal.removeEventListener('abort', job.abort);
+        --decoding;
+        pump();
+      });
+    }
+  }
+  return (bytes, signal) => new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const job = {bytes, signal, resolve, reject, cancelled:false};
+    job.abort = () => {
+      job.cancelled = true;
+      queued.delete(job);
+      signal.removeEventListener('abort', job.abort);
+      reject(signal.reason ?? new DOMException('Aborted', 'AbortError'));
+    };
+    signal.addEventListener('abort', job.abort, {once:true});
+    queued.add(job);
+    pump();
+  });
+}
+
 // All custom schemes pass through the app's existing registry. In particular
 // a PMTiles archive URL is metadata, not an implied tile URL or HTTP endpoint.
 export function createFlatSourceLoader({protocols, fetcher = fetch, decodeRaster = bytes => createImageBitmap(new Blob([bytes]))}) {
   const decodedLayers = createFlatVectorLayerCache();
+  const decodeBitmap = createBoundedRasterDecoder(decodeRaster);
   const request = async (url, type, controller) => {
     controller.signal.throwIfAborted();
     if (!http(url)) {
@@ -86,7 +130,7 @@ export function createFlatSourceLoader({protocols, fetcher = fetch, decodeRaster
       if (source.type === 'vector') return {vector:flatVectorTile(data,decodedLayers),
         ...(atlasCoverage&&{atlasCoverage})};
       const credit=rasterCredit?.(url,tile);
-      const image = await decodeRaster(data);
+      const image = await decodeBitmap(data,controller.signal);
       if (controller.signal.aborted) {
         image.close?.();
         controller.signal.throwIfAborted();
