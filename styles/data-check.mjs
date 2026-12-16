@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261215-maplibre-geojson-owner';
+import {SEARCH_API} from './map-model.mjs?v=20261216-canvas-raster-admission';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
