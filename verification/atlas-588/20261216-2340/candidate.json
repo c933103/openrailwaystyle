@@ -1,0 +1,189 @@
+{
+  "renderer": "MapLibre atlas.12; SwiftShader real WebGL",
+  "chromium": "156.0.8078.79",
+  "unexpectedRequests": [],
+  "results": [
+    {
+      "kind": "partial-overlap",
+      "attempts": [
+        [
+          "node-1",
+          128,
+          128,
+          "old"
+        ],
+        [
+          "way-1",
+          128,
+          128,
+          "old"
+        ],
+        [
+          "way-1",
+          128,
+          128,
+          "new"
+        ],
+        [
+          "relation-1",
+          128,
+          128,
+          "new"
+        ],
+        [
+          "way-1",
+          129,
+          128,
+          "new"
+        ],
+        [
+          "way-1",
+          129,
+          128,
+          "new"
+        ],
+        [
+          "relation-1",
+          129,
+          128,
+          "new"
+        ]
+      ],
+      "physical": [
+        "fixture/8/128/128",
+        "fixture/8/129/128"
+      ],
+      "rendered": [
+        "relation-1",
+        "way-1"
+      ],
+      "details": []
+    },
+    {
+      "kind": "source-replaced",
+      "attempts": [
+        [
+          "node-1",
+          128,
+          128,
+          "old"
+        ],
+        [
+          "way-1",
+          128,
+          128,
+          "old"
+        ],
+        [
+          "way-1",
+          128,
+          128,
+          "new"
+        ],
+        [
+          "relation-1",
+          128,
+          128,
+          "new"
+        ],
+        [
+          "way-1",
+          129,
+          128,
+          "new"
+        ],
+        [
+          "relation-1",
+          129,
+          128,
+          "new"
+        ]
+      ],
+      "physical": [
+        "fixture/8/128/128",
+        "fixture/8/129/128"
+      ],
+      "rendered": [
+        "relation-1",
+        "way-1"
+      ],
+      "details": []
+    },
+    {
+      "kind": "partial-with-inspector",
+      "attempts": [
+        [
+          "node-1",
+          128,
+          128,
+          "old"
+        ],
+        [
+          "way-1",
+          128,
+          128,
+          "old"
+        ],
+        [
+          "node-1",
+          128,
+          128,
+          "old"
+        ],
+        [
+          "way-1",
+          128,
+          128,
+          "new"
+        ],
+        [
+          "relation-1",
+          128,
+          128,
+          "new"
+        ],
+        [
+          "node-1",
+          129,
+          128,
+          "new"
+        ],
+        [
+          "way-1",
+          129,
+          128,
+          "new"
+        ],
+        [
+          "node-1",
+          129,
+          128,
+          "new"
+        ],
+        [
+          "way-1",
+          129,
+          128,
+          "new"
+        ],
+        [
+          "relation-1",
+          129,
+          128,
+          "new"
+        ]
+      ],
+      "physical": [
+        "fixture/8/128/128",
+        "fixture/8/129/128"
+      ],
+      "rendered": [
+        "relation-1",
+        "way-1"
+      ],
+      "details": [
+        "node-1"
+      ]
+    }
+  ]
+}
