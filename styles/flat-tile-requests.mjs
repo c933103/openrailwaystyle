@@ -1,6 +1,7 @@
 import {flatFailure,flatRetryDue} from './flat-recovery.mjs';
 
 const PARTIAL_RECHECK_DELAY=5000;
+export const DEFAULT_FLAT_TILE_CONCURRENCY=8;
 
 // Only derived counts use the viewport-settlement gate. A mixed or unknown
 // template remains primary so the extra bound cannot slow an ordinary layer.
@@ -10,7 +11,7 @@ export const isDeferredFlatTileSource=(_source, revision)=>revision?.tiles?.leng
 // Keep requests tied to the current Canvas viewport and source generation.
 // The caller owns source policy and decoding; an inactive/revoked source must
 // be omitted, and any change of URL, scope, or permissions gets a new revision.
-export function createFlatTileRequests({load, dispose = () => {}, changed = () => {}, concurrency = 8, now = Date.now, isAuxiliary = () => false}) {
+export function createFlatTileRequests({load, dispose = () => {}, changed = () => {}, concurrency = DEFAULT_FLAT_TILE_CONCURRENCY, now = Date.now, isAuxiliary = () => false}) {
   if (!Number.isInteger(concurrency) || concurrency < 1 || typeof load !== 'function')
     throw new TypeError('Invalid flat tile request options');
 
