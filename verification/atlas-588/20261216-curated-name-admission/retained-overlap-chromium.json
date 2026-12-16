@@ -1,0 +1,1891 @@
+{
+  "build": "0689d079c27b7d13c1b61e8f09c55327e0f439f9",
+  "prior": "8850fbb40e71532dd25bb24fc135d4ccdadb0014",
+  "instructions": "Same base files and signed Chromium headless package as prior replay. Use these fixture and matrix files in place of the prior ones; esbuild fixture.mjs --bundle --outfile=bundle.js. Re-run prior replay-browser.cjs for desktop and mobile. Synthetic provider and inspection-state adapter, actual mount and Canvas. The inspection state triggers exact app rename code, not a real click. Fail before archive if either browser run has console error or missing result. No external network, wall-clock benchmark, live change or WebGL/Firefox conclusion.",
+  "files": {
+    "fixture.mjs": "import {mountFlatMap as stock} from './styles/render-stock.mjs';\nimport {mountFlatMap as candidate} from './styles/render-candidate.mjs';\nimport {derived} from './fragments.mjs';\nconst ft=(id,typed,x,name)=>({type:'Feature',id,geometry:{type:'Point',coordinates:[x,0]},properties:{id:typed,tier:3,name}});\nconst a=ft(1,'node-1',0,'Alpha'),b=ft(2,'way-1',2.3,'Bravo');\nconst stations={type:'FeatureCollection',features:[a,b]};\nconst label={id:'station-major-3-names',source:'stationMajor',type:'symbol',minzoom:3,maxzoom:7,layout:{'text-field':['coalesce',['get','atlas_name'],['get','name']],'text-size':13}};\nconst dot={id:'station-major-3-dots',source:'stationMajor',type:'circle',minzoom:3,maxzoom:7,paint:{'circle-radius':3}};\nconst sty=()=>({version:8,sources:{stationMajor:{type:'geojson',data:stations}},layers:[label,dot]});\nlet draws=[];\nconst fill=CanvasRenderingContext2D.prototype.fillText;\nCanvasRenderingContext2D.prototype.fillText=function(text,...args){draws.push(text);return fill.call(this,text,...args);};\nwindow.openFixture=(v)=>{\n draws=[];\n const [core,cv]=derived(v),reads=[], details=[];\n const settings={language:'en'};\n const code=Promise.resolve({readTile:items=>({layers:[{length:items.length,feature:i=>({properties:items[i]})}]})});\n const f=new Function('settings','labels','read','majorData','bind','details',\n   core+'\\nstationTileFor=read; majorStationData=majorData;'+\n   \"\\nconst style={sources:{stations:{tiles:['fixture/{z}/{x}/{y}']}}}, stationsLifetime=new AbortController();\"+\n   \"\\nconst $=()=>({hidden:false}); const showDetails=o=>details.push(o.properties.atlas_name); let renameFlatSelection,currentFeature;\"+\n   cv+\"\\nconst flat=bind(requestCuratedOverview);\\n\"+\n   \"\\nreturn {flat,inspect:obj=>{currentFeature=obj;void renameFlatSelection()},close:()=>stationsLifetime.abort()};\")(\n   settings,code,(url,lang)=>new Promise((resolve,reject)=>reads.push({url,lang,resolve,reject,done:false})),stations,\n   cb=>(v==='stock'?stock:candidate)({mount:document.querySelector('#map'),style:sty(),styleURL:location.href,\n    protocols:{read:()=>{throw Error('Unexpected network');}},requestedView:{zoom:5.5,center:[0,0],bearing:0},\n    onStatus(){},onNavigate(){},interactiveLayer:()=>true,curatedStationData:stations,onCuratedOverview:cb,\n    getOverviewLanguage:()=>settings.language}),details);\n return {\n  go:x=>f.flat.moveTo({center:[x,0],zoom:5.5}),\n  lang:l=>{settings.language=l;f.flat.setStyle(sty());},\n  inspect:()=>f.inspect({source:'stationMajor',properties:{...a.properties}}),\n  draws:()=>draws.splice(0),\n  details:()=>[...details],\n  log:()=>reads.map(r=>[r.url,r.lang,r.done]),\n  end:()=>{f.close();f.flat.close();},\n  finish:(x,l)=>{\n    const q=reads.find(r=>!r.done&&r.lang===l&&(x==null||r.url===('fixture/8/'+x+'/128')));\n    if(!q)return false;q.done=true;\n    const select=q.url==='fixture/8/127/128'?[a]:q.url==='fixture/8/128/128'?[b]:[];\n    q.resolve(select.map(x=>({id:x.properties.id,name:x.properties.name,atlas_name:x.properties.name+' '+l})));\n    return true;\n  }\n };\n};\n",
+    "matrix.mjs": "const spin=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));\nconst need=(x,data)=>{if(!x)throw Error(JSON.stringify(data));};\nconst drain=async(f,l)=>{for(let i=0;i<12;i++){const t=f.finish(null,l);await spin();if(!t&&!f.log().some(q=>q[1]===l&&!q[2]))return;}throw Error(JSON.stringify(f.log()));};\nwindow.runFixture=async()=>{\nconst out=[];\nfor(const variant of ['stock','resume-cancelled'])for(const type of ['overlap','inspected','language'])for(const order of [[129,128],[128,129]]){\n const f=openFixture(variant);await spin();\n const initial=f.draws();\n need(initial.includes('Alpha')&&initial.includes('Bravo'),{type,variant,stage:'initial',initial});\n need(f.log().length===2,{type,variant,log:f.log()});\n if(type==='inspected'){f.inspect();await spin();}\n if(type==='language'){f.lang('ja');await spin();}\n else {f.go(5);await spin();}\n const during=f.draws();\n if(type!=='language')need(!during.includes('Alpha')&&during.includes('Bravo'),{type,variant,during});\n for(const x of order){need(f.finish(x,'en'),f.log());await spin();}\n await drain(f,'en');await spin();\n const interim=f.draws(),readsAway=f.log(),detailsAway=f.details();\n if(type==='language'){\n  await drain(f,'ja');await spin();\n }else{\n  if(!interim.includes('Bravo en'))need(false,{type,variant,interim,readsAway});\n  f.go(0);await spin();await drain(f,'en');await spin();\n }\n const final=f.draws(),wanted=type==='language'?'ja':'en';\n need(final.includes('Alpha '+wanted)&&final.includes('Bravo '+wanted),{variant,type,final,log:f.log()});\n const trimmed=variant!=='stock';\n const spot=(entries,x,l='en')=>entries.filter(q=>q[0]==='fixture/8/'+x+'/128'&&q[1]===l).length;\n need(spot(readsAway,128)===1&&spot(readsAway,129)===1,{variant,type,order,readsAway});\n need(spot(readsAway,127)===(trimmed&&type!=='inspected'?0:1),{variant,type,order,readsAway});\n need(detailsAway.includes('Alpha en')===(type==='inspected'),{variant,type,order,detailsAway});\n need(f.log().length===(type==='language'?(trimmed?6:8):4),{variant,type,order,log:f.log()});\n out.push({variant,type,order,initial,during,interim,readsAway,detailsAway,final,readsFinal:f.log()});f.end();\n}\nreturn {renderer:'mounted Canvas 2D',cases:out};};\n"
+  },
+  "desktop": {
+    "browser": "chromium",
+    "version": "156.0.8078.79",
+    "viewport": {
+      "width": 640,
+      "height": 480
+    },
+    "dpr": 1,
+    "unexpectedRequests": 0,
+    "renderer": "mounted Canvas 2D",
+    "cases": [
+      {
+        "variant": "stock",
+        "type": "overlap",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "overlap",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "inspected",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [
+          "Alpha en"
+        ],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "inspected",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [
+          "Alpha en"
+        ],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "language",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "interim": [],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo ja",
+          "Alpha",
+          "Bravo ja",
+          "Alpha ja"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "ja",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "language",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "interim": [],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo ja",
+          "Alpha",
+          "Bravo ja",
+          "Alpha ja"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "ja",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "overlap",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo en",
+          "Alpha",
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "overlap",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo en",
+          "Alpha",
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "inspected",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [
+          "Alpha en"
+        ],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "inspected",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [
+          "Alpha en"
+        ],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "language",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "interim": [],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            false
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo ja",
+          "Alpha",
+          "Bravo ja",
+          "Alpha ja"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "ja",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "language",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "interim": [],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            false
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo ja",
+          "Alpha",
+          "Bravo ja",
+          "Alpha ja"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "ja",
+            true
+          ]
+        ]
+      }
+    ]
+  },
+  "mobile": {
+    "browser": "chromium",
+    "version": "156.0.8078.79",
+    "viewport": {
+      "width": 390,
+      "height": 660
+    },
+    "dpr": 2,
+    "unexpectedRequests": 0,
+    "renderer": "mounted Canvas 2D",
+    "cases": [
+      {
+        "variant": "stock",
+        "type": "overlap",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "overlap",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "inspected",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [
+          "Alpha en"
+        ],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "inspected",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [
+          "Alpha en"
+        ],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "language",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "interim": [],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo ja",
+          "Alpha",
+          "Bravo ja",
+          "Alpha ja"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "ja",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "stock",
+        "type": "language",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "interim": [],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo ja",
+          "Alpha",
+          "Bravo ja",
+          "Alpha ja"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "ja",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "overlap",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo en",
+          "Alpha",
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "overlap",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo en",
+          "Alpha",
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "inspected",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [
+          "Alpha en"
+        ],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "inspected",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo"
+        ],
+        "interim": [
+          "Bravo en",
+          "Bravo en"
+        ],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ],
+        "detailsAway": [
+          "Alpha en"
+        ],
+        "final": [
+          "Bravo en",
+          "Alpha en"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "en",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "language",
+        "order": [
+          129,
+          128
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "interim": [],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            false
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo ja",
+          "Alpha",
+          "Bravo ja",
+          "Alpha ja"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "ja",
+            true
+          ]
+        ]
+      },
+      {
+        "variant": "resume-cancelled",
+        "type": "language",
+        "order": [
+          128,
+          129
+        ],
+        "initial": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "during": [
+          "Bravo",
+          "Alpha",
+          "Bravo",
+          "Alpha"
+        ],
+        "interim": [],
+        "readsAway": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            false
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            false
+          ]
+        ],
+        "detailsAway": [],
+        "final": [
+          "Bravo ja",
+          "Alpha",
+          "Bravo ja",
+          "Alpha ja"
+        ],
+        "readsFinal": [
+          [
+            "fixture/8/128/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "en",
+            true
+          ],
+          [
+            "fixture/8/128/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/129/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/130/128",
+            "ja",
+            true
+          ],
+          [
+            "fixture/8/127/128",
+            "ja",
+            true
+          ]
+        ]
+      }
+    ]
+  }
+}
