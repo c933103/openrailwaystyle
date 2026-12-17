@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "dataset": "branch-lines",
+  "source": "extract",
+  "complete": true,
+  "osmTimestamp": "2026-11-24T07:34:34Z",
+  "inputSha256": "a00e005202ff08b84eb206e4e95e81c58d353a7fe7137ba1dc9421162ba8b0a3"
+}
