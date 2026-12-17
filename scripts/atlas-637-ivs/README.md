@@ -1,16 +1,18 @@
 # Sequence-aware WebGL glyph selection for #637
 
-This directory builds an opt-in **local renderer** from the Atlas.12 vendor file.
-The default app, deployed asset names, verified offline recovery and worker UTF-8
-codec stay unchanged. The [December 17 evidence](https://github.com/c933103/openrailwaystyle/tree/e362cecdb48f3b947c36022dc61bbb196ca74066/verification/atlas-637/20261217-atlas12-ivs)
+Atlas.13 uses the tested Atlas.12 IVS patch. The app mounts the selector on
+each WebGL style. The label bundle contains the coverage index. Fonts load
+from the site only on supported pair requests. The service worker and page
+can recover the exact published .12 bytes and upgrade them offline.
+The worker UTF-8 codec is unchanged. The [December 17 evidence](https://github.com/c933103/openrailwaystyle/tree/e362cecdb48f3b947c36022dc61bbb196ca74066/verification/atlas-637/20261217-atlas12-ivs)
 records the generated JS digest, source and rendered feature queries, framebuffer
 hashes, gate durations, cache orders and input font hashes.
 
 ## Reproduce
 
 Use a built Atlas checkout as described in the [development guide](../../docs/development.md).
-The three ordinary Node tests in [atlas-637-ivs.test.mjs](../../tests/atlas-637-ivs.test.mjs)
-require neither fonts nor network access. The full local replay uses Python 3
+The Node tests in [atlas-637-ivs.test.mjs](../../tests/atlas-637-ivs.test.mjs)
+use checked-in data and require no network access. The full local replay uses Python 3
 with FontTools 4.61.1, the repository's Playwright and a WebGL-capable Chromium.
 The original run used Node 24.24.0 and Chromium 158.0.8127.0 with SwiftShader.
 
@@ -31,6 +33,7 @@ cd scripts/atlas-637-ivs
 node setup.mjs /path/to/CJKFont1UnicodeSans-Regular.ttc /path/to/313.woff2
 export ATLAS_CHROMIUM=/absolute/path/to/chromium
 node verify.mjs
+node verify.mjs --release
 node stacks.mjs
 python3 demo.py
 ```
@@ -95,9 +98,22 @@ The independently generated single-pair subset is 2,460 bytes.
 
 The existing #588 diagnostic still reproduces the required-glyph wait in
 four shared cases. This change addresses optional IVS delivery. It does not
-implement general progressive rendering. The fixture prepares the compact
-index before mounting the map. A production integration should make that
-metadata locally available without adding a tile dependency. This experiment
-uses private renderer APIs and fixed-width Regular faces. Firefox WebGL,
-real-device timing, line-following and vertical IVS, bidirectional plugins,
-other weights and production service-worker migration remain open.
+implement general progressive rendering. The release replay uses the built label
+bundle and two independent on-demand files for the two positive pairs.
+The one-pair and explicit-default arms retain their synthetic controls.
+
+## Regenerating the release fonts
+
+After setup, run `python3 release.py` here with FontTools 4.61.1. It writes
+`faces.json` and the versioned OTFs under `styles/fonts/ivs-v1/`. Keep the
+notices from the pinned CJKFont1 release alongside them. Bump the directory
+version when changing the fonts. Rebuild the site before replaying.
+The generator checks CFF and advances across all seven faces before sharing
+any mappings. Bases with differing mappings stay together in regional
+subsets. HK and KX agree with TC for these explicit pairs. Atlas uses its
+existing SC, TC, JP and KR script choices for the map. This does not add a
+new language setting. Ordinary labels never use the subset fonts.
+
+The renderer uses private APIs pinned to this distribution and fixed-width
+Regular faces. The loopback results do not cover Firefox WebGL, real-device
+timing, line-following and vertical IVS, bidirectional plugins or other weights.

@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261216-canvas-raster-admission';
+import {clock, trainSchedule} from './departures.mjs?v=20261218-han-ivs';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

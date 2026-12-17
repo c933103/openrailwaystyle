@@ -7,7 +7,9 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const origin='http://127.0.0.1:'+server.address().port;
 const browser=await req('playwright').chromium.launch({executablePath:process.env.ATLAS_CHROMIUM||undefined,
     args:['--use-angle=swiftshader','--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const cases=[],results='evidence/runs.jsonl';
+const release=process.argv.includes('--release');
+const prefix=release?'evidence/release-':'evidence/';
+const cases=[],results=prefix+'runs.jsonl';
 writeFileSync(results,'');
 const sha=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
 const simplify=s=>Object.fromEntries(Object.entries(s.crops).map(([k,v])=>[k,v.hash]));
@@ -42,7 +44,8 @@ const varied=['a','b','winner','wrap'];
 async function run(type,region,arm){
     const vector=type==='vector',held=['held','shard','503','wrong','supersede','style','pan','default'].includes(arm);
     const control=['nominal','oracle','oracle-one'].includes(arm),single=['default','shard'].includes(arm);
-    const face=control?null:arm==='default'?'explicit':arm==='shard'?'shard':region;
+    const face=control?null:arm==='default'?'explicit':arm==='shard'?'shard':release?'production':region;
+    const requests=face==='production'?2:1;
     const normal=rows(control||arm==='bare'?'bare':single?'single':'pairs');
     const rs=structuredClone(normal);
     if(arm==='unsupported')for(const r of rs)if(r.name){r.name=r.feature.properties.name=r.name.replaceAll(av,bad).replaceAll(bv,b+'\u{e01ef}');}
@@ -56,7 +59,7 @@ async function run(type,region,arm){
     page.on('pageerror',err=>errors.push(String(err)));
     const idle=()=>page.evaluate(()=>probe.idle());
     async function terminal(){
-        await page.waitForFunction(()=>probe.events.some(e=>['ready','failed'].includes(e.event)),null,{timeout:12000});
+        await page.waitForFunction(()=>n=>probe.events.filter(e=>['ready','failed'].includes(e.event)).length===n,requests,{timeout:12000});
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
         return idle();
     }
@@ -69,8 +72,8 @@ async function run(type,region,arm){
         let before=null,after=null,change=null,gateMs=null,primeResult=null;
         const tilesAtIdle=[...st.tiles].sort();
         if(held){
-            assert.equal(st.requests.length,1);
-            assert.deepEqual(early.events.map(e=>e.event),['request']);
+            assert.equal(st.requests.length,requests);
+            assert.deepEqual(early.events.map(e=>e.event),Array(requests).fill('request'));
             check(early,first,vector);
             before=early;
             if(['supersede','style'].includes(arm)){
@@ -93,7 +96,7 @@ async function run(type,region,arm){
         }
         if(arm==='style'){
             await page.waitForTimeout(350);after=await idle();
-            assert.deepEqual(after.events.map(e=>e.event),['request']);
+            assert.deepEqual(after.events.map(e=>e.event),Array(requests).fill('request'));
         }else if(arm==='pan'){
             await terminal();
             await page.evaluate(center=>probe.map.jumpTo({center,zoom:6}),center);
@@ -111,7 +114,7 @@ async function run(type,region,arm){
         check(after,change||rs,vector,!change);
         assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
         if(!control){
-            assert.equal(st.requests.length,['bare','unsupported'].includes(arm)?0:1);
+            assert.equal(st.requests.length,['bare','unsupported'].includes(arm)?0:requests);
             assert.ok(!after.calls.some(c=>/^[\u{e0100}-\u{e01ef}]$/u.test(c.text)));
             assert.deepEqual(st.ranges,[]);
             if(arm!=='pan'&&!change)assert.deepEqual([...st.tiles].sort(),tilesAtIdle);
@@ -153,7 +156,7 @@ try{
             for(const key of stable)assert.equal(after.crops[key].mask,nominal.crops[key].mask,key+' nominal mask');
             if(['503','wrong','unsupported','bare'].includes(arm)){
                 matches(after,nominal,varied);
-                if(['503','wrong'].includes(arm))assert.deepEqual(after.events.map(e=>e.event),['request','failed']);
+                if(['503','wrong'].includes(arm))assert.deepEqual(after.events.map(e=>e.event),[...Array(release?2:1).fill('request'),...Array(release?2:1).fill('failed')]);
             }else{
                 const one=arm==='default'||arm==='shard';
                 matches(after,comparison,varied);
@@ -174,5 +177,5 @@ try{
         byArm:Object.fromEntries([...new Set(cases.map(x=>x.arm))].map(k=>[k,cases.filter(x=>x.arm===k).length])),
         gated:cases.filter(x=>x.before).length,early:cases.filter(x=>x.before&&x.before.crops.ordinary.ink&&x.before.crops.rail.ink).length,
         unexpectedNetwork:cases.flatMap(x=>x.blocked),resultsSHA256:sha(results)};
-    writeFileSync('evidence/summary.json',JSON.stringify(summary,null,2)+'\n');console.log(summary);
+    writeFileSync(prefix+'summary.json',JSON.stringify(summary,null,2)+'\n');console.log(summary);
 }finally{await browser.close();server.close();}
