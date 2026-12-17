@@ -1,0 +1,94 @@
+{
+  "profile-stock-cold": {
+    "samples": 1568,
+    "buckets": {
+      "unattributed-program": 393,
+      "unattributed-idle": 8,
+      "other": 250,
+      "geometry-paint": 139,
+      "tile-decode": 459,
+      "style": 119,
+      "text": 50,
+      "unattributed-garbage collector": 30,
+      "fixture-hash": 52,
+      "cache-read-unit-accounting": 68
+    }
+  },
+  "profile-stock-integer-zoom-boundary": {
+    "samples": 1499,
+    "buckets": {
+      "unattributed-program": 416,
+      "unattributed-idle": 2,
+      "tile-decode": 430,
+      "style": 203,
+      "geometry-paint": 225,
+      "other": 88,
+      "text": 52,
+      "unattributed-garbage collector": 24,
+      "fixture-hash": 59
+    }
+  },
+  "profile-density-cold": {
+    "samples": 1535,
+    "buckets": {
+      "unattributed-program": 406,
+      "unattributed-idle": 21,
+      "other": 88,
+      "tile-decode": 435,
+      "style": 139,
+      "geometry-paint": 152,
+      "cache-read-unit-accounting": 146,
+      "unattributed-garbage collector": 32,
+      "text": 57,
+      "admission-plan": 10,
+      "fixture-hash": 49
+    }
+  },
+  "profile-density-integer-zoom-boundary": {
+    "samples": 1859,
+    "buckets": {
+      "unattributed-program": 417,
+      "other": 113,
+      "admission-plan": 18,
+      "tile-decode": 425,
+      "cache-read-unit-accounting": 331,
+      "style": 187,
+      "geometry-paint": 242,
+      "text": 51,
+      "unattributed-garbage collector": 32,
+      "fixture-hash": 40,
+      "unattributed-idle": 3
+    }
+  },
+  "profile-skip-cold": {
+    "samples": 1308,
+    "buckets": {
+      "unattributed-program": 460,
+      "unattributed-idle": 6,
+      "other": 92,
+      "admission-plan": 5,
+      "tile-decode": 303,
+      "style": 135,
+      "geometry-paint": 172,
+      "cache-read-unit-accounting": 5,
+      "unattributed-garbage collector": 23,
+      "text": 60,
+      "fixture-hash": 47
+    }
+  },
+  "profile-skip-integer-zoom-boundary": {
+    "samples": 1288,
+    "buckets": {
+      "unattributed-program": 432,
+      "unattributed-idle": 3,
+      "other": 115,
+      "tile-decode": 152,
+      "style": 198,
+      "geometry-paint": 263,
+      "text": 53,
+      "unattributed-garbage collector": 18,
+      "fixture-hash": 52,
+      "cache-read-unit-accounting": 2
+    }
+  }
+}
