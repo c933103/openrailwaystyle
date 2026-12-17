@@ -1,0 +1,101 @@
+{
+  "JP": {
+    "compared": 17828,
+    "defaults": 0,
+    "nonHan": 16,
+    "indexBytes": 18687,
+    "decodedBytes": 71312,
+    "fontBytes": 15207852,
+    "gzipBytes": 7912
+  },
+  "KR": {
+    "compared": 17828,
+    "defaults": 0,
+    "nonHan": 16,
+    "indexBytes": 18687,
+    "decodedBytes": 71312,
+    "fontBytes": 15200144,
+    "gzipBytes": 7912
+  },
+  "SC": {
+    "compared": 17828,
+    "defaults": 0,
+    "nonHan": 16,
+    "indexBytes": 18687,
+    "decodedBytes": 71312,
+    "fontBytes": 15202540,
+    "gzipBytes": 7912
+  },
+  "TC": {
+    "compared": 17828,
+    "defaults": 0,
+    "nonHan": 16,
+    "indexBytes": 18687,
+    "decodedBytes": 71312,
+    "fontBytes": 15192600,
+    "gzipBytes": 7915
+  },
+  "HK": {
+    "compared": 17828,
+    "defaults": 0,
+    "nonHan": 16,
+    "indexBytes": 18687,
+    "decodedBytes": 71312,
+    "fontBytes": 15187284,
+    "gzipBytes": 7912
+  },
+  "KX": {
+    "compared": 17828,
+    "defaults": 0,
+    "nonHan": 16,
+    "indexBytes": 18687,
+    "decodedBytes": 71312,
+    "fontBytes": 15187504,
+    "gzipBytes": 7913
+  },
+  "MO": {
+    "compared": 17828,
+    "defaults": 0,
+    "nonHan": 16,
+    "indexBytes": 18687,
+    "decodedBytes": 71312,
+    "fontBytes": 15189200,
+    "gzipBytes": 7913
+  },
+  "explicit": {
+    "compared": 1,
+    "defaults": 1,
+    "nonHan": 0,
+    "indexBytes": 44,
+    "decodedBytes": 4,
+    "fontBytes": 2048,
+    "gzipBytes": 67
+  },
+  "reference": {
+    "compared": 0,
+    "defaults": 0,
+    "nonHan": 0,
+    "indexBytes": 40,
+    "decodedBytes": 0,
+    "fontBytes": 2008,
+    "gzipBytes": 59
+  },
+  "shard": {
+    "compared": 1,
+    "defaults": 0,
+    "nonHan": 0,
+    "indexBytes": 44,
+    "decodedBytes": 4,
+    "fontBytes": 2460,
+    "gzipBytes": 67
+  },
+  "oracle": {
+    "compared": 0,
+    "defaults": 0,
+    "nonHan": 0,
+    "indexBytes": 40,
+    "decodedBytes": 0,
+    "fontBytes": 2156,
+    "gzipBytes": 59
+  }
+}

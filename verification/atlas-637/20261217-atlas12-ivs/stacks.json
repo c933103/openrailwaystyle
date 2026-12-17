@@ -1,0 +1,151 @@
+{
+  "browser": "158.0.8127.0",
+  "cold": {
+    "Atlas CJK SC": [
+      73753075,
+      73753075,
+      73753075,
+      73753075,
+      73753075
+    ],
+    "Atlas CJK TC": [
+      73753075,
+      73753075,
+      73753075,
+      73753075,
+      73753075
+    ]
+  },
+  "warm": {
+    "Atlas CJK SC": [
+      73753075,
+      4082948016,
+      1019621092,
+      2228740876,
+      73753075
+    ],
+    "Atlas CJK TC": [
+      73753075,
+      4082948016,
+      1019621092,
+      2228740876,
+      73753075
+    ]
+  },
+  "reverse": {
+    "Atlas CJK SC": [
+      73753075,
+      4082948016,
+      1019621092,
+      2228740876,
+      73753075
+    ],
+    "Atlas CJK TC": [
+      73753075,
+      4082948016,
+      1019621092,
+      2228740876,
+      73753075
+    ]
+  },
+  "direct": {
+    "Atlas CJK SC": [
+      73753075,
+      4082948016,
+      1019621092,
+      2228740876,
+      73753075
+    ],
+    "Atlas CJK TC": [
+      73753075,
+      4082948016,
+      1019621092,
+      2228740876,
+      73753075
+    ]
+  },
+  "events": [
+    {
+      "event": "request",
+      "face": "SC.otf"
+    },
+    {
+      "event": "request",
+      "face": "TC.otf"
+    },
+    {
+      "event": "ready",
+      "face": "SC.otf"
+    },
+    {
+      "event": "ready",
+      "face": "TC.otf"
+    },
+    {
+      "event": "draw",
+      "face": "SC.otf",
+      "stack": "Atlas CJK SC",
+      "key": 8251408,
+      "text": "注󠄀",
+      "kind": "alternate",
+      "advance": 24
+    },
+    {
+      "event": "draw",
+      "face": "SC.otf",
+      "stack": "Atlas CJK SC",
+      "key": 8251409,
+      "text": "注󠄁",
+      "kind": "alternate",
+      "advance": 24
+    },
+    {
+      "event": "draw",
+      "face": "SC.otf",
+      "stack": "Atlas CJK SC",
+      "key": 8251410,
+      "text": "注󠄂",
+      "kind": "alternate",
+      "advance": 24
+    },
+    {
+      "event": "draw",
+      "face": "TC.otf",
+      "stack": "Atlas CJK TC",
+      "key": 8251408,
+      "text": "注󠄀",
+      "kind": "alternate",
+      "advance": 24
+    },
+    {
+      "event": "draw",
+      "face": "TC.otf",
+      "stack": "Atlas CJK TC",
+      "key": 8251409,
+      "text": "注󠄁",
+      "kind": "alternate",
+      "advance": 24
+    },
+    {
+      "event": "draw",
+      "face": "TC.otf",
+      "stack": "Atlas CJK TC",
+      "key": 8251410,
+      "text": "注󠄂",
+      "kind": "alternate",
+      "advance": 24
+    }
+  ],
+  "keys": [
+    27880,
+    8251408,
+    8251409,
+    8251410,
+    8251647
+  ],
+  "requests": [
+    "/SC.otf",
+    "/TC.otf"
+  ],
+  "blocked": []
+}

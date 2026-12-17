@@ -1,0 +1,28 @@
+{
+  "chromium": "158.0.8127.0",
+  "candidate": "eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8",
+  "cases": 48,
+  "byArm": {
+    "503": 4,
+    "nominal": 4,
+    "oracle": 4,
+    "oracle-one": 2,
+    "held": 4,
+    "fast": 4,
+    "unsupported": 4,
+    "bare": 4,
+    "shard": 2,
+    "default": 2,
+    "wrong": 2,
+    "bare-first": 2,
+    "pair-first": 2,
+    "formatted": 2,
+    "supersede": 2,
+    "style": 2,
+    "pan": 2
+  },
+  "gated": 20,
+  "early": 20,
+  "unexpectedNetwork": [],
+  "resultsSHA256": "c869cb1111f747e85a309962b26a68ce3988aa59b8ba13c7ba1952bce06a3a17"
+}
