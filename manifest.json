@@ -3015,16 +3015,16 @@
   "inputSha256": "08e4218944fa12f3d4b647761da9cc377e002be629732ac088c7b1b10c8ae23c",
   "rendererAcceptance": {
     "complete": true,
-    "path": "generations/b0bbe9ea2e5243c366465d72/renderer-acceptance-08f57f799ebe1b74990b011aa32098b2682ace04b80adf0aabf68587b8dfde00.json",
-    "sha256": "08f57f799ebe1b74990b011aa32098b2682ace04b80adf0aabf68587b8dfde00",
+    "path": "generations/b0bbe9ea2e5243c366465d72/renderer-acceptance-c5cecd82671ec169c02271df2e6a011ef468fa5eae00800fcf0b50d9dcb2192f.json",
+    "sha256": "c5cecd82671ec169c02271df2e6a011ef468fa5eae00800fcf0b50d9dcb2192f",
     "inputSha256": "08e4218944fa12f3d4b647761da9cc377e002be629732ac088c7b1b10c8ae23c",
     "samples": 840,
     "appSamples": 18,
-    "assetRequests": 1554,
-    "assetBytes": 388852161,
+    "assetRequests": 1557,
+    "assetBytes": 388126740,
     "timing": {
-      "medianMs": 352,
-      "p95Ms": 907
+      "medianMs": 363,
+      "p95Ms": 1017
     }
   }
 }
