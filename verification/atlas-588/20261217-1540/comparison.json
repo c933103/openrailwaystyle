@@ -1,0 +1,644 @@
+{
+  "fixed_stages": [
+    {
+      "name": "cold",
+      "pixels": "0c4e2a4489c4610661d7d39a60e5b059dea6318a3de54d18f595bed8afcc4ec3",
+      "rails": 1635,
+      "marks": 100,
+      "labels": [
+        [
+          "station-former-names",
+          4
+        ],
+        [
+          "station-detail-mover-names",
+          0
+        ],
+        [
+          "station-detail-light-rail-names",
+          0
+        ],
+        [
+          "station-detail-metro-names",
+          17
+        ],
+        [
+          "station-detail-halt-names",
+          0
+        ],
+        [
+          "station-detail-small-names",
+          9
+        ],
+        [
+          "station-detail-normal-names",
+          0
+        ],
+        [
+          "station-detail-large-names",
+          0
+        ]
+      ],
+      "requests": [
+        {
+          "path": "/tile/railway/13/7274/3225",
+          "bytes": 71464,
+          "records": 658
+        },
+        {
+          "path": "/tile/railway/13/7274/3226",
+          "bytes": 34508,
+          "records": 321
+        },
+        {
+          "path": "/tile/railway/13/7275/3225",
+          "bytes": 43207,
+          "records": 371
+        },
+        {
+          "path": "/tile/railway/13/7275/3226",
+          "bytes": 35117,
+          "records": 302
+        },
+        {
+          "path": "/tile/stations/13/7274/3225",
+          "bytes": 5855,
+          "records": 28
+        },
+        {
+          "path": "/tile/stations/13/7274/3226",
+          "bytes": 4602,
+          "records": 21
+        },
+        {
+          "path": "/tile/stations/13/7275/3225",
+          "bytes": 6023,
+          "records": 30
+        },
+        {
+          "path": "/tile/stations/13/7275/3226",
+          "bytes": 5069,
+          "records": 21
+        }
+      ],
+      "inspection": "768ddaa3dad8107286a53f4f2c73dc91999fdcf847ab20af51be2e086f65a831",
+      "positive": 5,
+      "rail_hits": 14
+    },
+    {
+      "name": "pan",
+      "pixels": "d06b62ff3c404787938b468e47c4f1ef7020afe87052c544873769693370d8d9",
+      "rails": 1836,
+      "marks": 139,
+      "labels": [
+        [
+          "station-former-names",
+          0
+        ],
+        [
+          "station-detail-mover-names",
+          1
+        ],
+        [
+          "station-detail-light-rail-names",
+          1
+        ],
+        [
+          "station-detail-metro-names",
+          38
+        ],
+        [
+          "station-detail-halt-names",
+          0
+        ],
+        [
+          "station-detail-small-names",
+          1
+        ],
+        [
+          "station-detail-normal-names",
+          0
+        ],
+        [
+          "station-detail-large-names",
+          0
+        ]
+      ],
+      "requests": [
+        {
+          "path": "/tile/railway/13/7276/3225",
+          "bytes": 79072,
+          "records": 744
+        },
+        {
+          "path": "/tile/railway/13/7276/3226",
+          "bytes": 50447,
+          "records": 450
+        },
+        {
+          "path": "/tile/stations/13/7276/3225",
+          "bytes": 11673,
+          "records": 52
+        },
+        {
+          "path": "/tile/stations/13/7276/3226",
+          "bytes": 7617,
+          "records": 36
+        }
+      ],
+      "inspection": "91d50e80e842ee3209d6d71f3a41553223d6ec887c64a523dd3a63f001adfdff",
+      "positive": 9,
+      "rail_hits": 21
+    },
+    {
+      "name": "return",
+      "pixels": "0c4e2a4489c4610661d7d39a60e5b059dea6318a3de54d18f595bed8afcc4ec3",
+      "rails": 1635,
+      "marks": 100,
+      "labels": [
+        [
+          "station-former-names",
+          4
+        ],
+        [
+          "station-detail-mover-names",
+          0
+        ],
+        [
+          "station-detail-light-rail-names",
+          0
+        ],
+        [
+          "station-detail-metro-names",
+          17
+        ],
+        [
+          "station-detail-halt-names",
+          0
+        ],
+        [
+          "station-detail-small-names",
+          9
+        ],
+        [
+          "station-detail-normal-names",
+          0
+        ],
+        [
+          "station-detail-large-names",
+          0
+        ]
+      ],
+      "requests": [
+        {
+          "path": "/tile/railway/13/7274/3225",
+          "bytes": 71464,
+          "records": 658
+        },
+        {
+          "path": "/tile/railway/13/7274/3226",
+          "bytes": 34508,
+          "records": 321
+        },
+        {
+          "path": "/tile/stations/13/7274/3225",
+          "bytes": 5855,
+          "records": 28
+        },
+        {
+          "path": "/tile/stations/13/7274/3226",
+          "bytes": 4602,
+          "records": 21
+        }
+      ],
+      "inspection": "768ddaa3dad8107286a53f4f2c73dc91999fdcf847ab20af51be2e086f65a831",
+      "positive": 5,
+      "rail_hits": 14
+    },
+    {
+      "name": "fractional",
+      "pixels": "43ba770c26dac3dd80770ebfcd117a574a7d7801d4045e3fc156436b9ebd99a0",
+      "rails": 1635,
+      "marks": 100,
+      "labels": [
+        [
+          "station-former-names",
+          5
+        ],
+        [
+          "station-detail-mover-names",
+          0
+        ],
+        [
+          "station-detail-light-rail-names",
+          0
+        ],
+        [
+          "station-detail-metro-names",
+          14
+        ],
+        [
+          "station-detail-halt-names",
+          0
+        ],
+        [
+          "station-detail-small-names",
+          8
+        ],
+        [
+          "station-detail-normal-names",
+          0
+        ],
+        [
+          "station-detail-large-names",
+          0
+        ]
+      ],
+      "requests": [],
+      "inspection": "bdf84ff0d8f51af66094c5797cd27d45a40365e89f59314c8289551b5ec09952",
+      "positive": 5,
+      "rail_hits": 12
+    },
+    {
+      "name": "integer zoom boundary",
+      "pixels": "fe9ddada5d2724a4ef53e984484b47b19ec4540522a1b576b85f4f5baddaa55b",
+      "rails": 2983,
+      "marks": 200,
+      "labels": [
+        [
+          "station-former-names",
+          4
+        ],
+        [
+          "station-detail-mover-names",
+          0
+        ],
+        [
+          "station-detail-light-rail-names",
+          0
+        ],
+        [
+          "station-detail-metro-names",
+          23
+        ],
+        [
+          "station-detail-halt-names",
+          0
+        ],
+        [
+          "station-detail-small-names",
+          11
+        ],
+        [
+          "station-detail-normal-names",
+          0
+        ],
+        [
+          "station-detail-large-names",
+          0
+        ]
+      ],
+      "requests": [
+        {
+          "path": "/tile/railway/12/3637/1612",
+          "bytes": 165080,
+          "records": 1552
+        },
+        {
+          "path": "/tile/railway/12/3637/1613",
+          "bytes": 153310,
+          "records": 1466
+        },
+        {
+          "path": "/tile/stations/12/3637/1612",
+          "bytes": 21927,
+          "records": 120
+        },
+        {
+          "path": "/tile/stations/12/3637/1613",
+          "bytes": 16053,
+          "records": 80
+        }
+      ],
+      "inspection": "fc5747380a20182b295d7cb35fde2d87678d141a6e8642d9c0a0e22bb64d61ad",
+      "positive": 6,
+      "rail_hits": 33
+    },
+    {
+      "name": "detail",
+      "pixels": "5761339a15a7268396a5e97d8a19c4afea0001624f17bf3f9b559950f5ccb4ca",
+      "rails": 421,
+      "marks": 19,
+      "labels": [
+        [
+          "station-former-names",
+          1
+        ],
+        [
+          "station-detail-mover-names",
+          0
+        ],
+        [
+          "station-detail-light-rail-names",
+          0
+        ],
+        [
+          "station-detail-metro-names",
+          2
+        ],
+        [
+          "station-detail-halt-names",
+          0
+        ],
+        [
+          "station-detail-small-names",
+          2
+        ],
+        [
+          "station-detail-normal-names",
+          0
+        ],
+        [
+          "station-detail-large-names",
+          1
+        ]
+      ],
+      "requests": [
+        {
+          "path": "/tile/railway/15/29099/12902",
+          "bytes": 29722,
+          "records": 254
+        },
+        {
+          "path": "/tile/railway/15/29099/12903",
+          "bytes": 4203,
+          "records": 28
+        },
+        {
+          "path": "/tile/railway/15/29100/12902",
+          "bytes": 5590,
+          "records": 40
+        },
+        {
+          "path": "/tile/railway/15/29100/12903",
+          "bytes": 12098,
+          "records": 103
+        },
+        {
+          "path": "/tile/stations/15/29099/12902",
+          "bytes": 1749,
+          "records": 8
+        },
+        {
+          "path": "/tile/stations/15/29099/12903",
+          "bytes": 1172,
+          "records": 4
+        },
+        {
+          "path": "/tile/stations/15/29100/12902",
+          "bytes": 1102,
+          "records": 4
+        },
+        {
+          "path": "/tile/stations/15/29100/12903",
+          "bytes": 922,
+          "records": 3
+        }
+      ],
+      "inspection": "209eb96243bb1ca7f4628c0712b6c9f86c4102861222fa232a558f4546cd5009",
+      "positive": 3,
+      "rail_hits": 12
+    },
+    {
+      "name": "detail return",
+      "pixels": "0c4e2a4489c4610661d7d39a60e5b059dea6318a3de54d18f595bed8afcc4ec3",
+      "rails": 1635,
+      "marks": 100,
+      "labels": [
+        [
+          "station-former-names",
+          4
+        ],
+        [
+          "station-detail-mover-names",
+          0
+        ],
+        [
+          "station-detail-light-rail-names",
+          0
+        ],
+        [
+          "station-detail-metro-names",
+          17
+        ],
+        [
+          "station-detail-halt-names",
+          0
+        ],
+        [
+          "station-detail-small-names",
+          9
+        ],
+        [
+          "station-detail-normal-names",
+          0
+        ],
+        [
+          "station-detail-large-names",
+          0
+        ]
+      ],
+      "requests": [
+        {
+          "path": "/tile/railway/13/7274/3225",
+          "bytes": 71464,
+          "records": 658
+        },
+        {
+          "path": "/tile/railway/13/7274/3226",
+          "bytes": 34508,
+          "records": 321
+        },
+        {
+          "path": "/tile/railway/13/7275/3225",
+          "bytes": 43207,
+          "records": 371
+        },
+        {
+          "path": "/tile/railway/13/7275/3226",
+          "bytes": 35117,
+          "records": 302
+        },
+        {
+          "path": "/tile/stations/13/7274/3225",
+          "bytes": 5855,
+          "records": 28
+        },
+        {
+          "path": "/tile/stations/13/7274/3226",
+          "bytes": 4602,
+          "records": 21
+        },
+        {
+          "path": "/tile/stations/13/7275/3225",
+          "bytes": 6023,
+          "records": 30
+        },
+        {
+          "path": "/tile/stations/13/7275/3226",
+          "bytes": 5069,
+          "records": 21
+        }
+      ],
+      "inspection": "768ddaa3dad8107286a53f4f2c73dc91999fdcf847ab20af51be2e086f65a831",
+      "positive": 5,
+      "rail_hits": 14
+    }
+  ],
+  "motion_samples": {
+    "cold": [
+      "3062f0d77310fcfeea461b3db4ba310ac5fb787c6531cba87969f95263626d91",
+      "4d61aea93226628873dfc136a986e8f36ff16a38d4933cb3206ee2667732214b",
+      "4d61aea93226628873dfc136a986e8f36ff16a38d4933cb3206ee2667732214b"
+    ],
+    "integer zoom boundary": [
+      "b7a195817ec27f839f69346c3fd9fb1aad7690f06f0e5817198188479ffca882",
+      "326adc69094b868acb32f5b13472ca881bf656a376696d038848163aec25dea1",
+      "326adc69094b868acb32f5b13472ca881bf656a376696d038848163aec25dea1"
+    ]
+  },
+  "repeats": {
+    "base-0": {
+      "engine": "156.0.8078.79",
+      "allocation_counts": {
+        "slabs": 0,
+        "slabBytes": 0,
+        "typedPaths": 0
+      },
+      "timing": {
+        "cold": {
+          "n": 40,
+          "p95_cpu_ms": 34.9,
+          "p95_interval_ms": 50.1
+        },
+        "integer zoom boundary": {
+          "n": 40,
+          "p95_cpu_ms": 25.4,
+          "p95_interval_ms": 33.4
+        }
+      },
+      "js_after_gc_increment": 3277788,
+      "backing_after_gc_increment": 219612
+    },
+    "slab-0": {
+      "engine": "156.0.8078.79",
+      "allocation_counts": {
+        "slabs": 383,
+        "slabBytes": 15142920,
+        "typedPaths": 280251
+      },
+      "timing": {
+        "cold": {
+          "n": 40,
+          "p95_cpu_ms": 25.3,
+          "p95_interval_ms": 33.4
+        },
+        "integer zoom boundary": {
+          "n": 40,
+          "p95_cpu_ms": 37.5,
+          "p95_interval_ms": 50.1
+        }
+      },
+      "js_after_gc_increment": 3256920,
+      "backing_after_gc_increment": 294522
+    },
+    "typed-0": {
+      "engine": "156.0.8078.79",
+      "allocation_counts": {
+        "slabs": 0,
+        "slabBytes": 0,
+        "typedPaths": 279880
+      },
+      "timing": {
+        "cold": {
+          "n": 40,
+          "p95_cpu_ms": 20.9,
+          "p95_interval_ms": 33.4
+        },
+        "integer zoom boundary": {
+          "n": 40,
+          "p95_cpu_ms": 40.3,
+          "p95_interval_ms": 50.1
+        }
+      },
+      "js_after_gc_increment": 3346932,
+      "backing_after_gc_increment": 233492
+    },
+    "typed-1": {
+      "engine": "156.0.8078.79",
+      "allocation_counts": {
+        "slabs": 0,
+        "slabBytes": 0,
+        "typedPaths": 279880
+      },
+      "timing": {
+        "cold": {
+          "n": 40,
+          "p95_cpu_ms": 19.9,
+          "p95_interval_ms": 33.4
+        },
+        "integer zoom boundary": {
+          "n": 40,
+          "p95_cpu_ms": 45.2,
+          "p95_interval_ms": 66.7
+        }
+      },
+      "js_after_gc_increment": 3336348,
+      "backing_after_gc_increment": 233492
+    },
+    "slab-1": {
+      "engine": "156.0.8078.79",
+      "allocation_counts": {
+        "slabs": 387,
+        "slabBytes": 15224520,
+        "typedPaths": 281853
+      },
+      "timing": {
+        "cold": {
+          "n": 40,
+          "p95_cpu_ms": 25.4,
+          "p95_interval_ms": 50.1
+        },
+        "integer zoom boundary": {
+          "n": 40,
+          "p95_cpu_ms": 38.8,
+          "p95_interval_ms": 50.1
+        }
+      },
+      "js_after_gc_increment": 3259376,
+      "backing_after_gc_increment": 294522
+    },
+    "base-1": {
+      "engine": "156.0.8078.79",
+      "allocation_counts": {
+        "slabs": 0,
+        "slabBytes": 0,
+        "typedPaths": 0
+      },
+      "timing": {
+        "cold": {
+          "n": 40,
+          "p95_cpu_ms": 17.8,
+          "p95_interval_ms": 33.4
+        },
+        "integer zoom boundary": {
+          "n": 40,
+          "p95_cpu_ms": 24.4,
+          "p95_interval_ms": 33.4
+        }
+      },
+      "js_after_gc_increment": 3275208,
+      "backing_after_gc_increment": 219612
+    }
+  }
+}
