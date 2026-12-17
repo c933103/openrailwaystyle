@@ -1,0 +1,79 @@
+--- a/flat-vector.mjs
++++ b/flat-vector.mjs
+@@ -10,7 +10,7 @@
+   const lru = new Set();
+   let used=0, frameIdentity;
+   const plannedMode = globalThis.admissionPlan === true;
+-  let planned = new Set(), unfilled = 0, lastVisible = new Set();
++  let planned = new Set(), unfilled = 0, lastVisible = new Set(), lastEligible = new Set(), deferred = new Set();
+   function prepare(demand) {
+     if (!plannedMode) return;
+     const visible = new Set(demand);
+@@ -24,14 +24,38 @@
+     for(const e of eligible) totals.set(groupKey(e),(totals.get(groupKey(e))??0)+e.units);
+     const cheap=e=>totals.get(groupKey(e))<=globalThis.wholeThreshold;
+     const resident = (a,b) => Number(b.layers.has(b.name))-Number(a.layers.has(a.name));
+-    eligible.sort((a,b)=> ((globalThis.residentFirst==="always" || globalThis.residentFirst==="transition"&&transition) ? resident(a,b):0) || (Number(cheap(b))-Number(cheap(a))) || b.featureCount/a.units - a.featureCount/b.units ||
+-      Number(b.layers.has(b.name)) - Number(a.layers.has(a.name)) ||
+-      a.key.localeCompare(b.key));
+-    planned = new Set();
+-    let free = maxUnits;
+-    for (const e of eligible) if(e.units <= free) {
+-      free -= e.units; planned.add(e);
++    const compare = (a,b) => (Number(cheap(b))-Number(cheap(a))) ||
++      b.featureCount/a.units - a.featureCount/b.units || resident(a,b) || a.key.localeCompare(b.key);
++    const fit = entries => {
++      const chosen = new Set();
++      let free = maxUnits;
++      for (const entry of entries) if (entry.units <= free) {
++        free -= entry.units;
++        chosen.add(entry);
++      }
++      return chosen;
++    };
++    eligible.sort(compare);
++    const mode = globalThis.residentFirst;
++    const baseline = fit(eligible);
++    planned = baseline;
++    if (mode === "always" || mode === "transition" && transition ||
++        mode === "bounded" && eligible.some(entry => !lastEligible.has(entry))) {
++      const protectedPlan = fit([...eligible].sort((a,b) => resident(a,b) || compare(a,b)));
++      const displaced = new Set([...baseline].filter(entry => !protectedPlan.has(entry)));
++      // Keep overlap during an arrival, but never defer a still-selected
++      // newcomer on two consecutive preparations. Churn from unrelated tiles
++      // cannot repeatedly reset that newcomer's protection window.
++      if (mode !== "bounded" || ![...displaced].some(entry => deferred.has(entry))) {
++        planned = protectedPlan;
++        deferred = displaced;
++      } else {
++        deferred = new Set();
++      }
++    } else {
++      deferred = new Set();
+     }
++    if (mode === "bounded") lastEligible = new Set(eligible);
+     for(const e of lru) {
+       // Metadata lookup below is by tile then layer/chunk.
+       const info = perTile.get(e.layers)?.get(e.name);
+--- a/mixed.mjs
++++ b/mixed.mjs
+@@ -24,11 +24,11 @@
+ const layers={railway:n,stations:"standard_railway_text_stations"};
+ let leases=0;
+ let independent=new Map();
+-for(const [scene,frames] of scenes)for(const arm of ["stock","slack8192","meta512","stable512","resident512","resident0","protect0"]){
++for(const [scene,frames] of scenes)for(const arm of ["stock","slack8192","meta512","stable512","resident512","resident0","protect0","bounded0"]){
+   globalThis.admissionPlan=arm!=='stock'&&arm!=='batch';
+   globalThis.keepMeta=arm.startsWith("meta") ? Number(arm.slice(4)) : 0;
+   if(arm==="stable512"||arm==="resident512") globalThis.keepMeta=512;
+-  globalThis.residentFirst=(arm==="resident512"||arm==="resident0")?"always":arm==="stable512"||arm==="protect0"?"transition":"";
++  globalThis.residentFirst=arm==="bounded0"?"bounded":(arm==="resident512"||arm==="resident0")?"always":arm==="stable512"||arm==="protect0"?"transition":"";
+   globalThis.coldSlack=arm!=="stock";
+   globalThis.wholeThreshold=8192;
+   const chunk=arm==='stock'?0:16;
+@@ -93,4 +93,4 @@
+ next.prime(n); cache.prepare([next.cacheDemand]); const after=hash(next.layer(n,Symbol()));
+ assert.notEqual(before,after);
+ assert.equal(after,hash(flatVectorTile(buffer(q)).layer(n)));
+-console.log(JSON.stringify({node:process.version,mode,order,leases,orderedOutputsVerified:independent.size*7,arms},null,2));
++console.log(JSON.stringify({node:process.version,mode,order,leases,orderedOutputsVerified:independent.size*8,arms},null,2));
