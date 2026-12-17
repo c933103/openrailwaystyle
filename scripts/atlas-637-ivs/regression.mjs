@@ -40,5 +40,5 @@ try{
         ['asset:asset.script','asset:"candidate.js"']]);
     run('mongolian',read(root+'/scripts/check-webgl-mongolian-lines-browser.mjs'),[
         ["const preview=createPreviewServer", "const testBundle=await readFile("+JSON.stringify(candidate)+");const preview=createPreviewServer"],
-        ["preview.emit('request',req,res);","if(path.endsWith('maplibre-gl-5.24.0-atlas.12.js'))return res.writeHead(200,{'content-type':'text/javascript'}).end(testBundle);preview.emit('request',req,res);"]]);
+        ["preview.emit('request',req,res);","if(path.endsWith('maplibre-gl-5.24.0-atlas.13.js'))return res.writeHead(200,{'content-type':'text/javascript'}).end(testBundle);preview.emit('request',req,res);"]]);
 }finally{rmSync(scratch,{force:true,recursive:true});}

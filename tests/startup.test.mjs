@@ -1089,7 +1089,7 @@ test('controls work while the map is still loading, and settings take effect onc
     const head = html.match(/<head>([\s\S]*?)<\/head>/)[1];
     assert.doesNotMatch(head,/<script\b[^>]*\bsrc=/i,'the HTML head must not load parser-blocking scripts');
     const libraries = [...window.document.head.querySelectorAll('script[src]')].map(node => new URL(node.src).pathname.split('/').at(-1)).sort();
-    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.12.js','pmtiles-4.2.1.js']);
+    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.13.js','pmtiles-4.2.1.js']);
     window.document.querySelector('[data-mode="electrification"]').click();
     assert.equal(window.document.querySelector('[data-mode="electrification"]').getAttribute('aria-pressed'),'true');
     const units = window.document.getElementById('units');

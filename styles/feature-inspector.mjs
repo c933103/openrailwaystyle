@@ -1,8 +1,8 @@
-import {displayName, aerialwayKind, formatSpeed} from './map-model.mjs?v=20261216-canvas-raster-admission';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261216-canvas-raster-admission';
-import {contextDescription} from './context.mjs?v=20261216-canvas-raster-admission';
-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261216-canvas-raster-admission';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261216-canvas-raster-admission';
+import {displayName, aerialwayKind, formatSpeed} from './map-model.mjs?v=20261218-han-ivs';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261218-han-ivs';
+import {contextDescription} from './context.mjs?v=20261218-han-ivs';
+import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261218-han-ivs';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261218-han-ivs';
 
 // DOM helpers shared by the feature inspector and train-protection legend.
 export function createInspectorRows(textNode) {
