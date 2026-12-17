@@ -1,0 +1,2 @@
+156.0.8078.79: 32/32 matched stage hashes and 12/12 exact cold-return hashes; no external requests.
+Warm re-entry avoided 72 intercepted-body reads / 325437 bytes; still ran 72 Canvas envelope, 56 layer decodes, 36 station transforms.
