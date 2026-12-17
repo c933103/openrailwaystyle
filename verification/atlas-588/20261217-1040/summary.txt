@@ -1,0 +1,45 @@
+default-a 156.0.8078.79 heap bytes total:
+before {'usedSize': 941620, 'totalSize': 2097152, 'embedderHeapUsedSize': 307512, 'backingStorageSize': 704860}
+natural {'usedSize': 4383392, 'totalSize': 73924608, 'embedderHeapUsedSize': 1396696, 'backingStorageSize': 9217822}
+mounted {'usedSize': 4082336, 'totalSize': 4980736, 'embedderHeapUsedSize': 1396528, 'backingStorageSize': 924400}
+unmounted {'usedSize': 3303896, 'totalSize': 3932160, 'embedderHeapUsedSize': 1388944, 'backingStorageSize': 924400}
+cold CPU median 64.3 JS sample max 63310806
+standard_railway_text_stations {'hit': 160, 'miss': 0, 'oversize': 0, 'protected': 0}
+railway_line_high {'hit': 40, 'miss': 120, 'oversize': 0, 'protected': 120}
+integer zoom boundary CPU median 113.95 JS sample max 67296273
+standard_railway_text_stations {'hit': 80, 'miss': 0, 'oversize': 0, 'protected': 0}
+railway_line_high {'hit': 0, 'miss': 80, 'oversize': 80, 'protected': 0}
+big-a 156.0.8078.79 heap bytes total:
+before {'usedSize': 941620, 'totalSize': 2097152, 'embedderHeapUsedSize': 307512, 'backingStorageSize': 704860}
+natural {'usedSize': 5483328, 'totalSize': 69992448, 'embedderHeapUsedSize': 1379600, 'backingStorageSize': 9217826}
+mounted {'usedSize': 5196844, 'totalSize': 6029312, 'embedderHeapUsedSize': 1379432, 'backingStorageSize': 924404}
+unmounted {'usedSize': 3281548, 'totalSize': 4194304, 'embedderHeapUsedSize': 1371816, 'backingStorageSize': 924404}
+cold CPU median 40.4 JS sample max 35542994
+standard_railway_text_stations {'hit': 160, 'miss': 0, 'oversize': 0, 'protected': 0}
+railway_line_high {'hit': 160, 'miss': 0, 'oversize': 0, 'protected': 0}
+integer zoom boundary CPU median 69.85 JS sample max 62721339
+standard_railway_text_stations {'hit': 80, 'miss': 0, 'oversize': 0, 'protected': 0}
+railway_line_high {'hit': 80, 'miss': 0, 'oversize': 0, 'protected': 0}
+big-b 156.0.8078.79 heap bytes total:
+before {'usedSize': 941620, 'totalSize': 2097152, 'embedderHeapUsedSize': 307512, 'backingStorageSize': 704860}
+natural {'usedSize': 8045860, 'totalSize': 95158272, 'embedderHeapUsedSize': 1509784, 'backingStorageSize': 5042851}
+mounted {'usedSize': 5203584, 'totalSize': 6291456, 'embedderHeapUsedSize': 1376520, 'backingStorageSize': 924404}
+unmounted {'usedSize': 3282680, 'totalSize': 4456448, 'embedderHeapUsedSize': 1368904, 'backingStorageSize': 924404}
+cold CPU median 42.55 JS sample max 33538082
+standard_railway_text_stations {'hit': 160, 'miss': 0, 'oversize': 0, 'protected': 0}
+railway_line_high {'hit': 160, 'miss': 0, 'oversize': 0, 'protected': 0}
+integer zoom boundary CPU median 69.85 JS sample max 94856175
+standard_railway_text_stations {'hit': 80, 'miss': 0, 'oversize': 0, 'protected': 0}
+railway_line_high {'hit': 80, 'miss': 0, 'oversize': 0, 'protected': 0}
+default-b 156.0.8078.79 heap bytes total:
+before {'usedSize': 941620, 'totalSize': 2097152, 'embedderHeapUsedSize': 307512, 'backingStorageSize': 704860}
+natural {'usedSize': 4376300, 'totalSize': 77332480, 'embedderHeapUsedSize': 1393824, 'backingStorageSize': 9217822}
+mounted {'usedSize': 4081572, 'totalSize': 5242880, 'embedderHeapUsedSize': 1393656, 'backingStorageSize': 924400}
+unmounted {'usedSize': 3305792, 'totalSize': 3932160, 'embedderHeapUsedSize': 1386216, 'backingStorageSize': 924400}
+cold CPU median 68.4 JS sample max 63270038
+standard_railway_text_stations {'hit': 160, 'miss': 0, 'oversize': 0, 'protected': 0}
+railway_line_high {'hit': 40, 'miss': 120, 'oversize': 0, 'protected': 120}
+integer zoom boundary CPU median 114.35 JS sample max 57129063
+standard_railway_text_stations {'hit': 80, 'miss': 0, 'oversize': 0, 'protected': 0}
+railway_line_high {'hit': 0, 'miss': 80, 'oversize': 80, 'protected': 0}
+7 settled hashes plus 6 in-motion hashes equal across four runs
