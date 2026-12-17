@@ -1,0 +1,180 @@
+{
+  "railway-stations": {
+    "matches": 16536,
+    "scenes": {
+      "steady z13.1": {
+        "stock": {
+          "railway": 40418,
+          "stations": 100
+        },
+        "old": {
+          "railway": 36334,
+          "stations": 300
+        },
+        "density": {
+          "railway": 30696,
+          "stations": 300
+        }
+      },
+      "steady z12.95": {
+        "stock": {
+          "railway": 120720,
+          "stations": 200
+        },
+        "old": {
+          "railway": 94656,
+          "stations": 600
+        },
+        "density": {
+          "railway": 83328,
+          "stations": 600
+        }
+      },
+      "unseen-east and return": {
+        "stock": {
+          "railway": 6671,
+          "stations": 237
+        },
+        "old": {
+          "railway": 6045,
+          "stations": 421
+        },
+        "density": {
+          "railway": 6045,
+          "stations": 421
+        }
+      },
+      "late detail arrivals": {
+        "stock": {
+          "railway": 3729,
+          "stations": 219
+        },
+        "old": {
+          "railway": 3729,
+          "stations": 219
+        },
+        "density": {
+          "railway": 3729,
+          "stations": 219
+        }
+      },
+      "rapid reversal": {
+        "stock": {
+          "railway": 14384,
+          "stations": 873
+        },
+        "old": {
+          "railway": 14112,
+          "stations": 924
+        },
+        "density": {
+          "railway": 14112,
+          "stations": 924
+        }
+      },
+      "fractional and detail": {
+        "stock": {
+          "railway": 4723,
+          "stations": 219
+        },
+        "old": {
+          "railway": 4451,
+          "stations": 319
+        },
+        "density": {
+          "railway": 4451,
+          "stations": 319
+        }
+      }
+    }
+  },
+  "stations-railway": {
+    "matches": 16536,
+    "scenes": {
+      "steady z13.1": {
+        "stock": {
+          "railway": 40418,
+          "stations": 100
+        },
+        "old": {
+          "railway": 36458,
+          "stations": 100
+        },
+        "density": {
+          "railway": 30800,
+          "stations": 100
+        }
+      },
+      "steady z12.95": {
+        "stock": {
+          "railway": 120720,
+          "stations": 200
+        },
+        "old": {
+          "railway": 94848,
+          "stations": 200
+        },
+        "density": {
+          "railway": 83472,
+          "stations": 200
+        }
+      },
+      "unseen-east and return": {
+        "stock": {
+          "railway": 6671,
+          "stations": 237
+        },
+        "old": {
+          "railway": 6249,
+          "stations": 237
+        },
+        "density": {
+          "railway": 6249,
+          "stations": 237
+        }
+      },
+      "late detail arrivals": {
+        "stock": {
+          "railway": 3729,
+          "stations": 219
+        },
+        "old": {
+          "railway": 3729,
+          "stations": 219
+        },
+        "density": {
+          "railway": 3729,
+          "stations": 219
+        }
+      },
+      "rapid reversal": {
+        "stock": {
+          "railway": 14384,
+          "stations": 873
+        },
+        "old": {
+          "railway": 14189,
+          "stations": 873
+        },
+        "density": {
+          "railway": 14189,
+          "stations": 873
+        }
+      },
+      "fractional and detail": {
+        "stock": {
+          "railway": 4723,
+          "stations": 219
+        },
+        "old": {
+          "railway": 4527,
+          "stations": 219
+        },
+        "density": {
+          "railway": 4527,
+          "stations": 219
+        }
+      }
+    }
+  }
+}
