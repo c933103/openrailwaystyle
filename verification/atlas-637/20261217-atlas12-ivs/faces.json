@@ -1,0 +1,123 @@
+{
+  "JP": {
+    "file": "JP.otf",
+    "sha256": "099f4e830fc9468ae4e5b334738fd5362b5f6c39a7a8d1325ecaec88b332983e",
+    "index": "JP.ivs",
+    "indexSHA": "f6907f75b3d44759be372585f7c991aa75c4be6a10dda20b8e24c53523f1e7e3",
+    "count": 17828,
+    "defaults": 0,
+    "bytes": 15207852,
+    "indexBytes": 18687,
+    "gzip": 7912
+  },
+  "KR": {
+    "file": "KR.otf",
+    "sha256": "e0af47523fa5d138d97e0c0a3f17b76889740ef55a054fd94fa821f0399022bc",
+    "index": "KR.ivs",
+    "indexSHA": "e6e579b4f844fea32440336c21dafe170ac67d8a5aea01c14eb9d15f84c7bd18",
+    "count": 17828,
+    "defaults": 0,
+    "bytes": 15200144,
+    "indexBytes": 18687,
+    "gzip": 7912
+  },
+  "SC": {
+    "file": "SC.otf",
+    "sha256": "49199b8eed627e0ce46efed10c9b44b9e1da8b9bb54106971d433d2b4ef57f48",
+    "index": "SC.ivs",
+    "indexSHA": "452aebf625df4949c79300b3586c8efb8c0b6ddb8d4ccb06d37b90d6eadfe2d3",
+    "count": 17828,
+    "defaults": 0,
+    "bytes": 15202540,
+    "indexBytes": 18687,
+    "gzip": 7912
+  },
+  "TC": {
+    "file": "TC.otf",
+    "sha256": "5f0c508d7f1763859a63cd89e46a71ef51f51f1da32af390b3da30ee5c3d190e",
+    "index": "TC.ivs",
+    "indexSHA": "774c31d751a231d77a591826638a8437be97eb08e1f70eba5a828c2f3382454f",
+    "count": 17828,
+    "defaults": 0,
+    "bytes": 15192600,
+    "indexBytes": 18687,
+    "gzip": 7915
+  },
+  "HK": {
+    "file": "HK.otf",
+    "sha256": "ace6d73674771945600b3944a846f0a8c47d2dc11895783535b3f148944c25bb",
+    "index": "HK.ivs",
+    "indexSHA": "2023b17d3119623b59f1322295b63eeaa3befd7a6cfcee705974703a74f36fd3",
+    "count": 17828,
+    "defaults": 0,
+    "bytes": 15187284,
+    "indexBytes": 18687,
+    "gzip": 7912
+  },
+  "KX": {
+    "file": "KX.otf",
+    "sha256": "9fb6c82dd09692b71334e3bf23c0b14df6c439522423f43f3b7f539672e85487",
+    "index": "KX.ivs",
+    "indexSHA": "ba801106d207ef02e5d3a25c1d1ad5099f3b41fb25ad3c6f51d45402a8ce154c",
+    "count": 17828,
+    "defaults": 0,
+    "bytes": 15187504,
+    "indexBytes": 18687,
+    "gzip": 7913
+  },
+  "MO": {
+    "file": "MO.otf",
+    "sha256": "92f52a62f149e7c740a5dad7886d822cce6534572990043237bc556bd8cdffd1",
+    "index": "MO.ivs",
+    "indexSHA": "2c0df3c49bea8548c43c3a920f7ee0adf402a8288cfd4c5b5ee9394a4b9e43fc",
+    "count": 17828,
+    "defaults": 0,
+    "bytes": 15189200,
+    "indexBytes": 18687,
+    "gzip": 7913
+  },
+  "explicit": {
+    "file": "explicit.otf",
+    "sha256": "950ea8f6596192508848dd71d4a0f47cb4ca0b9d9fa1181e9c10255f8500b7b5",
+    "index": "explicit.ivs",
+    "indexSHA": "1bad5daf25cb4b534ae9f0ab95cc944421475e5fc2cbcb14edf9e0691f8abc96",
+    "count": 1,
+    "defaults": 1,
+    "bytes": 2048,
+    "indexBytes": 44,
+    "gzip": 67
+  },
+  "reference": {
+    "file": "reference.otf",
+    "sha256": "ca8cc02847eb8a94c87f4870918ebd824f9cc74d26387329e814812e8010523c",
+    "index": "reference.ivs",
+    "indexSHA": "4f6d2678dee05caf9841cba4ce590c205d983e201e1020c9c299c0480d47ef53",
+    "count": 0,
+    "defaults": 0,
+    "bytes": 2008,
+    "indexBytes": 40,
+    "gzip": 59
+  },
+  "shard": {
+    "file": "shard.otf",
+    "sha256": "14c4d0f7a6966b2ca8fef1e37fdc90d3593c5c6825ccd9a85ff4f9e9419937bd",
+    "index": "shard.ivs",
+    "indexSHA": "65f94df61694d343eb446b221d26e9f8468af2a6b0b2638c2d2cb3862ad15959",
+    "count": 1,
+    "defaults": 0,
+    "bytes": 2460,
+    "indexBytes": 44,
+    "gzip": 67
+  },
+  "oracle": {
+    "file": "oracle.otf",
+    "sha256": "1fc83ac28475603b52703e17015555df7c1b7324a86808d19e9f253049acc1a2",
+    "index": "oracle.ivs",
+    "indexSHA": "52514a3612c955ba758b82d3fe0ce89118f829bd3546ae18f2fc372bac6e1798",
+    "count": 0,
+    "defaults": 0,
+    "bytes": 2156,
+    "indexBytes": 40,
+    "gzip": 59
+  }
+}
