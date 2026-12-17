@@ -1,0 +1,1135 @@
+# Dense Canvas station labels: avoid doing style work for labels that won't draw
+
+Main 0689d079c27b7d13c1b61e8f09c55327e0f439f9; baseline flat-labels Git blob 330f16948856bbf245571aacb815074833b3c4b4; scratch candidate 040da1d3595a43bc0c5740b6ee4ce3f5073a267f. Software Chromium headless shell 156.0.8078.79, 900×640, 5000 deterministic synthetic points, browser Canvas label construction and drawing. Two fresh processes and reversed alternating run order; 24 measured pan/fractional-zoom samples per case/process; 10 warmups. No map providers or network data. This isolates the labels entry point, not complete map frames.
+
+| Empty names | construction median, run 1 | construction median, reversed | p95 construction, runs 1 / 2 |
+|---|---:|---:|---:|
+| 0% | 7.65→3.60 ms | 8.85→3.70 ms | 11.50→10.20 / 10.90→7.00 ms |
+| 85% | 7.15→1.30 ms | 8.10→1.40 ms | 10.20→2.60 / 10.50→2.50 ms |
+
+Same 96/96 candidate sets and onSymbol output; actual 900×640 pixel buffers equal in 12/12 sampled comparisons. All 15 direct controls in each process agree (ordinary text, legacy token substitution, icon-bearing, empty/space, zero opacity and Mongolian input). Paint-time p95 mixed; for the all-named case 28.50→37.60 / 21.00→25.90 ms. No total-frame, Firefox, mobile or production claim. Root cause at this entry point: for ordinary unnamed or unpaintable features the baseline evaluates all style expressions and allocates their entries before rejecting the label. The scratch candidate defers secondary evaluations and builds the result without temporary entry arrays, preserving icon-only paths. To attribute improvement separately, the next test should split these two effects and check mounted renderer in multiple engines, including actual name density and fallback data. No live change.
+
+Reproduce: copy exact branch styles/flat-labels.mjs as exact-labels.mjs in styles/, apply candidate.patch there, and place bench.mjs and run.cjs alongside. Install repository dependencies plus Playwright as applicable. Build with esbuild bench.mjs --bundle --outfile=bench.js and call node run.cjs chromium /path/to/chromium-headless-shell 0, then with 1 for reversed order.
+
+## candidate.patch
+
+```
+diff --git a/exact-labels.mjs b/candidate-labels.mjs
+index 330f169..040da1d 100644
+--- a/exact-labels.mjs
++++ b/candidate-labels.mjs
+@@ -71,6 +71,7 @@ export function compileFlatTextLabel(layer) {
+     const spec=latest[section+'_symbol'][name];
+     return [key,normalizePropertyExpression(layer[section]?.[name]??spec.default,spec)];
+   });
++  const expressionByKey=Object.fromEntries(expressions);
+   const badgeImage=trackBadge(layer)?expression('layout','icon-image'):null;
+   const badgeFit=badgeImage?expression('layout','icon-text-fit-padding'):null;
+   const badgeCollision=badgeImage?expression('layout','icon-padding'):null;
+@@ -86,14 +87,19 @@ export function compileFlatTextLabel(layer) {
+     sourceLayer:layer['source-layer'],placement,
+     resolve(global,feature,canonical,state={},filterGlobal=global) {
+       if((placement==='point'?feature.type!==1:feature.type!==2&&feature.type!==3)||!filter(filterGlobal,feature,canonical)) return null;
+-      const values=Object.fromEntries(expressions.map(([k,e])=>[k,e.evaluate(global,feature,state,canonical)]));
+-      // Only name text is rendered here. Formatted text, not icon/glyph
+-      // positioning data, comes from the same MVT property expression.
+-      let label=values.text?.toString()??'';
++      const values={};
++      const evaluate=e=>e.evaluate(global,feature,state,canonical);
++      const labelText=evaluate(expressionByKey.text);
++      let label=labelText?.toString()??'';
+       if(usesLegacyTokens)label=label.replace(/\{([^{}]+)\}/g,(_,key)=>String(feature.properties[key]??''));
+       label=label.trim();
+-      if(!(values.size>0) || !(values.opacity>0)) label='';
+       if(!label&&!iconName)return null;
++      const size=evaluate(expressionByKey.size), opacity=evaluate(expressionByKey.opacity);
++      if(!(size>0)||!(opacity>0))label='';
++      if(!label&&!iconName)return null;
++      for(const [key,expr] of expressions){
++        values[key]=key==='text'?labelText:key==='size'?size:key==='opacity'?opacity:evaluate(expr);
++      }
+       if(values.transform==='uppercase')label=label.toUpperCase();
+       else if(values.transform==='lowercase')label=label.toLowerCase();
+       if(badgeImage){
+```
+
+## bench.mjs
+
+```
+import * as stock from './exact-labels.mjs';
+import * as next from './candidate-labels.mjs';
+const W=900,H=640, count=5000;
+const tile={x:344,y:128,z:9}, layer={id:'station-stations-local-names',type:'symbol','source-layer':'stations',layout:{'text-field':['coalesce',['get','atlas_name'],['get','name']],'text-size':['interpolate',['linear'],['zoom'],5,10,15,14]},paint:{'text-opacity':['case',['==',['get','visible'],0],0,1]}};
+const icon={...layer,id:'context-transport-stop-label',layout:{...layer.layout,'icon-image':'context-stop'}};
+const legacy={...layer,layout:{...layer.layout,'text-field':'{name}'}};
+window.test=()=>{
+  const c=document.querySelector('canvas'), ctx=c.getContext('2d'), s=stock.compileFlatTextLabel(layer), n=next.compileFlatTextLabel(layer);
+  const alloc=(pct)=>Array.from({length:count},(_,i)=>({id:i,extent:4096,type:1,paths:[[{x:(i*239)%4096,y:(i*457)%4096}]],properties:{id:'node-'+(i+1),name:i%100<pct?'':'Station '+i,visible:i%29?1:0}}));
+  const cam=(i)=>({width:W,height:H,tileTransform:()=>[W,0,0,H,i%9*5-20,i%7*5-15]});
+  const outputs=[];
+  for(const pct of [0,85]){
+    const data=alloc(pct);
+    const run=(kind,i)=>{
+      const mod=kind===0?stock:next, compiled=kind===0?s:n, camera=cam(i), global={zoom:9+(i%7)/10};
+      ctx.clearRect(0,0,W,H);
+      const begin=performance.now();
+      const candidates=mod.flatLabelCandidates(compiled,data,tile,camera,global,()=>undefined);
+      const at=performance.now(), names=[];
+      mod.drawFlatTextLabels(ctx,camera,[{id:layer.id,candidates}],{onSymbol:s=>names.push(s)});
+      const tDraw=performance.now()-at;
+      const image=i<3?new Uint32Array(ctx.getImageData(0,0,W,H).data.buffer):null;
+      return {candidates,tBuild:at-begin,tDraw,names,image};
+    };
+    for(let i=0;i<10;i++){run(0,i);run(1,i);}
+    const ms=[[],[]];
+    let identical=0, pixelIdentical=0;
+    for(let i=0;i<24;i++){
+      const order=(i+Number(window.reverse??0))%2?[1,0]:[0,1], r=[];
+      for(const k of order)r[k]=run(k,i);
+      for(const k of [0,1])ms[k].push([r[k].tBuild,r[k].tDraw,r[k].candidates.length]);
+      if(JSON.stringify(r[0].candidates)===JSON.stringify(r[1].candidates)&&JSON.stringify(r[0].names)===JSON.stringify(r[1].names))identical++;
+      if(r[0].image&&r[0].image.every((px,j)=>px===r[1].image[j]))pixelIdentical++;
+    }
+    outputs.push({pct,identical,pixelIdentical,ms});
+  }
+  let controls=0;
+  for(const layerDef of [layer,icon,legacy])for(const props of [{name:''},{name:'  ',visible:1},{name:'X',visible:0},{name:'Y',visible:1},{name:'',atlas_name:'ᠮᠣᠩᠭᠣᠯ',visible:1}]){
+    const feature={type:1, properties:props};
+    if(JSON.stringify(stock.compileFlatTextLabel(layerDef).resolve({zoom:9},feature,tile))===JSON.stringify(next.compileFlatTextLabel(layerDef).resolve({zoom:9},feature,tile)))controls++;
+  }
+  return {outputs,controls};
+};
+```
+
+## run.cjs
+
+```
+const {chromium,firefox}=require("playwright");
+(async()=>{let k=process.argv[2], b=await ({chromium,firefox})[k].launch({executablePath:process.argv[3],headless:true});try{let page=await b.newPage({viewport:{width:900,height:640}}); await page.setContent('<canvas width=900 height=640></canvas>'); await page.addScriptTag({path:'bench.js'}); let r=await page.evaluate(reverse=>{window.reverse=reverse;return window.test()},Number(process.argv[4]??0)); r.engine=b.version();process.stdout.write(JSON.stringify(r,null,2));}finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});
+```
+
+## chromium-0.json
+
+```
+{
+  "outputs": [
+    {
+      "pct": 0,
+      "identical": 24,
+      "pixelIdentical": 3,
+      "ms": [
+        [
+          [
+            11.5,
+            28.5,
+            4827
+          ],
+          [
+            9,
+            47,
+            4827
+          ],
+          [
+            23.100000001490116,
+            26.5,
+            4827
+          ],
+          [
+            10.800000004470348,
+            15.299999997019768,
+            4827
+          ],
+          [
+            7.600000001490116,
+            14.100000001490116,
+            4827
+          ],
+          [
+            7.899999998509884,
+            14.100000001490116,
+            4827
+          ],
+          [
+            7.5,
+            15.5,
+            4827
+          ],
+          [
+            7.300000004470348,
+            19.19999999552965,
+            4827
+          ],
+          [
+            9.799999997019768,
+            17.30000000447035,
+            4827
+          ],
+          [
+            7.4000000059604645,
+            12.599999994039536,
+            4827
+          ],
+          [
+            7.899999998509884,
+            13.700000002980232,
+            4827
+          ],
+          [
+            8,
+            22.5,
+            4827
+          ],
+          [
+            7.5999999940395355,
+            12.600000001490116,
+            4827
+          ],
+          [
+            9.800000004470348,
+            13.799999997019768,
+            4827
+          ],
+          [
+            7.699999995529652,
+            13.899999998509884,
+            4827
+          ],
+          [
+            7.800000004470348,
+            14.600000001490116,
+            4827
+          ],
+          [
+            7.300000004470348,
+            12.799999997019768,
+            4827
+          ],
+          [
+            7.399999998509884,
+            13.200000002980232,
+            4827
+          ],
+          [
+            7.299999997019768,
+            16.200000002980232,
+            4827
+          ],
+          [
+            7.299999997019768,
+            14.200000002980232,
+            4827
+          ],
+          [
+            7.399999998509884,
+            12.899999998509884,
+            4827
+          ],
+          [
+            7.5,
+            12.399999998509884,
+            4827
+          ],
+          [
+            7.5,
+            15.600000001490116,
+            4827
+          ],
+          [
+            10.300000004470348,
+            13,
+            4827
+          ]
+        ],
+        [
+          [
+            13.299999997019768,
+            45.20000000298023,
+            4827
+          ],
+          [
+            10.200000002980232,
+            29.399999998509884,
+            4827
+          ],
+          [
+            4.9000000059604645,
+            18.69999999552965,
+            4827
+          ],
+          [
+            3.7999999970197678,
+            13.399999998509884,
+            4827
+          ],
+          [
+            3.399999998509884,
+            13.899999998509884,
+            4827
+          ],
+          [
+            3.5999999940395355,
+            13.200000002980232,
+            4827
+          ],
+          [
+            3.600000001490116,
+            37.600000001490116,
+            4827
+          ],
+          [
+            3.5,
+            12.899999998509884,
+            4827
+          ],
+          [
+            8.199999995529652,
+            25.100000001490116,
+            4827
+          ],
+          [
+            3.2999999970197678,
+            15,
+            4827
+          ],
+          [
+            5.399999998509884,
+            16.19999999552965,
+            4827
+          ],
+          [
+            5.200000002980232,
+            13.899999998509884,
+            4827
+          ],
+          [
+            3.7000000029802322,
+            12.299999997019768,
+            4827
+          ],
+          [
+            3.2999999970197678,
+            17.899999998509884,
+            4827
+          ],
+          [
+            3.4000000059604645,
+            11.399999998509884,
+            4827
+          ],
+          [
+            3.399999998509884,
+            12.199999995529652,
+            4827
+          ],
+          [
+            3.5,
+            11.899999998509884,
+            4827
+          ],
+          [
+            4.899999998509884,
+            13.600000001490116,
+            4827
+          ],
+          [
+            3.399999998509884,
+            12.100000001490116,
+            4827
+          ],
+          [
+            3.2999999970197678,
+            13.200000002980232,
+            4827
+          ],
+          [
+            3.399999998509884,
+            11.700000002980232,
+            4827
+          ],
+          [
+            4.799999997019768,
+            12.600000001490116,
+            4827
+          ],
+          [
+            3.5,
+            15.300000004470348,
+            4827
+          ],
+          [
+            5.5999999940395355,
+            14,
+            4827
+          ]
+        ]
+      ]
+    },
+    {
+      "pct": 85,
+      "identical": 24,
+      "pixelIdentical": 3,
+      "ms": [
+        [
+          [
+            6.700000002980232,
+            2.5,
+            723
+          ],
+          [
+            7.600000001490116,
+            2.6999999955296516,
+            723
+          ],
+          [
+            6.699999995529652,
+            4.200000002980232,
+            723
+          ],
+          [
+            6.799999997019768,
+            2.5,
+            723
+          ],
+          [
+            6.899999998509884,
+            4.800000004470348,
+            723
+          ],
+          [
+            6.9000000059604645,
+            2.1999999955296516,
+            723
+          ],
+          [
+            8.899999998509884,
+            2.600000001490116,
+            723
+          ],
+          [
+            7,
+            2.5,
+            723
+          ],
+          [
+            7.299999997019768,
+            3.7999999970197678,
+            723
+          ],
+          [
+            10.200000002980232,
+            2.6999999955296516,
+            723
+          ],
+          [
+            6.699999995529652,
+            2.7000000029802322,
+            723
+          ],
+          [
+            6.9000000059604645,
+            2.2999999970197678,
+            723
+          ],
+          [
+            7.100000001490116,
+            3.0999999940395355,
+            723
+          ],
+          [
+            6.899999998509884,
+            2.2999999970197678,
+            723
+          ],
+          [
+            8.199999995529652,
+            2.7000000029802322,
+            723
+          ],
+          [
+            7.100000001490116,
+            3,
+            723
+          ],
+          [
+            7.5,
+            4.600000001490116,
+            723
+          ],
+          [
+            7.299999997019768,
+            2.5,
+            723
+          ],
+          [
+            7.199999995529652,
+            2.7000000029802322,
+            723
+          ],
+          [
+            7.200000002980232,
+            2.2999999970197678,
+            723
+          ],
+          [
+            9.600000001490116,
+            2.899999998509884,
+            723
+          ],
+          [
+            7.399999998509884,
+            2.5,
+            723
+          ],
+          [
+            6.600000001490116,
+            2.899999998509884,
+            723
+          ],
+          [
+            32.599999994039536,
+            8.600000001490116,
+            723
+          ]
+        ],
+        [
+          [
+            1.2000000029802322,
+            3,
+            723
+          ],
+          [
+            1.4000000059604645,
+            3.1999999955296516,
+            723
+          ],
+          [
+            1.3000000044703484,
+            2.2999999970197678,
+            723
+          ],
+          [
+            1.2000000029802322,
+            2.5,
+            723
+          ],
+          [
+            1.2000000029802322,
+            2.100000001490116,
+            723
+          ],
+          [
+            1.1000000014901161,
+            2.5,
+            723
+          ],
+          [
+            1.3999999985098839,
+            2.3000000044703484,
+            723
+          ],
+          [
+            1.3999999985098839,
+            2.5,
+            723
+          ],
+          [
+            1.2000000029802322,
+            3.5,
+            723
+          ],
+          [
+            1.2000000029802322,
+            3.399999998509884,
+            723
+          ],
+          [
+            1.0999999940395355,
+            2.2000000029802322,
+            723
+          ],
+          [
+            1.6000000014901161,
+            2.6999999955296516,
+            723
+          ],
+          [
+            1.5,
+            2.4000000059604645,
+            723
+          ],
+          [
+            3.100000001490116,
+            2.7000000029802322,
+            723
+          ],
+          [
+            1.3999999985098839,
+            2.2999999970197678,
+            723
+          ],
+          [
+            1.1000000014901161,
+            2.6999999955296516,
+            723
+          ],
+          [
+            1.1999999955296516,
+            2.100000001490116,
+            723
+          ],
+          [
+            2.600000001490116,
+            2.600000001490116,
+            723
+          ],
+          [
+            1.3999999985098839,
+            2.2000000029802322,
+            723
+          ],
+          [
+            1.1000000014901161,
+            2.7999999970197678,
+            723
+          ],
+          [
+            1.2999999970197678,
+            2.399999998509884,
+            723
+          ],
+          [
+            1.2999999970197678,
+            2.600000001490116,
+            723
+          ],
+          [
+            1.2999999970197678,
+            2.3000000044703484,
+            723
+          ],
+          [
+            1.4000000059604645,
+            3,
+            723
+          ]
+        ]
+      ]
+    }
+  ],
+  "controls": 15,
+  "engine": "156.0.8078.79"
+}
+```
+
+## chromium-1.json
+
+```
+{
+  "outputs": [
+    {
+      "pct": 0,
+      "identical": 24,
+      "pixelIdentical": 3,
+      "ms": [
+        [
+          [
+            10,
+            20.200000002980232,
+            4827
+          ],
+          [
+            9.700000002980232,
+            20,
+            4827
+          ],
+          [
+            10.5,
+            21,
+            4827
+          ],
+          [
+            8.399999998509884,
+            14.399999998509884,
+            4827
+          ],
+          [
+            7.799999997019768,
+            11.800000004470348,
+            4827
+          ],
+          [
+            9.299999997019768,
+            15.5,
+            4827
+          ],
+          [
+            9.899999998509884,
+            12.699999995529652,
+            4827
+          ],
+          [
+            7.899999998509884,
+            35,
+            4827
+          ],
+          [
+            7.899999998509884,
+            19.399999998509884,
+            4827
+          ],
+          [
+            10.199999995529652,
+            17.100000001490116,
+            4827
+          ],
+          [
+            7.899999998509884,
+            12.799999997019768,
+            4827
+          ],
+          [
+            7.799999997019768,
+            15.600000001490116,
+            4827
+          ],
+          [
+            11,
+            13.399999998509884,
+            4827
+          ],
+          [
+            7.799999997019768,
+            12.600000001490116,
+            4827
+          ],
+          [
+            7.600000001490116,
+            12.799999997019768,
+            4827
+          ],
+          [
+            9.5,
+            13.299999997019768,
+            4827
+          ],
+          [
+            10.899999998509884,
+            13.100000001490116,
+            4827
+          ],
+          [
+            7.799999997019768,
+            13.399999998509884,
+            4827
+          ],
+          [
+            7.5,
+            12.899999998509884,
+            4827
+          ],
+          [
+            10.799999997019768,
+            14.700000002980232,
+            4827
+          ],
+          [
+            9.800000004470348,
+            13.600000001490116,
+            4827
+          ],
+          [
+            7.5,
+            14.700000002980232,
+            4827
+          ],
+          [
+            8.399999998509884,
+            13.100000001490116,
+            4827
+          ],
+          [
+            10.100000001490116,
+            15.699999995529652,
+            4827
+          ]
+        ],
+        [
+          [
+            6.299999997019768,
+            25.899999998509884,
+            4827
+          ],
+          [
+            7,
+            59.20000000298023,
+            4827
+          ],
+          [
+            7.200000002980232,
+            24.399999998509884,
+            4827
+          ],
+          [
+            6.800000004470348,
+            13.799999997019768,
+            4827
+          ],
+          [
+            6.299999997019768,
+            16.30000000447035,
+            4827
+          ],
+          [
+            4,
+            14.600000001490116,
+            4827
+          ],
+          [
+            3.5,
+            13.800000004470348,
+            4827
+          ],
+          [
+            3.399999998509884,
+            16.600000001490116,
+            4827
+          ],
+          [
+            3.7000000029802322,
+            15.700000002980232,
+            4827
+          ],
+          [
+            3.5,
+            12,
+            4827
+          ],
+          [
+            5.600000001490116,
+            13.200000002980232,
+            4827
+          ],
+          [
+            3.7000000029802322,
+            12.5,
+            4827
+          ],
+          [
+            3.8000000044703484,
+            17,
+            4827
+          ],
+          [
+            3.600000001490116,
+            13.600000001490116,
+            4827
+          ],
+          [
+            3.7000000029802322,
+            12.799999997019768,
+            4827
+          ],
+          [
+            3.5,
+            12.700000002980232,
+            4827
+          ],
+          [
+            3.5,
+            14.900000005960464,
+            4827
+          ],
+          [
+            3.5,
+            15.600000001490116,
+            4827
+          ],
+          [
+            4,
+            12.5,
+            4827
+          ],
+          [
+            3.5,
+            12.799999997019768,
+            4827
+          ],
+          [
+            4,
+            16.899999998509884,
+            4827
+          ],
+          [
+            3.6999999955296516,
+            15,
+            4827
+          ],
+          [
+            3.600000001490116,
+            14,
+            4827
+          ],
+          [
+            3.8000000044703484,
+            17.799999997019768,
+            4827
+          ]
+        ]
+      ]
+    },
+    {
+      "pct": 85,
+      "identical": 24,
+      "pixelIdentical": 3,
+      "ms": [
+        [
+          [
+            7.699999995529652,
+            2.7000000029802322,
+            723
+          ],
+          [
+            10.5,
+            4.0999999940395355,
+            723
+          ],
+          [
+            8.5,
+            3.5,
+            723
+          ],
+          [
+            8.600000001490116,
+            4,
+            723
+          ],
+          [
+            10.100000001490116,
+            3.600000001490116,
+            723
+          ],
+          [
+            8.100000001490116,
+            3.0999999940395355,
+            723
+          ],
+          [
+            8.599999994039536,
+            4.200000002980232,
+            723
+          ],
+          [
+            8.799999997019768,
+            4.399999998509884,
+            723
+          ],
+          [
+            8.100000001490116,
+            6.5,
+            723
+          ],
+          [
+            8.200000002980232,
+            4.5,
+            723
+          ],
+          [
+            7.800000004470348,
+            3.2999999970197678,
+            723
+          ],
+          [
+            11.100000001490116,
+            3.399999998509884,
+            723
+          ],
+          [
+            7.299999997019768,
+            2.5,
+            723
+          ],
+          [
+            7.799999997019768,
+            2.600000001490116,
+            723
+          ],
+          [
+            7.5,
+            3,
+            723
+          ],
+          [
+            9,
+            3.5,
+            723
+          ],
+          [
+            7.100000001490116,
+            2.5,
+            723
+          ],
+          [
+            7.399999998509884,
+            3.399999998509884,
+            723
+          ],
+          [
+            9.099999994039536,
+            2.8000000044703484,
+            723
+          ],
+          [
+            7.0999999940395355,
+            2.7000000029802322,
+            723
+          ],
+          [
+            7.200000002980232,
+            2.600000001490116,
+            723
+          ],
+          [
+            7.800000004470348,
+            2.899999998509884,
+            723
+          ],
+          [
+            8.299999997019768,
+            5.700000002980232,
+            723
+          ],
+          [
+            7.700000002980232,
+            3.7999999970197678,
+            723
+          ]
+        ],
+        [
+          [
+            1.3999999985098839,
+            3,
+            723
+          ],
+          [
+            2.3000000044703484,
+            4.5,
+            723
+          ],
+          [
+            2.1999999955296516,
+            6.300000004470348,
+            723
+          ],
+          [
+            2.100000001490116,
+            3.899999998509884,
+            723
+          ],
+          [
+            2,
+            3.5,
+            723
+          ],
+          [
+            1.6000000014901161,
+            3.399999998509884,
+            723
+          ],
+          [
+            2.5,
+            3.9000000059604645,
+            723
+          ],
+          [
+            2.100000001490116,
+            3.2999999970197678,
+            723
+          ],
+          [
+            3.899999998509884,
+            3.8000000044703484,
+            723
+          ],
+          [
+            2.100000001490116,
+            2.7999999970197678,
+            723
+          ],
+          [
+            1.4000000059604645,
+            3.5999999940395355,
+            723
+          ],
+          [
+            1.3999999985098839,
+            2.9000000059604645,
+            723
+          ],
+          [
+            1.2000000029802322,
+            3,
+            723
+          ],
+          [
+            1.1999999955296516,
+            2.5,
+            723
+          ],
+          [
+            1.3999999985098839,
+            2.9000000059604645,
+            723
+          ],
+          [
+            1.3999999985098839,
+            2.899999998509884,
+            723
+          ],
+          [
+            1.2999999970197678,
+            3,
+            723
+          ],
+          [
+            1.2999999970197678,
+            2.600000001490116,
+            723
+          ],
+          [
+            1.2999999970197678,
+            2.8000000044703484,
+            723
+          ],
+          [
+            1.3999999985098839,
+            3,
+            723
+          ],
+          [
+            1.1999999955296516,
+            2.899999998509884,
+            723
+          ],
+          [
+            2,
+            27.299999997019768,
+            723
+          ],
+          [
+            1.6000000014901161,
+            4,
+            723
+          ],
+          [
+            1.1000000014901161,
+            3.5,
+            723
+          ]
+        ]
+      ]
+    }
+  ],
+  "controls": 15,
+  "engine": "156.0.8078.79"
+}
+```
