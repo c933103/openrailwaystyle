@@ -1,0 +1,28 @@
+{
+  "generated": "2026-12-17T04:05:46.479Z",
+  "osmBase": "2026-11-24T07:34:34Z",
+  "update": "full",
+  "features": 45083,
+  "kinds": {
+    "escalator": 32788,
+    "travelator": 3833,
+    "elevator": 8462
+  },
+  "zoom": 14,
+  "tiles": 8792,
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "query": "[out:json][timeout:900][maxsize:1073741824];(way[conveying][conveying!=no];way[highway=elevator];);out tags geom qt;",
+  "license": "ODbL-1.0",
+  "description": "Every OSM way with conveying=* (not no) or highway=elevator. Backward escalators are stored reversed so arrows follow the line.",
+  "complete": true,
+  "oldestSource": "2026-11-24T07:34:34Z",
+  "newestSource": "2026-12-17T01:39:08Z",
+  "extract": {
+    "index": "20261217T030118Z-49939761474",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 66284147,
+    "kept": 69220,
+    "waysWithoutGeometry": 0
+  }
+}
