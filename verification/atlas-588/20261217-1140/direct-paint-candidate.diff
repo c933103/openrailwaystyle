@@ -1,0 +1,36 @@
+--- a/styles/flat-vector.mjs
++++ b/styles/flat-vector.mjs
+@@ -244,8 +244,12 @@
+     if (feature.type !== expected && !(type === 'line' && feature.type === 3)) return 0;
+     const {extent, paths} = feature;
+     if (!paths.length) return 0;
+-    const points=paths.filter(path=>path.length).map(path=>path.map(p=>px(p.x/extent,p.y/extent)));
+-    if (!points.length) return 0;
++    // Ordinary line strokes need the same ordered screen coordinates, not a
++    // temporary graph of projected arrays. Offset strokes still need path geometry.
++    const direct=type==='line'&&feature.type===2&&offset===0&&gapWidth<=0;
++    if (direct&&!paths.some(path=>path.length)) return 0;
++    const points=direct?null:paths.filter(path=>path.length).map(path=>path.map(p=>px(p.x/extent,p.y/extent)));
++    if (points&&!points.length) return 0;
+     if(!clipped){
+       context.save();
+       clipped=true;
+@@ -282,6 +286,18 @@
+         arcs(radius+strokeWidth/2);
+         context.stroke();
+       }
++    } else if (direct) {
++      context.globalAlpha=alpha*opacity;
++      context.beginPath();
++      for(const path of paths){
++        for(let i=0;i<path.length;i++){
++          const point=path[i],x=point.x/extent,y=point.y/extent;
++          const sx=a*x+c*y+tx,sy=b*x+d*y+ty;
++          if(i===0)context.moveTo(sx,sy);
++          else context.lineTo(sx,sy);
++        }
++      }
++      context.stroke();
+     } else {
+       context.globalAlpha=alpha*opacity;
+       const trace = distance => {
