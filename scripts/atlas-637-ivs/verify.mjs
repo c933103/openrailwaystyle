@@ -59,7 +59,7 @@ async function run(type,region,arm){
     page.on('pageerror',err=>errors.push(String(err)));
     const idle=()=>page.evaluate(()=>probe.idle());
     async function terminal(){
-        await page.waitForFunction(()=>n=>probe.events.filter(e=>['ready','failed'].includes(e.event)).length===n,requests,{timeout:12000});
+        await page.waitForFunction(n=>probe.events.filter(e=>['ready','failed'].includes(e.event)).length===n,requests,{timeout:12000});
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
         return idle();
     }
