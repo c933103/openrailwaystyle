@@ -1,0 +1,15 @@
+{
+  "complete": true,
+  "ways": 447755,
+  "finnishWays": 8300,
+  "oldestSource": "2026-11-24T07:34:34Z",
+  "newestSource": "2026-12-17T01:39:08Z",
+  "extract": {
+    "index": "20261217T030118Z-49939761474",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 66284147,
+    "kept": 447755,
+    "waysWithoutGeometry": 0
+  }
+}
