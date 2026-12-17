@@ -1,0 +1,104 @@
+--- styles/flat-vector.mjs
++++ flat-vector.mjs
+@@ -24,7 +24,7 @@
+     if(previous.delete(entry))previousUnits-=entry.units;
+   };
+   return {
+-    read(layers, name, decode, frame) {
++    read(layers, name, decode, frame, diagnosticName=name) {
+       if(frame!==undefined&&frame!==frameIdentity) {
+         frameIdentity=frame;
+         previous=current;
+@@ -32,13 +32,17 @@
+         current=new Set();
+         currentUnits=0;
+       }
++      const diag=frame!==undefined&&globalThis.cacheDiag;
++      const stats=diag ? (diag[diagnosticName]??={hit:0,miss:0,oversize:0,protected:0,kept:0,peakUnits:0}) : null;
+       const prior = layers.get(name);
+       if (prior) {
++        if(stats)stats.hit++;
+         lru.delete(prior);
+         lru.add(prior);
+         if(frame!==undefined)markPaint(prior);
+         return prior.features;
+       }
++      if(stats)stats.miss++;
+       const features = decode();
+       let units = 1;
+       for (const feature of features) {
+@@ -48,7 +52,7 @@
+           units += 1 + Math.ceil(key.length/32);
+           if (typeof value === 'string') units += Math.ceil(value.length/32);
+         }
+-        if (units > maxUnits) return features;
++        if (units > maxUnits) {if(stats)stats.oversize++;return features;}
+       }
+       if (!features.length || units > maxUnits) return features;
+       if(used+units>maxUnits) {
+@@ -60,7 +64,7 @@
+         // must not evict a cold entry as a side effect.
+         // Check fit before iterating, even if there are many warm entries;
+         // a bypass cannot evict a fraction of an insufficient cold set.
+-        if(currentUnits+previousUnits+units>maxUnits)return features;
++        if(currentUnits+previousUnits+units>maxUnits){if(stats)stats.protected++;return features;}
+         for(const entry of lru) {
+           if(current.has(entry)||previous.has(entry))continue;
+           drop(entry);
+@@ -71,6 +75,7 @@
+       layers.set(name,entry);
+       lru.add(entry);
+       used += units;
++      if(stats){stats.kept++;stats.peakUnits=Math.max(stats.peakUnits,used);}
+       if(frame!==undefined)markPaint(entry);
+       return features;
+     },
+@@ -85,22 +90,41 @@
+ // resident. Consumers own their projected paths and must not modify these.
+ export function flatVectorTile(data, cache) {
+   const tile = data.byteLength ? new VectorTile(new Pbf(new Uint8Array(data))) : null;
+-  const cached = new Map();
++  const cached = new Map(), chunkKeys=new Map();
++  const chunkSize=Number(new URLSearchParams(location.search).get('chunk'))||0;
+   let retired = false;
+   return {
+     layer(name,frame) {
+       const layer = Object.hasOwn(tile?.layers ?? {}, name) ? tile.layers[name] : null;
+       if (!layer) return [];
+-      const decode = () => Array.from({length: layer.length}, (_, index) => {
+-        const feature = layer.feature(index);
+-        return {id: feature.id, type: feature.type, properties: feature.properties,
+-          extent: feature.extent, paths: feature.loadGeometry()};
+-      });
+-      return cache && !retired ? cache.read(cached,name,decode,frame) : decode();
++      function decode(from, count) {
++        if (frame!==undefined && globalThis.cacheDiag) {
++          const entries=globalThis.cacheDiag;
++          (entries.featureDecodes??={})[name]=(entries.featureDecodes[name]??0)+count;
++        }
++        return Array.from({length:count}, (_, i) => {
++          const feature=layer.feature(from+i);
++          return {id:feature.id,type:feature.type,properties:feature.properties,
++            extent:feature.extent,paths:feature.loadGeometry()};
++        });
++      }
++      if (!cache || retired) return decode(0,layer.length);
++      if (!chunkSize || layer.length<=chunkSize)
++        return cache.read(cached,name,()=>decode(0,layer.length),frame);
++      let names=chunkKeys.get(name);
++      if(!names){names=Array.from({length:Math.ceil(layer.length/chunkSize)},()=>Symbol(name));chunkKeys.set(name,names);}
++      const output=new Array(layer.length);
++      for(let i=0;i<names.length;i++){
++        const from=i*chunkSize,count=Math.min(chunkSize,layer.length-from);
++        const features=cache.read(cached,names[i],()=>decode(from,count),frame,name);
++        for(let j=0;j<features.length;j++)output[from+j]=features[j];
++      }
++      return output;
+     },
+     release() {
+       retired = true;
+       cache?.clear(cached);
++      chunkKeys.clear();
+     },
+   };
+ }
