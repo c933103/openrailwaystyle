@@ -109,8 +109,10 @@ try{
   if(!m||!m.getLayer(label))return null;
   const ids=[...new Set(m.queryRenderedFeatures({layers:[label]}).map(v=>v.properties.id))];
   const found=ids.length;
-  if(w.expectedIds&&(!w.expectedIds.every(id=>ids.includes(id))||!m.isSourceLoaded('fixtureDensity')))return null;
-  return {dots:Array(found).fill(2*(m.getPaintProperty(label,'circle-radius')+m.getPaintProperty(label,'circle-stroke-width'))),found};
+  if(w.expectedIds&&!w.expectedIds.every(id=>ids.includes(id)))return null;
+  const settled=!w.expectedIds||m.isSourceLoaded('fixtureDensity');
+  if(!settled&&!w.observeLoading)return null;
+  return {...(w.observeLoading?{settled}:{}),dots:Array(found).fill(2*(m.getPaintProperty(label,'circle-radius')+m.getPaintProperty(label,'circle-stroke-width'))),found};
  },[canvas,label,macro]);
  const targetWidth=growth=>stationMarkerDiameter('infrastructure',z)*growth;
  const waitWidth=async(w,expected)=>{
@@ -288,14 +290,18 @@ try{
   await waitWidth(expectedPartial,targetWidth(1));
   // Continue observing after the first compact frame: the regression only
   // expands once the renderer reports the errored tile as settled.
-  let partialReceipt;
-  for(let i=0;i<16;i++){
+  // A parent may start loading after the first settled read. Check all
+  // surviving IDs and widths even then, and restart the full settled window.
+  let partialReceipt, settledSamples=0, samples=0;
+  for(;samples<100&&settledSamples<16;samples++){
    await page.waitForTimeout(80);
-   partialReceipt=await read(expectedPartial);
+   partialReceipt=await read({...expectedPartial,observeLoading:true});
    assert.ok(partialReceipt?.dots.every(x=>x!=null&&Math.abs(x-targetWidth(1))<.12),
     JSON.stringify({view:'terminal-tile-must-not-grow',failureCount,partialReceipt}));
+   settledSamples=partialReceipt.settled===false?0:settledSamples+1;
   }
-  panResults.push({view:'failed-coverage',failureCount,...partialReceipt});
+  assert.equal(settledSamples,16,JSON.stringify({view:'terminal-coverage-never-settled',samples,partialReceipt}));
+  panResults.push({view:'failed-coverage',failureCount,samples,settledSamples,...partialReceipt});
   const sparseWorld=worlds.find(w=>w.name==='sparse');
   await navigate(sparseWorld.center);
   const recovered=await waitWidth({...sparseWorld,expectedIds:sparseWorld.pixels.map((_,i)=>'node-'+(1020+i))},targetWidth(baseline?1:1.8));
