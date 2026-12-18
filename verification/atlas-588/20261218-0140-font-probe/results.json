@@ -1,0 +1,119 @@
+{
+  "ja": {
+    "redraw": [
+      1,
+      0
+    ],
+    "paints": [
+      1,
+      0
+    ],
+    "checked_samples": 8,
+    "rail_station_match": true
+  },
+  "ko": {
+    "redraw": [
+      1,
+      0
+    ],
+    "paints": [
+      1,
+      0
+    ],
+    "checked_samples": 8,
+    "rail_station_match": true
+  },
+  "chrome-ja": {
+    "redraw": [
+      1,
+      0
+    ],
+    "paints": [
+      1,
+      0
+    ],
+    "checked_samples": 8,
+    "rail_station_match": true
+  },
+  "named": {
+    "redraw": [
+      1,
+      1
+    ],
+    "paints": [
+      1,
+      1
+    ],
+    "checked_samples": 8,
+    "rail_station_match": true
+  },
+  "tc": {
+    "redraw": [
+      2,
+      2
+    ],
+    "paints": [
+      2,
+      2
+    ],
+    "checked_samples": 8,
+    "rail_station_match": true
+  },
+  "korean": {
+    "redraw": [
+      1,
+      0
+    ],
+    "paints": [
+      1,
+      0
+    ],
+    "checked_samples": 8,
+    "rail_station_match": true
+  },
+  "ja-stub-normal": {
+    "widths": [
+      26,
+      30.7667
+    ],
+    "rail_station_match": true
+  },
+  "ja-named": {
+    "widths": [
+      30.7667,
+      30.7667
+    ],
+    "rail_station_match": true
+  },
+  "ja-unnamed": {
+    "widths": [
+      30.7667,
+      30.7667
+    ],
+    "rail_station_match": true
+  },
+  "tc-delay": {
+    "widths": [
+      30.7667,
+      30.7667
+    ],
+    "rail_station_match": true,
+    "font_transfer_bytes": 17636
+  },
+  "tc-failure": {
+    "widths": [
+      30.7667,
+      30.7667
+    ],
+    "rail_station_match": true,
+    "font_transfer_bytes": 0
+  },
+  "tc-chromium": {
+    "widths": [
+      30,
+      30
+    ],
+    "rail_station_match": true,
+    "font_transfer_bytes": 17636
+  }
+}
