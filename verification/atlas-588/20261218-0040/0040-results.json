@@ -1,0 +1,1366 @@
+{
+  "trace": {
+    "browser": "157.0",
+    "data": {
+      "source": "ODbL Tokyo geography PR589 eac652ad7aa852ef391da6dee3fd73186d541ba4",
+      "archiveSha256": {
+        "tracks": "4278ad807cf2a5ede57bbfb24ac1cd71d26061d446932cb8b2b7903baf7e7513",
+        "stations": "57bf3af7591e0075f0ed79f11a5fabf3e30fd49112c40b3b0a3c8d73662a1d0e"
+      }
+    },
+    "viewport": [
+      390,
+      660,
+      2
+    ],
+    "frames": [
+      {
+        "tag": "initial",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 5,
+        "pixelHash": "f035774546792a2758324ef59d338e91565582d6fcb26327c0b998fa17a1c6d1",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 177.79712372738413,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 26,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 26
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -12.784715229971596,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 65,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 65
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 286.91468599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 39,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 39
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 153.73259297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 117,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 117
+          }
+        }
+      },
+      {
+        "tag": "idle",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 5,
+        "pixelHash": "f035774546792a2758324ef59d338e91565582d6fcb26327c0b998fa17a1c6d1",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 177.79712372738413,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 26,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 26
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -12.784715229971596,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 65,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 65
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 286.91468599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 39,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 39
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 153.73259297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 117,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 117
+          }
+        }
+      },
+      {
+        "tag": "same move",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 6,
+        "pixelHash": "f035774546792a2758324ef59d338e91565582d6fcb26327c0b998fa17a1c6d1",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 177.79712372738413,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 26,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 26
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -12.784715229971596,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 65,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 65
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 286.91468599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 39,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 39
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 153.73259297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 117,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 117
+          }
+        }
+      },
+      {
+        "tag": "different",
+        "center": "139.70355,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 43,
+        "layerDrawCounts": 7,
+        "pixelHash": "8de391688c954dc065c165514fe3be3ee20630972f83f6a5360937e5316a51ab",
+        "labels": {
+          "原宿": {
+            "px": 183.92923748615883,
+            "py": 526.3745456695874,
+            "x": 170.92923748615883,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 26,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 26
+          },
+          "代々木八幡": {
+            "px": 12.847398528803126,
+            "py": 548.2119299687644,
+            "x": -19.652601471196874,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 65,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 65
+          },
+          "表参道": {
+            "px": 299.5467997572614,
+            "py": 622.8341572978537,
+            "x": 280.0467997572614,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 39,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 39
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 205.36470673688467,
+            "py": 561.743069933285,
+            "x": 146.86470673688467,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 117,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 117
+          }
+        }
+      },
+      {
+        "tag": "return",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 8,
+        "pixelHash": "ee99a9b61aae153cdd64e7c6d170eff6345005cd81af1e89c5bad5ca9363cb79",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "repeat",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 9,
+        "pixelHash": "ee99a9b61aae153cdd64e7c6d170eff6345005cd81af1e89c5bad5ca9363cb79",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px sans-serif",
+            "measured": 146.25
+          }
+        }
+      }
+    ]
+  },
+  "named": {
+    "browser": "157.0",
+    "data": {
+      "source": "ODbL Tokyo geography PR589 eac652ad7aa852ef391da6dee3fd73186d541ba4",
+      "archiveSha256": {
+        "tracks": "4278ad807cf2a5ede57bbfb24ac1cd71d26061d446932cb8b2b7903baf7e7513",
+        "stations": "57bf3af7591e0075f0ed79f11a5fabf3e30fd49112c40b3b0a3c8d73662a1d0e"
+      }
+    },
+    "viewport": [
+      390,
+      660,
+      2
+    ],
+    "frames": [
+      {
+        "tag": "initial",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 4,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "idle",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 4,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "same move",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 5,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "different",
+        "center": "139.70355,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 43,
+        "layerDrawCounts": 6,
+        "pixelHash": "5aae45b0b3edc6ac22d22381d6a87fe5bee94c7747b4060ce2c1ca020cef640a",
+        "labels": {
+          "原宿": {
+            "px": 183.92923748615883,
+            "py": 526.3745456695874,
+            "x": 168.54590427998207,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 12.847398528803126,
+            "py": 548.2119299687644,
+            "x": -25.610933532964452,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 299.5467997572614,
+            "py": 622.8341572978537,
+            "x": 275.1717997572614,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 205.36470673688467,
+            "py": 561.743069933285,
+            "x": 132.23970673688467,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "return",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 7,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "repeat",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 8,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans CJK JP\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      }
+    ]
+  },
+  "initial-ja": {
+    "browser": "157.0",
+    "data": {
+      "source": "ODbL Tokyo geography PR589 eac652ad7aa852ef391da6dee3fd73186d541ba4",
+      "archiveSha256": {
+        "tracks": "4278ad807cf2a5ede57bbfb24ac1cd71d26061d446932cb8b2b7903baf7e7513",
+        "stations": "57bf3af7591e0075f0ed79f11a5fabf3e30fd49112c40b3b0a3c8d73662a1d0e"
+      }
+    },
+    "viewport": [
+      390,
+      660,
+      2
+    ],
+    "frames": [
+      {
+        "tag": "initial",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 5,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "idle",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 5,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "same move",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 6,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "different",
+        "center": "139.70355,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 43,
+        "layerDrawCounts": 7,
+        "pixelHash": "5aae45b0b3edc6ac22d22381d6a87fe5bee94c7747b4060ce2c1ca020cef640a",
+        "labels": {
+          "原宿": {
+            "px": 183.92923748615883,
+            "py": 526.3745456695874,
+            "x": 168.54590427998207,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 12.847398528803126,
+            "py": 548.2119299687644,
+            "x": -25.610933532964452,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 299.5467997572614,
+            "py": 622.8341572978537,
+            "x": 275.1717997572614,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 205.36470673688467,
+            "py": 561.743069933285,
+            "x": 132.23970673688467,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "return",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 8,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      },
+      {
+        "tag": "repeat",
+        "center": "139.70299999999997,35.684",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 9,
+        "pixelHash": "68ff92bfb8e512e1be08bb3ae7c7e698a95f384fdf57f13f184c9ed8beb5ea5a",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 30.766666412353516
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 76.91666412353516
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48.75,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 48.75
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 146.25,
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+            "measured": 146.25
+          }
+        }
+      }
+    ]
+  },
+  "chromium": {
+    "browser": "156.0.8078.4",
+    "data": {
+      "source": "ODbL Tokyo geography PR589 eac652ad7aa852ef391da6dee3fd73186d541ba4",
+      "archiveSha256": {
+        "tracks": "4278ad807cf2a5ede57bbfb24ac1cd71d26061d446932cb8b2b7903baf7e7513",
+        "stations": "57bf3af7591e0075f0ed79f11a5fabf3e30fd49112c40b3b0a3c8d73662a1d0e"
+      }
+    },
+    "viewport": [
+      390,
+      660,
+      2
+    ],
+    "frames": [
+      {
+        "tag": "initial",
+        "center": "139.70299999999997,35.68399999999999",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 4,
+        "pixelHash": "0c4e2a4489c4610661d7d39a60e5b059dea6318a3de54d18f595bed8afcc4ec3",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.79712372738413,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 30
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -17.784715229971596,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 75,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 75
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.41468599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 48
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 140.23259297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 144,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 144
+          }
+        }
+      },
+      {
+        "tag": "idle",
+        "center": "139.70299999999997,35.68399999999999",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 4,
+        "pixelHash": "0c4e2a4489c4610661d7d39a60e5b059dea6318a3de54d18f595bed8afcc4ec3",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.79712372738413,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 30
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -17.784715229971596,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 75,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 75
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.41468599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 48
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 140.23259297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 144,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 144
+          }
+        }
+      },
+      {
+        "tag": "same move",
+        "center": "139.70299999999997,35.68399999999999",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 5,
+        "pixelHash": "0c4e2a4489c4610661d7d39a60e5b059dea6318a3de54d18f595bed8afcc4ec3",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.79712372738413,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 30
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -17.784715229971596,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 75,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 75
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.41468599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 48
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 140.23259297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 144,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 144
+          }
+        }
+      },
+      {
+        "tag": "different",
+        "center": "139.70355,35.68399999999999",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 43,
+        "layerDrawCounts": 6,
+        "pixelHash": "27b9ad10a6793b63a780ba81b8af873b5ca88f8b2e2a8d5cd2c7b1b6aa403451",
+        "labels": {
+          "原宿": {
+            "px": 183.92923748615883,
+            "py": 526.3745456695874,
+            "x": 168.92923748615883,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 30
+          },
+          "代々木八幡": {
+            "px": 12.847398528803126,
+            "py": 548.2119299687644,
+            "x": -24.652601471196874,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 75,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 75
+          },
+          "表参道": {
+            "px": 299.5467997572614,
+            "py": 622.8341572978537,
+            "x": 275.5467997572614,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 48
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 205.36470673688467,
+            "py": 561.743069933285,
+            "x": 133.36470673688467,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 144,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 144
+          }
+        }
+      },
+      {
+        "tag": "return",
+        "center": "139.70299999999997,35.68399999999999",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 7,
+        "pixelHash": "0c4e2a4489c4610661d7d39a60e5b059dea6318a3de54d18f595bed8afcc4ec3",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.79712372738413,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 30
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -17.784715229971596,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 75,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 75
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.41468599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 48
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 140.23259297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 144,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 144
+          }
+        }
+      },
+      {
+        "tag": "repeat",
+        "center": "139.70299999999997,35.68399999999999",
+        "transform": "matrix(2, 0, 0, 2, 0, 0)",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "measureCount": 42,
+        "layerDrawCounts": 8,
+        "pixelHash": "0c4e2a4489c4610661d7d39a60e5b059dea6318a3de54d18f595bed8afcc4ec3",
+        "labels": {
+          "原宿": {
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.79712372738413,
+            "y": 537.1239206695874,
+            "anchor": "top",
+            "width": 30,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 30
+          },
+          "代々木八幡": {
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -17.784715229971596,
+            "y": 519.0350549687644,
+            "anchor": "bottom",
+            "width": 75,
+            "font": "bold 15.3562px sans-serif",
+            "measured": 75
+          },
+          "表参道": {
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.41468599848673,
+            "y": 634.1479072978537,
+            "anchor": "top",
+            "width": 48,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 48
+          },
+          "明治神宮前〈原宿〉": {
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 140.23259297810998,
+            "y": 573.056819933285,
+            "anchor": "top",
+            "width": 144,
+            "font": "bold 16.1625px sans-serif",
+            "measured": 144
+          }
+        }
+      }
+    ]
+  }
+}
