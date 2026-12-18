@@ -1,0 +1,40 @@
+--- a/scripts/check-station-viewport-growth-browser.mjs
++++ b/scripts/check-station-viewport-growth-browser.mjs
+@@ -100,18 +100,21 @@
+  },canvas);
+  const page=await ctx.newPage(),errors=[],panResults=[];
+  page.on('pageerror',e=>errors.push(e.message));
+- const read=macro=>page.evaluate(([useCanvas,label,w])=>{
++ const read=(macro,trace=false)=>page.evaluate(([useCanvas,label,w,trace])=>{
+   if(useCanvas){
+    const frame=window.stationDensityFrames.at(-1)??[];
+    return {dots:w.pixels.map(([x,y])=>frame.find(p=>Math.hypot(p[0]-x,p[1]-y)<(w.positionTolerance??2))?.[2]??null),found:frame.length};
+   }
+   const m=window.densityFixtureMap;
+-  if(!m||!m.getLayer(label))return null;
++  if(!m||!m.getLayer(label))return trace?{sample:null,mapPresent:!!m,layerPresent:false}:null;
+   const ids=[...new Set(m.queryRenderedFeatures({layers:[label]}).map(v=>v.properties.id))];
+   const found=ids.length;
+-  if(w.expectedIds&&(!w.expectedIds.every(id=>ids.includes(id))||!m.isSourceLoaded('fixtureDensity')))return null;
+-  return {dots:Array(found).fill(2*(m.getPaintProperty(label,'circle-radius')+m.getPaintProperty(label,'circle-stroke-width'))),found};
+- },[canvas,label,macro]);
++  const missingIds=w.expectedIds?.filter(id=>!ids.includes(id))??[];
++  const sourceLoaded=w.expectedIds?m.isSourceLoaded('fixtureDensity'):null;
++  const radius=m.getPaintProperty(label,'circle-radius'),stroke=m.getPaintProperty(label,'circle-stroke-width');
++  const sample=w.expectedIds&&(missingIds.length||!sourceLoaded)?null:{dots:Array(found).fill(2*(radius+stroke)),found};
++  return trace?{sample,mapPresent:true,layerPresent:true,ids,missingIds,sourceLoaded,radius,stroke,zoom:m.getZoom()}:sample;
++ },[canvas,label,macro,trace]);
+  const targetWidth=growth=>stationMarkerDiameter('infrastructure',z)*growth;
+  const waitWidth=async(w,expected)=>{
+   let sample;
+@@ -291,7 +294,9 @@
+   let partialReceipt;
+   for(let i=0;i<16;i++){
+    await page.waitForTimeout(80);
+-   partialReceipt=await read(expectedPartial);
++   const trace=await read(expectedPartial,true);
++   partialReceipt=trace.sample;
++   console.log(JSON.stringify({diagnostic:'atomic-partial-coverage',tick:i,failureCount,expectedWidth:targetWidth(1),...trace}));
+    assert.ok(partialReceipt?.dots.every(x=>x!=null&&Math.abs(x-targetWidth(1))<.12),
+     JSON.stringify({view:'terminal-tile-must-not-grow',failureCount,partialReceipt}));
+   }

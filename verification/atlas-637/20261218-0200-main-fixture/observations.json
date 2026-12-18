@@ -1,0 +1,1996 @@
+{
+  "base-contour": {
+    "revision": "parent",
+    "method": "source-load trace",
+    "exit": 0,
+    "assertion": null,
+    "frames": [
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 0,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 1,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 2,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 3,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 4,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 5,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 6,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 7,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 8,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 9,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 10,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 11,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 12,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 13,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 14,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 15,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      }
+    ]
+  },
+  "exact-contour": {
+    "revision": "merge",
+    "method": "source-load trace",
+    "exit": 1,
+    "assertion": "AssertionError [ERR_ASSERTION]: {\"view\":\"terminal-tile-must-not-grow\",\"failureCount\":2,\"partialReceipt\":null}",
+    "frames": [
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 0,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 1,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": null,
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      }
+    ]
+  },
+  "exact-1797559707441141626-diag": {
+    "revision": "merge",
+    "method": "source-load trace",
+    "exit": 1,
+    "assertion": "AssertionError [ERR_ASSERTION]: {\"view\":\"terminal-tile-must-not-grow\",\"failureCount\":2,\"partialReceipt\":null}",
+    "frames": [
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 0,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": null,
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": false,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      }
+    ]
+  },
+  "exact-1797559747065227787": {
+    "revision": "merge",
+    "method": "unaltered assertion",
+    "exit": 1,
+    "assertion": "AssertionError [ERR_ASSERTION]: {\"view\":\"terminal-tile-must-not-grow\",\"failureCount\":2,\"partialReceipt\":null}",
+    "frames": []
+  },
+  "exact-1797559747065227787-diag": {
+    "revision": "merge",
+    "method": "source-load trace",
+    "exit": 0,
+    "assertion": null,
+    "frames": [
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 0,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 1,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 2,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 3,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 4,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 5,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 6,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 7,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 8,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 9,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 10,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 11,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 12,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 13,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 14,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 15,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      }
+    ]
+  },
+  "base-1797559778521587694": {
+    "revision": "parent",
+    "method": "unaltered assertion",
+    "exit": 0,
+    "assertion": null,
+    "frames": []
+  },
+  "base-1797559778521587694-diag": {
+    "revision": "parent",
+    "method": "source-load trace",
+    "exit": 0,
+    "assertion": null,
+    "frames": [
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 0,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 1,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 2,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 3,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 4,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 5,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 6,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 7,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 8,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 9,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 10,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 11,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 12,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 13,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 14,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      },
+      {
+        "diagnostic": "station-partial-coverage",
+        "tick": 15,
+        "failedTile": "16/34132/30938",
+        "failureCount": 2,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "expectedWidth": 5.432499999999999,
+        "view": {
+          "fragment": "#17.15/10/7.5",
+          "zoom": 17.15,
+          "mapPresent": true,
+          "layerPresent": true,
+          "sourceLoaded": true,
+          "ids": [
+            "node-1064",
+            "node-1063",
+            "node-1062"
+          ],
+          "missingIds": [],
+          "radius": 2.1162499999999995,
+          "stroke": 0.6
+        }
+      }
+    ]
+  },
+  "exact-1797559817250976698-atomic": {
+    "revision": "merge",
+    "method": "atomic source-load trace",
+    "exit": 0,
+    "assertion": null,
+    "frames": [
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 0,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 1,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 2,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 3,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 4,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 5,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 6,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 7,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 8,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 9,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 10,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 11,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 12,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 13,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 14,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      },
+      {
+        "diagnostic": "atomic-partial-coverage",
+        "tick": 15,
+        "failureCount": 2,
+        "expectedWidth": 5.432499999999999,
+        "sample": {
+          "dots": [
+            5.432499999999999,
+            5.432499999999999,
+            5.432499999999999
+          ],
+          "found": 3
+        },
+        "mapPresent": true,
+        "layerPresent": true,
+        "ids": [
+          "node-1064",
+          "node-1063",
+          "node-1062"
+        ],
+        "missingIds": [],
+        "sourceLoaded": true,
+        "radius": 2.1162499999999995,
+        "stroke": 0.6,
+        "zoom": 17.15
+      }
+    ]
+  }
+}
