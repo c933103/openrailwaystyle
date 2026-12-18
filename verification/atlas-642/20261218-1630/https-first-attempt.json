@@ -1,0 +1,164 @@
+{
+  "browser": "156.0.8078.4",
+  "observations": [],
+  "hashes": {
+    "20261218-canvas-font-probe": [
+      "b5ac57e47a8f27f524a290ce01fb5febb73a08dcf684ae52c4fdb8251d7919fd",
+      "97353d1d25cdf538c312fe1036a0e31e9ad3f79aa9006632ed81465ac8337ea9"
+    ],
+    "20261218-curated-publisher-local": [
+      "1898103007912797e240082b007e72e203246c631218ba5a63d7fc7cff730673",
+      "54989290229b12251690166b42099a3486e5847e4a653119375190be568603ee"
+    ]
+  },
+  "requests": [
+    [
+      "rail-provider-recovery.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "track-coverage-recovery.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "energy-network.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "tile-bundles.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "mainline-reference.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "station-fallback.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "station-world.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "imagery.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "station-search-reader.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "shared-tile-protocols.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "soviet-coverage.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "crossing-tags.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "service-status.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "dem-repair.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "terrain-requests.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "platform-length.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "railway-visibility.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "axle-load.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "owner-color.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "energy-network-schema.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "station-search-keys.mjs",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "sw.js",
+      null
+    ],
+    [
+      "vendor/maplibre-gl-5.24.0.css",
+      null
+    ],
+    [
+      "vendor/maplibre-gl-5.24.0-atlas.13.js",
+      null
+    ],
+    [
+      "vendor/pmtiles-4.2.1.js",
+      null
+    ],
+    [
+      "vendor/maplibre-contour.js",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "data/service-routes/frequency-manifest.json",
+      null
+    ],
+    [
+      "imagery-config.json",
+      null
+    ],
+    [
+      "vendor/dem-worker.js",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "vendor/terrain-3d-worker.js",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "vendor/polar-layer.js",
+      "20261218-canvas-font-probe"
+    ],
+    [
+      "data/station-points/manifest.json",
+      null
+    ],
+    [
+      "data/mainline-reference/manifest.json",
+      null
+    ],
+    [
+      "data/mainline-reference/manifest.json",
+      null
+    ],
+    [
+      "data/mainline-reference/manifest.json",
+      null
+    ]
+  ],
+  "page": {
+    "ready": "true",
+    "started": "true",
+    "worker": false,
+    "register": [],
+    "cache": [],
+    "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing."
+  }
+}
