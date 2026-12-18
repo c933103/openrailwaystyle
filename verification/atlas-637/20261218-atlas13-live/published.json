@@ -1,0 +1,141 @@
+{
+  "source": "142f77d0e18e97f7fc50bf2c53802193abe5107c",
+  "version": "20261218-han-ivs",
+  "assets": [
+    {
+      "url": "https://10671435.xyz/app.mjs?v=20261218-han-ivs",
+      "bytes": 228736,
+      "sha256": "e50c17caa9c2e2dca7a91822cd729130307dc31cf585a3b82a70997e7da4344d"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/3001.otf",
+      "bytes": 421292,
+      "sha256": "17b309739fb82f6f0554dc7b9c855d4e8db2b39d505bc2c37ccefa12d3942115"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/51cf.otf",
+      "bytes": 434472,
+      "sha256": "3f912a96701d87e2ef70309b3bb2d65e820386ff700b7d07aa896d3791ad4134"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/56e4.otf",
+      "bytes": 474924,
+      "sha256": "b3eb7091abd187bd420712e35e9c7786533699d6b846978d0ad67e7520e15db7"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/5cb7.otf",
+      "bytes": 483240,
+      "sha256": "f4c5a4fd226605a960be84a3a645adb3208a5edec964704b20ea6881cd4cf358"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/6200.otf",
+      "bytes": 487556,
+      "sha256": "76a73905762b2f157c4c8e2dba6d790671c7b711b046c27e1a8d7f3f6009a707"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/6735.otf",
+      "bytes": 500016,
+      "sha256": "56ba91e339c0f967c4b50f65b3453f959d974c233ba24214dec74a77b2162d15"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/6cbc.otf",
+      "bytes": 506824,
+      "sha256": "fcb8aeaccabdcd01bba8a46ef2bca0d21f895aab4dd9200d7e9da1debb771f57"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/72f4.otf",
+      "bytes": 519164,
+      "sha256": "986de5eec2c5fd66ab7c80391a48c5bc6d74047e4d86c0640fcc7e95d47ec98d"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/78c5.otf",
+      "bytes": 514244,
+      "sha256": "5d9fb1c683dd285fcc7d04dc67e5dc5bd97289cf720cdf8c8800bbb5d39bdfa4"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/7db6.otf",
+      "bytes": 507264,
+      "sha256": "7ca3c828b328fb13447fcbaa113455520b82a8099dee72113be4abcf624f3538"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/8308.otf",
+      "bytes": 409628,
+      "sha256": "ad4a080f3e3ad8ab9b437b04ec440976dd51944411f93ed62778d30fe30e95de"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/8787.otf",
+      "bytes": 549092,
+      "sha256": "f975afc53b8178de239ed2eb1566fe87778fd2d44c9612b0a26c6675d6e7165c"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/8d7f.otf",
+      "bytes": 495772,
+      "sha256": "d5519f12b7e3705a914e9cc8a54a76cd6078bbf145c992861409e3c2465a2eda"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/924f.otf",
+      "bytes": 581156,
+      "sha256": "3dbb0c1c9e33399adf86aa30aab183ef4f6a98899a4fc03f72a855bf7ba9617a"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/9902.otf",
+      "bytes": 697412,
+      "sha256": "78689c4583b208b577f0ff8030ab3c47e166b49ef763cbab56cca06e8ea6714e"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/9f8f.otf",
+      "bytes": 257552,
+      "sha256": "b13ae98ee75a80e844cf5d1dd0085f907375cf4a0790459816866f2a08fb025b"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/JP.otf",
+      "bytes": 14836,
+      "sha256": "6c28261954ab42cac46a1dafdee78e43aaaf0006800b5a2b30082a207b259d6b"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/KR.otf",
+      "bytes": 14496,
+      "sha256": "b028f4660b6ae957d3f4b0fd41cb61db2470df8d9559bac29e6876bc4c69515a"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/MO.otf",
+      "bytes": 17796,
+      "sha256": "6535f0fea74db7b6b5c25582b558c56dd8af82505b2493bd09871f285957b8ca"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/SC.otf",
+      "bytes": 17084,
+      "sha256": "0a60ebeb4806b7a06c1492ec721dc84fdbe322d2a13bd985e8b4cc77efd8eb9d"
+    },
+    {
+      "url": "https://10671435.xyz/fonts/ivs-v1/TC.otf",
+      "bytes": 17864,
+      "sha256": "b282d773465506b3c695e9c069911a18d5f140bd904edf5ed879dda2fb24e88b"
+    },
+    {
+      "url": "https://10671435.xyz/",
+      "bytes": 62216,
+      "sha256": "43059dd549e03ae487e26f1f9db35edb16fdcbed7cf0967616b9c963e8deb04f"
+    },
+    {
+      "url": "https://10671435.xyz/map-controls.mjs?v=20261218-han-ivs",
+      "bytes": 77011,
+      "sha256": "d3506a52bd3596fbe339086b29c5345a5c0d0f4190379a20ce2411c706be2a1c"
+    },
+    {
+      "url": "https://10671435.xyz/sw.js",
+      "bytes": 21755,
+      "sha256": "754ae244edc5cdff4432f561c8253d7bd5f72b26db56f79427fa2ed06dc6ac48"
+    },
+    {
+      "url": "https://10671435.xyz/vendor/maplibre-gl-5.24.0-atlas.13.js",
+      "bytes": 1073360,
+      "sha256": "eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8"
+    },
+    {
+      "url": "https://10671435.xyz/vendor/tile-labels.js?v=20261218-han-ivs",
+      "bytes": 444076,
+      "sha256": "442d46f2ca5c3122719504757da6d0ce772d5f02edb9cf6fff5a9f302e7fffc8"
+    }
+  ]
+}
