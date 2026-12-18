@@ -82,15 +82,29 @@ try{
    };
    window.realFrames=[];
    const proto=CanvasRenderingContext2D.prototype,clear=proto.clearRect,fill=proto.fillText,stroke=proto.stroke;
+   const begin=proto.beginPath,move=proto.moveTo,line=proto.lineTo;
    const map=ctx=>ctx.canvas.classList.contains('atlas-flat-preview');
-   proto.clearRect=function(...args){if(map(this))realFrames.push({t:performance.now(),text:[],strokes:0});return clear.apply(this,args)};
+   proto.clearRect=function(...args){if(map(this))realFrames.push({t:performance.now(),text:[],strokes:0,lines:[]});return clear.apply(this,args)};
    proto.fillText=function(s,x,y,...args){if(map(this)&&realFrames.length&&[wording,'Atlas Fixture'].includes(s))realFrames.at(-1).text.push([s,x,y,this.font,this.measureText(s).width]);return fill.call(this,s,x,y,...args)};
-   proto.stroke=function(...args){if(map(this)&&realFrames.length)realFrames.at(-1).strokes++;return stroke.apply(this,args)};
+   proto.beginPath=function(...args){if(map(this))this.fixturePath=[];return begin.apply(this,args)};
+   proto.moveTo=function(...args){if(map(this))this.fixturePath?.push(['move',...args]);return move.apply(this,args)};
+   proto.lineTo=function(...args){if(map(this))this.fixturePath?.push(['line',...args]);return line.apply(this,args)};
+   proto.stroke=function(...args){
+    if(map(this)&&realFrames.length){
+     const frame=realFrames.at(-1);frame.strokes++;
+     // This synthetic line is the only long stroke through the fixture view.
+     // Include the geometry and paint properties, not just the stroke count.
+     const path=this.fixturePath??[];
+     if(path.some((p,i)=>p[0]==='line'&&i>0&&Math.hypot(p[1]-path[i-1][1],p[2]-path[i-1][2])>25))
+      frame.lines.push([this.strokeStyle,this.lineWidth,path.slice()]);
+    }
+    return stroke.apply(this,args);
+   };
   },{caseName,wording});
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'/?mode=infrastructure&relief=0&inactive=0&labels=1&trackCounts=0&destinations=0&constraints=0&language='+encodeURIComponent(language)+'#'+z+'/'+center[1]+'/'+center[0],{waitUntil:'domcontentloaded'});
   try{
-   await page.waitForFunction(v=>realFrames.some(f=>f.text.some(x=>x[0]===v)),wording,{timeout:9000});
+   await page.waitForFunction(v=>realFrames.some(f=>f.lines.length&&f.text.some(x=>x[0]===v)&&f.text.some(x=>x[0]==='Atlas Fixture')),wording,{timeout:9000});
   }catch(e){
    console.error(JSON.stringify(await page.evaluate(()=>({href:location.href,trace:probeTrace,body:document.body.innerText.slice(0,300),canvas:[...document.querySelectorAll('canvas')].map(x=>[x.className,x.width]),frames:realFrames.slice(-4)})),null,2),errors,events.slice(first));throw e;
   }
@@ -106,17 +120,18 @@ try{
   const after=await page.evaluate(()=>({trace:probeTrace.slice(),frame:realFrames.slice().reverse().find(f=>f.text.length),n:realFrames.length}));
   after.pixels=await pixels();
   assert.deepEqual(errors,[]);
-  assert.ok(before.frame.strokes>=4 && after.frame.strokes>=4);
+  assert.ok(before.frame.lines.length && after.frame.lines.length);
+  assert.deepEqual(after.frame.lines,before.frame.lines);
   // Check the causal call separately from any unrelated repaint.
   const refreshes=after.trace.filter(e=>e.kind==='refresh').length;
   assert.equal(refreshes,language==='zh-Hant'?(caseName==='font404'?1:2):caseName==='named'?1:0);
   if(language!=='zh-Hant'&&caseName==='unnamed'){
-    assert.deepEqual(after.frame.text,before.frame.text);
-   assert.equal(after.pixels,before.pixels);
+   assert.deepEqual(after.frame.text,before.frame.text);
   }
   if(caseName==='named')assert.ok(after.frame.text.some(t=>t[0]===wording&&!t[3].includes('Source Han Sans JP')));
-  if(caseName==='font404')assert.equal(after.pixels,before.pixels);
+  if(caseName==='font404')assert.deepEqual(after.frame.text,before.frame.text);
   if(language==='zh-Hant'&&caseName==='unnamed')assert.ok(after.frame.text.some(t=>t[0]===wording&&t[3].includes('Atlas CJK TC')));
+  // Full-map readback is diagnostic: unrelated Canvas layers may also paint.
   results.push({before,after,requests:events.slice(first)});
   await browser.close();browser=null;
  }
