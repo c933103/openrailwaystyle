@@ -1,0 +1,73 @@
+--- runtime.mjs
++++ retry-runtime.mjs
+@@ -7,11 +7,12 @@
+     const style=map.style, gm=style.glyphManager;
+     if(gm.atlasSelect)throw Error('already installed');
+     let closed=false, scheduled=false;
++    const retryTimers=new Set();
+     const controller=new AbortController();
+     const alive=()=>!closed && map.style===style;
+     const faces=descriptors.map(d=>({d,coverage:unpack(d.indexData,d.sha256),
+         family:'AtlasIVS'+(++serial),status:'cold',byStack:new Map()}));
+-    const select=(stack,key)=>faces.find(f=>f.status!=='failed' && route(stack,f.d) && f.coverage.lookup(key));
++    const select=(stack,key)=>faces.find(f=>(f.status!=='failed'&&f.status!=='retryable') && route(stack,f.d) && f.coverage.lookup(key));
+     function stale(tile) {
+         return tile.atlasMissing?.some(([stack,key])=>select(stack,key)?.status==='ready');
+     }
+@@ -40,11 +41,15 @@
+     async function start(f) {
+         f.status='loading';
+         const {d}=f;
++        f.attempts=(f.attempts??0)+1;
++        let transient=false;
+         onEvent({event:'request',face:d.file});
+         try {
+             const signal=AbortSignal.any([controller.signal,AbortSignal.timeout(timeout)]);
+-            const res=await fetch(d.url,{signal,mode:'same-origin',redirect:'error'});
+-            if(!res.ok)throw Error('HTTP '+res.status);
++            let res;
++            try {res=await fetch(d.url,{signal,mode:'same-origin',redirect:'error'});}
++            catch(err){transient=!navigator.onLine || (signal.aborted && !controller.signal.aborted);throw err;}
++            if(!res.ok){transient=[408,429,500,502,503,504].includes(res.status);throw Error('HTTP '+res.status);}
+             const bytes=await res.arrayBuffer();
+             await verify(bytes,d.sha256);
+             // No second fetch. Catch stale/inconsistent generated metadata.
+@@ -58,12 +63,22 @@
+             schedule();
+         } catch(err) {
+             if(!alive())return;
+-            f.status='failed';
++            f.status=transient && f.attempts===1?'retryable':'failed';
+             onEvent({event:'failed',face:d.file,error:String(err)});
+             for(const [stack,key] of f.demand?.values()||[]) request(stack,key);
++            if(f.status==='retryable'&&navigator.onLine)queueRetry(f);
+             schedule();
+         } finally { f.demand=null; }
+     }
++    function queueRetry(f) {
++        if(!alive()||f.queued||f.status!=='retryable')return;
++        const t=setTimeout(()=>{
++            retryTimers.delete(t);f.queued=false;
++            if(alive()&&navigator.onLine&&f.status==='retryable')void start(f);
++        },600);
++        f.queued=true;retryTimers.add(t);
++    }
++    function online(){for(const f of faces)queueRetry(f);}
+     function request(stack,key){
+         const f=select(stack,key);
+         if(f && f.status!=='ready'){
+@@ -92,10 +107,14 @@
+     function dispose(){
+         if(closed)return;
+         closed=true;controller.abort();
++        window.removeEventListener('online',online);
++        for(const timer of retryTimers)clearTimeout(timer);
++        retryTimers.clear();
+         map.off('sourcedata',after);map.off('styledata',checkStyle);map.off('remove',dispose);
+         delete gm.atlasSelect;
+         for(const f of faces){if(f.font) document.fonts.delete(f.font);f.byStack.clear();}
+     }
++    window.addEventListener('online',online);
+     map.on('sourcedata',after);map.on('styledata',checkStyle);map.on('remove',dispose);
+     return {dispose,faces};
+ }

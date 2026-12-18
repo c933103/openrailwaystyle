@@ -1,0 +1,165 @@
+{
+  "chromium": "156.0.8078.4",
+  "attempts": 2,
+  "first": {
+    "view": [
+      [
+        "test",
+        {
+          "n": 615,
+          "hash": 3912744177
+        }
+      ],
+      [
+        "ordinary",
+        {
+          "n": 413,
+          "hash": 2375804968
+        }
+      ],
+      [
+        "rail",
+        {
+          "n": 320,
+          "hash": 2450259397
+        }
+      ]
+    ],
+    "rendered": [
+      1,
+      2,
+      3,
+      3
+    ],
+    "events": [
+      {
+        "event": "request",
+        "face": "TC.otf"
+      },
+      {
+        "event": "failed",
+        "face": "TC.otf",
+        "error": "Error: HTTP 503"
+      }
+    ],
+    "errors": []
+  },
+  "same": {
+    "view": [
+      [
+        "test",
+        {
+          "n": 615,
+          "hash": 3912744177
+        }
+      ],
+      [
+        "ordinary",
+        {
+          "n": 413,
+          "hash": 2375804968
+        }
+      ],
+      [
+        "rail",
+        {
+          "n": 320,
+          "hash": 2450259397
+        }
+      ]
+    ],
+    "rendered": [
+      1,
+      2,
+      3,
+      3
+    ],
+    "events": [
+      {
+        "event": "request",
+        "face": "TC.otf"
+      },
+      {
+        "event": "failed",
+        "face": "TC.otf",
+        "error": "Error: HTTP 503"
+      }
+    ],
+    "errors": []
+  },
+  "fresh": {
+    "view": [
+      [
+        "test",
+        {
+          "n": 638,
+          "hash": 3925831648
+        }
+      ],
+      [
+        "ordinary",
+        {
+          "n": 413,
+          "hash": 2375804968
+        }
+      ],
+      [
+        "rail",
+        {
+          "n": 320,
+          "hash": 2450259397
+        }
+      ]
+    ],
+    "rendered": [
+      1,
+      2,
+      3,
+      3
+    ],
+    "events": [
+      {
+        "event": "request",
+        "face": "TC.otf"
+      },
+      {
+        "event": "ready",
+        "face": "TC.otf"
+      },
+      {
+        "event": "reparse",
+        "source": "test",
+        "id": "pds88",
+        "uid": 15
+      },
+      {
+        "event": "reparse",
+        "source": "test",
+        "id": "pdr88",
+        "uid": 16
+      },
+      {
+        "event": "reparse",
+        "source": "test",
+        "id": "p6o88",
+        "uid": 17
+      },
+      {
+        "event": "reparse",
+        "source": "test",
+        "id": "p6n88",
+        "uid": 18
+      },
+      {
+        "event": "draw",
+        "face": "TC.otf",
+        "stack": "Atlas Test",
+        "key": 7489536,
+        "text": "慈︀",
+        "kind": "alternate",
+        "advance": 24
+      }
+    ],
+    "errors": []
+  }
+}
