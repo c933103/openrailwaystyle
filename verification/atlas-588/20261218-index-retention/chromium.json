@@ -1,0 +1,66 @@
+[
+  {
+    "browser": "156.0.8078.4",
+    "implementation": "stock",
+    "indexFailure": true,
+    "kept": [
+      "C",
+      "A"
+    ],
+    "modules": [
+      "A",
+      "C"
+    ],
+    "oldTab": null,
+    "current": "/* /feature-inspector.mjs:C */",
+    "offlineRequests": 8
+  },
+  {
+    "browser": "156.0.8078.4",
+    "implementation": "stock",
+    "indexFailure": false,
+    "kept": [
+      "C",
+      "B"
+    ],
+    "modules": [
+      "B",
+      "C"
+    ],
+    "oldTab": "/* /feature-inspector.mjs:B */",
+    "current": "/* /feature-inspector.mjs:C */",
+    "offlineRequests": 7
+  },
+  {
+    "browser": "156.0.8078.4",
+    "implementation": "candidate",
+    "indexFailure": true,
+    "kept": [
+      "C",
+      "B"
+    ],
+    "modules": [
+      "B",
+      "C"
+    ],
+    "oldTab": "/* /feature-inspector.mjs:B */",
+    "current": "/* /feature-inspector.mjs:C */",
+    "offlineRequests": 7
+  },
+  {
+    "browser": "156.0.8078.4",
+    "implementation": "candidate",
+    "indexFailure": false,
+    "kept": [
+      "C",
+      "B"
+    ],
+    "modules": [
+      "B",
+      "C"
+    ],
+    "oldTab": "/* /feature-inspector.mjs:B */",
+    "current": "/* /feature-inspector.mjs:C */",
+    "offlineRequests": 7
+  }
+]
