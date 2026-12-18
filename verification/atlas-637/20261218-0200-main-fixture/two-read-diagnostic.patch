@@ -1,0 +1,26 @@
+--- a/scripts/check-station-viewport-growth-browser.mjs
++++ b/scripts/check-station-viewport-growth-browser.mjs
+@@ -289,9 +289,23 @@
+   // Continue observing after the first compact frame: the regression only
+   // expands once the renderer reports the errored tile as settled.
+   let partialReceipt;
++  const diagnostic = async (tick, sample) => {
++   const view=await page.evaluate(([label,w,source])=>{
++    const map=window.densityFixtureMap;
++    const layerPresent=!!map?.getLayer(label);
++    const ids=layerPresent?[...new Set(map.queryRenderedFeatures({layers:[label]}).map(v=>v.properties.id))]:null;
++    return {fragment:location.hash, zoom:map?.getZoom()??null, mapPresent:!!map, layerPresent,
++      sourceLoaded:map?.getSource(source)?map.isSourceLoaded(source):null,
++      ids, missingIds:ids?w.expectedIds.filter(id=>!ids.includes(id)):w.expectedIds,
++      radius:layerPresent?map.getPaintProperty(label,'circle-radius'):null,
++      stroke:layerPresent?map.getPaintProperty(label,'circle-stroke-width'):null};
++   },[label,expectedPartial,source]);
++   console.log(JSON.stringify({diagnostic:'station-partial-coverage',tick,failedTile,failureCount,sample,expectedWidth:targetWidth(1),view}));
++  };
+   for(let i=0;i<16;i++){
+    await page.waitForTimeout(80);
+    partialReceipt=await read(expectedPartial);
++   if(process.env.ATLAS_OBSERVE_PARTIAL==='1') await diagnostic(i,partialReceipt);
+    assert.ok(partialReceipt?.dots.every(x=>x!=null&&Math.abs(x-targetWidth(1))<.12),
+     JSON.stringify({view:'terminal-tile-must-not-grow',failureCount,partialReceipt}));
+   }
