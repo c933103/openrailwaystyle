@@ -1,0 +1,1022 @@
+{
+  "ja-unnamed": {
+    "engine": "157.0",
+    "fixture": {
+      "source": "ODbL Tokyo geography PR589 eac652ad7aa852ef391da6dee3fd73186d541ba4",
+      "archiveSha256": {
+        "tracks": "4278ad807cf2a5ede57bbfb24ac1cd71d26061d446932cb8b2b7903baf7e7513",
+        "stations": "57bf3af7591e0075f0ed79f11a5fabf3e30fd49112c40b3b0a3c8d73662a1d0e"
+      }
+    },
+    "loopbackErrors": [],
+    "samePose": [
+      true,
+      true,
+      true
+    ],
+    "frames": [
+      {
+        "tag": "initial",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "idle",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "same move",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "different",
+        "hash": "1ccfd777c7555965e9020a4b9a6d82450573963f75350209b41587b91c445fe2",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 205.36470673688467,
+            "py": 561.743069933285,
+            "x": 132.23970673688467,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 299.5467997572614,
+            "py": 622.8341572978537,
+            "x": 275.1717997572614,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 12.847398528803126,
+            "py": 548.2119299687644,
+            "x": -25.610933532964452,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 183.92923748615883,
+            "py": 526.3745456695874,
+            "x": 168.54590427998207,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "return",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "repeat",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif"
+          }
+        ]
+      }
+    ]
+  },
+  "generic-unnamed": {
+    "engine": "157.0",
+    "fixture": {
+      "source": "ODbL Tokyo geography PR589 eac652ad7aa852ef391da6dee3fd73186d541ba4",
+      "archiveSha256": {
+        "tracks": "4278ad807cf2a5ede57bbfb24ac1cd71d26061d446932cb8b2b7903baf7e7513",
+        "stations": "57bf3af7591e0075f0ed79f11a5fabf3e30fd49112c40b3b0a3c8d73662a1d0e"
+      }
+    },
+    "loopbackErrors": [],
+    "samePose": [
+      true,
+      true,
+      true
+    ],
+    "frames": [
+      {
+        "tag": "initial",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "idle",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "same move",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "different",
+        "hash": "1ccfd777c7555965e9020a4b9a6d82450573963f75350209b41587b91c445fe2",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 205.36470673688467,
+            "py": 561.743069933285,
+            "x": 132.23970673688467,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 299.5467997572614,
+            "py": 622.8341572978537,
+            "x": 275.1717997572614,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 12.847398528803126,
+            "py": 548.2119299687644,
+            "x": -25.610933532964452,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 183.92923748615883,
+            "py": 526.3745456695874,
+            "x": 168.54590427998207,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "return",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          }
+        ]
+      },
+      {
+        "tag": "repeat",
+        "hash": "fe222a4783946f701720e75c675393213d7884bd5784ebe845300086bc4bd90b",
+        "fontFaceSet": {
+          "status": "loaded",
+          "size": 0
+        },
+        "draws": [
+          {
+            "id": "station-detail-metro-names",
+            "text": "明治神宮前〈原宿〉",
+            "px": 212.23259297810998,
+            "py": 561.743069933285,
+            "x": 139.10759297810998,
+            "y": 573.056819933285,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 146.25,
+            "widths": [
+              146.25
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-metro-names",
+            "text": "表参道",
+            "px": 306.41468599848673,
+            "py": 622.8341572978537,
+            "x": 282.03968599848673,
+            "y": 634.1479072978537,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 11.31375,
+            "size": 16.1625,
+            "anchor": "top",
+            "width": 48.75,
+            "widths": [
+              48.75
+            ],
+            "font": "bold 16.1563px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "代々木八幡",
+            "px": 19.715284770028404,
+            "py": 548.2119299687644,
+            "x": -18.743047291739174,
+            "y": 519.0350549687644,
+            "sideX": 0,
+            "sideY": -1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "bottom",
+            "width": 76.91666412353516,
+            "widths": [
+              76.91666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          },
+          {
+            "id": "station-detail-small-names",
+            "text": "原宿",
+            "px": 190.79712372738413,
+            "py": 526.3745456695874,
+            "x": 175.41379052120737,
+            "y": 537.1239206695874,
+            "sideX": 0,
+            "sideY": 1,
+            "radial": 10.749374999999999,
+            "size": 15.35625,
+            "anchor": "top",
+            "width": 30.766666412353516,
+            "widths": [
+              30.766666412353516
+            ],
+            "font": "bold 15.3594px sans-serif"
+          }
+        ]
+      }
+    ]
+  }
+}
