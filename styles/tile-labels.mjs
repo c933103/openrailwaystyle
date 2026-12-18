@@ -1,4 +1,3 @@
-export {installHanVariants} from '../scripts/atlas-637-ivs/production.mjs';
 import {hasTraditionalMongolian, markMongolianTextFields, MONGOLIAN_LABEL_FIELDS, mongolianAnchorLayer, mongolianRouteAnchor, withMongolianVectorLayers} from './mongolian-line-labels.mjs';
 export {createBasemapSourceFactory, warmInitialBasemapArchive} from './basemap-range-source.mjs';
 export {createGlyphFallback, emptyGlyphRangePbf} from './glyph-fallback.mjs';

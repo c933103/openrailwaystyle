@@ -98,11 +98,21 @@ The independently generated single-pair subset is 2,460 bytes.
 
 The existing #588 diagnostic still reproduces the required-glyph wait in
 four shared cases. This change addresses optional IVS delivery. It does not
-implement general progressive rendering. The release replay uses the built label
-bundle and two independent on-demand files for the two positive pairs.
+implement general progressive rendering. The replay of the former release configuration uses its explicit loopback module
+and two independent on-demand files for the two positive pairs.
 The one-pair and explicit-default arms retain their synthetic controls.
 
-## Regenerating the release fonts
+## Live map and loopback replay
+
+The live map retains the sequence-aware renderer but does not install CJKFont1
+0.111 preview faces. A mapping or font digest check does not validate its glyph
+design against the registered form. Ordinary and variant-bearing strings use the
+existing map fonts; an exact alternate is not guaranteed unless those fonts
+already support it. The loopback replay can explicitly exercise the archived
+full set. Keep the previously published font URLs available for cached older
+builds; do not wire them into the public entry point.
+
+## Regenerating the archived replay fonts
 
 After setup, run `python3 release.py` here with FontTools 4.61.1. It writes
 `faces.json` and the versioned OTFs under `styles/fonts/ivs-v1/`. Keep the

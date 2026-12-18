@@ -32,13 +32,12 @@ export function rows(mode='pairs'){
 }
 export function serve(state){
     const files=new Map([
-        ['/vendor/tile-labels.js',root+'/styles/vendor/tile-labels.js'],
         ...JSON.parse(read('faces.json')).map(({file})=>['/fonts/ivs-v1/'+file,root+'/styles/fonts/ivs-v1/'+file]),
         ['/stock.js','generated/stock.js'],
         ['/candidate.js','generated/candidate.js'],['/map.css',root+'/styles/vendor/maplibre-gl-5.24.0.css'],
         ['/SC.woff2',root+'/styles/fonts/atlas-cjk-sc-v1.woff2'],['/TC.woff2',root+'/styles/fonts/atlas-cjk-tc-v1.woff2'],
         ['/313.woff2','generated/313.woff2'],['/glyph.pbf',root+'/tests/fixtures/browser-glyphs/0-255.pbf'],
-        ...['runtime.mjs','clusters.mjs','coverage.mjs','scene.mjs','demo.html'].map(f=>['/'+f,f]),
+        ...['runtime.mjs','clusters.mjs','coverage.mjs','scene.mjs','production.mjs','faces.json','demo.html'].map(f=>['/'+f,f]),
         ...Object.values(meta).flatMap(m=>[m.file,m.index].map(f=>['/'+f,'generated/'+f]))
     ]);
     return createServer(async(req,res)=>{
@@ -68,6 +67,6 @@ export function serve(state){
             if(st.fail==='503'||searchParams.has('fail'))return send('unavailable','text/plain',503);
             if(st.fail==='wrong')return send(read('generated/reference.otf'));
         }
-        send(read(files.get(p)),p.endsWith('.js')||p.endsWith('.mjs')?'text/javascript':p.endsWith('.css')?'text/css':p.endsWith('.html')?'text/html':'application/octet-stream');
+        send(read(files.get(p)),p.endsWith('.js')||p.endsWith('.mjs')?'text/javascript':p.endsWith('.css')?'text/css':p.endsWith('.html')?'text/html':p.endsWith('.json')?'application/json':'application/octet-stream');
     });
 }
