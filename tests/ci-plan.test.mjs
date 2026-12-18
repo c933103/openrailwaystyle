@@ -43,9 +43,15 @@ test('Firefox Canvas basemap fixture is wired to hosted CI and its engine', () =
 });
 
 test('anything the site is built from runs every check', () => {
-  for (const file of ['scripts/atlas-637-ivs/runtime.mjs', 'scripts/atlas-637-ivs/faces.json', 'styles/app.mjs', 'styles/world.style.json', 'package-lock.json', '.github/workflows/site.yml', 'scripts/serve.mjs', 'scripts/browser.mjs', 'scripts/run-browser-checks.mjs', 'scripts/build-browser.mjs', 'scripts/rebuild-service-frequency.mjs', 'scripts/ci-plan.mjs'])
+  for (const file of ['styles/app.mjs', 'styles/world.style.json', 'package-lock.json', '.github/workflows/site.yml', 'scripts/serve.mjs', 'scripts/browser.mjs', 'scripts/run-browser-checks.mjs', 'scripts/build-browser.mjs', 'scripts/rebuild-service-frequency.mjs', 'scripts/ci-plan.mjs'])
     assert.deepEqual(groupsFor([file]), everything, file);
   assert.deepEqual(groupsFor(null), everything, 'nothing to compare against');
+});
+
+test('preview IVS replay code and face data are not site build inputs', () => {
+  for (const file of ['runtime.mjs','production.mjs','faces.json'])
+    assert.deepEqual(groupsFor(['scripts/atlas-637-ivs/'+file]), [], file);
+  assert.deepEqual(groupsFor(['scripts/check-ivs-preview-off-browser.mjs']), ['rail-fixture:1']);
 });
 
 test('tests, docs, other pipelines and style sources (checked through the committed style) run no browser checks', () => {
