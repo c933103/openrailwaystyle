@@ -1,0 +1,1266 @@
+[
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.4",
+    "language": "ja",
+    "caseName": "named",
+    "results": [
+      {
+        "arm": "old",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2581.5,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", Meiryo, \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 25,
+          "t": 2821.10000000149,
+          "pixels": "2a5c719e8bd9ffcef63eb96b26af677ede92604b2437b1dbb19a895c142e01d3"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "ja",
+              "choice": "Noto Sans CJK JP",
+              "t": 2851.800000000745
+            },
+            {
+              "kind": "refresh",
+              "t": 2852
+            }
+          ],
+          "frame": {
+            "t": 2869.9000000003725,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans CJK JP\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 26,
+          "pixels": "2a5c719e8bd9ffcef63eb96b26af677ede92604b2437b1dbb19a895c142e01d3"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          }
+        ]
+      },
+      {
+        "arm": "candidate",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2663.7999999988824,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", Meiryo, \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 23,
+          "t": 2906.4000000003725,
+          "pixels": "2a5c719e8bd9ffcef63eb96b26af677ede92604b2437b1dbb19a895c142e01d3"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "ja",
+              "choice": "Noto Sans CJK JP",
+              "t": 2954.2999999988824
+            },
+            {
+              "kind": "refresh",
+              "t": 2954.4000000003725
+            }
+          ],
+          "frame": {
+            "t": 2969.4000000003725,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans CJK JP\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 24,
+          "pixels": "2a5c719e8bd9ffcef63eb96b26af677ede92604b2437b1dbb19a895c142e01d3"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.4",
+    "language": "ja",
+    "caseName": "unnamed",
+    "results": [
+      {
+        "arm": "old",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2415.300000000745,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", Meiryo, \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 29,
+          "t": 2660.300000000745,
+          "pixels": "2a5c719e8bd9ffcef63eb96b26af677ede92604b2437b1dbb19a895c142e01d3"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "ja",
+              "choice": null,
+              "t": 2742.2000000011176
+            },
+            {
+              "kind": "refresh",
+              "t": 2742.4000000003725
+            }
+          ],
+          "frame": {
+            "t": 2755.4000000003725,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", Meiryo, \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 30,
+          "pixels": "2a5c719e8bd9ffcef63eb96b26af677ede92604b2437b1dbb19a895c142e01d3"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          }
+        ]
+      },
+      {
+        "arm": "candidate",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2280.7000000011176,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", Meiryo, \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 29,
+          "t": 2539.7000000011176,
+          "pixels": "2a5c719e8bd9ffcef63eb96b26af677ede92604b2437b1dbb19a895c142e01d3"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "ja",
+              "choice": null,
+              "t": 2631.300000000745
+            }
+          ],
+          "frame": {
+            "t": 2280.7000000011176,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", Meiryo, \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 29,
+          "pixels": "2a5c719e8bd9ffcef63eb96b26af677ede92604b2437b1dbb19a895c142e01d3"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.4",
+    "language": "zh-Hant",
+    "caseName": "font404",
+    "results": [
+      {
+        "arm": "old",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2593,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "香港",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Source Han Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 27,
+          "t": 2867.5999999996275,
+          "pixels": "f15dee244e36bf0429b07c13b7f47ae8a062d36b6855b32cf7217810023d397d"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "zh-Hant",
+              "choice": null,
+              "t": 2921.0999999996275
+            },
+            {
+              "kind": "refresh",
+              "t": 2921.199999999255
+            }
+          ],
+          "frame": {
+            "t": 2933.9000000003725,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "香港",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Source Han Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 28,
+          "pixels": "f15dee244e36bf0429b07c13b7f47ae8a062d36b6855b32cf7217810023d397d"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "packaged-font",
+            "path": "/fonts/atlas-cjk-tc-v1.woff2"
+          }
+        ]
+      },
+      {
+        "arm": "candidate",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2470.9000000003725,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "香港",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Source Han Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 28,
+          "t": 2718.7999999988824,
+          "pixels": "f15dee244e36bf0429b07c13b7f47ae8a062d36b6855b32cf7217810023d397d"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "zh-Hant",
+              "choice": null,
+              "t": 2747.5
+            },
+            {
+              "kind": "refresh",
+              "t": 2747.699999999255
+            }
+          ],
+          "frame": {
+            "t": 2763.0999999996275,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "香港",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Source Han Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 29,
+          "pixels": "f15dee244e36bf0429b07c13b7f47ae8a062d36b6855b32cf7217810023d397d"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "packaged-font",
+            "path": "/fonts/atlas-cjk-tc-v1.woff2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "version": "156.0.8078.4",
+    "language": "zh-Hant",
+    "caseName": "unnamed",
+    "results": [
+      {
+        "arm": "old",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2689.5999999996275,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "香港",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Source Han Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 32,
+          "t": 2925.2999999988824,
+          "pixels": "f15dee244e36bf0429b07c13b7f47ae8a062d36b6855b32cf7217810023d397d"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "zh-Hant",
+              "choice": null,
+              "t": 3019.699999999255
+            },
+            {
+              "kind": "refresh",
+              "t": 3019.7999999988824
+            },
+            {
+              "kind": "refresh",
+              "t": 3765.199999999255
+            }
+          ],
+          "frame": {
+            "t": 3789.199999999255,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "香港",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Atlas CJK TC\", \"Atlas Rare Han\"",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 34,
+          "pixels": "1da5f0fd11143a0ac184c816aa2a420741a317d63ccbdb6745be91d1d9e7bafc"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "packaged-font",
+            "path": "/fonts/atlas-cjk-tc-v1.woff2"
+          }
+        ]
+      },
+      {
+        "arm": "candidate",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2634.7000000011176,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "香港",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Noto Sans TC\", \"Noto Sans CJK TC\", \"Source Han Sans TC\", \"PingFang TC\", \"Microsoft JhengHei\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 27,
+          "t": 2881.800000000745,
+          "pixels": "f15dee244e36bf0429b07c13b7f47ae8a062d36b6855b32cf7217810023d397d"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "zh-Hant",
+              "choice": null,
+              "t": 2896.4000000003725
+            },
+            {
+              "kind": "refresh",
+              "t": 2896.4000000003725
+            },
+            {
+              "kind": "refresh",
+              "t": 3212.7000000011176
+            }
+          ],
+          "frame": {
+            "t": 3216,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.10167973425257,
+                452.3796948927987,
+                "bold 17.1281px sans-serif",
+                102
+              ],
+              [
+                "香港",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.1281px \"Atlas CJK TC\", \"Atlas Rare Han\"",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 29,
+          "pixels": "1da5f0fd11143a0ac184c816aa2a420741a317d63ccbdb6745be91d1d9e7bafc"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "packaged-font",
+            "path": "/fonts/atlas-cjk-tc-v1.woff2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "language": "ja",
+    "caseName": "unnamed",
+    "results": [
+      {
+        "arm": "old",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 3465,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.56001179602015,
+                452.3796948927987,
+                "bold 17.125px sans-serif",
+                101.08333587646484
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.125px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 31,
+          "t": 3716,
+          "pixels": "eb30c25643571277beaab2278fb72b46d6b06a04a4fd05ab0b017ccf154595bf"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "ja",
+              "choice": null,
+              "t": 3732
+            },
+            {
+              "kind": "refresh",
+              "t": 3732
+            }
+          ],
+          "frame": {
+            "t": 3733,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.56001179602015,
+                452.3796948927987,
+                "bold 17.125px sans-serif",
+                101.08333587646484
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.125px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 32,
+          "pixels": "eb30c25643571277beaab2278fb72b46d6b06a04a4fd05ab0b017ccf154595bf"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          }
+        ]
+      },
+      {
+        "arm": "candidate",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2102,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.56001179602015,
+                452.3796948927987,
+                "bold 17.125px sans-serif",
+                101.08333587646484
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.125px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 27,
+          "t": 2347,
+          "pixels": "a701a5ab3de0d6ebd89451dfa7e9df62d40c6d623039c99a0a06ab74114c0fd0"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "ja",
+              "choice": null,
+              "t": 2365
+            }
+          ],
+          "frame": {
+            "t": 2102,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.56001179602015,
+                452.3796948927987,
+                "bold 17.125px sans-serif",
+                101.08333587646484
+              ],
+              [
+                "原宿",
+                172.91447325026678,
+                282.3381732984016,
+                "bold 17.125px \"Noto Sans JP\", \"Noto Sans CJK JP\", \"Source Han Sans JP\", \"Hiragino Kaku Gothic ProN\", \"Hiragino Sans\", \"Yu Gothic\", \"Meiryo\", \"Atlas Rare Han\", sans-serif",
+                34
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 27,
+          "pixels": "a701a5ab3de0d6ebd89451dfa7e9df62d40c6d623039c99a0a06ab74114c0fd0"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "version": "157.0",
+    "language": "ko",
+    "caseName": "unnamed",
+    "results": [
+      {
+        "arm": "old",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 3729,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.56001179602015,
+                452.3796948927987,
+                "bold 17.125px sans-serif",
+                101.08333587646484
+              ],
+              [
+                "서울",
+                174.28114004409002,
+                282.3381732984016,
+                "bold 17.125px \"Noto Sans KR\", \"Noto Sans CJK KR\", \"Source Han Sans KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Atlas Rare Han\", sans-serif",
+                31.266666412353516
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 26,
+          "t": 3991,
+          "pixels": "aed22431aa1367ed29b9c4c1e84d020b6bda92c15ee2d02e06e18823036e43ed"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "ko",
+              "choice": null,
+              "t": 4023
+            },
+            {
+              "kind": "refresh",
+              "t": 4023
+            }
+          ],
+          "frame": {
+            "t": 4024,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.56001179602015,
+                452.3796948927987,
+                "bold 17.125px sans-serif",
+                101.08333587646484
+              ],
+              [
+                "서울",
+                174.28114004409002,
+                282.3381732984016,
+                "bold 17.125px \"Noto Sans KR\", \"Noto Sans CJK KR\", \"Source Han Sans KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Atlas Rare Han\", sans-serif",
+                31.266666412353516
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 27,
+          "pixels": "aed22431aa1367ed29b9c4c1e84d020b6bda92c15ee2d02e06e18823036e43ed"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          }
+        ]
+      },
+      {
+        "arm": "candidate",
+        "before": {
+          "trace": [],
+          "frame": {
+            "t": 2502,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.56001179602015,
+                452.3796948927987,
+                "bold 17.125px sans-serif",
+                101.08333587646484
+              ],
+              [
+                "서울",
+                174.28114004409002,
+                282.3381732984016,
+                "bold 17.125px \"Noto Sans KR\", \"Noto Sans CJK KR\", \"Source Han Sans KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Atlas Rare Han\", sans-serif",
+                31.266666412353516
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 26,
+          "t": 2768,
+          "pixels": "8f45d0d2fdf135fe7b86fec4388156a246ac8a85deff88cab5b2730b31ac6f2a"
+        },
+        "after": {
+          "trace": [
+            {
+              "kind": "choice",
+              "script": "ko",
+              "choice": null,
+              "t": 2796
+            }
+          ],
+          "frame": {
+            "t": 2502,
+            "text": [
+              [
+                "Atlas Fixture",
+                204.56001179602015,
+                452.3796948927987,
+                "bold 17.125px sans-serif",
+                101.08333587646484
+              ],
+              [
+                "서울",
+                174.28114004409002,
+                282.3381732984016,
+                "bold 17.125px \"Noto Sans KR\", \"Noto Sans CJK KR\", \"Source Han Sans KR\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", \"Atlas Rare Han\", sans-serif",
+                31.266666412353516
+              ]
+            ],
+            "strokes": 4
+          },
+          "n": 26,
+          "pixels": "8f45d0d2fdf135fe7b86fec4388156a246ac8a85deff88cab5b2730b31ac6f2a"
+        },
+        "requests": [
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31306",
+            "bytes": 99
+          },
+          {
+            "kind": "tile",
+            "path": "/railway_line_high/16/34133/31307",
+            "bytes": 95
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31307",
+            "bytes": 0
+          },
+          {
+            "kind": "tile",
+            "path": "/standard_railway_text_stations/16/34133/31306",
+            "bytes": 167
+          }
+        ]
+      }
+    ]
+  }
+]
