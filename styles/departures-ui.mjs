@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261218-han-ivs';
+import {clock, trainSchedule} from './departures.mjs?v=20261218-canvas-font-probe';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
