@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261216-canvas-raster-admission';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261218-han-ivs';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;

@@ -43,7 +43,7 @@ test('Firefox Canvas basemap fixture is wired to hosted CI and its engine', () =
 });
 
 test('anything the site is built from runs every check', () => {
-  for (const file of ['styles/app.mjs', 'styles/world.style.json', 'package-lock.json', '.github/workflows/site.yml', 'scripts/serve.mjs', 'scripts/browser.mjs', 'scripts/run-browser-checks.mjs', 'scripts/build-browser.mjs', 'scripts/rebuild-service-frequency.mjs', 'scripts/ci-plan.mjs'])
+  for (const file of ['scripts/atlas-637-ivs/runtime.mjs', 'scripts/atlas-637-ivs/faces.json', 'styles/app.mjs', 'styles/world.style.json', 'package-lock.json', '.github/workflows/site.yml', 'scripts/serve.mjs', 'scripts/browser.mjs', 'scripts/run-browser-checks.mjs', 'scripts/build-browser.mjs', 'scripts/rebuild-service-frequency.mjs', 'scripts/ci-plan.mjs'])
     assert.deepEqual(groupsFor([file]), everything, file);
   assert.deepEqual(groupsFor(null), everything, 'nothing to compare against');
 });

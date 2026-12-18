@@ -8,7 +8,8 @@ export async function start({mode,region,type,rows,center,face,meta,layoutRows=r
         document.fonts.add(face);
     }
     await Promise.all([add(base,'/'+region+'.woff2'),add(rare,'/313.woff2'),...(oracle?[add('Witness','/oracle.otf')]:[])]);
-    const config=face?await descriptor(meta[face],location.origin+'/'):null;
+    const production=face==='production' ? await import('/vendor/tile-labels.js') : null;
+    const config=face&&!production?await descriptor(meta[face],location.origin+'/'):null;
     if(config)config.url+=delay;
     const sources={};
     const fc=(rs,src='shared')=>({type:'FeatureCollection',features:rs.filter(r=>r.source===src).map(r=>r.feature)});
@@ -39,7 +40,9 @@ export async function start({mode,region,type,rows,center,face,meta,layoutRows=r
         calls.push({stack,text:unit||String.fromCodePoint(cp),advance:result.metrics.advance,hash:hash>>>0});
         return result;
     };
-    const owner=config?install(map,[config],{onEvent:event=>events.push(event),timeout:20000}):null;
+    const options={onEvent:event=>events.push(event),timeout:20000};
+    const owner=production ? production.installHanVariants(map,region==='SC'?'zh-Hans':'zh-Hant',location.href,options)
+        : config?install(map,[config],options):null;
     map.on('error',e=>errors.push(String(e.error)));
     function crop(r){
         const gl=map.getCanvas().getContext('webgl2');

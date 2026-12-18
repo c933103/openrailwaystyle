@@ -1,0 +1,74 @@
+CJKFont1 Unicode development fonts and mapping data
+
+Font artwork is derived from this fork's Noto Sans CJK and Noto Serif CJK
+outlines and includes new CJKFont1 designs. The font software is distributed
+under the SIL Open Font License 1.1. See the accompanying font licenses.
+
+Unicode 18.0 and Ideographic Variation Database data
+https://www.unicode.org/Public/18.0.0/
+https://www.unicode.org/ivd/data/2026-08-03/
+See UNICODE-LICENSE.txt.
+
+The MJ character list (MJ文字情報一覧表, version 006.02) is a work of the
+Information-technology Promotion Agency, Japan (IPA), made available by
+文字情報技術促進協議会 at https://moji.or.jp/mojikiban/mjlist/ under
+Creative Commons Attribution-ShareAlike 2.1 Japan.
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+CJKFont1's mj.tsv filters and reformats a subset of these records and adds
+cross-references to selectors, JIS, CID and Hanyo-Denshi identifiers.
+The adapted MJ table is provided under the same CC BY-SA 2.1 JP license.
+The source spreadsheet and MJ font outlines are not included.
+
+Adobe UniJISX02132004-UTF32-H v1.021, used to check CID references
+https://github.com/adobe-type-tools/cmap-resources/tree/f5cf3bca7fdfeaceb77aa82847e974f2306c20b4
+Copyright 1990-2022 Adobe. All rights reserved.
+
+Redistribution and use in source and binary forms, with or
+without modification, are permitted provided that the
+following conditions are met:
+
+Redistributions of source code must retain the above
+copyright notice, this list of conditions and the following
+disclaimer.
+
+Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following
+disclaimer in the documentation and/or other materials
+provided with the distribution.
+
+Neither the name of Adobe nor the names of its contributors
+may be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Additional sources for Unicode 0.111
+
+GlyphWiki Project, copyright 2009. The included stroke data are a subset
+of https://glyphwiki.org/dump.tar.gz. See GlyphWiki-LICENSE.txt.
+Outlines generated using @kurgm/kage-engine 0.7.0 as a build tool.
+https://github.com/kurgm/kage-engine
+
+Hei_MSCS, Copyright 2024, with Reserved Font Name "Hei_MSCS".
+https://ga.gov.mo/macao-ga-portal/_spaces/DAGE/2025/02/Hei_MSCS.ttf
+Macao Supplementary Character Set, Government of the Macao SAR.
+Derived outlines in the CJKFont1 fonts are scaled for a 1000-unit em.
+The font is licensed under the SIL Open Font License 1.1. The license
+text is included with the accompanying Noto fonts.
+
+Noto Sans, Noto Sans Mono and Noto Serif phonetic outlines
+Copyright 2022 The Noto Project Authors
+https://github.com/notofonts/latin-greek-cyrillic
+See NotoLatin-LICENSE.txt for the SIL Open Font License 1.1.
