@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import {atlasUnits, atlasSpan, atlasKey, atlasSections} from './clusters.mjs';
 const root = resolve(process.env.ATLAS_PROJECT || '../..');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const source = readFileSync(root + '/styles/vendor/maplibre-gl-5.24.0-atlas.12.js', 'utf8');
+const {restoreAtlas12} = await import(root + '/tests/fixtures/maplibre-historical.mjs');
+const current = readFileSync(root + '/styles/vendor/maplibre-gl-5.24.0-atlas.13.js', 'utf8');
+const source = restoreAtlas12(current).toString('utf8');
 const expected='2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c';
 export function patch(input) {
     assert.equal(sha(input), expected, 'requires the exact Atlas .12 build');
@@ -96,5 +98,7 @@ const candidate=patch(source);
 assert.throws(()=>patch(source+' '));
 assert.throws(()=>patch(candidate));
 mkdirSync('generated',{recursive:true});
+assert.equal(sha(candidate),sha(current));
+writeFileSync('generated/stock.js',source);
 writeFileSync('generated/candidate.js',candidate);
 console.log(JSON.stringify({input:sha(source),candidate:sha(candidate),bytes:Buffer.byteLength(candidate),guards:'changed input and reapplication rejected'}));

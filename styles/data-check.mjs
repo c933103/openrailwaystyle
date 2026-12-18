@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261216-canvas-raster-admission';
+import {SEARCH_API} from './map-model.mjs?v=20261218-han-ivs';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

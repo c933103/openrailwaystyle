@@ -1,44 +1,44 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261216-canvas-raster-admission';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261216-canvas-raster-admission';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261216-canvas-raster-admission';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261216-canvas-raster-admission';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261216-canvas-raster-admission';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261216-canvas-raster-admission';
-import {renderLegendUI} from './legend-ui.mjs?v=20261216-canvas-raster-admission';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261216-canvas-raster-admission';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261218-han-ivs';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261218-han-ivs';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261218-han-ivs';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261218-han-ivs';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261218-han-ivs';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261218-han-ivs';
+import {renderLegendUI} from './legend-ui.mjs?v=20261218-han-ivs';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261218-han-ivs';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261216-canvas-raster-admission';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261216-canvas-raster-admission';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261216-canvas-raster-admission';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261216-canvas-raster-admission';
-import {createWorldFonts} from './world-font.mjs?v=20261216-canvas-raster-admission';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261216-canvas-raster-admission';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261218-han-ivs';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261218-han-ivs';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261218-han-ivs';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261218-han-ivs';
+import {createWorldFonts} from './world-font.mjs?v=20261218-han-ivs';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261218-han-ivs';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261216-canvas-raster-admission';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261216-canvas-raster-admission';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261218-han-ivs';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261218-han-ivs';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261216-canvas-raster-admission';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261216-canvas-raster-admission';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261216-canvas-raster-admission';
-import {departureItem} from './departures-ui.mjs?v=20261216-canvas-raster-admission';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261216-canvas-raster-admission';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261216-canvas-raster-admission';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261216-canvas-raster-admission';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261216-canvas-raster-admission';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261216-canvas-raster-admission';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261216-canvas-raster-admission';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261216-canvas-raster-admission';
-import {installWatchGesture} from './watch-map.mjs?v=20261216-canvas-raster-admission';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261216-canvas-raster-admission';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261216-canvas-raster-admission';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261216-canvas-raster-admission';
-import {createBundleReader} from './tile-bundles.mjs?v=20261216-canvas-raster-admission';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261216-canvas-raster-admission';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261216-canvas-raster-admission';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261216-canvas-raster-admission';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261216-canvas-raster-admission';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261216-canvas-raster-admission';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261216-canvas-raster-admission';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261218-han-ivs';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261218-han-ivs';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261218-han-ivs';
+import {departureItem} from './departures-ui.mjs?v=20261218-han-ivs';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261218-han-ivs';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261218-han-ivs';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261218-han-ivs';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261218-han-ivs';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261218-han-ivs';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261218-han-ivs';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261218-han-ivs';
+import {installWatchGesture} from './watch-map.mjs?v=20261218-han-ivs';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261218-han-ivs';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261218-han-ivs';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261218-han-ivs';
+import {createBundleReader} from './tile-bundles.mjs?v=20261218-han-ivs';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261218-han-ivs';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261218-han-ivs';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261218-han-ivs';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261218-han-ivs';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261218-han-ivs';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261218-han-ivs';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -105,8 +105,9 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
+let installIvs, ivsOwner;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261216-canvas-raster-admission';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261218-han-ivs';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -127,7 +128,7 @@ async function cachedLegacyLibrary(name) {
     for (const key of names) {
       const cache = await window.caches.open(key);
       if (!await cache.match(new URL('./', import.meta.url).href)) continue;
-      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas11Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas10Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas9Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas7Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas6Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas5Target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
+      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas12Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas11Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas10Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas9Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas7Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas6Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas5Target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
         new URL(library.local, import.meta.url).href, library.url];
       for (const url of urls) {
         const response = await cache.match(url);
@@ -137,7 +138,7 @@ async function cachedLegacyLibrary(name) {
         const digest = await window.crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
         const sha256 = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
         if (name === 'maplibre-js' && sha256 === MAPLIBRE_BACKPORT.sha256) return response;
-        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && [MAPLIBRE_BACKPORT.previousSha256,MAPLIBRE_BACKPORT.atlas4Sha256,MAPLIBRE_BACKPORT.atlas5Sha256,MAPLIBRE_BACKPORT.atlas6Sha256,MAPLIBRE_BACKPORT.atlas7Sha256,MAPLIBRE_BACKPORT.atlas9Sha256,MAPLIBRE_BACKPORT.atlas10Sha256,MAPLIBRE_BACKPORT.atlas11Sha256].includes(sha256))) continue;
+        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && [MAPLIBRE_BACKPORT.previousSha256,MAPLIBRE_BACKPORT.atlas4Sha256,MAPLIBRE_BACKPORT.atlas5Sha256,MAPLIBRE_BACKPORT.atlas6Sha256,MAPLIBRE_BACKPORT.atlas7Sha256,MAPLIBRE_BACKPORT.atlas9Sha256,MAPLIBRE_BACKPORT.atlas10Sha256,MAPLIBRE_BACKPORT.atlas11Sha256,MAPLIBRE_BACKPORT.atlas12Sha256].includes(sha256))) continue;
         if (name === 'maplibre-js') {
           // Never execute the old distribution, even when its hash is genuine.
           const patched = await backportMapLibre524(await response.arrayBuffer(), window.crypto.subtle);
@@ -1907,6 +1908,10 @@ async function initialize() {
   });
   const [, labelCode, style, basemapArchive] = await Promise.all([libraries, labels, styleResponse, prepareBasemap]);
   const {installLabelProtocols, localizeTile, tileTextBlocks, markStoredMongolianLines} = labelCode;
+  installIvs = language => {
+    ivsOwner?.dispose();
+    ivsOwner = labelCode.installHanVariants?.(map, cjkScript(language), import.meta.url);
+  };
   locate = labelCode.locate;
   servedBuild = labelCode.buildInfo;
   if ((!useFlat && !window.maplibregl) || !window.pmtiles) throw new Error('Map libraries could not load. Check your connection and reload.');
@@ -2117,6 +2122,7 @@ async function initialize() {
         maxPitch: TERRAIN_3D_MAX_PITCH, maxTileCacheSize: HIGH_PITCH_TILE_CACHE_LIMIT,
         renderWorldCopies: true, attributionControl: false,
       });
+      installIvs(settings.language);
       map._atlasRetainTileRead = labelProtocols.retainTileRead;
     } catch (error) {
       if (!stagedFlatEntry) throw error;
@@ -2975,6 +2981,7 @@ function reloadLanguage() {
     const action = pendingView; pendingView = undefined; action?.();
   });
   map.setStyle(style,{diff:false,localIdeographFontFamily:cjkFont(appliedLanguage)});
+  installIvs(appliedLanguage);
 }
 {
   const select = $('language');

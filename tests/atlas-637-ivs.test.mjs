@@ -50,3 +50,53 @@ test('coverage distinguishes an explicit default, an alternate and a miss', () =
     assert.throws(() => unpack(bytes.slice(0, -1).buffer, sha));
     assert.throws(() => unpack(Uint8Array.of(...bytes, 0).buffer, sha));
 });
+
+test('every packaged region has complete disjoint cmap-14 coverage and verified font bytes',async()=>{
+    const {readFile} = await import('node:fs/promises');
+    const {inspect,verify} = await import('../scripts/atlas-637-ivs/coverage.mjs');
+    const {installHanVariants} = await import('../scripts/atlas-637-ivs/production.mjs');
+    const root = new URL('../styles/app.mjs',import.meta.url);
+    const checked = new Map();
+    for(const [script,region] of Object.entries({'zh-Hans':'SC','zh-Hant':'TC',ja:'JP',ko:'KR','zh-MO':'MO'})){
+        const map={style:{glyphManager:{}},on(){},off(){}};
+        const owner=installHanVariants(map,script,root);
+        const seen=new Set();
+        for(const {d,coverage,status} of owner.faces){
+            assert.equal(status,'cold');
+            if(!checked.has(d.file)){
+                const bytes=await readFile(new URL(d.url));
+                const buffer=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
+                await verify(buffer,d.sha256);
+                checked.set(d.file,inspect(buffer));
+            }
+            const pairs=checked.get(d.file);
+            compare(coverage,pairs);
+            for(const key of pairs.keys()){
+                assert.ok(!seen.has(key));
+                seen.add(key);
+            }
+            if(pairs.has(atlasKey('慈\ufe00')))assert.equal(d.file,region+'.otf');
+        }
+        assert.equal(seen.size,17828);
+        assert.ok(seen.has(atlasKey('慈\ufe00')));
+        assert.ok(seen.has(atlasKey('注\u{e0102}')));
+        assert.ok(seen.has(atlasKey(han+selector)));
+        assert.ok(!seen.has(atlasKey('注\u{e01ef}')));
+        owner.dispose();
+        assert.equal(map.style.glyphManager.atlasSelect,undefined);
+    }
+    assert.equal(checked.size,21);
+});
+
+test('verified Atlas.12 upgrades to the same renderer as npm and rejects changed inputs',async()=>{
+    const {readFile}=await import('node:fs/promises');
+    const {restoreAtlas12}=await import('./fixtures/maplibre-historical.mjs');
+    const {backportMapLibre524}=await import('../styles/map-controls.mjs');
+    const upstream=await readFile(new URL('../node_modules/maplibre-gl/dist/maplibre-gl.js',import.meta.url));
+    const current=await backportMapLibre524(upstream,crypto.subtle);
+    const prior=restoreAtlas12(current);
+    assert.deepEqual(await backportMapLibre524(prior,crypto.subtle),current);
+    prior[0]^=1;
+    await assert.rejects(backportMapLibre524(prior,crypto.subtle),/Unexpected MapLibre input/);
+    await assert.rejects(backportMapLibre524(current,crypto.subtle),/Unexpected MapLibre input/);
+});

@@ -32,7 +32,9 @@ export function rows(mode='pairs'){
 }
 export function serve(state){
     const files=new Map([
-        ['/stock.js',root+'/styles/vendor/maplibre-gl-5.24.0-atlas.12.js'],
+        ['/vendor/tile-labels.js',root+'/styles/vendor/tile-labels.js'],
+        ...JSON.parse(read('faces.json')).map(({file})=>['/fonts/ivs-v1/'+file,root+'/styles/fonts/ivs-v1/'+file]),
+        ['/stock.js','generated/stock.js'],
         ['/candidate.js','generated/candidate.js'],['/map.css',root+'/styles/vendor/maplibre-gl-5.24.0.css'],
         ['/SC.woff2',root+'/styles/fonts/atlas-cjk-sc-v1.woff2'],['/TC.woff2',root+'/styles/fonts/atlas-cjk-tc-v1.woff2'],
         ['/313.woff2','generated/313.woff2'],['/glyph.pbf',root+'/tests/fixtures/browser-glyphs/0-255.pbf'],
