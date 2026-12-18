@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261218-canvas-font-probe';
+import {SEARCH_API} from './map-model.mjs?v=20261218-ivs-preview-off';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

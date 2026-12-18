@@ -8,7 +8,7 @@ export async function start({mode,region,type,rows,center,face,meta,layoutRows=r
         document.fonts.add(face);
     }
     await Promise.all([add(base,'/'+region+'.woff2'),add(rare,'/313.woff2'),...(oracle?[add('Witness','/oracle.otf')]:[])]);
-    const production=face==='production' ? await import('/vendor/tile-labels.js') : null;
+    const production=face==='production' ? await import('/production.mjs') : null;
     const config=face&&!production?await descriptor(meta[face],location.origin+'/'):null;
     if(config)config.url+=delay;
     const sources={};
