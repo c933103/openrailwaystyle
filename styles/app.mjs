@@ -353,7 +353,9 @@ function ensureCjkChoice(script){
     if(measure)await Promise.all(candidates.map(f=>document.fonts.load?.(`32px "${f}"`,Object.values(PROBE_SETS).join('')).catch(()=>{})));
     const choice=measure?chooseCjkFont(candidates,measure):null;
     cjkChoices.set(script,choice);
-    if((choice?.family||useFlat)&&cjkScript(settings.language)===script)refreshCjkFont();
+    // A Canvas repaint can start the bundled fallback when a Chinese probe
+    // finds no named family. Japanese and Korean have no bundled fallback.
+    if((choice?.family||(useFlat&&['zh-Hant','zh-Hans'].includes(script)))&&cjkScript(settings.language)===script)refreshCjkFont();
   });
 }
 // The packaged Chinese font is fetched only when Han labels or feature
