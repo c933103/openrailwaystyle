@@ -76,6 +76,9 @@ export const COMMITTED_BUILDS = ['scripts/build-style.mjs'];
 export function siteInputs(read) {
   const workflow = read('.github/workflows/site.yml') || '', pkg = read('package.json') || '';
   const scripts = new Set([...`${workflow}\n${pkg}`.matchAll(/scripts\/[\w./-]+\.(?:mjs|js|py)/g)].map(m => m[0]).filter(f => !/^scripts\/check-.*-browser\.mjs$/.test(f) && !COMMITTED_BUILDS.includes(f)));
+  // The label entry imports the IVS runtime and compact indexes from scripts/.
+  // Traverse these inputs even when the esbuild entry is a literal path.
+  scripts.add('styles/tile-labels.mjs');
   const inputs = new Set(['package.json', 'package-lock.json', '.github/workflows/site.yml', 'scripts/ci-plan.mjs']);
   for (const script of scripts) for (const file of closure(script, read)) inputs.add(file);
   return inputs;
