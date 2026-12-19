@@ -1,44 +1,44 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261218-canvas-font-probe';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261218-canvas-font-probe';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261218-canvas-font-probe';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261218-canvas-font-probe';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261218-canvas-font-probe';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261218-canvas-font-probe';
-import {renderLegendUI} from './legend-ui.mjs?v=20261218-canvas-font-probe';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261218-canvas-font-probe';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261218-ivs-preview-off';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261218-ivs-preview-off';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261218-ivs-preview-off';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261218-ivs-preview-off';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261218-ivs-preview-off';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261218-ivs-preview-off';
+import {renderLegendUI} from './legend-ui.mjs?v=20261218-ivs-preview-off';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261218-ivs-preview-off';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261218-canvas-font-probe';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261218-canvas-font-probe';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261218-canvas-font-probe';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261218-canvas-font-probe';
-import {createWorldFonts} from './world-font.mjs?v=20261218-canvas-font-probe';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261218-canvas-font-probe';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261218-ivs-preview-off';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261218-ivs-preview-off';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261218-ivs-preview-off';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261218-ivs-preview-off';
+import {createWorldFonts} from './world-font.mjs?v=20261218-ivs-preview-off';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261218-ivs-preview-off';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261218-canvas-font-probe';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261218-canvas-font-probe';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261218-ivs-preview-off';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261218-ivs-preview-off';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261218-canvas-font-probe';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261218-canvas-font-probe';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261218-canvas-font-probe';
-import {departureItem} from './departures-ui.mjs?v=20261218-canvas-font-probe';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261218-canvas-font-probe';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261218-canvas-font-probe';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261218-canvas-font-probe';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261218-canvas-font-probe';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261218-canvas-font-probe';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261218-canvas-font-probe';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261218-canvas-font-probe';
-import {installWatchGesture} from './watch-map.mjs?v=20261218-canvas-font-probe';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261218-canvas-font-probe';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261218-canvas-font-probe';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261218-canvas-font-probe';
-import {createBundleReader} from './tile-bundles.mjs?v=20261218-canvas-font-probe';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261218-canvas-font-probe';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261218-canvas-font-probe';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261218-canvas-font-probe';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261218-canvas-font-probe';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261218-canvas-font-probe';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261218-canvas-font-probe';
+import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261218-ivs-preview-off';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261218-ivs-preview-off';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261218-ivs-preview-off';
+import {departureItem} from './departures-ui.mjs?v=20261218-ivs-preview-off';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261218-ivs-preview-off';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261218-ivs-preview-off';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261218-ivs-preview-off';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261218-ivs-preview-off';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261218-ivs-preview-off';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261218-ivs-preview-off';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261218-ivs-preview-off';
+import {installWatchGesture} from './watch-map.mjs?v=20261218-ivs-preview-off';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261218-ivs-preview-off';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261218-ivs-preview-off';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261218-ivs-preview-off';
+import {createBundleReader} from './tile-bundles.mjs?v=20261218-ivs-preview-off';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261218-ivs-preview-off';
+import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261218-ivs-preview-off';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261218-ivs-preview-off';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261218-ivs-preview-off';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261218-ivs-preview-off';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261218-ivs-preview-off';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -105,9 +105,8 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
-let installIvs, ivsOwner;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261218-canvas-font-probe';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261218-ivs-preview-off';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1910,10 +1909,6 @@ async function initialize() {
   });
   const [, labelCode, style, basemapArchive] = await Promise.all([libraries, labels, styleResponse, prepareBasemap]);
   const {installLabelProtocols, localizeTile, tileTextBlocks, markStoredMongolianLines} = labelCode;
-  installIvs = language => {
-    ivsOwner?.dispose();
-    ivsOwner = labelCode.installHanVariants?.(map, cjkScript(language), import.meta.url);
-  };
   locate = labelCode.locate;
   servedBuild = labelCode.buildInfo;
   if ((!useFlat && !window.maplibregl) || !window.pmtiles) throw new Error('Map libraries could not load. Check your connection and reload.');
@@ -2124,7 +2119,6 @@ async function initialize() {
         maxPitch: TERRAIN_3D_MAX_PITCH, maxTileCacheSize: HIGH_PITCH_TILE_CACHE_LIMIT,
         renderWorldCopies: true, attributionControl: false,
       });
-      installIvs(settings.language);
       map._atlasRetainTileRead = labelProtocols.retainTileRead;
     } catch (error) {
       if (!stagedFlatEntry) throw error;
@@ -2983,7 +2977,6 @@ function reloadLanguage() {
     const action = pendingView; pendingView = undefined; action?.();
   });
   map.setStyle(style,{diff:false,localIdeographFontFamily:cjkFont(appliedLanguage)});
-  installIvs(appliedLanguage);
 }
 {
   const select = $('language');
