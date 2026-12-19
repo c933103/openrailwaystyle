@@ -325,18 +325,23 @@ export class PolarLayer {
       gl.uniform1f(u.u_width, width * this.map.getPixelRatio());
     });
   }
-  async fetchAsset(name,signal) {
-    try { return await fetch(new URL(name,this.data),{signal}); }
-    catch(error) {
-      if (error instanceof TypeError) error.polarNetwork=true;
+  async fetchAsset(name,signal,body) {
+    try {
+      const response=await fetch(new URL(name,this.data),{signal});
+      if (!response.ok) throw polarHttpError(name,response);
+      // fetch resolves on headers; stream transport can still fail at read.
+      // Keep parsing SyntaxError, bitmap decoding and asset application separate.
+      return await response[body]();
+    } catch(error) {
+      if (error instanceof TypeError && !signal?.aborted) {
+        throw Object.assign(new Error(error.message,{cause:error}),{polarNetwork:true});
+      }
       throw error;
     }
   }
   async image(name, {nearest=false, expectedSize}={}) {
     const generation=this.generation;
-    const response = await this.fetchAsset(name,this.pending?.signal);
-    if (!response.ok) throw polarHttpError(name,response);
-    const blob = await response.blob();
+    const blob=await this.fetchAsset(name,this.pending?.signal,'blob');
     if (expectedSize && blob.size > 8*1024*1024) throw new Error('Polar depth asset exceeds 8 MiB');
     const bitmap = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
     if (generation!==this.generation) {bitmap.close?.();return null;}
@@ -351,10 +356,8 @@ export class PolarLayer {
     bitmap.close?.();
     return texture;
   }
-  async json(name, signal = this.pending?.signal) {
-    const response = await this.fetchAsset(name,signal);
-    if (!response.ok) throw polarHttpError(name,response);
-    return response.json();
+  json(name, signal = this.pending?.signal) {
+    return this.fetchAsset(name,signal,'json');
   }
   // Retry deadlines wake the renderer only while the current frame needs
   // that cap. No timer fetches data; renderCaps owns admission.
