@@ -1,0 +1,140 @@
+✖ north: visible contour and Carto recover independently without new input (10.021092ms)
+✖ south: visible contour and Carto recover independently without new input (2.188689ms)
+✖ rapid pan cancels only unseen requests and screens old completion (1.351374ms)
+✖ unit, zoom and palette changes retire only the relevant retries and respect earlier deadline on return (3.862628ms)
+✖ body disconnect retries, while invalid or missing assets do not (3.971719ms)
+✖ persistent errors exhaust per retained key and inactive records stay bounded (1.161013ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.258098
+
+✖ failing tests:
+
+test at tests/polar-tile-retry.test.mjs:54:36
+✖ north: visible contour and Carto recover independently without new input (10.021092ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+  -   1000
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/atlas-1340.ysFV/project/tests/polar-tile-retry.test.mjs:59:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0 ],
+    expected: [ 0, 1000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-tile-retry.test.mjs:54:36
+✖ south: visible contour and Carto recover independently without new input (2.188689ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+  -   1000
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/atlas-1340.ysFV/project/tests/polar-tile-retry.test.mjs:59:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0 ],
+    expected: [ 0, 1000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-tile-retry.test.mjs:68:1
+✖ rapid pan cancels only unseen requests and screens old completion (1.351374ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///tmp/atlas-1340.ysFV/project/tests/polar-tile-retry.test.mjs:72:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-tile-retry.test.mjs:82:1
+✖ unit, zoom and palette changes retire only the relevant retries and respect earlier deadline on return (3.862628ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+  -   1000
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/atlas-1340.ysFV/project/tests/polar-tile-retry.test.mjs:90:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0 ],
+    expected: [ 0, 1000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-tile-retry.test.mjs:96:1
+✖ body disconnect retries, while invalid or missing assets do not (3.971719ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+  -   1000
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/atlas-1340.ysFV/project/tests/polar-tile-retry.test.mjs:106:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0 ],
+    expected: [ 0, 1000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-tile-retry.test.mjs:111:1
+✖ persistent errors exhaust per retained key and inactive records stay bounded (1.161013ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+  -   1000,
+  -   3000,
+  -   9000
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/atlas-1340.ysFV/project/tests/polar-tile-retry.test.mjs:117:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0 ],
+    expected: [ 0, 1000, 3000, 9000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
