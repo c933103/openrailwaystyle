@@ -350,12 +350,12 @@ export class PolarLayer {
       throw error;
     }
   }
-  async image(name, {nearest=false, expectedSize}={}) {
+  async image(name, {nearest=false, expectedSize, signal=this.pending?.signal}={}) {
     const generation=this.generation;
-    const blob=await this.fetchAsset(name,this.pending?.signal,'blob');
+    const blob=await this.fetchAsset(name,signal,'blob');
     if (expectedSize && blob.size > 8*1024*1024) throw new Error('Polar depth asset exceeds 8 MiB');
     const bitmap = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
-    if (generation!==this.generation) {bitmap.close?.();return null;}
+    if (generation!==this.generation || signal?.aborted) {bitmap.close?.();return null;}
     if (expectedSize && (bitmap.width!==expectedSize || bitmap.height!==expectedSize)) {
       bitmap.close?.();throw new Error('Polar depth image dimensions disagree with index');
     }
@@ -374,13 +374,15 @@ export class PolarLayer {
   // that cap. No timer fetches data; renderCaps owns admission.
   syncBaseDemand(view) {
     this.baseDemand = view;
+    if (!view) this.retireRelief(null, false);
     this.scheduleBaseRetry();
   }
   scheduleBaseRetry() {
     let deadline = Infinity;
     for (const [cap,state] of Object.entries(this.caps)) {
       if (!this.baseDemand?.[cap]) continue;
-      for (const work of state.assetWork?.values() ?? []) {
+      for (const [key,work] of state.assetWork ?? []) {
+        if (key==='relief' && this.baseReliefDemand===false) continue;
         if (!work.ready && !work.pending && !work.exhausted && work.notBefore !== undefined) {
           deadline = Math.min(deadline,work.notBefore);
         }
@@ -416,7 +418,19 @@ export class PolarLayer {
   }
   // Allocate the base mesh once; the visible cap independently requests
   // each unresolved asset. A temporary error may not poison the cap.
-  loadCap(cap) {
+  retireRelief(view, needed) {
+    this.baseReliefDemand=needed;
+    for (const [cap,state] of Object.entries(this.caps)) {
+      if (needed && view?.[cap]) continue;
+      const work=state.assetWork?.get('relief');
+      if (!work?.controller) continue;
+      const controller=work.controller;
+      work.controller=undefined;
+      work.pending=false;
+      controller.abort();
+    }
+  }
+  loadCap(cap, needsRelief=true) {
     const state=this.caps[cap],generation=this.generation;
     if(!state.disc){
       const disc=discMesh(cap);
@@ -427,9 +441,11 @@ export class PolarLayer {
       const work=state.assetWork.get(key) ?? {attempts:0};
       if(work.ready||work.pending||work.exhausted||(work.notBefore??0)>performance.now())return;
       state.assetWork.set(key,work);
+      const controller=key==='relief'?new AbortController():undefined;
+      work.controller=controller;
       work.pending=true;
-      const live=()=>this.generation===generation&&this.caps[cap]===state;
-      Promise.resolve().then(()=>live()?load():undefined).then(value=>{
+      const live=()=>this.generation===generation&&this.caps[cap]===state&&work.controller===controller;
+      Promise.resolve().then(()=>live()?load(controller?.signal):undefined).then(value=>{
         if(!live()){if(key==='relief'&&value)this.gl.deleteTexture(value);return;}
         apply(value);
         work.ready=true;
@@ -438,7 +454,12 @@ export class PolarLayer {
         if(!live())return;
         recordPolarFailure(work,error);
         if(work.attempts===1)console.warn('Polar map data unavailable:',error.message);
-      }).finally(()=>{work.pending=false;if(live())this.scheduleBaseRetry();});
+      }).finally(()=>{
+        if(!live())return;
+        work.pending=false;
+        work.controller=undefined;
+        this.scheduleBaseRetry();
+      });
     };
     request('index',()=>this.json(`${cap}-index.json`),index=>{state.index=index;});
     request('features',()=>this.json(`${cap}-features.json`),features=>{
@@ -447,7 +468,7 @@ export class PolarLayer {
       state.runways=this.upload(lineMesh(cap,features.runways.map(r=>decodeLine(r))),'line');
       state.places=features.places.map(p=>({...p,lngLat:fromPolar(cap,[p.x,p.y])}));
     });
-    request('relief',()=>this.image(`${cap}-relief.png`),texture=>{if(!texture)throw new Error('Polar relief texture unavailable');state.relief=texture;});
+    if(needsRelief) request('relief',signal=>this.image(`${cap}-relief.png`,{signal}),texture=>{if(!texture)throw new Error('Polar relief texture unavailable');state.relief=texture;});
   }
   // Old polar snapshots contain only a relief slope texture, not depths.
   // Load the optional depth raster only when the visible frame uses it.
@@ -728,9 +749,12 @@ export class PolarLayer {
     this.baseDepthDemand = imagery || Boolean(mapPaint?.depthVisible);
     const colours = carto ? CARTO_COLOURS : {...COLOURS, ...mapPaint?.colours};
     const detailActive=(carto || custom) && Boolean(view.north || view.south);
+    const terrain = this.relief();
+    const needsRelief=imagery || (terrain && (!custom || mapPaint.reliefVisible));
+    this.retireRelief(view, needsRelief);
     for (const cap of ['north', 'south']) {
       if (!view[cap]) continue;
-      this.loadCap(cap);
+      this.loadCap(cap, needsRelief);
       const state = this.caps[cap];
       if (imagery) {
         // This is derived terrain, not a satellite observation. Preserve the
@@ -747,7 +771,7 @@ export class PolarLayer {
           state.depthFailed = true;console.warn('Polar depth shader unavailable; retaining terrain fallback:', error.message);
         }
         this.fill(state.iceShelves, options.shaderData, projection, rgba('#cad8e6', fade));
-        if (state.relief && state.index?.relief) this.drawRelief(cap, state, options.shaderData, projection, zoom, fade,
+        if (needsRelief && state.relief && state.index?.relief) this.drawRelief(cap, state, options.shaderData, projection, zoom, fade,
           cap === 'south' ? {...RELIEF, shadow:'#dce6f0',highlight:'#f7fbff',accent:'#cad8e6'} : RELIEF);
 
       }
@@ -767,9 +791,8 @@ export class PolarLayer {
         }
       }
       if (!imagery && (!custom || mapPaint.iceShelfVisible)) this.fill(state.iceShelves, options.shaderData, projection, rgba(colours.iceShelf, (mapPaint?.iceShelfOpacity ?? 0.8) * fade));
-      const terrain = this.relief();
       const contours = [];
-      if (!imagery && terrain && (!custom || mapPaint.reliefVisible) && state.relief && state.index?.relief) this.drawRelief(cap, state, options.shaderData, projection, zoom, fade, mapPaint?.relief);
+      if (!imagery && needsRelief && state.relief && state.index?.relief) this.drawRelief(cap, state, options.shaderData, projection, zoom, fade, mapPaint?.relief);
       // The finest band prepared for this zoom (only the coarsest may exist).
       const bands = state.index?.units?.[units] || [], bandIndex = polarBandFor(zoom, background, bands.length), band = bands[bandIndex];
       if (band && terrain) {
