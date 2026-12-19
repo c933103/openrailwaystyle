@@ -14,9 +14,17 @@ try {
     page.on('request',req=>{if(new URL(req.url()).pathname.includes('/fonts/ivs-v1/'))preview.push(req.url());});
     page.on('pageerror',err=>errors.push(err.message));
     await page.goto(base+'?language=ja&relief=0&inactive=0&transport=0&destinations=0&constraints=0#5/30/114');
-    const ready=()=>page.waitForSelector('body[data-map-ready="true"]');
-    const draw=src=>page.evaluate(async src=>{
+    const draw=(src,replacement=false)=>page.evaluate(async ({src,replacement})=>{
         const {map}=await import(document.querySelector('script[type="module"]').src);
+        // Atlas can mark the UI ready before MapLibre allows style mutation.
+        // Wait in this evaluation so the readiness check and addSource use the same style.
+        const deadline=performance.now()+15000;
+        while(document.body.dataset.mapReady!=='true'||!map.isStyleLoaded()||
+            (replacement&&map.style===window.ivsFixtureFirstStyle)){
+            if(performance.now()>=deadline)throw Error('fixture style did not become ready: '+src);
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+        }
+        if(!replacement)window.ivsFixtureFirstStyle=map.style;
         const {lng,lat}=map.getCenter();
         const style=map.style;
         const ordinary='普通', variant='注\u{e0102}';
@@ -40,19 +48,10 @@ try {
         map.removeLayer(src+'-line');
         map.removeSource(src);
         return result;
-    },src);
-    await ready();
+    },{src,replacement});
     const first=await draw('atlas-ivs-before-style');
-    await page.evaluate(async()=>{
-        const {map}=await import(document.querySelector('script[type="module"]').src);
-        window.ivsFixtureFirstStyle=map.style;
-    });
     await page.selectOption('#language','zh-Hant');
-    await page.waitForFunction(async()=>{
-        const {map}=await import(document.querySelector('script[type="module"]').src);
-        return map.style!==window.ivsFixtureFirstStyle&&map.isStyleLoaded()&&document.body.dataset.mapReady==='true';
-    });
-    const second=await draw('atlas-ivs-after-style');
+    const second=await draw('atlas-ivs-after-style',true);
     for(const result of [first,second]){
         assert.equal(result.hasPreviewSelector,false);
         assert.deepEqual(result.labels,['普通','注\u{e0102}']);
