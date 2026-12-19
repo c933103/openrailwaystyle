@@ -1,8 +1,8 @@
 import faces from './faces.json' with {type:'json'};
 import {install} from './runtime.mjs';
 
-// Keep the small coverage tables in the label bundle. No async tile
-// dependency, CSS family change, or request until an exact pair hits.
+// Loopback replay only: the CJKFont1 0.111 preview glyph designs are not
+// qualified for the public map. Do not import this module in site entry points.
 export function installHanVariants(map, script, moduleURL, options) {
     if (!map.style?.glyphManager || map.style.glyphManager.atlasSelect) return;
     const region = ({'zh-Hant':'TC', 'zh-MO':'MO', ja:'JP', ko:'KR'})[script] || 'SC';

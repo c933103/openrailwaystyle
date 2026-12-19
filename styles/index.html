@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
-  <link rel="preload" as="fetch" crossorigin="anonymous" href="world.style.json?v=20261218-canvas-font-probe">
+  <link rel="preload" as="fetch" crossorigin="anonymous" href="world.style.json?v=20261218-ivs-preview-off">
   <script id="startup-renderer-preload">
     // Only preload MapLibre for the legacy entry. The normal entry waits for
     // renderer selection so WebGL-disabled browsers never download it.
@@ -44,7 +44,7 @@
       }));
     }
   </script>
-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261218-canvas-font-probe">
+  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261218-ivs-preview-off">
   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
        TLS/connection setup overlaps the library and style downloads instead
        of starting only when MapLibre first requests TileJSON or glyphs.
@@ -52,9 +52,9 @@
   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
-  <link href="vendor/flat-controls.css?v=20261218-canvas-font-probe" rel="stylesheet">
+  <link href="vendor/flat-controls.css?v=20261218-ivs-preview-off" rel="stylesheet">
   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
-  <link href="app.css?v=20261218-canvas-font-probe" rel="stylesheet">
+  <link href="app.css?v=20261218-ivs-preview-off" rel="stylesheet">
 </head>
 <body>
   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
@@ -274,7 +274,6 @@
       <li>Terrain: see the <a href="terrain-credits.html">terrain credits</a>. Departures: <a href="https://transitous.org/sources/">Transitous and its sources</a>. Station search: the <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a> public API (OpenStreetMap data, ODbL). Place search: <a href="https://nominatim.org/">Nominatim</a>, under the <a href="https://operations.osmfoundation.org/policies/nominatim/">OSM Foundation's usage policy</a>.</li>
       <li>Software in the page: <a href="vendor/maplibre-gl-5.24.0-LICENSE.txt">MapLibre GL JS</a> and <a href="vendor/pmtiles-4.2.1-LICENSE.txt">PMTiles</a> (BSD 3-Clause) are served with this site; maplibre-contour, pbf, vector-tile, vt-pbf, earcut, <a href="vendor/geojson-vt-LICENSE.txt">geojson-vt</a>, ieee754, point-geometry and fflate are also bundled with their licence files (BSD 3-Clause, MIT, ISC) under <code>vendor/</code>.</li>
       <li>Label fonts: <a href="https://github.com/notofonts/noto-cjk">Noto Sans CJK</a> (<a href="fonts/OFL.txt">SIL Open Font License 1.1</a>) for Chinese labels, and <a href="https://kamichikoichi.github.io/jigmo/">Jigmo</a> (CC0, glyphs from <a href="https://glyphwiki.org/">GlyphWiki</a>) for rare characters.</li>
-      <li>WebGL Han variants use subsets of <a href="https://github.com/c933103/cjkfont1">CJKFont1 Unicode Sans</a> 0.111 (<a href="fonts/ivs-v1/NOTICE.txt">credits</a>, <a href="fonts/ivs-v1/Sans-LICENSE.txt">SIL Open Font License 1.1</a>).</li>
     </ul>
     <h3 id="help-terms" tabindex="-1">Terms of use</h3>
     <div class="terms">
@@ -311,6 +310,6 @@
     }, true);
   </script>
   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
-  <script type="module" src="app.mjs?v=20261218-canvas-font-probe"></script>
+  <script type="module" src="app.mjs?v=20261218-ivs-preview-off"></script>
 </body>
 </html>
