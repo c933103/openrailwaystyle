@@ -390,6 +390,11 @@ export class PolarLayer {
           !satellite.pending && satellite.notBefore !== undefined) {
         deadline = Math.min(deadline,satellite.notBefore);
       }
+      const depth = state.depthWork;
+      if (this.baseDepthDemand && depth && !state.depth && !state.depthFailed &&
+          !depth.pending && depth.notBefore !== undefined) {
+        deadline = Math.min(deadline,depth.notBefore);
+      }
     }
     if (this.baseRetryDeadline === deadline) return;
     clearTimeout(this.baseRetryTimer);
@@ -439,11 +444,12 @@ export class PolarLayer {
     request('relief',()=>this.image(`${cap}-relief.png`),texture=>{if(!texture)throw new Error('Polar relief texture unavailable');state.relief=texture;});
   }
   // Old polar snapshots contain only a relief slope texture, not depths.
-  // Load the optional numeric depth raster once, only for a visible Map cap.
+  // Load the optional depth raster only when the visible frame uses it.
   // Validation prevents malformed indices from allocating unbounded GPU data.
   ensureDepth(cap, state) {
     const info = state.index?.depth, relief = state.index?.relief;
-    if (!info || state.depth || state.depthLoading || state.depthFailed) return;
+    if (!info || state.depth || state.depthLoading || state.depthFailed ||
+        (state.depthWork?.notBefore ?? 0) > performance.now()) return;
     if (info.format !== POLAR_DEPTH_FORMAT || !Number.isSafeInteger(info.size) ||
         info.size < 2 || info.size > POLAR_DEPTH_MAX_SIDE || !Number.isFinite(info.x0) ||
         !Number.isFinite(info.step) || info.step <= 0 ||
@@ -453,20 +459,23 @@ export class PolarLayer {
       console.warn('Polar depth index is incompatible; retaining flat water fill');
       return;
     }
-    const generation = this.generation;
-    state.depthLoading = true;
+    const generation = this.generation, work = state.depthWork ??= {attempts:0};
+    const live = () => generation === this.generation && this.caps[cap] === state;
+    state.depthLoading = work.pending = true;
     this.image(`${cap}-depth.png`, {nearest:true, expectedSize:info.size}).then(texture => {
-      if (generation !== this.generation || this.caps[cap] !== state) {
-        if (texture) this.gl.deleteTexture(texture);
-        return;
-      }
-      state.depthLoading = false;
-      if (texture) state.depth = texture;
-      this.map.triggerRepaint();
+      if (!live()) { if (texture) this.gl.deleteTexture(texture); return; }
+      if (!texture) throw new Error('Polar depth texture unavailable');
+      state.depth = texture;
+      if (this.baseDepthDemand && this.baseDemand?.[cap]) this.map.triggerRepaint();
     }).catch(error => {
-      if (generation !== this.generation || this.caps[cap] !== state) return;
-      state.depthLoading = false;state.depthFailed = true;
-      console.warn('Polar depth texture unavailable; retaining flat water fill:', error.message);
+      if (!live()) return;
+      recordPolarFailure(work,error);
+      state.depthFailed = work.exhausted;
+      if (work.attempts === 1) console.warn('Polar depth texture unavailable; retaining fallback:', error.message);
+    }).finally(() => {
+      if (!live()) return;
+      state.depthLoading = work.pending = false;
+      this.scheduleBaseRetry();
     });
   }
   // The colour bands and interpolation are taken from bathymetry.mjs, exactly
@@ -672,6 +681,7 @@ export class PolarLayer {
     const imagery = this.imagery(), background = this.palette(), carto = background === 'carto', hybrid = background === 'hybrid', custom = background === 'map' || hybrid;
     this.baseImageryDemand = imagery;
     const mapPaint = custom ? polarStylePaint(this.map, cameraZoom, hybrid ? this.overlayVisibility : undefined) : null;
+    this.baseDepthDemand = imagery || Boolean(mapPaint?.depthVisible);
     const colours = carto ? CARTO_COLOURS : {...COLOURS, ...mapPaint?.colours};
     this.syncDetail((carto || custom) && Boolean(view.north || view.south));
     for (const cap of ['north', 'south']) {
