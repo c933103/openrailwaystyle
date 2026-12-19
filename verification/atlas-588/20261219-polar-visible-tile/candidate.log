@@ -1,0 +1,128 @@
+Polar map data unavailable: north-features.json: HTTP 503
+Polar map data unavailable: north-features.json: HTTP 503
+Polar map data unavailable: north-features.json: HTTP 429
+Polar map data unavailable: north-features.json: HTTP 404
+Polar map data unavailable: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+Polar map data unavailable: Cannot read properties of undefined (reading 'map')
+Polar map data unavailable: connection dropped
+Polar map data unavailable: connection dropped during body read
+Polar map data unavailable: connection dropped during body read
+Polar map data unavailable: cannot decode image
+✔ base polar retry wakes a stationary renderer once without duplicating siblings (26.97478ms)
+✔ base polar retry admission follows the visible cap and generation (11.234306ms)
+✔ base polar retry respects Retry-After and stops at four transient attempts (4.987727ms)
+✔ base polar retry does not repeat a missing immutable file (2.499367ms)
+✔ base polar retry does not repeat a invalid JSON (2.16241ms)
+✔ base polar retry does not repeat a invalid features schema (2.82007ms)
+✔ base polar fetch transport error can recover without recreating settled assets (2.718511ms)
+✔ interrupted JSON body retries without reloading the settled siblings (6.540408ms)
+✔ interrupted image body retries without reloading index or features (3.60637ms)
+✔ image decoding TypeError is not a transport error (2.790977ms)
+✔ a replacement layer generation does not inherit a queued fetch from the old view (3.21286ms)
+Polar depth texture unavailable; retaining fallback: north-depth.png: HTTP 503
+Polar depth texture unavailable; retaining fallback: south-depth.png: HTTP 503
+Polar depth texture unavailable; retaining fallback: north-depth.png: HTTP 503
+Polar depth texture unavailable; retaining fallback: north-depth.png: HTTP 503
+Polar depth texture unavailable; retaining fallback: north-depth.png: HTTP 503
+Polar depth texture unavailable; retaining fallback: north-depth.png: HTTP 429
+Polar depth texture unavailable; retaining fallback: body transport interrupted
+Polar depth texture unavailable; retaining fallback: north-depth.png: HTTP 404
+Polar depth index is incompatible; retaining flat water fill
+Polar depth texture unavailable; retaining fallback: Polar depth image dimensions disagree with index
+Polar depth texture unavailable; retaining fallback: invalid png
+Polar depth shader unavailable; retaining terrain fallback: bad shader
+Polar depth texture unavailable; retaining fallback: south-depth.png: HTTP 503
+Polar depth texture unavailable; retaining fallback: north-depth.png: HTTP 503
+✔ north 503 recovers on a stationary globe, alongside healthy other cap (16.547209ms)
+✔ south 503 recovers on a stationary globe, alongside healthy other cap (2.667474ms)
+✔ depth retry is not admitted with no imagery (1.644415ms)
+✔ depth retry is not admitted with offscreen (2.050485ms)
+✔ depth retry is not admitted with flat transition (2.292272ms)
+✔ Retry-After is respected and bounds repeated depth requests (3.103709ms)
+✔ a dropped depth body retries through fetch classification, not bitmap decode (23.657967ms)
+✔ 404 remains a fallback and does not retry a fixed asset (0.954488ms)
+✔ invalid index remains a fallback and does not retry a fixed asset (1.963006ms)
+✔ wrong dimensions remains a fallback and does not retry a fixed asset (1.807786ms)
+✔ invalid image remains a fallback and does not retry a fixed asset (5.60636ms)
+✔ shader failure remains a fallback and does not retry a fixed asset (0.988178ms)
+✔ removal cancels its deadline and a late old-generation rejection cannot poison the new cap (10.101521ms)
+✔ Map depth remains demanded when satellite imagery is off (10.213506ms)
+✔ ETOPO values encode unsigned metre depths with explicit water validity (2.181708ms)
+✔ malformed or unbounded elevation grids are rejected before allocating pixel buffers (0.486968ms)
+✔ generated PNG retains exact RGB depth bytes and valid image dimensions (1.435267ms)
+✔ polar bathymetry follows the ordinary raster layer visibility and opacity (4.566757ms)
+✔ optional depth image is loaded once and old snapshots never make a missing request (0.663439ms)
+✔ invalid schema and failed image preserve the old fill rather than disabling all caps (0.452197ms)
+✔ depth draw sends shared seven palette stops and metres to the shader (0.675106ms)
+✔ satellite bathymetry uses a distinct deep-ocean palette without altering numeric depths (0.29814ms)
+✔ polar colours accept the CSS notation used in the live Atlas style (3.561204ms)
+✔ sampled expressions follow zoom, properties and old style stops without executing input (1.056228ms)
+✔ Atlas polar painter samples the actual map style on every render (4.375013ms)
+✔ rendered Atlas cap omits Carto roads and respects style changes and transport visibility (6.266944ms)
+✔ Atlas caps draw polar roads with the live road layer each class matches, in style order (50.673888ms)
+✔ polar road classes select the same Atlas road layers as MapLibre filters (61.31202ms)
+✔ actual seabed expressions agree with MapLibre at every depth, class, zoom and unit (46.696841ms)
+✔ paint arithmetic rejects missing, nonnumeric, nonfinite, excessive and executable input (0.665882ms)
+✔ legacy stop functions consume the shared budget before reading entries (0.790827ms)
+✔ unsupported legacy function modes, properties and defaults use reviewed fallback (0.404527ms)
+✔ contour ranges preserve elevation/class and draw offsets with four owned GPU meshes (3.646569ms)
+✔ Atlas draws all tiles in ordinary layer order and follows in-session layer moves (1.718826ms)
+✔ Atlas uses camera zoom for live style paint/ranges and ground zoom only for asset bands (14.280805ms)
+✔ removed style layers stay hidden while unavailable APIs retain reviewed fallbacks (0.891224ms)
+✔ overlapping seabed zoom ranges draw both live paints in current layer order (15.857211ms)
+✔ unsupported valid contour filters preserve fallback rather than becoming explicit false (1.210396ms)
+✔ contour passes follow actual filters for negative and positive ranges at camera zoom 7–9 (21.003607ms)
+✔ airfield paint is evaluated independently for known runway, taxiway and apron classes (0.930563ms)
+✔ legacy property filters agree with MapLibre without changing paint literal comparisons (2.427ms)
+✔ contour subranges use byte offsets without owning or deleting shared buffers (0.357558ms)
+✔ negative polar camera zoom keeps unbounded cap paint visible like MapLibre (0.503333ms)
+✔ Hybrid polar paint uses production settings independently of hidden Mercator basemap (1.011712ms)
+✔ polar caps sample only in the offscreen custom hook and never reuse a stale frame (0.179975ms)
+✔ every polar vertex path restores unit radius before globe projection (2.23052ms)
+✔ captured GPU rim regression is radial and unit restoration recovers coverage (0.302927ms)
+Polar satellite shader unavailable: bad shader
+✔ north 503 recovers on a stationary globe, alongside healthy other cap (34.264232ms)
+✔ south 503 recovers on a stationary globe, alongside healthy other cap (7.140699ms)
+✔ satellite retry is not admitted with no imagery (1.724604ms)
+✔ satellite retry is not admitted with offscreen (4.069162ms)
+✔ satellite retry is not admitted with flat transition (3.626419ms)
+✔ Retry-After is respected and bounds repeated satellite requests (6.213926ms)
+✔ a dropped satellite body retries through fetch classification, not bitmap decode (2.69166ms)
+✔ 404 remains a fallback and does not retry a fixed asset (1.283352ms)
+✔ invalid index remains a fallback and does not retry a fixed asset (0.717539ms)
+✔ wrong dimensions remains a fallback and does not retry a fixed asset (1.208522ms)
+✔ invalid image remains a fallback and does not retry a fixed asset (0.699612ms)
+✔ shader failure remains a fallback and does not retry a fixed asset (1.507544ms)
+✔ removal cancels its deadline and a late old-generation rejection cannot poison the new cap (1.329541ms)
+✔ NASA URLs select the proper stereographic CRS and bounded timeless composite (1.874815ms)
+✔ polar satellite projection matches independent PROJ EPSG reference coordinates (0.621036ms)
+✔ satellite acquisition rejects wrong dimensions, errors and oversized bodies without retries (49.6103ms)
+✔ optional satellite texture is lazy, validated, reused and cannot survive removal (1.128244ms)
+✔ north: visible contour and Carto recover independently without new input (16.010367ms)
+✔ south: visible contour and Carto recover independently without new input (4.524955ms)
+✔ rapid pan cancels only unseen requests and screens old completion (2.711911ms)
+✔ unit, zoom and palette changes retire only the relevant retries and respect earlier deadline on return (3.298645ms)
+✔ body disconnect retries, while invalid or missing assets do not (1.318846ms)
+✔ persistent errors exhaust per retained key and inactive records stay bounded (1.442117ms)
+✔ polar coordinates round-trip and keep distance from the pole true (1.751603ms)
+✔ lines survive encoding within the storage step (0.367663ms)
+✔ zoom bands follow the contour steps elsewhere on the map (0.834421ms)
+✔ marching squares traces a closed contour around a hill (1.416168ms)
+✔ grid gaps (NaN) are skipped rather than contoured (0.195198ms)
+✔ clipping to the cap and to tiles keeps only the inside parts (0.495691ms)
+✔ simplification keeps ends and drops points within tolerance (0.32503ms)
+✔ globe drag: a press becomes a drag after 3 on-screen pixels at every More detail scale (2.601367ms)
+✔ close polar coordinates and drag scale retain sub-metre precision (2.456874ms)
+✔ ground zoom stays continuous at either pole and reflects close-up scale (0.434421ms)
+✔ zooming towards a nearby polar anchor retains sub-metre angular precision (0.421372ms)
+✔ readout zoom matches the flat map below 85.05° and stays continuous beyond (0.328715ms)
+✔ polar views survive the address: readout zoom and enough decimals (0.945234ms)
+✔ polar contour labels keep signed units and use physical half-length (0.458897ms)
+ℹ tests 95
+ℹ suites 0
+ℹ pass 95
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.005019
