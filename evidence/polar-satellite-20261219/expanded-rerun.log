@@ -1,0 +1,71 @@
+Polar map data unavailable: north-features.json: HTTP 503
+Polar map data unavailable: north-features.json: HTTP 503
+Polar map data unavailable: north-features.json: HTTP 429
+Polar map data unavailable: north-features.json: HTTP 404
+Polar map data unavailable: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+Polar map data unavailable: Cannot read properties of undefined (reading 'map')
+Polar map data unavailable: connection dropped
+Polar map data unavailable: connection dropped during body read
+Polar map data unavailable: connection dropped during body read
+Polar map data unavailable: cannot decode image
+✔ base polar retry wakes a stationary renderer once without duplicating siblings (21.429462ms)
+✔ base polar retry admission follows the visible cap and generation (6.028146ms)
+✔ base polar retry respects Retry-After and stops at four transient attempts (3.867091ms)
+✔ base polar retry does not repeat a missing immutable file (2.221595ms)
+✔ base polar retry does not repeat a invalid JSON (2.82853ms)
+✔ base polar retry does not repeat a invalid features schema (2.710496ms)
+✔ base polar fetch transport error can recover without recreating settled assets (2.328943ms)
+✔ interrupted JSON body retries without reloading the settled siblings (2.495449ms)
+✔ interrupted image body retries without reloading index or features (3.202161ms)
+✔ image decoding TypeError is not a transport error (1.5466ms)
+✔ a replacement layer generation does not inherit a queued fetch from the old view (3.034573ms)
+✔ ETOPO values encode unsigned metre depths with explicit water validity (1.788076ms)
+✔ malformed or unbounded elevation grids are rejected before allocating pixel buffers (0.480298ms)
+✔ generated PNG retains exact RGB depth bytes and valid image dimensions (2.184671ms)
+✔ polar bathymetry follows the ordinary raster layer visibility and opacity (4.451292ms)
+✔ optional depth image is loaded once and old snapshots never make a missing request (0.622117ms)
+✔ invalid schema and failed image preserve the old fill rather than disabling all caps (0.279742ms)
+✔ depth draw sends shared seven palette stops and metres to the shader (0.490203ms)
+✔ satellite bathymetry uses a distinct deep-ocean palette without altering numeric depths (0.356866ms)
+✔ every polar vertex path restores unit radius before globe projection (1.394335ms)
+✔ captured GPU rim regression is radial and unit restoration recovers coverage (0.19692ms)
+Polar satellite shader unavailable: bad shader
+✔ north 503 recovers on a stationary globe, alongside healthy other cap (13.259928ms)
+✔ south 503 recovers on a stationary globe, alongside healthy other cap (1.907562ms)
+✔ satellite retry is not admitted with no imagery (1.265365ms)
+✔ satellite retry is not admitted with offscreen (1.019533ms)
+✔ satellite retry is not admitted with flat transition (1.212497ms)
+✔ Retry-After is respected and bounds repeated satellite requests (2.691097ms)
+✔ a dropped satellite body retries through fetch classification, not bitmap decode (1.684313ms)
+✔ 404 remains a fallback and does not retry a fixed asset (0.581577ms)
+✔ invalid index remains a fallback and does not retry a fixed asset (0.428932ms)
+✔ wrong dimensions remains a fallback and does not retry a fixed asset (0.738288ms)
+✔ invalid image remains a fallback and does not retry a fixed asset (0.627636ms)
+✔ shader failure remains a fallback and does not retry a fixed asset (1.361357ms)
+✔ removal cancels its deadline and a late old-generation rejection cannot poison the new cap (1.158898ms)
+✔ NASA URLs select the proper stereographic CRS and bounded timeless composite (1.676952ms)
+✔ polar satellite projection matches independent PROJ EPSG reference coordinates (0.514208ms)
+✔ satellite acquisition rejects wrong dimensions, errors and oversized bodies without retries (15.760324ms)
+✔ optional satellite texture is lazy, validated, reused and cannot survive removal (1.059722ms)
+✔ polar coordinates round-trip and keep distance from the pole true (1.402678ms)
+✔ lines survive encoding within the storage step (0.321954ms)
+✔ zoom bands follow the contour steps elsewhere on the map (0.593925ms)
+✔ marching squares traces a closed contour around a hill (1.597395ms)
+✔ grid gaps (NaN) are skipped rather than contoured (0.23742ms)
+✔ clipping to the cap and to tiles keeps only the inside parts (0.928478ms)
+✔ simplification keeps ends and drops points within tolerance (0.292902ms)
+✔ globe drag: a press becomes a drag after 3 on-screen pixels at every More detail scale (2.131231ms)
+✔ close polar coordinates and drag scale retain sub-metre precision (2.022662ms)
+✔ ground zoom stays continuous at either pole and reflects close-up scale (0.532875ms)
+✔ zooming towards a nearby polar anchor retains sub-metre angular precision (0.276518ms)
+✔ readout zoom matches the flat map below 85.05° and stays continuous beyond (0.259753ms)
+✔ polar views survive the address: readout zoom and enough decimals (0.654154ms)
+✔ polar contour labels keep signed units and use physical half-length (0.349065ms)
+ℹ tests 52
+ℹ suites 0
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.638337
