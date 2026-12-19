@@ -235,6 +235,17 @@ function polarHttpError(name,response) {
   return error;
 }
 
+function recordPolarFailure(work,error) {
+  work.attempts++;
+  // A fixed asset with invalid bytes is different from an interrupted fetch.
+  // Respect the server deadline and bound requests per asset and generation.
+  const transient = error?.polarNetwork || error?.status===408 ||
+    error?.status===425 || error?.status===429 || error?.status>=500;
+  work.exhausted = !transient || work.attempts>=4;
+  if (!work.exhausted) {
+    work.notBefore=performance.now()+Math.max(1000*2**(work.attempts-1),error.retryDelay??0);
+  }
+}
 export class PolarLayer {
   constructor({data, units, maxTileBytes=32*1024*1024, maxTiles=64, relief = () => true, places = () => {}, imagery = () => false, palette = () => 'map', overlayVisibility}) {
     Object.assign(this, {id: 'polar-caps', type: 'custom', renderingMode: '2d', data, units, relief, places, imagery, palette, overlayVisibility});
@@ -374,6 +385,11 @@ export class PolarLayer {
           deadline = Math.min(deadline,work.notBefore);
         }
       }
+      const satellite = state.satelliteWork;
+      if (this.baseImageryDemand && satellite && !state.satellite && !state.satelliteFailed &&
+          !satellite.pending && satellite.notBefore !== undefined) {
+        deadline = Math.min(deadline,satellite.notBefore);
+      }
     }
     if (this.baseRetryDeadline === deadline) return;
     clearTimeout(this.baseRetryTimer);
@@ -409,16 +425,7 @@ export class PolarLayer {
         this.map.triggerRepaint();
       }).catch(error=>{
         if(!live())return;
-        work.attempts++;
-        // Missing optional files and malformed payloads do not improve by
-        // repeating the same versioned request. Bound transient retries per
-        // asset and renderer generation, and respect server backoff.
-        const transient = error.polarNetwork || error.status===408 ||
-          error.status===425 || error.status===429 || error.status>=500;
-        work.exhausted = !transient || work.attempts>=4;
-        if (!work.exhausted) {
-          work.notBefore=performance.now()+Math.max(1000*2**(work.attempts-1),error.retryDelay??0);
-        }
+        recordPolarFailure(work,error);
         if(work.attempts===1)console.warn('Polar map data unavailable:',error.message);
       }).finally(()=>{work.pending=false;if(live())this.scheduleBaseRetry();});
     };
@@ -478,14 +485,27 @@ export class PolarLayer {
   }
   ensureSatellite(cap, state) {
     const info=state.index?.satellite;
-    if(!info || state.satellite || state.satelliteLoading || state.satelliteFailed)return;
+    if(!info || state.satellite || state.satelliteLoading || state.satelliteFailed ||
+      (state.satelliteWork?.notBefore??0)>performance.now())return;
     if(info.format!=='gibs-blue-marble-polar-v1' || info.size!==1024 || info.extent!==1048576 ||
       info.projection!==(cap==='north'?'EPSG:3413':'EPSG:3031')) {state.satelliteFailed=true;return;}
-    const generation=this.generation;state.satelliteLoading=true;
+    const generation=this.generation, work=state.satelliteWork??={attempts:0};
+    const live=()=>this.generation===generation&&this.caps[cap]===state;
+    state.satelliteLoading=work.pending=true;
     this.image(`${cap}-satellite.jpg`,{expectedSize:1024}).then(texture=>{
-      if(generation!==this.generation || this.caps[cap]!==state){if(texture)this.gl.deleteTexture(texture);return;}
-      state.satelliteLoading=false;if(texture)state.satellite=texture;this.map.triggerRepaint();
-    }).catch(()=>{if(generation===this.generation){state.satelliteLoading=false;state.satelliteFailed=true;}});
+      if(!live()){if(texture)this.gl.deleteTexture(texture);return;}
+      if(!texture)throw new Error('Polar satellite texture unavailable');
+      state.satellite=texture;
+      if(this.baseImageryDemand&&this.baseDemand?.[cap])this.map.triggerRepaint();
+    }).catch(error=>{
+      if(!live())return;
+      recordPolarFailure(work,error);
+      state.satelliteFailed=work.exhausted;
+    }).finally(()=>{
+      if (!live())return;
+      state.satelliteLoading=work.pending=false;
+      this.scheduleBaseRetry();
+    });
   }
   drawSatellite(cap,state,shaderData,projection,fade) {
     this.draw({...state.reliefMesh,kind:'satellite'},shaderData,projection,(gl,u)=>{
@@ -650,6 +670,7 @@ export class PolarLayer {
     gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.visibleKeys=new Set();
     const imagery = this.imagery(), background = this.palette(), carto = background === 'carto', hybrid = background === 'hybrid', custom = background === 'map' || hybrid;
+    this.baseImageryDemand = imagery;
     const mapPaint = custom ? polarStylePaint(this.map, cameraZoom, hybrid ? this.overlayVisibility : undefined) : null;
     const colours = carto ? CARTO_COLOURS : {...COLOURS, ...mapPaint?.colours};
     this.syncDetail((carto || custom) && Boolean(view.north || view.south));
