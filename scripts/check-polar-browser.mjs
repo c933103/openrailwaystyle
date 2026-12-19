@@ -8,11 +8,16 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {expression as styleExpression} from '@maplibre/maplibre-gl-style-spec';
 import {CAP_RADIUS, encodeLine, fromPolar} from '../styles/polar.mjs';
 import {detailTiles} from './polar-features.mjs';
-import {png} from './polar-depth.mjs';
+import {png,POLAR_DEPTH_FORMAT,POLAR_DEPTH_MAX} from './polar-depth.mjs';
 
 // A deliberately unnatural flat colour, absent from the vector base.
 const satelliteSize=1024;
 const satellitePng=png(satelliteSize,satelliteSize,Buffer.alloc(satelliteSize*satelliteSize*3,Buffer.from([255,0,255])));
+// Paint 200 m depth on one side, with the other half explicitly no-data.
+const polarDepthSize=4, polarDepthGrid={x0:-0.12,step:0.08,size:polarDepthSize};
+const polarDepthPng=png(polarDepthSize,polarDepthSize,Buffer.from(
+  Array.from({length:polarDepthSize},()=>[0,200,255,0,200,255,0,0,0,0,0,0]).flat()
+));
 import {depthFixturePng} from './bathymetry-browser-fixture.mjs';
 
 const world=JSON.parse(await readFile(new URL('../styles/world.style.json',import.meta.url),'utf8'));
@@ -35,8 +40,8 @@ try {
       {type:'node',id:3,...geometry([[0.6,y+0.1]])[0],tags:{man_made:'research_station',name:'Fixture research station'}},
     ]);
     const data = new Map(), bands = [1,2,4].map((n,i)=>({from:[0,9,11][i],n,tiles:i===0?['0-0']:[`1-${cap==='south'?1:0}`, ...(i===2?[`2-${cap==='south'?2:1}`]:[])]}));
-    const satelliteName=`${cap}-satellite.jpg`,satelliteStatuses=[];
-    const index={satellite:{format:'gibs-blue-marble-polar-v1',size:satelliteSize,extent:1048576,projection:cap==='north'?'EPSG:3413':'EPSG:3031'},cap,radius:CAP_RADIUS,units:{metric:bands,imperial:bands},carto:{from:10,n:4,tiles:[...detail.keys()]}};
+    const satelliteName=`${cap}-satellite.jpg`,satelliteStatuses=[],depthName=`${cap}-depth.png`,depthStatuses=[];
+    const index={relief:polarDepthGrid,depth:{...polarDepthGrid,format:POLAR_DEPTH_FORMAT,maxDepth:POLAR_DEPTH_MAX},satellite:{format:'gibs-blue-marble-polar-v1',size:satelliteSize,extent:1048576,projection:cap==='north'?'EPSG:3413':'EPSG:3031'},cap,radius:CAP_RADIUS,units:{metric:bands,imperial:bands},carto:{from:10,n:4,tiles:[...detail.keys()]}};
     data.set(`${cap}-index.json`,index);
     data.set(`${cap}-features.json`,{water:[],iceShelves:[],runways:[],places:[]});
     for(const units of ['metric','imperial'])for(const [i,band]of bands.entries())for(const key of band.tiles)
@@ -44,6 +49,13 @@ try {
     for(const [key,tile]of detail)data.set(`${cap}-carto-${key}.json`,tile);
     await page.route('**/polar-fixture/**',async route=>{
       const name=new URL(route.request().url()).pathname.split('/').at(-1);requests.push(name);
+      if(name===depthName){
+        const status=depthStatuses.length===0?503:200;
+        depthStatuses.push(status);
+        await route.fulfill(status===503?{status,headers:{'Retry-After':'1'},body:'temporary'}:
+          {status,contentType:'image/png',body:polarDepthPng});
+        return;
+      }
       if(name===satelliteName){
         const status=satelliteStatuses.length===0?503:200;
         satelliteStatuses.push(status);
@@ -149,6 +161,7 @@ try {
     await page.waitForFunction(()=>window.layer.detailPending&&window.labels.some(p=>p.contour&&p.name.endsWith(' ft')));
     assert.ok(await page.evaluate(()=>window.labels.filter(p=>p.contour).every(p=>p.name.endsWith(' ft'))),'polar contour labels use selected units');
     assert.deepEqual(satelliteStatuses,[],'Map and Carto never request satellite imagery');
+    assert.deepEqual(depthStatuses,[],'Map without bathymetry and Carto do not request depth');
     for(const background of ['satellite']) {
       const before=requests.length;
       await page.evaluate(background=>{window.background=background;window.map.triggerRepaint();},background);
@@ -165,6 +178,17 @@ try {
         return false;
       },null,{timeout:10000});
       assert.deepEqual(satelliteStatuses,[503,200],`${cap}: exactly one automatic retry after 503`);
+      await page.waitForFunction(cap=>Boolean(window.layer.caps[cap].depth),cap,{timeout:15000});
+      assert.deepEqual(depthStatuses,[503,200],`${cap}: exactly one automatic depth retry after 503`);
+      await page.waitForFunction(()=>{
+        const gl=window.map.getCanvas().getContext('webgl2');
+        const pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+        gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+        let count=0;
+        for(let i=0;i<pixels.length;i+=4)
+          if(Math.abs(pixels[i]-25)<3&&Math.abs(pixels[i+1]-74)<3&&Math.abs(pixels[i+2]-122)<3&&++count>10)return true;
+        return false;
+      },null,{timeout:10000});
       assert.ok(!requests.slice(before).some(n=>n.includes('carto')||/-(metric|imperial)-[12]-/.test(n)),`${background} must not fetch detail`);
     }
     await page.evaluate(()=>{window.background='hybrid';window.map.triggerRepaint();});
