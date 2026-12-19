@@ -47,6 +47,8 @@ try {
     for(const units of ['metric','imperial'])for(const [i,band]of bands.entries())for(const key of band.tiles)
       data.set(`${cap}-${units}-${i}-${key}.json`,{lines:[[50,1],[-100,0],[-100,1],[-3000,0]].map(([ele,level],j)=>[ele*(units==='metric'?1:3.28084),level,...encodeLine([[-4,y+0.3+j*0.1],[0,y+0.6+j*0.1],[4,y+0.3+j*0.1]])])});
     for(const [key,tile]of detail)data.set(`${cap}-carto-${key}.json`,tile);
+    const initialTileStatuses=new Map();
+    let failInitialTiles=true;
     await page.route('**/polar-fixture/**',async route=>{
       const name=new URL(route.request().url()).pathname.split('/').at(-1);requests.push(name);
       if(name===depthName){
@@ -64,6 +66,15 @@ try {
         return;
       }
       const value=data.get(name);
+      if(failInitialTiles && value && (name.includes('-metric-2-') || name.includes('-carto-'))){
+        const history=initialTileStatuses.get(name)??[];
+        const status=history.length===0?503:200;
+        initialTileStatuses.set(name,[...history,status]);
+        if(status===503){
+          await route.fulfill({status,headers:{'Retry-After':'1'},body:'temporary'});
+          return;
+        }
+      }
       await route.fulfill({status:value?200:404,contentType:'application/json',body:JSON.stringify(value||{})});
     });
     await page.route('**/polar-check.html',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html><body style="margin:0"><div id="map" style="width:100vw;height:100vh"></div>
@@ -96,6 +107,18 @@ try {
     assert.ok(requests.some(n=>/-metric-2-/.test(n)), 'Map requests its fine contour band');
     assert.ok(requests.some(n=>n.includes('carto')), 'Map reuses the static OSM detail asset');
     await page.waitForFunction(()=>Object.keys(window.contourSamples).length===4);
+    const visible=await page.evaluate(()=>[...window.layer.visibleKeys].map(key=>key+'.json'));
+    const initial=visible.filter(key=>initialTileStatuses.has(key));
+    assert.ok(initial.some(key=>key.includes('-metric-2-')));
+    assert.ok(initial.some(key=>key.includes('-carto-')));
+    await page.waitForFunction(keys=>keys.every(key=>window.layer.tiles.get(key)?.ready),
+      initial.map(key=>key.slice(0,-5)));
+    for(const key of initial)assert.deepEqual(initialTileStatuses.get(key),[503,200],
+      `${cap}: ${key} recovers once before any camera changes`);
+    assert.ok([...initialTileStatuses.values()].every(steps=>steps.length<=2),
+      'No attempts beyond the single retry while stationary');
+    console.log(`PASS ${cap} stationary contour/Carto retries: ${JSON.stringify(initial.map(key=>[key,initialTileStatuses.get(key)]))}`);
+    failInitialTiles=false;
     const verifyContours=async expression=>{
       const samples=await page.evaluate(()=>Object.values(window.contourSamples));
       for(const sample of samples.filter(s=>s.properties.ele<0)){
@@ -158,14 +181,15 @@ try {
     await page.evaluate(()=>{window.units='imperial';window.map.triggerRepaint();});
     await page.waitForFunction(()=>[...window.layer.tiles.entries()].some(([k,t])=>k.includes('-imperial-2-')&&!t.loading&&!t.failed));
     await page.evaluate(()=>{window.background='map';window.map.triggerRepaint();});
-    await page.waitForFunction(()=>window.layer.detailPending&&window.labels.some(p=>p.contour&&p.name.endsWith(' ft')));
+    await page.waitForFunction(()=>[...window.layer.visibleKeys].some(k=>k.includes('-carto-')&&window.layer.tiles.get(k)?.ready)&&window.labels.some(p=>p.contour&&p.name.endsWith(' ft')));
     assert.ok(await page.evaluate(()=>window.labels.filter(p=>p.contour).every(p=>p.name.endsWith(' ft'))),'polar contour labels use selected units');
     assert.deepEqual(satelliteStatuses,[],'Map and Carto never request satellite imagery');
     assert.deepEqual(depthStatuses,[],'Map without bathymetry and Carto do not request depth');
     for(const background of ['satellite']) {
       const before=requests.length;
       await page.evaluate(background=>{window.background=background;window.map.triggerRepaint();},background);
-      await page.waitForFunction(()=>!window.layer.detailPending&&![...window.layer.tiles.values()].some(t=>t.detailed)&&window.labels.length===0);
+      await page.waitForFunction(()=>![...window.layer.visibleKeys].some(k=>window.layer.tiles.get(k)?.detailed)&&
+        ![...window.layer.tiles.values()].some(t=>t.detailed&&(t.ready||t.loading))&&window.labels.length===0);
       // Do not pan, change mode or trigger another repaint: the cap must
       // recover by itself, and a texture handle alone does not prove it drew.
       await page.waitForFunction(cap=>Boolean(window.layer.caps[cap].satellite),cap,{timeout:15000});
@@ -192,7 +216,7 @@ try {
       assert.ok(!requests.slice(before).some(n=>n.includes('carto')||/-(metric|imperial)-[12]-/.test(n)),`${background} must not fetch detail`);
     }
     await page.evaluate(()=>{window.background='hybrid';window.map.triggerRepaint();});
-    await page.waitForFunction(()=>window.layer.detailPending&&[...window.layer.tiles.values()].some(t=>t.detailed&&!t.loading&&!t.failed));
+    await page.waitForFunction(()=>[...window.layer.visibleKeys].some(k=>k.includes('-carto-')&&window.layer.tiles.get(k)?.ready));
     assert.equal(await page.evaluate(()=>Boolean(window.layer.broken)),false,'Hybrid draws its vector overlays');
     // Existing deployed snapshots may predate Carto/Map detail.
     await page.evaluate(()=>{const cap=window.map.getCenter().lat>0?'north':'south',state=window.layer.caps[cap];delete state.index.carto;for(const units of ['metric','imperial'])state.index.units[units]=state.index.units[units].slice(0,1);window.background='map';window.map.triggerRepaint();});

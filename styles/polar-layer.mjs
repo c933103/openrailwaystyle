@@ -256,8 +256,8 @@ export class PolarLayer {
   onRemove() {
     this.syncBaseDemand(null);
     this.preparedVisibility = undefined;
-    this.generation++;this.pending?.abort();this.detailPending?.abort();this.detailPending=null;
-    for (const tile of this.tiles.values()) this.freeMesh(tile);
+    this.generation++;this.pending?.abort();
+    for (const tile of this.tiles.values()) { tile.controller?.abort(); this.freeMesh(tile); }
     for (const cap of Object.values(this.caps)) {
       for (const mesh of Object.values(cap)) if (mesh?.buffers) this.freeMesh(mesh);
       if (cap.relief) this.gl.deleteTexture(cap.relief);
@@ -396,6 +396,12 @@ export class PolarLayer {
         deadline = Math.min(deadline,depth.notBefore);
       }
     }
+    if (this.baseDemand) for (const key of this.visibleKeys) {
+      const work=this.tiles.get(key);
+      if (work?.failed && !work.loading && !work.exhausted && work.notBefore !== undefined) {
+        deadline=Math.min(deadline,work.notBefore);
+      }
+    }
     if (this.baseRetryDeadline === deadline) return;
     clearTimeout(this.baseRetryTimer);
     this.baseRetryTimer = undefined;
@@ -523,15 +529,68 @@ export class PolarLayer {
       gl.uniform1f(u.u_south,cap==='south'?1:0);gl.uniform1f(u.u_opacity,fade);
     });
   }
+  // View keys, not the cap as a whole, own contour and Carto requests.
+  // Keep the same cached record across retries so a repaint, pan or rapid
+  // reversal cannot restart the backoff or duplicate an overlapping read.
+  loadVisibleTile(key,detailed,build) {
+    let tile=this.tiles.get(key);
+    if (tile) this.tiles.delete(key); else tile={detailed,attempts:0};
+    this.tiles.set(key,tile);
+    if (tile.ready || tile.loading || tile.exhausted || (tile.notBefore??0)>performance.now()) return tile;
+    const generation=this.generation, controller=new AbortController();
+    const live=()=>generation===this.generation && this.tiles.get(key)===tile && tile.controller===controller;
+    tile.controller=controller;
+    tile.loading=true;
+    this.json(`${key}.json`,controller.signal).then(data=>{
+      if (!live()) return;
+      tile.parts=[];
+      const save=(mesh,kind)=>{
+        const part=this.upload(mesh,kind);
+        tile.parts.push(part);
+        return part;
+      };
+      build(data,tile,save);
+      tile.bytes=tile.parts.reduce((sum,mesh)=>sum+mesh.bytes,0)+(tile.places?.length??0)*256;
+      tile.ready=true;
+      tile.loading=false;
+      tile.failed=false;
+      this.map.triggerRepaint();
+    }).catch(error=>{
+      if (!live()) return;
+      this.freeMesh(tile);
+      tile.parts=[];
+      tile.failed=true;
+      recordPolarFailure(tile,error);
+    }).finally(()=>{
+      if (!live()) return;
+      tile.loading=false;
+      tile.controller=undefined;
+      this.pruneTiles();
+      this.scheduleBaseRetry();
+    });
+    return tile;
+  }
+  // Retire only non-overlapping reads after the complete frame selects keys.
+  // Leave failed records subject to the same cache budget as other tiles.
+  retireTiles(detailActive) {
+    for (const [key,tile] of this.tiles) {
+      if (this.visibleKeys.has(key)) continue;
+      if (tile.loading) {
+        const controller=tile.controller;
+        tile.controller=undefined;
+        tile.loading=false;
+        controller?.abort();
+        if (!tile.failed) this.tiles.delete(key);
+      } else if (tile.detailed && tile.ready && !detailActive) {
+        this.freeMesh(tile);
+        this.tiles.delete(key);
+      }
+    }
+  }
   // Contour tile: four meshes (land/seabed, fine/emphasised).
   loadTile(key) {
-    if (this.tiles.has(key)){const tile=this.tiles.get(key);this.tiles.delete(key);this.tiles.set(key,tile);return tile;}
-    const detailed = Number(key.split('-')[2]) > 0;
-    const tile = {loading: true, detailed},generation=this.generation;
-    this.tiles.set(key, tile);
-    const cap = key.split('-')[0];
-    this.json(`${key}.json`, detailed ? this.detailPending?.signal : this.pending?.signal).then(({lines}) => {
-      if(generation!==this.generation||this.tiles.get(key)!==tile)return;
+    const [cap,units,band]=key.split('-');
+    return this.loadVisibleTile(key,Number(band)>0,({lines},tile,save)=>{
       const groups = {landMinor: new Map(), landMajor: new Map(), seabedMinor: new Map(), seabedMajor: new Map()};
       tile.labels = [];
       for (const [ele, major, ...values] of lines) {
@@ -540,7 +599,7 @@ export class PolarLayer {
         const points = decodeLine(values);
         group.get(ele).lines.push(points);
         if (major && tile.labels.length < 128) {
-          const label = polarContourLabel(cap, points, ele, key.split('-')[1]);
+          const label = polarContourLabel(cap, points, ele, units);
           if (label) tile.labels.push(label);
         }
       }
@@ -554,46 +613,29 @@ export class PolarLayer {
         }
         // Four owned meshes as before; draw ranges retain actual contour
         // properties without duplicating buffers or losing depth information.
-        return [key, {...this.upload(lineMesh(cap, lines), 'line'), ranges}];
+        return [key, {...save(lineMesh(cap, lines), 'line'), ranges}];
       })));
-      tile.parts = Object.keys(groups).map(k => tile[k]); tile.loading = false;tile.bytes=tile.parts.reduce((sum,m)=>sum+m.bytes,0);
-      this.pruneTiles();
-      this.map.triggerRepaint();
-    }).catch(() => { tile.failed = true; });
-    return tile;
-  }
-  // Detailed meshes and in-flight requests exist only in a visible drawn
-  // Map, Carto or Hybrid cap. Satellite releases them; coarse data stays.
-  syncDetail(active) {
-    if (active) { this.detailPending ||= new AbortController(); return; }
-    this.detailPending?.abort();this.detailPending=null;
-    for (const [key, tile] of this.tiles) if (tile.detailed) { this.freeMesh(tile); this.tiles.delete(key); }
+    });
   }
   loadDetailTile(key) {
-    if (this.tiles.has(key)) { const tile=this.tiles.get(key);this.tiles.delete(key);this.tiles.set(key,tile);return tile; }
-    const tile = {loading: true, detailed: true}, generation = this.generation, cap = key.split('-')[0];
-    this.tiles.set(key, tile);
-    this.json(`${key}.json`, this.detailPending?.signal).then(data => {
-      if (generation !== this.generation || this.tiles.get(key) !== tile) return;
+    const cap=key.split('-')[0];
+    return this.loadVisibleTile(key,true,(data,tile,save)=>{
+      if (!data || typeof data!=='object' || Array.isArray(data)) throw new Error('Invalid polar Carto tile');
       const quantum = data.quantum || 0.001, decode = line => decodeLine(line, 0, line.length, quantum);
       const buildings = (data.buildings || []).map(rings => rings.map(decode));
-      tile.buildings = this.upload(fillMesh(cap, buildings), 'fill');
+      tile.buildings = save(fillMesh(cap, buildings), 'fill');
       // The Atlas style includes subdued footprints and independent outlines.
       const [tx,ty] = key.split('-').slice(2).map(Number), n = this.caps[cap].index?.carto?.n || 4;
       const size = 2 * CAP_RADIUS / n, x = -CAP_RADIUS + tx * size, y = -CAP_RADIUS + ty * size;
-      tile.buildingOutlines = this.upload(lineMesh(cap, detailOutlineLines(buildings, [x,y,x+size,y+size], quantum)), 'line');
-      tile.aprons = this.upload(fillMesh(cap, (data.aprons || []).map(rings => rings.map(decode))), 'fill');
-      for (const kind of ['waterways', 'taxiways']) tile[kind] = this.upload(lineMesh(cap, (data[kind] || []).map(decode)), 'line');
+      tile.buildingOutlines = save(lineMesh(cap, detailOutlineLines(buildings, [x,y,x+size,y+size], quantum)), 'line');
+      tile.aprons = save(fillMesh(cap, (data.aprons || []).map(rings => rings.map(decode))), 'fill');
+      for (const kind of ['waterways', 'taxiways']) tile[kind] = save(lineMesh(cap, (data[kind] || []).map(decode)), 'line');
       // Roads and paths grouped by transportation class when the tile records
       // it; otherwise one unclassified group each, which no road filter matches.
       tile.lineGroups = transportationGroups(data).map(group => ({...group,
-        mesh: this.upload(lineMesh(cap, group.lines.map(decode)), 'line'), lines: undefined}));
+        mesh: save(lineMesh(cap, group.lines.map(decode)), 'line'), lines: undefined}));
       tile.places = (data.places || []).map(p => ({...p, lngLat: fromPolar(cap, [p.x, p.y])}));
-      tile.parts = [...['buildings', 'buildingOutlines', 'aprons', 'waterways', 'taxiways'].map(k => tile[k]), ...tile.lineGroups.map(g => g.mesh)];
-      tile.loading = false; tile.bytes = tile.parts.reduce((sum, m) => sum + m.bytes, 0) + tile.places.length * 256;
-      this.pruneTiles(); this.map.triggerRepaint();
-    }).catch(() => { tile.failed = true; });
-    return tile;
+    });
   }
   // Keep the visible working set; old views have a byte and count budget.
   pruneTiles(active=this.visibleKeys) {
@@ -654,7 +696,9 @@ export class PolarLayer {
     catch (error) { this.failRender(error); }
   }
   failRender(error) {
+    this.visibleKeys=new Set();
     this.syncBaseDemand(null);
+    this.retireTiles(false);
     this.broken = true;
     this.places([]);
     console.warn('Polar caps not drawn:', error?.message || error);
@@ -669,7 +713,7 @@ export class PolarLayer {
   renderCaps(gl, options, view) {
     const projection = options.defaultProjectionData, transition = projection.projectionTransition ?? 0;
     // Only on the globe: on the flat map there is nothing beyond 85.05°.
-    if (!view || !(transition > 0.01) || this.map.getProjection?.()?.type !== 'globe') { this.syncBaseDemand(null);this.syncDetail(false);this.visibleKeys=new Set();this.pruneTiles();this.places([]); return; }
+    if (!view || !(transition > 0.01) || this.map.getProjection?.()?.type !== 'globe') { this.visibleKeys=new Set();this.syncBaseDemand(null);this.retireTiles(false);this.pruneTiles();this.places([]); return; }
     this.baseDemand = view;
     const center = this.map.getCenter();
     // Zoom by the planet's size (MapLibre's zoom depends on the latitude).
@@ -683,7 +727,7 @@ export class PolarLayer {
     const mapPaint = custom ? polarStylePaint(this.map, cameraZoom, hybrid ? this.overlayVisibility : undefined) : null;
     this.baseDepthDemand = imagery || Boolean(mapPaint?.depthVisible);
     const colours = carto ? CARTO_COLOURS : {...COLOURS, ...mapPaint?.colours};
-    this.syncDetail((carto || custom) && Boolean(view.north || view.south));
+    const detailActive=(carto || custom) && Boolean(view.north || view.south);
     for (const cap of ['north', 'south']) {
       if (!view[cap]) continue;
       this.loadCap(cap);
@@ -826,6 +870,7 @@ export class PolarLayer {
       }
       if (zoom >= MIN_ZOOM.places && state.places && (!custom || mapPaint.placesVisible)) labels.push(...state.places.filter(p => !this.map.transform?.isLocationOccluded?.({lng: p.lngLat[0], lat: p.lngLat[1]})));
     }
+    this.retireTiles(detailActive);
     this.pruneTiles();
     const {clientWidth: width, clientHeight: height} = this.map.getContainer();
     this.scheduleBaseRetry();

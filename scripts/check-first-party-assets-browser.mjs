@@ -183,7 +183,12 @@ try {
     await page.goto(base+'?language=en&relief=0&inactive=0&transport=0&destinations=0&constraints=0#5/30/114',{waitUntil:'domcontentloaded'});
     if(readyModes.has(mode))await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
     else await page.waitForFunction(()=>document.getElementById('map-status').textContent.includes('Map libraries could not load'),null,{timeout:10000});
-    await page.waitForFunction(()=>window.__legacyPending===0);
+    // An idle digest counter does not mean all Cache Storage reads are done:
+    // one library can show the failure status while siblings are still reading.
+    const tamperedDigests=mode.startsWith('tampered-')?assets.map(asset=>createHash('sha256')
+      .update(Buffer.from(asset.body,'base64')).update(' ').digest('hex')).sort():[];
+    await page.waitForFunction(expected=>window.__legacyPending===0
+      &&expected.every(sha256=>window.__legacyDigests.some(row=>row.sha256===sha256)),tamperedDigests);
     const actual=await page.evaluate(()=>{
       const link=document.getElementById('maplibre-css'),fallback=link.nextElementSibling;
       return {ready:document.body.dataset.mapReady==='true',version:window.maplibregl?.getVersion(),
@@ -204,7 +209,7 @@ try {
         [expectedSource(row),expectedSource(row),...(['atlas10-cache','atlas11-cache','atlas12-cache'].includes(mode)?[]:[MAPLIBRE_BACKPORT.atlas9Sha256]),...(['atlas11-cache','atlas12-cache'].includes(mode)?[]:[MAPLIBRE_BACKPORT.atlas10Sha256]),...(mode==='atlas12-cache'?[]:[MAPLIBRE_BACKPORT.atlas11Sha256]),MAPLIBRE_BACKPORT.atlas12Sha256,row.sha256]:[row.sha256]).sort());
     }else{
       assert.equal(actual.ready,false);assert.equal(actual.blobScripts,0);assert.equal(actual.recoveredCss,false);
-      assert.equal(actual.digests.length,mode.startsWith('tampered-')?3:0);
+      assert.deepEqual(actual.digests.map(row=>row.sha256).sort(),tamperedDigests);
       assert.ok(actual.digests.every(row=>!assets.some(asset=>(asset.sourceSha256||asset.sha256)===row.sha256)));
     }
     const attribution=actual.ready?await checkAttribution(page):null;
