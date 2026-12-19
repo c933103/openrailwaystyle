@@ -1,0 +1,264 @@
+{
+  "purpose": "Firefox validation of staged shell deployment cutover and an already-open old tab after retention expiry. Synthetic local site using the exact main service worker and real previously emitted polar bundles. No renderer verification or production traffic for the replay.",
+  "main": "16c7ce78f7f275050b87efe0bd931ba2eefecf76",
+  "service_worker_git_blob": "075b9c0a6ea11fd0ffc519e11f4fdb55b0190a1e",
+  "inputs_archive": "https://github.com/c933103/openrailwaystyle/blob/b570564fa8d01c419477809dd71749477db06a21/verification/atlas-588/pages-retention-20261219/replay.tar.xz.b64",
+  "reproduce": "Extract sw.js, base-bundle.js and fix-bundle.js from the input archive. Restore each browser-cutover script from scripts; install Playwright and set FIREFOX to a Playwright-compatible Firefox binary. With BROWSER_FILTER=Firefox run node for each script and compare parsed JSON. Only the browser package path and no proxy/no viewport launch options differ from the earlier root test; the /atlas/ test uses relative HTML/worker/fetch paths and rejects requests outside its scope.",
+  "sha256": {
+    "browser-cutover.mjs": "ec2097c031c5f183281d7d7382051c181c1dc5e88c5b6c2d9534dd27006de2c3",
+    "browser-cutover-subpath.mjs": "23d868ef2b57415d95e57dd2f55119e63da4e47cbc29607ea67f4f7af16632b5",
+    "cutover.jsonl": "700dda7ee8ca0b0cbe6ac3fd55f02ef72c362898201e72c675471b4eaa367ec0",
+    "cutover-project.jsonl": "700dda7ee8ca0b0cbe6ac3fd55f02ef72c362898201e72c675471b4eaa367ec0",
+    "sw.js": "754ae244edc5cdff4432f561c8253d7bd5f72b26db56f79427fa2ed06dc6ac48",
+    "base-bundle.js": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+    "fix-bundle.js": "4767ca512a10a9c8e261ebe2d9015c1587c16101a91115f0658c6dc31b6e2e66"
+  },
+  "scripts": {
+    "browser-cutover.mjs": "import assert from 'node:assert/strict';\nimport {createHash} from 'node:crypto';\nimport {readFile} from 'node:fs/promises';\nimport {createServer} from 'node:http';\nimport {chromium,firefox} from 'playwright';\nconst read = name => readFile(new URL(name, import.meta.url));\nconst [worker,before,after]=await Promise.all(['sw.js','base-bundle.js','fix-bundle.js'].map(read));\nconst sha=b=>createHash('sha256').update(b).digest('hex');\nconst bundles = new Map([['old',before],['next',after],['third',after]]);\nfor(const [name,browserType,executablePath] of [\n  ['Chromium',chromium,process.env.CHROMIUM||'/usr/bin/chromium'],\n  ['Firefox',firefox,process.env.FIREFOX],\n]){\n  if(process.env.BROWSER_FILTER && process.env.BROWSER_FILTER!==name)continue;\n  let release='old',offline=false,block=null,policy='query-blind';\n  const requestLog=[];\n  const server=createServer((req,res)=>{\n    const u=new URL(req.url,'http://localhost'), v=u.searchParams.get('v');\n    res.setHeader('cache-control','no-store');\n    if(offline){res.destroy();return;}\n    if(u.pathname==='/'){\n      res.setHeader('content-type','text/html');\n      return res.end(`<!doctype html><html data-flat-entry=\"staged\"><body data-release=\"${release}\"><script type=\"module\" src=\"app.mjs?v=${release}\"></script><script>navigator.serviceWorker.register('/sw.js')</script></body></html>`);\n    }\n    if(u.pathname==='/sw.js'){\n      res.setHeader('content-type','text/javascript');return res.end(worker);\n    }\n    if(u.pathname==='/vendor/polar-layer.js'){\n      requestLog.push({v,release,policy,blocked:block===v});\n      if(block===v||policy==='reject'&&v!==release){res.statusCode=503;if(policy==='reject'&&v!==release)res.statusCode=404;return res.end('not available');}\n      res.setHeader('content-type','text/javascript');\n      return res.end(policy==='retained'&&v ? bundles.get(v) : bundles.get(release));\n    }\n    res.setHeader('content-type',/\\.m?js$/.test(u.pathname)?'text/javascript':'application/octet-stream');\n    res.end('');\n  });\n  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));\n  const origin=`http://127.0.0.1:${server.address().port}`;\n  const browser=await browserType.launch({headless:true,...(name==='Firefox'?{firefoxUserPrefs:{'network.proxy.type':0}}:{}),...(executablePath?{executablePath}:{})});\n  const results=[];\n  try {\n    const ctx=await browser.newContext({viewport:null});\n    const old=await ctx.newPage();\n    await old.goto(origin);\n    await old.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:20000});\n    const nav=async(expected)=>{const p=await ctx.newPage(); await p.goto(origin);assert.equal(await p.locator('body').getAttribute('data-release'),expected);return p;};\n    const inspect=async(p,phase,v,status,bytes,expectedOriginReads)=>{\n      const start=requestLog.length;\n      const found=await p.evaluate(async token=>{\n        const response=await fetch('/vendor/polar-layer.js?v='+token);\n        const sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');\n        return {status:response.status,sha256};\n      },v);\n      assert.equal(found.status,status,phase);\n      if(bytes) assert.equal(found.sha256,sha(bytes),phase);\n      if(expectedOriginReads!==undefined)assert.equal(requestLog.length-start,expectedOriginReads,phase);\n      results.push({phase,v,...found,originReads:requestLog.length-start});\n    };\n    await inspect(old,'old installed','old',200,before,0);\n    release='next';block='next';\n    const interrupted=await nav('old');\n    assert(requestLog.some(x=>x.v==='next'&&x.blocked));\n    await inspect(interrupted,'interrupted update leaves old runnable bundle','old',200,before,0);\n    offline=true;\n    const off1=await nav('old');\n    await inspect(off1,'still reopens offline after failed update','old',200,before,0);\n    offline=false;block=null;\n    const next=await nav('next');\n    await inspect(next,'retry installs exact new bytes','next',200,after,0);\n    await inspect(old,'old tab survives one update','old',200,before,0);\n    offline=true;\n    const off2=await nav('next');\n    await inspect(off2,'new release reopens offline','next',200,after,0);\n    offline=false;release='third';\n    const third=await nav('third');\n    await inspect(third,'third release installs','third',200,after,0);\n    await inspect(old,'evicted old tab: current origin silently gives newer bytes','old',200,after,1);\n    policy='reject';\n    await inspect(old,'evicted old tab: rejection prevents mismatch, no recovery','old',404,null,1);\n    policy='retained';\n    await inspect(old,'evicted old tab: immutable origin returns its exact bytes','old',200,before,1);\n    console.log(JSON.stringify({browser:name,version:browser.version(),workerSHA:sha(worker),results,requestLog}));\n    await ctx.close();\n  }finally{\n    await browser.close();\n    await new Promise(resolve=>server.close(resolve));\n  }\n}\n",
+    "browser-cutover-subpath.mjs": "import assert from 'node:assert/strict';\nimport {createHash} from 'node:crypto';\nimport {readFile} from 'node:fs/promises';\nimport {createServer} from 'node:http';\nimport {chromium,firefox} from 'playwright';\nconst read = name => readFile(new URL(name, import.meta.url));\nconst [worker,before,after]=await Promise.all(['sw.js','base-bundle.js','fix-bundle.js'].map(read));\nconst sha=b=>createHash('sha256').update(b).digest('hex');\nconst bundles = new Map([['old',before],['next',after],['third',after]]);\nfor(const [name,browserType,executablePath] of [\n  ['Chromium',chromium,process.env.CHROMIUM||'/usr/bin/chromium'],\n  ['Firefox',firefox,process.env.FIREFOX],\n]){\n  if(process.env.BROWSER_FILTER && process.env.BROWSER_FILTER!==name)continue;\n  let release='old',offline=false,block=null,policy='query-blind';\n  const requestLog=[];\n  const server=createServer((req,res)=>{\n    const u=new URL(req.url,'http://localhost'), v=u.searchParams.get('v'); if(!u.pathname.startsWith('/atlas/')){res.statusCode=404;return res.end('outside scope');} u.pathname=u.pathname.slice(6);\n    res.setHeader('cache-control','no-store');\n    if(offline){res.destroy();return;}\n    if(u.pathname==='/'){\n      res.setHeader('content-type','text/html');\n      return res.end(`<!doctype html><html data-flat-entry=\"staged\"><body data-release=\"${release}\"><script type=\"module\" src=\"app.mjs?v=${release}\"></script><script>navigator.serviceWorker.register('./sw.js')</script></body></html>`);\n    }\n    if(u.pathname==='/sw.js'){\n      res.setHeader('content-type','text/javascript');return res.end(worker);\n    }\n    if(u.pathname==='/vendor/polar-layer.js'){\n      requestLog.push({v,release,policy,blocked:block===v});\n      if(block===v||policy==='reject'&&v!==release){res.statusCode=503;if(policy==='reject'&&v!==release)res.statusCode=404;return res.end('not available');}\n      res.setHeader('content-type','text/javascript');\n      return res.end(policy==='retained'&&v ? bundles.get(v) : bundles.get(release));\n    }\n    res.setHeader('content-type',/\\.m?js$/.test(u.pathname)?'text/javascript':'application/octet-stream');\n    res.end('');\n  });\n  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));\n  const origin=`http://127.0.0.1:${server.address().port}/atlas/`;\n  const browser=await browserType.launch({headless:true,...(name==='Firefox'?{firefoxUserPrefs:{'network.proxy.type':0}}:{}),...(executablePath?{executablePath}:{})});\n  const results=[];\n  try {\n    const ctx=await browser.newContext({viewport:null});\n    const old=await ctx.newPage();\n    await old.goto(origin);\n    await old.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:20000});\n    const nav=async(expected)=>{const p=await ctx.newPage(); await p.goto(origin);assert.equal(await p.locator('body').getAttribute('data-release'),expected);return p;};\n    const inspect=async(p,phase,v,status,bytes,expectedOriginReads)=>{\n      const start=requestLog.length;\n      const found=await p.evaluate(async token=>{\n        const response=await fetch('./vendor/polar-layer.js?v='+token);\n        const sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await response.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');\n        return {status:response.status,sha256};\n      },v);\n      assert.equal(found.status,status,phase);\n      if(bytes) assert.equal(found.sha256,sha(bytes),phase);\n      if(expectedOriginReads!==undefined)assert.equal(requestLog.length-start,expectedOriginReads,phase);\n      results.push({phase,v,...found,originReads:requestLog.length-start});\n    };\n    await inspect(old,'old installed','old',200,before,0);\n    release='next';block='next';\n    const interrupted=await nav('old');\n    assert(requestLog.some(x=>x.v==='next'&&x.blocked));\n    await inspect(interrupted,'interrupted update leaves old runnable bundle','old',200,before,0);\n    offline=true;\n    const off1=await nav('old');\n    await inspect(off1,'still reopens offline after failed update','old',200,before,0);\n    offline=false;block=null;\n    const next=await nav('next');\n    await inspect(next,'retry installs exact new bytes','next',200,after,0);\n    await inspect(old,'old tab survives one update','old',200,before,0);\n    offline=true;\n    const off2=await nav('next');\n    await inspect(off2,'new release reopens offline','next',200,after,0);\n    offline=false;release='third';\n    const third=await nav('third');\n    await inspect(third,'third release installs','third',200,after,0);\n    await inspect(old,'evicted old tab: current origin silently gives newer bytes','old',200,after,1);\n    policy='reject';\n    await inspect(old,'evicted old tab: rejection prevents mismatch, no recovery','old',404,null,1);\n    policy='retained';\n    await inspect(old,'evicted old tab: immutable origin returns its exact bytes','old',200,before,1);\n    console.log(JSON.stringify({browser:name,version:browser.version(),workerSHA:sha(worker),results,requestLog}));\n    await ctx.close();\n  }finally{\n    await browser.close();\n    await new Promise(resolve=>server.close(resolve));\n  }\n}\n"
+  },
+  "results": {
+    "/": {
+      "browser": "Firefox",
+      "version": "144.0.2",
+      "workerSHA": "754ae244edc5cdff4432f561c8253d7bd5f72b26db56f79427fa2ed06dc6ac48",
+      "results": [
+        {
+          "phase": "old installed",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 0
+        },
+        {
+          "phase": "interrupted update leaves old runnable bundle",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 0
+        },
+        {
+          "phase": "still reopens offline after failed update",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 0
+        },
+        {
+          "phase": "retry installs exact new bytes",
+          "v": "next",
+          "status": 200,
+          "sha256": "4767ca512a10a9c8e261ebe2d9015c1587c16101a91115f0658c6dc31b6e2e66",
+          "originReads": 0
+        },
+        {
+          "phase": "old tab survives one update",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 0
+        },
+        {
+          "phase": "new release reopens offline",
+          "v": "next",
+          "status": 200,
+          "sha256": "4767ca512a10a9c8e261ebe2d9015c1587c16101a91115f0658c6dc31b6e2e66",
+          "originReads": 0
+        },
+        {
+          "phase": "third release installs",
+          "v": "third",
+          "status": 200,
+          "sha256": "4767ca512a10a9c8e261ebe2d9015c1587c16101a91115f0658c6dc31b6e2e66",
+          "originReads": 0
+        },
+        {
+          "phase": "evicted old tab: current origin silently gives newer bytes",
+          "v": "old",
+          "status": 200,
+          "sha256": "4767ca512a10a9c8e261ebe2d9015c1587c16101a91115f0658c6dc31b6e2e66",
+          "originReads": 1
+        },
+        {
+          "phase": "evicted old tab: rejection prevents mismatch, no recovery",
+          "v": "old",
+          "status": 404,
+          "sha256": "a0daef01ab98f9cb56c9c581125df48f8d18f497344229c9f5fd3f6a97fc46e9",
+          "originReads": 1
+        },
+        {
+          "phase": "evicted old tab: immutable origin returns its exact bytes",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 1
+        }
+      ],
+      "requestLog": [
+        {
+          "v": "old",
+          "release": "old",
+          "policy": "query-blind",
+          "blocked": false
+        },
+        {
+          "v": "next",
+          "release": "next",
+          "policy": "query-blind",
+          "blocked": true
+        },
+        {
+          "v": "next",
+          "release": "next",
+          "policy": "query-blind",
+          "blocked": false
+        },
+        {
+          "v": "third",
+          "release": "third",
+          "policy": "query-blind",
+          "blocked": false
+        },
+        {
+          "v": "old",
+          "release": "third",
+          "policy": "query-blind",
+          "blocked": false
+        },
+        {
+          "v": "old",
+          "release": "third",
+          "policy": "reject",
+          "blocked": false
+        },
+        {
+          "v": "old",
+          "release": "third",
+          "policy": "retained",
+          "blocked": false
+        }
+      ]
+    },
+    "/atlas/": {
+      "browser": "Firefox",
+      "version": "144.0.2",
+      "workerSHA": "754ae244edc5cdff4432f561c8253d7bd5f72b26db56f79427fa2ed06dc6ac48",
+      "results": [
+        {
+          "phase": "old installed",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 0
+        },
+        {
+          "phase": "interrupted update leaves old runnable bundle",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 0
+        },
+        {
+          "phase": "still reopens offline after failed update",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 0
+        },
+        {
+          "phase": "retry installs exact new bytes",
+          "v": "next",
+          "status": 200,
+          "sha256": "4767ca512a10a9c8e261ebe2d9015c1587c16101a91115f0658c6dc31b6e2e66",
+          "originReads": 0
+        },
+        {
+          "phase": "old tab survives one update",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 0
+        },
+        {
+          "phase": "new release reopens offline",
+          "v": "next",
+          "status": 200,
+          "sha256": "4767ca512a10a9c8e261ebe2d9015c1587c16101a91115f0658c6dc31b6e2e66",
+          "originReads": 0
+        },
+        {
+          "phase": "third release installs",
+          "v": "third",
+          "status": 200,
+          "sha256": "4767ca512a10a9c8e261ebe2d9015c1587c16101a91115f0658c6dc31b6e2e66",
+          "originReads": 0
+        },
+        {
+          "phase": "evicted old tab: current origin silently gives newer bytes",
+          "v": "old",
+          "status": 200,
+          "sha256": "4767ca512a10a9c8e261ebe2d9015c1587c16101a91115f0658c6dc31b6e2e66",
+          "originReads": 1
+        },
+        {
+          "phase": "evicted old tab: rejection prevents mismatch, no recovery",
+          "v": "old",
+          "status": 404,
+          "sha256": "a0daef01ab98f9cb56c9c581125df48f8d18f497344229c9f5fd3f6a97fc46e9",
+          "originReads": 1
+        },
+        {
+          "phase": "evicted old tab: immutable origin returns its exact bytes",
+          "v": "old",
+          "status": 200,
+          "sha256": "b003053eb2e72c1362179c34f445aa4be760c5d6357bc6f125662d0e402d4cab",
+          "originReads": 1
+        }
+      ],
+      "requestLog": [
+        {
+          "v": "old",
+          "release": "old",
+          "policy": "query-blind",
+          "blocked": false
+        },
+        {
+          "v": "next",
+          "release": "next",
+          "policy": "query-blind",
+          "blocked": true
+        },
+        {
+          "v": "next",
+          "release": "next",
+          "policy": "query-blind",
+          "blocked": false
+        },
+        {
+          "v": "third",
+          "release": "third",
+          "policy": "query-blind",
+          "blocked": false
+        },
+        {
+          "v": "old",
+          "release": "third",
+          "policy": "query-blind",
+          "blocked": false
+        },
+        {
+          "v": "old",
+          "release": "third",
+          "policy": "reject",
+          "blocked": false
+        },
+        {
+          "v": "old",
+          "release": "third",
+          "policy": "retained",
+          "blocked": false
+        }
+      ]
+    }
+  }
+}
