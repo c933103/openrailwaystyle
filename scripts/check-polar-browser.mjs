@@ -85,7 +85,7 @@ try {
       import {syncHighPitchTileBudget,syncTerrain3D} from './terrain-3d.mjs';
       const dem=Uint8Array.from(atob('${demPng}'),c=>c.charCodeAt(0)).buffer;
       maplibregl.addProtocol('atlas-terrain',async()=>({data:dem.slice(0)}));
-      window.background='map';window.units='metric';window.labels=[];
+      window.background='map';window.terrainOverlay=false;window.units='metric';window.labels=[];
       const map=window.map=new maplibregl.Map({container:'map',center:[0,0],zoom:2,maxPitch:85,maxTileCacheSize:96,projection:{type:'globe'},style:{version:8,projection:{type:'globe'},
         sources:{empty:{type:'geojson',data:{type:'FeatureCollection',features:[]}},terrain3d:{type:'raster-dem',tiles:['atlas-terrain://{z}/{x}/{y}'],tileSize:256,encoding:'terrarium',maxzoom:14}},
         layers:[{id:'background',type:'background',paint:{'background-color':'#f2efe9'}},
@@ -96,12 +96,21 @@ try {
       map.on('pitch',()=>{syncHighPitchTileBudget(map);syncTerrain3D(map,true,3);});
       map.on('style.load',()=>syncHighPitchTileBudget(map));
       window.contourSamples={};window.contourDraws=[];
-      map.on('load',()=>{window.layer=new PolarLayer({data:new URL('./polar-fixture/',location.href),units:()=>window.units,imagery:()=>['satellite','hybrid'].includes(window.background),palette:()=>window.background,places:p=>window.labels=p});
+      map.on('load',()=>{window.layer=new PolarLayer({data:new URL('./polar-fixture/',location.href),units:()=>window.units,imagery:()=>['satellite','hybrid'].includes(window.background),palette:()=>window.background,relief:()=>window.terrainOverlay,places:p=>window.labels=p});
       const line=window.layer.line.bind(window.layer);window.layer.line=(mesh,...args)=>{if(mesh?.properties){const sample={properties:mesh.properties,opacity:args[2][3],zoom:map.getZoom()};window.contourSamples[JSON.stringify(mesh.properties)]=sample;window.contourDraws.push(sample);}return line(mesh,...args);};
       map.addLayer(window.layer);map.jumpTo({center:[0,${lat}],zoom:15+Math.log2(Math.cos(${lat}*Math.PI/180))});window.loaded=true;});
       </script></body></html>`}));
     await page.goto('http://127.0.0.1:4173/polar-check.html');
     await page.waitForFunction(()=>window.loaded&&window.layer?.caps?.[window.map.getCenter().lat>0?'north':'south']?.index,null,{timeout:60000});
+    const reliefName=`${cap}-relief.png`;
+    await page.waitForFunction(cap=>Boolean(window.layer.caps[cap]?.assetWork?.get('features')?.ready),cap);
+    assert.ok(!requests.includes(reliefName), `${cap}: initial hidden relief does not start a texture request`);
+    await page.evaluate(()=>{window.background='carto';window.terrainOverlay=true;window.map.triggerRepaint();});
+    // This fixture intentionally has no relief file. The 404 exercises the
+    // same immutable fallback used by the remaining browser controls.
+    await page.waitForFunction(cap=>window.layer.caps[cap]?.assetWork?.get('relief')?.exhausted,cap);
+    assert.equal(requests.filter(name=>name===reliefName).length,1);
+    await page.evaluate(()=>{window.background='map';window.map.triggerRepaint();});
     await page.waitForFunction(()=>[...window.layer.tiles.values()].some(t=>!t.loading&&!t.failed));
     await page.waitForFunction(()=>[...window.layer.tiles.entries()].some(([key,t])=>key.includes('carto')&&!t.loading&&!t.failed));
     assert.ok(requests.some(n=>/-metric-2-/.test(n)), 'Map requests its fine contour band');
