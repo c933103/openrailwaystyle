@@ -1,0 +1,178 @@
+Polar satellite shader unavailable: bad shader
+✖ north 503 recovers on a stationary globe, alongside healthy other cap (8.748724ms)
+✖ south 503 recovers on a stationary globe, alongside healthy other cap (5.418933ms)
+✖ satellite retry is not admitted with no imagery (2.024987ms)
+✖ satellite retry is not admitted with offscreen (1.189495ms)
+✖ satellite retry is not admitted with flat transition (1.182174ms)
+✖ Retry-After is respected and bounds repeated satellite requests (1.059833ms)
+✖ a dropped satellite body retries through fetch classification, not bitmap decode (1.262402ms)
+✔ 404 remains a fallback and does not retry a fixed asset (1.042047ms)
+✔ invalid index remains a fallback and does not retry a fixed asset (0.687274ms)
+✔ wrong dimensions remains a fallback and does not retry a fixed asset (3.937388ms)
+✔ invalid image remains a fallback and does not retry a fixed asset (0.54947ms)
+✔ shader failure remains a fallback and does not retry a fixed asset (1.15286ms)
+✖ removal cancels its deadline and a late old-generation rejection cannot poison the new cap (0.489682ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 5
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171.093877
+
+✖ failing tests:
+
+test at tests/polar-satellite-retry.test.mjs:68:36
+✖ north 503 recovers on a stationary globe, alongside healthy other cap (8.748724ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<test-checkout>/tests/polar-satellite-retry.test.mjs:78:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-satellite-retry.test.mjs:68:36
+✖ south 503 recovers on a stationary globe, alongside healthy other cap (5.418933ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<test-checkout>/tests/polar-satellite-retry.test.mjs:78:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-satellite-retry.test.mjs:92:64
+✖ satellite retry is not admitted with no imagery (2.024987ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+  -   5000
+    ]
+  
+      at TestContext.<anonymous> (file://<test-checkout>/tests/polar-satellite-retry.test.mjs:103:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0 ],
+    expected: [ 0, 5000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-satellite-retry.test.mjs:92:64
+✖ satellite retry is not admitted with offscreen (1.189495ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+  -   5000
+    ]
+  
+      at TestContext.<anonymous> (file://<test-checkout>/tests/polar-satellite-retry.test.mjs:103:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0 ],
+    expected: [ 0, 5000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-satellite-retry.test.mjs:92:64
+✖ satellite retry is not admitted with flat transition (1.182174ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+  -   5000
+    ]
+  
+      at TestContext.<anonymous> (file://<test-checkout>/tests/polar-satellite-retry.test.mjs:103:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0 ],
+    expected: [ 0, 5000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-satellite-retry.test.mjs:106:1
+✖ Retry-After is respected and bounds repeated satellite requests (1.059833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+  -   3000,
+  -   6000,
+  -   10000
+    ]
+  
+      at TestContext.<anonymous> (file://<test-checkout>/tests/polar-satellite-retry.test.mjs:111:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0 ],
+    expected: [ 0, 3000, 6000, 10000 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-satellite-retry.test.mjs:113:1
+✖ a dropped satellite body retries through fetch classification, not bitmap decode (1.262402ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<test-checkout>/tests/polar-satellite-retry.test.mjs:119:32)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/polar-satellite-retry.test.mjs:134:1
+✖ removal cancels its deadline and a late old-generation rejection cannot poison the new cap (0.489682ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<test-checkout>/tests/polar-satellite-retry.test.mjs:138:40)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
