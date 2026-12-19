@@ -29,6 +29,8 @@ import {overpassCentre} from './osm-centre.mjs';
 import {stationElement, stationRecords} from './station-acquisition.mjs';
 import {stationOverviewData} from './station-overview.mjs';
 import {stationSearchSource, STATION_SEARCH_SOURCE_FILE} from './station-search-source.mjs';
+import {installStationAnchorOutput} from './station-anchors/install-station-anchor-output.mjs';
+import {requireFinalTrackMembership} from './station-anchors/assembled-stop-ways.mjs';
 
 const STATION_RAILWAY_VALUES = ['station', 'halt', 'tram_stop'];
 const MODES = ['train', 'subway', 'light_rail', 'tram', 'monorail', 'funicular'];
@@ -99,7 +101,7 @@ export async function stationElements(pbf, {read = readElements, subset = osmium
     membersRead: second.kept, waysWithoutGeometry: first.withoutGeometry + second.withoutGeometry, relationsWithoutCentre: withoutCentre}};
 }
 
-export async function buildExtractStationPoints(pbf, report, out, {read = readElements, subset = osmiumSubset, project = projectStationCandidates, now = () => new Date()} = {}) {
+export async function buildExtractStationPoints(pbf, report, out, {read = readElements, subset = osmiumSubset, project = projectStationCandidates, now = () => new Date(), anchors} = {}) {
   checkAssembly(report);
   const candidates = await project(pbf);
   let result;
@@ -120,6 +122,9 @@ export async function buildExtractStationPoints(pbf, report, out, {read = readEl
   await writeFile(join(out, 'index.json'), `${JSON.stringify(tiles.index)}\n`);
   const stationsBytes = gzipSync(JSON.stringify(records), {level: 6});
   await writeFile(join(out, 'stations.json.gz'), stationsBytes);
+  if (anchors) {
+    await installStationAnchorOutput(pbf, report, out, stationsBytes, anchors, {proveFinalTracks: requireFinalTrackMembership});
+  }
   // Search data needs the source names before the tile/record projection
   // discards them. This file stays out of the web deployment.
   const searchSource = stationSearchSource(records, elements);
@@ -138,7 +143,11 @@ export async function buildExtractStationPoints(pbf, report, out, {read = readEl
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
-  const [pbf, reportFile, out] = process.argv.slice(2);
-  if (!pbf || !reportFile || !out) throw new Error('Usage: build-extract-station-points.mjs <assembled.osm.pbf> <assembled.osm.pbf.json> <output directory>');
-  console.log(JSON.stringify(await buildExtractStationPoints(pbf, JSON.parse(await readFile(reportFile, 'utf8')), out)));
+  const [pbf, reportFile, out, flag, indexPath, planPath, directory, ...rest] = process.argv.slice(2);
+  if (!pbf || !reportFile || !out || (flag !== undefined
+    && (flag !== '--station-track-anchors' || !indexPath || !planPath || !directory || rest.length))) {
+    throw new Error('Usage: build-extract-station-points.mjs <assembled.osm.pbf> <assembled.osm.pbf.json> <output directory> [--station-track-anchors <index.json> <plan.json> <asset directory>]');
+  }
+  const anchors = flag ? {indexPath, planPath, directory} : undefined;
+  console.log(JSON.stringify(await buildExtractStationPoints(pbf, JSON.parse(await readFile(reportFile, 'utf8')), out, {anchors})));
 }
