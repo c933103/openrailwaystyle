@@ -11,19 +11,30 @@ const deferred = () => { let resolve; const promise = new Promise(done => resolv
 
 function setup(scope) {
   const actions = new Map(), fetches = [], puts = [], plans = [];
-  let offline = false, failRequiredFor;
+  let offline = false, failRequiredFor, failKey, failPrune = false;
   const saved = new Map([
     [scope, response('previous')],
-    [scope + '__versions', new Response('["previous"]')],
+    [scope + '__versions', new Response('["previous","oldest"]')],
+    [scope + 'app.mjs?v=oldest', new Response('asset:oldest')],
   ]);
   const cache = {
     match: async key => saved.get(String(key))?.clone(),
-    put: async (key, res) => { key=String(key); puts.push(key); saved.set(key,res); },
+    put: async (key, res) => {
+      key=String(key); puts.push(key);
+      if (failKey === key) {
+        failKey = undefined;
+        throw new DOMException('fixture quota', 'QuotaExceededError');
+      }
+      saved.set(key,res);
+    },
     keys: async () => [...saved.keys()].map(url => ({url})),
-    delete: async key => saved.delete(key.url ?? key)
+    delete: async key => {
+      if (failPrune) { failPrune = false; throw new Error('fixture prune failure'); }
+      return saved.delete(key.url ?? key);
+    }
   };
   runInContext(worker, createContext({
-    URL, Response, location:new URL(scope),
+    URL, Response, Headers, location:new URL(scope),
     self:{registration:{scope},addEventListener:(name,fn)=>actions.set(name,fn)},
     caches:{open:async()=>cache},
     fetch:async input=>{
@@ -52,7 +63,13 @@ function setup(scope) {
       return out;
     },
     async installed() { return token(cache.match(scope)); },
-    async versions(){ return (await cache.match(scope+'__versions')).json(); },
+    async versions(){
+      const embedded = (await cache.match(scope)).headers.get('x-atlas-shell-versions');
+      return embedded ? JSON.parse(embedded) : (await cache.match(scope+'__versions')).json();
+    },
+    failPut(path){failKey = new URL(path,scope).href;},
+    failPrune(){failPrune = true;},
+    cached(path){return saved.has(new URL(path,scope).href);},
     offline(){offline=true;},
     failFor(v){failRequiredFor=v;},
   };
@@ -110,4 +127,36 @@ for(const scope of ['https://atlas.invalid/','https://atlas.invalid/maps/']){
       assert.equal(await token(h.send('index.html','navigate')),'viable');
     });
   }
+}
+
+for (const scope of ['https://atlas.invalid/','https://atlas.invalid/maps/']) {
+  for (const key of ['app.mjs?v=new', './', '__versions']) {
+    test('cache-write quota keeps navigation and retention coherent: '+scope+key,async()=>{
+      const h=setup(scope), n=h.navigation();
+      await n.entered.promise;
+      h.failPut(key);
+      n.next.resolve(response('new'));
+      const newShell = key === '__versions';
+      const expected = newShell ? 'new' : 'previous';
+      assert.equal(await token(n.result),expected);
+      assert.deepEqual(await h.versions(),newShell ? ['new','previous'] : ['previous','oldest']);
+      assert.ok(!h.puts.includes(scope+'__versions'));
+      h.offline();
+      assert.equal(await token(h.send('index.html','navigate')),expected);
+    });
+  }
+  test('failed pruning cannot undo a committed shell: '+scope,async()=>{
+    const h=setup(scope), n=h.navigation();
+    await n.entered.promise;
+    h.failPrune();
+    n.next.resolve(response('new'));
+    assert.equal(await token(n.result),'new');
+    assert.deepEqual(await h.versions(),['new','previous']);
+    assert.ok(h.cached('app.mjs?v=oldest'));
+    const again=h.navigation();
+    await again.entered.promise;
+    again.next.resolve(response('new'));
+    assert.equal(await token(again.result),'new');
+    assert.ok(!h.cached('app.mjs?v=oldest'));
+  });
 }
