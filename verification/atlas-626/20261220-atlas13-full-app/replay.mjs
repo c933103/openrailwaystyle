@@ -39,7 +39,14 @@ const server=await serveAtlasAppFixture(), origin=server.origin+'/';
 let browser;
 const rows=[], delay=ms=>new Promise(r=>setTimeout(r,ms));
 try{
- browser=await launchBrowser({...process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}});
+ // Chromium's gesture recognizer hid sub-threshold moves in the default
+ // control. Only the fixture browser's delivery threshold changes here;
+ // Atlas's actual click tolerance and the served stock bytes stay pinned.
+ assert.ok(!process.env.BROWSER_WS_ENDPOINT,'need an isolated browser launch to calibrate event delivery');
+ browser=await launchBrowser({
+  ...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{}),
+  args:['--touch-slop-distance=0.25'],
+ });
  for(const [arm,body] of Object.entries(arms)){
   const ctx=await browser.newContext({viewport:{width:492,height:933},hasTouch:true,isMobile:true,deviceScaleFactor:1,reducedMotion:'reduce'});
   try{
@@ -118,6 +125,17 @@ try{
   }finally{await ctx.close();}
  }
  assert.ok(Math.abs(rows.find(r=>r.arm==='stock'&&r.trace==='divided').residual)>10);
- console.log(JSON.stringify({browser:browser.version(),fingerprints,rows},null,2));
+ console.log(JSON.stringify({browser:browser.version(),touchSlopCssPx:0.25,fingerprints,rows},null,2));
+ for(const r of rows.filter(r=>['divided','fractional'].includes(r.trace))){
+   assert.equal(r.prefix.length,2);
+   for(const [i,frame] of r.prefix.entries()){
+     const moves=frame.events.filter(([kind,trust,ids])=>kind==='move'&&trust&&ids.some(([id])=>id===1));
+     assert.equal(moves.length,i+1,'Chromium did not deliver distinct trusted prefixes: '+r.arm+'/'+r.trace);
+     assert.ok(Math.abs(moves.at(-1)[2][0][1]-frame.x)<0.51,'prefix intended vs delivered coordinate differs');
+     assert.ok(Math.abs(frame.projected)<0.01,'renderer accepted motion before production click tolerance');
+   }
+ }
+ const divided=rows.find(r=>r.arm==='probe'&&r.trace==='divided');
+ assert.ok(Math.abs(Math.abs(divided.residual)-2)<0.1,'expected two omitted pixels in the latch-only control');
  assert.ok(rows.some(r=>r.arm==='probe'&&['divided','fractional'].includes(r.trace)&&Math.abs(r.residual)>0.5),'latch-only negative control did not exercise a delayed start; inspect prefix witnesses');
 }finally{await browser?.close();await server.close();}
