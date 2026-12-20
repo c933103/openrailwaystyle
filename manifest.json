@@ -1,15 +1,15 @@
 {
-  "generated": "2026-12-14T02:17:52.467Z",
-  "osmBase": "2026-12-14T02:14:37Z",
+  "generated": "2026-12-20T10:18:47.267Z",
+  "osmBase": "2026-12-20T10:16:29Z",
   "update": "full",
-  "features": 45055,
+  "features": 45173,
   "kinds": {
-    "escalator": 32763,
-    "travelator": 3834,
-    "elevator": 8458
+    "escalator": 32860,
+    "travelator": 3835,
+    "elevator": 8478
   },
   "zoom": 14,
-  "tiles": 8789,
+  "tiles": 8808,
   "source": "https://overpass-api.de/api/interpreter",
   "query": "[out:json][timeout:900][maxsize:1073741824];(way[conveying][conveying!=no];way[highway=elevator];);out tags geom qt;",
   "license": "ODbL-1.0",
