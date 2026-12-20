@@ -1067,14 +1067,38 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   atlas11Target: 'vendor/maplibre-gl-5.24.0-atlas.11.js',
   atlas12Sha256: '2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c',
   atlas12Target: 'vendor/maplibre-gl-5.24.0-atlas.12.js',
-  sha256: 'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.13.js',
+  atlas13Sha256: 'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8',
+  sha256: '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.14.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
+  // Move the click dead-zone test from every delta to single-touch activation.
+  // Use any second contact (including a stationary one) as a hard boundary.
+  const repairTouchPan = async atlas13 => {
+    if (await digest(atlas13) !== MAPLIBRE_BACKPORT.atlas13Sha256) throw new Error('Unexpected MapLibre output (atlas.13 intermediate)');
+    const raw = new TextDecoder('utf-8', {fatal:true}).decode(atlas13);
+    const marker = '_shouldBePrevented(e){return e<(this._map.cooperativeGestures.isEnabled()?2:1)}';
+    if (raw.split(marker).length !== 2) throw new Error('Unexpected MapLibre touch pan handler');
+    const at = raw.indexOf(marker), start = raw.lastIndexOf('class ', at), end = raw.indexOf('class ', at);
+    if (start < 0 || end < 0) throw new Error('Unexpected MapLibre touch pan bounds');
+    let handler = raw.slice(start, end);
+    for (const [before, after] of [
+   ['this._active=!1,this._touches={}','this._atlasSingleAccepted=!1,this._atlasPureSingle=!0,this._active=!1,this._touches={}'],
+   ['_calculateTransform(e,i,o){o.length>0&&(this._active=!0);','_calculateTransform(e,i,o){o.length>0&&(this._active=!0);o.length>1&&(this._atlasPureSingle=!1,this._atlasSingleAccepted=!1);'],
+   ['this._sum._add(l),this._sum.mag()<this._clickTolerance?void 0:{around:r.div(n),panDelta:l}','this._sum._add(l),this._sum.mag()<this._clickTolerance&&!(this._atlasPureSingle&&this._atlasSingleAccepted)?void 0:(()=>{const d=this._atlasPureSingle&&!this._atlasSingleAccepted?new t.P(this._sum.x,this._sum.y):l;this._atlasPureSingle&&(this._atlasSingleAccepted=!0);return {around:r.div(n),panDelta:d}})()']
+    ]) {
+      if (handler.split(before).length !== 2) throw new Error('Unexpected MapLibre touch pan code');
+      handler = handler.replace(before, () => after);
+    }
+    const out = new TextEncoder().encode(raw.slice(0,start) + handler + raw.slice(end));
+    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
+    return out;
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas13Sha256) return repairTouchPan(bytes);
   const repairIvs = async atlas12 => {
     if (await digest(atlas12) !== MAPLIBRE_BACKPORT.atlas12Sha256) throw new Error('Unexpected MapLibre output (atlas.12 intermediate)');
     let source = new TextDecoder('utf-8', {fatal:true}).decode(atlas12);
@@ -1082,9 +1106,7 @@ export async function backportMapLibre524(bytes, subtle) {
       if (source.split(before).length !== 2) throw new Error('Unexpected MapLibre IVS code');
       source = source.replace(before, () => after);
     }
-    const out = new TextEncoder().encode(source);
-    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
-    return out;
+    return repairTouchPan(new TextEncoder().encode(source));
   };
   if (inputHash === MAPLIBRE_BACKPORT.atlas12Sha256) return repairIvs(bytes);
   const repairGeoJsonOwnership = async atlas11 => {

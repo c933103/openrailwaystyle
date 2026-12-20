@@ -53,8 +53,22 @@ const ivsReversals = [
   [335798, 67, "for(const t of v.sections)if(t.image)f[t.image.name]"],
   [307631, 1611, "class Vh{constructor(t=\"\",e=[],n=[])"]
 ];
+export function restoreAtlas13(current) {
+  let text = pin(Buffer.from(current), '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186').toString('utf8');
+  const at = text.indexOf('_shouldBePrevented(e){return e<(this._map.cooperativeGestures.isEnabled()?2:1)}');
+  assert.ok(at > 0);
+  const start = text.lastIndexOf('class ',at), end = text.indexOf('class ',at);
+  const reversals = [
+   ['this._active=!1,this._touches={}','this._atlasSingleAccepted=!1,this._atlasPureSingle=!0,this._active=!1,this._touches={}'],
+   ['_calculateTransform(e,i,o){o.length>0&&(this._active=!0);','_calculateTransform(e,i,o){o.length>0&&(this._active=!0);o.length>1&&(this._atlasPureSingle=!1,this._atlasSingleAccepted=!1);'],
+   ['this._sum._add(l),this._sum.mag()<this._clickTolerance?void 0:{around:r.div(n),panDelta:l}','this._sum._add(l),this._sum.mag()<this._clickTolerance&&!(this._atlasPureSingle&&this._atlasSingleAccepted)?void 0:(()=>{const d=this._atlasPureSingle&&!this._atlasSingleAccepted?new t.P(this._sum.x,this._sum.y):l;this._atlasPureSingle&&(this._atlasSingleAccepted=!0);return {around:r.div(n),panDelta:d}})()']
+  ];
+  const handler = reversals.reduce((s,[prior,now])=>replaceOnce(s,now,prior), text.slice(start,end));
+  text=text.slice(0,start)+handler+text.slice(end);
+  return pin(Buffer.from(text),'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8');
+}
 export function restoreAtlas12(current) {
-  let text = pin(Buffer.from(current), 'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8').toString('utf8');
+  let text = restoreAtlas13(current).toString('utf8');
   for (const [offset,length,prior] of ivsReversals)
     text = text.slice(0,offset) + prior + text.slice(offset+length);
   return pin(Buffer.from(text),'2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c');

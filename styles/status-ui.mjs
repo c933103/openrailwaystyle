@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261218-ivs-preview-off';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261218-ivs-preview-off';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261220-single-touch-pan';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261220-single-touch-pan';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261218-ivs-preview-off';
+import {layerVisibility} from './layer-semantics.mjs?v=20261220-single-touch-pan';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

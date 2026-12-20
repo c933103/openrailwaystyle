@@ -1,7 +1,7 @@
 # MapLibre bounded runtime repairs
 
-Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.13.js` based on the official MapLibre GL
-JS 5.24.0 distribution with [sequence-aware Han glyphs](../scripts/atlas-637-ivs/README.md), symbol retirement invalidation, ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
+Atlas publishes `vendor/maplibre-gl-5.24.0-atlas.14.js` based on the official MapLibre GL
+JS 5.24.0 distribution with the single-touch pan correction, [sequence-aware Han glyphs](../scripts/atlas-637-ivs/README.md), symbol retirement invalidation, ordered Atlas vector reads, the GeoJSON parse repair below, the Mongolian
 label shaping repair described below, and the attribution fix from upstream commit
 [`1da69f3cd913a39fa948708e01478663bf48bc27`](https://github.com/maplibre/maplibre-gl-js/commit/1da69f3cd913a39fa948708e01478663bf48bc27).
 This is a locally patched 5.24.0 runtime, **not** the official 6.4.1 release.
@@ -36,7 +36,7 @@ is installed by the application on its own painter instance. It does not change
 these bounded distribution repairs.
 
 The shared `backportMapLibre524` helper checks both hashes and the unique
-replacement count. Only the exact upstream, atlas.3–atlas.7, atlas.9–atlas.12 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
+replacement count. Only the exact upstream, atlas.3–atlas.7, atlas.9–atlas.13 distributions are accepted. Unknown, altered, truncated, already-current or unexpected output fails closed. The result is deterministic and is not an opaque checked-in
 binary. Generated vendor files remain uncommitted. A successful build removes
 the obsolete original JavaScript artifact from reused output directories.
 
@@ -50,7 +50,8 @@ the obsolete original JavaScript artifact from reused output directories.
 | Previous atlas.7 JavaScript | `270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038` |
 | Previous atlas.11 JavaScript | `0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d` |
 | Previous atlas.12 JavaScript | `2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c` |
-| Current atlas.13 JavaScript | `eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8` |
+| Previous atlas.13 JavaScript | `eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8` |
+| Current atlas.14 JavaScript | `3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186` |
 | Original `src/source/geojson_worker_source.ts` | `ede54a37fe4e9a5ba5a80941127ed5942d0d9d77ad921af3138c46d488b3cb14` |
 | Original `src/util/dom.ts` | `185a0ae3e1f09e40d3cfa2b40fa863be7b814526cea45479e89e38545c932364` |
 | Original distribution source map | `a09ebdfe7d8a259b7c67a470caa2d4e57d31262bc99020ec41983d3325fa9901` |
@@ -248,3 +249,12 @@ settled reload of the same tile sends no additional raw data. If an empty
 replacement wins, old raw bytes and the source acknowledgement are cleared.
 A recreated source cannot borrow another source's per-tile acknowledgement.
 Normal vector tiles and the Canvas renderer do not use this path.
+
+## Single-touch pan activation
+
+The one-finger dead zone applies before the first accepted drag. Once it
+accepts a purely one-finger drag, the handler consumes the previously withheld
+movement on the first frame, then forwards all subsequent nonzero deltas.
+The whole gesture remains on the stock mixed-touch path if a second contact
+is added before activation; a later added contact ends the single-touch policy.
+The gesture state resets on normal release and cancellation.
