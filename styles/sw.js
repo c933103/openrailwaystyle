@@ -288,6 +288,13 @@ self.addEventListener('fetch', event => {
     }
     try {
       const response = await fetch(request);
+      if (request.mode === 'navigate' && [500, 502, 503, 504].includes(response.status)) {
+        // fetch resolves for HTTP failures. A temporary origin outage must
+        // not replace a working installed shell with the error document.
+        // Do not mask other HTTP decisions or intercept data/tile failures.
+        const saved = await cache.match(plain);
+        if (saved) return saved;
+      }
       if (response.ok && request.mode === 'navigate') {
         // A page is shown once its required files for this version are saved
         // (quick when the version is unchanged: they are all saved), so it

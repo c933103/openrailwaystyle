@@ -1,0 +1,245 @@
+{
+  "firefox": "144.0.2",
+  "runs": [
+    {
+      "mode": "old",
+      "path": "/",
+      "navPath": "",
+      "status": 503,
+      "observed": {
+        "edition": "error",
+        "module": null
+      },
+      "navRequests": 1,
+      "http": 503
+    },
+    {
+      "mode": "old",
+      "path": "/",
+      "navPath": "index.html",
+      "status": 502,
+      "observed": {
+        "edition": "error",
+        "module": null
+      },
+      "navRequests": 1,
+      "http": 502
+    },
+    {
+      "mode": "old",
+      "path": "/",
+      "navPath": "",
+      "status": 410,
+      "observed": {
+        "edition": "error",
+        "module": null
+      },
+      "navRequests": 1,
+      "http": 410
+    },
+    {
+      "mode": "old",
+      "path": "/",
+      "navPath": "",
+      "status": 0,
+      "observed": {
+        "edition": "old",
+        "module": "old"
+      },
+      "navRequests": 10,
+      "http": 200
+    },
+    {
+      "mode": "old",
+      "path": "/",
+      "navPath": "",
+      "status": 200,
+      "observed": {
+        "edition": "next",
+        "module": "next"
+      },
+      "navRequests": 1,
+      "http": 200
+    },
+    {
+      "mode": "old",
+      "path": "/atlas/",
+      "navPath": "",
+      "status": 503,
+      "observed": {
+        "edition": "error",
+        "module": null
+      },
+      "navRequests": 1,
+      "http": 503
+    },
+    {
+      "mode": "old",
+      "path": "/atlas/",
+      "navPath": "index.html",
+      "status": 502,
+      "observed": {
+        "edition": "error",
+        "module": null
+      },
+      "navRequests": 1,
+      "http": 502
+    },
+    {
+      "mode": "old",
+      "path": "/atlas/",
+      "navPath": "",
+      "status": 410,
+      "observed": {
+        "edition": "error",
+        "module": null
+      },
+      "navRequests": 1,
+      "http": 410
+    },
+    {
+      "mode": "old",
+      "path": "/atlas/",
+      "navPath": "",
+      "status": 0,
+      "observed": {
+        "edition": "old",
+        "module": "old"
+      },
+      "navRequests": 10,
+      "http": 200
+    },
+    {
+      "mode": "old",
+      "path": "/atlas/",
+      "navPath": "",
+      "status": 200,
+      "observed": {
+        "edition": "next",
+        "module": "next"
+      },
+      "navRequests": 1,
+      "http": 200
+    },
+    {
+      "mode": "new",
+      "path": "/",
+      "navPath": "",
+      "status": 503,
+      "observed": {
+        "edition": "old",
+        "module": "old"
+      },
+      "navRequests": 1,
+      "http": 200
+    },
+    {
+      "mode": "new",
+      "path": "/",
+      "navPath": "index.html",
+      "status": 502,
+      "observed": {
+        "edition": "old",
+        "module": "old"
+      },
+      "navRequests": 1,
+      "http": 200
+    },
+    {
+      "mode": "new",
+      "path": "/",
+      "navPath": "",
+      "status": 410,
+      "observed": {
+        "edition": "error",
+        "module": null
+      },
+      "navRequests": 1,
+      "http": 410
+    },
+    {
+      "mode": "new",
+      "path": "/",
+      "navPath": "",
+      "status": 0,
+      "observed": {
+        "edition": "old",
+        "module": "old"
+      },
+      "navRequests": 10,
+      "http": 200
+    },
+    {
+      "mode": "new",
+      "path": "/",
+      "navPath": "",
+      "status": 200,
+      "observed": {
+        "edition": "next",
+        "module": "next"
+      },
+      "navRequests": 1,
+      "http": 200
+    },
+    {
+      "mode": "new",
+      "path": "/atlas/",
+      "navPath": "",
+      "status": 503,
+      "observed": {
+        "edition": "old",
+        "module": "old"
+      },
+      "navRequests": 1,
+      "http": 200
+    },
+    {
+      "mode": "new",
+      "path": "/atlas/",
+      "navPath": "index.html",
+      "status": 502,
+      "observed": {
+        "edition": "old",
+        "module": "old"
+      },
+      "navRequests": 1,
+      "http": 200
+    },
+    {
+      "mode": "new",
+      "path": "/atlas/",
+      "navPath": "",
+      "status": 410,
+      "observed": {
+        "edition": "error",
+        "module": null
+      },
+      "navRequests": 1,
+      "http": 410
+    },
+    {
+      "mode": "new",
+      "path": "/atlas/",
+      "navPath": "",
+      "status": 0,
+      "observed": {
+        "edition": "old",
+        "module": "old"
+      },
+      "navRequests": 10,
+      "http": 200
+    },
+    {
+      "mode": "new",
+      "path": "/atlas/",
+      "navPath": "",
+      "status": 200,
+      "observed": {
+        "edition": "next",
+        "module": "next"
+      },
+      "navRequests": 1,
+      "http": 200
+    }
+  ]
+}
