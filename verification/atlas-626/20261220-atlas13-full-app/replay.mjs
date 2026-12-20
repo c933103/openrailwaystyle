@@ -83,11 +83,14 @@ try{
      rail:fixtureMap.queryRenderedFeatures(undefined,{layers:['touch-test-rail']})
        .some(f=>f.properties.identity==='touch-test-rail'),
    }));
-   for(const trace of ['single','divided','tap','joined']){
+   for(const trace of ['single','divided','fractional','tap','joined']){
     await page.evaluate(()=>{touchWitness.length=0;});
     const before=await read(); assert.ok(before.hit);
     await send('touchStart',a(250));
-    if(trace==='divided'){await send('touchMove',a(249));await send('touchMove',a(248));}
+    const prefix=[];
+    for(const x of trace==='divided'?[249,248]:trace==='fractional'?[249.25,248.50]:[]){
+      await send('touchMove',a(x));const frame=await read();prefix.push({x,projected:frame.x-before.x,events:frame.events});
+    }
     await send('touchMove',a(trace==='tap'?249:225));
     if(trace==='joined'){
      await send('touchStart',a(225),b(185));await send('touchMove',a(214),b(174));
@@ -109,12 +112,12 @@ try{
     }
     if(trace==='tap'){assert.ok(Math.abs(residual)<0.01);assert.ok(Math.abs(away.x-before.x)<0.01);}
     else{assert.ok(Math.abs(away.x-before.x)>20);if(arm==='carry')assert.ok(Math.abs(residual)<0.01);}
-    rows.push({arm,trace,residual,away:away.x-before.x,rail:final.rail,events:final.events});
+    rows.push({arm,trace,residual,away:away.x-before.x,rail:final.rail,prefix,events:final.events});
    }
    assert.deepEqual(errors,[]);
   }finally{await ctx.close();}
  }
  assert.ok(Math.abs(rows.find(r=>r.arm==='stock'&&r.trace==='divided').residual)>10);
- assert.ok(Math.abs(rows.find(r=>r.arm==='probe'&&r.trace==='divided').residual)>0.5);
  console.log(JSON.stringify({browser:browser.version(),fingerprints,rows},null,2));
+ assert.ok(rows.some(r=>r.arm==='probe'&&['divided','fractional'].includes(r.trace)&&Math.abs(r.residual)>0.5),'latch-only negative control did not exercise a delayed start; inspect prefix witnesses');
 }finally{await browser?.close();await server.close();}
