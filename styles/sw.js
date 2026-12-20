@@ -12,7 +12,7 @@
 // Their filenames pin the library version, so cached old/new app versions
 // cannot overwrite one another's dependency bytes. Map tiles and data files
 // are not handled here.
-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}135`, KEEP_VERSIONS = 2;
+const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}136`, KEEP_VERSIONS = 2;
 const FONT_CACHE='atlas-label-fonts-v1';
 // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
 // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
@@ -68,8 +68,24 @@ const hasCanvasEntry = html => /<html\b[^>]*\bdata-flat-entry="staged"/i.test(ht
 // The version the page asks for, read from its module script.
 const pageVersion = html => html.match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1] ?? null;
 const versioned = (key, version) => `${key}?v=${encodeURIComponent(version)}`;
-// The versions kept (saveVersion), newest first.
-const keptVersions = cache => cache.match(new URL('__versions', self.registration.scope).href).then(r => r ? r.json() : []).catch(() => []);
+// One cached response publishes the navigation and its retention list together.
+const SHELL_VERSIONS = 'x-atlas-shell-versions';
+const shellKey = () => new URL('./', self.registration.scope).href;
+const legacyVersionsKey = () => new URL('__versions', self.registration.scope).href;
+const readVersions = value => {
+  try {
+    const values = JSON.parse(value);
+    return Array.isArray(values) ? values.filter(v => typeof v === 'string' && /^[\w.-]+$/.test(v)) : [];
+  } catch { return []; }
+};
+async function keptVersions(cache) {
+  const page = await cache.match(shellKey());
+  const embedded = page?.headers.get(SHELL_VERSIONS);
+  if (embedded !== null && embedded !== undefined) return readVersions(embedded);
+  const token = page ? pageVersion(await page.text()) : null;
+  const legacy = await cache.match(legacyVersionsKey());
+  return [...new Set([...(token ? [token] : []), ...readVersions(legacy ? await legacy.text() : null)])].slice(0, KEEP_VERSIONS);
+}
 // Compatibility responses must match the same immutable byte pins as
 // app.mjs and scripts/browser-libraries.mjs before they are migrated or served.
 async function verifiedLegacyLibrary(cache, url, expected = LEGACY_LIBRARIES[url]) {
@@ -107,7 +123,7 @@ function saveVersion(cache, version, page, canvasEntry = false, navigation = 0) 
   shellSavePending = save.catch(() => {});
   return save;
 }
-async function writeShellVersion(cache, version, page, canvasEntry) {
+async function writeShellVersion(cache, version, page, canvasEntry, install = false) {
   const current = (await keptVersions(cache))[0] === version;
   const readAsset = async path => {
     const url = new URL(path, self.registration.scope), key = url.origin + url.pathname;
@@ -134,18 +150,23 @@ async function writeShellVersion(cache, version, page, canvasEntry) {
     if (!unchanged) await cache.put(pinned, response.clone());
     if (!unchanged || (await cache.match(key))?.url !== pinned) await cache.put(key, response);
   }
-  if (page) await cache.put(new URL('./', self.registration.scope).href, page);
+  // Stage current assets before importing earlier generations. An older
+  // cache must not fill an exact current pin before the origin does.
+  const known = install ? await migrate(cache, version) : await keptVersions(cache);
   // The two latest versions are kept: a page still open on the one before
   // (another tab) loads its lazy modules (the polar layer, the track worker)
   // from it. Older ones are dropped.
-  const listKey = new URL('__versions', self.registration.scope).href;
-  const known = await keptVersions(cache);
   const keep = [version, ...known.filter(v => v !== version)].slice(0, KEEP_VERSIONS);
-  await cache.put(listKey, new Response(JSON.stringify(keep), {headers: {'content-type': 'application/json'}}));
-  for (const request of await cache.keys()) {
-    const v = new URL(request.url).searchParams.get('v');
-    if (v !== null && !keep.includes(v)) await cache.delete(request);
-  }
+  const headers = new Headers(page.headers);
+  headers.set(SHELL_VERSIONS, JSON.stringify(keep));
+  await cache.put(shellKey(), new Response(page.body, {status: page.status, statusText: page.statusText, headers}));
+  // Once published, pruning is cleanup, not part of the commit.
+  try {
+    for (const request of await cache.keys()) {
+      const v = new URL(request.url).searchParams.get('v');
+      if (v !== null && !keep.includes(v)) await cache.delete(request);
+    }
+  } catch { /* Retry on the next successful shell save. */ }
 }
 
 // Brings the files of the version before over from this app's older caches
@@ -153,14 +174,13 @@ async function writeShellVersion(cache, version, page, canvasEntry) {
 // finding its lazy modules offline. Earlier caches kept each file only under
 // its plain address: those belong to the version their saved page names.
 async function migrate(cache, version) {
-  const scope = self.registration.scope, listKey = new URL('__versions', scope).href;
-  const versions = async c => c.match(listKey).then(r => r ? r.json() : []).catch(() => []);
-  let keep = await versions(cache);
+  const scope = self.registration.scope;
+  let keep = await keptVersions(cache);
   for (const name of await caches.keys()) {
     if (!name.startsWith(PREFIX) || name === CACHE) continue;
     const old = await caches.open(name), page = await old.match(new URL('./', scope).href);
     const pageOf = page ? pageVersion(await page.text()) : null;
-    keep = [...new Set([version, ...keep, ...(await versions(old)), ...(pageOf ? [pageOf] : [])])].slice(0, KEEP_VERSIONS);
+    keep = [...new Set([version, ...keep, ...(await keptVersions(old)), ...(pageOf ? [pageOf] : [])])].slice(0, KEEP_VERSIONS);
     for (const request of await old.keys()) {
       const url = new URL(request.url), v = url.searchParams.get('v');
       const priorUrl=url.origin + url.pathname, priorDigest=priorMapLibre.get(priorUrl);
@@ -200,7 +220,7 @@ async function migrate(cache, version) {
       if (response) await cache.put(key, response);
     }
   }
-  await cache.put(listKey, new Response(JSON.stringify(keep), {headers: {'content-type': 'application/json'}}));
+  return keep;
 }
 
 self.addEventListener('install', event => event.waitUntil((async () => {
@@ -210,8 +230,7 @@ self.addEventListener('install', event => event.waitUntil((async () => {
   if (!response.ok) throw new Error(`page returned ${response.status}`);
   const html = await response.clone().text(), version = pageVersion(html);
   if (!version) throw new Error('page names no version');
-  await saveVersion(cache, version, response, hasCanvasEntry(html));
-  await migrate(cache, version);
+  await writeShellVersion(cache, version, response, hasCanvasEntry(html), true);
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {

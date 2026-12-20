@@ -111,7 +111,7 @@ function startWorker({version = 'new', fail = '', stores = new Map(), code = sou
     });
   };
   vm.runInNewContext(code, {
-    URL, Response, Request, fetch, caches, location: {origin: new URL(scope).origin},
+    URL, Response, Headers, Request, fetch, caches, location: {origin: new URL(scope).origin},
     self: {
       crypto: noLegacyCrypto ? undefined : webcrypto,
       registration: {scope}, addEventListener: (name, fn) => handlers.set(name, fn),
@@ -234,7 +234,7 @@ test('a complete replacement keeps the previous version and revised icons availa
   assert.equal(await (await next.request('app.mjs?v=old')).text(), `old: ${scope}app.mjs?v=old`);
   assert.equal(await (await next.request('app.mjs?v=new')).text(), `new: ${scope}app.mjs?v=new`);
   assert.match(await (await next.request('atlas-icon-512.png?rev=changed')).text(), /^new:/);
-  const versions = await next.stores.get(`atlas-shell-${generation}`).get(`${scope}__versions`).clone().json();
+  const versions = JSON.parse(next.stores.get(`atlas-shell-${generation}`).get(scope).headers.get('x-atlas-shell-versions'));
   assert.deepEqual(versions, ['new', 'old']);
 });
 
@@ -759,7 +759,7 @@ test('Power presentation upgrades a compact old module graph without mixing cach
   assert.deepEqual(Object.fromEntries(board.stopResults.map(result=>[result.stopId,result.status])),{a:'fulfilled',b:'rejected'});
   assert.equal(board.rows.length,1);assert.equal(board.rows[0].line,'R7');
   assert.deepEqual([...next.stores.keys()],cacheNames,'no cache purge or generation change');
-  assert.deepEqual(await next.stores.get(`atlas-shell-${generation}`).get(scope+'__versions').clone().json(),[version,previous]);
+  assert.deepEqual(JSON.parse(next.stores.get(`atlas-shell-${generation}`).get(scope).headers.get('x-atlas-shell-versions')),[version,previous]);
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
 });
 
@@ -846,7 +846,7 @@ test('world-copy recovery release upgrades cached app and exact recovery bytes o
   const served=await(await next.request('rail-provider-recovery.mjs?v='+version)).text();
   assert.deepEqual(await cachedWorldCopyRecovery(served),{pendingAfterSiblingSuccess:true,reloads:[{id:'railway',tiles:[{z:7,x:1,y:2}]}]});
   assert.deepEqual([...next.stores.keys()],originalCaches,'same worker cache generation');
-  const versions=await next.stores.get(`atlas-shell-${generation}`).get(scope+'__versions').clone().json();
+  const versions=JSON.parse(next.stores.get(`atlas-shell-${generation}`).get(scope).headers.get('x-atlas-shell-versions'));
   assert.deepEqual(versions,[version,previous.version]);
   assert.match(await(await next.request('./',true)).text(),new RegExp(version));
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
@@ -903,7 +903,7 @@ test('cached station release upgrades executable fallback and retry bytes while 
   assert.deepEqual(await cachedStationReturn(await get(next,'station-fallback.mjs',version),
     await get(next,'rail-provider-recovery.mjs',version)),{fallback:true,retry:true,timer:1});
   assert.deepEqual([...next.stores.keys()],originalCaches,'upgrade retains the worker cache generation');
-  const versions=await next.stores.get(`atlas-shell-${generation}`).get(scope+'__versions').clone().json();
+  const versions=JSON.parse(next.stores.get(`atlas-shell-${generation}`).get(scope).headers.get('x-atlas-shell-versions'));
   assert.deepEqual(versions,[version,previous.version]);
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
 });
@@ -972,7 +972,7 @@ test('destination identity upgrades a compact old module graph and keeps current
   assert.equal(power.powerFacilityName({power_kind:'water_tank',man_made:'storage_tank',content:'water',usage:'railway'}),'Railway water tank');
   assert.deepEqual(Object.fromEntries(power.powerFacilityEnergyRows({'fuel:adblue':'yes','plant:source':'solar'})),{'Recorded supplies':'adblue','Fuel tags':'fuel:adblue=yes','Plant energy source':'solar'});
   assert.deepEqual([...next.stores.keys()],cacheNames,'no cache generation change or purge');
-  assert.deepEqual(await next.stores.get(`atlas-shell-${generation}`).get(scope+'__versions').clone().json(),[version,previous]);
+  assert.deepEqual(JSON.parse(next.stores.get(`atlas-shell-${generation}`).get(scope).headers.get('x-atlas-shell-versions')),[version,previous]);
   assert.ok(next.requests.every(url=>new URL(url).origin===new URL(scope).origin));
 });
 
@@ -1161,7 +1161,7 @@ test('traditional Mongolian picker upgrades the cached shell without evicting ex
     assert.equal(await get(next,path,previous),oldBodies.get(key));
     assert.equal(next.requests.filter(url=>url===scope+path+'?v='+version).length,1);
   }
-  assert.deepEqual(await next.stores.get(`atlas-shell-${generation}`).get(scope+'__versions').clone().json(),[version,previous]);
+  assert.deepEqual(JSON.parse(next.stores.get(`atlas-shell-${generation}`).get(scope).headers.get('x-atlas-shell-versions')),[version,previous]);
 });
 
 
@@ -1176,7 +1176,7 @@ test('a fully committed repeat does not rewrite cached asset bytes, but repairs 
     const html=await bounded(worker.request('',true));
     assert.match(await html.text(),/unchanged-shell/);
     return {
-      assets:worker.writes.slice(putStart).map(row=>row.key).filter(key=>key!==scope&&key!==scope+'__versions'),
+      assets:worker.writes.slice(putStart).map(row=>row.key).filter(key=>key!==scope),
       fetched:worker.requests.slice(fetchStart),
     };
   };
@@ -1184,7 +1184,7 @@ test('a fully committed repeat does not rewrite cached asset bytes, but repairs 
   const parallelStart=worker.writes.length;
   const parallel=await Promise.all([worker.request('',true),worker.request('',true)]);
   for (const reply of parallel) assert.match(await reply.text(),/unchanged-shell/);
-  assert.ok(worker.writes.slice(parallelStart).every(({key})=>key===scope||key===scope+'__versions'));
+  assert.ok(worker.writes.slice(parallelStart).every(({key})=>key===scope));
   store.set(plain,new Response('other generation',{headers:{'x-fixture-url':plain+'?v=bad'}}));
   assert.deepEqual(await resume(),{assets:[plain],fetched:[scope]});
   assert.equal(await store.get(plain).clone().text(),`${version}: ${pinned}`);
@@ -1234,7 +1234,7 @@ test('warm reuse is serialized with two newer snapshots and never commits after 
     assert.ok(store.has(scope+'app.mjs?v='+version));
   }
   assert.ok(!store.has(pinned),'oldest committed shell can still be pruned normally');
-  assert.deepEqual(await store.get(scope+'__versions').clone().json(),[c,b]);
+  assert.deepEqual(JSON.parse(store.get(scope).headers.get('x-atlas-shell-versions')),[c,b]);
   worker.setOffline();
   assert.match(await (await worker.request('',true)).text(),/third-shell/);
 });
@@ -1350,7 +1350,7 @@ for (const canvasEntry of [false, true]) test(`shared-map-link update reaches re
     'a repeat offline visit keeps the complete new application');
   assert.equal(await (await worker.request('app.mjs?v=' + previous)).text(), previousApp,
     'previously open tabs retain the matching prior version');
-  assert.deepEqual(await worker.stores.get(`atlas-shell-${generation}`).get(scope + '__versions').clone().json(), [version, previous]);
+  assert.deepEqual(JSON.parse(worker.stores.get(`atlas-shell-${generation}`).get(scope).headers.get('x-atlas-shell-versions')), [version, previous]);
   assert.ok(worker.requests.every(url => new URL(url).origin === new URL(scope).origin));
 });
 
