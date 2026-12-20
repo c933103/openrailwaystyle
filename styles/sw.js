@@ -307,11 +307,15 @@ self.addEventListener('fetch', event => {
           catch { const saved = await cache.match(plain); if (saved) return saved; }
         }
       } else if (response.ok) {
-        await cache.put(plain, response.clone());
+        // A standalone asset can still be used when Cache Storage rejects a
+        // write. Keep required navigation/install writes strict in saveVersion.
+        await cache.put(plain, response.clone()).catch(() => {});
         // Kept under its version only while that version is kept: the server
         // answers any ?v= with the current file, so a tab still open on a
         // dropped version would otherwise have newer bytes saved as its own.
-        if (version !== null && (await keptVersions(cache)).includes(version)) await cache.put(versioned(plain, version), response.clone());
+        if (version !== null && (await keptVersions(cache)).includes(version)) {
+          await cache.put(versioned(plain, version), response.clone()).catch(() => {});
+        }
       }
       return response;
     } catch (error) {
