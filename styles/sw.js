@@ -88,11 +88,22 @@ async function verifiedLegacyLibrary(cache, url, expected = LEGACY_LIBRARIES[url
 // other), under both the plain and the versioned address; then drops the
 // files of other versions. Throws if any file fails, keeping what was there.
 let shellSavePending = Promise.resolve();
-function saveVersion(cache, version, page, canvasEntry = false) {
+let navigationSequence = 0, lastCommittedNavigation = 0;
+function saveVersion(cache, version, page, canvasEntry = false, navigation = 0) {
   // A concurrent navigation can otherwise prune an entry between reusing
   // it and committing its HTML. Serialize reads through pruning; failed
   // saves still reject to their caller without poisoning the next one.
-  const save = shellSavePending.then(() => writeShellVersion(cache, version, page, canvasEntry));
+  const save = shellSavePending.then(async () => {
+    // Origin HTML is fetched before acquiring the save queue. A response
+    // from an older navigation must not replace a shell already committed
+    // by a later one. Order navigations, not release tokens: a subsequent
+    // navigation can still apply a deliberate rollback to an older release.
+    if (navigation && navigation < lastCommittedNavigation) {
+      return await cache.match(new URL('./', self.registration.scope).href);
+    }
+    await writeShellVersion(cache, version, page, canvasEntry);
+    if (navigation) lastCommittedNavigation = navigation;
+  });
   shellSavePending = save.catch(() => {});
   return save;
 }
@@ -271,6 +282,7 @@ self.addEventListener('fetch', event => {
   const scope = new URL(self.registration.scope).pathname, page = url.pathname === scope || url.pathname === scope + 'index.html';
   if (request.mode === 'navigate' ? !page : !SHELL.test(url.pathname)) return;
   const version = url.searchParams.get('v');
+  const navigation = request.mode === 'navigate' ? ++navigationSequence : 0;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const plain = request.mode === 'navigate' ? new URL('./', self.registration.scope).href : url.origin + url.pathname;
@@ -303,8 +315,10 @@ self.addEventListener('fetch', event => {
         // is shown instead.
         const html = await response.clone().text(), next = pageVersion(html);
         if (next) {
-          try { await saveVersion(cache, next, response.clone(), hasCanvasEntry(html)); }
-          catch { const saved = await cache.match(plain); if (saved) return saved; }
+          try {
+            const superseding = await saveVersion(cache, next, response.clone(), hasCanvasEntry(html), navigation);
+            if (superseding) return superseding;
+          } catch { const saved = await cache.match(plain); if (saved) return saved; }
         }
       } else if (response.ok) {
         // A standalone asset can still be used when Cache Storage rejects a
