@@ -1,0 +1,43 @@
+{
+  "browser": "27.2",
+  "probeBudgetMs": 450,
+  "busyMs": 1000,
+  "rows": [
+    {
+      "kind": "clear",
+      "wasPending": false,
+      "targetAlive": true,
+      "peerAlive": true,
+      "serverAlive": true,
+      "recovered": true,
+      "settled": 1
+    },
+    {
+      "kind": "held-route",
+      "wasPending": true,
+      "targetAlive": true,
+      "peerAlive": true,
+      "serverAlive": true,
+      "recovered": true,
+      "settled": 1
+    },
+    {
+      "kind": "busy-page",
+      "wasPending": false,
+      "targetAlive": false,
+      "peerAlive": true,
+      "serverAlive": true,
+      "recovered": true,
+      "settled": 1
+    },
+    {
+      "kind": "held-and-busy",
+      "wasPending": true,
+      "targetAlive": false,
+      "peerAlive": true,
+      "serverAlive": true,
+      "recovered": true,
+      "settled": 1
+    }
+  ]
+}
