@@ -346,8 +346,13 @@ self.addEventListener('fetch', event => {
         // Kept under its version only while that version is kept: the server
         // answers any ?v= with the current file, so a tab still open on a
         // dropped version would otherwise have newer bytes saved as its own.
-        if (version !== null && (await keptVersions(cache)).includes(version)) {
-          await cache.put(versioned(plain, version), response.clone()).catch(() => {});
+        if (version !== null) {
+          // Retention is only needed to write a version pin. If storage
+          // cannot confirm it, skip the pin but still return the origin bytes.
+          const kept = await keptVersions(cache).catch(() => []);
+          if (kept.includes(version)) {
+            await cache.put(versioned(plain, version), response.clone()).catch(() => {});
+          }
         }
       }
       return response;

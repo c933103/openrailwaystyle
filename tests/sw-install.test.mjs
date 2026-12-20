@@ -1195,6 +1195,28 @@ test('a fully committed repeat does not rewrite cached asset bytes, but repairs 
   assert.equal(await (await worker.request(path+'?v='+version)).text(),`${version}: ${pinned}`);
 });
 
+test('a successful versioned asset survives a failed retention read without writing an unverified pin', async () => {
+  const version='metadata-unavailable', path='world.style.json';
+  const worker=startWorker({version,canvasEntry:true,beforeMatch:async key=>{
+    if (rejectMetadata && key===scope) throw Error('retention read unavailable');
+  }});
+  let rejectMetadata=false;
+  await bounded(worker.lifecycle('install'));
+  const store=worker.stores.get(`atlas-shell-${generation}`);
+  const pinned=scope+path+'?v='+version;
+  store.delete(pinned);
+  rejectMetadata=true;
+  const response=await bounded(worker.request(path+'?v='+version));
+  assert.equal(response.status,203);
+  assert.equal(await response.text(),version+': '+pinned);
+  assert.equal(store.has(pinned),false);
+  await assert.rejects(bounded(worker.lifecycle('install')),/retention read unavailable/,
+    'required shell publication must still fail closed');
+  rejectMetadata=false;
+  assert.equal((await bounded(worker.request(path+'?v='+version))).status,203);
+  assert.equal(store.has(pinned),true,'a healthy retention read permits the known pin');
+});
+
 test('warm reuse is serialized with two newer snapshots and never commits after its cached assets were pruned', async () => {
   let pause = false, pauseKey;
   let reachPause,release;
