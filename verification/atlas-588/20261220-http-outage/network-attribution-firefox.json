@@ -1,0 +1,611 @@
+{
+  "source": "075b9c0a6ea11fd0ffc519e11f4fdb55b0190a1e",
+  "browser": "144.0.2",
+  "units": [
+    {
+      "id": "pass|fixture-full.mjs?v=fixture-release|1",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 1
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 10
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 10
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 10
+    },
+    {
+      "id": "reset|fixture-full.mjs?v=fixture-release|1",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 0
+    },
+    {
+      "id": "reset|fixture-full.mjs?v=fixture-release|2",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 0
+    },
+    {
+      "id": "reset|fixture-full.mjs?v=fixture-release|3",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 0
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "error": "TypeError",
+      "originAttempts": 10
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "error": "TypeError",
+      "originAttempts": 10
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "error": "TypeError",
+      "originAttempts": 10
+    },
+    {
+      "id": "http503|fixture-full.mjs|1",
+      "status": 503,
+      "body": "temporarily unavailable",
+      "originAttempts": 1
+    },
+    {
+      "id": "http503|fixture-full.mjs|2",
+      "status": 503,
+      "body": "temporarily unavailable",
+      "originAttempts": 1
+    },
+    {
+      "id": "http503|fixture-full.mjs|3",
+      "status": 503,
+      "body": "temporarily unavailable",
+      "originAttempts": 1
+    },
+    {
+      "id": "http503|fixture-full.mjs?v=fixture-release|1",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 0
+    },
+    {
+      "id": "http503|fixture-full.mjs?v=fixture-release|2",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 0
+    },
+    {
+      "id": "http503|fixture-full.mjs?v=fixture-release|3",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 0
+    },
+    {
+      "id": "http503|fixture-full.pbf|1",
+      "status": 503,
+      "body": "temporarily unavailable",
+      "originAttempts": 1
+    },
+    {
+      "id": "http503|fixture-full.pbf|2",
+      "status": 503,
+      "body": "temporarily unavailable",
+      "originAttempts": 1
+    },
+    {
+      "id": "http503|fixture-full.pbf|3",
+      "status": 503,
+      "body": "temporarily unavailable",
+      "originAttempts": 1
+    },
+    {
+      "id": "pass|fixture-full.mjs|1",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 1
+    },
+    {
+      "id": "pass|fixture-full.mjs|2",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 1
+    },
+    {
+      "id": "pass|fixture-full.mjs|3",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 1
+    },
+    {
+      "id": "pass|fixture-full.mjs?v=fixture-release|1",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 1
+    },
+    {
+      "id": "pass|fixture-full.mjs?v=fixture-release|2",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 0
+    },
+    {
+      "id": "pass|fixture-full.mjs?v=fixture-release|3",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 0
+    },
+    {
+      "id": "pass|fixture-full.pbf|1",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 1
+    },
+    {
+      "id": "pass|fixture-full.pbf|2",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 1
+    },
+    {
+      "id": "pass|fixture-full.pbf|3",
+      "status": 200,
+      "body": "verified fixture bytes",
+      "originAttempts": 1
+    }
+  ],
+  "origin": [
+    {
+      "id": "pass|fixture-full.mjs?v=fixture-release|1",
+      "gate": "pass",
+      "path": "/atlas/fixture-full.mjs",
+      "query": "?v=fixture-release"
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.mjs|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|1",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|2",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "reset|fixture-full.pbf|3",
+      "gate": "reset",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "http503|fixture-full.mjs|1",
+      "gate": "http503",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "http503|fixture-full.mjs|2",
+      "gate": "http503",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "http503|fixture-full.mjs|3",
+      "gate": "http503",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "http503|fixture-full.pbf|1",
+      "gate": "http503",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "http503|fixture-full.pbf|2",
+      "gate": "http503",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "http503|fixture-full.pbf|3",
+      "gate": "http503",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "pass|fixture-full.mjs|1",
+      "gate": "pass",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "pass|fixture-full.mjs|2",
+      "gate": "pass",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "pass|fixture-full.mjs|3",
+      "gate": "pass",
+      "path": "/atlas/fixture-full.mjs",
+      "query": ""
+    },
+    {
+      "id": "pass|fixture-full.pbf|1",
+      "gate": "pass",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "pass|fixture-full.pbf|2",
+      "gate": "pass",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    },
+    {
+      "id": "pass|fixture-full.pbf|3",
+      "gate": "pass",
+      "path": "/atlas/fixture-full.pbf",
+      "query": ""
+    }
+  ]
+}
