@@ -127,7 +127,7 @@ async function cachedLegacyLibrary(name) {
     for (const key of names) {
       const cache = await window.caches.open(key);
       if (!await cache.match(new URL('./', import.meta.url).href)) continue;
-      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas12Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas11Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas10Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas9Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas7Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas6Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas5Target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
+      const urls = [...(name === 'maplibre-js' ? [new URL(MAPLIBRE_BACKPORT.target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas13Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas12Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas11Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas10Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas9Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas7Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas6Target, import.meta.url).href, new URL(MAPLIBRE_BACKPORT.atlas5Target, import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', import.meta.url).href, new URL('vendor/maplibre-gl-5.24.0-atlas.3.js', import.meta.url).href] : []),
         new URL(library.local, import.meta.url).href, library.url];
       for (const url of urls) {
         const response = await cache.match(url);
@@ -137,7 +137,7 @@ async function cachedLegacyLibrary(name) {
         const digest = await window.crypto.subtle.digest('SHA-256', await response.clone().arrayBuffer());
         const sha256 = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
         if (name === 'maplibre-js' && sha256 === MAPLIBRE_BACKPORT.sha256) return response;
-        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && [MAPLIBRE_BACKPORT.previousSha256,MAPLIBRE_BACKPORT.atlas4Sha256,MAPLIBRE_BACKPORT.atlas5Sha256,MAPLIBRE_BACKPORT.atlas6Sha256,MAPLIBRE_BACKPORT.atlas7Sha256,MAPLIBRE_BACKPORT.atlas9Sha256,MAPLIBRE_BACKPORT.atlas10Sha256,MAPLIBRE_BACKPORT.atlas11Sha256,MAPLIBRE_BACKPORT.atlas12Sha256].includes(sha256))) continue;
+        if (sha256 !== library.sha256 && !(name === 'maplibre-js' && [MAPLIBRE_BACKPORT.previousSha256,MAPLIBRE_BACKPORT.atlas4Sha256,MAPLIBRE_BACKPORT.atlas5Sha256,MAPLIBRE_BACKPORT.atlas6Sha256,MAPLIBRE_BACKPORT.atlas7Sha256,MAPLIBRE_BACKPORT.atlas9Sha256,MAPLIBRE_BACKPORT.atlas10Sha256,MAPLIBRE_BACKPORT.atlas11Sha256,MAPLIBRE_BACKPORT.atlas12Sha256,MAPLIBRE_BACKPORT.atlas13Sha256].includes(sha256))) continue;
         if (name === 'maplibre-js') {
           // Never execute the old distribution, even when its hash is genuine.
           const patched = await backportMapLibre524(await response.arrayBuffer(), window.crypto.subtle);
