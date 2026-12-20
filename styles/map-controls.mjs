@@ -1067,6 +1067,7 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   atlas11Target: 'vendor/maplibre-gl-5.24.0-atlas.11.js',
   atlas12Sha256: '2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c',
   atlas12Target: 'vendor/maplibre-gl-5.24.0-atlas.12.js',
+  atlas13Target: 'vendor/maplibre-gl-5.24.0-atlas.13.js',
   atlas13Sha256: 'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8',
   sha256: '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186',
   target: 'vendor/maplibre-gl-5.24.0-atlas.14.js',
