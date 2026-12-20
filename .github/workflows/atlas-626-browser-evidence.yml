@@ -1,0 +1,30 @@
+name: Atlas 626 full app touch evidence
+on:
+  push:
+    branches: [evidence/atlas-626-atlas13-full-app-20261220]
+permissions:
+  contents: read
+jobs:
+  exact-atlas13-touch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run trusted touch against first-party Atlas fixture
+        run: |
+          set -o pipefail
+          timeout 165s node verification/atlas-626/20261220-atlas13-full-app/replay.mjs . | tee atlas626-touch.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas626-touch-evidence
+          path: atlas626-touch.json
+          if-no-files-found: ignore
