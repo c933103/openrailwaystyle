@@ -1,0 +1,68 @@
+{
+  "browser": "27.2",
+  "zoom": 16,
+  "rows": [
+    {
+      "arm": "carry",
+      "width": 390,
+      "gap": 12,
+      "residualY": 2.2403776256396668e-7,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": true,
+      "retainedReads": 1,
+      "reacquire": {
+        "eastReads": 2,
+        "retainedReads": 1,
+        "finished": true,
+        "rails": [
+          32768,
+          32769
+        ]
+      }
+    },
+    {
+      "arm": "carry",
+      "width": 810,
+      "gap": 12,
+      "residualY": 2.2403776256396668e-7,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": true,
+      "retainedReads": 1,
+      "reacquire": {
+        "eastReads": 2,
+        "retainedReads": 1,
+        "finished": true,
+        "rails": [
+          32767,
+          32768,
+          32769
+        ]
+      }
+    }
+  ]
+}
