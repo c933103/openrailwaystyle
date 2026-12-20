@@ -1,0 +1,39 @@
+{
+  "pins": [
+    "eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8",
+    "3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186"
+  ],
+  "report": {
+    "seed": 108303461,
+    "baseline": 7168,
+    "candidate": 10240,
+    "activationCases": 1024,
+    "belowThresholdCases": 1024,
+    "secondContactBeforeActivation": 1024,
+    "secondContactAfterActivation": 1024,
+    "cooperativeParity": 2048,
+    "resetCases": 2048,
+    "byTolerance": {
+      "4": {
+        "baselineMisses": 1792,
+        "cases": 2560,
+        "maxPrefixErrorPx": 0
+      },
+      "5": {
+        "baselineMisses": 1792,
+        "cases": 2560,
+        "maxPrefixErrorPx": 0
+      },
+      "10": {
+        "baselineMisses": 1792,
+        "cases": 2560,
+        "maxPrefixErrorPx": 0
+      },
+      "15": {
+        "baselineMisses": 1792,
+        "cases": 2560,
+        "maxPrefixErrorPx": 0
+      }
+    }
+  }
+}

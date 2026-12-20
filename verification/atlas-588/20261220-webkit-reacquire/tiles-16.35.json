@@ -1,0 +1,274 @@
+{
+  "browser": "27.2",
+  "zoom": 16.35,
+  "rows": [
+    {
+      "arm": "stock",
+      "width": 390,
+      "gap": 12,
+      "residualY": 23.00000026036824,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "arm": "carry",
+      "width": 390,
+      "gap": 12,
+      "residualY": 3.633045082551689e-7,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": true,
+      "retainedReads": 1
+    },
+    {
+      "arm": "stock",
+      "width": 390,
+      "gap": -12,
+      "residualY": 23.00000026036824,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "arm": "carry",
+      "width": 390,
+      "gap": -12,
+      "residualY": 3.633045082551689e-7,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768,
+        32769
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "arm": "stock",
+      "width": 390,
+      "gap": -1,
+      "residualY": 23.00000026036824,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "arm": "carry",
+      "width": 390,
+      "gap": -1,
+      "residualY": 3.633045082551689e-7,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768,
+        32769
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "arm": "stock",
+      "width": 810,
+      "gap": 12,
+      "residualY": 23.00000026036824,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "arm": "carry",
+      "width": 810,
+      "gap": 12,
+      "residualY": 3.633045082551689e-7,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": true,
+      "retainedReads": 1
+    },
+    {
+      "arm": "stock",
+      "width": 810,
+      "gap": -12,
+      "residualY": 23.00000026036824,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "arm": "carry",
+      "width": 810,
+      "gap": -12,
+      "residualY": 3.633045082551689e-7,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768,
+        32769
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "arm": "stock",
+      "width": 810,
+      "gap": -1,
+      "residualY": 23.00000026036824,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "arm": "carry",
+      "width": 810,
+      "gap": -1,
+      "residualY": 3.633045082551689e-7,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768,
+        32769
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    }
+  ]
+}
