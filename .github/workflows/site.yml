@@ -829,6 +829,11 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify-deployed-reference.mjs "$PAGE_URL" styles/data/mainline-reference/manifest.json
+      - name: Verify deployed worker matches the uploaded Pages artifact
+        timeout-minutes: 6
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/verify-deployed-worker.mjs "$PAGE_URL" styles/sw.js
       - name: Verify deployed vector tile bytes
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
