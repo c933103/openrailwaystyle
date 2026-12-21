@@ -12,8 +12,14 @@ In a disposable copy of the old checkout with its pinned Node dependencies insta
 
 In `results.json` the exact old reader returns the wrong station in both orders. The candidate accepts both coherent releases; rejects mismatched bundles in both orders; retries cleanly after either a mismatch or a 503; and separates an absent tile from a failed request. A coherent viewport read needs only the same one manifest, one index and one bundle; a repeat read reuses the eligible decoded member. Raw ATB1, manual gzip and HTTP Content-Encoding (including different gzip bytes for identical ATB1) yield the same valid station, without an extra fetch. Two coherent staging runs and four failure runs verified the staged manifest behavior.
 
+## Mounted Atlas cross-check
+
+Firefox 144.0.2 and Playwright 1.57.0, headful, 960 × 640 CSS pixels, DPR 2, local renderer fixtures and no service worker. `mounted-results.json` records both exact snapshot positives and both inverted archive/manifest cases in Canvas and WebGL. In each renderer the matching station opened the correct OSM ID in the coherent cases. Both mixed cases kept the normal fallback marker selectable, and did not select either candidate station at the tested location. Canvas sampled the fallback marker pixels; WebGL queried rendered features before clicking. WebGL retried the rejected member once in each mixed case, still without accepting it. Healthy loads used one member request in both renderers.
+
+In the same disposable checkout, after building local preview assets, run the candidate copy script, copy the candidate's tile-bundles.mjs and station-world.mjs over styles/, and copy check-station-bound-mount.mjs into scripts/. Run with `ATLAS_RENDERER=canvas` and with `ATLAS_RENDERER=webgl` (headful display, compatible Firefox and Playwright; optionally set ATLAS_PLAYWRIGHT_MODULE to import the compatible package). This is synthetic mounted-site evidence, not a published- or installed-Atlas verification.
+
 ## Still open
 
 - Integrate the generator and reader in production, including cache-busting of deployed modules, trusted metadata generation, and representative bundle-size/latency and browser compatibility measurements.
-- Test an actual mixed publication with mounted WebGL and Canvas, verify fallback pixels and correct station picks, and then verify existing installed Atlas instances across cache transitions. A fresh request that sees stale HTTP/worker cache again is not guaranteed to recover; use explicit generation isolation rather than assuming a retry will fix it.
+- Verify an actual publication and existing installed Atlas instances across cache transitions. A fresh request that sees stale HTTP/worker cache again is not guaranteed to recover; use explicit generation isolation rather than assuming a retry will fix it.
 - Verify qualified durable first-party storage, no-store/eviction, old-shell reuse and fallback if the previous release is no longer available. Reject stale substitutions. Do not include upstream ORM persistence.
