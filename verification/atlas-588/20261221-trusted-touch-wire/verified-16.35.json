@@ -1,0 +1,458 @@
+{
+  "browser": "144.0.2",
+  "zoom": 16.35,
+  "old": "eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8",
+  "fixed": "3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186",
+  "rows": [
+    {
+      "initialPaint": {
+        "digest": "d2d558860ed65bd5824a33e71a658a088c6bb4e4d9ca9990ae4907e59e790135",
+        "rail": 2340
+      },
+      "finalPaint": {
+        "digest": "be5a99463600cc6c0393cb6093cbb137c807e2484044e31303ecc85615a8bb5b",
+        "rail": 2274
+      },
+      "events": [
+        [
+          "touchstart",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchend",
+          true
+        ]
+      ],
+      "arm": "stock",
+      "width": 390,
+      "gap": 12,
+      "residualY": 3.118363736120955e-7,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "initialPaint": {
+        "digest": "d2d558860ed65bd5824a33e71a658a088c6bb4e4d9ca9990ae4907e59e790135",
+        "rail": 2340
+      },
+      "finalPaint": {
+        "digest": "d2d558860ed65bd5824a33e71a658a088c6bb4e4d9ca9990ae4907e59e790135",
+        "rail": 2340
+      },
+      "events": [
+        [
+          "touchstart",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchend",
+          true
+        ]
+      ],
+      "arm": "fixed",
+      "width": 390,
+      "gap": 12,
+      "residualY": 4.6926831487326126e-7,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": true,
+      "retainedReads": 1
+    },
+    {
+      "initialPaint": {
+        "digest": "800d6bce87052dd8456fd283468ff4f027b454b0ba01d5f52a48400ed14bc2c3",
+        "rail": 2268
+      },
+      "finalPaint": {
+        "digest": "037a087ca509f627aeb473b2feb3964b49c32858f2760ccf7b31a0d9820cea77",
+        "rail": 2130
+      },
+      "events": [
+        [
+          "touchstart",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchend",
+          true
+        ]
+      ],
+      "arm": "stock",
+      "width": 390,
+      "gap": -12,
+      "residualY": 3.118363736120955e-7,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "initialPaint": {
+        "digest": "800d6bce87052dd8456fd283468ff4f027b454b0ba01d5f52a48400ed14bc2c3",
+        "rail": 2268
+      },
+      "finalPaint": {
+        "digest": "800d6bce87052dd8456fd283468ff4f027b454b0ba01d5f52a48400ed14bc2c3",
+        "rail": 2268
+      },
+      "events": [
+        [
+          "touchstart",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchend",
+          true
+        ]
+      ],
+      "arm": "fixed",
+      "width": 390,
+      "gap": -12,
+      "residualY": 4.6926831487326126e-7,
+      "firstRails": [
+        32768
+      ],
+      "railOnReturn": [
+        32768
+      ],
+      "railAfterRelease": [
+        32768,
+        32769
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "initialPaint": {
+        "digest": "33d931a6b9f53c6fd681a0d835f06673dee37179ebc530fa56ed914e4001b2e8",
+        "rail": 4860
+      },
+      "finalPaint": {
+        "digest": "31fafd1bbd02de3e23bda6efac6dbf502fcbfa94db17a7416dbb93bc98c3ca79",
+        "rail": 4794
+      },
+      "events": [
+        [
+          "touchstart",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchend",
+          true
+        ]
+      ],
+      "arm": "stock",
+      "width": 810,
+      "gap": 12,
+      "residualY": 3.118363736120955e-7,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "initialPaint": {
+        "digest": "33d931a6b9f53c6fd681a0d835f06673dee37179ebc530fa56ed914e4001b2e8",
+        "rail": 4860
+      },
+      "finalPaint": {
+        "digest": "33d931a6b9f53c6fd681a0d835f06673dee37179ebc530fa56ed914e4001b2e8",
+        "rail": 4860
+      },
+      "events": [
+        [
+          "touchstart",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchend",
+          true
+        ]
+      ],
+      "arm": "fixed",
+      "width": 810,
+      "gap": 12,
+      "residualY": 4.6926831487326126e-7,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": true,
+      "retainedReads": 1
+    },
+    {
+      "initialPaint": {
+        "digest": "5cf92a7785ca9c5b58fec448d4ddf085af98042e1272bc9b09f6175302c0bec4",
+        "rail": 4788
+      },
+      "finalPaint": {
+        "digest": "aba94cecd3bf5cd3b6288f431ac3c43373aacf5896e840dba849e07aa48eb7db",
+        "rail": 4650
+      },
+      "events": [
+        [
+          "touchstart",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchend",
+          true
+        ]
+      ],
+      "arm": "stock",
+      "width": 810,
+      "gap": -12,
+      "residualY": 3.118363736120955e-7,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768,
+        32769
+      ],
+      "residual": -23,
+      "beforeLift": -23,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    },
+    {
+      "initialPaint": {
+        "digest": "5cf92a7785ca9c5b58fec448d4ddf085af98042e1272bc9b09f6175302c0bec4",
+        "rail": 4788
+      },
+      "finalPaint": {
+        "digest": "5cf92a7785ca9c5b58fec448d4ddf085af98042e1272bc9b09f6175302c0bec4",
+        "rail": 4788
+      },
+      "events": [
+        [
+          "touchstart",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchmove",
+          true
+        ],
+        [
+          "touchend",
+          true
+        ]
+      ],
+      "arm": "fixed",
+      "width": 810,
+      "gap": -12,
+      "residualY": 4.6926831487326126e-7,
+      "firstRails": [
+        32767,
+        32768
+      ],
+      "railOnReturn": [
+        32767,
+        32768
+      ],
+      "railAfterRelease": [
+        32767,
+        32768,
+        32769
+      ],
+      "residual": 0,
+      "beforeLift": 0,
+      "eastReads": 1,
+      "staleClosed": false,
+      "retainedReads": 1
+    }
+  ]
+}
