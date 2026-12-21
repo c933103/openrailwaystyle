@@ -1,0 +1,120 @@
+{
+  "canvas": [
+    {
+      "renderer": "canvas",
+      "state": "coherent-old",
+      "id": 46101,
+      "name": "Snapshot-only railway station",
+      "manifestDigest": "5853ee51dcfd2ce7d8dd506ed01ce4383e52454fddaa645c76ac15a298f61630",
+      "servedBundleDigest": "5853ee51dcfd2ce7d8dd506ed01ce4383e52454fddaa645c76ac15a298f61630",
+      "paths": [
+        "/data/station-points/manifest.json",
+        "/data/station-points/index.json",
+        "/data/station-points/3/4/3.bundle.gz"
+      ],
+      "errors": []
+    },
+    {
+      "renderer": "canvas",
+      "state": "coherent-new",
+      "id": 46991,
+      "name": "Different snapshot railway station",
+      "manifestDigest": "7688eb2fcd74a9c59b348d075a5b03e80f662e4c0fa156ee5d3a6d9f6063a0a2",
+      "servedBundleDigest": "7688eb2fcd74a9c59b348d075a5b03e80f662e4c0fa156ee5d3a6d9f6063a0a2",
+      "paths": [
+        "/data/station-points/manifest.json",
+        "/data/station-points/index.json",
+        "/data/station-points/3/4/3.bundle.gz"
+      ],
+      "errors": []
+    },
+    {
+      "renderer": "canvas",
+      "state": "mixed-old-manifest",
+      "id": 46102,
+      "name": "Established fallback station",
+      "manifestDigest": "5853ee51dcfd2ce7d8dd506ed01ce4383e52454fddaa645c76ac15a298f61630",
+      "servedBundleDigest": "7688eb2fcd74a9c59b348d075a5b03e80f662e4c0fa156ee5d3a6d9f6063a0a2",
+      "paths": [
+        "/data/station-points/manifest.json",
+        "/data/station-points/index.json",
+        "/data/station-points/3/4/3.bundle.gz"
+      ],
+      "errors": []
+    },
+    {
+      "renderer": "canvas",
+      "state": "mixed-new-manifest",
+      "id": 46102,
+      "name": "Established fallback station",
+      "manifestDigest": "7688eb2fcd74a9c59b348d075a5b03e80f662e4c0fa156ee5d3a6d9f6063a0a2",
+      "servedBundleDigest": "5853ee51dcfd2ce7d8dd506ed01ce4383e52454fddaa645c76ac15a298f61630",
+      "paths": [
+        "/data/station-points/manifest.json",
+        "/data/station-points/index.json",
+        "/data/station-points/3/4/3.bundle.gz"
+      ],
+      "errors": []
+    }
+  ],
+  "webgl": [
+    {
+      "renderer": "webgl",
+      "state": "coherent-old",
+      "id": 46101,
+      "name": "Snapshot-only railway station",
+      "manifestDigest": "5853ee51dcfd2ce7d8dd506ed01ce4383e52454fddaa645c76ac15a298f61630",
+      "servedBundleDigest": "5853ee51dcfd2ce7d8dd506ed01ce4383e52454fddaa645c76ac15a298f61630",
+      "paths": [
+        "/data/station-points/manifest.json",
+        "/data/station-points/index.json",
+        "/data/station-points/3/4/3.bundle.gz"
+      ],
+      "errors": []
+    },
+    {
+      "renderer": "webgl",
+      "state": "coherent-new",
+      "id": 46991,
+      "name": "Different snapshot railway station",
+      "manifestDigest": "7688eb2fcd74a9c59b348d075a5b03e80f662e4c0fa156ee5d3a6d9f6063a0a2",
+      "servedBundleDigest": "7688eb2fcd74a9c59b348d075a5b03e80f662e4c0fa156ee5d3a6d9f6063a0a2",
+      "paths": [
+        "/data/station-points/manifest.json",
+        "/data/station-points/index.json",
+        "/data/station-points/3/4/3.bundle.gz"
+      ],
+      "errors": []
+    },
+    {
+      "renderer": "webgl",
+      "state": "mixed-old-manifest",
+      "id": 46102,
+      "name": "Established fallback station",
+      "manifestDigest": "5853ee51dcfd2ce7d8dd506ed01ce4383e52454fddaa645c76ac15a298f61630",
+      "servedBundleDigest": "7688eb2fcd74a9c59b348d075a5b03e80f662e4c0fa156ee5d3a6d9f6063a0a2",
+      "paths": [
+        "/data/station-points/manifest.json",
+        "/data/station-points/index.json",
+        "/data/station-points/3/4/3.bundle.gz",
+        "/data/station-points/3/4/3.bundle.gz"
+      ],
+      "errors": []
+    },
+    {
+      "renderer": "webgl",
+      "state": "mixed-new-manifest",
+      "id": 46102,
+      "name": "Established fallback station",
+      "manifestDigest": "7688eb2fcd74a9c59b348d075a5b03e80f662e4c0fa156ee5d3a6d9f6063a0a2",
+      "servedBundleDigest": "5853ee51dcfd2ce7d8dd506ed01ce4383e52454fddaa645c76ac15a298f61630",
+      "paths": [
+        "/data/station-points/manifest.json",
+        "/data/station-points/index.json",
+        "/data/station-points/3/4/3.bundle.gz",
+        "/data/station-points/3/4/3.bundle.gz"
+      ],
+      "errors": []
+    }
+  ]
+}
