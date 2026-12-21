@@ -1,0 +1,188 @@
+{
+  "key": "6/37/26",
+  "archivePath": "3/4/3.bundle.gz",
+  "archiveBytesA": 291,
+  "archiveBytesB": 292,
+  "shaA": "ee1923d403e7fd8df446851d45682ecd3022172d417fcc74b75ae5d78f74096f",
+  "shaB": "5f5f349d9059f325f567a813b6cc2fdc4b7beb5327c50d5622f9e633a590f09a",
+  "index": {
+    "zoom": 3,
+    "bundles": [
+      "4/3"
+    ]
+  },
+  "manifestA": {
+    "schema": 1,
+    "complete": true,
+    "minzoom": 3,
+    "maxzoom": 7,
+    "stations": 1,
+    "tiles": 5,
+    "bundles": 1,
+    "polar": 0,
+    "source": "OpenStreetMap",
+    "license": "ODbL-1.0",
+    "pendingRegions": 0,
+    "completedRegions": 56,
+    "tilesDigest": "dbce81a98e3b4b9d1e7c13a11e056f1849dc28f52ca724b2d1a0fb06a3acc97e"
+  },
+  "manifestB": {
+    "schema": 1,
+    "complete": true,
+    "minzoom": 3,
+    "maxzoom": 7,
+    "stations": 1,
+    "tiles": 5,
+    "bundles": 1,
+    "polar": 0,
+    "source": "OpenStreetMap",
+    "license": "ODbL-1.0",
+    "pendingRegions": 0,
+    "completedRegions": 56,
+    "tilesDigest": "d0165702e0b54854f8c01ba7f3745e7c585da90e6ef63e6b4315e50379d350fe"
+  },
+  "arms": {
+    "exactA": {
+      "prepared": true,
+      "features": [
+        {
+          "id": "node-91001",
+          "name": "Station 91001",
+          "coordinates": [
+            29.999542236328125,
+            28.00046427545307
+          ]
+        }
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "exactB": {
+      "prepared": true,
+      "features": [
+        {
+          "id": "node-92002",
+          "name": "Station 92002",
+          "coordinates": [
+            30.003662109375,
+            28.002889325708423
+          ]
+        }
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "mixedAB": {
+      "prepared": true,
+      "features": [
+        {
+          "id": "node-92002",
+          "name": "Station 92002",
+          "coordinates": [
+            30.003662109375,
+            28.002889325708423
+          ]
+        }
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "mixedBA": {
+      "prepared": true,
+      "features": [
+        {
+          "id": "node-91001",
+          "name": "Station 91001",
+          "coordinates": [
+            29.999542236328125,
+            28.00046427545307
+          ]
+        }
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "guardedAA": {
+      "prepared": true,
+      "features": [
+        {
+          "id": "node-91001",
+          "name": "Station 91001",
+          "coordinates": [
+            29.999542236328125,
+            28.00046427545307
+          ]
+        }
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "guardedBB": {
+      "prepared": true,
+      "features": [
+        {
+          "id": "node-92002",
+          "name": "Station 92002",
+          "coordinates": [
+            30.003662109375,
+            28.002889325708423
+          ]
+        }
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "guardedAB": {
+      "prepared": true,
+      "error": "Bundle does not belong to the chosen snapshot",
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "guardedBA": {
+      "prepared": true,
+      "error": "Bundle does not belong to the chosen snapshot",
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "unavailable": {
+      "prepared": true,
+      "error": "Tile bundle returned 503",
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "wrongIndex": {
+      "prepared": false,
+      "trace": [
+        "manifest.json",
+        "index.json"
+      ]
+    }
+  }
+}
