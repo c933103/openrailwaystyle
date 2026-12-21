@@ -1,0 +1,14 @@
+[
+  {
+    "mode": "webgl-zoom",
+    "intent": "Suppress only released fixture rail geometry",
+    "expected": "fixture rail paint assertion fails",
+    "observed": "page.waitForFunction: Timeout 6000ms exceeded."
+  },
+  {
+    "mode": "canvas-zoom",
+    "intent": "Suppress only released fixture rail geometry",
+    "expected": "fixture rail paint assertion fails",
+    "observed": "page.waitForFunction: Timeout 6000ms exceeded."
+  }
+]
