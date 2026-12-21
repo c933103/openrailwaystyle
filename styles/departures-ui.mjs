@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261218-ivs-preview-off';
+import {clock, trainSchedule} from './departures.mjs?v=20261220-single-touch-pan';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
