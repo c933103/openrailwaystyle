@@ -1,0 +1,160 @@
+{
+  "firefox": "144.0.2",
+  "staging": {
+    "coherent": 2,
+    "corruptRejected": 2,
+    "missingRejected": 2
+  },
+  "path": "3/4/3.bundle.gz",
+  "key": "6/37/26",
+  "wireBytes": {
+    "original": 291,
+    "repacked": 294,
+    "atb1": 1068
+  },
+  "cases": {
+    "oldAcceptsMixAB": {
+      "qualified": false,
+      "actual": [
+        "node-92002"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "oldAcceptsMixBA": {
+      "qualified": false,
+      "actual": [
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "coherentA": {
+      "qualified": true,
+      "actual": [
+        "node-91001",
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "coherentB": {
+      "qualified": true,
+      "actual": [
+        "node-92002"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "httpContentEncoding": {
+      "qualified": true,
+      "actual": [
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "repackedGzipFile": {
+      "qualified": true,
+      "actual": [
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "rawAtb1": {
+      "qualified": true,
+      "actual": [
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "mixedABRetry": {
+      "qualified": true,
+      "actual": [
+        "Station bundle does not belong to the selected release",
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "mixedBA": {
+      "qualified": true,
+      "actual": [
+        "Station bundle does not belong to the selected release"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "unavailableRetry": {
+      "qualified": true,
+      "actual": [
+        "Tile bundle returned 503",
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "absentFromIndex": {
+      "qualified": true,
+      "actual": [
+        "empty"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json"
+      ]
+    },
+    "legacyManifest": {
+      "qualified": false,
+      "actual": [
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "malformedIdentity": {
+      "prepared": false,
+      "trace": [
+        "manifest.json",
+        "index.json"
+      ]
+    }
+  }
+}
