@@ -12,7 +12,7 @@
 // Their filenames pin the library version, so cached old/new app versions
 // cannot overwrite one another's dependency bytes. Map tiles and data files
 // are not handled here.
-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}136`, KEEP_VERSIONS = 2;
+const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}137`, KEEP_VERSIONS = 2;
 const FONT_CACHE='atlas-label-fonts-v1';
 // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
 // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
@@ -24,7 +24,7 @@ const FONT_CACHE='atlas-label-fonts-v1';
 // versioned assets and verified MapLibre attribution backport.
 // Stored user settings are not touched.
 // Keep in step with loadScript in app.mjs and the stylesheet in index.html.
-const LIBRARIES = ['vendor/maplibre-gl-5.24.0-atlas.13.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js'];
+const LIBRARIES = ['vendor/maplibre-gl-5.24.0-atlas.14.js', 'vendor/maplibre-gl-5.24.0.css', 'vendor/pmtiles-4.2.1.js'];
 const LEGACY_LIBRARIES = {
   'https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css': 'ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732',
   'https://cdn.jsdelivr.net/npm/pmtiles@4.2.1/dist/pmtiles.js': 'afc49d216fd24c0a3c0ff3cd2e0c62d6cdaf062854c3dced778dcab168824f79',
@@ -32,8 +32,8 @@ const LEGACY_LIBRARIES = {
 // Historical pages use plain script tags without SRI. Their v5 API remains
 // compatible, so future requests to either old JS URL receive verified fixed
 // bytes. Do not migrate original executable JS into the replacement cache.
-const MAPLIBRE_PATCHED = new URL('vendor/maplibre-gl-5.24.0-atlas.13.js', self.registration.scope).href;
-const MAPLIBRE_PATCHED_SHA256 = 'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8';
+const MAPLIBRE_PATCHED = new URL('vendor/maplibre-gl-5.24.0-atlas.14.js', self.registration.scope).href;
+const MAPLIBRE_PATCHED_SHA256 = '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186';
 const MAPLIBRE_PREVIOUS = new URL('vendor/maplibre-gl-5.24.0-atlas.6.js', self.registration.scope).href;
 const MAPLIBRE_PREVIOUS_SHA256 = '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70';
 const MAPLIBRE_ATLAS5 = new URL('vendor/maplibre-gl-5.24.0-atlas.5.js', self.registration.scope).href;
@@ -44,7 +44,8 @@ const MAPLIBRE_ATLAS9 = new URL('vendor/maplibre-gl-5.24.0-atlas.9.js', self.reg
 const MAPLIBRE_ATLAS10 = new URL('vendor/maplibre-gl-5.24.0-atlas.10.js', self.registration.scope).href;
 const MAPLIBRE_ATLAS11 = new URL('vendor/maplibre-gl-5.24.0-atlas.11.js', self.registration.scope).href;
 const MAPLIBRE_ATLAS12 = new URL('vendor/maplibre-gl-5.24.0-atlas.12.js', self.registration.scope).href;
-const priorMapLibre = new Map([[MAPLIBRE_ATLAS12,'2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c'],[MAPLIBRE_ATLAS11,'0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d'],[MAPLIBRE_ATLAS10,'bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86'],[MAPLIBRE_ATLAS9,'222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c'],[MAPLIBRE_ATLAS7,MAPLIBRE_ATLAS7_SHA256],[MAPLIBRE_PREVIOUS,MAPLIBRE_PREVIOUS_SHA256],[MAPLIBRE_ATLAS5,MAPLIBRE_ATLAS5_SHA256]]);
+const MAPLIBRE_ATLAS13 = new URL('vendor/maplibre-gl-5.24.0-atlas.13.js', self.registration.scope).href;
+const priorMapLibre = new Map([[MAPLIBRE_ATLAS13,'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8'],[MAPLIBRE_ATLAS12,'2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c'],[MAPLIBRE_ATLAS11,'0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d'],[MAPLIBRE_ATLAS10,'bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86'],[MAPLIBRE_ATLAS9,'222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c'],[MAPLIBRE_ATLAS7,MAPLIBRE_ATLAS7_SHA256],[MAPLIBRE_PREVIOUS,MAPLIBRE_PREVIOUS_SHA256],[MAPLIBRE_ATLAS5,MAPLIBRE_ATLAS5_SHA256]]);
 const LEGACY_MAPLIBRE = new Set([
   ...priorMapLibre.keys(),
   new URL('vendor/maplibre-gl-5.24.0-atlas.4.js', self.registration.scope).href,

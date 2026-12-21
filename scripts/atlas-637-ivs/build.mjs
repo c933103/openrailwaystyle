@@ -6,7 +6,7 @@ import {atlasUnits, atlasSpan, atlasKey, atlasSections} from './clusters.mjs';
 const root = resolve(process.env.ATLAS_PROJECT || '../..');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const {restoreAtlas12} = await import(root + '/tests/fixtures/maplibre-historical.mjs');
-const current = readFileSync(root + '/styles/vendor/maplibre-gl-5.24.0-atlas.13.js', 'utf8');
+const current = readFileSync(root + '/styles/vendor/maplibre-gl-5.24.0-atlas.14.js', 'utf8');
 const source = restoreAtlas12(current).toString('utf8');
 const expected='2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c';
 export function patch(input) {
