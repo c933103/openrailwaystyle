@@ -1,0 +1,91 @@
+{
+  "firefox": "144.0.2",
+  "staging": {
+    "coherent": 2,
+    "corruptRejected": 2,
+    "missingRejected": 2
+  },
+  "path": "3/4/3.bundle.gz",
+  "key": "6/37/26",
+  "wireBytes": {
+    "original": 291,
+    "repacked": 294,
+    "atb1": 1068
+  },
+  "cases": {
+    "warmUnversionedA": {
+      "qualified": true,
+      "actual": [
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "oldReaderSilentlyReturnsCachedAForB": {
+      "qualified": false,
+      "actual": [
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json"
+      ]
+    },
+    "guardedReaderRejectsCachedAEvenAfterRetry": {
+      "qualified": true,
+      "actual": [
+        "Station bundle does not belong to the selected release",
+        "Station bundle does not belong to the selected release"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json"
+      ]
+    },
+    "releaseBPathBypassesCachedA": {
+      "qualified": true,
+      "actual": [
+        "node-92002"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "releaseBRepeatUsesCoherentCache": {
+      "qualified": true,
+      "actual": [
+        "node-92002"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json"
+      ]
+    },
+    "releaseAPathKeepsItsOwnStation": {
+      "qualified": true,
+      "actual": [
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json",
+        "3/4/3.bundle.gz"
+      ]
+    },
+    "releaseAStillValidAfterLoadingB": {
+      "qualified": true,
+      "actual": [
+        "node-91001"
+      ],
+      "trace": [
+        "manifest.json",
+        "index.json"
+      ]
+    }
+  }
+}
