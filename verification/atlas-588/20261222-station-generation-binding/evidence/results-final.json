@@ -1,0 +1,63 @@
+{
+  "controls": [
+    "latest actual successful publication selected, not run order",
+    "latest failed publication blocks fallback to older receipt",
+    "latest successful deploy without station receipt does not qualify",
+    "rerun with failed deploy masks prior good attempt",
+    "skipped rerun does not erase earlier actual publication",
+    "selected publication cannot bootstrap from missing receipt alone",
+    "receipt artifact upload step must succeed",
+    "ambiguous publication times fail closed",
+    "partial or inaccessible job list fails closed",
+    "exact latest receipt bound to run, attempt, head, digest and union of paths",
+    "expired or wrong-head artifact rejected",
+    "wrong attempt, missing, duplicate or altered artifact rejected",
+    "post-deploy redirect prevents receipt",
+    "post-deploy corrupt prevents receipt",
+    "post-deploy missing prevents receipt",
+    "wrong prior manifest cannot be retained",
+    "wrong prior receipt cannot be retained",
+    "valid exact shared byte ranges allowed",
+    "ATB1 wrong parent rejected",
+    "ATB1 negative offset rejected",
+    "ATB1 duplicate rejected",
+    "ATB1 overlap rejected",
+    "ATB1 unused bytes rejected"
+  ],
+  "actual": {
+    "staging": {
+      "A": 2496,
+      "B": 2496,
+      "Abytes": 31009017,
+      "Bbytes": 30997220
+    },
+    "retention": {
+      "addedFiles": 22,
+      "addedBytes": 30985870,
+      "before": 61997458,
+      "after": 92983328
+    },
+    "rawReadback": {
+      "current": "b33668efd0441ae9cddfcc8d8ca4ffef5aae06e0da05acb8c9ee6b44589f282a",
+      "previous": "66c21899273fd27688729cc7e981b47806bf4dd7f48467165aa8cfaea0485a45",
+      "verifiedPaths": 50,
+      "exactFile": 49,
+      "decodedTransport": 0
+    },
+    "decodedReadback": {
+      "current": "b33668efd0441ae9cddfcc8d8ca4ffef5aae06e0da05acb8c9ee6b44589f282a",
+      "previous": "66c21899273fd27688729cc7e981b47806bf4dd7f48467165aa8cfaea0485a45",
+      "verifiedPaths": 50,
+      "exactFile": 1,
+      "decodedTransport": 48
+    },
+    "firstReadback": {
+      "current": "b33668efd0441ae9cddfcc8d8ca4ffef5aae06e0da05acb8c9ee6b44589f282a",
+      "previous": null,
+      "verifiedPaths": 28,
+      "exactFile": 27,
+      "decodedTransport": 0
+    },
+    "requests": 137
+  }
+}

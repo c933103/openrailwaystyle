@@ -1,0 +1,12 @@
+✔ latest actual publication masks older valid receipt and handles skipped rerun (4.504297ms)
+✔ environment run references include old reruns; unknown or ambiguous deployment fails closed (1.802822ms)
+✔ ATB1 parent, bounds and duplicate restrictions reject bad source (0.892182ms)
+✔ legacy bootstrap, qualified A, B retaining A, exact receipt and corrupt/expired/no-receipt refusal (3144.042837ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3387.455009

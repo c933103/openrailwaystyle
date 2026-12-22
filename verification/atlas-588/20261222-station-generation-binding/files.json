@@ -1,0 +1,152 @@
+[
+  {
+    "path": ".github/workflows/site.yml",
+    "before_sha256": "fac52a994010ad288f22d6b42bad4c2f2d9a04c81748c93803b580e59c814c7e",
+    "after_sha256": "2dedfc30c850cb89a75ee36cd761675ebb21c93e4a96951f57cf349a8f3a0b22"
+  },
+  {
+    "path": "scripts/station-deployment-binding.mjs",
+    "before_sha256": null,
+    "after_sha256": "9d340ff9273ac443ac3dd885961357081fee0b0c1cbbd392d14a5b3eb3f8b1a2"
+  },
+  {
+    "path": "scripts/station-deployment.mjs",
+    "before_sha256": null,
+    "after_sha256": "1a2f9a087beae38772a53008aee74d5d8b03989e067192a58e1196da3aa7ffa4"
+  },
+  {
+    "path": "scripts/station-generation.mjs",
+    "before_sha256": null,
+    "after_sha256": "7ff72ec05ccac20d34c31993bd4574b0fd47ce59755bab2841c77435a08e5754"
+  },
+  {
+    "path": "scripts/station-legacy-readback.mjs",
+    "before_sha256": null,
+    "after_sha256": "dfec541bdd827486013e36b535debafa0a1a323cbbdc20ea94de866b81137beb"
+  },
+  {
+    "path": "scripts/station-pages-runner.mjs",
+    "before_sha256": null,
+    "after_sha256": "1233894147857e803685ebf5b51ec9346cd4bbf13d8a768644cca9540441d220"
+  },
+  {
+    "path": "scripts/station-readback.mjs",
+    "before_sha256": null,
+    "after_sha256": "8c9b07c716e37516a106b8c3238bb121fcc6f822b57dbf879d09b33eda447383"
+  },
+  {
+    "path": "scripts/station-stage.mjs",
+    "before_sha256": null,
+    "after_sha256": "cec82872e694f69ad277fb02eb460e128dbb35e06328da43975ba673022877a3"
+  },
+  {
+    "path": "styles/app.mjs",
+    "before_sha256": "3b5dfe31d5c41905917c9eb9c6f05d69c3855ac150a9554f1a2879c8169b9fdd",
+    "after_sha256": "9e23ec838323726caa727eb417e42f18164808089c7e53962129295ee23de307"
+  },
+  {
+    "path": "styles/bathymetry.mjs",
+    "before_sha256": "71173bb62014c341a054e07a52252444e063b7c28f8f0b0c44a08be714051c14",
+    "after_sha256": "c5c05c6073afbf5c3d4766c19bba2b186b73566dcefa3cdb8ae5bb3876daa3a3"
+  },
+  {
+    "path": "styles/cjk-font.mjs",
+    "before_sha256": "102bdcbf619125bdaf31479280c4acce22459067ced5468104624674d62214bc",
+    "after_sha256": "da635069a1d6c43c8b8f49da16e82c2415c54681e9d159078646f54704e7c36f"
+  },
+  {
+    "path": "styles/data-check.html",
+    "before_sha256": "89173ac27294d7423c9047f1d978f3a7f38cd3b2e7b4cda48ab79019428de7b0",
+    "after_sha256": "361995cecd4c1263e0bfc643030fe09e764561d74a2f18415817df7ce2ed2927"
+  },
+  {
+    "path": "styles/data-check.mjs",
+    "before_sha256": "7417f2b03eb45c2d768ac7fbb1b4cdeb7b1b750a802333921569a49bb9552ac1",
+    "after_sha256": "81ebf45d8b505c0ba1ab2649509c9c4a4705a6f442e24edda543b00bba502c56"
+  },
+  {
+    "path": "styles/departures-ui.mjs",
+    "before_sha256": "3be3e0fc0bd0450c3b17b5df422db59900925ab737a0691e9c50d038a874aea1",
+    "after_sha256": "ccce51ca612f0bf813c3f0dd529b5265869850f9b6ee83fd1061748e942d0e26"
+  },
+  {
+    "path": "styles/elevation.mjs",
+    "before_sha256": "13e4cc9bb8ed103288a01ffb7b4738b47d165b5ed1ab63800ce462be54063ca2",
+    "after_sha256": "9581d00cd82b1d0e220879037a6dc62b0d2a932ce690406052fa88d6055a4c56"
+  },
+  {
+    "path": "styles/energy-network.mjs",
+    "before_sha256": "301e164c31fe16b45548fea02d34a49ace4ee19469018ded5d5f664ae64602fd",
+    "after_sha256": "40d9c5c735263ba8a77627b4714c36971f885fd6f077e63f6e88b59e27ebbb4e"
+  },
+  {
+    "path": "styles/feature-inspector.mjs",
+    "before_sha256": "8899ae65ee65e07c0b024c2a4b368fa85fcd84b72befe04413ebbcc70f631e80",
+    "after_sha256": "a7f6ae2be08e5121e3f0eda4532f7444b57d246dad7f643cd6ff1ef392879fe4"
+  },
+  {
+    "path": "styles/imagery.mjs",
+    "before_sha256": "a486c863ed866aa46c5555b9f7982a72f9da33940ff9717812f59d31438fc223",
+    "after_sha256": "3442c9ea26910b12b8abc14da4b045eacbecca30b62114ec796558e28b42a361"
+  },
+  {
+    "path": "styles/index.html",
+    "before_sha256": "484bf3b880260b02d6942032e4164c689008cb13f7299340adeb8467020151e2",
+    "after_sha256": "fea23ba4f57ef4f7d9940e7c29cba1bf24ffa188c389fe4124314d8e8a69507e"
+  },
+  {
+    "path": "styles/layer-semantics.mjs",
+    "before_sha256": "ef6331fe1a683ea57712175f93f9c24146192a0f99c5d5ff3156566aef803c7b",
+    "after_sha256": "ece214d7cfe15a7b4988bfd8159381057a08bdcc63eeed342b2871871795de8c"
+  },
+  {
+    "path": "styles/legend-ui.mjs",
+    "before_sha256": "0f1781ed4b6c385610c63438b677ce8d885588a4fddc57a480ede3f780917882",
+    "after_sha256": "977e8856714cdcb8af7d888f69e9b00d20dc8bc4ef3b3c5f4f32ca76dcfe3898"
+  },
+  {
+    "path": "styles/map-model.mjs",
+    "before_sha256": "abd76cf8321cf25c18a4d299a095009b238390c71a2512f7d1134bcdb6f789c4",
+    "after_sha256": "480d72c38b7d3104def40a7f7d86dccfdfd95b3fb1ff99abc6c3a19eb8872b65"
+  },
+  {
+    "path": "styles/soviet-topo.mjs",
+    "before_sha256": "f1610cc88bb498846f9e18468ff999919f8f378d90bc3dd03aff91d77ac4073a",
+    "after_sha256": "aedfca33ff1cda8a5809d660e6d8f7f5dc55bfd1000897cb660c593d1712a257"
+  },
+  {
+    "path": "styles/station-search-reader.mjs",
+    "before_sha256": "38fcd6228d185367f85517c8e4b9aa25c75d100d3c94037234859d90b184568a",
+    "after_sha256": "61ee0db2d06b81ea1f00ed9dc800d5b927404e569663596bdb5f0fd778ea7aee"
+  },
+  {
+    "path": "styles/station-world.mjs",
+    "before_sha256": "1e7a3f7b88b9e4207be0892c742957b072f2a8ba69dfa71e5972978b4403d00e",
+    "after_sha256": "0ebdf1b4eec9a4505eb090ad9a459ac1a1e0c82696d026d858f795870ccac685"
+  },
+  {
+    "path": "styles/status-ui.mjs",
+    "before_sha256": "6afb5f040effc10d31689599add41acc9eb73cc4e7f723f68b61500f0796cef6",
+    "after_sha256": "56e4fdcebf048034707a950265aac586c9b4d839bd48be0376036f1074c03f4d"
+  },
+  {
+    "path": "styles/sw.js",
+    "before_sha256": "a15ee39677940443f36dd27e91d02ed6da2692c075c0bbefc23374a21ab050d9",
+    "after_sha256": "7c31deb09638e3aea13f7ea19133019af55e980d25d1ee61ea8de88d96f2aa92"
+  },
+  {
+    "path": "styles/terrain-3d.mjs",
+    "before_sha256": "dffd6d2f99db599dc12fcf8ed04d6c8a2e0119b081e523489e7cd533cde56a56",
+    "after_sha256": "20c5305f0eb1a01f7d56bfdd74b62de80daac7fca5cba93fe040e059efcf1d83"
+  },
+  {
+    "path": "styles/tile-bundles.mjs",
+    "before_sha256": "adf98b4e9eef3465c10a48cc7794d342cb4e2c1a694e9a0e691ff4b50430e0af",
+    "after_sha256": "a13341a89a0fb5610967572d3860339fe53d46ce0eb1a1959d094eda038802fe"
+  },
+  {
+    "path": "tests/station-release-identity.test.mjs",
+    "before_sha256": null,
+    "after_sha256": "930359b812b0283c852817af047fcf5837029f2a10ce4896006d5bae377d3968"
+  }
+]

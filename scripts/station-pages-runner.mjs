@@ -1,0 +1,104 @@
+// Candidate GitHub runner adapter. Must be qualified on hosted workflow with
+// actual deployment-status/log URL metadata before enabling production gate.
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdtemp,appendFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+import {qualifyStationSite,prepareStationPublication,certifyStationPublication} from './station-deployment.mjs';
+import {verifyLegacyStation} from './station-legacy-readback.mjs';
+const oid=/^[a-f0-9]{40}$/;
+const positive=n=>Number.isSafeInteger(n)&&n>0;
+// Use environment deployment history rather than runs sorted by creation date:
+// rerunning an old Actions run can publish after a newer run.
+export async function environmentRunIds(deployments,readStatuses,repo,serverOrigin){
+ assert(Array.isArray(deployments)&&deployments.length>0,'No Pages environment deployments');
+ const ids=new Set();
+ for(const d of deployments){
+  assert(d.environment==='github-pages'&&positive(d.id)&&oid.test(d.sha),'Invalid Pages deployment record');
+  const statuses=await readStatuses(d.id);assert(Array.isArray(statuses)&&statuses.length>0,'Missing deployment status history');
+  const found=new Set();
+  for(const s of statuses){
+   for(const value of [s.log_url,s.target_url]){
+    if(!value)continue;let url;try{url=new URL(value);}catch{continue;}
+    if(url.origin!==serverOrigin)continue;
+    const prefix='/'+repo+'/actions/runs/';
+    if(!url.pathname.startsWith(prefix))continue;
+    const match=/^(\d+)(?:\/attempts\/\d+)?(?:\/job\/\d+)?\/?$/.exec(url.pathname.slice(prefix.length));
+    if(match&&positive(Number(match[1])))found.add(Number(match[1]));
+   }
+  }
+  assert.equal(found.size,1,'Unbound or ambiguous Pages deployment '+d.id);
+  ids.add([...found][0]);
+ }
+ return [...ids];
+}
+function github(){
+ const repo=process.env.GITHUB_REPOSITORY,api=process.env.GITHUB_API_URL,token=process.env.GH_TOKEN;
+ assert(/^[\w.-]+\/[\w.-]+$/.test(repo??'')&&api&&token,'Missing trusted runner input');
+ async function get(path){
+  const res=await fetch(api+'/repos/'+repo+'/'+path,{redirect:'error',signal:AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  assert(res.ok,'GitHub API HTTP '+res.status+' for '+path);return res.json();
+ }
+ async function paginated(path,field,cap=1000){
+  const rows=[];for(let page=1;page<=Math.ceil(cap/100);page++){
+   const data=await get(path+(path.includes('?')?'&':'?')+'per_page=100&page='+page),part=field?data[field]:data;
+   assert(Array.isArray(part));rows.push(...part);
+   if(part.length<100){if(field&&Number.isSafeInteger(data.total_count))assert.equal(rows.length,data.total_count,'Incomplete API pagination');return rows;}
+  }
+  throw Error('GitHub API pagination bound reached; do not assume complete history');
+ }
+ return {repo,get,paginated};
+}
+async function main(){
+ const [mode,siteRoot,state,extra]=process.argv.slice(2);
+ if(mode==='qualify'){console.log(JSON.stringify(await qualifyStationSite(siteRoot)));return;}
+ assert(process.env.GITHUB_REF==='refs/heads/main'&&process.env.GITHUB_EVENT_NAME!=='pull_request');
+ const publication={runId:Number(process.env.GITHUB_RUN_ID),attempt:Number(process.env.GITHUB_RUN_ATTEMPT),head:process.env.GITHUB_SHA};
+ assert(positive(publication.runId)&&positive(publication.attempt)&&oid.test(publication.head));
+ if(mode==='prepare'){
+  const api=github(),serverOrigin=new URL(process.env.GITHUB_SERVER_URL).origin;
+  // First page ordered by deployment creation time. A fail-closed scan of all
+  // recent environment jobs is enough only if the newest prior publication
+  // is found; never bootstrap if no actual publication exists in this window.
+  const deployments=await api.get('deployments?environment=github-pages&per_page=20');
+  const ids=await environmentRunIds(deployments,id=>api.paginated('deployments/'+id+'/statuses',null),api.repo,serverOrigin);
+  assert(ids.includes(publication.runId),'Current environment job is not bound yet');
+  const runs=[];for(const id of ids){
+   const run=await api.get('actions/runs/'+id);
+   assert(run.path==='.github/workflows/site.yml'&&run.head_branch==='main'&&run.event!=='pull_request','Unexpected Pages publication workflow');
+   runs.push(run);
+  }
+  const readJobs=(id,attempt)=>api.paginated('actions/runs/'+id+'/attempts/'+attempt+'/jobs','jobs');
+  // Reviewed legacy blob is intentionally exact, not "any workflow missing
+  // a receipt". A future workflow edit requires a newly reviewed bootstrap.
+  const allowedLegacyWorkflowBlobs=new Set(['561dcb8181efac4961beab57dde85400746ce04b']);
+  const out=await prepareStationPublication({siteRoot,runs,readJobs,excludeRun:publication.runId,excludeAttempt:publication.attempt,allowedLegacyWorkflowBlobs,
+   legacyProof:async prior=>{
+    const file=await api.get('contents/.github/workflows/site.yml?ref='+prior.head);
+    return verifyLegacyStation({root:new URL('data/station-points/',new URL(extra)),publication:prior,workflowBlob:file.sha,allowedLegacyWorkflowBlobs});
+   },
+   fetchArtifact:async(prior,name)=>{
+    const artifacts=await api.paginated('actions/runs/'+prior.runId+'/artifacts','artifacts');
+    const matches=artifacts.filter(a=>a.name===name&&a.expired===false);
+    assert.equal(matches.length,1,'No exact prior receipt artifact');
+    const dir=await mkdtemp(join(tmpdir(),'station-receipt-'));
+    // gh receives an exact name and run id, not arbitrary artifact contents.
+    // No files in the artifact are executed; module verifies exact receipt and
+    // all station members before use.
+    execFileSync('gh',['run','download',String(prior.runId),'--repo',api.repo,'--name',name,'--dir',dir],{stdio:'inherit',timeout:180000});
+    return {artifacts,bytes:await readFile(join(dir,'receipt.json')),root:join(dir,'station')};
+   }});
+  await writeFile(state,JSON.stringify(out)+'\n',{flag:'wx'});console.log('Prepared exact station generation',out.current.manifestSHA256,'previous',out.previous?.manifestSHA256??'legacy bootstrap','bytes',out.siteBytes);return;
+ }
+ if(mode==='certify'){
+  const prepared=JSON.parse(await readFile(state,'utf8')),archiveRoot=process.env.STATION_RECEIPT_DIR;
+  assert(archiveRoot);
+  const result=await certifyStationPublication({siteRoot,baseURL:new URL('data/station-points/',new URL(extra)),prepared,publication,archiveRoot,attempts:6});
+  await appendFile(process.env.GITHUB_OUTPUT,`digest=${result.digest}\nname=${result.name}\n`);
+  console.log(JSON.stringify(result.readback));return;
+ }
+ throw Error('Usage: station-pages-runner.mjs qualify SITE | prepare SITE STATE SITE_URL | certify SITE STATE SITE_URL');
+}
+if(import.meta.url===pathToFileURL(process.argv[1]||'').href)await main();

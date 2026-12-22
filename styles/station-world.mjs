@@ -2,10 +2,10 @@
 // snapshot. Incomplete or missing acquisition never changes live station layers.
 // Source: station-points-data, built by station-overview.mjs and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {createBundleReader} from './tile-bundles.mjs?v=20261220-single-touch-pan';
-import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261220-single-touch-pan';
-import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261220-single-touch-pan';
-export {nextStationGrowth} from './map-model.mjs?v=20261220-single-touch-pan';
+import {createBundleReader} from './tile-bundles.mjs?v=20261222-station-release-identity';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261222-station-release-identity';
+import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261222-station-release-identity';
+export {nextStationGrowth} from './map-model.mjs?v=20261222-station-release-identity';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';
@@ -132,32 +132,56 @@ export async function prepareWorldStationOverlay({
 }={}) {
   if (!(root instanceof URL) || root.protocol !== 'https:' && root.protocol !== 'http:')
     throw new Error('World station root must be a local absolute HTTP(S) URL');
-  const json = async name => {
+  const hex64 = /^[a-f0-9]{64}$/;
+  const digest = async bytes=>Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),
+    x=>x.toString(16).padStart(2,'0')).join('');
+  const json = async (name,expected) => {
     const response=await fetcher(new URL(name,root),{signal,redirect:'error'});
     if(!response.ok)return null;
     // First-party generated assets only; keep the metadata bounded.
     const declared=Number(response.headers?.get?.('content-length'));
     if(Number.isFinite(declared)&&declared>65536)throw new Error('Station metadata oversized');
-    const value=await response.text();
-    if(value.length>65536)throw new Error('Station metadata oversized');
-    return JSON.parse(value);
+    const bytes=await response.arrayBuffer();
+    if(bytes.byteLength>65536)throw new Error('Station metadata oversized');
+    if(expected && await digest(bytes)!==expected)
+      throw new Error('Station index does not belong to the selected release');
+    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
   };
-  let manifest,index;
+  let manifest,index,bundleIdentity;
   try {
     manifest=await json('manifest.json');
     if(!manifestValid(manifest))return null;
-    index=await json('index.json');
+    const id=manifest.memberIdentity;
+    // Keep the established member-map version while extending the index path.
+    // A present but malformed extension must not fall back to mutable URLs.
+    const immutable=id?.version===2 || (id?.version===1 && Object.hasOwn(id,'sha256Index'));
+    if(Object.hasOwn(manifest,'memberIdentity') && (
+      (id?.version!==1 && !immutable) || !globalThis.crypto?.subtle
+      || (immutable && (typeof id.sha256Index!=='string' || !hex64.test(id.sha256Index)))))
+      throw new Error('Invalid station metadata identity');
+    index=immutable ? await json(`indexes/${id.sha256Index}.json`,id.sha256Index)
+      : await json('index.json');
     if(!validWorldStationSnapshot(manifest,index)) {
       logger.warn?.('Station snapshot has no valid complete tile index; retaining existing markers');
       return null;
+    }
+    if (Object.hasOwn(manifest,'memberIdentity')) {
+      const digests=id.sha256Atb1;
+      if (!digests || typeof digests!=='object' || Array.isArray(digests)
+        || Object.keys(digests).length!==index.bundles.length
+        || !index.bundles.every(key=>Object.hasOwn(digests,key)
+          && typeof digests[key]==='string' && /^[a-f0-9]{64}$/.test(digests[key])))
+        throw new Error('Invalid station bundle identity');
+      bundleIdentity=new Map(index.bundles.map(key=>['3/'+key,{expected:digests[key],digest,immutable}]));
     }
   } catch(error) {
     if(error?.name!=='AbortError')logger.warn?.('Worldwide station snapshot not usable:',error.message);
     return null;
   }
-  const reader=createBundleReader({root,fetcher,keep:16,validatedBundleIndex:index});
+  const reader=createBundleReader({root,fetcher,keep:16,validatedBundleIndex:index,bundleIdentity});
   return {
     manifest,
+    memberIdentityVerifiedOnRead:Boolean(bundleIdentity),
     // Only the station snapshots that passed the complete index check can
     // register a protocol. Never translate a network error into fake data.
     register(maplibregl) {

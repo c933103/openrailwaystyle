@@ -67,7 +67,7 @@ const gunzip = async data => {
 // them, so a bundle request is not cancelled with one tile's request; the
 // last `keep` bundles stay decoded. A failed index or bundle is fetched
 // again by the next tile that needs it.
-export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex}) {
+export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex, bundleIdentity}) {
   let index=validatedBundleIndex
     ? Promise.resolve({zoom:validatedBundleIndex.zoom,bundles:new Set(validatedBundleIndex.bundles)})
     : undefined;
@@ -86,9 +86,16 @@ export function createBundleReader({root, fetcher = fetch, keep = 24, decompress
       bundles.delete(key); bundles.set(key, pending);
       return pending;
     }
-    const pending = fetcher(url(`${key}.bundle.gz`)).then(async response => {
+    const identity = bundleIdentity?.get(key);
+    const memberPath = identity?.immutable ? `members/${identity.expected}/${key}.bundle.gz` : `${key}.bundle.gz`;
+    const location = new URL(memberPath, root);
+    if (identity && !identity.immutable) location.searchParams.set('atb1', identity.expected);
+    const pending = fetcher(location.href).then(async response => {
       if (!response.ok) throw new Error(`Tile bundle returned ${response.status}`);
-      return decodeBundle(await decompress(await response.arrayBuffer()));
+      const bytes = await decompress(await response.arrayBuffer());
+      if (identity && await identity.digest(bytes) !== identity.expected)
+        throw new Error('Station bundle does not belong to the selected release');
+      return decodeBundle(bytes);
     });
     pending.catch(() => { if (bundles.get(key) === pending) bundles.delete(key); });
     bundles.set(key, pending);
