@@ -1,0 +1,466 @@
+{
+  "description": "Actual GitHub receipts read through supported connector; synthetic publication decisions created separately",
+  "exactSource": "6de91b71beba7cce5240ed04e25cb4f5f73d5bc7",
+  "actualReceipts": [
+    {
+      "id": 50800236233,
+      "event": "workflow_dispatch",
+      "run_attempt": 1,
+      "head_branch": "main",
+      "updated_at": "2026-12-21T13:09:27Z",
+      "head_sha": "6de91b71beba7cce5240ed04e25cb4f5f73d5bc7",
+      "job_id": 156790452996,
+      "name": "deploy",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Deploy to GitHub Pages",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Verify published Atlas in Firefox without WebGL",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Verify published map with local railway fixture",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Retain verified extract generation ",
+          "conclusion": "skipped",
+          "started_at": null
+        }
+      ]
+    },
+    {
+      "id": 50729912451,
+      "event": "workflow_dispatch",
+      "run_attempt": 1,
+      "head_branch": "main",
+      "updated_at": "2026-12-21T05:31:21Z",
+      "head_sha": "6de91b71beba7cce5240ed04e25cb4f5f73d5bc7",
+      "job_id": 156554730035,
+      "name": "deploy",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Deploy to GitHub Pages",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Verify published Atlas in Firefox without WebGL",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Verify published map with local railway fixture",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Retain verified extract generation ",
+          "conclusion": "skipped",
+          "started_at": null
+        }
+      ]
+    },
+    {
+      "id": 50728971244,
+      "event": "push",
+      "run_attempt": 1,
+      "head_branch": "main",
+      "updated_at": "2026-12-21T04:53:13Z",
+      "head_sha": "6de91b71beba7cce5240ed04e25cb4f5f73d5bc7",
+      "job_id": 156540716542,
+      "name": "deploy",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Deploy to GitHub Pages",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Verify published Atlas in Firefox without WebGL",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Verify published map with local railway fixture",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Retain verified extract generation ",
+          "conclusion": "skipped",
+          "started_at": null
+        }
+      ]
+    },
+    {
+      "id": 50698960076,
+      "event": "workflow_dispatch",
+      "run_attempt": 1,
+      "head_branch": "main",
+      "updated_at": "2026-12-21T01:33:35Z",
+      "head_sha": "de16020a3d29daf8eb39d981a4e113c99382a577",
+      "job_id": 156468942027,
+      "name": "deploy",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Deploy to GitHub Pages",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Verify published Atlas in Firefox without WebGL",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Verify published map with local railway fixture",
+          "conclusion": "success",
+          "started_at": null
+        },
+        {
+          "name": "Retain verified extract generation ",
+          "conclusion": "skipped",
+          "started_at": null
+        }
+      ]
+    }
+  ],
+  "actualUnchangedExtractHandoffResult": null,
+  "validatedStagingSizes": [
+    {
+      "job": 156772435446,
+      "size": "688.9",
+      "station": "Verified station snapshot 193469 points 26 bundles 31009017 bytes"
+    },
+    {
+      "job": 156790452996
+    },
+    {
+      "job": 156545345167,
+      "size": "688.5",
+      "station": "Verified station snapshot 193469 points 26 bundles 31009017 bytes"
+    },
+    {
+      "job": 156538353510,
+      "size": "688.0",
+      "station": "Verified station snapshot 193469 points 26 bundles 31009017 bytes"
+    },
+    {
+      "job": 156459457603,
+      "size": "688.0",
+      "station": "Verified station snapshot 193469 points 26 bundles 31009017 bytes"
+    }
+  ],
+  "currentWarningMarginEstimateMiB": 1.9881483078003157,
+  "prototype": "function stationPredecessor(orderedAttempts, candidate, readback, budget) {\n  const d = orderedAttempts.find(x => x.publication !== 'skipped' && x.publication !== 'not-started');\n  if (!d || !readback || readback.attempt !== d.id || !readback.bound)\n    return { reason: 'unverified-served-generation' };\n  const keep = readback.current === candidate ? readback.priorDistinct : readback.current;\n  if (!keep || keep === candidate) return { retain: null };\n  if (!budget || budget.generation !== keep || !budget.complete)\n    return { reason: 'missing-predecessor-bytes' };\n  if (!budget.fits) return { reason: 'package-too-large' };\n  return { retain: keep };\n}",
+  "controls": [
+    {
+      "name": "skipped newer deploy does not supplant A",
+      "inputs": [
+        [
+          {
+            "id": 2,
+            "publication": "skipped"
+          },
+          {
+            "id": 1,
+            "publication": "success"
+          }
+        ],
+        "C",
+        {
+          "attempt": 1,
+          "current": "A",
+          "priorDistinct": null,
+          "bound": true
+        },
+        {
+          "generation": "A",
+          "complete": true,
+          "fits": true
+        }
+      ],
+      "expected": {
+        "retain": "A"
+      },
+      "actual": {
+        "retain": "A"
+      }
+    },
+    {
+      "name": "newest attempt lacking readback cannot fall back to A",
+      "inputs": [
+        [
+          {
+            "id": 2,
+            "publication": "success"
+          },
+          {
+            "id": 1,
+            "publication": "success"
+          }
+        ],
+        "C",
+        {
+          "attempt": 1,
+          "current": "A",
+          "priorDistinct": null,
+          "bound": true
+        },
+        {
+          "generation": "A",
+          "complete": true,
+          "fits": true
+        }
+      ],
+      "expected": {
+        "reason": "unverified-served-generation"
+      },
+      "actual": {
+        "reason": "unverified-served-generation"
+      }
+    },
+    {
+      "name": "red deploy/readback attempt could have served B",
+      "inputs": [
+        [
+          {
+            "id": 2,
+            "publication": "failed"
+          },
+          {
+            "id": 1,
+            "publication": "success"
+          }
+        ],
+        "C",
+        {
+          "attempt": 1,
+          "current": "A",
+          "priorDistinct": null,
+          "bound": true
+        },
+        {
+          "generation": "A",
+          "complete": true,
+          "fits": true
+        }
+      ],
+      "expected": {
+        "reason": "unverified-served-generation"
+      },
+      "actual": {
+        "reason": "unverified-served-generation"
+      }
+    },
+    {
+      "name": "independent bound readback reconciles red B",
+      "inputs": [
+        [
+          {
+            "id": 2,
+            "publication": "failed"
+          },
+          {
+            "id": 1,
+            "publication": "success"
+          }
+        ],
+        "C",
+        {
+          "attempt": 2,
+          "current": "B",
+          "priorDistinct": "A",
+          "bound": true
+        },
+        {
+          "generation": "B",
+          "complete": true,
+          "fits": true
+        }
+      ],
+      "expected": {
+        "retain": "B"
+      },
+      "actual": {
+        "retain": "B"
+      }
+    },
+    {
+      "name": "byte-identical republish does not rotate prior distinct",
+      "inputs": [
+        [
+          {
+            "id": 2,
+            "publication": "success"
+          },
+          {
+            "id": 1,
+            "publication": "success"
+          }
+        ],
+        "B",
+        {
+          "attempt": 2,
+          "current": "B",
+          "priorDistinct": "A",
+          "bound": true
+        },
+        {
+          "generation": "A",
+          "complete": true,
+          "fits": true
+        }
+      ],
+      "expected": {
+        "retain": "A"
+      },
+      "actual": {
+        "retain": "A"
+      }
+    },
+    {
+      "name": "candidate retains B rather than B predecessor A",
+      "inputs": [
+        [
+          {
+            "id": 2,
+            "publication": "success"
+          },
+          {
+            "id": 1,
+            "publication": "success"
+          }
+        ],
+        "C",
+        {
+          "attempt": 2,
+          "current": "B",
+          "priorDistinct": "A",
+          "bound": true
+        },
+        {
+          "generation": "B",
+          "complete": true,
+          "fits": true
+        }
+      ],
+      "expected": {
+        "retain": "B"
+      },
+      "actual": {
+        "retain": "B"
+      }
+    },
+    {
+      "name": "receipt without binding does not count",
+      "inputs": [
+        [
+          {
+            "id": 2,
+            "publication": "success"
+          },
+          {
+            "id": 1,
+            "publication": "success"
+          }
+        ],
+        "C",
+        {
+          "attempt": 2,
+          "current": "B",
+          "priorDistinct": "A",
+          "bound": false
+        },
+        {
+          "generation": "B",
+          "complete": true,
+          "fits": true
+        }
+      ],
+      "expected": {
+        "reason": "unverified-served-generation"
+      },
+      "actual": {
+        "reason": "unverified-served-generation"
+      }
+    },
+    {
+      "name": "missing retained files blocks staging",
+      "inputs": [
+        [
+          {
+            "id": 2,
+            "publication": "success"
+          },
+          {
+            "id": 1,
+            "publication": "success"
+          }
+        ],
+        "C",
+        {
+          "attempt": 2,
+          "current": "B",
+          "priorDistinct": "A",
+          "bound": true
+        },
+        {
+          "generation": "B",
+          "complete": false,
+          "fits": true
+        }
+      ],
+      "expected": {
+        "reason": "missing-predecessor-bytes"
+      },
+      "actual": {
+        "reason": "missing-predecessor-bytes"
+      }
+    },
+    {
+      "name": "oversize final payload blocks staging",
+      "inputs": [
+        [
+          {
+            "id": 2,
+            "publication": "success"
+          },
+          {
+            "id": 1,
+            "publication": "success"
+          }
+        ],
+        "C",
+        {
+          "attempt": 2,
+          "current": "B",
+          "priorDistinct": "A",
+          "bound": true
+        },
+        {
+          "generation": "B",
+          "complete": true,
+          "fits": false
+        }
+      ],
+      "expected": {
+        "reason": "package-too-large"
+      },
+      "actual": {
+        "reason": "package-too-large"
+      }
+    }
+  ],
+  "limitations": "Connector did not provide deploy step timestamp values; exact existing function fell back to each run updated time. Adjacent runs are hours apart. Not evidence of absent live assets, final Pages package or browser behavior. Live manifest request unavailable from web lookup. No deploy or workflow action."
+}
