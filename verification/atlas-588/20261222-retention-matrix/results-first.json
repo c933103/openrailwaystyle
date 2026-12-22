@@ -1,0 +1,43 @@
+{
+  "fixture": true,
+  "scenario": "full-to-split",
+  "manifestA": "e06a6afd25fbc53ed07fda0b094295e656ebc5753fd4f545bc7ace9f225cbadd",
+  "manifestB": "b33668efd0441ae9cddfcc8d8ca4ffef5aae06e0da05acb8c9ee6b44589f282a",
+  "stationCurrentBytes": 62018943,
+  "stationPreviousBytes": 30997399,
+  "baseMutableBytes": 31011856,
+  "estimatedBaseline": 722364006,
+  "report": {
+    "addedFiles": 22,
+    "addedBytes": 30974073,
+    "before": 784386787,
+    "after": 815360860,
+    "verdict": "warn"
+  },
+  "repeatAdded": 0,
+  "oldMatch": 2496,
+  "newMatch": 2496,
+  "oldAbsent": 6370,
+  "newAbsent": 6370,
+  "knownChanged": 609,
+  "stockOriginal": 12,
+  "stockChangedToNew": 597,
+  "stockOther": 0,
+  "stationTarBytes": 124272640,
+  "stationTarSHA256": "b1ef9221143b608e6e8c48f0916b8eb443fe2445af57d58228595dc74d5c156e",
+  "checks": [
+    "wrong prior deploy manifest binding",
+    "prior receipt missing one file",
+    "prior receipt encoded-byte digest mismatch",
+    "whole-site budget preflight",
+    "encoded bytes change while decoded identity stays equal",
+    "corrupt actual previous member",
+    "missing actual previous member",
+    "symlink previous member",
+    "successful previous-generation retention",
+    "same receipt repeat idempotent",
+    "exact stock reader fails to retain generation; pinned full-only candidate succeeds",
+    "actual identity-aware B reader open before A publication; all populated and absent tile checks for both",
+    "actual station-subtree tar extraction independently verifies both receipts"
+  ]
+}
