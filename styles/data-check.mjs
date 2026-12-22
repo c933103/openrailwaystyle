@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261220-single-touch-pan';
+import {SEARCH_API} from './map-model.mjs?v=20261223-mainline-demand';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
