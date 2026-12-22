@@ -1,0 +1,52 @@
+[
+  {
+    "check": "check-bathymetry-browser.mjs",
+    "code": 0,
+    "seconds": 48.5
+  },
+  {
+    "check": "check-terrain-deadlines-browser.mjs",
+    "code": 0,
+    "seconds": 58.2
+  },
+  {
+    "check": "check-terrain-3d-browser.mjs",
+    "code": 0,
+    "seconds": 27.4
+  },
+  {
+    "check": "check-terrain-native-browser.mjs",
+    "code": 0,
+    "seconds": 27.3
+  },
+  {
+    "check": "check-globe-browser.mjs",
+    "code": 0,
+    "seconds": 29.9
+  },
+  {
+    "check": "check-polar-browser.mjs",
+    "code": 0,
+    "seconds": 54.7
+  },
+  {
+    "check": "check-polar-parity-browser.mjs",
+    "code": 0,
+    "seconds": 74.4
+  },
+  {
+    "check": "check-polar-depth-browser.mjs",
+    "code": 1,
+    "seconds": 75.8
+  },
+  {
+    "check": "check-imagery-browser.mjs",
+    "code": 0,
+    "seconds": 41.1
+  },
+  {
+    "check": "check-public-soviet-browser.mjs",
+    "code": 0,
+    "seconds": 2.2
+  }
+]
