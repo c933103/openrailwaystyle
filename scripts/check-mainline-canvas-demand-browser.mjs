@@ -1,4 +1,4 @@
-const {firefox}=await import(process.env.PLAYWRIGHT_MODULE??'playwright');
+import {launchBrowser} from './browser.mjs';
 import {createServer} from 'node:http';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -66,7 +66,7 @@ async function jump(page,lng,expected){
  return settle(page,expected,before);
 }
 try{
- console.log("launching");browser=await firefox.launch({...(process.env.FIREFOX_EXECUTABLE?{executablePath:process.env.FIREFOX_EXECUTABLE}:{}),headless:true,timeout:25000,firefoxUserPrefs:{'webgl.disabled':true}});
+ console.log("launching");browser=await launchBrowser({engine:'firefox',...(process.env.FIREFOX_EXECUTABLE?{executablePath:process.env.FIREFOX_EXECUTABLE}:{}),timeout:25000,firefoxUserPrefs:{'webgl.disabled':true}});
  results.browser=browser.version();console.log("Launched",results.browser);const ctx=await browser.newContext({viewport:{width:640,height:450},deviceScaleFactor:1,serviceWorkers:'block'});
  await ctx.route('**/*',r=>r.request().url().startsWith(url+'/')?r.continue():r.abort());
  for(const arm of ['old','new']){
