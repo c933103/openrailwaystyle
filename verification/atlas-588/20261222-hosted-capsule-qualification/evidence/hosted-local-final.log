@@ -1,0 +1,30 @@
+✔ exact PR artifact metadata and fresh independently downloaded byte/readback fixture qualify without pretending Pages deployment (183.003796ms)
+✔ failed-job-only rerun uses explicitly recorded original producer attempt rather than guessing current attempt (86.600697ms)
+✔ wrong upload receipt digest, actual branch, or artifact creation after upload fails before downloading (33.351633ms)
+✔ incomplete marker and wrong source job reject before artifact lookup (38.708269ms)
+✔ a fresh restored capsule with mutated member is rejected even if artifact metadata is perfect (65.233138ms)
+✔ production and PR retain distinct branch requirements and exact upload time bounds (29.404579ms)
+✔ read-only live legacy probe confirms exact reviewed workflow, current and final index/manifest, and unchanged publication window (5.803468ms)
+✔ legacy probe refuses a concurrent publication even with exactly unchanged manifest/index/body (1.739912ms)
+✔ unreviewed workflow and already-identity-aware publication do not read or mislabel legacy data (0.871093ms)
+✔ postdeploy failure recovers latest exact capsule, verifies current plus old union, retains only latest current (121.85867ms)
+✔ decode transport and missing retained predecessor are handled without accepting an incomplete union (57.512995ms)
+✔ wrong live current or concurrent manifest switch must fail (43.649627ms)
+✔ wrong artifact, expired, duplicate, wrong head, wrong time, corrupted capsule and archive fail closed (46.519848ms)
+✔ failed deploy, skipped upload, out-of-order step, and newer attempt without capsule cannot recover older one (49.552895ms)
+✔ a valid receipt still has priority and a receipt failure never silently tries a capsule (51.747127ms)
+✔ staging refuses changed retained bytes before page upload (54.28309ms)
+✔ environment status binds exact job ID and SHA, including two reruns of one run (3.248081ms)
+✔ metadata-only probe selects a successful deploy step even where whole job failed (0.590497ms)
+✔ latest actual publication masks older valid receipt and handles skipped rerun (2.562573ms)
+✔ environment run references include old reruns; unknown or ambiguous deployment fails closed (2.232073ms)
+✔ ATB1 parent, bounds and duplicate restrictions reject bad source (1.100294ms)
+✔ legacy bootstrap, qualified A, B retaining A, exact receipt and corrupt/expired/no-receipt refusal (3179.609584ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3385.32774
