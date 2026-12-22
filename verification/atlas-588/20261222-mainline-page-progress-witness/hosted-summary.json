@@ -1,0 +1,41 @@
+{
+  "counts": {
+    "desktop": 280,
+    "android": 280,
+    "safari": 75
+  },
+  "lastCompleted": {
+    "profile": "safari",
+    "projection": "mercator",
+    "name": "France–Paris",
+    "zoom": 5,
+    "cameraZoom": 5,
+    "latencyMs": 453,
+    "ids": [
+      "chain-2abc68ccf7c01",
+      "chain-44ba2ee6f2fe0",
+      "chain-f743a59abf8b8",
+      "chain-ed65ecd2290d8",
+      "chain-ba603c3bf8d86",
+      "chain-86699faf70122",
+      "chain-936a0930f78ae",
+      "chain-955220e8b9a4b",
+      "chain-87dbe689e8555",
+      "chain-a557f273dfe3c",
+      "chain-7c6d6a7df72a9",
+      "chain-26f2bafa75238",
+      "chain-29a57fddc4ed4",
+      "chain-15c4dab3ead28",
+      "chain-061b5fd960fe6",
+      "chain-356fab07a62d1"
+    ],
+    "painted": 5,
+    "at": "2026-12-22T19:12:52.719Z"
+  },
+  "failure": [
+    "2026-12-22T19:13:37.7305247Z MAINLINE_CAPTURE_FAILURE failure/snapshot capture exceeded 5000 ms",
+    "2026-12-22T19:13:37.7307111Z MAINLINE_PROFILE_FAILURE safari Error: source readiness {\"phase\":\"source readiness\",\"profile\":\"safari\",\"projection\":\"mercator\",\"name\":\"France–Paris\",\"zoom\":6} exceeded 35000 ms",
+    "2026-12-22T19:13:42.7331854Z MAINLINE_CAPTURE_FAILURE failure/snapshot capture exceeded 5000 ms",
+    "2026-12-22T19:13:47.7425732Z MAINLINE_CLEANUP_FAILURE browser close exceeded 5000 ms"
+  ]
+}
