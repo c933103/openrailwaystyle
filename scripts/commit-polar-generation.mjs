@@ -3,6 +3,8 @@ import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
+import {summarizePolarOsm} from './polar-osm.mjs';
 import {POLAR_CAPS} from './polar-publication.mjs';
 import {stagePolarPages} from './polar-pages.mjs';
 
@@ -53,14 +55,24 @@ export async function commitPolarGeneration(repo, base, source, builder, log, en
         await writeFile(join(target,name), raw);
       }
     }
+    // The builder leaves this receipt beside the output, never in the tree.
+    // Recompute freshness and bind every indexed file to this exact attempt.
+    const receipt = JSON.parse(await readFile(join(source,'..','polar-osm.json'),'utf8'));
+    const days = Number(env.POLAR_OSM_MAX_AGE_DAYS || 28);
+    const osm = summarizePolarOsm(receipt.inputs, days);
+    if (receipt.days !== days || !isDeepStrictEqual(receipt.files, staged.files) ||
+        Object.entries(osm).some(([key,value]) => receipt[key] !== value)) {
+      throw new Error('Polar OSM evidence does not match the candidate');
+    }
     git('read-tree','--empty');
     git('--work-tree=' + temp,'add','-f','--',target);
     const tree = git('write-tree');
-    if (tree === git('rev-parse',base+'^{tree}')) return {changed:false, commit:base, tree};
+    if (tree === git('rev-parse',base+'^{tree}')) return {changed:false, commit:base, tree, osm};
     const commit = git('commit-tree',tree,'-p',base,
       '-m','Publish complete independent polar caps',
-      '-m','Builder commit: ' + builder + '\nBoth caps verified. No stale-source fallback was used.');
-    return {changed:true,commit,tree};
+      '-m','Builder commit: ' + builder + '\nBoth caps verified. No stale-source fallback was used.\n' +
+      'Polar OSM: ' + JSON.stringify(osm) + '\n' + JSON.stringify(receipt.inputs));
+    return {changed:true,commit,tree,osm};
   } finally { await rm(temp,{recursive:true,force:true}); }
 }
 

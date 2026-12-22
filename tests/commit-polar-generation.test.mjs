@@ -6,6 +6,8 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {POLAR_CAPS, polarFiles} from '../scripts/polar-publication.mjs';
+import {polarDigests} from '../scripts/polar-pages.mjs';
+import {summarizePolarOsm} from '../scripts/polar-osm.mjs';
 import {commitPolarGeneration} from '../scripts/commit-polar-generation.mjs';
 
 async function pair(path, name, satellite) {
@@ -18,6 +20,13 @@ async function pair(path, name, satellite) {
         file.endsWith('.jpg') ? satellite : name);
     }
   }
+}
+
+async function evidence(path) {
+  const inputs = POLAR_CAPS.flatMap(cap => [null,-180,-90,0,90].map(west =>
+    ({cap, west, disposition:'download', timestamp_osm_base:new Date(Date.now()-60000).toISOString()})));
+  const files = await polarDigests(path);
+  await writeFile(join(path,'..','polar-osm.json'), JSON.stringify({days:28, inputs, ...summarizePolarOsm(inputs,28), files}));
 }
 
 async function fixture(t, {satellite='immutable', replacementSatellite=satellite}={}) {
@@ -37,6 +46,7 @@ async function fixture(t, {satellite='immutable', replacementSatellite=satellite
   await pair(candidate, 'candidate', replacementSatellite);
   await writeFile(join(candidate,'untracked.txt'), 'not an index asset');
   await writeFile(log,'Source queries or valid fresh cache only.\n');
+  await evidence(candidate);
   return {repo,candidate,log,base,git,env};
 }
 
@@ -55,6 +65,7 @@ test('a complete candidate creates an isolated one-commit fast-forward with both
 
 test('identical data leaves the prior commit intact', async t => {
   const {repo,log,base,env} = await fixture(t);
+  await evidence(join(repo,'polar'));
   const r=await commitPolarGeneration(repo,base,join(repo,'polar'),base,log,env);
   assert.equal(r.changed,false);
   assert.equal(r.commit,base);
@@ -78,8 +89,18 @@ test('a stale candidate cannot overwrite a newer publication in an ordinary push
   git('push',remote,base+':refs/heads/polar-data');
   const older=await commitPolarGeneration(repo,base,candidate,base,log,env);
   await writeFile(join(candidate,'north-relief.png'),'newer north');
+  await evidence(candidate);
   const newer=await commitPolarGeneration(repo,base,candidate,base,log,env);
   git('push',remote,newer.commit+':refs/heads/polar-data');
   assert.throws(() => git('push',remote,older.commit+':refs/heads/polar-data'), /non-fast-forward/);
   assert.equal(git('ls-remote',remote,'refs/heads/polar-data').split('\t')[0],newer.commit);
+});
+
+test('a clean log cannot substitute for matching source evidence', async t => {
+  const {repo,candidate,base,log,git,env}=await fixture(t);
+  await writeFile(join(candidate,'north-features.json'), 'different generation');
+  await assert.rejects(commitPolarGeneration(repo,base,candidate,base,log,env), /evidence does not match/);
+  await rm(join(candidate,'..','polar-osm.json'));
+  await assert.rejects(commitPolarGeneration(repo,base,candidate,base,log,env), {code:'ENOENT'});
+  assert.equal(git('rev-parse','HEAD'),base);
 });
