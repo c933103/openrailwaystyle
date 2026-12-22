@@ -1,0 +1,39 @@
+name: One-time manual polar release request for PR 661
+on:
+  push:
+    branches: [ops/661-polar-55a4567a9115]
+permissions:
+  contents: read
+  actions: write
+jobs:
+  request:
+    if: github.repository == 'c933103/openrailwaystyle' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify refs and request the existing serialized pilot once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: c933103/openrailwaystyle
+          MERGED: '55a4567a9115425ba1ba7f4b144a919aa299b5d7'
+          BASELINE: 'a033535f9ea73373083fd83d6d7ca8c98e83701e'
+        run: |
+          set -euo pipefail
+          ref() {
+            gh api "repos/$GH_REPO/git/ref/heads/$1" --jq .object.sha
+          }
+          test "$(ref main)" = "$MERGED"
+          test "$(ref polar-data)" = "$BASELINE"
+          gh api "repos/$GH_REPO/commits/$MERGED" | jq -e '.commit.message | split("\n")[0] | contains("[hold-pages]")'
+          # Never replace a pending scheduler run or repeat a manual dispatch.
+          for workflow in osm-updates.yml polar-caps.yml; do
+            gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?branch=main&per_page=100" |
+              jq -e --arg sha "$MERGED" --arg wf "$workflow" '
+                .workflow_runs | all(
+                  (.status == "completed" or ($wf == "osm-updates.yml" and .status == "in_progress" and .event != "workflow_dispatch")) and
+                  (.head_sha != $sha or .event != "workflow_dispatch")
+                )'
+          done
+          test "$(ref main)" = "$MERGED"
+          test "$(ref polar-data)" = "$BASELINE"
+          gh workflow run osm-updates.yml --repo "$GH_REPO" --ref main -f dataset=polar
