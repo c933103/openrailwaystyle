@@ -7,6 +7,12 @@ const curatedOverview = id => /^station-major-[3-6]-names$/.test(id);
 const providerStation = id => /^station-(?:stationLow|stationMed|stations|detail)-[a-z-]+-names$/.test(id);
 const mediumOverview = id => /^station-stationMed-[a-z-]+-names$/.test(id);
 const typedStationId = id => typeof id==='string' && /^(?:node|way|relation)-[1-9]\d*$/.test(id);
+// Provider station clusters append mode/feature tokens to the OSM object
+// (for example node-123-train-train-station). The tile localization adapter
+// preserves that property. Normalize only on the known provider station
+// layer, never using a shared name, coordinate, untyped number or malformed ID.
+const providerStationIdentity = id => typeof id==='string' ?
+  /^(node-[1-9]\d*|way-[1-9]\d*|relation-[1-9]\d*)(?:-[a-z0-9_]+)*$/.exec(id)?.[1] : undefined;
 export const flatLabelPriority = id => curatedOverview(id)?3:mediumOverview(id)?2:id.startsWith('station-')?1:0;
 
 const contextPoint = layer => layer.layout?.['symbol-placement'] == null &&
@@ -347,6 +353,8 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
       for(const label of candidates.sort((a,b)=>(a.sort??0)-(b.sort??0))){
         const props=label.feature?.properties;
         const objectId=props?.id;
+        const stationIdentity=provider ? providerStationIdentity(objectId) :
+          typedStationId(objectId) ? objectId : undefined;
         // A current-language curated label claims aliases only when actual
         // glyphs are placed. A pending font, clipped/colliding box, or missing
         // name must leave the normal provider fallback available.
@@ -356,7 +364,7 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
           typeof props.atlas_name==='string' && props.atlas_name.trim();
         const identities=readyCurated ? [...new Set([objectId,
           ...(typeof props.osm_ids==='string'?props.osm_ids.split(';'):[])].filter(typedStationId))]
-          : provider && typedStationId(objectId) ? [objectId] : [];
+          : provider && stationIdentity ? [stationIdentity] : [];
         // Tile wrap numbers disagree across the antimeridian. For an already
         // matched typed identity, compare the projected unwrapped copy instead.
         if(identities.some(identity=>acceptedStationAnchors.get(identity)?.some(anchor=>
@@ -417,7 +425,7 @@ export function drawFlatTextLabels(context,camera,groups,{getIcon=()=>null,onSym
         }
         const mongolian=hasMongolian(text);
         const mongolianFont=mongolian?getMongolianFont(text,size):null;
-        const stationPoint=mongolianFont&&label.angle===undefined&&/^station-.+-names$/.test(id)&&typedStationId(objectId);
+        const stationPoint=mongolianFont&&label.angle===undefined&&/^station-.+-names$/.test(id)&&stationIdentity;
         const scriptSplit=stationPoint?flatStationScriptPlacement(context,text,label,context.font,mongolianFont):null;
         const layout=scriptSplit?.vertical??(mongolian?flatMongolianLayout(context,text,size,context.font,
           mongolianFont,label.maxWidth):null);

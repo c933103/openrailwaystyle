@@ -1,0 +1,59 @@
+{
+  "observedIds": [
+    "node-7-train-train-station",
+    "node-7-train-station",
+    "way-7-train-station"
+  ],
+  "hits": [
+    [
+      "station-stationMed-normal-names",
+      "node-7-train-station",
+      "Updated"
+    ],
+    [
+      "station-stationMed-normal-names",
+      "way-7-train-station",
+      "Updated"
+    ],
+    [
+      "station-stationLow-small-names",
+      "node-7-train-train-station",
+      "Original"
+    ]
+  ],
+  "paintCalls": [
+    [
+      "Original",
+      "rgba(255,0,0,1)"
+    ],
+    [
+      "Updated",
+      "rgba(0,0,255,1)"
+    ],
+    [
+      "Updated",
+      "rgba(0,0,255,1)"
+    ]
+  ]
+}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+3 !== 2
+
+    at file:///tmp/atlas591-2240/integration/mvt-case.mjs:26:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 2,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
