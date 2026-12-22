@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
-import {summarizePolarOsm} from './polar-osm.mjs';
+import {publishedPolarOsm, summarizePolarOsm} from './polar-osm.mjs';
 import {POLAR_CAPS} from './polar-publication.mjs';
 import {stagePolarPages} from './polar-pages.mjs';
 
@@ -59,7 +59,7 @@ export async function commitPolarGeneration(repo, base, source, builder, log, en
     // Recompute freshness and bind every indexed file to this exact attempt.
     const receipt = JSON.parse(await readFile(join(source,'..','polar-osm.json'),'utf8'));
     const days = Number(env.POLAR_OSM_MAX_AGE_DAYS || 28);
-    const osm = summarizePolarOsm(receipt.inputs, days);
+    const osm = summarizePolarOsm(receipt.inputs, days, Date.now(), publishedPolarOsm(repo,base));
     if (receipt.days !== days || !isDeepStrictEqual(receipt.files, staged.files) ||
         Object.entries(osm).some(([key,value]) => receipt[key] !== value)) {
       throw new Error('Polar OSM evidence does not match the candidate');
@@ -71,7 +71,8 @@ export async function commitPolarGeneration(repo, base, source, builder, log, en
     const commit = git('commit-tree',tree,'-p',base,
       '-m','Publish complete independent polar caps',
       '-m','Builder commit: ' + builder + '\nBoth caps verified. No stale-source fallback was used.\n' +
-      'Polar OSM: ' + JSON.stringify(osm) + '\n' + JSON.stringify(receipt.inputs));
+      'Polar OSM: ' + JSON.stringify(osm),
+      '-m','Polar-OSM-Inputs: ' + JSON.stringify(receipt.inputs));
     return {changed:true,commit,tree,osm};
   } finally { await rm(temp,{recursive:true,force:true}); }
 }

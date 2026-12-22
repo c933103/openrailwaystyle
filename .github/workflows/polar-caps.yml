@@ -51,7 +51,7 @@ jobs:
           git archive "$base" polar | tar -x -C "$pair"
           node scripts/seed-polar-imagery.mjs "$pair/polar" "$pair/images"
           printf 'sha=%s\n' "$base" >> "$GITHUB_OUTPUT"
-          echo "Verified polar baseline $base. The seed alone gives no OSM freshness evidence." >> "$GITHUB_STEP_SUMMARY"
+          echo "Verified polar baseline $base." >> "$GITHUB_STEP_SUMMARY"
       - name: Restore independent raw source cache
         id: raw
         continue-on-error: true
@@ -84,6 +84,8 @@ jobs:
           cp --remove-destination "$RUNNER_TEMP"/polar-baseline/images/*.jpg .polar-raw/
           ln -s .polar-raw .snapshot-cache
       - name: Build and meter the independent polar caps
+        env:
+          BASE_POLAR: ${{ steps.baseline.outputs.sha }}
         run: |
           set -euo pipefail
           node --import ./scripts/overpass-meter.mjs scripts/build-polar.mjs 2>&1 | tee "$RUNNER_TEMP/polar-build.log"

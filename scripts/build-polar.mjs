@@ -8,7 +8,7 @@
 //   {cap}-depth.png            true sea depths in metres, RGB16 + validity
 // Elevation is fetched once and kept in .snapshot-cache; OpenStreetMap
 // data is re-fetched when older than POLAR_OSM_MAX_AGE_DAYS (default 28).
-import {readFile, writeFile, mkdir, stat, rm} from 'node:fs/promises';
+import {appendFile, readFile, writeFile, mkdir, stat, rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {POLAR_SATELLITE, fetchPolarSatellite, validatePolarSatellite} from './polar-satellite.mjs';
 import {createPolarTextFetcher} from './polar-fetch.mjs';
@@ -18,7 +18,7 @@ import {DETAIL_SIDE, detailQuery, detailTiles} from './polar-features.mjs';
 import {png, encodePolarDepth, POLAR_DEPTH_FORMAT, POLAR_DEPTH_MAX} from './polar-depth.mjs';
 import {isolineSegments, joinSegments, clipToDisc, clipToRect, simplify, levels} from './polar-contours.mjs';
 import {POLAR_CAPS as CAPS, promoteCheckedPolar} from './polar-publication.mjs';
-import {createPolarOsm, summarizePolarOsm, WESTS} from './polar-osm.mjs';
+import {createPolarOsm, publishedPolarOsm, summarizePolarOsm, WESTS} from './polar-osm.mjs';
 import {polarDigests} from './polar-pages.mjs';
 const USER_AGENT = 'OpenRailwayAtlas-snapshot/1.0 (+https://github.com/c933103/openrailwaystyle)';
 const ETOPO = 'https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc';
@@ -39,9 +39,17 @@ await mkdir(output, {recursive: true});
 
 const fetchText = createPolarTextFetcher({userAgent: USER_AGENT});
 const days = Number(process.env.POLAR_OSM_MAX_AGE_DAYS || 28);
-const osm = createPolarOsm({cache:'.snapshot-cache', days});
 const receipt = 'snapshot/polar-osm.json';
 await rm(receipt, {force:true});
+const base = process.env.BASE_POLAR;
+const baseline = base === undefined ? null : publishedPolarOsm('.',base);
+if (base) {
+  const status = baseline ? 'Oldest published OSM base ' + baseline.oldestOsmBase :
+    'Published OSM source dates unknown (undated seed)';
+  console.log(status);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, status + '\n');
+}
+const osm = createPolarOsm({cache:'.snapshot-cache', days, baseline});
 
 async function cachedElevation(file, maxAgeDays, load, validate) {
   try {
@@ -245,7 +253,7 @@ for (const cap of CAPS) {
 // previous published assets survive, rather than being replaced by half a cap.
 // Keep changing provenance out of the published tree, including on a no-op.
 const files = await polarDigests(output);
-const summary = summarizePolarOsm(osm.inputs, days);
+const summary = summarizePolarOsm(osm.inputs, days, Date.now(), baseline);
 await writeFile(receipt, JSON.stringify({days, inputs:osm.inputs, ...summary, files}) + '\n');
 console.log('POLAR_OSM_SUMMARY', JSON.stringify(summary));
 console.log('Validated polar publication:', await promoteCheckedPolar(output, 'snapshot/polar'), 'indexed files');

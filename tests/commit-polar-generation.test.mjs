@@ -1,13 +1,13 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {POLAR_CAPS, polarFiles} from '../scripts/polar-publication.mjs';
 import {polarDigests} from '../scripts/polar-pages.mjs';
-import {summarizePolarOsm} from '../scripts/polar-osm.mjs';
+import {publishedPolarOsm, summarizePolarOsm} from '../scripts/polar-osm.mjs';
 import {commitPolarGeneration} from '../scripts/commit-polar-generation.mjs';
 
 async function pair(path, name, satellite) {
@@ -103,4 +103,32 @@ test('a clean log cannot substitute for matching source evidence', async t => {
   await rm(join(candidate,'..','polar-osm.json'));
   await assert.rejects(commitPolarGeneration(repo,base,candidate,base,log,env), {code:'ENOENT'});
   assert.equal(git('rev-parse','HEAD'),base);
+});
+
+test('publication independently rejects an older cap even with matching candidate hashes and a clean log', async t => {
+  const {repo,candidate,log,base,env,git} = await fixture(t);
+  assert.equal(publishedPolarOsm(repo,base),null);
+  const first = await commitPolarGeneration(repo,base,candidate,base,log,env);
+  const file = join(candidate,'..','polar-osm.json');
+  const receipt = JSON.parse(await readFile(file,'utf8'));
+  const previous = publishedPolarOsm(repo,first.commit);
+  assert.equal(previous.dates.size,10);
+  assert.equal(previous.oldestOsmBase,first.osm.oldestOsmBase);
+  receipt.inputs.reverse().find(item => item.cap==='south' && item.west===null).timestamp_osm_base =
+    new Date(Date.now()-7*86400000).toISOString();
+  Object.assign(receipt,summarizePolarOsm(receipt.inputs,28));
+  await writeFile(file,JSON.stringify(receipt));
+  await assert.rejects(commitPolarGeneration(repo,first.commit,candidate,base,log,env), /precedes published/);
+  assert.equal(git('rev-parse','HEAD'),base);
+});
+
+test('expired publication dates remain readable and malformed evidence fails closed', async t => {
+  const {repo,base,git,candidate} = await fixture(t);
+  const receipt = JSON.parse(await readFile(join(candidate,'..','polar-osm.json'),'utf8'));
+  const inputs = receipt.inputs.map(item => ({...item,timestamp_osm_base:'2020-01-01T00:00:00Z'}));
+  const commit = data => git('commit-tree',base+'^{tree}','-p',base,'-m','Polar-OSM-Inputs: '+JSON.stringify(data));
+  const baseline = publishedPolarOsm(repo,commit(inputs));
+  assert.equal(baseline.oldestOsmBase,'2020-01-01T00:00:00.000Z');
+  assert.throws(() => publishedPolarOsm(repo,commit(inputs.slice(1))),/Incomplete/);
+  assert.throws(() => publishedPolarOsm(repo,commit([...inputs.slice(1),inputs[1]])),/duplicate/);
 });
