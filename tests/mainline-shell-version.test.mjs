@@ -15,6 +15,6 @@ test('mainline reader change is bound to one complete app and shell generation',
  assert.match(app,new RegExp("assetVersion = .* \\|\\| '"+token+"'"));
  assert.match(index,new RegExp('app\\.mjs\\?v='+token));
  assert.doesNotMatch(index,/20261220-single-touch-pan/);
- assert.match(worker,/CACHE = \`\\$\\{PREFIX\\}139\`/);
+ assert.match(worker,/CACHE = `\$\{PREFIX\}139`/);
  assert.match(worker,/'mainline-reference\\.mjs'/);
 });
