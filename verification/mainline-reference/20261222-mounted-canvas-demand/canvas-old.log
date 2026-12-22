@@ -1,0 +1,56 @@
+✖ Canvas cold metadata: pan retires obsolete physical admission, retained overlap and unseen return remain correct (1025.293488ms)
+✖ Canvas rapid reversal: admitted shared physical request is reused after retirement; unseen next view gets a lane (1088.359336ms)
+✖ Canvas fractional zoom boundary: no retired metadata demand reaches provider (1028.23533ms)
+✖ Canvas detail step: no retired metadata demand reaches provider (1019.086008ms)
+✖ Canvas antimeridian wrap: no retired metadata demand reaches provider (1015.162692ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5383.427651
+
+✖ failing tests:
+
+test at tests/mainline-canvas-demand.test.mjs:73:1
+✖ Canvas cold metadata: pan retires obsolete physical admission, retained overlap and unseen return remain correct (1025.293488ms)
+  Error: obsolete metadata consumer held a Canvas request lane
+      at until (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:24:46)
+      at async TestContext.<anonymous> (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:81:3)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at tests/mainline-canvas-demand.test.mjs:94:1
+✖ Canvas rapid reversal: admitted shared physical request is reused after retirement; unseen next view gets a lane (1088.359336ms)
+  Error: current Canvas tiles did not settle
+      at until (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:24:46)
+      at async Object.settled (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:64:3)
+      at async TestContext.<anonymous> (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:106:13)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+
+test at tests/mainline-canvas-demand.test.mjs:120:2
+✖ Canvas fractional zoom boundary: no retired metadata demand reaches provider (1028.23533ms)
+  Error: new plan cannot wait for obsolete metadata
+      at until (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:24:46)
+      at async TestContext.<anonymous> (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:126:14)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+
+test at tests/mainline-canvas-demand.test.mjs:120:2
+✖ Canvas detail step: no retired metadata demand reaches provider (1019.086008ms)
+  Error: new plan cannot wait for obsolete metadata
+      at until (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:24:46)
+      at async TestContext.<anonymous> (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:126:14)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
+
+test at tests/mainline-canvas-demand.test.mjs:120:2
+✖ Canvas antimeridian wrap: no retired metadata demand reaches provider (1015.162692ms)
+  Error: new plan cannot wait for obsolete metadata
+      at until (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:24:46)
+      at async TestContext.<anonymous> (file:///tmp/atlas2040/baseline/tests/mainline-canvas-demand.test.mjs:126:14)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7)
