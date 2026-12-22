@@ -313,8 +313,8 @@ test('Canvas overview deduplicates only accepted current-language labels by type
   const ids={provider:'station-stationMed-normal-names',curated:'station-major-3-names',city:'city'};
   const draw=compileFlatFrame([labels(ids.provider,'stationMed'),labels(ids.curated,'stationMajor'),labels(ids.city,'place')]);
   const point=(id,x,y,name,extra={})=>({type:1,id,extent:256,paths:[[{x,y}]],properties:{id,name,...extra}});
-  const sources=(label,lang='mn',curatedX=55)=>{
-    const provider=[point('node-8',60,25,'Provider'),
+  const sources=(label,lang='mn',curatedX=55,providerId='node-8')=>{
+    const provider=[point(providerId,60,25,'Provider'),
       point('way-8',185,25,'Other type'),point('node-30',185,180,'Provider'),point('node-81',65,180,'Not an alias')];
     const major=label?[point('node-7',curatedX,105,label,{atlas_name:label,atlas_language:lang,
       osm_ids:'node-7;node-8;node-81invalid'})]:[];
@@ -322,9 +322,9 @@ test('Canvas overview deduplicates only accepted current-language labels by type
       .map(([id,points])=>[id===ids.provider?'stationMed':id===ids.curated?'stationMajor':'place',
         [{tile:{x:0,y:0,z:0},vector:{layer:()=>points}}]]));
   };
-  const paint=(name,lang,opts={},curatedX=55)=>{
+  const paint=(name,lang,opts={},curatedX=55,providerId='node-8')=>{
     const ctx=context(), hits=[];
-    const result=draw(ctx,camera,sources(name,lang,curatedX),{overviewLanguage:'mn',...opts,onSymbol:(g,f)=>hits.push([g.id,f.feature.properties.id])});
+    const result=draw(ctx,camera,sources(name,lang,curatedX,providerId),{overviewLanguage:'mn',...opts,onSymbol:(g,f)=>hits.push([g.id,f.feature.properties.id])});
     return {hits,layers:result.layerDraws};
   };
   const loaded=paint('Curated','mn');
@@ -340,6 +340,12 @@ test('Canvas overview deduplicates only accepted current-language labels by type
   const shaped=paint(mgl,'mn',{getMongolianFont:()=> '10px "Atlas Mongolian"'});
   assert.equal(shaped.layers.get(ids.curated),1);
   assert.ok(!shaped.hits.some(([id,node])=>id===ids.provider&&node==='node-8'));
+  const clustered='node-8-train-train-station';
+  assert.ok(!paint('Curated','mn',{},55,clustered).hits.some(([id,node])=>id===ids.provider&&node===clustered));
+  for(const [name,language] of [[mgl,'mn'],['Previous language','en'],[null,'mn']]){
+    assert.ok(paint(name,language,{},55,clustered).hits.some(([id,node])=>id===ids.provider&&node===clustered),
+      'provider cluster must remain available for pending, stale-language and missing curated labels');
+  }
 });
 
 test('Canvas overview keeps a provider fallback when a different wrapped copy places the curated station',()=>{
@@ -374,12 +380,13 @@ test('typed station anchors keep the traditional column fixed across mixed scrip
  const word='ᠲᠠᠪᠠᠨ', short='Таван', long='Таван шар Улаанбаатар';
  const values=[word,short+' '+word,long+' '+word,word+' '+long,short+'\n'+word,long+'\n'+word,word+'\n'+long,long+'\n'+short+'\n'+word];
  const anchors=['top','bottom','left','right'];
- for(const anchor of anchors){
+ for(const [groupId,objectId] of [['station-major-6-names','node-1'],
+  ['station-stations-normal-names','node-1-train-train-station']])for(const anchor of anchors){
   const runs=values.map(label=>{
    const ctx=context(), hits=[];
    const labelRecord={label,px:165,py:135,size:17,opacity:1,haloWidth:0,padding:0,color:'black',maxWidth:8,
-    variable:[anchor],radial:.4,feature:{id:1,properties:{id:'node-1'}}};
-   const groups=[{id:'station-major-6-names',candidates:[labelRecord]}];
+    variable:[anchor],radial:.4,feature:{id:1,properties:{id:objectId}}};
+   const groups=[{id:groupId,candidates:[labelRecord]}];
    const count=drawFlatTextLabels(ctx,{width:340,height:280},groups,{getMongolianFont:()=> '17px "Atlas Mongolian"',
     onSymbol:(_,selected,rects)=>{assert.equal(selected.feature,labelRecord.feature);hits.push(...rects)}});
    assert.equal(count.get(groups[0].id),1);
