@@ -1,0 +1,29 @@
+{
+  "observedIds": [
+    "node-7-train-train-station",
+    "node-7-train-station",
+    "way-7-train-station"
+  ],
+  "hits": [
+    [
+      "station-stationMed-normal-names",
+      "node-7-train-station",
+      "Updated"
+    ],
+    [
+      "station-stationMed-normal-names",
+      "way-7-train-station",
+      "Updated"
+    ]
+  ],
+  "paintCalls": [
+    [
+      "Updated",
+      "rgba(0,0,255,1)"
+    ],
+    [
+      "Updated",
+      "rgba(0,0,255,1)"
+    ]
+  ]
+}
