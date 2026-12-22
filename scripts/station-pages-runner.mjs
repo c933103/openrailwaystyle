@@ -12,6 +12,12 @@ import {recoveryName,stageRecoveryCapsule} from './station-recovery.mjs';
 import {verifyLegacyStation} from './station-legacy-readback.mjs';
 const oid=/^[a-f0-9]{40}$/;
 const positive=n=>Number.isSafeInteger(n)&&n>0;
+// Exact reviewed pre-feature workflow blobs only; #661 changes only the
+// explicit push-specific [hold-pages] predicate/comment.
+const allowedLegacyWorkflowBlobs=new Set([
+ '561dcb8181efac4961beab57dde85400746ce04b',
+ 'ba90cd6ab49c8e034155b1600e49ccbc5e1d93f0'
+]);
 // Use environment deployment history rather than runs sorted by creation date:
 // rerunning an old Actions run can publish after a newer run.
 export async function environmentRunBindings(deployments,readStatuses,repo,serverOrigin){
@@ -92,8 +98,29 @@ export async function probeEnvironmentHistory(api,serverOrigin){
  const deploymentId=requireEnvironmentJob(bindings,prior);
  return {kind:'read-only-metadata-qualification-not-deployment',deployments:[...bindings.values()].reduce((n,x)=>n+x.size,0),runs:runs.length,latest:prior,deploymentId};
 }
+// Read-only PR qualification of the CURRENT legacy data, bracketed by the
+// actual environment selection. It never stages/upload/deploys a Pages site.
+export async function probeLiveLegacy(api,serverOrigin,root,fetcher=fetch){
+ const before=await probeEnvironmentHistory(api,serverOrigin),prior=before.latest;
+ if(prior.receiptDigest||prior.recoveryStepPresent){
+  return {kind:'legacy-readback-not-applicable',reason:'Identity-aware publication; qualify actual receipt/capsule separately',publication:prior};
+ }
+ assert(prior.complete,'Latest Pages publication not complete; retry after the active deployment');
+ const file=await api.get('contents/.github/workflows/site.yml?ref='+prior.head);
+ assert(allowedLegacyWorkflowBlobs.has(file.sha),'Latest pre-feature workflow not explicitly reviewed');
+ const proof=await verifyLegacyStation({root,publication:prior,workflowBlob:file.sha,allowedLegacyWorkflowBlobs,fetcher});
+ const after=await probeEnvironmentHistory(api,serverOrigin);
+ assert.equal(after.deploymentId,before.deploymentId,'Live publication changed during legacy readback');
+ assert.deepEqual(after.latest,before.latest,'Live publication/job changed during legacy readback');
+ return {kind:'read-only-live-legacy-qualification-not-deployment',deploymentId:before.deploymentId,publication:prior,proof};
+}
 async function main(){
  const [mode,siteRoot,state,extra]=process.argv.slice(2);
+ if(mode==='probe-legacy'){
+  const root=new URL('data/station-points/',new URL(siteRoot));
+  assert(root.protocol==='https:'&&!root.username&&!root.password&&!root.search&&!root.hash);
+  console.log(JSON.stringify(await probeLiveLegacy(github(),new URL(process.env.GITHUB_SERVER_URL).origin,root)));return;
+ }
  if(mode==='probe-metadata'){console.log(JSON.stringify(await probeEnvironmentHistory(github(),new URL(process.env.GITHUB_SERVER_URL).origin)));return;}
  if(mode==='qualify'){console.log(JSON.stringify(await qualifyStationSite(siteRoot)));return;}
  assert(process.env.GITHUB_REF==='refs/heads/main'&&process.env.GITHUB_EVENT_NAME!=='pull_request');
@@ -108,14 +135,6 @@ async function main(){
   const currentJob=currentJobs[0];
   assert(currentJob.run_id===publication.runId&&currentJob.run_attempt===publication.attempt&&currentJob.head_sha===publication.head);
   requireEnvironmentJob(bindings,{...publication,jobId:currentJob.id});
-  // Reviewed legacy blob is intentionally exact, not "any workflow missing
-  // a receipt". A future workflow edit requires a newly reviewed bootstrap.
-  const allowedLegacyWorkflowBlobs=new Set([
-   '561dcb8181efac4961beab57dde85400746ce04b',
-   // #661 adds only a push-specific [hold-pages] predicate/comment to
-   // that workflow; the deployed legacy station packaging is unchanged.
-   'ba90cd6ab49c8e034155b1600e49ccbc5e1d93f0'
-  ]);
   const out=await prepareStationPublication({siteRoot,runs,readJobs,excludeRun:publication.runId,excludeAttempt:publication.attempt,allowedLegacyWorkflowBlobs,verifyPublication:prior=>{assert(prior.jobIdentityMatches,'Selected historical job metadata does not match run/attempt/head');return requireEnvironmentJob(bindings,prior);},
    legacyProof:async prior=>{
     const file=await api.get('contents/.github/workflows/site.yml?ref='+prior.head);
@@ -161,6 +180,6 @@ async function main(){
   await appendFile(process.env.GITHUB_OUTPUT,`digest=${result.digest}\nname=${result.name}\n`);
   console.log(JSON.stringify(result.readback));return;
  }
- throw Error('Usage: station-pages-runner.mjs probe-metadata | qualify SITE | prepare SITE STATE SITE_URL | stage-recovery SITE STATE | certify SITE STATE SITE_URL');
+ throw Error('Usage: station-pages-runner.mjs probe-metadata | probe-legacy SITE_URL | qualify SITE | prepare SITE STATE SITE_URL | stage-recovery SITE STATE | certify SITE STATE SITE_URL');
 }
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href)await main();

@@ -55,21 +55,39 @@ export async function stageRecoveryCapsule({siteRoot,prepared,publication,archiv
  await writeFile(join(archiveRoot,'capsule.json'),data,{flag:'wx'});
  return {digest,name:recoveryName(publication,digest),capsule};
 }
-export async function recoverStationPublication({publication,artifacts,bytes,root,baseURL,fetcher=fetch,attempts=1}){
- // No recovery from a failed/cancelled/ambiguous deploy, missing staging
- // marker, or any older successful run. Job may have failed AFTER deploy.
- assert(publication.deploySucceeded===true&&publication.recoveryDigest&&publication.recoveryBound===true,'No exact completed Pages publication with a bound recovery capsule');
- const name=recoveryName(publication,publication.recoveryDigest),matches=artifacts.filter(a=>a.name===name);
- assert.equal(matches.length,1,'Missing/ambiguous prepublication capsule');
- const a=matches[0];
- assert(a.expired===false&&a.workflow_run?.id===publication.runId&&a.workflow_run?.head_sha===publication.head&&a.workflow_run?.head_branch==='main','Recovery artifact run/head mismatch or expired');
- assert(positive(a.id)&&positive(a.size_in_bytes)&&a.size_in_bytes<=900*1024*1024,'Missing artifact identity');
- assert(Date.parse(a.created_at)>=Date.parse(publication.recoveryStarted)&&Date.parse(a.created_at)<=Date.parse(publication.started),'Capsule uploaded outside bound job window');
- assert(bytes.length<=256*1024&&sha(bytes)===publication.recoveryDigest,'Recovery capsule digest mismatch');
+// Shared byte/readback verifier. This checks station data only and does not
+// assert a production Pages deployment. Its caller must establish metadata.
+export async function verifyRecoveryCapsuleBytes({publication,digest,bytes,root,baseURL,fetcher=fetch,attempts=1}){
+ assert(hex.test(digest??'')&&bytes.length<=256*1024&&sha(bytes)===digest,'Recovery capsule digest mismatch');
  const c=JSON.parse(bytes);
  assert(c.schema===1&&c.kind==='station-prepublication-recovery');assert.deepEqual(c.publication,identity(publication));
  members(c.current,c.previous);
  const manifest=await readFile(join(root,'manifest.json'));assert.deepEqual(await generation(root,manifest),c.current,'Recovery archive differs from staged manifest/members');
  const readback=await verifyServed(baseURL,{current:c.current,previous:c.previous,fetcher,attempts});
- return {kind:'recovered-station-publication-only',publication:identity(publication),artifactId:a.id,capsuleSHA256:publication.recoveryDigest,current:c.current,previous:c.previous,readback};
+ return {current:c.current,previous:c.previous,readback};
+}
+// Shared exact attempt/name/metadata binding. A PR fixture can pass its actual
+// PR branch; production below always requires main and a successful deploy.
+export function bindRecoveryArtifact({publication,digest,artifacts,expectedBranch,createdNotBefore,createdNotAfter,expectedArtifactId,expectedZipDigest}){
+ const name=recoveryName(publication,digest),matches=artifacts.filter(a=>a.name===name);
+ assert.equal(matches.length,1,'Missing/ambiguous prepublication capsule');
+ const a=matches[0];
+ assert(typeof expectedBranch==='string'&&expectedBranch.length>0&&a.expired===false&&a.workflow_run?.id===publication.runId&&a.workflow_run?.head_sha===publication.head&&a.workflow_run?.head_branch===expectedBranch,'Recovery artifact run/head mismatch or expired');
+ assert(positive(a.id)&&positive(a.size_in_bytes)&&a.size_in_bytes<=900*1024*1024,'Missing artifact identity');
+ assert(Date.parse(a.created_at)>=Date.parse(createdNotBefore)&&Date.parse(a.created_at)<=Date.parse(createdNotAfter),'Capsule uploaded outside bound job window');
+ if(expectedArtifactId!==undefined)assert.equal(a.id,expectedArtifactId,'Wrong just-uploaded artifact ID');
+ if(expectedZipDigest!==undefined){
+  const normalize=x=>typeof x==='string'?x.replace(/^sha256:/,''):'';
+  const expected=normalize(expectedZipDigest),observed=normalize(a.digest);
+  assert(hex.test(expected)&&observed===expected,'Wrong archive digest from artifact service');
+ }
+ return a;
+}
+export async function recoverStationPublication({publication,artifacts,bytes,root,baseURL,fetcher=fetch,attempts=1}){
+ // No recovery from a failed/cancelled/ambiguous deploy, missing staging
+ // marker, or any older successful run. Job may have failed AFTER deploy.
+ assert(publication.deploySucceeded===true&&publication.recoveryDigest&&publication.recoveryBound===true,'No exact completed Pages publication with a bound recovery capsule');
+ const a=bindRecoveryArtifact({publication,digest:publication.recoveryDigest,artifacts,expectedBranch:'main',createdNotBefore:publication.recoveryStarted,createdNotAfter:publication.recoveryCompleted});
+ const checked=await verifyRecoveryCapsuleBytes({publication,digest:publication.recoveryDigest,bytes,root,baseURL,fetcher,attempts});
+ return {kind:'recovered-station-publication-only',publication:identity(publication),artifactId:a.id,capsuleSHA256:publication.recoveryDigest,...checked};
 }

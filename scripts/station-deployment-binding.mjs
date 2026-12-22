@@ -38,7 +38,7 @@ export async function latestPublication(runs,readJobs,{excludeRun,excludeAttempt
       const recoveryBound=exactJob&&ordered.every(s=>s?.conclusion==='success'&&Number.isSafeInteger(s.number)&&Number.isFinite(Date.parse(s.started_at))&&Number.isFinite(Date.parse(s.completed_at)))&&ordered.every((s,i)=>i===0||(s.number>ordered[i-1].number&&Date.parse(s.started_at)>=Date.parse(ordered[i-1].completed_at)));
       const recoveryDigest=recoveryBound?recoveryMarker.exec(capsule.name)[1]:null;
       publications.push({runId:run.id,attempt,head:run.head_sha,jobId:deploy.id??null,jobIdentityMatches:exactJob,started,
-        complete,deploySucceeded:pub.conclusion==='success',recoveryBound,recoveryDigest,recoveryStepPresent:Boolean(capsule||capsuleUpload),recoveryStarted:recoveryBound?capsuleUpload.started_at:null,receiptDigest:complete&&unique(deploy.steps,upload)?.conclusion==='success'?digest:null,
+        complete,deploySucceeded:pub.conclusion==='success',recoveryBound,recoveryDigest,recoveryStepPresent:Boolean(capsule||capsuleUpload),recoveryStarted:recoveryBound?capsuleUpload.started_at:null,recoveryCompleted:recoveryBound?capsuleUpload.completed_at:null,receiptDigest:complete&&unique(deploy.steps,upload)?.conclusion==='success'?digest:null,
         receiptStepPresent:relevant.length>0||Boolean(unique(deploy.steps,upload))});
       break;
     }

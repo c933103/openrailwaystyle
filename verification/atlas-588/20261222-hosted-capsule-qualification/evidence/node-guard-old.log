@@ -1,0 +1,28 @@
+✖ each Atlas Node setup tracks the latest patched Node 26 release (26.903548ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.40754
+
+✖ failing tests:
+
+test at tests/ci-node-runtime-security.test.mjs:11:1
+✖ each Atlas Node setup tracks the latest patched Node 26 release (26.903548ms)
+  AssertionError [ERR_ASSERTION]: all 46 runtime setup steps must track current fixes
+  
+  48 !== 46
+  
+      at TestContext.<anonymous> (file:///tmp/atlas-hosted1700/full/tests/ci-node-runtime-security.test.mjs:30:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 48,
+    expected: 46,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
