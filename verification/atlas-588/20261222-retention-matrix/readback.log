@@ -1,0 +1,26 @@
+{
+  fixture: true,
+  exact: {
+    current: 'e06a6afd25fbc53ed07fda0b094295e656ebc5753fd4f545bc7ace9f225cbadd',
+    previous: '6b755ea43849f5089b901e498fd2b27cb2af0db5216eec3a730ebf8ac3bd4f7c',
+    verifiedPaths: 145,
+    exactFile: 144,
+    decodedTransport: 0
+  },
+  decoded: {
+    current: 'e06a6afd25fbc53ed07fda0b094295e656ebc5753fd4f545bc7ace9f225cbadd',
+    previous: '6b755ea43849f5089b901e498fd2b27cb2af0db5216eec3a730ebf8ac3bd4f7c',
+    verifiedPaths: 145,
+    exactFile: 1,
+    decodedTransport: 143
+  },
+  rejections: [
+    'missing previous',
+    'redirect previous',
+    'stale manifest',
+    'wrong index',
+    'wrong previous',
+    'same decoded, wrong encoding'
+  ],
+  requests: 617
+}

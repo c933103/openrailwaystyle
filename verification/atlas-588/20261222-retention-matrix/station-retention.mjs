@@ -1,0 +1,85 @@
+// Prototype: explicit station generation retention gate for a disposable Pages staging tree.
+// Receipt must be bound externally to the last successfully read-back deployment.
+import assert from 'node:assert/strict';
+import {readFile,lstat,mkdir,copyFile,writeFile} from 'node:fs/promises';
+import {join,dirname} from 'node:path';
+import {createHash} from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
+import {constants as fsConstants} from 'node:fs';
+import {validWorldStationSnapshot} from '/tmp/atlas-churn1140/final/station-world.mjs';
+import {measureSite,siteSizeVerdict} from '/tmp/atlas-browser0840/repo/scripts/check-site-size.mjs';
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const hex=/^[a-f0-9]{64}$/, key=/^[0-7]\/[0-7]$/;
+const station='data/station-points';
+async function checkedFile(root,path,decoded){
+  // All paths are constructed from validated fixed schema components.
+  let dir=root;const rootStat=await lstat(root);assert(rootStat.isDirectory()&&!rootStat.isSymbolicLink(),'Non-regular station root');const parts=path.split('/');
+  for(const part of parts.slice(0,-1)){dir=join(dir,part);const ds=await lstat(dir);assert(ds.isDirectory()&&!ds.isSymbolicLink(),'Non-regular station directory: '+dir);}
+  const f=join(root,path),st=await lstat(f);
+  assert(st.isFile()&&!st.isSymbolicLink(),'Non-regular station file: '+path);
+  assert(st.size<=(decoded?20*1024*1024:65536),'Station file too large');
+  const b=await readFile(f);
+  assert.equal(b.byteLength,st.size);
+  if(decoded) assert.equal(sha(gunzipSync(b,{maxOutputLength:128*1024*1024})),decoded,'Decoded member identity mismatch: '+path);
+  return {path,bytes:b.byteLength,sha256:sha(b),...(decoded?{decodedSHA256:decoded}:{})};
+}
+export async function generation(root,manifestBytes){
+  const manifest=JSON.parse(manifestBytes),i=manifest.memberIdentity;
+  assert.equal(i?.version,1);assert.match(i.sha256Index,hex);
+  const indexpath='indexes/'+i.sha256Index+'.json';
+  const idx=await checkedFile(root,indexpath);
+  assert.equal(idx.sha256,i.sha256Index);
+  const index=JSON.parse(await readFile(join(root,indexpath)));
+  assert(validWorldStationSnapshot(manifest,index),'Invalid snapshot metadata');
+  const expected=index.bundles;
+  assert(expected.every(k=>key.test(k)));
+  const files=[idx];
+  const banded=Object.hasOwn(i,'sha256Atb1Coarse')||Object.hasOwn(i,'sha256Atb1Detail');
+  for(const name of ['sha256Atb1',...(banded?['sha256Atb1Coarse','sha256Atb1Detail']:[])]){
+    const map=i[name];assert(map&&Object.keys(map).length===expected.length);
+    assert(expected.every(k=>Object.hasOwn(map,k)));
+    const suffix=name==='sha256Atb1'?'':name.endsWith('Coarse')?'.coarse':'.detail';
+    for(const k of expected){
+      const d=map[k];
+      if(d===null&&suffix){continue;}
+      assert.match(d,hex,'Invalid member identity '+k);
+      files.push(await checkedFile(root,'members/'+d+'/3/'+k+suffix+'.bundle.gz',d));
+    }
+  }
+  if(banded)assert(expected.every(k=>i.sha256Atb1Coarse[k]!==null||i.sha256Atb1Detail[k]!==null));
+  files.sort((a,b)=>a.path.localeCompare(b.path));
+  return {schema:1,manifestSHA256:sha(manifestBytes),indexSHA256:i.sha256Index,files};
+}
+export async function retain({siteRoot,previousRoot,previousManifest,previousReceipt,expectedPreviousManifestSHA256,limitBytes}){
+  const currentRoot=join(siteRoot,station);
+  const currentManifest=await readFile(join(currentRoot,'manifest.json'));
+  const current=await generation(currentRoot,currentManifest);
+  assert.match(expectedPreviousManifestSHA256,hex,'Require explicit verified deployment binding');
+  assert.equal(sha(previousManifest),expectedPreviousManifestSHA256,'Wrong prior generation');
+  const observed=await generation(previousRoot,previousManifest);
+  assert.deepEqual(observed,previousReceipt,'Prior receipt does not bind these bytes');
+  const before=await measureSite(siteRoot);
+  const missing=[];
+  for(const e of observed.files){
+    try{
+      const actual=await checkedFile(currentRoot,e.path,e.decodedSHA256);
+      assert.deepEqual(actual,e,'Existing immutable path disagrees with previous receipt');
+    }catch(err){
+      if(err.code==='ENOENT')missing.push(e);else throw err;
+    }
+  }
+  const bytes=missing.reduce((a,b)=>a+b.bytes,0);
+  const projected=before.total+bytes;
+  assert(projected<=limitBytes&&siteSizeVerdict(projected)!=='fail','Retained station files exceed exact site budget');
+  // Preflight all bytes before copying any file. Stage is unpublished; prior live tree is untouched.
+  for(const e of missing){
+    const p=join(currentRoot,e.path);await mkdir(dirname(p),{recursive:true});
+    await copyFile(join(previousRoot,e.path),p,fsConstants.COPYFILE_EXCL);
+    assert.deepEqual(await checkedFile(currentRoot,e.path,e.decodedSHA256),e);
+  }
+  const after=await measureSite(siteRoot);
+  assert.equal(after.total,projected,'Staging changed during retention');
+  assert.deepEqual(await generation(currentRoot,currentManifest),current,'Current station snapshot changed');
+  assert.deepEqual(await generation(currentRoot,previousManifest),observed,'Prior station snapshot not reproducible in new staging tree');
+  return {current,previous:observed,addedFiles:missing.length,addedBytes:bytes,before:before.total,after:after.total,verdict:siteSizeVerdict(after.total)};
+}
