@@ -74,18 +74,20 @@ async function pilot(t) {
   assert.equal((await readFile(path('output'),'utf8')).trim(),'sha='+base);
   assert.match(shell('Try the legacy archive'),/Clean build limited/);
   shell('Use only the pinned imagery');
+  const remote = () => git('ls-remote','origin','refs/heads/polar-data').split('\t')[0];
   const build = (time,partial='') => shell('Build and meter',{NODE_OPTIONS:'--import=./fixture.mjs',
-    BASE_TIME:String(time), PARTIAL:partial});
+    BASE_POLAR:remote(), BASE_TIME:String(time), PARTIAL:partial});
   const publish = async sha => {
     shell('Publish only',{BASE_POLAR:sha,GITHUB_SHA:base});
     return JSON.parse(await readFile(path('polar-result.json'),'utf8'));
   };
-  return {base,path,build,publish,remote:()=>git('ls-remote','origin','refs/heads/polar-data').split('\t')[0]};
+  return {base,path,build,publish,remote};
 }
 
 test('cold pilot retains both caps on partial sector, resumes, then verifies identical fresh bytes',async t => {
   assert.ok(workflow.indexOf('Pin and verify') < workflow.indexOf('actions/cache/restore'));
   assert.match(workflow,/steps.raw.outcome != 'success' \|\| steps.raw.outputs.cache-matched-key == ''/);
+  assert.match(workflow,/Build and meter the independent polar caps\n +env:\n +BASE_POLAR: \$\{\{ steps.baseline.outputs.sha \}\}/);
   const {base,path,build,publish,remote} = await pilot(t);
   const pinned = path('polar-baseline','polar'), prior = await polarDigests(pinned);
   const time = Date.now()-3600000;
@@ -121,4 +123,33 @@ test('cold pilot retains both caps on partial sector, resumes, then verifies ide
   assert.equal(remote(),changed.commit);
   assert.deepEqual(same.osm,{downloaded:10,cached:0,oldestOsmBase:new Date(time+60000).toISOString()});
   assert.match(await readFile(path('summary'),'utf8'), /Verified unchanged bytes/);
+});
+
+test('a restored sector cannot move backwards within the TTL even when the overall oldest base stays the same',async t => {
+  const {base,path,build,publish,remote} = await pilot(t);
+  const time = Date.now()-3600000;
+  build(time);
+  const published = await publish(base);
+  const dir = path('snapshot','polar'), before = await polarDigests(dir);
+  const file = (await readdir(path('.polar-raw'))).find(name => name.startsWith('polar-carto-north-'));
+  const raw = path('.polar-raw',file);
+  // This sector is 30 seconds behind its published value but still 30
+  // seconds newer than the oldest southern sector.
+  const older = JSON.parse(await readFile(raw,'utf8'));
+  older.osm3s.timestamp_osm_base = new Date(time-30000).toISOString();
+  await writeFile(raw,JSON.stringify(older));
+  assert.throws(() => build(time-30000), error => /precedes published/.test(error.stdout));
+  assert.deepEqual(await polarDigests(dir),before);
+  assert.equal(remote(),published.commit);
+  await assert.rejects(readFile(path('snapshot','polar-osm.json')), {code:'ENOENT'});
+  const log = build(time);
+  assert.match(log,/Rejected cached polar-carto-north-.*precedes published/);
+  const result = await publish(published.commit);
+  assert.equal(result.changed,false);
+  assert.equal(result.osm.downloaded,1);
+  assert.equal(result.osm.cached,9);
+  assert.equal(result.osm.oldestOsmBase,published.osm.oldestOsmBase);
+  const summary = await readFile(path('summary'),'utf8');
+  assert.match(summary,/source dates unknown/);
+  assert.ok(summary.includes('Oldest published OSM base ' + published.osm.oldestOsmBase));
 });
