@@ -73,9 +73,9 @@ test('Pages readback retries stale bytes and rejects a mismatched cap', async t 
     return new Response(names.length === 1 ? 'older receipt' : await readFile(join(target,name)));
   };
   await verifyPolarPages('https://example.com/atlas', target, fetcher, async () => {});
-  assert.deepEqual(names, ['publication.json','publication.json','north-index.json','north-relief.png','south-index.json','south-relief.png']);
-  await assert.rejects(verifyPolarPages('https://example.com/atlas/', target, async url => {
+  assert.deepEqual(names, ['publication.json','publication.json','north-index.json','north-relief.png','north-features.json','south-index.json','south-relief.png','south-features.json']);
+  for (const stale of ['south-index.json','north-features.json','south-features.json']) await assert.rejects(verifyPolarPages('https://example.com/atlas/', target, async url => {
     const name = basename(url.pathname);
-    return new Response(name === 'south-index.json' ? 'stale' : await readFile(join(target,name)));
-  }, async () => {}), /Deployed polar bytes differ: south-index.json/);
+    return new Response(name === stale ? 'stale' : await readFile(join(target,name)));
+  }, async () => {}), {message:'Deployed polar bytes differ: ' + stale});
 });
