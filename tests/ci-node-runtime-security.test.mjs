@@ -26,8 +26,8 @@ test('each Atlas Node setup tracks the latest patched Node 26 release',async()=>
       installations++;
     }
   }
-  // Includes the standalone axle source plan and the manual polar pilot.
-  assert.equal(installations,45,'all 45 runtime setup steps must track current fixes');
+  // Includes the standalone axle source plan, the manual polar pilot, and the read-only station recovery qualification.
+  assert.equal(installations,46,'all 46 runtime setup steps must track current fixes');
 });
 
 test('Node 26 security guard accepts future fixes without accepting unpatched or other majors',()=>{
@@ -103,3 +103,4 @@ test('current setup instructions agree with the enforced package and CI runtimes
   assert.match(current,/development\.md#prerequisites/,'active acceptance commands use the same current prerequisites');
   assert.doesNotMatch(current,/with Node 22\b/,'do not recommend an unspecified older release');
 });
+
