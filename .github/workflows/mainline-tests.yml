@@ -11,7 +11,22 @@ concurrency:
   group: mainline-tests-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref }}
   cancel-in-progress: true
 jobs:
+  unit-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/mainline*.test.mjs
+
   independent-failures:
+    needs: unit-contracts
     runs-on: ubuntu-latest
     # Browser/system dependencies come from the official package-matched,
     # digest-pinned test image, not an unbounded per-run apt download.
@@ -27,7 +42,6 @@ jobs:
       - name: Verify Node 26 security baseline
         run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test tests/mainline*.test.mjs
       - run: npm run build
       - name: Verify prebuilt browser image and locked executables
         run: node scripts/mainline-browser-environment.mjs
