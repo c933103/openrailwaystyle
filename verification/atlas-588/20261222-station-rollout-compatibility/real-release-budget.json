@@ -1,0 +1,494 @@
+{
+  "schema": 1,
+  "scope": "Measured published staging job totals plus exact station-source Git tree metadata; no deployed candidate, historical package bytes, or browser acceptance claimed",
+  "mainWorkflowRef": "6de91b71beba7cce5240ed04e25cb4f5f73d5bc7",
+  "siteWarningMiB": 750,
+  "siteBlockingMiB": 900,
+  "compressedTilePackageMaxMiB": 300,
+  "currentArtifact": {
+    "id": 17395707917,
+    "compressedZipBytes": 742010014,
+    "fullDownload": "connector returned UNKNOWN",
+    "artifactKind": "validated staging artifact, not final Pages artifact"
+  },
+  "recoverability": {
+    "sourceBranch": "station-points-extract-data",
+    "commitParents": [],
+    "forcedUpdates": [
+      {
+        "job": 153690360352,
+        "old": "822c838",
+        "next": "fa0427d"
+      },
+      {
+        "job": 154007417100,
+        "old": "fa0427d",
+        "next": "a601122"
+      }
+    ],
+    "method": "Both prior commits are reachable by SHA today; neither is the current branch's parent. Use a durable named predecessor at publication time, not an assumed parent or unpinned history."
+  },
+  "snapshots": [
+    {
+      "commit": "a601122bdaeea149c02a12c471de589dad42ed85",
+      "tree": "e4727ae5a7f3b49b269fd6dc980247d7393965f6",
+      "deployRun": 50698013971,
+      "validateJob": 156443412616,
+      "stations": 193469,
+      "stagedSiteMiB": 688,
+      "bundleCount": 26,
+      "compressedBundleBytes": 31009017,
+      "indexAndBundleBytes": 31009196,
+      "assets": [
+        {
+          "path": "3/0/2.bundle.gz",
+          "size": 3952,
+          "sha": "3be3d0774862da73b48b8634b2939643029fba60"
+        },
+        {
+          "path": "3/0/3.bundle.gz",
+          "size": 2245,
+          "sha": "706f85ff529293f17b11d20d17dee98017a045ba"
+        },
+        {
+          "path": "3/1/2.bundle.gz",
+          "size": 172874,
+          "sha": "dce8a6bd0a86a9b98ccd50505cacbea9d65d3216"
+        },
+        {
+          "path": "3/1/3.bundle.gz",
+          "size": 451148,
+          "sha": "a1a09ca41a89ae5e6756dba7ce2f261f6d30fde8"
+        },
+        {
+          "path": "3/2/2.bundle.gz",
+          "size": 430087,
+          "sha": "e16bafd05879d375cf7f37473f3d796aee165b68"
+        },
+        {
+          "path": "3/2/3.bundle.gz",
+          "size": 718370,
+          "sha": "12cbb0f053077817e4642b2e8b69dff4acea38d6"
+        },
+        {
+          "path": "3/2/4.bundle.gz",
+          "size": 569308,
+          "sha": "23f4af8144cf1973b7ef9892bfe40a6a89034381"
+        },
+        {
+          "path": "3/2/5.bundle.gz",
+          "size": 5180,
+          "sha": "891509e8278d22eec734461a214f80e41e144aec"
+        },
+        {
+          "path": "3/3/2.bundle.gz",
+          "size": 1170621,
+          "sha": "8890c8e085764c9781c08f9f8fc9a864b7ccd8ee"
+        },
+        {
+          "path": "3/3/3.bundle.gz",
+          "size": 496978,
+          "sha": "1e8879ed69d2af7f4306b221323190eb6b18678b"
+        },
+        {
+          "path": "3/3/4.bundle.gz",
+          "size": 175264,
+          "sha": "e68477bf0f50a8512e8bbd841b4c249199274e95"
+        },
+        {
+          "path": "3/4/1.bundle.gz",
+          "size": 11547,
+          "sha": "45b00c002cdc0b5b76246c74878c6a200611ead0"
+        },
+        {
+          "path": "3/4/2.bundle.gz",
+          "size": 14299556,
+          "sha": "179f150433dee17c22d61be764402f2a87b9dbf1"
+        },
+        {
+          "path": "3/4/3.bundle.gz",
+          "size": 1208205,
+          "sha": "759e310ea56df2d8ee4a0223d3d10068c5a6bc57"
+        },
+        {
+          "path": "3/4/4.bundle.gz",
+          "size": 498084,
+          "sha": "974b4e5f35468a1d1b74c81a396178325b8b9981"
+        },
+        {
+          "path": "3/5/1.bundle.gz",
+          "size": 7528,
+          "sha": "e0b89f1528dde44340be018861a1eab14c593084"
+        },
+        {
+          "path": "3/5/2.bundle.gz",
+          "size": 1769369,
+          "sha": "2224effed643179c41ae23acd8abdbd9984f0dd7"
+        },
+        {
+          "path": "3/5/3.bundle.gz",
+          "size": 2318505,
+          "sha": "097dbb739737f92852c90bf3e68b095fd003c902"
+        },
+        {
+          "path": "3/5/4.bundle.gz",
+          "size": 9422,
+          "sha": "6e5a92ba0c6555d6cf7110aa0aa40020f185f2d7"
+        },
+        {
+          "path": "3/6/2.bundle.gz",
+          "size": 784900,
+          "sha": "c05fc71f955c7e6c005db192b7c43ac66c5a5ac4"
+        },
+        {
+          "path": "3/6/3.bundle.gz",
+          "size": 4091203,
+          "sha": "38b8eeb8a87ca3db891dc654f16f039a0cfcb729"
+        },
+        {
+          "path": "3/6/4.bundle.gz",
+          "size": 178920,
+          "sha": "70b3b7e096642bd94d8cc8b2b7bc53f40ac2af27"
+        },
+        {
+          "path": "3/7/2.bundle.gz",
+          "size": 142073,
+          "sha": "2d5fa86fd441bbef259b87a698135e0dc7accd32"
+        },
+        {
+          "path": "3/7/3.bundle.gz",
+          "size": 1023486,
+          "sha": "806f5d81193c9b02cd804530b0dd92a32007380a"
+        },
+        {
+          "path": "3/7/4.bundle.gz",
+          "size": 452141,
+          "sha": "ee6c0f67101a2ffa8ccac33960673437e2bb764b"
+        },
+        {
+          "path": "3/7/5.bundle.gz",
+          "size": 18051,
+          "sha": "0fdcd2b2baa41c02a5af620ca042aaccff16eec1"
+        },
+        {
+          "path": "index.json",
+          "size": 179,
+          "sha": "3ecf973d43fe09d6c839380d7202090f65d2b34d"
+        }
+      ]
+    },
+    {
+      "commit": "fa0427df5d2c5b49f8db8803bf174e230df8bcd8",
+      "tree": "92743ce526a04440cef194c589520ed1788c5ef8",
+      "deployRun": 49885588174,
+      "validateJob": 153732774761,
+      "stations": 193469,
+      "stagedSiteMiB": 673.1,
+      "bundleCount": 26,
+      "compressedBundleBytes": 31009017,
+      "indexAndBundleBytes": 31009196,
+      "assets": [
+        {
+          "path": "3/0/2.bundle.gz",
+          "size": 3952,
+          "sha": "3be3d0774862da73b48b8634b2939643029fba60"
+        },
+        {
+          "path": "3/0/3.bundle.gz",
+          "size": 2245,
+          "sha": "706f85ff529293f17b11d20d17dee98017a045ba"
+        },
+        {
+          "path": "3/1/2.bundle.gz",
+          "size": 172874,
+          "sha": "dce8a6bd0a86a9b98ccd50505cacbea9d65d3216"
+        },
+        {
+          "path": "3/1/3.bundle.gz",
+          "size": 451148,
+          "sha": "a1a09ca41a89ae5e6756dba7ce2f261f6d30fde8"
+        },
+        {
+          "path": "3/2/2.bundle.gz",
+          "size": 430087,
+          "sha": "e16bafd05879d375cf7f37473f3d796aee165b68"
+        },
+        {
+          "path": "3/2/3.bundle.gz",
+          "size": 718370,
+          "sha": "12cbb0f053077817e4642b2e8b69dff4acea38d6"
+        },
+        {
+          "path": "3/2/4.bundle.gz",
+          "size": 569308,
+          "sha": "23f4af8144cf1973b7ef9892bfe40a6a89034381"
+        },
+        {
+          "path": "3/2/5.bundle.gz",
+          "size": 5180,
+          "sha": "891509e8278d22eec734461a214f80e41e144aec"
+        },
+        {
+          "path": "3/3/2.bundle.gz",
+          "size": 1170621,
+          "sha": "8890c8e085764c9781c08f9f8fc9a864b7ccd8ee"
+        },
+        {
+          "path": "3/3/3.bundle.gz",
+          "size": 496978,
+          "sha": "1e8879ed69d2af7f4306b221323190eb6b18678b"
+        },
+        {
+          "path": "3/3/4.bundle.gz",
+          "size": 175264,
+          "sha": "e68477bf0f50a8512e8bbd841b4c249199274e95"
+        },
+        {
+          "path": "3/4/1.bundle.gz",
+          "size": 11547,
+          "sha": "45b00c002cdc0b5b76246c74878c6a200611ead0"
+        },
+        {
+          "path": "3/4/2.bundle.gz",
+          "size": 14299556,
+          "sha": "179f150433dee17c22d61be764402f2a87b9dbf1"
+        },
+        {
+          "path": "3/4/3.bundle.gz",
+          "size": 1208205,
+          "sha": "759e310ea56df2d8ee4a0223d3d10068c5a6bc57"
+        },
+        {
+          "path": "3/4/4.bundle.gz",
+          "size": 498084,
+          "sha": "974b4e5f35468a1d1b74c81a396178325b8b9981"
+        },
+        {
+          "path": "3/5/1.bundle.gz",
+          "size": 7528,
+          "sha": "e0b89f1528dde44340be018861a1eab14c593084"
+        },
+        {
+          "path": "3/5/2.bundle.gz",
+          "size": 1769369,
+          "sha": "2224effed643179c41ae23acd8abdbd9984f0dd7"
+        },
+        {
+          "path": "3/5/3.bundle.gz",
+          "size": 2318505,
+          "sha": "097dbb739737f92852c90bf3e68b095fd003c902"
+        },
+        {
+          "path": "3/5/4.bundle.gz",
+          "size": 9422,
+          "sha": "6e5a92ba0c6555d6cf7110aa0aa40020f185f2d7"
+        },
+        {
+          "path": "3/6/2.bundle.gz",
+          "size": 784900,
+          "sha": "c05fc71f955c7e6c005db192b7c43ac66c5a5ac4"
+        },
+        {
+          "path": "3/6/3.bundle.gz",
+          "size": 4091203,
+          "sha": "38b8eeb8a87ca3db891dc654f16f039a0cfcb729"
+        },
+        {
+          "path": "3/6/4.bundle.gz",
+          "size": 178920,
+          "sha": "70b3b7e096642bd94d8cc8b2b7bc53f40ac2af27"
+        },
+        {
+          "path": "3/7/2.bundle.gz",
+          "size": 142073,
+          "sha": "2d5fa86fd441bbef259b87a698135e0dc7accd32"
+        },
+        {
+          "path": "3/7/3.bundle.gz",
+          "size": 1023486,
+          "sha": "806f5d81193c9b02cd804530b0dd92a32007380a"
+        },
+        {
+          "path": "3/7/4.bundle.gz",
+          "size": 452141,
+          "sha": "ee6c0f67101a2ffa8ccac33960673437e2bb764b"
+        },
+        {
+          "path": "3/7/5.bundle.gz",
+          "size": 18051,
+          "sha": "0fdcd2b2baa41c02a5af620ca042aaccff16eec1"
+        },
+        {
+          "path": "index.json",
+          "size": 179,
+          "sha": "3ecf973d43fe09d6c839380d7202090f65d2b34d"
+        }
+      ]
+    },
+    {
+      "commit": "822c838e77c133990971142c71ccbfbac1bd82b7",
+      "tree": "e44c27bf24fe4e113310dc1765b5e5543d815a83",
+      "deployRun": 49710743947,
+      "validateJob": 153134671319,
+      "stations": 193387,
+      "stagedSiteMiB": 672.7,
+      "bundleCount": 26,
+      "compressedBundleBytes": 30997220,
+      "indexAndBundleBytes": 30997399,
+      "assets": [
+        {
+          "path": "3/0/2.bundle.gz",
+          "size": 3952,
+          "sha": "3be3d0774862da73b48b8634b2939643029fba60"
+        },
+        {
+          "path": "3/0/3.bundle.gz",
+          "size": 2245,
+          "sha": "706f85ff529293f17b11d20d17dee98017a045ba"
+        },
+        {
+          "path": "3/1/2.bundle.gz",
+          "size": 173063,
+          "sha": "f7f4fcd005e0ccc632e4a1c42665d84f78538ba4"
+        },
+        {
+          "path": "3/1/3.bundle.gz",
+          "size": 451681,
+          "sha": "2ae2c81f681ef325c9ac7ce2ded046e46e50e6df"
+        },
+        {
+          "path": "3/2/2.bundle.gz",
+          "size": 436045,
+          "sha": "f3b4523807b334c9c5497f40b7b85768604523ed"
+        },
+        {
+          "path": "3/2/3.bundle.gz",
+          "size": 718308,
+          "sha": "53a6210ac9374e2362717261425caff9b26a1c56"
+        },
+        {
+          "path": "3/2/4.bundle.gz",
+          "size": 569130,
+          "sha": "9ac62da7f3230f2a8abe9de5570c7b8ee45bb6c9"
+        },
+        {
+          "path": "3/2/5.bundle.gz",
+          "size": 5080,
+          "sha": "66beae9a47cbe50b872840eb5b50176f2c00f377"
+        },
+        {
+          "path": "3/3/2.bundle.gz",
+          "size": 1169851,
+          "sha": "998248e80d386b8500a4d344d6ce27ff7621ac81"
+        },
+        {
+          "path": "3/3/3.bundle.gz",
+          "size": 497780,
+          "sha": "e0f63eecfe364c6d4d37c0cf464559ef8825d46c"
+        },
+        {
+          "path": "3/3/4.bundle.gz",
+          "size": 175782,
+          "sha": "c932f49dbbe5b83982961c5867717904e2c32321"
+        },
+        {
+          "path": "3/4/1.bundle.gz",
+          "size": 11632,
+          "sha": "855e8be61c0ead6d743f54707c53d5c9b85cd410"
+        },
+        {
+          "path": "3/4/2.bundle.gz",
+          "size": 14298052,
+          "sha": "f543f1322ceada6cf78dd7f6a5f922a22091ea12"
+        },
+        {
+          "path": "3/4/3.bundle.gz",
+          "size": 1206114,
+          "sha": "fdb4b372a75d493fefb67adb0429c9fce684eb59"
+        },
+        {
+          "path": "3/4/4.bundle.gz",
+          "size": 500120,
+          "sha": "2a43346ae249083193418ad6b15efe0007c2a768"
+        },
+        {
+          "path": "3/5/1.bundle.gz",
+          "size": 7528,
+          "sha": "e0b89f1528dde44340be018861a1eab14c593084"
+        },
+        {
+          "path": "3/5/2.bundle.gz",
+          "size": 1769537,
+          "sha": "b9ed638c2e6548e65c0e2c7bc17fa13d3e4f649f"
+        },
+        {
+          "path": "3/5/3.bundle.gz",
+          "size": 2308642,
+          "sha": "9b0762d539ab4098685e6b80b31237972fecd23b"
+        },
+        {
+          "path": "3/5/4.bundle.gz",
+          "size": 9422,
+          "sha": "6e5a92ba0c6555d6cf7110aa0aa40020f185f2d7"
+        },
+        {
+          "path": "3/6/2.bundle.gz",
+          "size": 784276,
+          "sha": "f8414ff59c48db705056ac21d742e0ae519bd10f"
+        },
+        {
+          "path": "3/6/3.bundle.gz",
+          "size": 4084981,
+          "sha": "a5d5f84efa5e7ae533f3f40398bfdb9d2760594f"
+        },
+        {
+          "path": "3/6/4.bundle.gz",
+          "size": 178480,
+          "sha": "410faa6d0c015b4b7a2770b1726504bc0f4f3d59"
+        },
+        {
+          "path": "3/7/2.bundle.gz",
+          "size": 142073,
+          "sha": "9c5ec2cb9ad3e813836c8acb50ce9e14e6e5db8f"
+        },
+        {
+          "path": "3/7/3.bundle.gz",
+          "size": 1023119,
+          "sha": "5e6d9898c44093ad9fc9e689244f89833783e5cd"
+        },
+        {
+          "path": "3/7/4.bundle.gz",
+          "size": 452416,
+          "sha": "3165ced1ad413e42fe674a97367cd3e65f2da523"
+        },
+        {
+          "path": "3/7/5.bundle.gz",
+          "size": 17911,
+          "sha": "9ef8a0b9103da17403ba36cfc3f8718528924323"
+        },
+        {
+          "path": "index.json",
+          "size": 179,
+          "sha": "3ecf973d43fe09d6c839380d7202090f65d2b34d"
+        }
+      ]
+    }
+  ],
+  "retention": [
+    {
+      "predecessor": "fa0427df5d2c5b49f8db8803bf174e230df8bcd8",
+      "distinctPreviousFiles": 0,
+      "additionalPreviousBytes": 0,
+      "totalAddedAssetBytes": 31009196,
+      "estimatedPreDeploySizeMiBFromRoundedBaseline": 717.5726737976074
+    },
+    {
+      "predecessor": "822c838e77c133990971142c71ccbfbac1bd82b7",
+      "distinctPreviousFiles": 22,
+      "additionalPreviousBytes": 30974073,
+      "totalAddedAssetBytes": 61983269,
+      "estimatedPreDeploySizeMiBFromRoundedBaseline": 747.1118516921997
+    }
+  ],
+  "guard": "Before publication use exact assembled size including hash-qualified paths and metadata; require a verified prior manifest and byte-complete referenced asset set; count per relative path plus digest; one predecessor may consume nearly a full extra member set. ODbL table removal later makes final packaged size a separate measurement."
+}
