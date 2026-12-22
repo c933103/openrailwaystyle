@@ -1,0 +1,32 @@
+name: Qualify station recovery without publishing
+on:
+  pull_request:
+    paths:
+      - 'scripts/station-*.mjs'
+      - 'tests/station-release-identity.test.mjs'
+      - 'tests/station-recovery.test.mjs'
+      - '.github/workflows/station-recovery-qualification.yml'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  deployments: read
+  actions: read
+jobs:
+  recover-station:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - name: Reproduce post-deployment failure and validate recovery controls
+        run: node --test tests/station-release-identity.test.mjs tests/station-recovery.test.mjs
+      - name: Qualify real environment-to-run-to-job metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/station-pages-runner.mjs probe-metadata

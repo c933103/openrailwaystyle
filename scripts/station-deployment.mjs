@@ -9,6 +9,7 @@ import {generation,retain} from './station-generation.mjs';
 import {stageIdentity} from './station-stage.mjs';
 import {verifyServed} from './station-readback.mjs';
 import {bindReceipt,latestPublication,requireLegacyBootstrap,verifiedReceiptName} from './station-deployment-binding.mjs';
+import {recoverStationPublication} from './station-recovery.mjs';
 import {measureSite,siteSizeVerdict,LIMIT_BYTES} from './check-site-size.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const station='data/station-points';
@@ -25,11 +26,12 @@ export async function qualifyStationSite(siteRoot){
 // Run before upload-pages-artifact, after all other site modifications.
 // Publication enumeration must be complete; adapter may not fall back to an
 // older receipt or interpret an API/download error as a legacy publication.
-export async function prepareStationPublication({siteRoot,runs,readJobs,excludeRun,excludeAttempt,fetchArtifact,legacyProof,allowedLegacyWorkflowBlobs,limitBytes=LIMIT_BYTES}){
+export async function prepareStationPublication({siteRoot,runs,readJobs,excludeRun,excludeAttempt,fetchArtifact,fetchRecovery,verifyPublication,legacyProof,allowedLegacyWorkflowBlobs,recoveryBaseURL,recoveryFetcher,limitBytes=LIMIT_BYTES}){
  const root=join(siteRoot,station),currentBytes=await readFile(join(root,'manifest.json'));
  const current=await generation(root,currentBytes);
  const publication=await latestPublication(runs,readJobs,{excludeRun,excludeAttempt});
  assert(publication,'No actual previous publication found; bootstrap must be explicitly reviewed');
+ if(verifyPublication)await verifyPublication(publication);
  if(publication.receiptDigest){
   const name=verifiedReceiptName(publication);
   const {artifacts,bytes,root:priorRoot}=await fetchArtifact(publication,name);
@@ -41,6 +43,16 @@ export async function prepareStationPublication({siteRoot,runs,readJobs,excludeR
   assert.deepEqual(retained.current,current);
   return {current,previous:retained.previous,previousPublication:publication,addedBytes:retained.addedBytes,siteBytes:retained.after};
  }
+ if(publication.recoveryDigest){
+  assert(fetchRecovery&&recoveryBaseURL,'Recovery adapter required; cannot fall back to legacy');
+  const {artifacts,bytes,root:priorRoot}=await fetchRecovery(publication);
+  const recovered=await recoverStationPublication({publication,artifacts,bytes,root:priorRoot,baseURL:recoveryBaseURL,fetcher:recoveryFetcher,attempts:1});
+  const manifest=await readFile(join(priorRoot,'manifest.json'));
+  const retained=await retain({siteRoot,previousRoot:priorRoot,previousManifest:manifest,previousReceipt:recovered.current,expectedPreviousManifestSHA256:recovered.current.manifestSHA256,limitBytes});
+  assert.deepEqual(retained.current,current);
+  return {current,previous:retained.previous,previousPublication:publication,recovered,addedBytes:retained.addedBytes,siteBytes:retained.after};
+ }
+ assert(!publication.recoveryStepPresent,'Latest publication has incomplete or unbound recovery metadata; do not bootstrap');
  const proof=await legacyProof(publication);
  requireLegacyBootstrap(publication,proof,allowedLegacyWorkflowBlobs);
  const size=await measureSite(siteRoot);assert(size.total<=limitBytes&&siteSizeVerdict(size.total)!=='fail');

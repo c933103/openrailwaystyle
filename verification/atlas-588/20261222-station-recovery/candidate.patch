@@ -1,0 +1,532 @@
+diff --git a/.github/workflows/site.yml b/.github/workflows/site.yml
+index e7d0a9d..ff37601 100644
+--- a/.github/workflows/site.yml
++++ b/.github/workflows/site.yml
+@@ -813,6 +813,25 @@ jobs:
+         env:
+           GH_TOKEN: ${{ github.token }}
+         run: node scripts/station-pages-runner.mjs prepare styles "$RUNNER_TEMP/station-prepared.json" https://10671435.xyz/
++      # Durable pre-publication evidence is not a successful deployment
++      # receipt. It allows the next serialized main run to recover a station
++      # publication that succeeded at Pages but failed a later check.
++      - name: Stage exact station recovery capsule
++        id: station-recovery
++        timeout-minutes: 5
++        env:
++          STATION_RECOVERY_DIR: ${{ runner.temp }}/station-recovery
++        run: node scripts/station-pages-runner.mjs stage-recovery styles "$RUNNER_TEMP/station-prepared.json"
++      - name: Station recovery capsule ${{ steps.station-recovery.outputs.digest }}
++        run: test -s "$RUNNER_TEMP/station-recovery/capsule.json"
++      - name: Upload station recovery capsule
++        uses: actions/upload-artifact@v4
++        with:
++          name: ${{ steps.station-recovery.outputs.name }}
++          path: ${{ runner.temp }}/station-recovery
++          compression-level: 0
++          retention-days: 7
++          if-no-files-found: error
+       - uses: actions/configure-pages@v5
+       # Deploy-only reruns retain earlier artifacts. Give each attempt its own
+       # package so Pages selects it unambiguously without deleting evidence.
+diff --git a/.github/workflows/station-recovery-qualification.yml b/.github/workflows/station-recovery-qualification.yml
+new file mode 100644
+index 0000000..46d79ca
+--- /dev/null
++++ b/.github/workflows/station-recovery-qualification.yml
+@@ -0,0 +1,32 @@
++name: Qualify station recovery without publishing
++on:
++  pull_request:
++    paths:
++      - 'scripts/station-*.mjs'
++      - 'tests/station-release-identity.test.mjs'
++      - 'tests/station-recovery.test.mjs'
++      - '.github/workflows/station-recovery-qualification.yml'
++      - '.github/workflows/site.yml'
++  workflow_dispatch:
++permissions:
++  contents: read
++  deployments: read
++  actions: read
++jobs:
++  recover-station:
++    runs-on: ubuntu-latest
++    timeout-minutes: 10
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: '26'
++          check-latest: true
++      - name: Verify Node 26 security baseline
++        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
++      - name: Reproduce post-deployment failure and validate recovery controls
++        run: node --test tests/station-release-identity.test.mjs tests/station-recovery.test.mjs
++      - name: Qualify real environment-to-run-to-job metadata
++        env:
++          GH_TOKEN: ${{ github.token }}
++        run: node scripts/station-pages-runner.mjs probe-metadata
+diff --git a/scripts/station-deployment-binding.mjs b/scripts/station-deployment-binding.mjs
+index 0e0f4d0..d1f69bc 100644
+--- a/scripts/station-deployment-binding.mjs
++++ b/scripts/station-deployment-binding.mjs
+@@ -8,6 +8,7 @@ const hex=/^[a-f0-9]{64}$/;
+ const oid=/^[a-f0-9]{40}$/;
+ const marker=/^Station deployment receipt ([a-f0-9]{64})$/;
+ const upload='Upload verified station deployment receipt';
++const recoveryMarker=/^Station recovery capsule ([a-f0-9]{64})$/;
+ function unique(rows,name){const matches=rows.filter(x=>x.name===name);assert(matches.length<=1,'Duplicate '+name);return matches[0];}
+ export async function latestPublication(runs,readJobs,{excludeRun,excludeAttempt}={}){
+   assert(Array.isArray(runs));
+@@ -30,8 +31,14 @@ export async function latestPublication(runs,readJobs,{excludeRun,excludeAttempt
+       assert(relevant.length<=1,'Ambiguous receipt marker');
+       const digest=relevant[0]?.conclusion==='success'?marker.exec(relevant[0].name)[1]:null;
+       const complete=pub.conclusion==='success'&&deploy.conclusion==='success';
+-      publications.push({runId:run.id,attempt,head:run.head_sha,started,
+-        complete,receiptDigest:complete&&unique(deploy.steps,upload)?.conclusion==='success'?digest:null,
++      const capsules=deploy.steps.filter(s=>recoveryMarker.test(s.name));assert(capsules.length<=1,'Ambiguous recovery capsule');
++      const capsule=capsules[0],capsuleUpload=unique(deploy.steps,'Upload station recovery capsule'),pagesUpload=unique(deploy.steps,'Run actions/upload-pages-artifact@v3'),waitPages=unique(deploy.steps,'Wait for the just-uploaded Pages artifact');
++      const ordered=[capsule,capsuleUpload,pagesUpload,waitPages,pub];
++      const exactJob=Number.isSafeInteger(deploy.id)&&deploy.id>0&&deploy.run_id===run.id&&deploy.run_attempt===attempt&&deploy.head_sha===run.head_sha&&deploy.head_branch==='main';
++      const recoveryBound=exactJob&&ordered.every(s=>s?.conclusion==='success'&&Number.isSafeInteger(s.number)&&Number.isFinite(Date.parse(s.started_at))&&Number.isFinite(Date.parse(s.completed_at)))&&ordered.every((s,i)=>i===0||(s.number>ordered[i-1].number&&Date.parse(s.started_at)>=Date.parse(ordered[i-1].completed_at)));
++      const recoveryDigest=recoveryBound?recoveryMarker.exec(capsule.name)[1]:null;
++      publications.push({runId:run.id,attempt,head:run.head_sha,jobId:deploy.id??null,jobIdentityMatches:exactJob,started,
++        complete,deploySucceeded:pub.conclusion==='success',recoveryBound,recoveryDigest,recoveryStepPresent:Boolean(capsule||capsuleUpload),recoveryStarted:recoveryBound?capsuleUpload.started_at:null,receiptDigest:complete&&unique(deploy.steps,upload)?.conclusion==='success'?digest:null,
+         receiptStepPresent:relevant.length>0||Boolean(unique(deploy.steps,upload))});
+       break;
+     }
+diff --git a/scripts/station-deployment.mjs b/scripts/station-deployment.mjs
+index a099f58..4369d1b 100644
+--- a/scripts/station-deployment.mjs
++++ b/scripts/station-deployment.mjs
+@@ -9,6 +9,7 @@ import {generation,retain} from './station-generation.mjs';
+ import {stageIdentity} from './station-stage.mjs';
+ import {verifyServed} from './station-readback.mjs';
+ import {bindReceipt,latestPublication,requireLegacyBootstrap,verifiedReceiptName} from './station-deployment-binding.mjs';
++import {recoverStationPublication} from './station-recovery.mjs';
+ import {measureSite,siteSizeVerdict,LIMIT_BYTES} from './check-site-size.mjs';
+ const sha=b=>createHash('sha256').update(b).digest('hex');
+ const station='data/station-points';
+@@ -25,11 +26,12 @@ export async function qualifyStationSite(siteRoot){
+ // Run before upload-pages-artifact, after all other site modifications.
+ // Publication enumeration must be complete; adapter may not fall back to an
+ // older receipt or interpret an API/download error as a legacy publication.
+-export async function prepareStationPublication({siteRoot,runs,readJobs,excludeRun,excludeAttempt,fetchArtifact,legacyProof,allowedLegacyWorkflowBlobs,limitBytes=LIMIT_BYTES}){
++export async function prepareStationPublication({siteRoot,runs,readJobs,excludeRun,excludeAttempt,fetchArtifact,fetchRecovery,verifyPublication,legacyProof,allowedLegacyWorkflowBlobs,recoveryBaseURL,recoveryFetcher,limitBytes=LIMIT_BYTES}){
+  const root=join(siteRoot,station),currentBytes=await readFile(join(root,'manifest.json'));
+  const current=await generation(root,currentBytes);
+  const publication=await latestPublication(runs,readJobs,{excludeRun,excludeAttempt});
+  assert(publication,'No actual previous publication found; bootstrap must be explicitly reviewed');
++ if(verifyPublication)await verifyPublication(publication);
+  if(publication.receiptDigest){
+   const name=verifiedReceiptName(publication);
+   const {artifacts,bytes,root:priorRoot}=await fetchArtifact(publication,name);
+@@ -41,6 +43,16 @@ export async function prepareStationPublication({siteRoot,runs,readJobs,excludeR
+   assert.deepEqual(retained.current,current);
+   return {current,previous:retained.previous,previousPublication:publication,addedBytes:retained.addedBytes,siteBytes:retained.after};
+  }
++ if(publication.recoveryDigest){
++  assert(fetchRecovery&&recoveryBaseURL,'Recovery adapter required; cannot fall back to legacy');
++  const {artifacts,bytes,root:priorRoot}=await fetchRecovery(publication);
++  const recovered=await recoverStationPublication({publication,artifacts,bytes,root:priorRoot,baseURL:recoveryBaseURL,fetcher:recoveryFetcher,attempts:1});
++  const manifest=await readFile(join(priorRoot,'manifest.json'));
++  const retained=await retain({siteRoot,previousRoot:priorRoot,previousManifest:manifest,previousReceipt:recovered.current,expectedPreviousManifestSHA256:recovered.current.manifestSHA256,limitBytes});
++  assert.deepEqual(retained.current,current);
++  return {current,previous:retained.previous,previousPublication:publication,recovered,addedBytes:retained.addedBytes,siteBytes:retained.after};
++ }
++ assert(!publication.recoveryStepPresent,'Latest publication has incomplete or unbound recovery metadata; do not bootstrap');
+  const proof=await legacyProof(publication);
+  requireLegacyBootstrap(publication,proof,allowedLegacyWorkflowBlobs);
+  const size=await measureSite(siteRoot);assert(size.total<=limitBytes&&siteSizeVerdict(size.total)!=='fail');
+diff --git a/scripts/station-pages-runner.mjs b/scripts/station-pages-runner.mjs
+index edf0784..61d9779 100644
+--- a/scripts/station-pages-runner.mjs
++++ b/scripts/station-pages-runner.mjs
+@@ -1,38 +1,56 @@
+ // Candidate GitHub runner adapter. Must be qualified on hosted workflow with
+ // actual deployment-status/log URL metadata before enabling production gate.
+ import assert from 'node:assert/strict';
+-import {readFile,writeFile,mkdtemp,appendFile} from 'node:fs/promises';
++import {readFile,writeFile,mkdtemp,appendFile,lstat} from 'node:fs/promises';
+ import {join} from 'node:path';
+ import {tmpdir} from 'node:os';
+ import {execFileSync} from 'node:child_process';
+ import {pathToFileURL} from 'node:url';
+ import {qualifyStationSite,prepareStationPublication,certifyStationPublication} from './station-deployment.mjs';
++import {latestPublication} from './station-deployment-binding.mjs';
++import {recoveryName,stageRecoveryCapsule} from './station-recovery.mjs';
+ import {verifyLegacyStation} from './station-legacy-readback.mjs';
+ const oid=/^[a-f0-9]{40}$/;
+ const positive=n=>Number.isSafeInteger(n)&&n>0;
+ // Use environment deployment history rather than runs sorted by creation date:
+ // rerunning an old Actions run can publish after a newer run.
+-export async function environmentRunIds(deployments,readStatuses,repo,serverOrigin){
++export async function environmentRunBindings(deployments,readStatuses,repo,serverOrigin){
+  assert(Array.isArray(deployments)&&deployments.length>0,'No Pages environment deployments');
+- const ids=new Set();
++ const bindings=new Map(),deploymentIds=new Set();
+  for(const d of deployments){
+-  assert(d.environment==='github-pages'&&positive(d.id)&&oid.test(d.sha),'Invalid Pages deployment record');
++  assert(d.environment==='github-pages'&&positive(d.id)&&oid.test(d.sha)&&!deploymentIds.has(d.id),'Invalid or duplicate Pages deployment record');
++  deploymentIds.add(d.id);
+   const statuses=await readStatuses(d.id);assert(Array.isArray(statuses)&&statuses.length>0,'Missing deployment status history');
+-  const found=new Set();
++  const found=new Set(),jobs=new Set();
+   for(const s of statuses){
+    for(const value of [s.log_url,s.target_url]){
+     if(!value)continue;let url;try{url=new URL(value);}catch{continue;}
+     if(url.origin!==serverOrigin)continue;
+     const prefix='/'+repo+'/actions/runs/';
+     if(!url.pathname.startsWith(prefix))continue;
+-    const match=/^(\d+)(?:\/attempts\/\d+)?(?:\/job\/\d+)?\/?$/.exec(url.pathname.slice(prefix.length));
+-    if(match&&positive(Number(match[1])))found.add(Number(match[1]));
++    const match=/^(\d+)(?:\/attempts\/\d+)?(?:\/job\/(\d+))?\/?$/.exec(url.pathname.slice(prefix.length));
++    if(match&&positive(Number(match[1]))){
++     found.add(Number(match[1]));
++     if(match[2]&&positive(Number(match[2])))jobs.add(Number(match[2]));
++    }
+    }
+   }
+   assert.equal(found.size,1,'Unbound or ambiguous Pages deployment '+d.id);
+-  ids.add([...found][0]);
++  assert.equal(jobs.size,1,'Unbound or ambiguous Pages deployment job '+d.id);
++  const runId=[...found][0],jobId=[...jobs][0],list=bindings.get(runId)??new Map();
++  assert(!list.has(jobId),'Multiple deployment records for the same Pages job '+jobId);
++  list.set(jobId,{deploymentId:d.id,head:d.sha});
++  bindings.set(runId,list);
+  }
+- return [...ids];
++ return bindings;
++}
++export async function environmentRunIds(deployments,readStatuses,repo,serverOrigin){
++ return [...(await environmentRunBindings(deployments,readStatuses,repo,serverOrigin)).keys()];
++}
++export function requireEnvironmentJob(bindings,p){
++ const d=bindings.get(p.runId)?.get(p.jobId);
++ assert(d&&d.head===p.head,'Selected Pages job/head lacks exact environment binding');
++ return d.deploymentId;
+ }
+ function github(){
+  const repo=process.env.GITHUB_REPOSITORY,api=process.env.GITHUB_API_URL,token=process.env.GH_TOKEN;
+@@ -51,34 +69,71 @@ function github(){
+  }
+  return {repo,get,paginated};
+ }
+-async function main(){
+- const [mode,siteRoot,state,extra]=process.argv.slice(2);
+- if(mode==='qualify'){console.log(JSON.stringify(await qualifyStationSite(siteRoot)));return;}
+- assert(process.env.GITHUB_REF==='refs/heads/main'&&process.env.GITHUB_EVENT_NAME!=='pull_request');
+- const publication={runId:Number(process.env.GITHUB_RUN_ID),attempt:Number(process.env.GITHUB_RUN_ATTEMPT),head:process.env.GITHUB_SHA};
+- assert(positive(publication.runId)&&positive(publication.attempt)&&oid.test(publication.head));
+- if(mode==='prepare'){
+-  const api=github(),serverOrigin=new URL(process.env.GITHUB_SERVER_URL).origin;
++export async function loadEnvironmentHistory(api,serverOrigin){
+   // First page ordered by deployment creation time. A fail-closed scan of all
+   // recent environment jobs is enough only if the newest prior publication
+   // is found; never bootstrap if no actual publication exists in this window.
+   const deployments=await api.get('deployments?environment=github-pages&per_page=20');
+-  const ids=await environmentRunIds(deployments,id=>api.paginated('deployments/'+id+'/statuses',null),api.repo,serverOrigin);
+-  assert(ids.includes(publication.runId),'Current environment job is not bound yet');
++  const bindings=await environmentRunBindings(deployments,id=>api.paginated('deployments/'+id+'/statuses',null),api.repo,serverOrigin),ids=[...bindings.keys()];
+   const runs=[];for(const id of ids){
+    const run=await api.get('actions/runs/'+id);
+-   assert(run.path==='.github/workflows/site.yml'&&run.head_branch==='main'&&run.event!=='pull_request','Unexpected Pages publication workflow');
++   assert(run.id===id&&run.path==='.github/workflows/site.yml'&&run.head_branch==='main'&&run.event!=='pull_request','Unexpected Pages publication workflow');
++   assert([...bindings.get(id).values()].every(d=>d.head===run.head_sha),'Environment and run head mismatch');
+    runs.push(run);
+   }
+   const readJobs=(id,attempt)=>api.paginated('actions/runs/'+id+'/attempts/'+attempt+'/jobs','jobs');
++  return {bindings,runs,readJobs};
++}
++export async function probeEnvironmentHistory(api,serverOrigin){
++ const {bindings,runs,readJobs}=await loadEnvironmentHistory(api,serverOrigin);
++ const prior=await latestPublication(runs,readJobs);
++ assert(prior,'No actual Pages publication in bounded history');
++ assert(prior.jobIdentityMatches,'Selected historical job metadata does not match run/attempt/head');
++ const deploymentId=requireEnvironmentJob(bindings,prior);
++ return {kind:'read-only-metadata-qualification-not-deployment',deployments:[...bindings.values()].reduce((n,x)=>n+x.size,0),runs:runs.length,latest:prior,deploymentId};
++}
++async function main(){
++ const [mode,siteRoot,state,extra]=process.argv.slice(2);
++ if(mode==='probe-metadata'){console.log(JSON.stringify(await probeEnvironmentHistory(github(),new URL(process.env.GITHUB_SERVER_URL).origin)));return;}
++ if(mode==='qualify'){console.log(JSON.stringify(await qualifyStationSite(siteRoot)));return;}
++ assert(process.env.GITHUB_REF==='refs/heads/main'&&process.env.GITHUB_EVENT_NAME!=='pull_request');
++ const publication={runId:Number(process.env.GITHUB_RUN_ID),attempt:Number(process.env.GITHUB_RUN_ATTEMPT),head:process.env.GITHUB_SHA};
++ assert(positive(publication.runId)&&positive(publication.attempt)&&oid.test(publication.head));
++ if(mode==='prepare'){
++  const api=github(),serverOrigin=new URL(process.env.GITHUB_SERVER_URL).origin;
++  const {bindings,runs,readJobs}=await loadEnvironmentHistory(api,serverOrigin);
++  assert(bindings.has(publication.runId),'Current environment job is not bound yet');
++  const currentJobs=(await readJobs(publication.runId,publication.attempt)).filter(j=>j.name==='deploy');
++  assert.equal(currentJobs.length,1,'Current Pages job unavailable');
++  const currentJob=currentJobs[0];
++  assert(currentJob.run_id===publication.runId&&currentJob.run_attempt===publication.attempt&&currentJob.head_sha===publication.head);
++  requireEnvironmentJob(bindings,{...publication,jobId:currentJob.id});
+   // Reviewed legacy blob is intentionally exact, not "any workflow missing
+   // a receipt". A future workflow edit requires a newly reviewed bootstrap.
+-  const allowedLegacyWorkflowBlobs=new Set(['561dcb8181efac4961beab57dde85400746ce04b']);
+-  const out=await prepareStationPublication({siteRoot,runs,readJobs,excludeRun:publication.runId,excludeAttempt:publication.attempt,allowedLegacyWorkflowBlobs,
++  const allowedLegacyWorkflowBlobs=new Set([
++   '561dcb8181efac4961beab57dde85400746ce04b',
++   // #661 adds only a push-specific [hold-pages] predicate/comment to
++   // that workflow; the deployed legacy station packaging is unchanged.
++   'ba90cd6ab49c8e034155b1600e49ccbc5e1d93f0'
++  ]);
++  const out=await prepareStationPublication({siteRoot,runs,readJobs,excludeRun:publication.runId,excludeAttempt:publication.attempt,allowedLegacyWorkflowBlobs,verifyPublication:prior=>{assert(prior.jobIdentityMatches,'Selected historical job metadata does not match run/attempt/head');return requireEnvironmentJob(bindings,prior);},
+    legacyProof:async prior=>{
+     const file=await api.get('contents/.github/workflows/site.yml?ref='+prior.head);
+     return verifyLegacyStation({root:new URL('data/station-points/',new URL(extra)),publication:prior,workflowBlob:file.sha,allowedLegacyWorkflowBlobs});
+    },
++   recoveryBaseURL:new URL('data/station-points/',new URL(extra)),
++   fetchRecovery:async prior=>{
++    const name=recoveryName(prior,prior.recoveryDigest);
++    const artifacts=await api.paginated('actions/runs/'+prior.runId+'/artifacts','artifacts');
++    const matches=artifacts.filter(a=>a.name===name&&a.expired===false);
++    assert.equal(matches.length,1,'No exact recovery capsule');
++    const a=matches[0];assert(a.workflow_run?.id===prior.runId&&a.workflow_run?.head_sha===prior.head&&a.workflow_run?.head_branch==='main','Recovery capsule outside exact run/head');
++    const dir=await mkdtemp(join(tmpdir(),'station-recovery-'));
++    execFileSync('gh',['run','download',String(prior.runId),'--repo',api.repo,'--name',name,'--dir',dir],{stdio:'inherit',timeout:180000});
++    const capsule=join(dir,'capsule.json'),stat=await lstat(capsule);
++    assert(stat.isFile()&&!stat.isSymbolicLink()&&stat.size<=256*1024,'Invalid downloaded capsule');
++    return {artifacts,bytes:await readFile(capsule),root:join(dir,'station')};
++   },
+    fetchArtifact:async(prior,name)=>{
+     const artifacts=await api.paginated('actions/runs/'+prior.runId+'/artifacts','artifacts');
+     const matches=artifacts.filter(a=>a.name===name&&a.expired===false);
+@@ -92,6 +147,13 @@ async function main(){
+    }});
+   await writeFile(state,JSON.stringify(out)+'\n',{flag:'wx'});console.log('Prepared exact station generation',out.current.manifestSHA256,'previous',out.previous?.manifestSHA256??'legacy bootstrap','bytes',out.siteBytes);return;
+  }
++ if(mode==='stage-recovery'){
++  const prepared=JSON.parse(await readFile(state,'utf8')),archiveRoot=process.env.STATION_RECOVERY_DIR;
++  assert(archiveRoot);
++  const result=await stageRecoveryCapsule({siteRoot,prepared,publication,archiveRoot});
++  await appendFile(process.env.GITHUB_OUTPUT,`digest=${result.digest}\nname=${result.name}\n`);
++  console.log('Prepared recovery capsule (not a deployment receipt):',result.digest);return;
++ }
+  if(mode==='certify'){
+   const prepared=JSON.parse(await readFile(state,'utf8')),archiveRoot=process.env.STATION_RECEIPT_DIR;
+   assert(archiveRoot);
+@@ -99,6 +161,6 @@ async function main(){
+   await appendFile(process.env.GITHUB_OUTPUT,`digest=${result.digest}\nname=${result.name}\n`);
+   console.log(JSON.stringify(result.readback));return;
+  }
+- throw Error('Usage: station-pages-runner.mjs qualify SITE | prepare SITE STATE SITE_URL | certify SITE STATE SITE_URL');
++ throw Error('Usage: station-pages-runner.mjs probe-metadata | qualify SITE | prepare SITE STATE SITE_URL | stage-recovery SITE STATE | certify SITE STATE SITE_URL');
+ }
+ if(import.meta.url===pathToFileURL(process.argv[1]||'').href)await main();
+diff --git a/scripts/station-recovery.mjs b/scripts/station-recovery.mjs
+new file mode 100644
+index 0000000..2444f6d
+--- /dev/null
++++ b/scripts/station-recovery.mjs
+@@ -0,0 +1,75 @@
++// A pre-publication capsule and independent live readback recover station
++// continuity when a Pages deploy succeeded but later verification/upload failed.
++// It is not a successful deployment receipt or proof of other site features.
++import assert from 'node:assert/strict';
++import {readFile,writeFile,mkdir,copyFile,lstat} from 'node:fs/promises';
++import {join,dirname} from 'node:path';
++import {createHash} from 'node:crypto';
++import {generation} from './station-generation.mjs';
++import {verifyServed} from './station-readback.mjs';
++const sha=b=>createHash('sha256').update(b).digest('hex');
++const hex=/^[a-f0-9]{64}$/;
++const member=/^(?:indexes\/[a-f0-9]{64}\.json|members\/[a-f0-9]{64}\/3\/[0-7]\/[0-7](?:\.coarse|\.detail)?\.bundle\.gz)$/;
++const positive=n=>Number.isSafeInteger(n)&&n>0;
++const identity=p=>({runId:p.runId,attempt:p.attempt,head:p.head});
++function members(current,previous){
++ const union=new Map();
++ for(const r of [current,previous].filter(Boolean)){
++  assert(r.schema===1&&hex.test(r.manifestSHA256)&&hex.test(r.indexSHA256)&&Array.isArray(r.files)&&r.files.length<=193);
++  const own=new Set();
++  for(const e of r.files){
++   assert(!own.has(e.path),'Duplicate member in generation');own.add(e.path);
++   assert(member.test(e.path)&&hex.test(e.sha256)&&positive(e.bytes)&&e.bytes<=20*1024*1024);
++   if(e.decodedSHA256)assert(hex.test(e.decodedSHA256));
++   const old=union.get(e.path);if(old)assert.deepEqual(old,e);else union.set(e.path,e);
++  }
++ }
++ return union;
++}
++async function checkedPath(root,path){
++ let p=root;const base=await lstat(root);assert(base.isDirectory()&&!base.isSymbolicLink());
++ for(const part of path.split('/').slice(0,-1)){p=join(p,part);const s=await lstat(p);assert(s.isDirectory()&&!s.isSymbolicLink());}
++ p=join(root,path);const s=await lstat(p);assert(s.isFile()&&!s.isSymbolicLink());
++ return p;
++}
++export function recoveryName(p,digest){
++ assert(positive(p.runId)&&positive(p.attempt)&&/^[a-f0-9]{40}$/.test(p.head)&&hex.test(digest));
++ return `station-recovery-${p.runId}-${p.attempt}-${digest}`;
++}
++export async function stageRecoveryCapsule({siteRoot,prepared,publication,archiveRoot}){
++ const src=join(siteRoot,'data/station-points'),manifest=await readFile(join(src,'manifest.json'));
++ const current=await generation(src,manifest);assert.deepEqual(current,prepared.current);
++ const previous=prepared.previous??null,union=members(current,previous);
++ // Validate the entire retained union in the exact staged tree. Store current
++ // only: previous member bytes are independently checked on live readback.
++ for(const e of union.values()){
++  const b=await readFile(await checkedPath(src,e.path));
++  assert.equal(b.length,e.bytes);assert.equal(sha(b),e.sha256);
++ }
++ const capsule={schema:1,kind:'station-prepublication-recovery',publication:identity(publication),current,previous};
++ const data=Buffer.from(JSON.stringify(capsule)+'\n'),digest=sha(data);assert(data.length<=256*1024);
++ await mkdir(archiveRoot);const dest=join(archiveRoot,'station');await mkdir(dest);
++ await writeFile(join(dest,'manifest.json'),manifest,{flag:'wx'});
++ for(const e of current.files){const target=join(dest,e.path);await mkdir(dirname(target),{recursive:true});await copyFile(await checkedPath(src,e.path),target);}
++ assert.deepEqual(await generation(dest,manifest),current);
++ await writeFile(join(archiveRoot,'capsule.json'),data,{flag:'wx'});
++ return {digest,name:recoveryName(publication,digest),capsule};
++}
++export async function recoverStationPublication({publication,artifacts,bytes,root,baseURL,fetcher=fetch,attempts=1}){
++ // No recovery from a failed/cancelled/ambiguous deploy, missing staging
++ // marker, or any older successful run. Job may have failed AFTER deploy.
++ assert(publication.deploySucceeded===true&&publication.recoveryDigest&&publication.recoveryBound===true,'No exact completed Pages publication with a bound recovery capsule');
++ const name=recoveryName(publication,publication.recoveryDigest),matches=artifacts.filter(a=>a.name===name);
++ assert.equal(matches.length,1,'Missing/ambiguous prepublication capsule');
++ const a=matches[0];
++ assert(a.expired===false&&a.workflow_run?.id===publication.runId&&a.workflow_run?.head_sha===publication.head&&a.workflow_run?.head_branch==='main','Recovery artifact run/head mismatch or expired');
++ assert(positive(a.id)&&positive(a.size_in_bytes)&&a.size_in_bytes<=900*1024*1024,'Missing artifact identity');
++ assert(Date.parse(a.created_at)>=Date.parse(publication.recoveryStarted)&&Date.parse(a.created_at)<=Date.parse(publication.started),'Capsule uploaded outside bound job window');
++ assert(bytes.length<=256*1024&&sha(bytes)===publication.recoveryDigest,'Recovery capsule digest mismatch');
++ const c=JSON.parse(bytes);
++ assert(c.schema===1&&c.kind==='station-prepublication-recovery');assert.deepEqual(c.publication,identity(publication));
++ members(c.current,c.previous);
++ const manifest=await readFile(join(root,'manifest.json'));assert.deepEqual(await generation(root,manifest),c.current,'Recovery archive differs from staged manifest/members');
++ const readback=await verifyServed(baseURL,{current:c.current,previous:c.previous,fetcher,attempts});
++ return {kind:'recovered-station-publication-only',publication:identity(publication),artifactId:a.id,capsuleSHA256:publication.recoveryDigest,current:c.current,previous:c.previous,readback};
++}
+diff --git a/tests/station-recovery.test.mjs b/tests/station-recovery.test.mjs
+new file mode 100644
+index 0000000..bea7a77
+--- /dev/null
++++ b/tests/station-recovery.test.mjs
+@@ -0,0 +1,128 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {mkdtemp,mkdir,writeFile,readFile,rm,unlink} from 'node:fs/promises';
++import {join} from 'node:path';
++import {tmpdir} from 'node:os';
++import {gzipSync,gunzipSync} from 'node:zlib';
++import {encodeBundle} from '../styles/tile-bundles.mjs';
++import {qualifyStationSite,prepareStationPublication,certifyStationPublication} from '../scripts/station-deployment.mjs';
++import {latestPublication} from '../scripts/station-deployment-binding.mjs';
++import {stageRecoveryCapsule,recoverStationPublication} from '../scripts/station-recovery.mjs';
++const h='a'.repeat(40),pub=(id,attempt=1)=>({runId:id,attempt,head:h});
++const run=(id,attempt=1)=>({id,run_attempt:attempt,head_branch:'main',event:'push',head_sha:h});
++const station=site=>join(site,'data/station-points');
++const baseURL=new URL('https://atlas.invalid/');
++const iso=n=>new Date(Date.UTC(2026,11,22,0,n)).toISOString();
++function jobs(digest,{deploy='success',post='failure',offset=0,runId=2,attempt=1}={}){
++ const names=['Station recovery capsule '+digest,'Upload station recovery capsule','Run actions/upload-pages-artifact@v3','Wait for the just-uploaded Pages artifact','Deploy to GitHub Pages','Verify deployed current and retained station generations'];
++ return [{name:'deploy',id:1234,run_id:runId,run_attempt:attempt,head_sha:h,head_branch:'main',conclusion:post,steps:names.map((name,i)=>({name,number:i+10,started_at:iso(i*2+offset),completed_at:iso(i*2+offset+1),conclusion:i===4?deploy:i===5?post:'success'}))}];
++}
++async function fixture(site,byte){
++ const root=station(site);await mkdir(join(root,'3','0'),{recursive:true});
++ const m={complete:true,schema:1,license:'ODbL-1.0',minzoom:3,maxzoom:7,polar:0,pendingRegions:0,completedRegions:32,stations:1,tiles:2,bundles:1};
++ await writeFile(join(root,'manifest.json'),JSON.stringify(m));await writeFile(join(root,'index.json'),JSON.stringify({zoom:3,bundles:['0/0']}));
++ await writeFile(join(root,'3/0/0.bundle.gz'),gzipSync(encodeBundle(new Map([['3/0/0',Uint8Array.of(byte)],['4/0/0',Uint8Array.of(byte+1)]]))));
++ return qualifyStationSite(site);
++}
++async function scenario(t){
++ const dir=await mkdtemp(join(tmpdir(),'station-recovery-test-'));t.after(()=>rm(dir,{recursive:true,force:true}));
++ const A=join(dir,'A'),B=join(dir,'B'),C=join(dir,'C'),receiptA=join(dir,'receiptA'),capsuleB=join(dir,'capsuleB');
++ const a=await fixture(A,1),b=await fixture(B,3),c=await fixture(C,5);
++ let served=station(A),missing=null,decode=false,mutateManifest=false,manifestReads=0;
++ const fetcher=async url=>{
++  const path=url.pathname.slice(1);
++  if(path===missing)return new Response('missing',{status:404});
++  if(path==='manifest.json'&&mutateManifest&&++manifestReads>1)return new Response('changed');
++  try{const data=await readFile(join(served,path));return new Response(decode&&path.endsWith('.gz')?gunzipSync(data):data);}catch{return new Response('missing',{status:404});}
++ };
++ const certA=await certifyStationPublication({siteRoot:A,baseURL,prepared:{current:a,previous:null},publication:pub(1),archiveRoot:receiptA,fetcher});
++ const firstJobs=[{name:'deploy',conclusion:'success',steps:[
++  {name:'Deploy to GitHub Pages',conclusion:'success',started_at:'2026-12-21T00:00:00Z'},
++  {name:'Station deployment receipt '+certA.digest,conclusion:'success'},
++  {name:'Upload verified station deployment receipt',conclusion:'success'}]}];
++ const preparedB=await prepareStationPublication({siteRoot:B,runs:[run(1)],readJobs:async()=>firstJobs,fetchArtifact:async()=>({artifacts:[{name:certA.name,expired:false,workflow_run:{id:1,head_sha:h,head_branch:'main'}}],bytes:await readFile(join(receiptA,'receipt.json')),root:join(receiptA,'station')})});
++ assert.equal(preparedB.previous.manifestSHA256,a.manifestSHA256);
++ const capsule=await stageRecoveryCapsule({siteRoot:B,prepared:preparedB,publication:pub(2),archiveRoot:capsuleB});
++ served=station(B);
++ const artifact={id:123,size_in_bytes:1024,created_at:iso(2),name:capsule.name,expired:false,workflow_run:{id:2,head_sha:h,head_branch:'main'}};
++ const bytes=await readFile(join(capsuleB,'capsule.json')),root=join(capsuleB,'station');
++ const readJobs=async id=>id===1?firstJobs:jobs(capsule.digest);
++ const p=await latestPublication([run(1),run(2)],readJobs);
++ const fetchRecovery=async()=>({artifacts:[artifact],bytes,root});
++ const params={publication:p,artifacts:[artifact],bytes,root,baseURL,fetcher};
++ const prep={siteRoot:C,runs:[run(1),run(2)],readJobs,fetchRecovery,recoveryBaseURL:baseURL,recoveryFetcher:fetcher,legacyProof:async()=>assert.fail('Never bootstrap or fall back to an older receipt')};
++ return {a,b,c,A,B,C,artifact,capsule,preparedB,p,params,prep,fetchRecovery,readJobs,fetcher,root,bytes,
++  setMissing:x=>missing=x,setDecode:x=>decode=x,setServed:x=>served=station(x),setMutate:x=>{mutateManifest=x;manifestReads=0;}};
++}
++test('postdeploy failure recovers latest exact capsule, verifies current plus old union, retains only latest current',async t=>{
++ const s=await scenario(t);
++ const C=await prepareStationPublication(s.prep);
++ assert.equal(s.p.complete,false);assert.equal(s.p.deploySucceeded,true);assert.equal(s.p.recoveryBound,true);
++ const recovered=await recoverStationPublication(s.params);assert.equal(recovered.kind,'recovered-station-publication-only');assert.equal(recovered.readback.verifiedPaths,4);assert.equal(C.current.manifestSHA256,s.c.manifestSHA256);assert.equal(C.previous.manifestSHA256,s.b.manifestSHA256);
++ assert.equal(C.recovered.readback.previous,s.a.manifestSHA256);
++ const old=s.a.files.find(e=>e.path.includes('members/'));await assert.rejects(()=>readFile(join(station(s.C),old.path)),{code:'ENOENT'});
++ const newest=await readFile(join(station(s.C),s.b.files.find(e=>e.path.includes('members/')).path));assert(newest.length>0);
++});
++test('decode transport and missing retained predecessor are handled without accepting an incomplete union',async t=>{
++ const s=await scenario(t);s.setDecode(true);
++ const recovered=await recoverStationPublication(s.params);assert.equal(recovered.readback.decodedTransport,2);
++ s.setMissing(s.a.files.find(e=>e.path.includes('members/')).path);
++ await assert.rejects(()=>prepareStationPublication(s.prep),/Unverified response 404/);
++});
++test('wrong live current or concurrent manifest switch must fail',async t=>{
++ const s=await scenario(t);s.setServed(s.A);await assert.rejects(()=>recoverStationPublication(s.params),/Served current manifest mismatch/);
++ s.setServed(s.B);s.setMutate(true);await assert.rejects(()=>recoverStationPublication(s.params),/Served current manifest mismatch/);
++});
++test('wrong artifact, expired, duplicate, wrong head, wrong time, corrupted capsule and archive fail closed',async t=>{
++ const s=await scenario(t);
++ for(const artifacts of [[],[s.artifact,s.artifact],[{...s.artifact,expired:true}],[{...s.artifact,workflow_run:{...s.artifact.workflow_run,head_sha:'b'.repeat(40)}}],[{...s.artifact,created_at:iso(9)}],[{...s.artifact,name:s.artifact.name.replace('-2-1-','-2-2-')}]]){
++  await assert.rejects(()=>recoverStationPublication({...s.params,artifacts}));
++ }
++ await assert.rejects(()=>recoverStationPublication({...s.params,bytes:Buffer.concat([s.bytes,Buffer.from(' ')] )}),/digest mismatch/);
++ await unlink(join(s.root,s.b.files.find(e=>e.path.includes('members/')).path));
++ await assert.rejects(()=>recoverStationPublication(s.params));
++});
++test('failed deploy, skipped upload, out-of-order step, and newer attempt without capsule cannot recover older one',async t=>{
++ const s=await scenario(t);
++ for(const broken of [jobs(s.capsule.digest,{deploy:'failure'}),jobs(s.capsule.digest),jobs(s.capsule.digest)]){
++  if(broken[0].steps[4].conclusion==='success'){
++   const step=broken[0].steps[1];if(step.conclusion==='success')step.conclusion='skipped';
++  }
++  const p=await latestPublication([run(2)],async()=>broken);
++  assert.equal(p.recoveryBound,false);await assert.rejects(()=>recoverStationPublication({...s.params,publication:p}));
++ }
++ const wrongAttempt=jobs(s.capsule.digest,{attempt:2});
++ assert.equal((await latestPublication([run(2)],async()=>wrongAttempt)).recoveryBound,false);
++ const reordered=jobs(s.capsule.digest);reordered[0].steps[1].number=99;
++ assert.equal((await latestPublication([run(2)],async()=>reordered)).recoveryBound,false);
++ const p=await latestPublication([run(2,2)],async(_,attempt)=>attempt===1?jobs(s.capsule.digest):[{name:'deploy',conclusion:'failure',steps:[{name:'Deploy to GitHub Pages',started_at:iso(20),conclusion:'failure'}]}]);
++ assert.equal(p.attempt,2);assert.equal(p.recoveryDigest,null);
++});
++test('a valid receipt still has priority and a receipt failure never silently tries a capsule',async t=>{
++ const s=await scenario(t);const j=jobs(s.capsule.digest,{post:'success'});
++ j[0].steps.push({name:'Station deployment receipt '+'c'.repeat(64),conclusion:'success'},{name:'Upload verified station deployment receipt',conclusion:'success'});
++ await assert.rejects(()=>prepareStationPublication({...s.prep,readJobs:async id=>id===2?j:s.readJobs(id),fetchArtifact:async()=>{throw Error('receipt unavailable');},fetchRecovery:async()=>assert.fail('must not mask bad receipt')}),/receipt unavailable/);
++});
++test('staging refuses changed retained bytes before page upload',async t=>{
++ const s=await scenario(t);
++ const entry=s.a.files.find(e=>e.path.includes('members/'));
++ await writeFile(join(station(s.B),entry.path),Buffer.from('changed'));
++ await assert.rejects(()=>stageRecoveryCapsule({siteRoot:s.B,prepared:s.preparedB,publication:pub(2,2),archiveRoot:join(s.B,'bad')}));
++});
++test('environment status binds exact job ID and SHA, including two reruns of one run',async()=>{
++ const {environmentRunBindings,requireEnvironmentJob}=await import('../scripts/station-pages-runner.mjs');
++ const repo='owner/project',origin='https://github.com',d=[{id:10,environment:'github-pages',sha:h},{id:11,environment:'github-pages',sha:h}];
++ const read=id=>[{log_url:`${origin}/${repo}/actions/runs/2/job/${id+100}`}];
++ const b=await environmentRunBindings(d,read,repo,origin);
++ assert.equal(requireEnvironmentJob(b,{...pub(2),jobId:110}),10);assert.equal(requireEnvironmentJob(b,{...pub(2,2),jobId:111}),11);
++ assert.throws(()=>requireEnvironmentJob(b,{...pub(2),jobId:999}));
++ assert.throws(()=>requireEnvironmentJob(b,{...pub(2),head:'b'.repeat(40),jobId:110}));
++ await assert.rejects(()=>environmentRunBindings(d,async()=>read(10),repo,origin),/Multiple deployment records/);
++ await assert.rejects(()=>environmentRunBindings(d,async()=>[{log_url:`${origin}/${repo}/actions/runs/2`}],repo,origin),/ambiguous Pages deployment job/);
++});
++test('metadata-only probe selects a successful deploy step even where whole job failed',async()=>{
++ const {probeEnvironmentHistory}=await import('../scripts/station-pages-runner.mjs');
++ const repo='owner/project',origin='https://github.com';
++ const api={repo,get:async path=>path.startsWith('deployments?')?[{id:10,environment:'github-pages',sha:h}]:{...run(2),path:'.github/workflows/site.yml'},paginated:async path=>path.startsWith('deployments/')?[{log_url:`${origin}/${repo}/actions/runs/2/job/1234`}]:jobs('c'.repeat(64))};
++ const p=await probeEnvironmentHistory(api,origin);assert.equal(p.latest.complete,false);assert.equal(p.latest.deploySucceeded,true);assert.equal(p.latest.recoveryBound,true);assert.equal(p.deploymentId,10);assert.equal(p.kind,'read-only-metadata-qualification-not-deployment');
++});
