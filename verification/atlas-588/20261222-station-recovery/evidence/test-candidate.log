@@ -1,0 +1,21 @@
+✔ postdeploy failure recovers latest exact capsule, verifies current plus old union, retains only latest current (145.871857ms)
+✔ decode transport and missing retained predecessor are handled without accepting an incomplete union (61.470507ms)
+✔ wrong live current or concurrent manifest switch must fail (58.176601ms)
+✔ wrong artifact, expired, duplicate, wrong head, wrong time, corrupted capsule and archive fail closed (60.22736ms)
+✔ failed deploy, skipped upload, out-of-order step, and newer attempt without capsule cannot recover older one (41.600076ms)
+✔ a valid receipt still has priority and a receipt failure never silently tries a capsule (36.829326ms)
+✔ staging refuses changed retained bytes before page upload (61.106486ms)
+✔ environment status binds exact job ID and SHA, including two reruns of one run (2.741489ms)
+✔ metadata-only probe selects a successful deploy step even where whole job failed (0.489407ms)
+✔ latest actual publication masks older valid receipt and handles skipped rerun (4.377483ms)
+✔ environment run references include old reruns; unknown or ambiguous deployment fails closed (2.638677ms)
+✔ ATB1 parent, bounds and duplicate restrictions reject bad source (1.045331ms)
+✔ legacy bootstrap, qualified A, B retaining A, exact receipt and corrupt/expired/no-receipt refusal (3141.090876ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3359.417062

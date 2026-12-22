@@ -813,6 +813,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/station-pages-runner.mjs prepare styles "$RUNNER_TEMP/station-prepared.json" https://10671435.xyz/
+      # Durable pre-publication evidence is not a successful deployment
+      # receipt. It allows the next serialized main run to recover a station
+      # publication that succeeded at Pages but failed a later check.
+      - name: Stage exact station recovery capsule
+        id: station-recovery
+        timeout-minutes: 5
+        env:
+          STATION_RECOVERY_DIR: ${{ runner.temp }}/station-recovery
+        run: node scripts/station-pages-runner.mjs stage-recovery styles "$RUNNER_TEMP/station-prepared.json"
+      - name: Station recovery capsule ${{ steps.station-recovery.outputs.digest }}
+        run: test -s "$RUNNER_TEMP/station-recovery/capsule.json"
+      - name: Upload station recovery capsule
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.station-recovery.outputs.name }}
+          path: ${{ runner.temp }}/station-recovery
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/configure-pages@v5
       # Deploy-only reruns retain earlier artifacts. Give each attempt its own
       # package so Pages selects it unambiguously without deleting evidence.

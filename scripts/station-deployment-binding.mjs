@@ -8,6 +8,7 @@ const hex=/^[a-f0-9]{64}$/;
 const oid=/^[a-f0-9]{40}$/;
 const marker=/^Station deployment receipt ([a-f0-9]{64})$/;
 const upload='Upload verified station deployment receipt';
+const recoveryMarker=/^Station recovery capsule ([a-f0-9]{64})$/;
 function unique(rows,name){const matches=rows.filter(x=>x.name===name);assert(matches.length<=1,'Duplicate '+name);return matches[0];}
 export async function latestPublication(runs,readJobs,{excludeRun,excludeAttempt}={}){
   assert(Array.isArray(runs));
@@ -30,8 +31,14 @@ export async function latestPublication(runs,readJobs,{excludeRun,excludeAttempt
       assert(relevant.length<=1,'Ambiguous receipt marker');
       const digest=relevant[0]?.conclusion==='success'?marker.exec(relevant[0].name)[1]:null;
       const complete=pub.conclusion==='success'&&deploy.conclusion==='success';
-      publications.push({runId:run.id,attempt,head:run.head_sha,started,
-        complete,receiptDigest:complete&&unique(deploy.steps,upload)?.conclusion==='success'?digest:null,
+      const capsules=deploy.steps.filter(s=>recoveryMarker.test(s.name));assert(capsules.length<=1,'Ambiguous recovery capsule');
+      const capsule=capsules[0],capsuleUpload=unique(deploy.steps,'Upload station recovery capsule'),pagesUpload=unique(deploy.steps,'Run actions/upload-pages-artifact@v3'),waitPages=unique(deploy.steps,'Wait for the just-uploaded Pages artifact');
+      const ordered=[capsule,capsuleUpload,pagesUpload,waitPages,pub];
+      const exactJob=Number.isSafeInteger(deploy.id)&&deploy.id>0&&deploy.run_id===run.id&&deploy.run_attempt===attempt&&deploy.head_sha===run.head_sha&&deploy.head_branch==='main';
+      const recoveryBound=exactJob&&ordered.every(s=>s?.conclusion==='success'&&Number.isSafeInteger(s.number)&&Number.isFinite(Date.parse(s.started_at))&&Number.isFinite(Date.parse(s.completed_at)))&&ordered.every((s,i)=>i===0||(s.number>ordered[i-1].number&&Date.parse(s.started_at)>=Date.parse(ordered[i-1].completed_at)));
+      const recoveryDigest=recoveryBound?recoveryMarker.exec(capsule.name)[1]:null;
+      publications.push({runId:run.id,attempt,head:run.head_sha,jobId:deploy.id??null,jobIdentityMatches:exactJob,started,
+        complete,deploySucceeded:pub.conclusion==='success',recoveryBound,recoveryDigest,recoveryStepPresent:Boolean(capsule||capsuleUpload),recoveryStarted:recoveryBound?capsuleUpload.started_at:null,receiptDigest:complete&&unique(deploy.steps,upload)?.conclusion==='success'?digest:null,
         receiptStepPresent:relevant.length>0||Boolean(unique(deploy.steps,upload))});
       break;
     }
