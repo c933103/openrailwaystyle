@@ -1,0 +1,706 @@
+{
+  "priorFailed": {
+    "profile": "safari",
+    "projection": "mercator",
+    "name": "France–Paris",
+    "zoom": 6,
+    "generation": "b0bbe9ea2e5243c366465d72",
+    "indexSha256": "4b49aeb763808b100cbafa3e08584ab1475b2a0332f82a527eff9d64353f97d4",
+    "coverageAuditSha256": "de191e1baebd01e9a8d5e3913ec4e1488ced84e7d9b116b88ae2b5d82bb1f015",
+    "expected": [
+      "chain-2abc68ccf7c01",
+      "chain-44ba2ee6f2fe0",
+      "chain-f743a59abf8b8",
+      "chain-ed65ecd2290d8",
+      "chain-ba603c3bf8d86",
+      "chain-86699faf70122",
+      "chain-936a0930f78ae",
+      "chain-955220e8b9a4b",
+      "chain-0b8b27ada78b3",
+      "chain-87dbe689e8555",
+      "chain-a557f273dfe3c",
+      "chain-86dc7f3489274",
+      "chain-7c6d6a7df72a9",
+      "chain-26f2bafa75238",
+      "chain-f6ef17f29bd11",
+      "chain-29a57fddc4ed4"
+    ],
+    "lastFinished": [
+      {
+        "asset": "generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "elapsedMs": 30
+      },
+      {
+        "asset": "generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz",
+        "elapsedMs": 41
+      }
+    ],
+    "pending": [],
+    "serverPending": [],
+    "diagnostic": {
+      "unavailable": "source failure diagnostics exceeded 5000 ms"
+    }
+  },
+  "currentFailed": {
+    "profile": "safari",
+    "projection": "mercator",
+    "name": "France–Paris",
+    "zoom": 6,
+    "generation": "b0bbe9ea2e5243c366465d72",
+    "indexSha256": "4b49aeb763808b100cbafa3e08584ab1475b2a0332f82a527eff9d64353f97d4",
+    "coverageAuditSha256": "de191e1baebd01e9a8d5e3913ec4e1488ced84e7d9b116b88ae2b5d82bb1f015",
+    "expected": [
+      "chain-2abc68ccf7c01",
+      "chain-44ba2ee6f2fe0",
+      "chain-f743a59abf8b8",
+      "chain-ed65ecd2290d8",
+      "chain-ba603c3bf8d86",
+      "chain-86699faf70122",
+      "chain-936a0930f78ae",
+      "chain-955220e8b9a4b",
+      "chain-0b8b27ada78b3",
+      "chain-87dbe689e8555",
+      "chain-a557f273dfe3c",
+      "chain-86dc7f3489274",
+      "chain-7c6d6a7df72a9",
+      "chain-26f2bafa75238",
+      "chain-f6ef17f29bd11",
+      "chain-29a57fddc4ed4"
+    ],
+    "lastFinished": [
+      {
+        "asset": "generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz",
+        "elapsedMs": 37
+      },
+      {
+        "asset": "generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "elapsedMs": 42
+      }
+    ],
+    "pending": [],
+    "serverPending": [],
+    "diagnostic": {
+      "unavailable": "source failure diagnostics exceeded 5000 ms"
+    }
+  },
+  "successfulPrior": [
+    {
+      "profile": "safari",
+      "projection": "mercator",
+      "name": "France–Paris",
+      "zoom": -0.1,
+      "cameraZoom": -0.1,
+      "latencyMs": 360,
+      "ids": [
+        "chain-936a0930f78ae",
+        "chain-955220e8b9a4b",
+        "chain-2e7fbbaa004e0",
+        "chain-1a3b8882861f7",
+        "chain-a4f28680bb5ea",
+        "chain-8485910f68db8",
+        "chain-94f6270cad774",
+        "chain-167d2948303c5",
+        "chain-19dc8be4c5603",
+        "chain-e9e23ed607e47",
+        "chain-6c431cd40ec42"
+      ],
+      "painted": 7
+    },
+    {
+      "profile": "safari",
+      "projection": "mercator",
+      "name": "France–Paris",
+      "zoom": 0,
+      "cameraZoom": 0,
+      "latencyMs": 48,
+      "ids": [
+        "chain-936a0930f78ae",
+        "chain-955220e8b9a4b",
+        "chain-2e7fbbaa004e0",
+        "chain-1a3b8882861f7",
+        "chain-a4f28680bb5ea",
+        "chain-8485910f68db8",
+        "chain-94f6270cad774",
+        "chain-167d2948303c5",
+        "chain-19dc8be4c5603",
+        "chain-e9e23ed607e47",
+        "chain-6c431cd40ec42"
+      ],
+      "painted": 9
+    },
+    {
+      "profile": "safari",
+      "projection": "mercator",
+      "name": "France–Paris",
+      "zoom": 3,
+      "cameraZoom": 3,
+      "latencyMs": 412,
+      "ids": [
+        "chain-44ba2ee6f2fe0",
+        "chain-ba603c3bf8d86",
+        "chain-86699faf70122",
+        "chain-936a0930f78ae",
+        "chain-955220e8b9a4b",
+        "chain-8ab9aecffd261",
+        "chain-2e7fbbaa004e0",
+        "chain-1a3b8882861f7",
+        "chain-353076e1b7823",
+        "chain-4fccf31024f11",
+        "chain-a4f28680bb5ea",
+        "chain-8485910f68db8",
+        "chain-474ea3448cf82",
+        "chain-437a004d0064e",
+        "chain-53536475dedaf",
+        "chain-fa7299aecaa70"
+      ],
+      "painted": 20
+    },
+    {
+      "profile": "safari",
+      "projection": "mercator",
+      "name": "France–Paris",
+      "zoom": 4,
+      "cameraZoom": 4,
+      "latencyMs": 442,
+      "ids": [
+        "chain-2abc68ccf7c01",
+        "chain-44ba2ee6f2fe0",
+        "chain-ed65ecd2290d8",
+        "chain-ba603c3bf8d86",
+        "chain-86699faf70122",
+        "chain-936a0930f78ae",
+        "chain-955220e8b9a4b",
+        "chain-8ab9aecffd261",
+        "chain-2e7fbbaa004e0",
+        "chain-1a3b8882861f7",
+        "chain-6e2381424ed01",
+        "chain-ea7bf2c5d4e74",
+        "chain-353076e1b7823",
+        "chain-c28d3a49b2d16",
+        "chain-4fccf31024f11",
+        "chain-a4f28680bb5ea"
+      ],
+      "painted": 5
+    },
+    {
+      "profile": "safari",
+      "projection": "mercator",
+      "name": "France–Paris",
+      "zoom": 5,
+      "cameraZoom": 5,
+      "latencyMs": 435,
+      "ids": [
+        "chain-2abc68ccf7c01",
+        "chain-44ba2ee6f2fe0",
+        "chain-f743a59abf8b8",
+        "chain-ed65ecd2290d8",
+        "chain-ba603c3bf8d86",
+        "chain-86699faf70122",
+        "chain-936a0930f78ae",
+        "chain-955220e8b9a4b",
+        "chain-87dbe689e8555",
+        "chain-a557f273dfe3c",
+        "chain-7c6d6a7df72a9",
+        "chain-26f2bafa75238",
+        "chain-29a57fddc4ed4",
+        "chain-15c4dab3ead28",
+        "chain-061b5fd960fe6",
+        "chain-356fab07a62d1"
+      ],
+      "painted": 5
+    },
+    {
+      "profile": "safari",
+      "projection": "mercator",
+      "name": "France–Paris",
+      "zoom": 6,
+      "cameraZoom": 6,
+      "latencyMs": 396,
+      "ids": [
+        "chain-2abc68ccf7c01",
+        "chain-44ba2ee6f2fe0",
+        "chain-f743a59abf8b8",
+        "chain-ed65ecd2290d8",
+        "chain-ba603c3bf8d86",
+        "chain-86699faf70122",
+        "chain-936a0930f78ae",
+        "chain-955220e8b9a4b",
+        "chain-0b8b27ada78b3",
+        "chain-87dbe689e8555",
+        "chain-a557f273dfe3c",
+        "chain-86dc7f3489274",
+        "chain-7c6d6a7df72a9",
+        "chain-26f2bafa75238",
+        "chain-f6ef17f29bd11",
+        "chain-29a57fddc4ed4"
+      ],
+      "painted": 6
+    },
+    {
+      "profile": "safari",
+      "projection": "mercator",
+      "name": "France–Paris",
+      "zoom": 7,
+      "cameraZoom": 7,
+      "latencyMs": 175,
+      "ids": [
+        "chain-2abc68ccf7c01",
+        "chain-44ba2ee6f2fe0",
+        "chain-f743a59abf8b8",
+        "chain-ed65ecd2290d8",
+        "chain-ba603c3bf8d86",
+        "chain-86699faf70122",
+        "chain-936a0930f78ae",
+        "chain-955220e8b9a4b",
+        "chain-0b8b27ada78b3",
+        "chain-87dbe689e8555",
+        "chain-a557f273dfe3c",
+        "chain-86dc7f3489274",
+        "chain-7c6d6a7df72a9",
+        "chain-26f2bafa75238",
+        "chain-f6ef17f29bd11",
+        "chain-29a57fddc4ed4"
+      ],
+      "painted": 10
+    }
+  ],
+  "independent": {
+    "scope": "Synthetic renderer fixtures; no OSM completeness claim",
+    "generation": "ffffffffffffffffffffffff",
+    "samples": 840,
+    "appSamples": 18,
+    "providerRequests": 0
+  },
+  "plans": {
+    "cold": {
+      "count": 1,
+      "cases": [
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 6
+        }
+      ]
+    },
+    "transition": {
+      "count": 6,
+      "cases": [
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 6
+        }
+      ]
+    },
+    "prefix": {
+      "count": 76,
+      "cases": [
+        {
+          "projection": "mercator",
+          "name": "China–Beijing",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Beijing",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Beijing",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Beijing",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Beijing",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Beijing",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Beijing",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Wuhan",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Wuhan",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Wuhan",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Wuhan",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Wuhan",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Wuhan",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "China–Wuhan",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "Japan–Tokyo",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "Japan–Tokyo",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "Japan–Tokyo",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "Japan–Tokyo",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "Japan–Tokyo",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "Japan–Tokyo",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "Japan–Tokyo",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "South Korea–Seoul",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "South Korea–Seoul",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "South Korea–Seoul",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "South Korea–Seoul",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "South Korea–Seoul",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "South Korea–Seoul",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "South Korea–Seoul",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "Taiwan–Taipei",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "Taiwan–Taipei",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "Taiwan–Taipei",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "Taiwan–Taipei",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "Taiwan–Taipei",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "Taiwan–Taipei",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "Taiwan–Taipei",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "India–Mumbai",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "India–Mumbai",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "India–Mumbai",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "India–Mumbai",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "India–Mumbai",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "India–Mumbai",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "India–Mumbai",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "Russia–Moscow",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "Russia–Moscow",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "Russia–Moscow",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "Russia–Moscow",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "Russia–Moscow",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "Russia–Moscow",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "Russia–Moscow",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "United States–Chicago",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "United States–Chicago",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "United States–Chicago",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "United States–Chicago",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "United States–Chicago",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "United States–Chicago",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "United States–Chicago",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "Canada–Toronto",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "Canada–Toronto",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "Canada–Toronto",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "Canada–Toronto",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "Canada–Toronto",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "Canada–Toronto",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "Canada–Toronto",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "United Kingdom–London",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "United Kingdom–London",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "United Kingdom–London",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "United Kingdom–London",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "United Kingdom–London",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "United Kingdom–London",
+          "zoom": 6
+        },
+        {
+          "projection": "mercator",
+          "name": "United Kingdom–London",
+          "zoom": 7
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": -0.1
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 0
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 3
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 4
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 5
+        },
+        {
+          "projection": "mercator",
+          "name": "France–Paris",
+          "zoom": 6
+        }
+      ]
+    }
+  }
+}

@@ -1,10 +1,11 @@
 import {withinDeadline,closeBrowser,armWatchdog} from './mainline-browser-deadlines.mjs';
 import {mainlineRunnerWitness} from './mainline-runner-witness.mjs';
+import {referenceCases,diagnosticReplay} from './mainline-diagnostic-replay.mjs';
 import {mainlineAtlasSample} from './mainline-atlas-sample.mjs';
 import {mainlineAtlasDiagnostics} from './mainline-atlas-diagnostics.mjs';
 import {mainlineOutageVisible} from './mainline-outage-check.mjs';
 import assert from 'node:assert/strict';
-import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {readFile,mkdir,writeFile,appendFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {launchBrowser} from './browser.mjs';
@@ -18,6 +19,10 @@ const evaluate=(page,fn,arg)=>withinDeadline(()=>page.evaluate(fn,arg),`browser 
 const screenshot=(page,options)=>withinDeadline(()=>page.screenshot({...options,timeout:5000}),'failure/snapshot capture',5000);
 const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
 const published=process.argv.includes('--published');
+const replayArgs=process.argv.slice(2).filter(x=>x.startsWith('--diagnostic-replay='));
+assert.ok(replayArgs.length<=1,'Only one diagnostic replay mode per process');
+if(replayArgs.length)assert.ok(published&&new URL(base).origin==='http://127.0.0.1:4173',
+ 'Diagnostic replay requires the local published-generation fixture');
 const style=published?await (await fetch(new URL('world.style.json',base))).json():JSON.parse(await readFile('styles/world.style.json'));
 // One neutral and one Infrastructure layer per mapped classification; the
 // compiled style starts with only the Infrastructure strokes visible.
@@ -52,12 +57,24 @@ if(published){
  for(const [key,bytes] of data.tiles)paths.set(`generations/${generation}/${key}.pbf.gz`,bytes);
  controls=MAINLINE_CONTROLS.map((c,i)=>({...c,chainIdsByZoom:Object.fromEntries(Array.from({length:7},(_,z)=>[z,[`way-${1000+i}`]]))}));
 }
-await mkdir('browser-review',{recursive:true});
 // Compact world viewports permit an actual negative Mercator camera zoom;
 // taller-than-world Mercator viewports clamp zoom upward in MapLibre.
-for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
+const allProfiles=[{name:'desktop',engine:'chromium',width:800,height:450},
  {name:'android',engine:'chromium',width:360,height:450},
- {name:'safari',engine:'webkit',width:390,height:450}]){
+ {name:'safari',engine:'webkit',width:390,height:450}];
+const replay=replayArgs.length?diagnosticReplay({profiles:allProfiles,controls,
+ failure:JSON.parse(await readFile('browser-review/mainline-failure.json')),
+ mode:replayArgs[0].slice('--diagnostic-replay='.length),published,base}):null;
+const reportDir=replay?join('browser-review','diagnostic-replay',replay.mode):'browser-review';
+await mkdir(reportDir,{recursive:true});
+const reportPath=name=>join(reportDir,name);
+if(replay){
+ const plan={mode:replay.mode,failure:replay.failure,expectedCaseCount:replay.expectedCaseCount};
+ await writeFile(reportPath('plan.json'),JSON.stringify(plan,null,2)+'\n');
+ await writeFile(reportPath('completed-cases.ndjson'),'');
+ console.log('DIAGNOSTIC_REPLAY_START',JSON.stringify(plan));
+}
+for(const profile of replay?[replay.profile]:allProfiles){
  checkpoint={phase:'profile setup',profile:profile.name};
  const browser=await launchBrowser({engine:profile.engine}),page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});
  const witness=mainlineRunnerWitness({base,profile:profile.name});witness.observe({browser,page});
@@ -102,7 +119,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
    window.sourceErrors=[];testMap.on('error',e=>sourceErrors.push({source:e.sourceId,message:e.error?.message}));
   },{layers,base,module:readerModule});
   await page.waitForFunction(()=>testMap.isStyleLoaded(),null,{timeout:30000});
-  for(const projection of ['mercator','globe'])for(const c of controls)for(const zoom of [-.1,0,3,4,5,6,7]){
+  for(const {projection,c,zoom} of replay?replay.cases:referenceCases(controls)){
    checkpoint={phase:'source readiness',profile:profile.name,projection,name:c.name,zoom};
     console.log('MAINLINE_CASE_START',JSON.stringify({...checkpoint,at:new Date().toISOString()}));
    const expected=c.chainIdsByZoom[Math.min(6,Math.max(0,Math.floor(zoom)))],started=Date.now();
@@ -123,8 +140,8 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
     catch(diagnosticError){diagnostic={unavailable:diagnosticError.message}}
     const failure={profile:profile.name,projection,name:c.name,zoom,expected,diagnostic,runner:witness.snapshot()};
     console.error('MAINLINE_RENDER_FAILURE',JSON.stringify(failure));
-    await writeFile('browser-review/mainline-failure.json',JSON.stringify(failure,null,2)+'\n');
-    await screenshot(page,{path:'browser-review/mainline-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));throw error;
+    await writeFile(reportPath('mainline-failure.json'),JSON.stringify(failure,null,2)+'\n');
+    await screenshot(page,{path:reportPath('mainline-failure.png')}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));throw error;
    }
    checkpoint={...checkpoint,phase:'render and pixel evidence'};
    const result=await evaluate(page,async expected=>{
@@ -149,19 +166,29 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
    assert.ok(Math.abs(result.zoom-zoom)<.001,`${profile.name} ${projection}: verify the actual camera zoom, not a clamped request`);
    const sample={profile:profile.name,projection,name:c.name,zoom,cameraZoom:result.zoom,latencyMs:Date.now()-started,ids:result.ids,painted:result.painted};
     samples.push(sample);
+    if(replay)await appendFile(reportPath('completed-cases.ndjson'),JSON.stringify(sample)+'\n');
     console.log('MAINLINE_CASE_END',JSON.stringify({...sample,at:new Date().toISOString()}));
   }
   assert.ok(await evaluate(page,()=>sourceErrors.some(e=>e.source==='missingLive')),'reference success cannot conceal live provider outage');
   profiles.push({...profile,...await evaluate(page,()=>referenceReader.statistics())});
-  await screenshot(page,{path:`browser-review/mainline-${profile.name}.png`});
+  await screenshot(page,{path:reportPath(`mainline-${profile.name}.png`)});
  }catch(error){
   primaryError=error;
   console.error('MAINLINE_PROFILE_FAILURE',profile.name,error.stack||error.message);
-  await writeFile('browser-review/mainline-profile-failure.json',JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot()},null,2)+'\n');
-  await screenshot(page,{path:'browser-review/mainline-profile-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
+  await writeFile(reportPath('mainline-profile-failure.json'),JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot()},null,2)+'\n');
+  await screenshot(page,{path:reportPath('mainline-profile-failure.png')}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
   throw error;
  }finally{closing=true;await closeBrowser(page.context(),browser,{primaryError})}
 }
+if(replay){
+ assert.equal(samples.length,replay.expectedCaseCount,'Every selected diagnostic case must execute');
+ await writeFile(reportPath('diagnostic-result.json'),JSON.stringify({
+  scope:'subset diagnostic only; never a generation acceptance receipt',
+  generation:manifest.generation,mode:replay.mode,failure:replay.failure,samples,profiles
+ },null,2)+'\n');
+ stopWatchdog();
+ console.log('DIAGNOSTIC_REPLAY_COMPLETE',JSON.stringify({mode:replay.mode,cases:samples.length}));
+} else {
 const latencies=samples.map(s=>s.latencyMs).sort((a,b)=>a-b);
 // Exercise the actual Atlas module and theme selection too. This catches a
 // missing protocol registration or a runtime visibility override that the
@@ -221,3 +248,5 @@ const report={scope:published?'Actual OSM generation; exact chain identities':'S
 await writeFile('browser-review/mainline-reference.json',JSON.stringify(report,null,2)+'\n');
 stopWatchdog();
 console.log('PASS: independent reference with unavailable thematic provider',JSON.stringify({samples:samples.length,timing:report.timing,generation:manifest.generation}));
+
+}

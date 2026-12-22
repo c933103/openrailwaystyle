@@ -1,0 +1,203 @@
+✔ ordinary order and count stay byte-equivalent to the previous nested cases (2.945693ms)
+✔ cold, transition and prefix end at the same exact failed row with distinct histories (0.548424ms)
+✔ replay is not specific to a single device, place or projection (0.325193ms)
+✔ unsafe/non-matching replay input rejects rather than widening the scope (1.173423ms)
+✖ diagnostics cannot overwrite original report or publish acceptance (2.023645ms)
+✖ actual workflow shell keeps original failed status after all three bounded diagnostics (0.992905ms)
+✖ successful original acceptance and non-PR failures retain ordinary behavior (0.289149ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 4
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.780873
+
+✖ failing tests:
+
+test at tests/mainline-diagnostic-replay.test.mjs:45:1
+✖ diagnostics cannot overwrite original report or publish acceptance (2.023645ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /reportDir=replay\?join\('browser-review','diagnostic-replay',replay.mode\)/. Input:
+  
+  "import {withinDeadline,closeBrowser,armWatchdog} from './mainline-browser-deadlines.mjs';\n" +
+    "import {mainlineRunnerWitness} from './mainline-runner-witness.mjs';\n" +
+    "import {mainlineAtlasSample} from './mainline-atlas-sample.mjs';\n" +
+    "import {mainlineAtlasDiagnostics} from './mainline-atlas-diagnostics.mjs';\n" +
+    "import {mainlineOutageVisible} from './mainline-outage-check.mjs';\n" +
+    "import assert from 'node:assert/strict';\n" +
+    "import {readFile,mkdir,writeFile} from 'node:fs/promises';\n" +
+    "import {join} from 'node:path';\n" +
+    "import {gunzipSync} from 'node:zlib';\n" +
+    "import {launchBrowser} from './browser.mjs';\n" +
+    "import {rendererFixture,installEmptyMapProviders} from './browser-renderer-fixture.mjs';\n" +
+    "import {BROWSER_LIBRARIES} from './browser-libraries.mjs';\n" +
+    "import {MAINLINE_CONTROLS,MAINLINE_REGIONS,sha256} from './mainline-coverage.mjs';\n" +
+    "import {mainlineRegion,mainlineTiles} from './mainline-overview.mjs';\n" +
+    "let checkpoint={phase:'preparation'};\n" +
+    'const stopWatchdog=armWatchdog(()=>checkpoint);\n' +
+    'const evaluate=(page,fn,arg)=>withinDeadline(()=>page.evaluate(fn,arg),`browser evaluation ${JSON.stringify(checkpoint)}`);\n' +
+    "const screenshot=(page,options)=>withinDeadline(()=>page.screenshot({...options,timeout:5000}),'failure/snapshot capture',5000);\n" +
+    "const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\\/?$/,'/');\n" +
+    "const published=process.argv.includes('--published');\n" +
+    "const style=published?await (await fetch(new URL('world.style.json',base))).json():JSON.parse(await readFile('styles/world.style.json'));\n" +
+    '// One neutral and one Infrastructure layer per mapped classification; the\n' +
+    '// compiled style starts with only the Infrastructure strokes visible.\n' +
+    "const layers=style.layers.filter(l=>l.source==='railReference');assert.equal(layers.length,6);\n" +
+    "assert.deepEqual(layers.filter(l=>l.layout?.visibility!=='none').map(l=>l.id).sort(),\n" +
+    " ['infrastructure-reference-branch','infrastructure-reference-main','infrastructure-reference-unknown']);\n" +
+    "const readerModule=new URL('mainline-reference.mjs',base).href;\n" +
+    'const renderer=published?new Map():await rendererFixture(base);\n' +
+    "const librarySpec=BROWSER_LIBRARIES.find(l=>l.package==='maplibre-gl'&&l.target.endsWith('.js'));\n" +
+    'const library=new URL(librarySpec.target,base).href;\n' +
+    'const paths=new Map(),requests=[],samples=[],profiles=[],appSamples=[];\n' +
+    'let controls,manifest;\n' +
+    'if(published){\n' +
+    ' const actualLibrary=Buffer.from(await (await fetch(library)).arrayBuffer());\n' +
+    " assert.equal(sha256(actualLibrary),librarySpec.sha256,'Published renderer must match the reviewed pinned bytes');\n" +
+    " manifest=await (await fetch(new URL('data/mainline-reference/manifest.json',base))).json();\n" +
+    ' assert.equal(manifest.complete,true);assert.equal(manifest.sources.length,8);\n' +
+    ' const response=await fetch(new URL(`data/mainline-reference/generations/${manifest.generation}/coverage-audit.json`,base));\n' +
+    ' assert.ok(response.ok);const auditBytes=Buffer.from(await response.arrayBuffer());\n' +
+    " assert.equal(sha256(auditBytes),manifest.coverageAuditSha256,'Published coverage audit must match the versioned generation');\n" +
+    ' controls=JSON.parse(auditBytes);assert.equal(controls.length,MAINLINE_CONTROLS.length);\n' +
+    ' for(const c of controls)assert.ok(c.chainIdsByZoom&&c.feature.properties.osm_version>0);\n' +
+    '}else{\n' +
+    ' // Synthetic country viewpoints validate rendering only. Never source proof.\n' +
+    " const features=mainlineRegion({elements:MAINLINE_CONTROLS.map((c,i)=>({type:'way',id:1000+i,version:1,\n" +
+    "  tags:{railway:'rail',usage:'main'},geometry:[{lon:c.center[0]-1,lat:c.center[1]},{lon:c.center[0]+1,lat:c.center[1]}]}))});\n" +
+    " const data=mainlineTiles(features),generation='f'.repeat(24);\n" +
+    ' const index=JSON.stringify({schema:1,complete:true,generation,tiles:[...data.tiles].map(([key,bytes])=>({key,bytes:bytes.length,sha256:sha256(bytes)}))});\n' +
+    " manifest={...data.manifest,complete:true,generation,oldestSource:'2026-10-09T20:00:00Z',newestSource:'2026-10-09T20:00:00Z',\n" +
+    "  sources:MAINLINE_REGIONS.map(region=>({region,source:'synthetic renderer fixture'})),indexSha256:sha256(index)};\n" +
+    " paths.set('manifest.json',Buffer.from(JSON.stringify(manifest)));paths.set(`generations/${generation}/index.json`,Buffer.from(index));\n" +
+    ' for(const [key,bytes] of data.tiles)paths.set(`generations/${generation}/${key}.pbf.gz`,bytes);\n' +
+    ' controls=MAINLINE_CONTROLS.map((c,i)=>({...c,chainIdsByZoom:Object.fromEntries(Array.from({length:7},(_,z)=>[z,[`way-${1000+i}`]]))}));\n' +
+    '}\n' +
+    "await mkdir('browser-review',{recursive:true});\n" +
+    '// Compact world viewports permit an actual negative Mercator camera zoom;\n' +
+    '// taller-than-world Mercator viewports clamp zoom upward in MapLibre.\n' +
+    "for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},\n" +
+    " {name:'android',engine:'chromium',width:360,height:450},\n" +
+    " {name:'safari',engine:'webkit',width:390,height:450}]){\n" +
+    " checkpoint={phase:'profile setup',profile:profile.name};\n" +
+    ' const browser=await launchBrowser({engine:profile.engine}),page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});\n' +
+    ' const witness=mainlineRunnerWitness({base,profile:profile.name});witness.observe({browser,page});\n' +
+    ' let closing=false,primaryError;\n' +
+    ' if(!published)await page.route(library,route=>route.fulfill(renderer.get(library)));\n' +
+    " if(profile.engine==='webkit'){\n" +
+    '  await page.addInitScript(()=>{\n' +
+    '   window.referenceBlobs=new Map();const create=URL.createObjectURL.bind(URL);\n' +
+    '   URL.createObjectURL=blob=>{const url=create(blob);referenceBlobs.set(url,blob);return url};\n' +
+    '  });\n' +
+    '  await page.context().route(`blob:${new URL(base).origin}/**`,async route=>{\n' +
+    "   const id=witness.workerBegin();let outcome='failed';\n" +
+    '   try{\n' +
+    '    const body=await evaluate(page,async url=>referenceBlobs.get(url)?.text()??null,route.request().url());\n' +
+    "    assert.notEqual(body,null,'Only actual recorded renderer Blob workers can be replayed');\n" +
+    "    const result=await route.fulfill({body,contentType:'text/javascript'});outcome='fulfilled';return result;\n" +
+    "   }catch(error){if(closing&&/closed/i.test(error.message)){outcome='closing';return route.abort().catch(()=>{})}throw error}\n" +
+    '   finally{witness.workerEnd(id,outcome)}\n' +
+    '  });\n' +
+    ' }\n' +
+    " if(!published)await page.route(new URL('data/mainline-reference/**',base).href,route=>{\n" +
+    "  const key=route.request().url().split('/data/mainline-reference/')[1],body=paths.get(key);requests.push({key,bytes:body?.length||0});\n" +
+    "  return body?route.fulfill({body,contentType:key.endsWith('.gz')?'application/octet-stream':'application/json'}):route.fulfill({status:404,body:''});\n" +
+    ' });\n' +
+    ' // Explicit fixture outage for a live thematic overview. No public ORM egress.\n' +
+    " await page.route('https://mainline-fixture.invalid/**',route=>route.fulfill({status:503,body:'upstream unavailable'}));\n" +
+    " await page.route(new URL('mainline-test.html',base).href,route=>route.fulfill({contentType:'text/html',body:'<html><body></body></html>'}));\n" +
+    ' try{\n' +
+    "  await page.goto(new URL('mainline-test.html',base).href);\n" +
+    '  await page.setContent(`<html><body style="margin:0"><div id="test-map" style="width:${profile.width}px;height:${profile.height}px"></div></body></html>`);\n' +
+    '  await page.addScriptTag({url:library});\n' +
+    '  await evaluate(page,async({layers,base,module})=>{\n' +
+    "   const {createReferenceReader}=await import(module),reader=createReferenceReader({root:new URL('data/mainline-reference/',base)});\n" +
+    '   window.referenceReader=reader;window.referenceLayers=layers;\n' +
+    "   maplibregl.addProtocol('mainlinetiles',async(p,c)=>({data:await reader.tile(p.url.slice('mainlinetiles://'.length),c.signal)}));\n" +
+    "   window.testMap=new maplibregl.Map({container:'test-map',minZoom:-2,maxZoom:9,center:[139.75,35.68],zoom:6,fadeDuration:0,\n" +
+    '    canvasContextAttributes:{preserveDrawingBuffer:true},style:{version:8,sources:{\n' +
+    "     railReference:{type:'vector',tiles:['mainlinetiles://{z}/{x}/{y}'],minzoom:0,maxzoom:6,promoteId:'id'},\n" +
+    "     missingLive:{type:'vector',tiles:['https://mainline-fixture.invalid/{z}/{x}/{y}'],minzoom:0,maxzoom:6}},\n" +
+    "    layers:[{id:'background',type:'background',paint:{'background-color':'#fafafa'}},...layers,\n" +
+    "     {id:'missing-live',type:'line',source:'missingLive','source-layer':'missing',paint:{'line-color':'red'}}]}});\n" +
+    "   window.sourceErrors=[];testMap.on('error',e=>sourceErrors.push({source:e.sourceId,message:e.error?.message}));\n" +
+    '  },{layers,base,module:readerModule});\n' +
+    '  await page.waitForFunction(()=>testMap.isStyleLoaded(),null,{timeout:30000});\n' +
+    "  for(const projection of ['mercator','globe'])for(const c of controls)for(const zoom of [-.1,0,3,4,5,6,7]){\n" +
+    "   checkpoint={phase:'source readiness',profile:profile.name,projection,name:c.name,zoom};\n" +
+    "    console.log('MAINLINE_CASE_START',JSON.stringify({...checkpoint,at:new Date().toISOString()}));\n" +
+    '   const expected=c.chainIdsByZoom[Math.min(6,Math.max(0,Math.floor(zoom)))],started=Date.now();\n' +
+    '   await evaluate(page,({center,zoom,projection,expected})=>{\n' +
+    '    testMap.setProjection({type:projection});testMap.jumpTo({center,zoom});\n' +
+    '    // Globe queryRenderedFeatures uses a planar approximation in this pinned\n' +
+    '    // renderer. Isolate exact expected chains, then check their painted pixels.\n' +
+    "    for(const layer of referenceLayers)testMap.setFilter(layer.id,['all',layer.filter,['in',['get','id'],['literal',expected]]]);\n" +
+    '   },{center:c.center,zoom,projection,expected});\n' +
+    "   try{await withinDeadline(()=>page.waitForFunction(expected=>testMap.loaded()&&testMap.isSourceLoaded('railReference')&&\n" +
+    "    testMap.querySourceFeatures('railReference',{sourceLayer:'atlas_mainline_overview',filter:['in',['get','id'],['literal',expected]]}).length,\n" +
+    '    expected,{timeout:30000}),`source readiness ${JSON.stringify(checkpoint)}`,35000)}\n' +
+    '   catch(error){\n' +
+    '    let diagnostic;\n' +
+    '    try{diagnostic=await withinDeadline(()=>evaluate(page,()=>({zoom:testMap.getZoom(),center:testMap.getCenter(),loaded:testMap.loaded(),\n' +
+    "     sourceLoaded:testMap.isSourceLoaded('railReference'),errorCount:sourceErrors.length,errors:sourceErrors.filter(e=>e.source!=='missingLive').slice(-10),\n" +
+    "     rendered:testMap.queryRenderedFeatures({layers:['infrastructure-reference-main','infrastructure-reference-unknown']}).slice(0,30).map(f=>({id:f.properties.id,p"... 8338 more characters
+  
+      at TestContext.<anonymous> (file:///tmp/atlas2240/negative/tests/mainline-diagnostic-replay.test.mjs:47:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'import {withinDeadline,closeBrowser,armWatchdog} from \'./mainline-browser-deadlines.mjs\';\nimport {mainlineRunnerWitness} from \'./mainline-runner-witness.mjs\';\nimport {mainlineAtlasSample} from \'./mainline-atlas-sample.mjs\';\nimport {mainlineAtlasDiagnostics} from \'./mainline-atlas-diagnostics.mjs\';\nimport {mainlineOutageVisible} from \'./mainline-outage-check.mjs\';\nimport assert from \'node:assert/strict\';\nimport {readFile,mkdir,writeFile} from \'node:fs/promises\';\nimport {join} from \'node:path\';\nimport {gunzipSync} from \'node:zlib\';\nimport {launchBrowser} from \'./browser.mjs\';\nimport {rendererFixture,installEmptyMapProviders} from \'./browser-renderer-fixture.mjs\';\nimport {BROWSER_LIBRARIES} from \'./browser-libraries.mjs\';\nimport {MAINLINE_CONTROLS,MAINLINE_REGIONS,sha256} from \'./mainline-coverage.mjs\';\nimport {mainlineRegion,mainlineTiles} from \'./mainline-overview.mjs\';\nlet checkpoint={phase:\'preparation\'};\nconst stopWatchdog=armWatchdog(()=>checkpoint);\nconst evaluate=(page,fn,arg)=>withinDeadline(()=>page.evaluate(fn,arg),`browser evaluation ${JSON.stringify(checkpoint)}`);\nconst screenshot=(page,options)=>withinDeadline(()=>page.screenshot({...options,timeout:5000}),\'failure/snapshot capture\',5000);\nconst base=(process.env.MAP_BASE_URL||\'http://127.0.0.1:4173/\').replace(/\\/?$/,\'/\');\nconst published=process.argv.includes(\'--published\');\nconst style=published?await (await fetch(new URL(\'world.style.json\',base))).json():JSON.parse(await readFile(\'styles/world.style.json\'));\n// One neutral and one Infrastructure layer per mapped classification; the\n// compiled style starts with only the Infrastructure strokes visible.\nconst layers=style.layers.filter(l=>l.source===\'railReference\');assert.equal(layers.length,6);\nassert.deepEqual(layers.filter(l=>l.layout?.visibility!==\'none\').map(l=>l.id).sort(),\n [\'infrastructure-reference-branch\',\'infrastructure-reference-main\',\'infrastructure-reference-unknown\']);\nconst readerModule=new URL(\'mainline-reference.mjs\',base).href;\nconst renderer=published?new Map():await rendererFixture(base);\nconst librarySpec=BROWSER_LIBRARIES.find(l=>l.package===\'maplibre-gl\'&&l.target.endsWith(\'.js\'));\nconst library=new URL(librarySpec.target,base).href;\nconst paths=new Map(),requests=[],samples=[],profiles=[],appSamples=[];\nlet controls,manifest;\nif(published){\n const actualLibrary=Buffer.from(await (await fetch(library)).arrayBuffer());\n assert.equal(sha256(actualLibrary),librarySpec.sha256,\'Published renderer must match the reviewed pinned bytes\');\n manifest=await (await fetch(new URL(\'data/mainline-reference/manifest.json\',base))).json();\n assert.equal(manifest.complete,true);assert.equal(manifest.sources.length,8);\n const response=await fetch(new URL(`data/mainline-reference/generations/${manifest.generation}/coverage-audit.json`,base));\n assert.ok(response.ok);const auditBytes=Buffer.from(await response.arrayBuffer());\n assert.equal(sha256(auditBytes),manifest.coverageAuditSha256,\'Published coverage audit must match the versioned generation\');\n controls=JSON.parse(auditBytes);assert.equal(controls.length,MAINLINE_CONTROLS.length);\n for(const c of controls)assert.ok(c.chainIdsByZoom&&c.feature.properties.osm_version>0);\n}else{\n // Synthetic country viewpoints validate rendering only. Never source proof.\n const features=mainlineRegion({elements:MAINLINE_CONTROLS.map((c,i)=>({type:\'way\',id:1000+i,version:1,\n  tags:{railway:\'rail\',usage:\'main\'},geometry:[{lon:c.center[0]-1,lat:c.center[1]},{lon:c.center[0]+1,lat:c.center[1]}]}))});\n const data=mainlineTiles(features),generation=\'f\'.repeat(24);\n const index=JSON.stringify({schema:1,complete:true,generation,tiles:[...data.tiles].map(([key,bytes])=>({key,bytes:bytes.length,sha256:sha256(bytes)}))});\n manifest={...data.manifest,complete:true,generation,oldestSource:\'2026-10-09T20:00:00Z\',newestSource:\'2026-10-09T20:00:00Z\',\n  sources:MAINLINE_REGIONS.map(region=>({region,source:\'synthetic renderer fixture\'})),indexSha256:sha256(index)};\n paths.set(\'manifest.json\',Buffer.from(JSON.stringify(manifest)));paths.set(`generations/${generation}/index.json`,Buffer.from(index));\n for(const [key,bytes] of data.tiles)paths.set(`generations/${generation}/${key}.pbf.gz`,bytes);\n controls=MAINLINE_CONTROLS.map((c,i)=>({...c,chainIdsByZoom:Object.fromEntries(Array.from({length:7},(_,z)=>[z,[`way-${1000+i}`]]))}));\n}\nawait mkdir(\'browser-review\',{recursive:true});\n// Compact world viewports permit an actual negative Mercator camera zoom;\n// taller-than-world Mercator viewports clamp zoom upward in MapLibre.\nfor(const profile of [{name:\'desktop\',engine:\'chromium\',width:800,height:450},\n {name:\'android\',engine:\'chromium\',width:360,height:450},\n {name:\'safari\',engine:\'webkit\',width:390,height:450}]){\n checkpoint={phase:\'profile setup\',profile:profile.name};\n const browser=await launchBrowser({engine:profile.engine}),page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});\n const witness=mainlineRunnerWitness({base,profile:profile.name});witness.observe({browser,page});\n let closing=false,primaryError;\n if(!published)await page.route(library,route=>route.fulfill(renderer.get(library)));\n if(profile.engine===\'webkit\'){\n  await page.addInitScript(()=>{\n   window.referenceBlobs=new Map();const create=URL.createObjectURL.bind(URL);\n   URL.createObjectURL=blob=>{const url=create(blob);referenceBlobs.set(url,blob);return url};\n  });\n  await page.context().route(`blob:${new URL(base).origin}/**`,async route=>{\n   const id=witness.workerBegin();let outcome=\'failed\';\n   try{\n    const body=await evaluate(page,async url=>referenceBlobs.get(url)?.text()??null,route.request().url());\n    assert.notEqual(body,null,\'Only actual recorded renderer Blob workers can be replayed\');\n    const result=await route.fulfill({body,contentType:\'text/javascript\'});outcome=\'fulfilled\';return result;\n   }catch(error){if(closing&&/closed/i.test(error.message)){outcome=\'closing\';return route.abort().catch(()=>{})}throw error}\n   finally{witness.workerEnd(id,outcome)}\n  });\n }\n if(!published)await page.route(new URL(\'data/mainline-reference/**\',base).href,route=>{\n  const key=route.request().url().split(\'/data/mainline-reference/\')[1],body=paths.get(key);requests.push({key,bytes:body?.length||0});\n  return body?route.fulfill({body,contentType:key.endsWith(\'.gz\')?\'application/octet-stream\':\'application/json\'}):route.fulfill({status:404,body:\'\'});\n });\n // Explicit fixture outage for a live thematic overview. No public ORM egress.\n await page.route(\'https://mainline-fixture.invalid/**\',route=>route.fulfill({status:503,body:\'upstream unavailable\'}));\n await page.route(new URL(\'mainline-test.html\',base).href,route=>route.fulfill({contentType:\'text/html\',body:\'<html><body></body></html>\'}));\n try{\n  await page.goto(new URL(\'mainline-test.html\',base).href);\n  await page.setContent(`<html><body style="margin:0"><div id="test-map" style="width:${profile.width}px;height:${profile.height}px"></div></body></html>`);\n  await page.addScriptTag({url:library});\n  await evaluate(page,async({layers,base,module})=>{\n   const {createReferenceReader}=await import(module),reader=createReferenceReader({root:new URL(\'data/mainline-reference/\',base)});\n   window.referenceReader=reader;window.referenceLayers=layers;\n   maplibregl.addProtocol(\'mainlinetiles\',async(p,c)=>({data:await reader.tile(p.url.slice(\'mainlinetiles://\'.length),c.signal)}));\n   window.testMap=new maplibregl.Map({container:\'test-map\',minZoom:-2,maxZoom:9,center:[139.75,35.68],zoom:6,fadeDuration:0,\n    canvasContextAttributes:{preserveDrawingBuffer:true},style:{version:8,sources:{\n     railReference:{type:\'vector\',tiles:[\'mainlinetiles://{z}/{x}/{y}\'],minzoom:0,maxzoom:6,promoteId:\'id\'},\n     missingLive:{type:\'vector\',tiles:[\'https://mainline-fixture.invalid/{z}/{x}/{y}\'],minzoom:0,maxzoom:6}},\n    layers:[{id:\'background\',type:\'background\',paint:{\'background-color\':\'#fafafa\'}},...layers,\n     {id:\'missing-live\',type:\'line\',source:\'missingLive\',\'source-layer\':\'missing\',paint:{\'line-color\':\'red\'}}]}});\n   window.sourceErrors=[];testMap.on(\'error\',e=>sourceErrors.push({source:e.sourceId,message:e.error?.message}));\n  },{layers,base,module:readerModule});\n  await page.waitForFunction(()=>testMap.isStyleLoaded(),null,{timeout:30000});\n  for(const projection of [\'mercator\',\'globe\'])for(const c of controls)for(const zoom of [-.1,0,3,4,5,6,7]){\n   checkpoint={phase:\'source readiness\',profile:profile.name,projection,name:c.name,zoom};\n    console.log(\'MAINLINE_CASE_START\',JSON.stringify({...checkpoint,at:new Date().toISOString()}));\n   const expected=c.chainIdsByZoom[Math.min(6,Math.max(0,Math.floor(zoom)))],started=Date.now();\n   await evaluate(page,({center,zoom,projection,expected})=>{\n    testMap.setProjection({type:projection});testMap.jumpTo({center,zoom});\n    // Globe queryRenderedFeatures uses a planar approximation in this pinned\n    // renderer. Isolate exact expected chains, then check their painted pixels.\n    for(const layer of referenceLayers)testMap.setFilter(layer.id,[\'all\',layer.filter,[\'in\',[\'get\',\'id\'],[\'literal\',expected]]]);\n   },{center:c.center,zoom,projection,expected});\n   try{await withinDeadline(()=>page.waitForFunction(expected=>testMap.loaded()&&testMap.isSourceLoaded(\'railReference\')&&\n    testMap.querySourceFeatures(\'railReference\',{sourceLayer:\'atlas_mainline_overview\',filter:[\'in\',[\'get\',\'id\'],[\'literal\',expected]]}).length,\n    expected,{timeout:30000}),`source readiness ${JSON.stringify(checkpoint)}`,35000)}\n   catch(error){\n    let diagnostic;\n    try{diagnostic=await withinDeadline(()=>evaluate(page,()=>({zoom:testMap.getZoom(),center:testMap.getCenter(),loaded:testMap.loaded(),\n     sourceLoaded:testMap.isSourceLoaded(\'railReference\'),errorCount:sourceErrors.length,errors:sourceErrors.filter(e=>e.source!==\'missingLive\').slice(-10),\n     rendered:testMap.queryRenderedFeatures({layers:[\'infrastructure-reference-main\',\'infrastructure-reference-unknown\']}).slice(0,30).map(f=>({id:f.properties.id,p'... 8338 more characters,
+    expected: /reportDir=replay\?join\('browser-review','diagnostic-replay',replay.mode\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/mainline-diagnostic-replay.test.mjs:66:1
+✖ actual workflow shell keeps original failed status after all three bounded diagnostics (0.992905ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /exit "\$rc"/. Input:
+  
+  ''
+  
+      at verifyWorkflow (file:///tmp/atlas2240/negative/tests/mainline-diagnostic-replay.test.mjs:59:9)
+      at TestContext.<anonymous> (file:///tmp/atlas2240/negative/tests/mainline-diagnostic-replay.test.mjs:67:25)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /exit "\$rc"/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/mainline-diagnostic-replay.test.mjs:73:1
+✖ successful original acceptance and non-PR failures retain ordinary behavior (0.289149ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /exit "\$rc"/. Input:
+  
+  ''
+  
+      at verifyWorkflow (file:///tmp/atlas2240/negative/tests/mainline-diagnostic-replay.test.mjs:59:9)
+      at TestContext.<anonymous> (file:///tmp/atlas2240/negative/tests/mainline-diagnostic-replay.test.mjs:74:8)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /exit "\$rc"/,
+    operator: 'match',
+    diff: 'simple'
+  }
