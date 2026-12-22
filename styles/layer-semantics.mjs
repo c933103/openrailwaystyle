@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261220-single-touch-pan';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261222-station-release-identity';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;

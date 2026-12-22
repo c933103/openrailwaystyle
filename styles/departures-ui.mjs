@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261220-single-touch-pan';
+import {clock, trainSchedule} from './departures.mjs?v=20261222-station-release-identity';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
