@@ -1,0 +1,8 @@
+5593bcac0f4a107b58294fc0e6c5db50c3c80648362f6cf9cf24eed39cf4d320  ./Atlas-588-reference-demand.patch
+765be24b73ac537be3902017b8c2a8f41a888fa892e343b291ceea76b13b78f0  ./README.md
+e832ac18e5e3037e5a0d4e53981f712f0110065389e98961424bc379936bc2ac  ./demand-candidate.log
+043b85ab5da9447ad10a439a3957f18efe49b39545296de096e8b9c19123dfe3  ./demand-full.log
+dfddbe77f2467aa911b2c41b79c14a9fe2ea5efd2f2f3ab0e8fd6c1aab43c771  ./demand-old.log
+91437581cd5544002180f571bfb8ad022a8e0b126153f2b8dbaa55629dcb452d  ./native-firefox-results.json
+1d96b147cbf20b17e8b0b26ec8cf64d5e4cb35fdbdc9c5fe90846200235b6246  ./native-firefox-verified.log
+6e1081878622ffedfd898e1ad197d37a44130ca514d9413fa0e2bb552079664d  ./native-firefox.mjs

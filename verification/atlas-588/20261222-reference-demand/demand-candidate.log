@@ -1,0 +1,15 @@
+✔ obsolete demand while shared metadata is pending never admits a tile (21.839187ms)
+✔ aborted missing coordinate cannot report verified absence from a later metadata generation (1.950305ms)
+✔ retained readers and a successor return share one admitted held tile after rapid reversal (3.282253ms)
+✔ aborted consumer releases during a stalled decode while a retained read can succeed (2.784204ms)
+✔ already aborted, cached and absent requests never claim success after cancellation (3.698911ms)
+✔ all consumers can retire without cancelling a valid admitted read needed by a new zoom return (3.216055ms)
+✔ a delayed shared decode failure is not swallowed or cached when its obsolete observer has left (3.710218ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.716304

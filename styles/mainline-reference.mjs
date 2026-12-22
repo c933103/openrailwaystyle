@@ -64,6 +64,24 @@ export async function decompressReference(data,maxBytes=MAX_DECODED){
  finally{reader.releaseLock()}
  const result=new Uint8Array(size);let offset=0;for(const c of chunks){result.set(c,offset);offset+=c.byteLength}return result.buffer;
 }
+// A camera's cancellation belongs to that consumer, not to the shared
+// immutable metadata/tile promise. Stop obsolete admission before metadata
+// resolves; an already admitted read can still serve retained/coalesced
+// demand and a successor joining its canonical tile.
+function awaitReferenceDemand(promise,signal){
+ if(!signal)return promise;
+ return new Promise((resolve,reject)=>{
+  const cleanup=()=>signal.removeEventListener('abort',abort);
+  const abort=()=>{cleanup();reject(signal.reason)};
+  // Attach the shared settlement observer even if the consumer is already
+  // aborted, so a later shared failure is never an unhandled rejection.
+  promise.then(value=>{
+   cleanup();
+   if(signal.aborted)reject(signal.reason);else resolve(value);
+  },error=>{cleanup();reject(error)});
+  if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});
+ });
+}
 export function createReferenceReader({root,fetcher=fetch,decompress=decompressReference,timeout=15000,maxCacheBytes=16*1024**2}){
  if(typeof decompress!=='function')throw Error('Missing bounded reference decompressor');
  const base=new URL(root),cache=new Map(),pending=new Map();let metadata,cachedBytes=0,assetRequests=0,assetBytes=0,decodedTileBytes=0;
@@ -109,7 +127,9 @@ export function createReferenceReader({root,fetcher=fetch,decompress=decompressR
   if(!referenceTileKey(key))throw Error('Invalid OSM reference tile coordinate');
   signal?.throwIfAborted();
   metadata ||= loadMetadata().catch(error=>{metadata=undefined;throw error});
-  const {manifest,index}=await metadata,entry=index.get(key);
+  const {manifest,index}=await awaitReferenceDemand(metadata,signal);
+  signal?.throwIfAborted();
+  const entry=index.get(key);
   if(!entry)return new ArrayBuffer(0); // Verified absence in complete generation only.
   if(cache.has(key)){const value=cache.get(key);cache.delete(key);cache.set(key,value);return value.slice(0)}
   if(!pending.has(key))pending.set(key,(async()=>{
@@ -123,7 +143,7 @@ export function createReferenceReader({root,fetcher=fetch,decompress=decompressR
    while(cachedBytes>maxCacheBytes&&cache.size){const oldest=cache.keys().next().value;cachedBytes-=cache.get(oldest).byteLength;cache.delete(oldest)}
    return data;
   })().finally(()=>pending.delete(key)));
-  const data=await pending.get(key);signal?.throwIfAborted();return data.slice(0);
+  const data=await awaitReferenceDemand(pending.get(key),signal);signal?.throwIfAborted();return data.slice(0);
  },statistics(){return {assetRequests,assetBytes,decodedTileBytes,cachedTileBytes:cachedBytes}},
  async manifest(){metadata ||= loadMetadata().catch(error=>{metadata=undefined;throw error});return (await metadata).manifest}};
 }

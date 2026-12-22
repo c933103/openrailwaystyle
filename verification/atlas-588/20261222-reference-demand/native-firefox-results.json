@@ -1,0 +1,39 @@
+{
+  "browser": "144.0.2",
+  "arms": [
+    {
+      "arm": "base",
+      "beforeMetadata": "held",
+      "afterMetadata": 1,
+      "beforeDecode": "held",
+      "physical": 1,
+      "retained": [
+        26,
+        0
+      ],
+      "successor": [
+        26,
+        0
+      ],
+      "pageEvents": 17,
+      "pending": 0
+    },
+    {
+      "arm": "candidate",
+      "beforeMetadata": "abort",
+      "afterMetadata": 0,
+      "beforeDecode": "abort",
+      "physical": 1,
+      "retained": [
+        26,
+        0
+      ],
+      "successor": [
+        26,
+        0
+      ],
+      "pageEvents": 15,
+      "pending": 0
+    }
+  ]
+}
