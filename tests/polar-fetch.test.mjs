@@ -93,3 +93,8 @@ test('polar body time consumes the observed pause without restarting its header'
  const r=setup([{dateDelay:600000,bodyError:true,bodyMs:300000},{}]);assert.equal(await r.read(url),'valid');
  assert.equal(r.calls.length,2);assert.equal(r.calls[1].elapsed-r.calls[0].elapsed,600000);
 });
+test('partial HTTP content cannot masquerade as a complete Overpass body',async()=>{
+ const r=setup([{status:206,body:'{"elements":[]}'}]);
+ await assert.rejects(r.read(url),/HTTP 206/);
+ assert.equal(r.calls.length,1);
+});

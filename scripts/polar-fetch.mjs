@@ -21,8 +21,8 @@ export function createPolarTextFetcher({userAgent,fetcher=fetch,now=()=>Date.now
     const receivedAt=clock(),pause=retryAfterMs(response.headers.get('retry-after'),now());
     if(pause>MAX_PROVIDER_WAIT_MS)provider.stopped=true;
     if(pause>0)provider.notBefore=Math.max(provider.notBefore,receivedAt+pause);
-    terminal=response.status>=400&&response.status<500&&![406,408,429].includes(response.status);
-    if(!response.ok){try{response.body?.cancel().catch(()=>{});}catch{}throw new Error(`HTTP ${response.status}`);}
+    terminal=response.status===206||response.status>=400&&response.status<500&&![406,408,429].includes(response.status);
+    if(!response.ok||response.status===206){try{response.body?.cancel().catch(()=>{});}catch{}throw new Error(`HTTP ${response.status}`);}
     return await response.text();
    }catch(error){
     if(provider.stopped)throw pauseError();

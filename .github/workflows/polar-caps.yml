@@ -40,43 +40,56 @@ jobs:
       - name: Verify Node 26 security baseline
         run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Restore independent raw source cache
-        id: raw
-        uses: actions/cache/restore@v4
-        with:
-          path: .polar-raw/polar-*
-          key: polar-raw-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: polar-raw-v1-
-      - name: Seed existing raw sources on a cold cache
-        if: steps.raw.outputs.cache-matched-key == ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          cold=$(mktemp -d)
-          # Restore once on a cold path. Archive mtimes are the original TTL.
-          gh release download overpass-cache --pattern 'overpass-cache.tar.zst' --dir "$cold"
-          bash scripts/restore-polar-raw.sh "$cold/overpass-cache.tar.zst" .polar-raw
-          rm -rf -- "$cold"
-      - name: Pin current polar generation and reuse its immutable imagery
+      - name: Pin and verify the published pair before any cache recovery
         id: baseline
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 origin refs/heads/polar-data
           base=$(git rev-parse FETCH_HEAD)
-          pair=$(mktemp -d)
+          pair="$RUNNER_TEMP/polar-baseline"
+          mkdir "$pair"
           git archive "$base" polar | tar -x -C "$pair"
-          mkdir -p .polar-raw
-          ln -s .polar-raw .snapshot-cache
-          node scripts/seed-polar-imagery.mjs "$pair/polar" .snapshot-cache
-          rm -rf -- "$pair"
+          node scripts/seed-polar-imagery.mjs "$pair/polar" "$pair/images"
           printf 'sha=%s\n' "$base" >> "$GITHUB_OUTPUT"
+          echo "Verified polar baseline $base. The seed alone gives no OSM freshness evidence." >> "$GITHUB_STEP_SUMMARY"
+      - name: Restore independent raw source cache
+        id: raw
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: .polar-raw/polar-*
+          key: polar-raw-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: polar-raw-v1-
+      - name: Try the legacy archive on a cold runner
+        if: steps.raw.outcome != 'success' || steps.raw.outputs.cache-matched-key == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Discard any partial cache extraction. Never unpack over the baseline.
+          rm -rf -- .polar-raw
+          cold=$(mktemp -d)
+          trap 'rm -rf -- "$cold"' EXIT
+          if gh release download overpass-cache --pattern 'overpass-cache.tar.zst' --dir "$cold" &&
+             bash scripts/restore-polar-raw.sh "$cold/overpass-cache.tar.zst" "$cold/raw" &&
+             test -d "$cold/raw"; then
+            mv "$cold/raw" .polar-raw
+          else
+            echo "::warning::No usable archive. Clean build limited to ten OSM and two elevation reads, four attempts each. Reusing both published images."
+          fi
+      - name: Use only the pinned imagery
+        run: |
+          set -euo pipefail
+          mkdir -p .polar-raw
+          cp --remove-destination "$RUNNER_TEMP"/polar-baseline/images/*.jpg .polar-raw/
+          ln -s .polar-raw .snapshot-cache
       - name: Build and meter the independent polar caps
         run: |
           set -euo pipefail
           node --import ./scripts/overpass-meter.mjs scripts/build-polar.mjs 2>&1 | tee "$RUNNER_TEMP/polar-build.log"
       - name: Retain raw source responses without changing their freshness
         if: always() && steps.baseline.outcome == 'success'
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: .polar-raw/polar-*
@@ -94,10 +107,13 @@ jobs:
           node scripts/commit-polar-generation.mjs . "$BASE_POLAR" snapshot/polar "$GITHUB_SHA" "$RUNNER_TEMP/polar-build.log" > "$RUNNER_TEMP/polar-result.json"
           result=$(cat "$RUNNER_TEMP/polar-result.json")
           echo "$result"
+          jq -r '"OSM inputs: \(.osm.downloaded) downloaded, \(.osm.cached) cached. Oldest base \(.osm.oldestOsmBase)."' <<< "$result" >> "$GITHUB_STEP_SUMMARY"
           commit=$(jq -er '.commit | select(test("^[a-f0-9]{40}$"))' <<< "$result")
           changed=$(jq -er '.changed | select(type == "boolean") | tostring' <<< "$result")
           if [ "$changed" = true ]; then
             git push --porcelain origin "$commit:refs/heads/polar-data"
+          else
+            echo 'Verified unchanged bytes. No new generation or Pages deployment.' >> "$GITHUB_STEP_SUMMARY"
           fi
           actual=$(git ls-remote --exit-code origin refs/heads/polar-data | cut -f1)
           test "$actual" = "$commit"
@@ -122,3 +138,4 @@ jobs:
           path: |
             ${{ runner.temp }}/polar-build.log
             ${{ runner.temp }}/polar-result.json
+            snapshot/polar-osm.json
