@@ -1,0 +1,99 @@
+{
+  "oldDuplicateGapCSSpx": 112.67535975563928,
+  "repeatedNativeCases": 7,
+  "inViewFrames": 119,
+  "zoomInvalidationFrames": 31,
+  "blankOrMixedMarkerFrames": 0,
+  "blankNativeLabelFrames": 0,
+  "idlelessButNativeSettled": 1,
+  "cases": [
+    {
+      "kind": "post-promotion-fallback",
+      "rep": 0,
+      "frames": 11,
+      "rawProviderReads": [
+        5,
+        5,
+        5,
+        10
+      ]
+    },
+    {
+      "kind": "post-promotion-fallback",
+      "rep": 1,
+      "frames": 9,
+      "rawProviderReads": [
+        5,
+        5,
+        5,
+        10
+      ]
+    },
+    {
+      "kind": "post-promotion-fallback",
+      "rep": 2,
+      "frames": 10,
+      "rawProviderReads": [
+        5,
+        5,
+        5,
+        10
+      ]
+    },
+    {
+      "kind": "post-promotion-healthy",
+      "rep": 0,
+      "frames": 39,
+      "rawProviderReads": [
+        5,
+        5,
+        5,
+        9,
+        9,
+        9,
+        9,
+        14,
+        14
+      ]
+    },
+    {
+      "kind": "post-promotion-healthy",
+      "rep": 1,
+      "frames": 26,
+      "rawProviderReads": [
+        5,
+        5,
+        5,
+        9,
+        9,
+        9,
+        9
+      ]
+    },
+    {
+      "kind": "post-promotion-healthy",
+      "rep": 2,
+      "frames": 24,
+      "rawProviderReads": [
+        5,
+        5,
+        5,
+        9,
+        9,
+        9,
+        9
+      ]
+    }
+  ],
+  "collisionControlVisibleCounts": {
+    "baseline": 78,
+    "gate": 78,
+    "no-gate": 60
+  },
+  "collisionPixelsDifferentNoGate": 535,
+  "collisionImageSHA256": {
+    "baseline": "63fc0f0dde5c708ec222a8df414dd25f3a2314facc5e19731473211c1efff755",
+    "gate": "63fc0f0dde5c708ec222a8df414dd25f3a2314facc5e19731473211c1efff755",
+    "no-gate": "8af76b2a9bc1de9052b950c7fc8cfd648f297371ecd37d1a949002681c18917f"
+  }
+}

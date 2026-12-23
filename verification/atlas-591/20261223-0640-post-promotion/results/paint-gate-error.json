@@ -1,0 +1,2161 @@
+{
+  "browser": "143.0.7499.4",
+  "cases": [
+    {
+      "opts": {
+        "name": "sukh",
+        "arm": "candidate",
+        "scenario": "post-promotion-fallback",
+        "lang": "en",
+        "zoom": 15.2
+      },
+      "initial": {
+        "idle": 1,
+        "frames": 5,
+        "loaded": true,
+        "zoom": 15.2,
+        "source": [
+          345.56274762153623,
+          234.14567927701606
+        ],
+        "visual": [
+          319.9999999973509,
+          239.99999999850988
+        ],
+        "providerPoint": [
+          345.56274762153623,
+          234.14567927701606
+        ],
+        "target": [
+          {
+            "layer": "station-detail-normal-names",
+            "nativeLayer": "station-detail-normal-names",
+            "geometry": [
+              106.199432015419,
+              50.23636011229331
+            ],
+            "point": [
+              345.59745202064516,
+              234.19460378140212
+            ],
+            "props": {
+              "name": "Сүхбаатар",
+              "name:en": "Sükhbaatar",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "node-300430547-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Sükhbaatar",
+              "atlas_language": "en"
+            },
+            "id": "node-300430547-train-station"
+          },
+          {
+            "layer": "station-stations-dots",
+            "nativeLayer": "station-stations-dots",
+            "geometry": [
+              106.199432015419,
+              50.23636011229331
+            ],
+            "point": [
+              345.59745202064516,
+              234.19460378140212
+            ],
+            "props": {
+              "name": "Сүхбаатар",
+              "name:en": "Sükhbaatar",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "node-300430547-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Sükhbaatar",
+              "atlas_language": "en"
+            },
+            "id": "node-300430547-train-station"
+          }
+        ],
+        "distinct": [
+          {
+            "layer": "station-detail-normal-names",
+            "nativeLayer": "station-detail-normal-names",
+            "geometry": [
+              106.19983166456223,
+              50.23676156098787
+            ],
+            "point": [
+              354.88745227389865,
+              195.460351418621
+            ],
+            "props": {
+              "name": "Distinct station",
+              "name:en": "Distinct station",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "way-9999-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Distinct station",
+              "atlas_language": "en"
+            },
+            "id": "way-9999-train-station"
+          },
+          {
+            "layer": "station-stations-dots",
+            "nativeLayer": "station-stations-dots",
+            "geometry": [
+              106.19983166456223,
+              50.23676156098787
+            ],
+            "point": [
+              354.88745227389865,
+              195.460351418621
+            ],
+            "props": {
+              "name": "Distinct station",
+              "name:en": "Distinct station",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "way-9999-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Distinct station",
+              "atlas_language": "en"
+            },
+            "id": "way-9999-train-station"
+          }
+        ],
+        "trace": [
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          }
+        ],
+        "errors": [],
+        "lang": "en",
+        "transition": [
+          {
+            "phase": "raw",
+            "frames": 1,
+            "source": 0,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [],
+            "levels": [],
+            "pixels": {
+              "source": 0,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 2,
+            "source": 0,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [],
+            "levels": [],
+            "pixels": {
+              "source": 0,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 3,
+            "source": 0,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [],
+            "levels": [
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 0,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 4,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 5,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          }
+        ],
+        "nativeTiles": [
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11080,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26051,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26049,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11078,
+            "overscaledZ": 15,
+            "wrap": 0
+          }
+        ],
+        "cohorts": [],
+        "phase": "raw",
+        "admissionEvents": [],
+        "joinedNativeTiles": [],
+        "paintedMarkers": {
+          "source": 0,
+          "visual": 0
+        },
+        "placementGate": true
+      },
+      "promoted": {
+        "idle": 2,
+        "frames": 9,
+        "loaded": true,
+        "zoom": 15.2,
+        "source": [
+          345.56274762153623,
+          234.14567927701606
+        ],
+        "visual": [
+          319.9999999973509,
+          239.99999999850988
+        ],
+        "providerPoint": [
+          345.56274762153623,
+          234.14567927701606
+        ],
+        "target": [
+          {
+            "layer": "station-detail-normal-names",
+            "nativeLayer": "station-detail-normal-names-joined",
+            "geometry": [
+              106.1989438533783,
+              50.236394424279666
+            ],
+            "point": [
+              319.9533723751704,
+              239.98735067960288
+            ],
+            "props": {
+              "name": "Сүхбаатар",
+              "name:en": "Sükhbaatar",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "node-300430547-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Sükhbaatar",
+              "atlas_language": "en",
+              "atlas_join_source_lon": 106.1994317,
+              "atlas_join_source_lat": 50.2363608,
+              "atlas_join_stop": "node-3116342331",
+              "atlas_join_generation": "7267ad3c026156597a58b86904deb076b853282270883a32d2b072e4b21868c4",
+              "atlas_join_version_verified": false
+            },
+            "id": "node-300430547-train-station"
+          },
+          {
+            "layer": "station-stations-dots",
+            "nativeLayer": "station-stations-dots-joined",
+            "geometry": [
+              106.1989438533783,
+              50.236394424279666
+            ],
+            "point": [
+              319.9533723751704,
+              239.98735067960288
+            ],
+            "props": {
+              "name": "Сүхбаатар",
+              "name:en": "Sükhbaatar",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "node-300430547-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Sükhbaatar",
+              "atlas_language": "en",
+              "atlas_join_source_lon": 106.1994317,
+              "atlas_join_source_lat": 50.2363608,
+              "atlas_join_stop": "node-3116342331",
+              "atlas_join_generation": "7267ad3c026156597a58b86904deb076b853282270883a32d2b072e4b21868c4",
+              "atlas_join_version_verified": false
+            },
+            "id": "node-300430547-train-station"
+          }
+        ],
+        "distinct": [
+          {
+            "layer": "station-detail-normal-names",
+            "nativeLayer": "station-detail-normal-names-joined",
+            "geometry": [
+              106.19983166456223,
+              50.23676156098787
+            ],
+            "point": [
+              354.88745227389865,
+              195.460351418621
+            ],
+            "props": {
+              "name": "Distinct station",
+              "name:en": "Distinct station",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "way-9999-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Distinct station",
+              "atlas_language": "en"
+            },
+            "id": "way-9999-train-station"
+          },
+          {
+            "layer": "station-stations-dots",
+            "nativeLayer": "station-stations-dots-joined",
+            "geometry": [
+              106.19983166456223,
+              50.23676156098787
+            ],
+            "point": [
+              354.88745227389865,
+              195.460351418621
+            ],
+            "props": {
+              "name": "Distinct station",
+              "name:en": "Distinct station",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "way-9999-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Distinct station",
+              "atlas_language": "en"
+            },
+            "id": "way-9999-train-station"
+          }
+        ],
+        "trace": [
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          }
+        ],
+        "errors": [],
+        "lang": "en",
+        "transition": [
+          {
+            "phase": "raw",
+            "frames": 1,
+            "source": 0,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [],
+            "levels": [],
+            "pixels": {
+              "source": 0,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 2,
+            "source": 0,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [],
+            "levels": [],
+            "pixels": {
+              "source": 0,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 3,
+            "source": 0,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [],
+            "levels": [
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 0,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 4,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 5,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 6,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 7,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 8,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 9,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          }
+        ],
+        "nativeTiles": [
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11080,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26051,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26049,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11078,
+            "overscaledZ": 15,
+            "wrap": 0
+          }
+        ],
+        "cohorts": [
+          {
+            "actual": [
+              {
+                "z": 15,
+                "x": 26050,
+                "y": 11080,
+                "overscaledZ": 15,
+                "wrap": 0
+              },
+              {
+                "z": 15,
+                "x": 26051,
+                "y": 11079,
+                "overscaledZ": 15,
+                "wrap": 0
+              },
+              {
+                "z": 15,
+                "x": 26050,
+                "y": 11079,
+                "overscaledZ": 15,
+                "wrap": 0
+              },
+              {
+                "z": 15,
+                "x": 26049,
+                "y": 11079,
+                "overscaledZ": 15,
+                "wrap": 0
+              },
+              {
+                "z": 15,
+                "x": 26050,
+                "y": 11078,
+                "overscaledZ": 15,
+                "wrap": 0
+              }
+            ],
+            "requested": [
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26050,
+                "y": 11079
+              },
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26050,
+                "y": 11080
+              },
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26049,
+                "y": 11079
+              },
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26051,
+                "y": 11079
+              },
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26050,
+                "y": 11078
+              }
+            ],
+            "levels": [
+              15
+            ]
+          }
+        ],
+        "phase": "joined",
+        "admissionEvents": [
+          {
+            "reason": "switch representation",
+            "phase": "joined",
+            "frames": 9,
+            "epoch": 0
+          }
+        ],
+        "joinedNativeTiles": [
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11080,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26051,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26049,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11078,
+            "overscaledZ": 15,
+            "wrap": 0
+          }
+        ],
+        "paintedMarkers": {
+          "source": 0,
+          "visual": 0
+        },
+        "placementGate": true
+      },
+      "fallback": {
+        "idle": 3,
+        "frames": 12,
+        "loaded": true,
+        "zoom": 17.3,
+        "source": [
+          429.58989812003244,
+          214.9019776304563
+        ],
+        "visual": [
+          320,
+          239.99999999602636
+        ],
+        "providerPoint": [
+          429.58989812003244,
+          214.9019776304563
+        ],
+        "target": [
+          {
+            "layer": "station-detail-normal-names",
+            "nativeLayer": "station-detail-normal-names",
+            "geometry": [
+              106.199432015419,
+              50.23636097009327
+            ],
+            "point": [
+              429.6384737968445,
+              214.82070408794615
+            ],
+            "props": {
+              "name": "Сүхбаатар",
+              "name:en": "Sükhbaatar",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "node-300430547-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Sükhbaatar",
+              "atlas_language": "en"
+            },
+            "id": "node-300430547-train-station"
+          },
+          {
+            "layer": "station-stations-dots",
+            "nativeLayer": "station-stations-dots",
+            "geometry": [
+              106.199432015419,
+              50.23636011229331
+            ],
+            "point": [
+              429.73867914411755,
+              215.11172157261106
+            ],
+            "props": {
+              "name": "Сүхбаатар",
+              "name:en": "Sükhbaatar",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "node-300430547-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Sükhbaatar",
+              "atlas_language": "en"
+            },
+            "id": "node-300430547-train-station"
+          },
+          {
+            "layer": "station-stations-dots",
+            "nativeLayer": "station-stations-dots",
+            "geometry": [
+              106.199432015419,
+              50.23636097009327
+            ],
+            "point": [
+              429.6384737968445,
+              214.82070408794615
+            ],
+            "props": {
+              "name": "Сүхбаатар",
+              "name:en": "Sükhbaatar",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "node-300430547-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Sükhbaatar",
+              "atlas_language": "en"
+            },
+            "id": "node-300430547-train-station"
+          }
+        ],
+        "distinct": [
+          {
+            "layer": "station-detail-normal-names",
+            "nativeLayer": "station-detail-normal-names",
+            "geometry": [
+              106.19983166456223,
+              50.23676070319513
+            ],
+            "point": [
+              469.66598744922214,
+              49.345363957352106
+            ],
+            "props": {
+              "name": "Distinct station",
+              "name:en": "Distinct station",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "way-9999-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Distinct station",
+              "atlas_language": "en"
+            },
+            "id": "way-9999-train-station"
+          },
+          {
+            "layer": "station-stations-dots",
+            "nativeLayer": "station-stations-dots",
+            "geometry": [
+              106.19983166456223,
+              50.23676156098787
+            ],
+            "point": [
+              469.5657821019491,
+              49.05434647798538
+            ],
+            "props": {
+              "name": "Distinct station",
+              "name:en": "Distinct station",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "way-9999-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Distinct station",
+              "atlas_language": "en"
+            },
+            "id": "way-9999-train-station"
+          },
+          {
+            "layer": "station-stations-dots",
+            "nativeLayer": "station-stations-dots",
+            "geometry": [
+              106.19983166456223,
+              50.23676070319513
+            ],
+            "point": [
+              469.66598744922214,
+              49.345363957352106
+            ],
+            "props": {
+              "name": "Distinct station",
+              "name:en": "Distinct station",
+              "name:mn": "Сүхбаатар",
+              "name:ru": "Сухэ-Батор",
+              "name:zh": "苏赫巴托",
+              "public_transport": "station",
+              "railway": "station",
+              "train": "yes",
+              "uic_ref": "3100004",
+              "id": "way-9999-train-station",
+              "feature": "station",
+              "state": "present",
+              "station": "train",
+              "station_size": "normal",
+              "atlas_han": "none",
+              "atlas_zh": "",
+              "atlas_name": "Distinct station",
+              "atlas_language": "en"
+            },
+            "id": "way-9999-train-station"
+          }
+        ],
+        "trace": [
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "prequal-raw",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "prequal-join",
+            "lang": "en",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26050,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26050,
+            "y": 11080
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26049,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26051,
+            "y": 11079
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 15,
+            "x": 26050,
+            "y": 11078
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 16,
+            "x": 52100,
+            "y": 22159
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 16,
+            "x": 52100,
+            "y": 22159
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 16,
+            "x": 52101,
+            "y": 22159
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 16,
+            "x": 52101,
+            "y": 22159
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 16,
+            "x": 52100,
+            "y": 22158
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 16,
+            "x": 52100,
+            "y": 22158
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 16,
+            "x": 52101,
+            "y": 22158
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 16,
+            "x": 52101,
+            "y": 22158
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 16,
+            "x": 52100,
+            "y": 22159
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 16,
+            "x": 52101,
+            "y": 22159
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 16,
+            "x": 52100,
+            "y": 22158
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "joined",
+            "z": 16,
+            "x": 52101,
+            "y": 22158
+          },
+          {
+            "type": "requested",
+            "lang": "en",
+            "phase": "raw",
+            "z": 16,
+            "x": 52100,
+            "y": 22159
+          },
+          {
+            "type": "raw",
+            "lang": "en",
+            "z": 16,
+            "x": 52100,
+            "y": 22159
+          }
+        ],
+        "errors": [
+          "controlled destination failure",
+          "controlled destination failure"
+        ],
+        "lang": "en",
+        "transition": [
+          {
+            "phase": "raw",
+            "frames": 1,
+            "source": 0,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [],
+            "levels": [],
+            "pixels": {
+              "source": 0,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 2,
+            "source": 0,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [],
+            "levels": [],
+            "pixels": {
+              "source": 0,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 3,
+            "source": 0,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [],
+            "levels": [
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 0,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 4,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 5,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 6,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 7,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 8,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 9,
+            "source": 1,
+            "visual": 0,
+            "zoom": 15.2,
+            "points": [
+              [
+                345.59745202064516,
+                234.19460378140212
+              ]
+            ],
+            "levels": [
+              15,
+              15,
+              15,
+              15,
+              15
+            ],
+            "pixels": {
+              "source": 60,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 10,
+            "source": 1,
+            "visual": 0,
+            "zoom": 17.3,
+            "points": [
+              [
+                429.73867914411755,
+                215.11172157261106
+              ]
+            ],
+            "levels": [
+              15,
+              16
+            ],
+            "pixels": {
+              "source": 59,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 11,
+            "source": 2,
+            "visual": 0,
+            "zoom": 17.3,
+            "points": [
+              [
+                429.73867914411755,
+                215.11172157261106
+              ],
+              [
+                429.6384737968445,
+                214.82070408794615
+              ]
+            ],
+            "levels": [
+              15,
+              16,
+              16,
+              16
+            ],
+            "pixels": {
+              "source": 65,
+              "visual": 0
+            }
+          },
+          {
+            "phase": "raw",
+            "frames": 12,
+            "source": 2,
+            "visual": 0,
+            "zoom": 17.3,
+            "points": [
+              [
+                429.73867914411755,
+                215.11172157261106
+              ],
+              [
+                429.6384737968445,
+                214.82070408794615
+              ]
+            ],
+            "levels": [
+              15,
+              16,
+              16,
+              16
+            ],
+            "pixels": {
+              "source": 65,
+              "visual": 0
+            }
+          }
+        ],
+        "nativeTiles": [
+          {
+            "z": 15,
+            "x": 26050,
+            "y": 11079,
+            "overscaledZ": 15,
+            "wrap": 0
+          },
+          {
+            "z": 16,
+            "x": 52101,
+            "y": 22159,
+            "overscaledZ": 17,
+            "wrap": 0
+          },
+          {
+            "z": 16,
+            "x": 52101,
+            "y": 22158,
+            "overscaledZ": 17,
+            "wrap": 0
+          },
+          {
+            "z": 16,
+            "x": 52100,
+            "y": 22158,
+            "overscaledZ": 17,
+            "wrap": 0
+          }
+        ],
+        "cohorts": [
+          {
+            "actual": [
+              {
+                "z": 15,
+                "x": 26050,
+                "y": 11080,
+                "overscaledZ": 15,
+                "wrap": 0
+              },
+              {
+                "z": 15,
+                "x": 26051,
+                "y": 11079,
+                "overscaledZ": 15,
+                "wrap": 0
+              },
+              {
+                "z": 15,
+                "x": 26050,
+                "y": 11079,
+                "overscaledZ": 15,
+                "wrap": 0
+              },
+              {
+                "z": 15,
+                "x": 26049,
+                "y": 11079,
+                "overscaledZ": 15,
+                "wrap": 0
+              },
+              {
+                "z": 15,
+                "x": 26050,
+                "y": 11078,
+                "overscaledZ": 15,
+                "wrap": 0
+              }
+            ],
+            "requested": [
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26050,
+                "y": 11079
+              },
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26050,
+                "y": 11080
+              },
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26049,
+                "y": 11079
+              },
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26051,
+                "y": 11079
+              },
+              {
+                "type": "requested",
+                "lang": "en",
+                "phase": "raw",
+                "z": 15,
+                "x": 26050,
+                "y": 11078
+              }
+            ],
+            "levels": [
+              15
+            ]
+          }
+        ],
+        "phase": "raw",
+        "admissionEvents": [
+          {
+            "reason": "switch representation",
+            "phase": "joined",
+            "frames": 9,
+            "epoch": 0
+          },
+          {
+            "reason": "new native canonical demand",
+            "which": "raw",
+            "t": {
+              "z": 16,
+              "x": 52100,
+              "y": 22159
+            },
+            "phase": "joined"
+          },
+          {
+            "reason": "switch representation",
+            "phase": "raw",
+            "frames": 9,
+            "epoch": 1
+          }
+        ],
+        "joinedNativeTiles": [
+          {
+            "z": 16,
+            "x": 52101,
+            "y": 22159,
+            "overscaledZ": 17,
+            "wrap": 0
+          },
+          {
+            "z": 16,
+            "x": 52100,
+            "y": 22159,
+            "overscaledZ": 17,
+            "wrap": 0
+          },
+          {
+            "z": 16,
+            "x": 52101,
+            "y": 22158,
+            "overscaledZ": 17,
+            "wrap": 0
+          },
+          {
+            "z": 16,
+            "x": 52100,
+            "y": 22158,
+            "overscaledZ": 17,
+            "wrap": 0
+          }
+        ],
+        "paintedMarkers": {
+          "source": 0,
+          "visual": 0
+        },
+        "placementGate": true
+      },
+      "markers": {
+        "visual": [],
+        "raw": [
+          [
+            429.73867914411755,
+            215.11172157261106
+          ],
+          [
+            429.6384737968445,
+            214.82070408794615
+          ]
+        ]
+      },
+      "transitions": [
+        {
+          "phase": "raw",
+          "frames": 10,
+          "source": 1,
+          "visual": 0,
+          "zoom": 17.3,
+          "points": [
+            [
+              429.73867914411755,
+              215.11172157261106
+            ]
+          ],
+          "levels": [
+            15,
+            16
+          ],
+          "pixels": {
+            "source": 59,
+            "visual": 0
+          }
+        },
+        {
+          "phase": "raw",
+          "frames": 11,
+          "source": 2,
+          "visual": 0,
+          "zoom": 17.3,
+          "points": [
+            [
+              429.73867914411755,
+              215.11172157261106
+            ],
+            [
+              429.6384737968445,
+              214.82070408794615
+            ]
+          ],
+          "levels": [
+            15,
+            16,
+            16,
+            16
+          ],
+          "pixels": {
+            "source": 65,
+            "visual": 0
+          }
+        },
+        {
+          "phase": "raw",
+          "frames": 12,
+          "source": 2,
+          "visual": 0,
+          "zoom": 17.3,
+          "points": [
+            [
+              429.73867914411755,
+              215.11172157261106
+            ],
+            [
+              429.6384737968445,
+              214.82070408794615
+            ]
+          ],
+          "levels": [
+            15,
+            16,
+            16,
+            16
+          ],
+          "pixels": {
+            "source": 65,
+            "visual": 0
+          }
+        }
+      ]
+    }
+  ],
+  "outside": [],
+  "pageErrors": [
+    "Error: Length of new data is 26, which doesn't match current length of 0",
+    "Error: Length of new data is 26, which doesn't match current length of 0",
+    "Error: Length of new data is 26, which doesn't match current length of 0"
+  ],
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   \"Error: Length of new data is 26, which doesn't match current length of 0\",\n+   \"Error: Length of new data is 26, which doesn't match current length of 0\",\n+   \"Error: Length of new data is 26, which doesn't match current length of 0\"\n+ ]\n- []\n\n    at file:///workspace/scratch/bbca2890f602/atlas-0640-post-promotion/mounted.mjs:88:46"
+}
