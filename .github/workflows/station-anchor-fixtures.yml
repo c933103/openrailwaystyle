@@ -16,6 +16,7 @@ on:
       - 'scripts/station-overview.mjs'
       - 'scripts/station-search-source.mjs'
       - 'tests/station-anchor-*.test.mjs'
+      - 'tests/served-track-*.test.mjs'
       - 'tests/station-builder-hook.test.mjs'
 permissions:
   contents: read
@@ -48,6 +49,8 @@ jobs:
           tests/station-anchor-coverage.test.mjs
           tests/station-anchor-output.test.mjs
           tests/station-builder-hook.test.mjs
+          tests/served-track-real.test.mjs
+          tests/served-track-cross-relations.test.mjs
       - name: Install local fixture tools
         run: |
           npm ci --ignore-scripts --no-audit --no-fund

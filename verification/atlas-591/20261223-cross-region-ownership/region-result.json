@@ -1,0 +1,201 @@
+{
+  "input": "historical source extract (not current published site)",
+  "stations": 122,
+  "stationTypes": {
+    "node": 116,
+    "way": 6
+  },
+  "areas": 12,
+  "retainedAreas": 10,
+  "retainedStops": 16,
+  "retainedStopNodes": 16,
+  "oldStates": {
+    "explicit": 7,
+    "ambiguous": 3
+  },
+  "candidateStates": {
+    "explicit": 7,
+    "ambiguous": 3
+  },
+  "changes": [],
+  "named": [
+    {
+      "name": "Таван шар ᠲᠠᠪᠤᠨ ᠰᠢᠷ᠎ᠠ",
+      "stationId": "node-10073768618",
+      "sourceCoordinates": [
+        106.8165303,
+        47.9090061
+      ],
+      "areaIds": [
+        "relation-14655401"
+      ],
+      "state": "explicit",
+      "stopId": "node-10073768619",
+      "coordinates": [
+        106.8165307,
+        47.9089875
+      ],
+      "railWayIds": [
+        "way-591658179"
+      ]
+    },
+    {
+      "name": "Барс-2",
+      "stationId": "node-10073778042",
+      "sourceCoordinates": [
+        106.8321595,
+        47.9088526
+      ],
+      "areaIds": [
+        "relation-14655402"
+      ],
+      "state": "explicit",
+      "stopId": "node-10073778041",
+      "coordinates": [
+        106.8321592,
+        47.9088443
+      ],
+      "railWayIds": [
+        "way-1219897184"
+      ]
+    },
+    {
+      "name": "Дунд гол ᠳᠤᠮᠳᠠ ᠭᠣᠣᠯ",
+      "stationId": "node-10073799147",
+      "sourceCoordinates": [
+        106.9107528,
+        47.9078137
+      ],
+      "areaIds": [
+        "relation-14653250"
+      ],
+      "state": "explicit",
+      "stopId": "node-10073799146",
+      "coordinates": [
+        106.9107517,
+        47.9077985
+      ],
+      "railWayIds": [
+        "way-246302021"
+      ]
+    },
+    {
+      "name": "Жанжин клуб ᠵᠠᠩᠵᠤᠨ ᠺᠯᠦᠢᠪ",
+      "stationId": "node-10073823020",
+      "sourceCoordinates": [
+        106.9811004,
+        47.9056668
+      ],
+      "areaIds": [
+        "relation-14653212"
+      ],
+      "state": "explicit",
+      "stopId": "node-10073823019",
+      "coordinates": [
+        106.9810965,
+        47.9056534
+      ],
+      "railWayIds": [
+        "way-58481458"
+      ]
+    },
+    {
+      "name": "Толгойт ᠲᠣᠯᠤᠭᠠᠢ ᠲᠠ",
+      "stationId": "node-1317293828",
+      "sourceCoordinates": [
+        106.7785743,
+        47.908567
+      ],
+      "areaIds": [
+        "relation-14655668"
+      ],
+      "state": "explicit",
+      "stopId": "node-10073768626",
+      "coordinates": [
+        106.7786253,
+        47.9084139
+      ],
+      "railWayIds": [
+        "way-597051844",
+        "way-1446927311"
+      ]
+    },
+    {
+      "name": "Амгалан",
+      "stationId": "node-2472141881",
+      "sourceCoordinates": [
+        107.0143647,
+        47.9031295
+      ],
+      "areaIds": [
+        "relation-14653194"
+      ],
+      "state": "explicit",
+      "stopId": "node-10073823035",
+      "coordinates": [
+        107.0143645,
+        47.9031471
+      ],
+      "railWayIds": [
+        "way-58481458",
+        "way-1446927310"
+      ]
+    },
+    {
+      "name": "Сүхбаатар",
+      "stationId": "node-300430547",
+      "sourceCoordinates": [
+        106.1994317,
+        50.2363608
+      ],
+      "areaIds": [
+        "relation-20157168"
+      ],
+      "state": "explicit",
+      "stopId": "node-3116342331",
+      "coordinates": [
+        106.1989446,
+        50.2363941
+      ],
+      "railWayIds": [
+        "way-306662724"
+      ]
+    },
+    {
+      "name": "Зүүнхараа ᠵᠡᢉᠦᠨ ᠬᠠᠷᠠᠭ᠎ᠠ",
+      "stationId": "node-414757097",
+      "sourceCoordinates": [
+        106.4547197,
+        48.8569635
+      ],
+      "areaIds": [
+        "relation-20155341"
+      ],
+      "state": "ambiguous"
+    },
+    {
+      "name": "Улаанбаатар ᠤᠯᠠᠭᠠᠨᠪᠠᠭᠠᠲᠤᠷ",
+      "stationId": "node-566997277",
+      "sourceCoordinates": [
+        106.8838584,
+        47.9081991
+      ],
+      "areaIds": [
+        "relation-14655719"
+      ],
+      "state": "ambiguous"
+    },
+    {
+      "name": "Дархан",
+      "stationId": "node-8299183454",
+      "sourceCoordinates": [
+        105.9302391,
+        49.4846093
+      ],
+      "areaIds": [
+        "relation-20157169"
+      ],
+      "state": "ambiguous"
+    }
+  ]
+}
