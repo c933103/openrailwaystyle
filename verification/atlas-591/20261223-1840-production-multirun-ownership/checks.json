@@ -1,0 +1,182 @@
+{
+  "pairs": {
+    "left-distinct": {
+      "stock_dx": [
+        46.59,
+        98.48
+      ],
+      "candidate_dx": [
+        -0.27,
+        21.84
+      ]
+    },
+    "left-reverse": {
+      "stock_dx": [
+        46.55,
+        98.72
+      ],
+      "candidate_dx": [
+        -0.28,
+        21.63
+      ]
+    },
+    "right-distinct": {
+      "stock_dx": [
+        -132.33,
+        -80.29
+      ],
+      "candidate_dx": [
+        -0.2,
+        21.99
+      ]
+    },
+    "right-reverse": {
+      "stock_dx": [
+        -132.18,
+        -80.23
+      ],
+      "candidate_dx": [
+        -0.26,
+        21.78
+      ]
+    },
+    "top-distinct": {
+      "stock_dx": [
+        -42.67,
+        8.91
+      ],
+      "candidate_dx": [
+        -0.21,
+        21.81
+      ]
+    },
+    "top-reverse": {
+      "stock_dx": [
+        -42.77,
+        9.16
+      ],
+      "candidate_dx": [
+        -0.21,
+        21.64
+      ]
+    },
+    "bottom-distinct": {
+      "stock_dx": [
+        -42.8,
+        8.99
+      ],
+      "candidate_dx": [
+        -0.1,
+        21.76
+      ]
+    },
+    "bottom-reverse": {
+      "stock_dx": [
+        -42.88,
+        8.96
+      ],
+      "candidate_dx": [
+        -0.05,
+        21.76
+      ]
+    }
+  },
+  "controls": {
+    "ordinary": {
+      "rendered": 1,
+      "identical_png": true
+    },
+    "untyped": {
+      "rendered": 1,
+      "identical_png": true
+    },
+    "real": {
+      "rendered": 2,
+      "identical_png": false
+    }
+  },
+  "timing": {
+    "stock": [
+      {
+        "render_fps": 17.42,
+        "visible_ids": 11
+      },
+      {
+        "render_fps": 16.08,
+        "visible_ids": 3
+      },
+      {
+        "render_fps": 19.1,
+        "visible_ids": 10
+      },
+      {
+        "render_fps": 21.6,
+        "visible_ids": 11
+      }
+    ],
+    "candidate": [
+      {
+        "render_fps": 20.54,
+        "visible_ids": 11
+      },
+      {
+        "render_fps": 26.7,
+        "visible_ids": 3
+      },
+      {
+        "render_fps": 17.65,
+        "visible_ids": 11
+      },
+      {
+        "render_fps": 18.35,
+        "visible_ids": 11
+      }
+    ],
+    "timing-repeat/stock": [
+      {
+        "render_fps": 16.91,
+        "visible_ids": 11
+      },
+      {
+        "render_fps": 8.55,
+        "visible_ids": 3
+      },
+      {
+        "render_fps": 14.57,
+        "visible_ids": 10
+      },
+      {
+        "render_fps": 19.27,
+        "visible_ids": 11
+      }
+    ],
+    "timing-repeat/candidate": [
+      {
+        "render_fps": 24.92,
+        "visible_ids": 11
+      },
+      {
+        "render_fps": 22.93,
+        "visible_ids": 3
+      },
+      {
+        "render_fps": 12.02,
+        "visible_ids": 10
+      },
+      {
+        "render_fps": 14.8,
+        "visible_ids": 11
+      }
+    ]
+  },
+  "transition": {
+    "candidate": {
+      "()": 19,
+      "('stationLow', 'stationMed')": 81
+    },
+    "ownership": {
+      "()": 20,
+      "('stationMed',)": 80
+    }
+  }
+}
