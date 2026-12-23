@@ -38,8 +38,14 @@ transient zero-text samples while source tiles loaded. This change fixes
 the reproduced WebGL hard layer boundary, not Canvas tile retention or
 all station ownership/sizing/anchor issues. Native Firefox launch failed
 at profile creation this run despite workspace temp retry; do not claim
-Firefox parity. The preserved evidence archive includes failed attempt
-logs and actual frame samples. All network requests fixture-local, never
+Firefox parity. The preserved [evidence archive](https://github.com/c933103/openrailwaystyle/blob/d673977975cf7c97389f4ac33644419f48c7840f/verification/atlas-591/20261223-2140-zoom-threshold/evidence.zip) includes failed attempt
+logs and actual frame samples. It is retained on designated evidence ref
+`evidence/atlas-666-station-zoom-20261223`; SHA-256
+`3da2a6e0864ac88a4c2e2efa2f788f817ac5d9768aa9173baecb21f3b02c46ac`,
+2,658,182 bytes, 59 members, CRC checked. The bulky archive is not in the
+application tree. The composition guard preserves the old baseline for all
+retained layers, reverses only the two specified changes on the seven stable
+label layers, and checks that the seven duplicate IDs remain absent (4/4 pass). All network requests fixture-local, never
 public provider benchmarks.
 
 Reproduce with production local dependencies, working Chromium executable,
