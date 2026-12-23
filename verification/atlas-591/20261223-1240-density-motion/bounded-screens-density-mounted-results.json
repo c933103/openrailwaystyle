@@ -1,0 +1,1407 @@
+{
+  "browser": "143.0.7499.4",
+  "fixture": {
+    "z": 13.4,
+    "y": 37,
+    "sparse": 127,
+    "mixed": 127.0240675743412,
+    "dense": 127.04553324875363,
+    "stationCount": 5,
+    "stations": [
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-101-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            126.98568955039173,
+            37
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-102-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            127.00650474982194,
+            37
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-201-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            127.04228087384264,
+            37
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-202-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            127.0428012538284,
+            37
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-203-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            127.0481351486824,
+            37
+          ]
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "scope": "fixed",
+      "label": "sparse",
+      "renderer": "native",
+      "center": 127,
+      "moving": false,
+      "loaded": true,
+      "factor": 1.8,
+      "markerCount": 2,
+      "markerIds": [
+        "node-101-train-station",
+        "node-102-train-station"
+      ],
+      "markerPixels": [
+        {
+          "id": "node-101-train-station",
+          "point": [
+            259.9793864786625,
+            320.0130313207706
+          ]
+        },
+        {
+          "id": "node-102-train-station",
+          "point": [
+            579.9600548406441,
+            320.0130313207706
+          ]
+        }
+      ],
+      "radius": 2.7072,
+      "stroke": 0.6768000000000001,
+      "calls": 7,
+      "refreshes": 7
+    },
+    {
+      "scope": "fixed",
+      "label": "moving",
+      "samples": [
+        {
+          "elapsed": 113.8999999910593,
+          "center": 127.00082001663895,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 7,
+          "refreshes": 13
+        },
+        {
+          "elapsed": 202.5,
+          "center": 127.00167699419694,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 8,
+          "refreshes": 19
+        },
+        {
+          "elapsed": 301.70000000298023,
+          "center": 127.00253311219831,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 9,
+          "refreshes": 25
+        },
+        {
+          "elapsed": 404.5,
+          "center": 127.00339610664992,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 10,
+          "refreshes": 31
+        },
+        {
+          "elapsed": 501.5,
+          "center": 127.0042522246514,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 10,
+          "refreshes": 37
+        },
+        {
+          "elapsed": 601.5999999940395,
+          "center": 127.00508599419118,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 11,
+          "refreshes": 42
+        },
+        {
+          "elapsed": 701.7000000029802,
+          "center": 127.00559399192105,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 12,
+          "refreshes": 43
+        },
+        {
+          "elapsed": 801.7000000029802,
+          "center": 127.00663319539888,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 12,
+          "refreshes": 44
+        },
+        {
+          "elapsed": 901.7999999970198,
+          "center": 127.00759847704126,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 13,
+          "refreshes": 45
+        },
+        {
+          "elapsed": 1001.5999999940395,
+          "center": 127.00849155596052,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 13,
+          "refreshes": 46
+        },
+        {
+          "elapsed": 1102,
+          "center": 127.00902448082093,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.8,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 14,
+          "refreshes": 47
+        },
+        {
+          "elapsed": 1204.5,
+          "center": 127.00991240240296,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.795022299990022,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 14,
+          "refreshes": 48
+        },
+        {
+          "elapsed": 1304.8999999910593,
+          "center": 127.01081579599713,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.3983782987088693,
+          "markerCount": 2,
+          "markerIds": [
+            "node-101-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 15,
+          "refreshes": 49
+        },
+        {
+          "elapsed": 1403.7999999970198,
+          "center": 127.01188250527412,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.0961192641474748,
+          "markerCount": 4,
+          "markerIds": [
+            "node-101-train-station",
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 16,
+          "refreshes": 51
+        },
+        {
+          "elapsed": 1512.5,
+          "center": 127.0128477869165,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.0387255212375197,
+          "markerCount": 4,
+          "markerIds": [
+            "node-101-train-station",
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 16,
+          "refreshes": 52
+        },
+        {
+          "elapsed": 1604.8999999910593,
+          "center": 127.01332226195359,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.0211374067100143,
+          "markerCount": 4,
+          "markerIds": [
+            "node-101-train-station",
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 17,
+          "refreshes": 53
+        },
+        {
+          "elapsed": 1704.7999999970198,
+          "center": 127.0143554485378,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.0085160565856899,
+          "markerCount": 4,
+          "markerIds": [
+            "node-101-train-station",
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 17,
+          "refreshes": 54
+        },
+        {
+          "elapsed": 1811.7000000029802,
+          "center": 127.01535081464817,
+          "moving": true,
+          "loaded": false,
+          "factor": 1.003431036775969,
+          "markerCount": 4,
+          "markerIds": [
+            "node-101-train-station",
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 18,
+          "refreshes": 55
+        },
+        {
+          "elapsed": 1902,
+          "center": 127.01535081464817,
+          "moving": true,
+          "loaded": true,
+          "factor": 1.003431036775969,
+          "markerCount": 4,
+          "markerIds": [
+            "node-101-train-station",
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 18,
+          "refreshes": 55
+        },
+        {
+          "elapsed": 2006.0999999940395,
+          "center": 127.01658857561426,
+          "moving": true,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-101-train-station",
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station"
+          ],
+          "calls": 19,
+          "refreshes": 57
+        },
+        {
+          "elapsed": 2106.7999999970198,
+          "center": 127.0180360682998,
+          "moving": true,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station",
+            "node-203-train-station"
+          ],
+          "calls": 20,
+          "refreshes": 60
+        },
+        {
+          "elapsed": 2201.7000000029802,
+          "center": 127.01844693617602,
+          "moving": true,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station",
+            "node-203-train-station"
+          ],
+          "calls": 20,
+          "refreshes": 61
+        },
+        {
+          "elapsed": 2301.7999999970198,
+          "center": 127.01954630858972,
+          "moving": true,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station",
+            "node-203-train-station"
+          ],
+          "calls": 21,
+          "refreshes": 63
+        },
+        {
+          "elapsed": 2401.7999999970198,
+          "center": 127.01997694625913,
+          "moving": true,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station",
+            "node-203-train-station"
+          ],
+          "calls": 21,
+          "refreshes": 64
+        },
+        {
+          "elapsed": 2503.8999999910593,
+          "center": 127.02147859098693,
+          "moving": true,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station",
+            "node-203-train-station"
+          ],
+          "calls": 22,
+          "refreshes": 66
+        },
+        {
+          "elapsed": 2601.5999999940395,
+          "center": 127.02188000374463,
+          "moving": true,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station",
+            "node-203-train-station"
+          ],
+          "calls": 22,
+          "refreshes": 67
+        },
+        {
+          "elapsed": 2701.7000000029802,
+          "center": 127.02295358947163,
+          "moving": true,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station",
+            "node-203-train-station"
+          ],
+          "calls": 23,
+          "refreshes": 69
+        },
+        {
+          "elapsed": 2801.7999999970198,
+          "center": 127.02342118805882,
+          "moving": true,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station",
+            "node-203-train-station"
+          ],
+          "calls": 23,
+          "refreshes": 70
+        },
+        {
+          "elapsed": 2901.5999999940395,
+          "center": 127.02406757434119,
+          "moving": false,
+          "loaded": true,
+          "factor": 1,
+          "markerCount": 4,
+          "markerIds": [
+            "node-202-train-station",
+            "node-201-train-station",
+            "node-102-train-station",
+            "node-203-train-station"
+          ],
+          "calls": 25,
+          "refreshes": 72
+        }
+      ]
+    },
+    {
+      "scope": "fixed",
+      "label": "mixed",
+      "renderer": "native",
+      "center": 127.02406757434119,
+      "moving": false,
+      "loaded": true,
+      "factor": 1,
+      "markerCount": 4,
+      "markerIds": [
+        "node-202-train-station",
+        "node-201-train-station",
+        "node-102-train-station",
+        "node-203-train-station"
+      ],
+      "markerPixels": [
+        {
+          "id": "node-202-train-station",
+          "point": [
+            767.9469626088937,
+            320.0130313207706
+          ]
+        },
+        {
+          "id": "node-201-train-station",
+          "point": [
+            760.0299151450396,
+            320.0130313207706
+          ]
+        },
+        {
+          "id": "node-102-train-station",
+          "point": [
+            209.9600548406442,
+            320.0130313207706
+          ]
+        },
+        {
+          "id": "node-203-train-station",
+          "point": [
+            849.9213915665945,
+            320.0130313207706
+          ]
+        }
+      ],
+      "radius": 1.2799999999999998,
+      "stroke": 0.6,
+      "calls": 26,
+      "refreshes": 73
+    },
+    {
+      "scope": "fixed",
+      "label": "dense",
+      "renderer": "native",
+      "center": 127.04553324875363,
+      "moving": false,
+      "loaded": true,
+      "factor": 1,
+      "markerCount": 3,
+      "markerIds": [
+        "node-202-train-station",
+        "node-201-train-station",
+        "node-203-train-station"
+      ],
+      "markerPixels": [
+        {
+          "id": "node-202-train-station",
+          "point": [
+            437.9469626088937,
+            320.0130313207706
+          ]
+        },
+        {
+          "id": "node-201-train-station",
+          "point": [
+            430.0299151450396,
+            320.0130313207706
+          ]
+        },
+        {
+          "id": "node-203-train-station",
+          "point": [
+            519.9213915665945,
+            320.0130313207706
+          ]
+        }
+      ],
+      "radius": 1.2799999999999998,
+      "stroke": 0.6,
+      "calls": 27,
+      "refreshes": 74
+    },
+    {
+      "scope": "fixed",
+      "label": "return",
+      "renderer": "native",
+      "center": 127,
+      "moving": false,
+      "loaded": true,
+      "factor": 1.8,
+      "markerCount": 2,
+      "markerIds": [
+        "node-101-train-station",
+        "node-102-train-station"
+      ],
+      "markerPixels": [
+        {
+          "id": "node-101-train-station",
+          "point": [
+            259.9793864786625,
+            320.0130313207706
+          ]
+        },
+        {
+          "id": "node-102-train-station",
+          "point": [
+            579.9600548406441,
+            320.0130313207706
+          ]
+        }
+      ],
+      "radius": 2.7072,
+      "stroke": 0.6768000000000001,
+      "calls": 29,
+      "refreshes": 76
+    },
+    {
+      "scope": "fixed",
+      "label": "reverse",
+      "samples": [
+        {
+          "elapsed": 118.29999999701977,
+          "moving": false,
+          "center": 127.0240675743412,
+          "factor": 1.1315197699592914
+        },
+        {
+          "elapsed": 218.40000000596046,
+          "moving": false,
+          "center": 127.0240675743412,
+          "factor": 1.0213483694422882
+        },
+        {
+          "elapsed": 321.90000000596046,
+          "moving": false,
+          "center": 127.0240675743412,
+          "factor": 1
+        },
+        {
+          "elapsed": 418.6000000089407,
+          "moving": false,
+          "center": 127.0240675743412,
+          "factor": 1
+        },
+        {
+          "elapsed": 517.1000000089407,
+          "moving": false,
+          "center": 127.0240675743412,
+          "factor": 1
+        },
+        {
+          "elapsed": 618.7999999970198,
+          "moving": true,
+          "center": 127.0240675743412,
+          "factor": 1
+        },
+        {
+          "elapsed": 717,
+          "moving": true,
+          "center": 127.0234418174075,
+          "factor": 1
+        },
+        {
+          "elapsed": 817,
+          "moving": true,
+          "center": 127.02242879132393,
+          "factor": 1
+        },
+        {
+          "elapsed": 917,
+          "moving": true,
+          "center": 127.0214463966986,
+          "factor": 1
+        },
+        {
+          "elapsed": 1021.2999999970198,
+          "moving": true,
+          "center": 127.01976604241736,
+          "factor": 1
+        },
+        {
+          "elapsed": 1117,
+          "moving": true,
+          "center": 127.01976604241736,
+          "factor": 1
+        },
+        {
+          "elapsed": 1217,
+          "moving": true,
+          "center": 127.01794128269012,
+          "factor": 1
+        },
+        {
+          "elapsed": 1320,
+          "moving": true,
+          "center": 127.01725535682135,
+          "factor": 1
+        },
+        {
+          "elapsed": 1417.2999999970198,
+          "moving": true,
+          "center": 127.01620732335687,
+          "factor": 1
+        },
+        {
+          "elapsed": 1517.1000000089407,
+          "moving": true,
+          "center": 127.01496674929763,
+          "factor": 1
+        },
+        {
+          "elapsed": 1617,
+          "moving": true,
+          "center": 127.0135456684311,
+          "factor": 1
+        },
+        {
+          "elapsed": 1717,
+          "moving": true,
+          "center": 127.01234557165594,
+          "factor": 1
+        },
+        {
+          "elapsed": 1817,
+          "moving": true,
+          "center": 127.01170887491662,
+          "factor": 1
+        },
+        {
+          "elapsed": 1918.2999999970198,
+          "moving": true,
+          "center": 127.01029873385642,
+          "factor": 1
+        },
+        {
+          "elapsed": 2017.7999999970198,
+          "moving": true,
+          "center": 127.00890062658323,
+          "factor": 1.1993776633003677
+        },
+        {
+          "elapsed": 2117,
+          "moving": true,
+          "center": 127.00828799741817,
+          "factor": 1.5519700209477783
+        },
+        {
+          "elapsed": 2218.6000000089407,
+          "moving": true,
+          "center": 127.00672469906681,
+          "factor": 1.7000711219907862
+        },
+        {
+          "elapsed": 2317.1000000089407,
+          "moving": true,
+          "center": 127.0060289273722,
+          "factor": 1.7597396222088224
+        },
+        {
+          "elapsed": 2417.1000000089407,
+          "moving": true,
+          "center": 127.00461112844744,
+          "factor": 1.7837794834468281
+        },
+        {
+          "elapsed": 2517,
+          "moving": true,
+          "center": 127.00395145811444,
+          "factor": 1.7934530180819388
+        },
+        {
+          "elapsed": 2617,
+          "moving": true,
+          "center": 127.00290451863054,
+          "factor": 1.8
+        },
+        {
+          "elapsed": 2717.4000000059605,
+          "moving": true,
+          "center": 127.00178647040434,
+          "factor": 1.8
+        },
+        {
+          "elapsed": 2817,
+          "moving": true,
+          "center": 127.00037304740215,
+          "factor": 1.8
+        },
+        {
+          "elapsed": 2917.2000000029802,
+          "moving": false,
+          "center": 127,
+          "factor": 1.8
+        },
+        {
+          "elapsed": 3017,
+          "moving": false,
+          "center": 127,
+          "factor": 1.8
+        },
+        {
+          "elapsed": 3117.1000000089407,
+          "moving": false,
+          "center": 127,
+          "factor": 1.8
+        }
+      ]
+    },
+    {
+      "scope": "fixed",
+      "label": "growth-query-cost",
+      "count": 47,
+      "p50": 0.7999999970197678,
+      "p95": 7.5999999940395355,
+      "max": 7.700000002980232,
+      "timings": [
+        0.29999999701976776,
+        0.09999999403953552,
+        0,
+        0.10000000894069672,
+        0,
+        0,
+        7.700000002980232,
+        1.5,
+        0.8999999910593033,
+        0.9000000059604645,
+        0.7000000029802322,
+        0.7000000029802322,
+        0.7999999970197678,
+        4.100000008940697,
+        1,
+        6.299999997019768,
+        0.5999999940395355,
+        0.10000000894069672,
+        1,
+        0.7999999970197678,
+        0.9000000059604645,
+        0.5999999940395355,
+        3.8999999910593033,
+        1.9000000059604645,
+        0.5999999940395355,
+        0.4000000059604645,
+        0.5999999940395355,
+        0.6000000089406967,
+        6.299999997019768,
+        0.7999999970197678,
+        7.700000002980232,
+        7.5,
+        0.7000000029802322,
+        0.7000000029802322,
+        0.8999999910593033,
+        0.5999999940395355,
+        1.9000000059604645,
+        5.799999997019768,
+        0.5,
+        0.7000000029802322,
+        7.199999988079071,
+        6.100000008940697,
+        3.0999999940395355,
+        7.5999999940395355,
+        0.5999999940395355,
+        0.5999999940395355,
+        4.299999997019768
+      ]
+    },
+    {
+      "scope": "canvas",
+      "label": "sparse",
+      "renderer": "canvas",
+      "center": [
+        127,
+        37
+      ],
+      "loaded": true,
+      "arcs": [
+        {
+          "x": 259.97938647830165,
+          "y": 320.0130313206434,
+          "r": 3.0456,
+          "line": 0.676800012588501
+        },
+        {
+          "x": 579.9600548407285,
+          "y": 320.0130313206434,
+          "r": 3.0456,
+          "line": 0.676800012588501
+        },
+        {
+          "x": 1130.029915144179,
+          "y": 320.0130313206434,
+          "r": 3.0456,
+          "line": 0.676800012588501
+        },
+        {
+          "x": 1137.9469626088164,
+          "y": 320.0130313206434,
+          "r": 3.0456,
+          "line": 0.676800012588501
+        }
+      ],
+      "markerIds": [
+        "node-101-train-station",
+        "node-102-train-station",
+        "node-201-train-station",
+        "node-202-train-station"
+      ],
+      "factor": 1.8000000033480057
+    },
+    {
+      "scope": "canvas",
+      "label": "mixed",
+      "renderer": "canvas",
+      "center": [
+        127.02406757434119,
+        37
+      ],
+      "loaded": true,
+      "arcs": [
+        {
+          "x": -110.02061352169846,
+          "y": 320.0130313206434,
+          "r": 1.5799999999999998,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 209.96005484072856,
+          "y": 320.0130313206434,
+          "r": 1.5799999999999998,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 760.0299151441791,
+          "y": 320.0130313206434,
+          "r": 1.5799999999999998,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 767.9469626088164,
+          "y": 320.0130313206434,
+          "r": 1.5799999999999998,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 849.9213915655824,
+          "y": 320.0130313206434,
+          "r": 1.5799999999999998,
+          "line": 0.6000000238418579
+        }
+      ],
+      "markerIds": [
+        "node-101-train-station",
+        "node-102-train-station",
+        "node-201-train-station",
+        "node-202-train-station",
+        "node-203-train-station"
+      ],
+      "factor": 1.0000000063409196
+    },
+    {
+      "scope": "canvas",
+      "label": "dense",
+      "renderer": "canvas",
+      "center": [
+        127.0455332487536,
+        37
+      ],
+      "loaded": true,
+      "arcs": [
+        {
+          "x": -120.03994515907222,
+          "y": 320.0130313206434,
+          "r": 1.5799999999999998,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 430.02991514437826,
+          "y": 320.0130313206434,
+          "r": 1.5799999999999998,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 437.9469626090156,
+          "y": 320.0130313206434,
+          "r": 1.5799999999999998,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 519.9213915657817,
+          "y": 320.0130313206434,
+          "r": 1.5799999999999998,
+          "line": 0.6000000238418579
+        }
+      ],
+      "markerIds": [
+        "node-102-train-station",
+        "node-201-train-station",
+        "node-202-train-station",
+        "node-203-train-station"
+      ],
+      "factor": 1.0000000063409196
+    },
+    {
+      "scope": "canvas",
+      "label": "return",
+      "renderer": "canvas",
+      "center": [
+        127,
+        37
+      ],
+      "loaded": true,
+      "arcs": [
+        {
+          "x": 259.97938647830165,
+          "y": 320.0130313206434,
+          "r": 3.0456,
+          "line": 0.676800012588501
+        },
+        {
+          "x": 579.9600548407285,
+          "y": 320.0130313206434,
+          "r": 3.0456,
+          "line": 0.676800012588501
+        },
+        {
+          "x": 1130.029915144179,
+          "y": 320.0130313206434,
+          "r": 3.0456,
+          "line": 0.676800012588501
+        },
+        {
+          "x": 1137.9469626088164,
+          "y": 320.0130313206434,
+          "r": 3.0456,
+          "line": 0.676800012588501
+        }
+      ],
+      "markerIds": [
+        "node-101-train-station",
+        "node-102-train-station",
+        "node-201-train-station",
+        "node-202-train-station"
+      ],
+      "factor": 1.8000000033480057
+    }
+  ],
+  "trace": [
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6985,
+      "y": 3188,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6986,
+      "y": 3188,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6985,
+      "y": 3189,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6986,
+      "y": 3189,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6985,
+      "y": 3188,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6986,
+      "y": 3188,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6985,
+      "y": 3189,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6986,
+      "y": 3189,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6985,
+      "y": 3188,
+      "bytes": 240
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6986,
+      "y": 3188,
+      "bytes": 354
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6985,
+      "y": 3189,
+      "bytes": 39
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6986,
+      "y": 3189,
+      "bytes": 39
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6987,
+      "y": 3188,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6987,
+      "y": 3189,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6987,
+      "y": 3188,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6987,
+      "y": 3189,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6987,
+      "y": 3188,
+      "bytes": 240
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6987,
+      "y": 3189,
+      "bytes": 39
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6985,
+      "y": 3188,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6986,
+      "y": 3188,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6985,
+      "y": 3189,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6986,
+      "y": 3189,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6985,
+      "y": 3188,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6986,
+      "y": 3188,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6985,
+      "y": 3189,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6986,
+      "y": 3189,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6985,
+      "y": 3188,
+      "bytes": 240
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6986,
+      "y": 3188,
+      "bytes": 354
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6985,
+      "y": 3189,
+      "bytes": 39
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6986,
+      "y": 3189,
+      "bytes": 39
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6987,
+      "y": 3188,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 13,
+      "x": 6987,
+      "y": 3189,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6987,
+      "y": 3188,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 13,
+      "x": 6987,
+      "y": 3189,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6987,
+      "y": 3188,
+      "bytes": 240
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 13,
+      "x": 6987,
+      "y": 3189,
+      "bytes": 39
+    }
+  ],
+  "errors": []
+}

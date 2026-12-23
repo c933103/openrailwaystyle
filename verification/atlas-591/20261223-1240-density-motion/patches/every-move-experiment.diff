@@ -1,0 +1,20 @@
+--- a/styles/app.mjs
++++ b/styles/app.mjs
+@@ -2578,7 +2578,7 @@
+     else lastStationFrame=undefined;
+   };
+   const refreshStationGrowth=()=>{
+-    if(!ready||map.isMoving?.())return;
++    if(!ready)return;
+     stationTarget=settings.stations?measureWebglStationGrowth(map,
+       stationProjection.enabled?stationProjection.activeLayers(liveLayersMatching(map, id=>id.startsWith('station-'))):liveLayersMatching(map, id=>id.startsWith('station-')),map.getZoom(),id=>stationProjection.layerForPaint({id}).id):1;
+     if(!stationGrowthFrame&&webglStationFactor!==stationTarget)
+@@ -2599,6 +2599,8 @@
+     refreshAfterStationRender();
+   };
+   updateWatchedStationSources();
++  // Re-evaluate one viewport-wide density on real camera frames, not only after motion.
++  map.on('move',refreshAfterStationRender);
+   map.on('moveend',refreshAfterStationRender);
+   map.on('style.load',updateWatchedStationSources);
+   map.on('atlasprojectionchange',()=>queueMicrotask(()=>{if(ready){updateStationMarkerSize();updateWatchedStationSources();refreshAfterStationRender();}}));
