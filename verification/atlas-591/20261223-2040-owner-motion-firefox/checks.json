@@ -1,0 +1,412 @@
+{
+  "moving": {
+    "moving2-fail-0": {
+      "queries": 76,
+      "movingQueries": 13,
+      "frames": 57,
+      "movingFrames": 42,
+      "missingAfterFirst": 0,
+      "minBottom": 914,
+      "maxTop": 0,
+      "transfers": 0,
+      "lastSources": [
+        "stationMed"
+      ],
+      "failedTiles": 5,
+      "errors": []
+    },
+    "moving2-fail-1": {
+      "queries": 75,
+      "movingQueries": 12,
+      "frames": 39,
+      "movingFrames": 28,
+      "missingAfterFirst": 0,
+      "minBottom": 908,
+      "maxTop": 0,
+      "transfers": 1,
+      "lastSources": [
+        "stationMed"
+      ],
+      "failedTiles": 5,
+      "errors": []
+    },
+    "moving2-neighbor-0": {
+      "queries": 41,
+      "movingQueries": 12,
+      "frames": 64,
+      "movingFrames": 32,
+      "missingAfterFirst": 0,
+      "minBottom": 44,
+      "maxTop": 0,
+      "transfers": 0,
+      "lastSources": [
+        "stationMajor"
+      ],
+      "failedTiles": 1,
+      "errors": []
+    },
+    "moving2-neighbor-1": {
+      "queries": 42,
+      "movingQueries": 14,
+      "frames": 73,
+      "movingFrames": 41,
+      "missingAfterFirst": 0,
+      "minBottom": 918,
+      "maxTop": 0,
+      "transfers": 1,
+      "lastSources": [
+        "stationMajor"
+      ],
+      "failedTiles": 1,
+      "errors": []
+    },
+    "moving2-neighbor-pair2-0": {
+      "queries": 41,
+      "movingQueries": 13,
+      "frames": 68,
+      "movingFrames": 38,
+      "missingAfterFirst": 0,
+      "minBottom": 32,
+      "maxTop": 0,
+      "transfers": 0,
+      "lastSources": [
+        "stationMajor"
+      ],
+      "failedTiles": 1,
+      "errors": []
+    },
+    "moving2-neighbor-pair2-1": {
+      "queries": 41,
+      "movingQueries": 13,
+      "frames": 71,
+      "movingFrames": 43,
+      "missingAfterFirst": 0,
+      "minBottom": 908,
+      "maxTop": 0,
+      "transfers": 2,
+      "lastSources": [
+        "stationMajor"
+      ],
+      "failedTiles": 1,
+      "errors": []
+    },
+    "moving2-neighbor-pair3-0": {
+      "queries": 44,
+      "movingQueries": 12,
+      "frames": 48,
+      "movingFrames": 24,
+      "missingAfterFirst": 0,
+      "minBottom": 36,
+      "maxTop": 0,
+      "transfers": 0,
+      "lastSources": [
+        "stationMajor"
+      ],
+      "failedTiles": 1,
+      "errors": []
+    },
+    "moving2-neighbor-pair3-1": {
+      "queries": 39,
+      "movingQueries": 12,
+      "frames": 62,
+      "movingFrames": 31,
+      "missingAfterFirst": 0,
+      "minBottom": 911,
+      "maxTop": 0,
+      "transfers": 2,
+      "lastSources": [
+        "stationMajor"
+      ],
+      "failedTiles": 1,
+      "errors": []
+    },
+    "moving2-recover-0": {
+      "queries": 18,
+      "movingQueries": 12,
+      "frames": 40,
+      "movingFrames": 36,
+      "missingAfterFirst": 0,
+      "minBottom": 945,
+      "maxTop": 0,
+      "transfers": 0,
+      "lastSources": [
+        "stationMajor"
+      ],
+      "failedTiles": 0,
+      "errors": []
+    },
+    "moving2-recover-1": {
+      "queries": 17,
+      "movingQueries": 11,
+      "frames": 26,
+      "movingFrames": 22,
+      "missingAfterFirst": 0,
+      "minBottom": 945,
+      "maxTop": 0,
+      "transfers": 1,
+      "lastSources": [
+        "stationMajor"
+      ],
+      "failedTiles": 0,
+      "errors": []
+    }
+  },
+  "canvas": {
+    "fail-complete": {
+      "version": "157.0",
+      "webgl2": false,
+      "queries": 81,
+      "minStrong": 557,
+      "maxTexts": 1,
+      "missingHits": 0,
+      "lastSources": [
+        "stationMed"
+      ],
+      "failedTiles": 5,
+      "errors": []
+    },
+    "recover": {
+      "version": "157.0",
+      "webgl2": false,
+      "queries": 29,
+      "minStrong": 557,
+      "maxTexts": 1,
+      "missingHits": 0,
+      "lastSources": [
+        "stationMajor"
+      ],
+      "failedTiles": 0,
+      "errors": []
+    }
+  },
+  "dense": {
+    "dense-A": {
+      "atomic": false,
+      "endpointIDs": [
+        11,
+        3,
+        11,
+        11
+      ],
+      "frames": 182,
+      "duplicates": 0,
+      "transfers": 0,
+      "requests": 16,
+      "errors": []
+    },
+    "dense-B": {
+      "atomic": true,
+      "endpointIDs": [
+        11,
+        3,
+        11,
+        11
+      ],
+      "frames": 138,
+      "duplicates": 0,
+      "transfers": 9,
+      "requests": 14,
+      "errors": []
+    },
+    "dense-C": {
+      "atomic": true,
+      "endpointIDs": [
+        11,
+        3,
+        11,
+        11
+      ],
+      "frames": 140,
+      "duplicates": 0,
+      "transfers": 6,
+      "requests": 13,
+      "errors": []
+    },
+    "dense-D": {
+      "atomic": false,
+      "endpointIDs": [
+        11,
+        3,
+        10,
+        11
+      ],
+      "frames": 166,
+      "duplicates": 0,
+      "transfers": 0,
+      "requests": 14,
+      "errors": []
+    }
+  },
+  "densePixels": {
+    "dense-pixel3-0": {
+      "frames": 91,
+      "blueZero": 20,
+      "blueAndDarkZero": 7,
+      "segments": [
+        {
+          "minBlue": 8409,
+          "maxBlue": 8659
+        },
+        {
+          "minBlue": 0,
+          "maxBlue": 8423
+        },
+        {
+          "minBlue": 0,
+          "maxBlue": 8603
+        },
+        {
+          "minBlue": 8299,
+          "maxBlue": 8706
+        }
+      ],
+      "errors": []
+    },
+    "dense-pixel3-1": {
+      "frames": 66,
+      "blueZero": 16,
+      "blueAndDarkZero": 8,
+      "segments": [
+        {
+          "minBlue": 8411,
+          "maxBlue": 8688
+        },
+        {
+          "minBlue": 0,
+          "maxBlue": 8440
+        },
+        {
+          "minBlue": 0,
+          "maxBlue": 7685
+        },
+        {
+          "minBlue": 7408,
+          "maxBlue": 8587
+        }
+      ],
+      "errors": []
+    }
+  },
+  "screens": {
+    "dense-screens-0": [
+      {
+        "name": "dense-still-before",
+        "movingBefore": false,
+        "movingAfter": false,
+        "zoom": 12.8,
+        "blue": 7994
+      },
+      {
+        "name": "dense-during-1",
+        "movingBefore": true,
+        "movingAfter": true,
+        "zoom": 12.8,
+        "blue": 7711
+      },
+      {
+        "name": "dense-during-2",
+        "movingBefore": true,
+        "movingAfter": true,
+        "zoom": 12.8,
+        "blue": 7616
+      },
+      {
+        "name": "dense-still-after",
+        "movingBefore": false,
+        "movingAfter": false,
+        "zoom": 12.8,
+        "blue": 7483
+      }
+    ],
+    "dense-screens-1": [
+      {
+        "name": "dense-still-before",
+        "movingBefore": false,
+        "movingAfter": false,
+        "zoom": 12.8,
+        "blue": 7994
+      },
+      {
+        "name": "dense-during-1",
+        "movingBefore": true,
+        "movingAfter": true,
+        "zoom": 12.8,
+        "blue": 7631
+      },
+      {
+        "name": "dense-during-2",
+        "movingBefore": true,
+        "movingAfter": true,
+        "zoom": 12.8,
+        "blue": 7577
+      },
+      {
+        "name": "dense-still-after",
+        "movingBefore": false,
+        "movingAfter": false,
+        "zoom": 12.8,
+        "blue": 7483
+      }
+    ],
+    "dense-zoom-screens-0": [
+      {
+        "name": "dense-still-before",
+        "movingBefore": false,
+        "movingAfter": false,
+        "zoom": 12.8,
+        "blue": 7994
+      },
+      {
+        "name": "dense-during-1",
+        "movingBefore": true,
+        "movingAfter": true,
+        "zoom": 10.796596595120956,
+        "blue": 4721
+      },
+      {
+        "name": "dense-during-2",
+        "movingBefore": true,
+        "movingAfter": true,
+        "zoom": 10.29727157913182,
+        "blue": 1699
+      },
+      {
+        "name": "dense-still-after",
+        "movingBefore": false,
+        "movingAfter": false,
+        "zoom": 10.2,
+        "blue": 1710
+      }
+    ],
+    "dense-zoom-screens-1": [
+      {
+        "name": "dense-still-before",
+        "movingBefore": false,
+        "movingAfter": false,
+        "zoom": 12.8,
+        "blue": 7994
+      },
+      {
+        "name": "dense-during-1",
+        "movingBefore": true,
+        "movingAfter": true,
+        "zoom": 10.756460290427556,
+        "blue": 4805
+      },
+      {
+        "name": "dense-during-2",
+        "movingBefore": true,
+        "movingAfter": true,
+        "zoom": 10.26619756931097,
+        "blue": 1735
+      },
+      {
+        "name": "dense-still-after",
+        "movingBefore": false,
+        "movingAfter": false,
+        "zoom": 10.2,
+        "blue": 1710
+      }
+    ]
+  }
+}
