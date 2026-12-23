@@ -1,0 +1,24 @@
+settled mixed-four-cities 2522 1 pixel identical
+settled Tokyo 1761 1 pixel identical
+settled Mongolia 3 1.8000000000000003 pixel identical
+settled mixed-globe 2600 1 pixel identical
+settled Mongolia-pitched 13 1 pixel identical
+Canvas mixed-four-cities source-inventory 6268 all drawn arcs 6496 factor 1.0000000027289164
+Canvas Tokyo source-inventory 2692 all drawn arcs 2729 factor 1.000000010837208
+Canvas Mongolia source-inventory 41 all drawn arcs 43 factor 1.8000000108372083
+real moving dense old 4 factor range 1.8000000000000003 1.8000000000000003
+real moving dense fixed 5 factor range 1.0828126189350176 1.2055463100247978
+pixels fixed mixed-four-cities changed pixels 3050 near-markers 1 visible arcs None
+pixels fixed Tokyo changed pixels 4637 near-markers 11 visible arcs None
+pixels fixed Mongolia changed pixels 30 near-markers 3 visible arcs None
+pixels canvas mixed-four-cities changed pixels 4421 near-markers 0 visible arcs 2568
+initial witness obscured by panel; retest with panel collapsed
+pixels canvas Tokyo changed pixels 9087 near-markers 8 visible arcs 1759
+initial sparse Canvas same-session screenshot retained markers; follow-up separately, not accepted
+pitch old 28 target [1.8] last 1
+pitch fixed 29 target [1, 1.468966137835912, 1.8] last 1
+unobstructed fixed mixed-four-cities changed pixels 3938 near-markers 12 visible arcs None
+unobstructed canvas mixed-four-cities changed pixels 5535 near-markers 7 visible arcs 2568
+fresh canvas mixed-four-cities changed pixels 5535 near-markers 7 visible arcs 2568
+fresh canvas Mongolia changed pixels 40 near-markers 3 visible arcs 3
+toggle canvas Mongolia changed pixels 40 near-markers 3 visible arcs 3

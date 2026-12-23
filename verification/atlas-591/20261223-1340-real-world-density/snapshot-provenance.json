@@ -1,0 +1,66 @@
+{
+  "snapshotCommit": "afff8ea3256fa57e53959a28bb424a833a282ed0",
+  "source": "Atlas station-points-data, ODbL; original geographic station bundles retained only locally during test, reproducible from exact public repository; no external ORM downloads",
+  "files": [
+    {
+      "path": "3/5/2.bundle.gz",
+      "gitBlob": "a78ff22b10aa25094f15d7c51a1ae524800dc606",
+      "sha256": "5afc1aaa397a6c1683490dfe457958bb1f536202677a07d457d02195d190e3ad",
+      "size": 1769097
+    },
+    {
+      "path": "3/5/3.bundle.gz",
+      "gitBlob": "2cd8e4c9f0ac65fb60ea54652b2b3cca6dbd27ee",
+      "sha256": "75257ec7f9770ba11e0d66174c0f807c925836ee42a5a9088e39830ed0f486fe",
+      "size": 2305090
+    },
+    {
+      "path": "3/6/2.bundle.gz",
+      "gitBlob": "880428dddb348cee2fd9017ca07492bbfb5ac1f3",
+      "sha256": "f96ad81f21794c8fffee5017040e4691c9b0f589e8fead010b0cbb25a4e0c5b7",
+      "size": 781736
+    },
+    {
+      "path": "3/6/3.bundle.gz",
+      "gitBlob": "308297759c62edac5faa659cf4e3970839674121",
+      "sha256": "69b2e8b3198ae12d9c289f15c284a2c112888b2e3f8c5faed19c93418bf8c46e",
+      "size": 4089728
+    },
+    {
+      "path": "3/6/4.bundle.gz",
+      "gitBlob": "410b14411b54b2c7f000031548271146f611a99e",
+      "sha256": "07e4135b4443010f4332af4e56b67bd3fd7d3ba73fdaf4f4ed032c2a9e2fb2b0",
+      "size": 180224
+    },
+    {
+      "path": "3/7/2.bundle.gz",
+      "gitBlob": "f6de79fc11cf9e97ee420d78312ed0d582a8a013",
+      "sha256": "7467acd17a455d5944719e52afbc27692131e05a8b9ddf338efcd948a5e79b08",
+      "size": 142431
+    },
+    {
+      "path": "3/7/3.bundle.gz",
+      "gitBlob": "d078d05eb5d49407196285f087a1e4ffd602b97a",
+      "sha256": "0910c4d8d491f9c61dadec420ee3a3b525ecb1bf3fab29a5f7cfb36b84235d4c",
+      "size": 1022510
+    },
+    {
+      "path": "3/7/4.bundle.gz",
+      "gitBlob": "537db772b4a3d92e2e07aeb2a328436ea87eacce",
+      "sha256": "d2ca7281279aa882fa807d6da76c282e10bc524c3b0d817176635efe373555ae",
+      "size": 452677
+    },
+    {
+      "path": "index.json",
+      "gitBlob": "3ecf973d43fe09d6c839380d7202090f65d2b34d",
+      "sha256": "9ff3848ba4ef97d5cc92c5bc57484931b06ab5f7a7e5eb65847c4454a2085fba",
+      "size": 179
+    },
+    {
+      "path": "manifest.json",
+      "gitBlob": "00540154a68bd32a44f41e5dbbf04d74c47278f5",
+      "sha256": "5522379515e8e1e1e654e3b649f194afd697e04e37105c4626057ae51619ee71",
+      "size": 626
+    }
+  ]
+}
