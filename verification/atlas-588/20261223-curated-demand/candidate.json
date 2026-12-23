@@ -1,0 +1,70 @@
+{
+  "appSHA256": "6631e60b4f328b73752b03899839f8edcb6654bf92916a38eb6b94fd139e3d73",
+  "tests": [
+    {
+      "name": "actual curated z3 potential LRU cross-region keys",
+      "passed": true,
+      "stations": 56,
+      "keys": 280
+    },
+    {
+      "name": "retired direct query does not admit neighbours after held empty result",
+      "passed": true,
+      "reads": 1
+    },
+    {
+      "name": "actual updateMajorStations retires old viewport lookup and keeps new one",
+      "passed": true,
+      "reads": 2,
+      "publications": 3
+    },
+    {
+      "name": "actual disabled station layer retires ongoing name lookup without another generation",
+      "passed": true,
+      "reads": 1,
+      "publications": 1
+    },
+    {
+      "name": "returning same key retains in-flight tile; old caller retires and current neighbour obtains name",
+      "passed": true,
+      "reads": 2
+    },
+    {
+      "name": "evicted older rejection cannot remove newer coalesced request",
+      "passed": true,
+      "sameKeyReads": 2,
+      "cacheSize": 256
+    },
+    {
+      "name": "current failed tile is still evicted and retried",
+      "passed": true,
+      "reads": 2
+    },
+    {
+      "name": "active missing name tries all five neighbours; language remains separate",
+      "passed": true,
+      "reads": 6
+    },
+    {
+      "name": "actual inspector stays independent of viewport retirement but stops on closure",
+      "passed": true,
+      "reads": 2
+    },
+    {
+      "name": "typed same-number alias is not a match; correct identity on neighbour is admitted",
+      "passed": true,
+      "reads": 2
+    },
+    {
+      "name": "actual language switch admits new language while retired language does not scan neighbours",
+      "passed": true,
+      "reads": 2
+    },
+    {
+      "name": "actual threshold transition to high zoom retires low-zoom name scans",
+      "passed": true,
+      "reads": 1,
+      "publications": 2
+    }
+  ]
+}

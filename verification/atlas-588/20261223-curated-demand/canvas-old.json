@@ -1,0 +1,34 @@
+{
+  "tests": [
+    {
+      "name": "actual Canvas empty viewport retires old lookup",
+      "passed": false,
+      "error": "old viewport admitted neighbours\n\n5 !== 1\n"
+    },
+    {
+      "name": "actual Canvas inspector retains shared tile when overview leaves",
+      "passed": true,
+      "reads": 2
+    },
+    {
+      "name": "actual Canvas closed inspector does not continue neighbor chain",
+      "passed": false,
+      "error": "closed inspector admitted neighbours\n\n5 !== 1\n"
+    },
+    {
+      "name": "actual Canvas return to same viewport while initial tile held coalesces and publishes current name",
+      "passed": true,
+      "reads": 2
+    },
+    {
+      "name": "Canvas actual renderer null overview retires even without a new visible batch",
+      "passed": false,
+      "error": "inactive renderer admitted neighbours\n\n5 !== 1\n"
+    },
+    {
+      "name": "Canvas still-needed recovery retries a stale miss once and preserves returned name",
+      "passed": true,
+      "reads": 5
+    }
+  ]
+}

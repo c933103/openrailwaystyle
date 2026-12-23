@@ -1,0 +1,46 @@
+{
+  "sha256": "f4969824c983a26fbf89dd5d9deb695c9a98d7ebc279af40a9cf61310061bb05",
+  "bytes": 221281,
+  "parts": [
+    {
+      "name": "mounted-evidence.zip.part-00",
+      "bytes": 30000,
+      "sha256": "22d3cf26952db5b09f20ce1e2fd21801a2c2b19f1c0bfbdb0ac264c446cf409e"
+    },
+    {
+      "name": "mounted-evidence.zip.part-01",
+      "bytes": 30000,
+      "sha256": "2f27a89ab4b807638456f3985b9672942516c973dd24568ee4274cd552be1d85"
+    },
+    {
+      "name": "mounted-evidence.zip.part-02",
+      "bytes": 30000,
+      "sha256": "929085fb959b2fd93e54da6c88708ee8c5033828afae3865e29986430f156526"
+    },
+    {
+      "name": "mounted-evidence.zip.part-03",
+      "bytes": 30000,
+      "sha256": "6b21b8dea70e5ce1705861a9660f91b1937070d1a3421c356e33ae02ce250941"
+    },
+    {
+      "name": "mounted-evidence.zip.part-04",
+      "bytes": 30000,
+      "sha256": "65a1a22ec94b35be0220d4c6c34114fcce1b2e9d379c60443141bf88d14dccb5"
+    },
+    {
+      "name": "mounted-evidence.zip.part-05",
+      "bytes": 30000,
+      "sha256": "a0a8b07320cb2b6bb65423efb5290f07faf5ca4565415ec22224c0395608e15d"
+    },
+    {
+      "name": "mounted-evidence.zip.part-06",
+      "bytes": 30000,
+      "sha256": "c6d357ca485455052d94d50668368f690ebd0fa758daae93b2de2186f3e7d366"
+    },
+    {
+      "name": "mounted-evidence.zip.part-07",
+      "bytes": 11281,
+      "sha256": "a58fcdc3ebe8479a5d5336b91a070cfda8b29970e731b838ad822b287fcdb9ef"
+    }
+  ]
+}
