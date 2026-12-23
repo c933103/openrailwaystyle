@@ -1,0 +1,13 @@
+--- a/styles/station-world.mjs
++++ b/styles/station-world.mjs
+@@ -36,8 +36,8 @@
+       'circle-stroke-width-transition':{duration:0,delay:0}};
+   };
+ }
+-export function measureWebglStationGrowth(map, layers, zoom) {
+-  const present=Array.from(layers).filter(l=>l.type==='circle'&&STATION_GROWTH_LAYERS.has(l.id)
++export function measureWebglStationGrowth(map, layers, zoom, canonicalID=id=>id) {
++  const present=Array.from(layers).filter(l=>l.type==='circle'&&STATION_GROWTH_LAYERS.has(canonicalID(l.id))
+     && map.getLayoutProperty(l.id,'visibility')!=='none'
+     && (l.minzoom??-Infinity)<=zoom&&zoom<(l.maxzoom??Infinity));
+   if(!present.length)return 1;

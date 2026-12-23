@@ -1,0 +1,20 @@
+{
+  "baseCommit": "55a4567a9115425ba1ba7f4b144a919aa299b5d7",
+  "fixtureHistoricalOnly": true,
+  "files": {
+    "source/app.mjs": "3b5dfe31d5c41905917c9eb9c6f05d69c3855ac150a9554f1a2879c8169b9fdd",
+    "source/station-world.mjs": "1e7a3f7b88b9e4207be0892c742957b072f2a8ba69dfa71e5972978b4403d00e",
+    "source/shared-tile-protocols.mjs": "4b0368ace4f8e2b59ef6b56a050a8fff1404e94c3ee53bc8f3a1ecc6c48a0bb6",
+    "source/world.style.json": "5b471a86659f980be18ba4ea15e8f2984194905e19b9daf22ae8f6f013cdbff1",
+    "source/index.html": "484bf3b880260b02d6942032e4164c689008cb13f7299340adeb8467020151e2",
+    "source/sw.js": "a15ee39677940443f36dd27e91d02ed6da2692c075c0bbefc23374a21ab050d9",
+    "site/app.mjs": "9da7bc8bee3ff94b85dae335e2368c028d4040f7e479cfaf06d8bb9ca50cd064",
+    "site/station-world.mjs": "c890f39c27831bffe4db9312dc55dabfdb0c8481f24e177bec9dc8fda52de505",
+    "site/shared-tile-protocols.mjs": "ab0a00344327ff9bc559f3175c994222213091f064f461e150e7d3aafc37b200",
+    "site/index.html": "c288eabb44e8e03fded9bf5e23b12d2caa33698e3b3b2d241be843be56a944aa",
+    "site/sw.js": "0539c0eaea551b4550e6a9df05ac737e3975390593544e19fb1e48d06c7aa6e8",
+    "site/vendor/station-projection-app.js": "0576a9d7d4f3224a0347c1abd2af1c54901c8471698a6cbd6499c574b4f57d9c",
+    "site/vendor/maplibre-gl-5.24.0-atlas.15-station-candidate.js": "6af4a3f648316ee5a1b1156158ced577c1d6f24fde3975e9435f034ac2df3f01",
+    "app-results.json": "a22f3b30c20eb5f3bc27efe8f654d6d7fa0b06c5cd226053ada4bca47a9ffdac"
+  }
+}
