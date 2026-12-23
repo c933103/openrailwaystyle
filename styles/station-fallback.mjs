@@ -55,6 +55,14 @@ function onScreen(map, c) {
 // Presentation tracks retryable AND nonretryable errors independently of retry
 // scheduling. A healthy neighboring tile cannot clear another tile's failure or
 // acquire fallback markers. Metadata failure is the only source-wide fallback.
+// The pinned inventory includes required tiles that have no renderable data.
+export function activeWebglSourceTiles(map,id,source=map.getSource?.(id)) {
+ const manager=map.style?.tileManagers?.[id];
+ if(!source||typeof manager?.getIds!=='function'||typeof manager.getTileByID!=='function'
+   ||typeof manager.getSource!=='function'||manager.getSource()!==source)return null;
+ return manager.getIds().map(key=>manager.getTileByID(key));
+}
+
 export function createStationFallbackState(map, {sourceAtZoom = stationSource, sourceIds = ['stations','stationMed']} = {}) {
   const failed = new Map(), observed = new Map();
   function remember(id, source, tile) {
@@ -74,12 +82,8 @@ export function createStationFallbackState(map, {sourceAtZoom = stationSource, s
     return `${sourceAtZoom(zoom)}:${Math.min(Math.max(0, Math.floor(zoom)), max)}`;
   }
   function activeTiles(id, source) {
-    // Read the pinned MapLibre inventory, including errored/non-renderable
-    // tiles. Camera zoom alone cannot identify the active mixed-LOD selection.
-    const manager = map.style?.tileManagers?.[id];
-    if (typeof manager?.getIds !== 'function' || typeof manager.getTileByID !== 'function' ||
-        typeof manager.getSource !== 'function' || manager.getSource() !== source) return null;
-    return manager.getIds().map(key => manager.getTileByID(key)).filter(Boolean);
+    const inventory=activeWebglSourceTiles(map,id,source);
+    return inventory?.filter(Boolean)??null;
   }
   function stateFor(id) {
     const source = map.getSource(id);

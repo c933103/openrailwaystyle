@@ -36,6 +36,21 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
  const events=[],inFlight=new Map(),workers=new Map();
  let sequence=0,droppedEvents=0,droppedPending=0;
  let workerStarted=0,workerSettled=0,workerFailed=0,workerDropped=0;
+ const localWorkers=new Map(),seenWorkers=new WeakSet();
+ let workersSpawned=0,workersClosed=0,workersDropped=0;
+ // Observer-only Playwright lifecycle events; do not evaluate a stuck worker,
+ // retain external URLs, or infer execution from an intercepted response.
+ const observeWorker=worker=>{
+  let url;try{url=new URL(worker.url());}catch{return;}
+  if(url.protocol!=='blob:'||url.origin!==root.origin||seenWorkers.has(worker))return;
+  seenWorkers.add(worker);
+  const id=++sequence;workersSpawned++;
+  if(localWorkers.size===max){localWorkers.delete(localWorkers.keys().next().value);workersDropped++}
+  localWorkers.set(id,now());append('local-worker-spawned',{id});
+  worker.once('close',()=>{
+   workersClosed++;localWorkers.delete(id);append('local-worker-closed',{id});
+  });
+ };
  const append=(kind,details={})=>{
   if(events.length===max){events.shift();droppedEvents++}
   events.push({kind,at:now(),...details});
@@ -70,6 +85,7 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
    // Request identity is Playwright's Request object, not an asset URL or
    // camera checkpoint: two overlapping reads can target the same tile.
    page.on('request',begin);
+   page.on('worker',observeWorker);
    page.on('response',response);
    page.on('requestfinished',r=>finish(r,'asset-finished'));
    page.on('requestfailed',r=>finish(r,'asset-failed'));
@@ -87,6 +103,8 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
    workers.delete(id);append('blob-worker-end',{id,outcome});
   },
   snapshot(){return {profile,droppedEvents,droppedPending,events:[...events],
+   ...(workersSpawned?{observedLocalWorkers:{spawned:workersSpawned,closed:workersClosed,dropped:workersDropped,
+    live:[...localWorkers].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}),
    ...(workerStarted?{workerRoutes:{started:workerStarted,settled:workerSettled,failed:workerFailed,dropped:workerDropped,
     pending:[...workers].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}),
    pending:[...inFlight.values()].map(({id,asset,at})=>({id,asset,elapsedMs:Math.max(0,now()-at)}))}}

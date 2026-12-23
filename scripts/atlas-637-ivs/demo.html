@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Railway Atlas · Variation sequence test</title>
+<link rel="stylesheet" href="map.css">
+<style>
+:root{font:15px/1.45 system-ui,sans-serif;color:#1f3042;background:#edf1f3}
+body{max-width:1090px;margin:36px auto;padding:0 18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:26px;letter-spacing:-.04em;margin:.25rem 0}h2{font-size:17px;margin:.4em 0}
+small{color:#52687a;letter-spacing:.12em;font-weight:650}
+button,select{font:inherit;background:white;color:inherit;border:1px solid #adbcc7;border-radius:6px;padding:7px 10px}
+button{background:#065c5b;color:white;border-color:#065c5b;cursor:pointer}
+form{display:flex;gap:8px;flex-wrap:wrap} main{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px}
+section,aside{border:1px solid #d2dbe2;border-radius:12px;background:white}
+section{width:min(700px,100%);aspect-ratio:7/6;overflow:hidden;position:relative}
+#map{position:absolute;left:0;top:0;width:700px;height:600px;transform-origin:0 0}
+aside{flex:1;min-width:215px;padding:18px}
+dt{color:#546678;font-size:13px}dd{margin:2px 0 10px;font-weight:600}
+#status{font-size:18px;margin:10px 0 18px;color:#065c5b}
+#log,code{font:13px/1.7 ui-monospace,monospace;overflow-wrap:anywhere}
+#log{padding-left:20px}li{margin:3px 0}
+.tag{position:absolute;pointer-events:none;transform:translate(-50%,-50%);white-space:nowrap;font-size:clamp(8px,1.5vw,12px);color:#536579}
+footer{font-size:13px;color:#536579;margin:16px 0}
+</style>
+<header><div><small>RAILWAY ATLAS &nbsp; / &nbsp; #637</small><h1>WebGL variation sequences</h1></div>
+<form><select name="region" aria-label="Region"><option>SC</option><option>TC</option></select>
+<select name="mode" aria-label="Font response">
+<option value="late">Hold for 3 seconds</option><option value="fast">Immediate</option>
+<option value="fail">Unavailable · 503</option><option value="bare">Bare controls</option>
+<option value="explicit">Explicit default</option><option value="shard">One-pair font</option></select><button>Replay</button></form></header>
+<main><section><div id="map"></div></section>
+<aside><small>LOCAL GEOMETRY &nbsp; / &nbsp; Z6</small><h2 id="status">Preparing the fixture…</h2>
+<dl><dt>Rendered / source features</dt><dd id="ids">—</dd><dt>Ordinary name and shared rail</dt><dd id="early">Waiting for ink</dd>
+<dt>Visible collision winner</dt><dd id="collision">—</dd></dl>
+<h2>Font events</h2><ol id="log"></ol>
+<p>Compare each selected glyph with its bare form. The unsupported selector should keep the regional base. Only station 18 should win the overlap.</p>
+<p>The one-pair and explicit-default fixtures cover U+6CE8 only. The other base stays nominal.</p></aside></main>
+<footer>MapLibre GL JS 5.24.0 · local Atlas.12 derivative · CJKFont1 0.111 · Noto CJK and Jigmo · synthetic GeoJSON · no provider requests</footer>
+<script src="candidate.js"></script>
+<script type="module">
+import {start} from './scene.mjs';
+const $=s=>document.querySelector(s),form=$('form'),args=new URLSearchParams(location.search);
+for(const el of form.elements)if(el.name&&Array.from(el.options).some(o=>o.value===args.get(el.name)))el.value=args.get(el.name);
+const mode=form.elements.mode.value,region=form.elements.region.value,one=['shard','explicit'].includes(mode);
+new ResizeObserver(()=>{ $('#map').style.transform='scale('+($('section').clientWidth/700)+')'; }).observe($('section'));
+const labels=[['Ordinary',28,11],['U+6CE8'+(one||mode!=='bare'?' + E0102':''),50,11],['U+31350'+(!one&&mode!=='bare'?' + E0100':''),72,11],
+['Bare U+6CE8',28,28],['Bare U+31350',50,28],[mode==='bare'?'Bare control':'Unsupported',72,28],['Three lines',31,45],['Collision',62,48],['Regional forms',63,63],['Same tile',50,91],['Separate source',75,91]];
+for(const [text,x,y] of labels){const label=document.createElement('span');label.className='tag';label.textContent=text;label.style.left=x+'%';label.style.top=y+'%';$('section').append(label)}
+try{
+const [meta,data]=await Promise.all(['manifest','data'].map(n=>fetch(n+'.json').then(r=>r.json())));
+let result=await start({mode,region,rows:data[mode==='bare'?'bare':one?'single':'pairs'],type:'geojson',center:data.center,
+    face:one?mode:region,meta,delay:mode==='fail'?'?delay=2&fail=1':mode==='fast'||mode==='bare'?'':'?delay=3'});
+const p=window.probe;
+if(p.map.getPixelRatio()!==1){p.map.setPixelRatio(1);result=await p.idle()}
+p.map.dragPan.disable();p.map.scrollZoom.disable();p.map.doubleClickZoom.disable();p.map.touchZoomRotate.disable();p.map.keyboard.disable();p.map.boxZoom.disable();p.map.dragRotate.disable();
+let first=true;
+function show(s){
+const e=s.events,done=e.some(x=>x.event==='draw'),failed=e.some(x=>x.event==='failed');
+$('#ids').textContent=s.rendered.length+' / '+s.raw.length;
+$('#collision').textContent=s.rendered.filter(x=>x[0]===18||x[0]===19).map(x=>'ID '+x[0]).join(', ');
+if(first && s.crops.rail.ink&&s.crops.ordinary.ink){$('#early').textContent=e.length===1?'Painted while pending':'Painted';first=false}
+$('#status').textContent=done?'Selected glyphs painted':failed?'Nominal fallback retained':mode==='bare'?'Nominal controls':'Waiting for optional face';
+$('#log').replaceChildren(...e.map(x=>{const item=document.createElement('li');item.textContent=x.event==='draw'?x.kind+' · '+[...x.text].map(c=>c.codePointAt(0).toString(16).toUpperCase()).join(' + '):x.event+' · '+(x.face||x.source);return item}));
+}
+show(result);
+const timer=setInterval(()=>{show(p.sample());if(p.events.some(e=>e.event==='failed'||e.event==='draw')||mode==='bare')clearInterval(timer)},400);
+}catch(e){$('#status').textContent=String(e)}
+</script></html>

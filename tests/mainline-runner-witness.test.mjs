@@ -92,3 +92,27 @@ test('a late peer context never opens a tab after the setup budget',async()=>{
  assert.equal(tabs,0);
  assert.equal(closed,1);
 });
+
+test('local Blob-worker lifecycle is separate from interception and survives tile-event eviction',()=>{
+ const {witness,page,set}=harness(2);
+ const worker=url=>Object.assign(new EventEmitter(),{url:()=>url});
+ const foreign=worker('blob:https://third-party.invalid/secret');
+ page.emit('worker',foreign);foreign.emit('close');
+ const local=worker('blob:http://127.0.0.1:4173/id1');
+ const route=witness.workerBegin();witness.workerEnd(route,'fulfilled');
+ assert.equal(witness.snapshot().observedLocalWorkers,undefined);
+ page.emit('worker',local);page.emit('worker',local);
+ const second=worker('blob:http://127.0.0.1:4173/id2');
+ set(107);page.emit('worker',second);
+ const third=worker('blob:http://127.0.0.1:4173/id3');
+ set(110);page.emit('worker',third);
+ for(let i=0;i<4;i++){const asset=request();page.emit('request',asset);page.emit('requestfinished',asset)}
+ set(135);
+ const s=witness.snapshot();
+ assert.deepEqual(s.observedLocalWorkers,{spawned:3,closed:0,dropped:1,live:[{id:3,elapsedMs:28},{id:4,elapsedMs:25}]});
+ assert.deepEqual(s.workerRoutes,{started:1,settled:1,failed:0,dropped:0,pending:[]});
+ assert.ok(s.events.every(x=>x.kind.startsWith('asset-')));
+ local.emit('close');second.emit('close');second.emit('close');
+ assert.deepEqual(witness.snapshot().observedLocalWorkers,{spawned:3,closed:2,dropped:1,live:[{id:4,elapsedMs:25}]});
+ assert.ok(!JSON.stringify(witness.snapshot()).includes('secret'));
+});

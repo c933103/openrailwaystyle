@@ -8,16 +8,18 @@
 //   {cap}-depth.png            true sea depths in metres, RGB16 + validity
 // Elevation is fetched once and kept in .snapshot-cache; OpenStreetMap
 // data is re-fetched when older than POLAR_OSM_MAX_AGE_DAYS (default 28).
-import {readFile, writeFile, mkdir, stat, rm} from 'node:fs/promises';
+import {appendFile, readFile, writeFile, mkdir, stat, rm} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {POLAR_SATELLITE, fetchPolarSatellite, validatePolarSatellite} from './polar-satellite.mjs';
 import {createPolarTextFetcher} from './polar-fetch.mjs';
 import polygonClipping from 'polygon-clipping';
 import {CAP_RADIUS, POLAR_BANDS, FEET, toPolar, encodeLine, fromPolar} from '../styles/polar.mjs';
-import {DETAIL_SIDE, detailQuery, detailTiles, parseOverpass} from './polar-features.mjs';
+import {DETAIL_SIDE, detailQuery, detailTiles} from './polar-features.mjs';
 import {png, encodePolarDepth, POLAR_DEPTH_FORMAT, POLAR_DEPTH_MAX} from './polar-depth.mjs';
 import {isolineSegments, joinSegments, clipToDisc, clipToRect, simplify, levels} from './polar-contours.mjs';
 import {POLAR_CAPS as CAPS, promoteCheckedPolar} from './polar-publication.mjs';
+import {createPolarOsm, publishedPolarOsm, summarizePolarOsm, WESTS} from './polar-osm.mjs';
+import {polarDigests} from './polar-pages.mjs';
 const USER_AGENT = 'OpenRailwayAtlas-snapshot/1.0 (+https://github.com/c933103/openrailwaystyle)';
 const ETOPO = 'https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc';
 const OVERPASS = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
@@ -36,7 +38,20 @@ await rm(output, {recursive: true, force: true});
 await mkdir(output, {recursive: true});
 
 const fetchText = createPolarTextFetcher({userAgent: USER_AGENT});
-async function cached(file, maxAgeDays, load, validate = () => {}) {
+const days = Number(process.env.POLAR_OSM_MAX_AGE_DAYS || 28);
+const receipt = 'snapshot/polar-osm.json';
+await rm(receipt, {force:true});
+const base = process.env.BASE_POLAR;
+const baseline = base === undefined ? null : publishedPolarOsm('.',base);
+if (base) {
+  const status = baseline ? 'Oldest published OSM base ' + baseline.oldestOsmBase :
+    'Published OSM source dates unknown (undated seed)';
+  console.log(status);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, status + '\n');
+}
+const osm = createPolarOsm({cache:'.snapshot-cache', days, baseline});
+
+async function cachedElevation(file, maxAgeDays, load, validate) {
   try {
     const info = await stat(file);
     if (Date.now() - info.mtimeMs < maxAgeDays * 86400000) { const text = await readFile(file, 'utf8'); validate(text); return text; }
@@ -64,7 +79,7 @@ async function elevation(cap) {
     }
     if (values.length !== 300 || values.some(row => row.length !== 2160 || row.some(v => !Number.isFinite(v)))) throw new Error(`Elevation for the ${cap} cap is incomplete`);
   };
-  await cached(`.snapshot-cache/polar-dem-${cap}.txt`, 36500, () =>
+  await cachedElevation(`.snapshot-cache/polar-dem-${cap}.txt`, 36500, () =>
     fetchText(`${ETOPO}.ascii?z%5B${rows}%5D%5B0:${LON_STRIDE}:21599%5D`), validate);
   const firstLat = cap === 'south' ? -90 + 1 / 120 : 85 + 1 / 120, lonStep = LON_STRIDE / 60, firstLon = -180 + 1 / 120;
   const cols = values[0].length;
@@ -154,8 +169,8 @@ function rings(members) {
 async function features(cap) {
   const bbox = cap === 'north' ? '85,-180,90,180' : '-90,-180,-85,180';
   const query = `[out:json][timeout:240];(way[natural=water](${bbox});rel[natural=water][type=multipolygon](${bbox});way["glacier:type"=shelf](${bbox});rel["glacier:type"=shelf][type=multipolygon](${bbox});way[aeroway=runway](${bbox});node[place][name](${bbox}););out geom;`;
-  const maxAge = Number(process.env.POLAR_OSM_MAX_AGE_DAYS || 28), version = createHash('sha1').update(query).digest('hex').slice(0, 8);
-  const json = parseOverpass(await cached(`.snapshot-cache/polar-osm-${cap}-${version}.json`, maxAge, () => fetchText(OVERPASS, {method: 'POST', body: new URLSearchParams({data: query})}), parseOverpass));
+  const json = await osm.read(cap, null, query, () =>
+    fetchText(OVERPASS, {method: 'POST', redirect:'error', body: new URLSearchParams({data: query})}));
   const project = ring => ring.map(([lon, lat]) => toPolar(cap, [lon, lat]));
   // An area as polygons in the polar plane, within the cap: its outer rings
   // less its inner ones.
@@ -209,10 +224,10 @@ for (const cap of CAPS) {
   await writeFile(`${output}/${cap}-features.json`, JSON.stringify(data));
   console.log(cap, 'features:', data.water.length, 'water,', data.iceShelves.length, 'ice shelves,', data.runways.length, 'runways,', data.places.length, 'places');
   const elements = [];
-  for (let west = -180; west < 180; west += 90) {
-    const query = detailQuery(cap, west, west + 90), version = createHash('sha1').update(query).digest('hex').slice(0, 8);
-    const json = parseOverpass(await cached(`.snapshot-cache/polar-carto-${cap}-${version}.json`, Number(process.env.POLAR_OSM_MAX_AGE_DAYS || 28),
-      () => fetchText(OVERPASS, {method: 'POST', body: new URLSearchParams({data: query})}), parseOverpass));
+  for (const west of WESTS) {
+    const query = detailQuery(cap, west, west + 90);
+    const json = await osm.read(cap, west, query, () =>
+      fetchText(OVERPASS, {method: 'POST', redirect:'error', body: new URLSearchParams({data: query})}));
     elements.push(...json.elements);
   }
   const tiles = detailTiles(cap, elements);
@@ -236,4 +251,9 @@ for (const cap of CAPS) {
 }
 // Publish a complete pair of caps together. On any source/build failure the
 // previous published assets survive, rather than being replaced by half a cap.
+// Keep changing provenance out of the published tree, including on a no-op.
+const files = await polarDigests(output);
+const summary = summarizePolarOsm(osm.inputs, days, Date.now(), baseline);
+await writeFile(receipt, JSON.stringify({days, inputs:osm.inputs, ...summary, files}) + '\n');
+console.log('POLAR_OSM_SUMMARY', JSON.stringify(summary));
 console.log('Validated polar publication:', await promoteCheckedPolar(output, 'snapshot/polar'), 'indexed files');

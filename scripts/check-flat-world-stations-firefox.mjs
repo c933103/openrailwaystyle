@@ -23,21 +23,27 @@ style.sources.stationMajor.data={type:'FeatureCollection',features:[{
 const manifest={complete:true,schema:1,license:'ODbL-1.0',minzoom:3,maxzoom:7,
   stations:1,tiles:2,bundles:1,polar:0,pendingRegions:0,completedRegions:32};
 const index={zoom:3,bundles:['4/3']};
-let mode='complete',curatedUnavailable=false;
+let mode='complete',curatedUnavailable=false,denseFallback=false;
 const seen=[], curatedRequests=[];
-const bytes=(layer,id,name,coordinates)=>vtPbf.fromGeojsonVt({[layer]:{features:[{
+const bytes=(layer,...points)=>vtPbf.fromGeojsonVt({[layer]:{features:points.map(([id,name,coordinates])=>({
   type:1,id,geometry:[coordinates],
   tags:{id:'node-'+id,osm_id:String(id),osm_type:'node',name,feature:'station',state:'present',station:'train'},
-}]}},{version:2});
+}))}},{version:2});
 const centre=2048;
 const world='Snapshot-only railway station';
 const established='Established fallback station';
 const layer='atlas_station_points';
 const bundle=gzipSync(encodeBundle(new Map([
-  ['4/8/7',bytes(layer,46101,world,[centre,centre])],
-  ['3/4/3',bytes(layer,46101,world,[centre/2,2048+centre/2])],
+  ['4/8/7',bytes(layer,[46101,world,[centre,centre]])],
+  ['3/4/3',bytes(layer,[46101,world,[centre/2,2048+centre/2]])],
 ])));
-const fallback=bytes('standard_railway_text_stations_low',46102,established,[centre+768,centre]);
+const fallbackLayer='standard_railway_text_stations_low';
+const establishedPoint=[46102,established,[centre+768,centre]];
+const fallback=bytes(fallbackLayer,establishedPoint);
+const clusteredFallback=bytes(fallbackLayer,establishedPoint,
+  [46104,'Close station west',[768,centre]],
+  [46105,'Close station east',[792,centre]]);
+const fallbackTile=()=>Buffer.from(denseFallback?clusteredFallback:fallback);
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://local').pathname;
   const write=(type,body)=>res.writeHead(200,{'content-type':type,'cache-control':'no-store'}).end(body);
@@ -57,7 +63,7 @@ const server=createServer((req,res)=>{
     return res.writeHead(404).end();
   }
   if(path==='/station-low-fixture.json')return write('application/json',JSON.stringify({minzoom:4,maxzoom:4,tiles:[origin+'/station-low-fixture/{z}/{x}/{y}.pbf']}));
-  if(path.startsWith('/station-low-fixture/'))return write('application/x-protobuf',path.endsWith('/4/8/7.pbf')?Buffer.from(fallback):Buffer.alloc(0));
+  if(path.startsWith('/station-low-fixture/'))return write('application/x-protobuf',path.endsWith('/4/8/7.pbf')?fallbackTile():Buffer.alloc(0));
   return preview.emit('request',req,res);
 });
 await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
@@ -79,7 +85,7 @@ try{
   await browser.route(url=>url.pathname.includes('standard_railway_text_stations_low'),route=>{
     const p=new URL(route.request().url()).pathname;
     if(/\/\d+\/\d+\/\d+$/.test(p))return route.fulfill({contentType:'application/x-protobuf',headers:{'access-control-allow-origin':'*'},
-      body:p.endsWith('/4/8/7')?Buffer.from(fallback):Buffer.alloc(0)});
+      body:p.endsWith('/4/8/7')?fallbackTile():Buffer.alloc(0)});
     return route.fulfill({json:{minzoom:4,maxzoom:4,tiles:[origin+'/station-low-fixture/{z}/{x}/{y}.pbf']}});
   });
   await browser.route(url=>/\/standard_railway_text_stations(?:$|[,/])/.test(url.pathname),route=>{
@@ -88,7 +94,7 @@ try{
     if(/\/\d+\/\d+\/\d+$/.test(p)&&curatedUnavailable)return route.fulfill({
       status:404,headers:{'access-control-allow-origin':'*'},body:''});
     if(/\/\d+\/\d+\/\d+$/.test(p))return route.fulfill({contentType:'application/x-protobuf',headers:{'access-control-allow-origin':'*'},
-      body:p.endsWith('/8/133/120')?Buffer.from(bytes('standard_railway_text_stations',46103,curated,[0,0])):Buffer.alloc(0)});
+      body:p.endsWith('/8/133/120')?Buffer.from(bytes('standard_railway_text_stations',[46103,curated,[0,0]])):Buffer.alloc(0)});
     return route.fulfill({json:{minzoom:8,maxzoom:8,tiles:['https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}']}});
   });
   const searchRequests=[];
@@ -110,9 +116,11 @@ try{
     assert.deepEqual([...searchRequests].sort(),['api.openrailwaymap.org','nominatim.openstreetmap.org']);
     return p.locator('#search-results button').filter({hasText:curated});
   }
-  for(const [state,z] of [['complete',4],['complete',3],['incomplete',4],['broken-bundle',4],['reconnect',4],['selected-only',4]]){
-    mode=state==='reconnect'?'incomplete':state;
-    curatedUnavailable=state==='reconnect';
+  for(const [state,z] of [['complete',4],['complete',3],['incomplete',4],['broken-bundle',4],['reconnect-sparse',4],['reconnect-dense',4],['selected-only',4]]){
+    const reconnect=state.startsWith('reconnect-');
+    denseFallback=state==='reconnect-dense';
+    mode=reconnect?'incomplete':state;
+    curatedUnavailable=reconnect;
     seen.length=0;curatedRequests.length=0;
     const p=await browser.newPage(),failures=[],curatedFinished=[];
     try{
@@ -185,7 +193,7 @@ try{
         console.log('Canvas selected an unnamed hub below its label tier and resolved its exact OSM node');
         continue;
       }
-      if(state==='reconnect'){
+      if(reconnect){
         await p.waitForFunction(()=>window.curatedMarker);
         await expectCuratedRequests(5,curatedFinished);
         assert.equal(await p.evaluate(label=>window.stationLabels.has(label),curated),false);
@@ -282,17 +290,28 @@ try{
       }
       assert.deepEqual(failures,[]);
       assert.equal(await p.evaluate(()=>window.glAttempts),0);
-      if(state==='reconnect'){
-        // Canvas strokes are centred on the arc. Check the real outer
-        // diameter independently of how much of it is assigned to the rim.
-        const initial=await p.evaluate(()=>window.curatedRing);
-        assert.ok(Math.abs(initial?.diameter-1.15)<0.001,'initial ring has the z4 railway width');
-        assert.ok(initial.stroke>=.32&&initial.alpha===.88,
-          'the current marker has the high-contrast rim: '+JSON.stringify(initial));
+      if(reconnect){
+        // The ordinary reconnect fixture has only a widely separated hub and
+        // fallback station. For the other case, distinct provider stations are
+        // 3 CSS px apart at z4 and 6 px at z5. They should constrain even the
+        // distant curated marker, not just their own provider layer.
+        const scale=denseFallback?1:1.8;
+        async function expectRing(diameter,minStroke){
+          await p.waitForFunction(({diameter,minStroke})=>{
+            const ring=window.curatedRing;
+            return ring&&Math.abs(ring.diameter-diameter)<.001
+              &&ring.stroke>=minStroke&&ring.alpha===.88;
+          },{diameter,minStroke},{timeout:6000}).catch(async error=>{
+            console.error('curated ring',JSON.stringify({state,diameter,minStroke,
+              observed:await p.evaluate(()=>window.curatedRing)}));
+            throw error;
+          });
+          return p.evaluate(()=>window.curatedRing);
+        }
+        const initial=await expectRing(1.15*scale,.32);
         await p.evaluate(hash=>{window.curatedRing=null;location.hash=hash;},'#5/'+lat+'/9.140625');
-        const expected=1.15+(1.8-1.15)/3;
-        await p.waitForFunction(d=>Math.abs(window.curatedRing?.diameter-d)<0.001&&
-          window.curatedRing.stroke>=.38&&window.curatedRing.alpha===.88,expected);
+        const zoomed=await expectRing((1.15+(1.8-1.15)/3)*scale,.38);
+        console.log('Canvas reconnect ring:',state,'z4',initial.diameter,'z5',zoomed.diameter);
       }
       console.log('Canvas world stations:',state,'z'+z,'painted and opened exact node',expectedID,'with names disabled');
     }finally{await p.close();}

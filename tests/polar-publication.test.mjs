@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, mkdir, readFile, rename, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
@@ -44,4 +44,15 @@ test('a staged pair with a missing or empty indexed dependency preserves both ol
   for (const cap of POLAR_CAPS) {
     assert.equal(await readFile(join(target, cap + '-relief.png'), 'utf8'), 'previous generation');
   }
+});
+
+test('failure during the second rename restores the verified pair', async t => {
+  const {staging,target} = await fixture(t);
+  // A staging directory inside the target disappears from its original
+  // path when the previous pair moves aside. Force a real rename failure.
+  const nested = join(target,'staging');
+  await rename(staging,nested);
+  await assert.rejects(promoteCheckedPolar(nested,target), {code:'ENOENT'});
+  assert.equal(await checkPolarFiles(target),14);
+  for (const cap of POLAR_CAPS) assert.equal(await readFile(join(target,cap+'-relief.png'),'utf8'), 'previous generation');
 });
