@@ -1,0 +1,120 @@
+{
+  "version": "143.0.7499.4",
+  "source": "afff8ea3256fa57e53959a28bb424a833a282ed0",
+  "main": "55a4567a9115425ba1ba7f4b144a919aa299b5d7",
+  "cases": [
+    {
+      "scope": "canvas",
+      "label": "Mongolia",
+      "center": [
+        109.2,
+        45.2
+      ],
+      "zoom": 9,
+      "projection": "mercator",
+      "pitch": 0,
+      "renderer": "Canvas",
+      "loaded": true,
+      "markerCount": 41,
+      "arcs": 3,
+      "witness": [
+        {
+          "x": 887.486666666664,
+          "y": 48.56042716419324,
+          "r": 1.6800000000000004,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 1156.986666666664,
+          "y": 410.56042716419324,
+          "r": 1.6800000000000004,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 1007.486666666664,
+          "y": 226.56042716419324,
+          "r": 1.6800000000000004,
+          "line": 0.6000000238418579
+        }
+      ],
+      "diameterMin": 3.9600000238418587,
+      "diameterMax": 3.9600000238418587,
+      "baseDiameter": 2.2,
+      "factor": 1.8000000108372083,
+      "offArcs": 0,
+      "offChecked": false,
+      "offSamples": [
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        },
+        {
+          "sameBitmap": false,
+          "arcs": 0
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "worldRequests": [
+    {
+      "scope": "old",
+      "p": "data/station-points/manifest.json",
+      "bytes": 626,
+      "status": 200
+    },
+    {
+      "scope": "old",
+      "p": "data/station-points/index.json",
+      "bytes": 179,
+      "status": 200
+    },
+    {
+      "scope": "old",
+      "p": "data/station-points/3/6/2.bundle.gz",
+      "bytes": 781736,
+      "status": 200
+    }
+  ],
+  "outside": []
+}
