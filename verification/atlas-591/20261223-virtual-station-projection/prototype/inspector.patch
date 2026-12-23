@@ -1,0 +1,47 @@
+--- a/styles/app.mjs
++++ b/styles/app.mjs
+@@ -35,6 +35,7 @@
+ import {createBundleReader} from './tile-bundles.mjs?v=20261207-live-tile-demand-1';
+ import {createReferenceReader} from './mainline-reference.mjs?v=20261207-live-tile-demand-1';
+ import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261207-live-tile-demand-1';
++import {stationInspectionInfo,stationInspectionPoint} from './station-visual-anchor.mjs';
+ import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261207-live-tile-demand-1';
+ import {loadImageryConfig, applyImageryConfig, createImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261207-live-tile-demand-1';
+ import {createStationSearchReader} from './station-search-reader.mjs?v=20261207-live-tile-demand-1';
+@@ -1010,7 +1011,17 @@
+   else if (isStation) {
+     row(dl, 'Station type', p.station || (isBasemapStation ? p.subclass : undefined));
+     if(isBasemapStation) panel.append(textNode('p','Station location from basemap POI data. Its operating status and identity match with timetable stops have not been verified; departures are unavailable for this fallback marker.','small'));
+-    if (feature.source===WORLD_STATION_SOURCE) panel.append(textNode('p','Independent worldwide OpenStreetMap station-point snapshot. This marker does not establish that trains currently stop here or that a timetable match exists.','small'));
++    if (feature.source===WORLD_STATION_SOURCE) {
++      panel.append(textNode('p','Independent worldwide OpenStreetMap station-point snapshot. This marker does not establish that trains currently stop here or that a timetable match exists.','small'));
++      const info=stationInspectionInfo(feature);
++      if(info){
++        row(dl,'Mapped station coordinates',info.mapped.slice().reverse().map(v=>v.toFixed(7)).join(', '));
++        if(info.applied){
++          row(dl,'Marker coordinates (verified mapped stop)',info.marker.slice().reverse().map(v=>v.toFixed(7)).join(', '));
++          row(dl,'Mapped stop position',info.stop);
++        }
++      }
++    }
+     if(p.curated){row(dl,'Selection',p.basis);row(dl,'Mapped object',p.mapped_feature);}else if(!p.curated) row(dl, 'Mapped size', p.station_size);
+     if (p.station_size&&!p.curated) panel.append(textNode('p', 'Size follows mapped route importance, not passenger numbers.', 'small'));
+   } else {
+@@ -1156,7 +1167,7 @@
+   return JSON.stringify([identity, object ? null : feature.geometry.coordinates, names.length > 0]);
+ }
+ function showDepartures(panel, feature) {
+-  const p = feature.properties, [lon, lat] = feature.geometry.coordinates;
++  const p = feature.properties, [lon, lat] = stationInspectionPoint(feature);
+   const names = [displayName(p, settings.language), p.name, p.localized_name, p['name:en'], p.full_name].filter(Boolean);
+   const section = document.createElement('section'); section.className = 'departures';
+   section.append(textNode('h3', 'Departures'), textNode('p', 'Loading departures…', 'small'));
+@@ -1284,7 +1295,7 @@
+     features:sourceLayers.flatMap(sourceLayer=>map.querySourceFeatures('openmaptiles',{sourceLayer})
+       .map(f=>({id:f.id,properties:f.properties,geometry:f.geometry,sourceLayer}))),
+   };
+-  const nearby=nearbyTransport(currentFeature.geometry.coordinates,context.features,500,zoom);
++  const nearby=nearbyTransport(stationInspectionPoint(currentFeature),context.features,500,zoom);
+   if (!nearby.length) {
+     const messages={
+       inactive:'Nearby transport data is not loaded in this view.',

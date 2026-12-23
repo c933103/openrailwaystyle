@@ -1,0 +1,349 @@
+[
+  {
+    "stem": "chromium-webgl-tavan-7-legacy",
+    "queryErrorPx": 0.019174198675899604,
+    "coverage": [
+      "node-1317293828",
+      "node-10073768618"
+    ],
+    "physicalBundles": 1,
+    "requests": 10,
+    "pixelsNote": "Two stations overlap at this regional zoom; individual pixel centroids not assessed."
+  },
+  {
+    "stem": "chromium-webgl-tavan-7-candidate",
+    "queryErrorPx": 0.019174198675899604,
+    "coverage": [
+      "node-1317293828",
+      "node-10073768618"
+    ],
+    "physicalBundles": 1,
+    "requests": 10,
+    "pixelsNote": "Two stations overlap at this regional zoom; individual pixel centroids not assessed."
+  },
+  {
+    "stem": "chromium-webgl-tavan-11.9-legacy",
+    "queryErrorPx": 0.5724851183295087,
+    "coverage": [
+      "node-1317293828",
+      "node-10073768618"
+    ],
+    "physicalBundles": 1,
+    "requests": 5,
+    "pixels": 61,
+    "pixelCenter": [
+      320.5,
+      239.9262295081967
+    ],
+    "pixelErrorPx": 0.5054127871775487,
+    "localRasterLineDistancePx": 0.11943906069476831
+  },
+  {
+    "stem": "chromium-webgl-tavan-11.9-candidate",
+    "queryErrorPx": 0.044917660337822504,
+    "coverage": [
+      "node-1317293828",
+      "node-10073768618"
+    ],
+    "physicalBundles": 1,
+    "requests": 6,
+    "pixels": 60,
+    "pixelCenter": [
+      320.0,
+      240.0
+    ],
+    "pixelErrorPx": 1.241744485014351e-10,
+    "localRasterLineDistancePx": 0.03301017162572553
+  },
+  {
+    "stem": "chromium-webgl-tolgoit-11.9-legacy",
+    "queryErrorPx": 1.5737682864193316,
+    "coverage": [
+      "node-1317293828",
+      "node-10073768618"
+    ],
+    "physicalBundles": 1,
+    "requests": 3,
+    "pixels": 58,
+    "pixelCenter": [
+      321.0,
+      238.63793103448276
+    ],
+    "pixelErrorPx": 1.6897431363283695,
+    "localRasterLineDistancePx": 0.8016702047770194
+  },
+  {
+    "stem": "chromium-webgl-tolgoit-11.9-candidate",
+    "queryErrorPx": 0.05311295985238806,
+    "coverage": [
+      "node-1317293828",
+      "node-10073768618"
+    ],
+    "physicalBundles": 1,
+    "requests": 4,
+    "pixels": 60,
+    "pixelCenter": [
+      320.0,
+      240.0
+    ],
+    "pixelErrorPx": 2.0691004465334117e-11,
+    "localRasterLineDistancePx": 0.032219089476347364,
+    "returnBytesIdentical": true,
+    "returnNewBundles": 0
+  },
+  {
+    "stem": "chromium-webgl-edge-11.9-candidate",
+    "queryErrorPx": 0.024633816349359954,
+    "coverage": [
+      "node-201",
+      "node-200"
+    ],
+    "physicalBundles": 1,
+    "requests": 4,
+    "pixels": 60,
+    "pixelCenter": [
+      320.0,
+      240.0
+    ],
+    "pixelErrorPx": 1.6555645743210334e-10
+  },
+  {
+    "stem": "chromium-webgl-edge-11.9-stale",
+    "queryErrorPx": 0.024633816373638432,
+    "coverage": [
+      "node-200"
+    ],
+    "physicalBundles": 1,
+    "requests": 4,
+    "pixels": 60,
+    "pixelCenter": [
+      320.0,
+      240.0
+    ],
+    "pixelErrorPx": 1.8512952290327824e-10
+  },
+  {
+    "stem": "chromium-canvas-tavan-7-legacy",
+    "queryErrorPx": 0.01917419867900587,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 12,
+    "pixelsNote": "Two stations overlap at this regional zoom; individual pixel centroids not assessed."
+  },
+  {
+    "stem": "chromium-canvas-tavan-7-candidate",
+    "queryErrorPx": 0.01917419867900587,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 12,
+    "pixelsNote": "Two stations overlap at this regional zoom; individual pixel centroids not assessed."
+  },
+  {
+    "stem": "chromium-canvas-tavan-11.9-legacy",
+    "queryErrorPx": 0.5724851185207035,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 6,
+    "pixels": 70,
+    "pixelCenter": [
+      320.6,
+      239.9142857142857
+    ],
+    "pixelErrorPx": 0.6060915267313495,
+    "localRasterLineDistancePx": 0.13609790619940784
+  },
+  {
+    "stem": "chromium-canvas-tavan-11.9-candidate",
+    "queryErrorPx": 0.044917660103980725,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 8,
+    "pixels": 75,
+    "pixelCenter": [
+      319.94,
+      239.98
+    ],
+    "pixelErrorPx": 0.06324555320337298,
+    "localRasterLineDistancePx": 0.008097909544122487
+  },
+  {
+    "stem": "chromium-canvas-tolgoit-11.9-legacy",
+    "queryErrorPx": 1.5737682867223084,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 3,
+    "pixels": 72,
+    "pixelCenter": [
+      320.94444444444446,
+      238.79166666666666
+    ],
+    "pixelErrorPx": 1.5336377515849258,
+    "localRasterLineDistancePx": 0.6891366806913863
+  },
+  {
+    "stem": "chromium-canvas-tolgoit-11.9-candidate",
+    "queryErrorPx": 0.05311296009441662,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 4,
+    "pixels": 75,
+    "pixelCenter": [
+      320.02,
+      239.94
+    ],
+    "pixelErrorPx": 0.06324555320336399,
+    "localRasterLineDistancePx": 0.07689264435485663,
+    "returnBytesIdentical": true,
+    "returnNewBundles": 0
+  },
+  {
+    "stem": "chromium-canvas-edge-11.9-candidate",
+    "queryErrorPx": 0.02463381644258315,
+    "coverage": [
+      "node-200",
+      "node-201"
+    ],
+    "physicalBundles": 1,
+    "requests": 4,
+    "pixels": 73,
+    "pixelCenter": [
+      319.97945205479454,
+      240.06164383561645
+    ],
+    "pixelErrorPx": 0.06497830821768857
+  },
+  {
+    "stem": "chromium-canvas-edge-11.9-stale",
+    "queryErrorPx": 0.024633816422030004,
+    "coverage": [
+      "node-200"
+    ],
+    "physicalBundles": 1,
+    "requests": 4,
+    "pixels": 74,
+    "pixelCenter": [
+      320.0405405405405,
+      240.0810810810811
+    ],
+    "pixelErrorPx": 0.09065140450754958
+  },
+  {
+    "stem": "firefox-canvas-tavan-11.9-legacy",
+    "queryErrorPx": 0.5724851185207035,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 6,
+    "pixels": 74,
+    "pixelCenter": [
+      320.5,
+      240.0
+    ],
+    "pixelErrorPx": 0.5,
+    "localRasterLineDistancePx": 0.1862000180905695
+  },
+  {
+    "stem": "firefox-canvas-tavan-11.9-candidate",
+    "queryErrorPx": 0.044917660103980725,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 8,
+    "pixels": 76,
+    "pixelCenter": [
+      320.0,
+      240.0
+    ],
+    "pixelErrorPx": 0.0,
+    "localRasterLineDistancePx": 0.02967935963907559
+  },
+  {
+    "stem": "firefox-canvas-tolgoit-11.9-legacy",
+    "queryErrorPx": 1.5737682867223084,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 3,
+    "pixels": 76,
+    "pixelCenter": [
+      321.0,
+      238.78947368421052
+    ],
+    "pixelErrorPx": 1.5701509358080359,
+    "localRasterLineDistancePx": 0.6661988214084663
+  },
+  {
+    "stem": "firefox-canvas-tolgoit-11.9-candidate",
+    "queryErrorPx": 0.05311296009441662,
+    "coverage": [
+      "node-10073768618",
+      "node-1317293828"
+    ],
+    "physicalBundles": 1,
+    "requests": 4,
+    "pixels": 76,
+    "pixelCenter": [
+      320.0,
+      240.0
+    ],
+    "pixelErrorPx": 0.0,
+    "localRasterLineDistancePx": 0.032219089476347364,
+    "returnBytesIdentical": true,
+    "returnNewBundles": 0
+  },
+  {
+    "stem": "firefox-canvas-edge-11.9-candidate",
+    "queryErrorPx": 0.02463381644258315,
+    "coverage": [
+      "node-200",
+      "node-201"
+    ],
+    "physicalBundles": 1,
+    "requests": 4,
+    "pixels": 76,
+    "pixelCenter": [
+      320.0,
+      240.0
+    ],
+    "pixelErrorPx": 2.172081052633265e-10
+  },
+  {
+    "stem": "firefox-canvas-edge-11.9-stale",
+    "queryErrorPx": 0.024633816422030004,
+    "coverage": [
+      "node-200"
+    ],
+    "physicalBundles": 1,
+    "requests": 4,
+    "pixels": 76,
+    "pixelCenter": [
+      320.0,
+      240.0
+    ],
+    "pixelErrorPx": 1.0863092640739745e-10
+  }
+]

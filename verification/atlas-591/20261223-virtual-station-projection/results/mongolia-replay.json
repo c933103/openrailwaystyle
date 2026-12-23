@@ -1,0 +1,30 @@
+{
+  "inputSha256": "c158564902f566b6dbd0b2fe60ca87387db84be6adb9a30933357c4d353786d6",
+  "legacy": {
+    "bundles": 1,
+    "tiles": 34,
+    "compressedBytes": 11878,
+    "stationRecords": 122
+  },
+  "dual": {
+    "bundles": 1,
+    "tiles": 34,
+    "compressedBytes": 13411,
+    "stationRecords": 122
+  },
+  "anchors": 7,
+  "modes": [
+    {
+      "mode": "fresh-visual",
+      "seen": 122,
+      "maxAnchoredPixelErrorAt11_9": 0.06653113618981109,
+      "parentReads": 26
+    },
+    {
+      "mode": "stale-canonical",
+      "seen": 122,
+      "maxAnchoredPixelErrorAt11_9": 0.06447117105084404,
+      "parentReads": 26
+    }
+  ]
+}
