@@ -1,0 +1,17 @@
+✔ ordinary order and count stay byte-equivalent to the previous nested cases (3.337574ms)
+✔ cold, transition and prefix end at the same exact failed row with distinct histories (1.206841ms)
+✔ replay is not specific to a single device, place or projection (0.259205ms)
+✔ unsafe/non-matching replay input rejects rather than widening the scope (0.415196ms)
+✔ diagnostics cannot overwrite original report or publish acceptance (0.7818ms)
+✔ actual supervisor preserves original failed status after bounded diagnostics (292.555811ms)
+✔ successful acceptance, absent fresh failure, and primary signal retain honest status (463.882128ms)
+✔ supervisor runs only on local published PR acceptance, never recursively or for replay (0.543947ms)
+✔ all three replay subprocesses have finite deadlines and primary failure survives replay timeouts (67.428267ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 945.079069

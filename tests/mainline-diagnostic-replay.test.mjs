@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,mkdtempSync,writeFileSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {spawnSync} from 'node:child_process';
+import {shouldSupervise,superviseAcceptance} from '../scripts/mainline-acceptance-supervisor.mjs';
 import {diagnosticReplay,referenceCases} from '../scripts/mainline-diagnostic-replay.mjs';
 
 const profiles=[{name:'desktop'},{name:'android'},{name:'safari'}];
@@ -49,30 +49,54 @@ test('diagnostics cannot overwrite original report or publish acceptance',()=>{
  assert.match(source,/if\(replay\)\{[\s\S]*?diagnostic-result\.json[\s\S]*?\} else \{[\s\S]*?browser-review\/mainline-reference\.json/);
  assert.ok(source.indexOf('Diagnostic replay requires the local')<source.indexOf('const style=published?'));
 });
-function verifyWorkflow(event,firstCode){
+function verifySupervisor(firstCode,{failure=true,stale=false,signal=false,deadline=false}={}){
  const root=mkdtempSync(join(tmpdir(),'atlas-replay-gate-'));
- mkdirSync(join(root,'browser-review'));mkdirSync(join(root,'bin'));
- writeFileSync(join(root,'browser-review','mainline-failure.json'),'{}');
- const wf=readFileSync(new URL('../.github/workflows/mainline-reference.yml',import.meta.url),'utf8');
- const block=wf.slice(wf.indexOf('          if node scripts/check-mainline-reference-browser.mjs --published; then'),
-  wf.indexOf('          node scripts/verify-mainline-snapshot.mjs mainline-output --require-browser-acceptance',wf.indexOf('          if node scripts/check-mainline-reference-browser.mjs --published; then')));
- assert.match(block,/exit "\$rc"/);
- writeFileSync(join(root,'bin','node'),`#!/bin/bash\nprintf '%s\\n' "$*" >> "$TRACE"\nif [[ "$*" == *diagnostic-replay=transition* ]]; then exit 9; fi\nif [[ "$*" == *diagnostic-replay=* ]]; then exit 0; fi\nif [[ "$*" == *check-mainline-reference-browser* ]]; then exit "$FIRST"; fi\nexit 0\n`,{mode:0o755});
- const run=spawnSync('bash',['-ec',block],{cwd:root,env:{...process.env,PATH:join(root,'bin')+':'+process.env.PATH,
-  TRACE:join(root,'trace'),FIRST:String(firstCode),GITHUB_EVENT_NAME:event}});
+ mkdirSync(join(root,'browser-review'));
+ if(stale)writeFileSync(join(root,'browser-review','mainline-failure.json'),'stale');
+ const fixture=join(root,'fixture.mjs');
+ writeFileSync(fixture,String.raw`import {appendFileSync,writeFileSync} from 'node:fs';
+ const mode=process.argv.find(x=>x.startsWith('--diagnostic-replay='));
+ appendFileSync('trace', (mode||'--published')+'\n');
+ if(mode)process.exit(mode.endsWith('transition')?9:0);
+ if(process.env.FAKE_FAILURE==='true')writeFileSync('browser-review/mainline-failure.json','{}');
+ if(process.env.FAKE_SIGNAL==='true')process.kill(process.pid,'SIGTERM');
+ process.exit(Number(process.env.FIRST));
+ `);
+ let path=process.env.PATH;
+ if(deadline){
+  mkdirSync(join(root,'bin'));
+  writeFileSync(join(root,'bin','timeout'),String.raw`#!/bin/sh
+printf '%s %s %s
+' "$1" "$2" "$5" >> timeout-trace
+exit 124
+`,{mode:0o755});
+  path=join(root,'bin')+':'+path;
+ }
+ const rc=superviseAcceptance({script:fixture,args:['--published'],cwd:root,env:{...process.env,PATH:path,FIRST:String(firstCode),FAKE_FAILURE:String(failure),FAKE_SIGNAL:String(signal)}});
  const trace=readFileSync(join(root,'trace'),'utf8').trim().split('\n');
- return {run,trace,root};
+ return {rc,trace,root};
 }
-test('actual workflow shell keeps original failed status after all three bounded diagnostics',()=>{
- const {run,trace,root}=verifyWorkflow('pull_request',17);
- assert.equal(run.status,17);
- assert.deepEqual(trace.map(s=>s.split(' ').at(-1)),['--published','--diagnostic-replay=cold','--diagnostic-replay=transition','--diagnostic-replay=prefix']);
+test('actual supervisor preserves original failed status after bounded diagnostics',()=>{
+ const {rc,trace,root}=verifySupervisor(17);
+ assert.equal(rc,17);
+ assert.deepEqual(trace,['--published','--diagnostic-replay=cold','--diagnostic-replay=transition','--diagnostic-replay=prefix']);
  assert.equal(readFileSync(join(root,'browser-review','diagnostic-replay','status.txt'),'utf8'),'cold 0\ntransition 9\nprefix 0\n');
- assert.ok(!trace.some(s=>s.includes('record-mainline-acceptance')));
 });
-test('successful original acceptance and non-PR failures retain ordinary behavior',()=>{
- let r=verifyWorkflow('pull_request',0);
- assert.equal(r.run.status,0);
- assert.equal(r.trace.length,2);assert.match(r.trace[1],/record-mainline-acceptance/);
- r=verifyWorkflow('push',17);assert.equal(r.run.status,17);assert.equal(r.trace.length,1);
+test('successful acceptance, absent fresh failure, and primary signal retain honest status',()=>{
+ let r=verifySupervisor(0);assert.equal(r.rc,0);assert.deepEqual(r.trace,['--published']);
+ r=verifySupervisor(17,{failure:false,stale:true});assert.equal(r.rc,17);assert.deepEqual(r.trace,['--published']);
+ r=verifySupervisor(17,{signal:true});assert.equal(r.rc,143);assert.equal(r.trace.length,4);
+});
+test('supervisor runs only on local published PR acceptance, never recursively or for replay',()=>{
+ const opts={published:true,replay:false,base:'http://127.0.0.1:4173/',env:{GITHUB_EVENT_NAME:'pull_request'}};
+ assert.equal(shouldSupervise(opts),true);
+ for(const patch of [{published:false},{replay:true},{base:'https://example.org/'},{env:{GITHUB_EVENT_NAME:'push'}},{env:{GITHUB_EVENT_NAME:'pull_request',MAINLINE_ACCEPTANCE_CHILD:'1'}}])assert.equal(shouldSupervise({...opts,...patch}),false);
+ const wf=readFileSync(new URL('../.github/workflows/mainline-reference.yml',import.meta.url),'utf8');
+ assert.match(wf,/node scripts\/check-mainline-reference-browser.mjs --published\n          node scripts\/record-mainline-acceptance.mjs/);
+});
+
+test('all three replay subprocesses have finite deadlines and primary failure survives replay timeouts',()=>{
+ const r=verifySupervisor(17,{deadline:true});assert.equal(r.rc,17);
+ assert.equal(readFileSync(join(r.root,'browser-review','diagnostic-replay','status.txt'),'utf8'),'cold 124\ntransition 124\nprefix 124\n');
+ assert.deepEqual(readFileSync(join(r.root,'timeout-trace'),'utf8').trim().split('\n'),Array(3).fill('--kill-after=5s 180s --published'));
 });
