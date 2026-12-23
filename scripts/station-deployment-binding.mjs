@@ -66,7 +66,8 @@ export function bindReceipt(publication,artifacts,receiptBytes){
   assert.equal(r.readback?.current,r.current.manifestSHA256);
   assert.equal(r.readback?.previous,r.previous?.manifestSHA256??null);
   const union=new Set([...r.current.files,...(r.previous?.files??[])].map(e=>e.path));
-  assert.equal(r.readback?.verifiedPaths,union.size+1);
+  assert.equal(r.readback?.verifiedPaths,union.size+1+(r.current.disabled?1:0));
+  if(r.current.disabled)assert.equal(r.readback.fallbackIndexVerified,true);
   assert.equal(r.readback.exactFile+r.readback.decodedTransport,union.size);
   return r;
 }

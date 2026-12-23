@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir,copyFile,lstat} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {generation,retain} from './station-generation.mjs';
+import {generation,retain,verifyMissingStationIndex} from './station-generation.mjs';
 import {stageIdentity} from './station-stage.mjs';
 import {verifyServed} from './station-readback.mjs';
 import {bindReceipt,latestPublication,requireLegacyBootstrap,verifiedReceiptName} from './station-deployment-binding.mjs';
@@ -19,6 +19,7 @@ export async function qualifyStationSite(siteRoot){
  const root=join(siteRoot,station);
  const bytes=await readFile(join(root,'manifest.json')),m=JSON.parse(bytes);
  const current=Object.hasOwn(m,'memberIdentity')?await generation(root,bytes):(await stageIdentity(root)).receipt;
+ await verifyMissingStationIndex(root,current);
  const size=await measureSite(siteRoot);
  assert(siteSizeVerdict(size.total)!=='fail','Qualified station site exceeds budget');
  return current;
@@ -29,6 +30,7 @@ export async function qualifyStationSite(siteRoot){
 export async function prepareStationPublication({siteRoot,runs,readJobs,excludeRun,excludeAttempt,fetchArtifact,fetchRecovery,verifyPublication,legacyProof,allowedLegacyWorkflowBlobs,recoveryBaseURL,recoveryFetcher,limitBytes=LIMIT_BYTES}){
  const root=join(siteRoot,station),currentBytes=await readFile(join(root,'manifest.json'));
  const current=await generation(root,currentBytes);
+ await verifyMissingStationIndex(root,current);
  const publication=await latestPublication(runs,readJobs,{excludeRun,excludeAttempt});
  assert(publication,'No actual previous publication found; bootstrap must be explicitly reviewed');
  if(verifyPublication)await verifyPublication(publication);
@@ -64,6 +66,7 @@ export async function prepareStationPublication({siteRoot,runs,readJobs,excludeR
 export async function certifyStationPublication({siteRoot,baseURL,prepared,publication,archiveRoot,fetcher=fetch,attempts=1}){
  const root=join(siteRoot,station),manifest=await readFile(join(root,'manifest.json'));
  const current=await generation(root,manifest);
+ await verifyMissingStationIndex(root,current);
  assert.deepEqual(current,prepared.current,'Staged snapshot changed after preparation');
  const readback=await verifyServed(baseURL,{current,previous:prepared.previous,fetcher,attempts});
  const receipt={schema:1,publication,current,previous:prepared.previous,readback};

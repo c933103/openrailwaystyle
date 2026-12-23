@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {validWorldStationSnapshot} from '../styles/station-world.mjs';
+import {isMissingStationSnapshot} from './station-generation.mjs';
 import {validateATB1} from './station-stage.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const MiB=1024**2;
@@ -23,17 +24,18 @@ export async function verifyLegacyStation({root,publication,workflowBlob,allowed
  const manifest=await read(root,'manifest.json',65536,fetcher),index=await read(root,'index.json',65536,fetcher);
  const m=JSON.parse(manifest),i=JSON.parse(index);
  assert(!Object.hasOwn(m,'memberIdentity'),'Live site already uses immutable station identities; never bootstrap');
- assert(validWorldStationSnapshot(m,i),'Invalid legacy station snapshot');
+ const disabled=isMissingStationSnapshot(m,i);
+ assert(disabled||validWorldStationSnapshot(m,i),'Invalid legacy station snapshot');
  let tiles=0;const members={};
- for(const k of i.bundles){
+ for(const k of disabled?[]:i.bundles){
   const bytes=await read(root,'3/'+k+'.bundle.gz',128*MiB,fetcher);
   const decoded=bytes[0]===31&&bytes[1]===139?gunzipSync(bytes,{maxOutputLength:128*MiB}):bytes;
   tiles+=validateATB1(decoded,k);members[k]=sha(decoded);
  }
- assert.equal(tiles,m.tiles);
+ if(!disabled)assert.equal(tiles,m.tiles);
  // Reject inconsistent metadata if a mutable branch switched during readback.
  assert.deepEqual(await read(root,'manifest.json',65536,fetcher),manifest);
  assert.deepEqual(await read(root,'index.json',65536,fetcher),index);
  return {kind:'verified-pre-feature-workflow-and-live-legacy-readback',publication:{runId:publication.runId,attempt:publication.attempt,head:publication.head},workflowBlob,
-  manifestSHA256:sha(manifest),indexSHA256:sha(index),allMembersVerified:true,tiles,members};
+  manifestSHA256:sha(manifest),indexSHA256:sha(index),allMembersVerified:true,tiles,members,...(disabled?{disabled:true}:{})};
 }

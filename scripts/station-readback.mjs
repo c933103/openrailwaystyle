@@ -24,7 +24,9 @@ export async function verifyServed(root,{current,previous,fetcher=fetch,attempts
   };
   assert.match(current.manifestSHA256,hex);
   const manifest=()=>req('manifest.json',65536,bytes=>assert.equal(sha(bytes),current.manifestSHA256,'Served current manifest mismatch'));
+  const fallbackIndex=()=>req('index.json',65536,bytes=>assert.equal(sha(bytes),current.indexSHA256,'Served fallback index mismatch'));
   await manifest();
+  if(current.disabled)await fallbackIndex();
   const files=new Map();
   for(const r of [current,previous].filter(Boolean))for(const e of r.files){
     assert.match(e.path,allowed);assert.match(e.sha256,hex);if(e.decodedSHA256)assert.match(e.decodedSHA256,hex);
@@ -44,6 +46,7 @@ export async function verifyServed(root,{current,previous,fetcher=fetch,attempts
     });modes[mode]++;
   }
   // Any concurrent publication/CDN generation change must be detected.
+  if(current.disabled)await fallbackIndex();
   await manifest();
-  return {current:current.manifestSHA256,previous:previous?.manifestSHA256??null,verifiedPaths:files.size+1,...modes};
+  return {current:current.manifestSHA256,previous:previous?.manifestSHA256??null,verifiedPaths:files.size+1+(current.disabled?1:0),...modes,...(current.disabled?{fallbackIndexVerified:true}:{})};
 }

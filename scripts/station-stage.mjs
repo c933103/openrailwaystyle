@@ -6,7 +6,7 @@ import {join,dirname} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {validWorldStationSnapshot} from '../styles/station-world.mjs';
-import {generation} from './station-generation.mjs';
+import {generation,isMissingStationSnapshot} from './station-generation.mjs';
 const sha = b=>createHash('sha256').update(b).digest('hex');
 const MiB=1024*1024;
 async function bounded(root,rel,limit) {
@@ -54,17 +54,18 @@ async function immutableWrite(root,rel,bytes) {
 export async function stageIdentity(root){
   const manifestBytes=await bounded(root,'manifest.json',65536),indexBytes=await bounded(root,'index.json',65536);
   const manifest=JSON.parse(manifestBytes),index=JSON.parse(indexBytes);
-  assert(validWorldStationSnapshot(manifest,index),'Incomplete or invalid station snapshot');
+  const disabled=isMissingStationSnapshot(manifest,index);
+  assert(disabled||validWorldStationSnapshot(manifest,index),'Incomplete or invalid station snapshot');
   // Do not rewrite a future schema into an older one.
   assert(!Object.hasOwn(manifest,'memberIdentity'),'Identity already present; use generation verification instead');
   const sha256Atb1={},members=[];let tiles=0,encoded=0;
-  for(const k of index.bundles){
+  for(const k of disabled?[]:index.bundles){
     const rel='3/'+k+'.bundle.gz',b=await bounded(root,rel,20*MiB);
     const decoded=gunzipSync(b,{maxOutputLength:128*MiB});
     tiles+=validateATB1(decoded,k);encoded+=b.length;
     const digest=sha(decoded);sha256Atb1[k]=digest;members.push({rel:'members/'+digest+'/'+rel,source:rel,digest,encodedDigest:sha(b),bytes:b.length});
   }
-  assert.equal(tiles,manifest.tiles,'Manifest does not account for all tiles');
+  if(!disabled)assert.equal(tiles,manifest.tiles,'Manifest does not account for all tiles');
   assert(encoded<=300*MiB,'Station snapshot exceeds source budget');
   const sha256Index=sha(indexBytes),newManifest=Buffer.from(JSON.stringify({...manifest,memberIdentity:{version:1,sha256Index,sha256Atb1}})+'\n');
   assert(newManifest.length<=65536);
