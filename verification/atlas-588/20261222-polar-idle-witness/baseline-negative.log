@@ -1,1 +1,0 @@
-Exact original timeout gives only generic error, no phase/source/draw evidence; idle listener persists and calls GL finish on late event. No actual renderer reproduced here.
