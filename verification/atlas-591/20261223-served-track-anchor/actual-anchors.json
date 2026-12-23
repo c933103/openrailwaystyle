@@ -1,0 +1,64 @@
+[
+  {
+    "name": "tavan",
+    "source": {
+      "id": "node-10073768618",
+      "lon": 106.8165303,
+      "lat": 47.9090061,
+      "version": 3
+    },
+    "state": "verified",
+    "reason": "explicit-stop-area-node-on-rail",
+    "anchor": {
+      "id": "node-10073768619",
+      "version": 4,
+      "lon": 106.8165307,
+      "lat": 47.9089875,
+      "areas": [
+        {
+          "id": "relation-14655401",
+          "version": 1
+        }
+      ],
+      "tracks": [
+        {
+          "id": "way-591658179",
+          "version": 12,
+          "service": "siding"
+        }
+      ],
+      "snapshotId": "osm-bounded-api-20261223"
+    }
+  },
+  {
+    "name": "tolgoit",
+    "source": {
+      "id": "node-1317293828",
+      "lon": 106.7785743,
+      "lat": 47.908567,
+      "version": 10
+    },
+    "state": "verified",
+    "reason": "explicit-stop-area-node-on-rail",
+    "anchor": {
+      "id": "node-10073768626",
+      "version": 4,
+      "lon": 106.7786253,
+      "lat": 47.9084139,
+      "areas": [
+        {
+          "id": "relation-14655668",
+          "version": 1
+        }
+      ],
+      "tracks": [
+        {
+          "id": "way-1446927311",
+          "version": 1,
+          "service": "siding"
+        }
+      ],
+      "snapshotId": "osm-bounded-api-20261223"
+    }
+  }
+]

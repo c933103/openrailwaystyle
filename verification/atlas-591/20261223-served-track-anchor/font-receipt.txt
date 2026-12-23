@@ -1,0 +1,1 @@
+601afb9f08fbbc39f0cf72cb7e11079ada6fa3feed1fadca8e6e5095e7957687  /usr/share/fonts/truetype/noto/NotoSansMongolian-Regular.ttf
