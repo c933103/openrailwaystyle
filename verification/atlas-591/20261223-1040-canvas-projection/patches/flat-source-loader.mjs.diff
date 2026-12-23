@@ -1,0 +1,15 @@
+--- a/site/flat-source-loader.mjs
++++ b/site/flat-source-loader.mjs
+@@ -124,10 +124,10 @@
+       selected.tiles = selected.tiles.map(t => absoluteTemplate(t,source.tiles != null ? styleBase : metadata.url));
+       return selected;
+     },
+-    async load(source, tile, {controller, pixelRatio, rasterCredit}) {
++    async load(source, tile, {controller, pixelRatio, rasterCredit,retainRaw=false}) {
+       const url=flatTileURL(source,tile,{pixelRatio});
+       const {data,atlasCoverage} = await request(url,'arrayBuffer',controller);
+-      if (source.type === 'vector') return {vector:flatVectorTile(data,decodedLayers),
++      if (source.type === 'vector') return {vector:flatVectorTile(data,decodedLayers),...(retainRaw?{rawBytes:data}:{}),
+         ...(atlasCoverage&&{atlasCoverage})};
+       const credit=rasterCredit?.(url,tile);
+       const image = await decodeBitmap(data,controller.signal);

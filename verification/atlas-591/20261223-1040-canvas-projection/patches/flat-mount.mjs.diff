@@ -1,0 +1,48 @@
+--- a/site/flat-mount.mjs
++++ b/site/flat-mount.mjs
+@@ -27,7 +27,7 @@
+   (['fill','line','circle'].includes(layer.type) && layer['source-layer'] != null &&
+     layer.paint?.['fill-pattern'] == null && layer.paint?.['line-pattern'] == null);
+ 
+-export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
++export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[],stationProjection}) {
+   const document = mount.ownerDocument, window = document.defaultView;
+   const canvas = document.createElement('canvas');
+   canvas.className = 'atlas-flat-preview';
+@@ -108,7 +108,7 @@
+   const queue = createFlatTileRequests({
+     isAuxiliary:isDeferredFlatTileSource,
+     async load({source,revision,canonical,controller}) {
+-      if (revision.type!=='raster-dem') return loader.load(revision,canonical,{pixelRatio,controller,rasterCredit:imageryCredit});
++      if (revision.type!=='raster-dem') return loader.load(revision,canonical,{pixelRatio,controller,rasterCredit:imageryCredit,retainRaw:source==='stations'&&canonical.z>=12&&Boolean(stationProjection)});
+       const paint=reliefBySource.get(source);
+       if (!paint || !readDem) throw new Error('Canvas elevation reader is not available');
+       const heights=await readDem(canonical,controller);
+@@ -244,6 +244,14 @@
+       : curatedSelected ? curatedFallback(camera):[];
+     if(curated.length)tiles.frame.set('stationMajor',curated);
+     if(overview && layers.some(layer=>layer.source==='stationMajor'&&layer.type==='symbol'))onCuratedOverview?.(camera);
++    // Replace a complete current station cohort atomically; both paint and
++    // inspection below consume the same frame. The original queue never
++    // loses raw ownership when a projection generation is retired.
++    if(stationProjection){
++      const entries=tiles.frame.get('stations')??[];
++      const projected=stationProjection.frame({camera,plan:plans.get('stations'),entries,failed:tiles.errors.has('stations')||errors.has('stations'),changed:schedule});
++      if(tiles.frame.has('stations'))tiles.frame.set('stations',projected);
++    }
+     visibleFrame=tiles.frame;
+     // Compute labels for the current zoom before painting local sources, so a
+     // cached length cannot flash in a frame below its display threshold.
+@@ -566,10 +574,10 @@
+     lifetime.abort(); observer.disconnect();clearWake();
+     if(frame) window.cancelAnimationFrame(frame);
+     for(const entry of metadata.values()) entry.controller.abort();
+-    queue.close();canvas.remove();boxOverlay.remove();
++    stationProjection?.close();queue.close();canvas.remove();boxOverlay.remove();
+   };
+   window.addEventListener('blur',()=>{clearWheelMotion();cancelBoxZoom();cancelMouseRotation();keyboardPan.stop();},{signal});
+-  window.addEventListener('online',()=>recover(true),{signal});
++  window.addEventListener('online',()=>{stationProjection?.retry();recover(true);},{signal});
+   window.addEventListener('offline',clearWake,{signal});
+   document.addEventListener('visibilitychange',()=>recover(false),{signal});
+   window.addEventListener('pageshow',event=>{if(event.persisted)recover(false);},{signal});
