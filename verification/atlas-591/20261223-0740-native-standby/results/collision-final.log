@@ -1,0 +1,12 @@
+baseline initial 75 promoted 78 target [ 'station-detail-normal-names', 'station-stations-dots' ]
+gate initial 75 promoted 78 target [ 'station-detail-normal-names', 'station-stations-dots' ]
+no-gate initial 75 promoted 60 target [ 'station-detail-normal-names', 'station-stations-dots' ]
+gate lost vs single source [] gained []
+no-gate lost vs single source [
+  '-16/-48', '-16/-64', '-32/-48',
+  '-32/-64', '0/-48',   '0/-64',
+  '16/-48',  '16/-64',  '32/-48',
+  '32/-64',  '48/-48',  '48/-64',
+  '64/-48',  '64/-64',  '80/-48',
+  '80/-64',  '96/-48',  '96/-64'
+] gained []

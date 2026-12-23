@@ -1,0 +1,1 @@
+CASE {"scenario":"pan-during-promotion","rep":0,"stages":{"initial":{"phase":"raw","frames":5,"idle":1,"native":[16,16],"labels":1},"away":{"phase":"raw","frames":8,"idle":2,"native":[16,16,16,16],"labels":0},"back":{"phase":"raw","frames":10,"idle":3,"native":[16,16],"labels":1},"promoted":{"phase":"joined","frames":15,"idle":4,"native":[16,16],"labels":1}},"transitionFrames":0}
