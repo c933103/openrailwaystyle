@@ -8,7 +8,7 @@ import {MAPLIBRE_BACKPORT,MAPLIBRE_MONGOLIAN_EDITS,MAPLIBRE_SYMBOL_FADE_RELEASE_
 import {verifyMapLibreBackportSource} from '../scripts/maplibre-backport.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
 import {buildAtlas5Text} from './fixtures/atlas5-maplibre.mjs';
-import {restoreAtlas7} from './fixtures/maplibre-historical.mjs';
+import {restoreAtlas7,restoreAtlas10,restoreOwnershipOnly} from './fixtures/maplibre-historical.mjs';
 
 const root = new URL('../node_modules/maplibre-gl/', import.meta.url);
 const original = await readFile(new URL('dist/maplibre-gl.js', root));
@@ -64,7 +64,7 @@ test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian an
     const matches=[...text.matchAll(/_parseWorkerTile\(t,i,s\)\{return e\._\(this,void 0,void 0,\(function\*\(\)\{[\s\S]*?return r\}\)\)\}/g)].filter(match=>match[0].includes('encoding:"mvt"'));
     assert.equal(matches.length,1);return matches[0][0];
   };
-  const fixedMethod=workerMethod(Buffer.from(patched).toString('utf8'));
+  const fixedMethod=workerMethod(restoreOwnershipOnly(patched).toString('utf8'));
   assert.notEqual(workerMethod(expected),fixedMethod);
   expected=expected.replace(workerMethod(expected),fixedMethod);
   for(const [editOriginal,editReplacement] of MAPLIBRE_MONGOLIAN_EDITS)expected=expected.replace(editOriginal,editReplacement);
@@ -103,7 +103,7 @@ test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian an
 test('the exact prior atlas.3 cache is upgraded to the same current distribution',async()=>{
   // atlas.3 = upstream + the attribution and worker repairs + the
   // atlas.3 Mongolian span and hooks (see fixtures/atlas3-maplibre.mjs).
-  const previous=Buffer.from(buildAtlas3Text(original.toString('utf8'),Buffer.from(patched).toString('utf8')));
+  const previous=Buffer.from(buildAtlas3Text(original.toString('utf8'),restoreOwnershipOnly(patched).toString('utf8')));
   assert.equal(digest(previous),MAPLIBRE_BACKPORT.previousSha256);
   assert.deepEqual(Buffer.from(await backportMapLibre524(previous,webcrypto.subtle)),Buffer.from(patched));
   await assert.rejects(backportMapLibre524(Buffer.concat([previous,Buffer.from(' ')]),webcrypto.subtle),/Unexpected MapLibre input/);
@@ -224,4 +224,36 @@ test('globe inverse angle keeps finite valid directions, including rounded paral
     assert.equal(next(...z),old(...z));
   assert.ok(Number.isNaN(next(0,0,1,5)));
   assert.deepEqual(Buffer.from(await backportMapLibre524(atlas7,webcrypto.subtle)),patched);
+});
+
+test('upgrades the exact atlas.10 bytes; rejects a modified prior renderer',async()=>{
+  const prior=restoreAtlas10(patched);
+  assert.equal(digest(prior),MAPLIBRE_BACKPORT.atlas10Sha256);
+  assert.deepEqual(Buffer.from(await backportMapLibre524(prior,webcrypto.subtle)),patched);
+  await assert.rejects(backportMapLibre524(Buffer.concat([prior,Buffer.from(' ')]),webcrypto.subtle),/Unexpected MapLibre input/);
+});
+
+test('bundled UTF-8 writer preserves every supplementary scalar and replacement behavior',()=>{
+  const writer=bytes=>{
+    // The function's single edit point bounds this extraction to the PBF writer,
+    // inside the actual built package, not a reimplementation of the algorithm.
+    const s=bytes.toString('utf8'), hit=s.indexOf('i-55296');
+    assert.ok(hit>=0);
+    const open=s.lastIndexOf('=function(',hit)+1, close=s.indexOf('return n}',hit);
+    assert.ok(open>0 && close>hit);
+    const fn=s.slice(open,close+'return n}'.length);
+    const write=Function('return ('+fn+')')();
+    return str=>{const out=new Uint8Array(str.length*3);return out.slice(0,write(out,str,0));};
+  };
+  const before=writer(restoreAtlas10(patched)), after=writer(patched), expected=new TextEncoder();
+  const first=String.fromCodePoint(0x2a700,0xe0100);
+  assert.notDeepEqual(before(first),expected.encode(first));
+  for(let start=0x10000;start<0x110000;start+=4096){
+    const s=String.fromCodePoint(...Array.from({length:4096},(_,i)=>start+i));
+    assert.deepEqual(after(s),expected.encode(s));
+  }
+  for(const s of ['\uD800','\uDC00','x\uD800y','\uD800\uD800','Á繁ᠮ','\uFFFD']){
+    assert.deepEqual(after(s),before(s),'unchanged handling of non-pair inputs');
+    if(s!=='\uD800\uD800')assert.deepEqual(after(s),expected.encode(s));
+  }
 });
