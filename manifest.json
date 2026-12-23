@@ -1,0 +1,360 @@
+{
+  "version": 2,
+  "built": "2026-12-23T13:07:06.835Z",
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "license": "ODbL-1.0",
+  "complete": true,
+  "format": "atlas-tile-bundle-1",
+  "minzoom": 10,
+  "maxzoom": 12,
+  "bundleZoom": 8,
+  "areas": 71619,
+  "counts": {
+    "archaeological_site": 64888,
+    "world_heritage": 2348,
+    "cultural_protected_area": 3218,
+    "historic_district": 810,
+    "battlefield": 355
+  },
+  "tiles": 144560,
+  "bundles": 3161,
+  "bytes": 12440922,
+  "coverage": [
+    {
+      "bbox": [
+        -90,
+        -180,
+        -45,
+        -135
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        -135,
+        -45,
+        -90
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        -90,
+        -45,
+        -45
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 9
+    },
+    {
+      "bbox": [
+        -90,
+        -45,
+        -45,
+        0
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        0,
+        -45,
+        45
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        45,
+        -45,
+        90
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 3
+    },
+    {
+      "bbox": [
+        -90,
+        90,
+        -45,
+        135
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 0
+    },
+    {
+      "bbox": [
+        -90,
+        135,
+        -45,
+        180
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 6
+    },
+    {
+      "bbox": [
+        -45,
+        -180,
+        0,
+        -135
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 36
+    },
+    {
+      "bbox": [
+        -45,
+        -135,
+        0,
+        -90
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 4
+    },
+    {
+      "bbox": [
+        -45,
+        -90,
+        0,
+        -45
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 1942
+    },
+    {
+      "bbox": [
+        -45,
+        -45,
+        0,
+        0
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 40
+    },
+    {
+      "bbox": [
+        -45,
+        0,
+        0,
+        45
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 55
+    },
+    {
+      "bbox": [
+        -45,
+        45,
+        0,
+        90
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 50
+    },
+    {
+      "bbox": [
+        -45,
+        90,
+        0,
+        135
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 246
+    },
+    {
+      "bbox": [
+        -45,
+        135,
+        0,
+        180
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 314
+    },
+    {
+      "bbox": [
+        0,
+        -180,
+        45,
+        -135
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 21
+    },
+    {
+      "bbox": [
+        0,
+        -135,
+        45,
+        -90
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 950
+    },
+    {
+      "bbox": [
+        0,
+        -90,
+        45,
+        -45
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 1175
+    },
+    {
+      "bbox": [
+        0,
+        -45,
+        45,
+        0
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 4025
+    },
+    {
+      "bbox": [
+        0,
+        0,
+        45,
+        45
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 13001
+    },
+    {
+      "bbox": [
+        0,
+        45,
+        45,
+        90
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 1551
+    },
+    {
+      "bbox": [
+        0,
+        90,
+        45,
+        135
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 2277
+    },
+    {
+      "bbox": [
+        0,
+        135,
+        45,
+        180
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 1106
+    },
+    {
+      "bbox": [
+        45,
+        -180,
+        90,
+        -135
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 22
+    },
+    {
+      "bbox": [
+        45,
+        -135,
+        90,
+        -90
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 196
+    },
+    {
+      "bbox": [
+        45,
+        -90,
+        90,
+        -45
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 47
+    },
+    {
+      "bbox": [
+        45,
+        -45,
+        90,
+        0
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 31539
+    },
+    {
+      "bbox": [
+        45,
+        0,
+        90,
+        45
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 12431
+    },
+    {
+      "bbox": [
+        45,
+        45,
+        90,
+        90
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 470
+    },
+    {
+      "bbox": [
+        45,
+        90,
+        90,
+        135
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 98
+    },
+    {
+      "bbox": [
+        45,
+        135,
+        90,
+        180
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 18
+    }
+  ],
+  "downloadedBytes": 0,
+  "selection": "Areas tagged historic=archaeological_site, historic=battlefield or historic=district, protect_class=22, or heritage=1.",
+  "oldestSource": "2026-11-26T21:21:01Z",
+  "newestSource": "2026-12-23T12:12:49Z",
+  "extract": {
+    "index": "20261223T121403Z-51311169920",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 66284147,
+    "kept": 73597,
+    "relations": 2840,
+    "memberNodes": 164,
+    "memberWays": 22160,
+    "membersRead": 22324,
+    "waysWithoutGeometry": 0
+  }
+}

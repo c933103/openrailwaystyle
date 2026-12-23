@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "dataset": "heritage",
+  "source": "extract",
+  "complete": true,
+  "osmTimestamp": "2026-11-26T21:21:01Z",
+  "inputSha256": "4ff885e71ec1a554e84dbdf3f81fd3369464863dfe33c8ab4dc991e5befef17e"
+}
