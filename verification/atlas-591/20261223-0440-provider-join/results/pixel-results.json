@@ -1,0 +1,956 @@
+{
+  "chromium-": [
+    {
+      "case": "chromium-tolgoit-main-normal-local",
+      "expected": "source",
+      "centroids": [
+        [
+          309.72222222222223,
+          104.94444444444444,
+          72
+        ],
+        [
+          291.9507042253521,
+          194.3450704225352,
+          71
+        ]
+      ],
+      "target": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.12766323854062234,
+      "anchorErrPx": 53.582978530284684,
+      "sourceErrPx": 0.12766323854062234
+    },
+    {
+      "case": "chromium-tolgoit-candidate-delay-anchor-local",
+      "expected": "anchor",
+      "centroids": [
+        [
+          309.72222222222223,
+          104.94444444444444,
+          72
+        ],
+        [
+          320.0,
+          240.0,
+          72
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 53.70901682605532,
+      "scriptDisplacements": [
+        {
+          "text": "Толгойт ",
+          "vertical": false,
+          "dx": 28.02497418452333,
+          "dy": 45.640680277775886,
+          "expected": [
+            28.13259167807479,
+            45.75167509388274
+          ]
+        },
+        {
+          "text": "ᠲᠣᠯᠤᠭᠠᠢ ᠲᠠ",
+          "vertical": true,
+          "dx": 28.024993896484375,
+          "dy": 45.64067077636719,
+          "expected": [
+            28.13259167807479,
+            45.75167509388274
+          ]
+        }
+      ]
+    },
+    {
+      "case": "chromium-tolgoit-candidate-fail-anchor-local",
+      "expected": "source",
+      "centroids": [
+        [
+          309.72222222222223,
+          104.94444444444444,
+          72
+        ],
+        [
+          291.9507042253521,
+          194.3450704225352,
+          71
+        ]
+      ],
+      "target": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.12766323854062234,
+      "anchorErrPx": 53.582978530284684,
+      "sourceErrPx": 0.12766323854062234
+    },
+    {
+      "case": "chromium-tolgoit-candidate-stale-local",
+      "expected": "source",
+      "centroids": [
+        [
+          309.72222222222223,
+          104.94444444444444,
+          72
+        ],
+        [
+          291.9507042253521,
+          194.3450704225352,
+          71
+        ]
+      ],
+      "target": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.12766323854062234,
+      "anchorErrPx": 53.582978530284684,
+      "sourceErrPx": 0.12766323854062234
+    },
+    {
+      "case": "chromium-tolgoit-candidate-delay-provider-en",
+      "expected": "anchor",
+      "centroids": [
+        [
+          309.72222222222223,
+          104.94444444444444,
+          72
+        ],
+        [
+          320.0,
+          240.0,
+          72
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 53.70901682605532
+    },
+    {
+      "case": "chromium-tolgoit-candidate-versioned-en",
+      "expected": "anchor",
+      "centroids": [
+        [
+          309.72222222222223,
+          104.94444444444444,
+          72
+        ],
+        [
+          320.0,
+          240.0,
+          72
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 53.70901682605532
+    },
+    {
+      "case": "chromium-tavan-main-normal-local",
+      "expected": "source",
+      "centroids": [
+        [
+          335.5,
+          144.5,
+          69
+        ],
+        [
+          317.9189189189189,
+          234.04054054054055,
+          74
+        ]
+      ],
+      "target": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "source": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.08526656577823355,
+      "anchorErrPx": 6.3123732078335175,
+      "sourceErrPx": 0.08526656577823355
+    },
+    {
+      "case": "chromium-tavan-candidate-normal-local",
+      "expected": "anchor",
+      "centroids": [
+        [
+          335.5,
+          144.5,
+          69
+        ],
+        [
+          320.0,
+          240.0,
+          70
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 6.368962372303099
+    },
+    {
+      "case": "chromium-tavan-candidate-different-local",
+      "expected": "source",
+      "centroids": [
+        [
+          335.5,
+          144.5,
+          69
+        ],
+        [
+          317.9189189189189,
+          234.04054054054055,
+          74
+        ]
+      ],
+      "target": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "source": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.08526656577823355,
+      "anchorErrPx": 6.3123732078335175,
+      "sourceErrPx": 0.08526656577823355
+    },
+    {
+      "case": "chromium-sukh-main-normal-en",
+      "expected": "source",
+      "centroids": [
+        [
+          446.0810810810811,
+          121.95945945945945,
+          74
+        ],
+        [
+          429.6159420289855,
+          214.84782608695653,
+          69
+        ]
+      ],
+      "target": [
+        429.58989812062947,
+        214.90197763897496
+      ],
+      "source": [
+        429.58989812062947,
+        214.90197763897496
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.06008889871233668,
+      "anchorErrPx": 112.46460153956842,
+      "sourceErrPx": 0.06008889871233668
+    },
+    {
+      "case": "chromium-sukh-candidate-normal-en",
+      "expected": "anchor",
+      "centroids": [
+        [
+          446.0810810810811,
+          121.95945945945945,
+          74
+        ],
+        [
+          320.0,
+          240.0,
+          72
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        429.58989812062947,
+        214.90197763897496
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 94.39423076112575
+    }
+  ],
+  "chromium-cold-": [
+    {
+      "case": "chromium-sukh-candidate-before-demand-cold-edge-en",
+      "expected": "missing",
+      "centroids": [],
+      "target": [
+        706.3237334654343,
+        251.94833452512495
+      ],
+      "source": [
+        706.3237334654343,
+        251.94833452512495
+      ],
+      "servedAnchor": [
+        594.5333322737392,
+        240
+      ],
+      "errPx": null,
+      "anchorErrPx": null,
+      "sourceErrPx": null
+    },
+    {
+      "case": "chromium-sukh-candidate-cold-edge-en",
+      "expected": "anchor",
+      "centroids": [
+        [
+          594.5,
+          240.0,
+          72
+        ]
+      ],
+      "target": [
+        594.5333322737392,
+        240
+      ],
+      "source": [
+        706.3237334654343,
+        251.94833452512495
+      ],
+      "servedAnchor": [
+        594.5333322737392,
+        240
+      ],
+      "errPx": 0.03333227373923364,
+      "anchorErrPx": 0.03333227373923364,
+      "sourceErrPx": 112.46025993244363
+    }
+  ],
+  "chromium-language-": [
+    {
+      "case": "chromium-tolgoit-candidate-language-reload-local",
+      "expected": "anchor",
+      "centroids": [
+        [
+          309.72222222222223,
+          104.94444444444444,
+          72
+        ],
+        [
+          320.0,
+          240.0,
+          72
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 53.70901682605532
+    },
+    {
+      "case": "chromium-tolgoit-candidate-displaced-local",
+      "expected": "source",
+      "centroids": [
+        [
+          309.72222222222223,
+          104.94444444444444,
+          72
+        ],
+        [
+          293.9931506849315,
+          193.74657534246575,
+          73
+        ]
+      ],
+      "target": [
+        294.0373919228751,
+        193.50113963192447
+      ],
+      "source": [
+        294.0373919228751,
+        193.50113963192447
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.24939120903448286,
+      "anchorErrPx": 53.0635044437029,
+      "sourceErrPx": 0.24939120903448286
+    }
+  ],
+  "firefox-": [
+    {
+      "case": "firefox-tolgoit-main-normal-local",
+      "expected": "source",
+      "centroids": [
+        [
+          309.6111111111111,
+          105.0,
+          72
+        ],
+        [
+          291.95205479452056,
+          194.2123287671233,
+          73
+        ]
+      ],
+      "target": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.09198232083019343,
+      "anchorErrPx": 53.69541942456155,
+      "sourceErrPx": 0.09198232083019343
+    },
+    {
+      "case": "firefox-tolgoit-candidate-delay-anchor-local",
+      "expected": "anchor",
+      "centroids": [
+        [
+          309.6111111111111,
+          105.0,
+          72
+        ],
+        [
+          320.0,
+          240.0,
+          76
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 53.70901682605532,
+      "scriptDisplacements": [
+        {
+          "text": "Толгойт ",
+          "vertical": false,
+          "dx": 28.02497418452333,
+          "dy": 45.640680277775886,
+          "expected": [
+            28.13259167807479,
+            45.75167509388274
+          ]
+        },
+        {
+          "text": "ᠲᠣᠯᠤᠭᠠᠢ ᠲᠠ",
+          "vertical": true,
+          "dx": 28.02496337890625,
+          "dy": 45.64067077636719,
+          "expected": [
+            28.13259167807479,
+            45.75167509388274
+          ]
+        }
+      ]
+    },
+    {
+      "case": "firefox-tolgoit-candidate-fail-anchor-local",
+      "expected": "source",
+      "centroids": [
+        [
+          309.6111111111111,
+          105.0,
+          72
+        ],
+        [
+          291.95205479452056,
+          194.2123287671233,
+          73
+        ]
+      ],
+      "target": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.09198232083019343,
+      "anchorErrPx": 53.69541942456155,
+      "sourceErrPx": 0.09198232083019343
+    },
+    {
+      "case": "firefox-tolgoit-candidate-stale-local",
+      "expected": "source",
+      "centroids": [
+        [
+          309.6111111111111,
+          105.0,
+          72
+        ],
+        [
+          291.95205479452056,
+          194.2123287671233,
+          73
+        ]
+      ],
+      "target": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.09198232083019343,
+      "anchorErrPx": 53.69541942456155,
+      "sourceErrPx": 0.09198232083019343
+    },
+    {
+      "case": "firefox-tolgoit-candidate-delay-provider-en",
+      "expected": "anchor",
+      "centroids": [
+        [
+          309.6111111111111,
+          105.0,
+          72
+        ],
+        [
+          320.0,
+          240.0,
+          76
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 53.70901682605532
+    },
+    {
+      "case": "firefox-tolgoit-candidate-versioned-en",
+      "expected": "anchor",
+      "centroids": [
+        [
+          309.6111111111111,
+          105.0,
+          72
+        ],
+        [
+          320.0,
+          240.0,
+          76
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 53.70901682605532
+    },
+    {
+      "case": "firefox-tavan-main-normal-local",
+      "expected": "source",
+      "centroids": [
+        [
+          335.5,
+          144.5,
+          69
+        ],
+        [
+          317.8333333333333,
+          234.0,
+          72
+        ]
+      ],
+      "target": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "source": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.010764087932449673,
+      "anchorErrPx": 6.3792197363348855,
+      "sourceErrPx": 0.010764087932449673
+    },
+    {
+      "case": "firefox-tavan-candidate-normal-local",
+      "expected": "anchor",
+      "centroids": [
+        [
+          335.5,
+          144.5,
+          69
+        ],
+        [
+          319.93835616438355,
+          239.9794520547945,
+          73
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.06497830808566776,
+      "anchorErrPx": 0.06497830808566776,
+      "sourceErrPx": 6.328930711271461
+    },
+    {
+      "case": "firefox-tavan-candidate-different-local",
+      "expected": "source",
+      "centroids": [
+        [
+          335.5,
+          144.5,
+          69
+        ],
+        [
+          317.8333333333333,
+          234.0,
+          72
+        ]
+      ],
+      "target": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "source": [
+        317.8398847387056,
+        234.0085407655784
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.010764087932449673,
+      "anchorErrPx": 6.3792197363348855,
+      "sourceErrPx": 0.010764087932449673
+    },
+    {
+      "case": "firefox-sukh-main-normal-en",
+      "expected": "source",
+      "centroids": [
+        [
+          446.1666666666667,
+          122.0,
+          72
+        ],
+        [
+          429.6095890410959,
+          214.73287671232876,
+          73
+        ]
+      ],
+      "target": [
+        429.58989812062947,
+        214.90197763897496
+      ],
+      "source": [
+        429.58989812062947,
+        214.90197763897496
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.1702435189410054,
+      "anchorErrPx": 112.48417457132494,
+      "sourceErrPx": 0.1702435189410054
+    },
+    {
+      "case": "firefox-sukh-candidate-normal-en",
+      "expected": "anchor",
+      "centroids": [
+        [
+          446.1666666666667,
+          122.0,
+          72
+        ],
+        [
+          320.0,
+          240.0,
+          76
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        429.58989812062947,
+        214.90197763897496
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 94.36931018430458
+    }
+  ],
+  "firefox-cold-": [
+    {
+      "case": "firefox-sukh-candidate-before-demand-cold-edge-en",
+      "expected": "missing",
+      "centroids": [],
+      "target": [
+        706.3237334654343,
+        251.94833452512495
+      ],
+      "source": [
+        706.3237334654343,
+        251.94833452512495
+      ],
+      "servedAnchor": [
+        594.5333322737392,
+        240
+      ],
+      "errPx": null,
+      "anchorErrPx": null,
+      "sourceErrPx": null
+    },
+    {
+      "case": "firefox-sukh-candidate-cold-edge-en",
+      "expected": "anchor",
+      "centroids": [
+        [
+          594.5,
+          240.0,
+          74
+        ]
+      ],
+      "target": [
+        594.5333322737392,
+        240
+      ],
+      "source": [
+        706.3237334654343,
+        251.94833452512495
+      ],
+      "servedAnchor": [
+        594.5333322737392,
+        240
+      ],
+      "errPx": 0.03333227373923364,
+      "anchorErrPx": 0.03333227373923364,
+      "sourceErrPx": 112.46025993244363
+    }
+  ],
+  "firefox-language-": [
+    {
+      "case": "firefox-tolgoit-candidate-language-reload-local",
+      "expected": "anchor",
+      "centroids": [
+        [
+          309.6111111111111,
+          105.0,
+          72
+        ],
+        [
+          320.0,
+          240.0,
+          76
+        ]
+      ],
+      "target": [
+        320,
+        240
+      ],
+      "source": [
+        291.8674083219252,
+        194.24832490611726
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.0,
+      "anchorErrPx": 0.0,
+      "sourceErrPx": 53.70901682605532
+    },
+    {
+      "case": "firefox-tolgoit-candidate-displaced-local",
+      "expected": "source",
+      "centroids": [
+        [
+          309.6111111111111,
+          105.0,
+          72
+        ],
+        [
+          294.0,
+          193.74324324324326,
+          74
+        ]
+      ],
+      "target": [
+        294.0373919228751,
+        193.50113963192447
+      ],
+      "source": [
+        294.0373919228751,
+        193.50113963192447
+      ],
+      "servedAnchor": [
+        320,
+        240
+      ],
+      "errPx": 0.2449741098767227,
+      "anchorErrPx": 53.06305254745302,
+      "sourceErrPx": 0.2449741098767227
+    }
+  ]
+}

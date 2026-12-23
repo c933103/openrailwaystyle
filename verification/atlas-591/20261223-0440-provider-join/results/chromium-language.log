@@ -1,0 +1,2 @@
+tolgoit-candidate-language-reload-local {"expected":"anchor","error":1.1718571004216928e-13,"raw":"ready","aux":"ready","labels":["Толгойт ","ᠲᠣᠯᠤᠭᠠᠢ ᠲᠠ","Distinct station"],"hits":["station-stations-dots"],"requests":20}
+tolgoit-candidate-displaced-local {"expected":"source","error":0.15876238472890558,"raw":"ready","aux":"ready","labels":["Distinct station","Толгойт ","ᠲᠣᠯᠤᠭᠠᠢ ᠲᠠ"],"hits":["station-stations-dots"],"requests":20}

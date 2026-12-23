@@ -1,0 +1,917 @@
+{
+  "version": "144.0.2",
+  "engine": "firefox",
+  "cases": [
+    {
+      "opts": {
+        "name": "sukh",
+        "arm": "candidate-before-demand",
+        "scenario": "cold-edge",
+        "lang": "en"
+      },
+      "stages": {
+        "ready": {
+          "frame": {
+            "arcs": [],
+            "text": []
+          },
+          "textHits": [],
+          "frames": [
+            {
+              "arcs": [],
+              "text": []
+            },
+            {
+              "arcs": [],
+              "text": []
+            },
+            {
+              "arcs": [],
+              "text": []
+            },
+            {
+              "arcs": [],
+              "text": []
+            }
+          ],
+          "rawState": "ready",
+          "raw": [],
+          "auxState": "ready",
+          "source": [
+            706.3237334654343,
+            251.94833452512495
+          ],
+          "anchor": [
+            594.5333322737392,
+            240
+          ],
+          "providerPoint": [
+            706.3237334654343,
+            251.94833452512495
+          ],
+          "hitsAtSource": [],
+          "hitsAtAnchor": [],
+          "trace": [
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104200,
+              "y": 44317,
+              "phase": "start"
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104200,
+              "y": 44317,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104201,
+              "y": 44317,
+              "phase": "start"
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104201,
+              "y": 44317,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104200,
+              "y": 44318,
+              "phase": "start"
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104200,
+              "y": 44318,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104201,
+              "y": 44318,
+              "phase": "start"
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104201,
+              "y": 44318,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52100,
+              "y": 22158,
+              "phase": "start"
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52100,
+              "y": 22158,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52100,
+              "y": 22159,
+              "phase": "start"
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52100,
+              "y": 22159,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104200,
+              "y": 44317,
+              "phase": "start"
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104201,
+              "y": 44317,
+              "phase": "start"
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104200,
+              "y": 44318,
+              "phase": "start"
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104201,
+              "y": 44318,
+              "phase": "start"
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104200,
+              "y": 44317,
+              "phase": "ready",
+              "bytes": 29
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104201,
+              "y": 44317,
+              "phase": "ready",
+              "bytes": 29
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104200,
+              "y": 44318,
+              "phase": "ready",
+              "bytes": 29
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104201,
+              "y": 44318,
+              "phase": "ready",
+              "bytes": 623
+            }
+          ],
+          "status": {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          }
+        }
+      },
+      "http": [
+        {
+          "path": "candidate-before-demand.js",
+          "bytes": 972532
+        },
+        {
+          "path": "fixture-data.json",
+          "bytes": 2003
+        },
+        {
+          "path": "style-subset.json",
+          "bytes": 25995
+        },
+        {
+          "path": "fixture-receipt.json",
+          "bytes": 1660
+        },
+        {
+          "path": "mongolian.woff2",
+          "bytes": 33848
+        },
+        {
+          "path": "fixture-cross-data.json",
+          "bytes": 2347
+        },
+        {
+          "path": "fixture-cross-receipt.json",
+          "bytes": 1217
+        },
+        {
+          "path": "data/station-projections/manifests/636075924bef2465524c8e1452e48ade0ccead4e96ab59bc4df26864c1d1956b.json",
+          "bytes": 718
+        },
+        {
+          "path": "data/station-projections/indexes/31edab5f12cc9f25a015deb95e2afdf1b7b06398950ecd01dd7572c79814f0f2.json",
+          "bytes": 28
+        },
+        {
+          "path": "data/station-projections/members/3bd092879ef35c055b3b8d2b8d4fd5e85cb54576b79e6694c509e5af1878c5fe/3/6/2.bundle.gz",
+          "bytes": 13405
+        }
+      ]
+    },
+    {
+      "opts": {
+        "name": "sukh",
+        "arm": "candidate",
+        "scenario": "cold-edge",
+        "lang": "en"
+      },
+      "stages": {
+        "ready": {
+          "frame": {
+            "arcs": [
+              [
+                594.5333322737391,
+                240,
+                5
+              ]
+            ],
+            "text": [
+              {
+                "t": "Sükhbaatar",
+                "x": 546.4749979231532,
+                "y": 263.05875,
+                "vertical": false
+              }
+            ]
+          },
+          "textHits": [
+            {
+              "id": "node-300430547-train-station",
+              "layer": "station-detail-normal-names",
+              "geometry": [
+                106.1989446,
+                50.2363941
+              ],
+              "projection": {
+                "mapped": [
+                  106.1994317,
+                  50.2363608
+                ],
+                "visual": [
+                  106.1989446,
+                  50.2363941
+                ],
+                "servedStop": "node-3116342331",
+                "generation": "7267ad3c026156597a58b86904deb076b853282270883a32d2b072e4b21868c4",
+                "providerVersion": null,
+                "versionVerified": false
+              },
+              "props": {
+                "name": "Сүхбаатар",
+                "name:en": "Sükhbaatar",
+                "name:mn": "Сүхбаатар",
+                "name:ru": "Сухэ-Батор",
+                "name:zh": "苏赫巴托",
+                "public_transport": "station",
+                "railway": "station",
+                "train": "yes",
+                "uic_ref": "3100004",
+                "id": "node-300430547-train-station",
+                "feature": "station",
+                "state": "present",
+                "station": "train",
+                "station_size": "normal",
+                "atlas_han": "none",
+                "atlas_zh": "",
+                "atlas_name": "Sükhbaatar",
+                "atlas_language": "en"
+              }
+            }
+          ],
+          "frames": [
+            {
+              "arcs": [],
+              "text": []
+            },
+            {
+              "arcs": [],
+              "text": []
+            },
+            {
+              "arcs": [],
+              "text": []
+            },
+            {
+              "arcs": [],
+              "text": []
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            },
+            {
+              "arcs": [
+                [
+                  594.5333322737391,
+                  240,
+                  5
+                ]
+              ],
+              "text": [
+                {
+                  "t": "Sükhbaatar",
+                  "x": 546.4749979231532,
+                  "y": 263.05875,
+                  "vertical": false
+                }
+              ]
+            }
+          ],
+          "rawState": "ready",
+          "raw": [],
+          "auxState": "ready",
+          "source": [
+            706.3237334654343,
+            251.94833452512495
+          ],
+          "anchor": [
+            594.5333322737392,
+            240
+          ],
+          "providerPoint": [
+            706.3237334654343,
+            251.94833452512495
+          ],
+          "hitsAtSource": [],
+          "hitsAtAnchor": [
+            {
+              "id": "node-300430547-train-station",
+              "layer": "station-stations-dots",
+              "geometry": [
+                106.1989446,
+                50.2363941
+              ],
+              "projection": {
+                "mapped": [
+                  106.1994317,
+                  50.2363608
+                ],
+                "visual": [
+                  106.1989446,
+                  50.2363941
+                ],
+                "servedStop": "node-3116342331",
+                "generation": "7267ad3c026156597a58b86904deb076b853282270883a32d2b072e4b21868c4",
+                "providerVersion": null,
+                "versionVerified": false
+              },
+              "props": {
+                "name": "Сүхбаатар",
+                "name:en": "Sükhbaatar",
+                "name:mn": "Сүхбаатар",
+                "name:ru": "Сухэ-Батор",
+                "name:zh": "苏赫巴托",
+                "public_transport": "station",
+                "railway": "station",
+                "train": "yes",
+                "uic_ref": "3100004",
+                "id": "node-300430547-train-station",
+                "feature": "station",
+                "state": "present",
+                "station": "train",
+                "station_size": "normal",
+                "atlas_han": "none",
+                "atlas_zh": "",
+                "atlas_name": "Sükhbaatar",
+                "atlas_language": "en"
+              }
+            }
+          ],
+          "trace": [
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104200,
+              "y": 44317,
+              "phase": "start"
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104200,
+              "y": 44317,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104201,
+              "y": 44317,
+              "phase": "start"
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104201,
+              "y": 44317,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104200,
+              "y": 44318,
+              "phase": "start"
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104200,
+              "y": 44318,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104201,
+              "y": 44318,
+              "phase": "start"
+            },
+            {
+              "scheme": "railfixture",
+              "z": 17,
+              "x": 104201,
+              "y": 44318,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52100,
+              "y": 22158,
+              "phase": "start"
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52100,
+              "y": 22158,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52100,
+              "y": 22159,
+              "phase": "start"
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52100,
+              "y": 22159,
+              "phase": "ready",
+              "bytes": 0
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104200,
+              "y": 44317,
+              "phase": "start"
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104201,
+              "y": 44317,
+              "phase": "start"
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104200,
+              "y": 44317,
+              "phase": "ready",
+              "bytes": 29
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104201,
+              "y": 44317,
+              "phase": "ready",
+              "bytes": 29
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104200,
+              "y": 44318,
+              "phase": "start"
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104201,
+              "y": 44318,
+              "phase": "start"
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104200,
+              "y": 44318,
+              "phase": "ready",
+              "bytes": 29
+            },
+            {
+              "scheme": "stationprojectiontiles",
+              "z": 17,
+              "x": 104201,
+              "y": 44318,
+              "phase": "ready",
+              "bytes": 623
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52101,
+              "y": 22159,
+              "phase": "start"
+            },
+            {
+              "scheme": "providerfixture",
+              "z": 16,
+              "x": 52101,
+              "y": 22159,
+              "phase": "ready",
+              "bytes": 546
+            }
+          ],
+          "status": {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          }
+        }
+      },
+      "http": [
+        {
+          "path": "candidate.js",
+          "bytes": 976463
+        },
+        {
+          "path": "fixture-data.json",
+          "bytes": 2003
+        },
+        {
+          "path": "style-subset.json",
+          "bytes": 25995
+        },
+        {
+          "path": "fixture-receipt.json",
+          "bytes": 1660
+        },
+        {
+          "path": "mongolian.woff2",
+          "bytes": 33848
+        },
+        {
+          "path": "fixture-cross-data.json",
+          "bytes": 2347
+        },
+        {
+          "path": "fixture-cross-receipt.json",
+          "bytes": 1217
+        },
+        {
+          "path": "data/station-projections/manifests/636075924bef2465524c8e1452e48ade0ccead4e96ab59bc4df26864c1d1956b.json",
+          "bytes": 718
+        },
+        {
+          "path": "data/station-projections/indexes/31edab5f12cc9f25a015deb95e2afdf1b7b06398950ecd01dd7572c79814f0f2.json",
+          "bytes": 28
+        },
+        {
+          "path": "data/station-projections/members/3bd092879ef35c055b3b8d2b8d4fd5e85cb54576b79e6694c509e5af1878c5fe/3/6/2.bundle.gz",
+          "bytes": 13405
+        }
+      ]
+    }
+  ],
+  "outside": [],
+  "pageErrors": []
+}

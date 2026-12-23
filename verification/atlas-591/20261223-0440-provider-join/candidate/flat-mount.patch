@@ -1,0 +1,113 @@
+--- a/styles/flat-mount.mjs
++++ b/styles/flat-mount.mjs
+@@ -5,6 +5,7 @@
+ import {FLAT_MIN_ZOOM, FLAT_MAX_ZOOM, flatCamera, flatScaleBar, fitFlatBounds, flatBoxRect, fitFlatScreenBox} from './flat-camera.mjs';
+ import {compileFlatVectorQuery} from './flat-vector-query.mjs';
+ import {compileFlatFrame} from './flat-frame.mjs';
++import {projectProviderStationFrame,supplementProviderStationPlan} from './provider-station-frame.mjs';
+ import {flatReliefPaint,flatReliefPixels} from './flat-relief.mjs';
+ import {flatFailure,flatRetryDue} from './flat-recovery.mjs';
+ import {createFlatFramePlanner,flatStyleZoom,planFlatSourceTiles} from './flat-source-plan.mjs';
+@@ -27,7 +28,7 @@
+   (['fill','line','circle'].includes(layer.type) && layer['source-layer'] != null &&
+     layer.paint?.['fill-pattern'] == null && layer.paint?.['line-pattern'] == null);
+ 
+-export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
++export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[], stationAnchorDescriptor}) {
+   const document = mount.ownerDocument, window = document.defaultView;
+   const canvas = document.createElement('canvas');
+   canvas.className = 'atlas-flat-preview';
+@@ -106,7 +107,7 @@
+     return icons.get(id);
+   };
+   const queue = createFlatTileRequests({
+-    isAuxiliary:isDeferredFlatTileSource,
++    isAuxiliary:(source,revision)=>source==='stationAnchor'||isDeferredFlatTileSource(source,revision),
+     async load({source,revision,canonical,controller}) {
+       if (revision.type!=='raster-dem') return loader.load(revision,canonical,{pixelRatio,controller,rasterCredit:imageryCredit});
+       const paint=reliefBySource.get(source);
+@@ -215,6 +216,9 @@
+     const active=new Set(layers.filter(layer=>layer.source!=='stationMajor'&&
+       (!flatStationFallbackLayer(layer.id)||fallbackLikely)&&
+       (!isNeutralRailReference(layer)||railReferenceLikely)).map(layer=>layer.source));
++    const optionalAnchor=Boolean(stationAnchorDescriptor&&styleZoom>=12&&active.has('stations')&&style.sources.stationAnchor);
++    if(optionalAnchor)active.add('stationAnchor');
++    const isOptional=id=>optionalAnchor&&id==='stationAnchor';
+     for (const [id,entry] of metadata) {
+       if (!active.has(id)) {entry.controller.abort(); metadata.delete(id);}
+     }
+@@ -229,13 +233,26 @@
+       if (!entry.value) continue;
+       try {
+         const tiles=planSource(entry.value);
+-        if (tiles.length) resolvedTilesExpected=true;
++        if (tiles.length&&!isOptional(id)) resolvedTilesExpected=true;
+         plans.set(id,{revision:entry.value,tiles});
+       } catch {errors.add(id);}
+     }
++    const providerPlan=plans.get('stations');
++    const normalProviderCopies=new Set(providerPlan?.tiles.flatMap(p=>p.copies.map(t=>t.z+'/'+(t.worldX??t.x)+'/'+t.y))??[]);
++    const normalProviderKeys=new Set(providerPlan?.tiles.map(p=>p.key)??[]);
++    const normalProviderTile=t=>normalProviderCopies.has(t.z+'/'+(t.worldX??t.x)+'/'+t.y);
++    if(optionalAnchor&&providerPlan)plans.set('stations',{...providerPlan,tiles:supplementProviderStationPlan(providerPlan,plans.get('stationAnchor'),queue.snapshot().frame,camera,stationAnchorDescriptor)});
+     queue.update(plans);
+     if(retry!==null)queue.retryFailed(retry);
+-    const tiles=queue.snapshot(),failedTiles=checkStations?tiles.errors.get(stationSource):null;
++    const tiles=queue.snapshot();
++    const providerFrame=tiles.frame.get('stations')??[];
++    const supplementalFrame=optionalAnchor?providerFrame.filter(x=>!normalProviderTile(x.tile)).map(x=>({...x,atlasSupplemental:true})):[];
++    if(supplementalFrame.length)tiles.frame.set('stations',providerFrame.filter(x=>normalProviderTile(x.tile)));
++    if(optionalAnchor&&tiles.errors.has('stations')){
++      const relevant=tiles.errors.get('stations').filter(x=>normalProviderKeys.has(x.tile.z+'/'+x.tile.x+'/'+x.tile.y));
++      if(relevant.length)tiles.errors.set('stations',relevant);else tiles.errors.delete('stations');
++    }
++    const failedTiles=checkStations?tiles.errors.get(stationSource):null;
+     const stationFallbackSelected=Boolean(checkStations&&(metadataFailed||failedTiles?.length));
+     stationFallbackMask=flatStationFallbackMask(checkStations?{metadataFailed,tiles:failedTiles??[]}: {});
+     const overview=layers.some(layer=>layer.source==='stationMajor'&&!flatStationFallbackLayer(layer.id));
+@@ -250,7 +267,7 @@
+     onPlatformFrame?.();
+     for(const [id,entry] of localData)if(active.has(id)&&entry.draw)tiles.frame.set(id,entry.draw(camera));
+     sourceFrame=new Map([...active].map(id=>{
+-      const entry=metadata.get(id), count=plans.get(id)?.tiles.length??0;
++      const entry=metadata.get(id), count=(id==='stations'?providerPlan:plans.get(id))?.tiles.length??0;
+       const point=localData.get(id);
+       if(point)return [id,{tiles:tiles.frame.get(id)??[],state:point.failed?'failed':point.draw?'ready':'loading'}];
+       const drawn=tiles.frame.get(id)??[];
+@@ -262,10 +279,12 @@
+     // stations. An unselected fallback does not create a source obligation.
+     if(curatedSelected)sourceFrame.set('stationMajor',{tiles:curated,state:'ready'});
+     for(const id of tiles.errors.keys()) errors.add(id);
++    const projectFrame=supplementalFrame.length?new Map(tiles.frame).set('stations',[...(tiles.frame.get('stations')??[]),...supplementalFrame]):tiles.frame;
++    visibleFrame=projectProviderStationFrame(projectFrame,camera,stationAnchorDescriptor);
+     paintedSymbols=[];
+     const railClip=flatRailReferenceClip(camera,{metadataFailed:railError,failed:tiles.errors.get(railSource),planned:plans.get(railSource)?.tiles});
+     const targets=legendLayers?.(), legendFeatures=[];
+-    const rendered=draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
++    const rendered=draw(context,camera,visibleFrame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
+       stationCoverage:source=>sourceFrame.get(source)?.state==='ready',
+       stationLayerSelected:id=>!flatStationFallbackLayer(id)||stationFallbackSelected,
+       stationGrowthFrame:animateStationGrowth,
+@@ -277,6 +296,7 @@
+       const feature=label.feature;
+       paintedSymbols.push({bounds,px:label.px,py:label.py,hit:{
+         type:'Feature',id:feature.id,properties:feature.properties,source,sourceLayer,
++        ...(feature.atlasStationProjection?{atlasStationProjection:feature.atlasStationProjection}:{}),
+         layer:{id,type:'symbol',source},geometry:{type:'Point',coordinates:[lng,lat]},
+       }});
+     }});
+@@ -312,12 +332,12 @@
+       onCredits(credits);
+     }
+     const painting=[...tiles.frame.values()].some(items=>items.length);
+-    const loading=[...metadata.values()].some(entry=>!entry.value&&!entry.error) ||
++    const loading=[...metadata.entries()].some(([id,entry])=>!isOptional(id)&&!entry.value&&!entry.error) ||
+       [...localData].some(([id,entry])=>active.has(id)&&!entry.draw&&!entry.failed) ||
+       resolvedTilesExpected&&!painting&&!errors.size;
+     const railFallback=layers.some(layer=>isNeutralRailReference(layer)&&(rendered.layerDraws.get(layer.id)??0)>0);
+     armRecovery();
+-    onStatus({errors:[...errors],painting,loading,railFallback,clamped:Math.abs(requestedView.center[1])>85.05112878 && !navigated});
++    onStatus({errors:[...errors].filter(id=>!isOptional(id)),painting,loading,railFallback,clamped:Math.abs(requestedView.center[1])>85.05112878 && !navigated});
+   }
+ 
+   const listen=(type,fn,opts)=>canvas.addEventListener(type,fn,{...opts,signal});
