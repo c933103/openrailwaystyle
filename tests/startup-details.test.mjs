@@ -427,7 +427,7 @@ test('an open deferred hub follows the newest language and ignores its older pen
  }finally{h.dom.window.close();}
 });
 
-test('tiles served as stored load the rare Han slices of their text, such as service route names',async()=>{
+test('stored service routes share rare Han glyph loads without retaining obsolete tiles',async()=>{
  const tile=name=>{const result=encodeTile.fromGeojsonVt({service_routes:{features:[{type:2,id:1,tags:{name,trains:268439664},geometry:[[[0,0],[4096,4096]]]}]}},{version:2});return result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength);};
  const tiles={'8/1/1':tile('\u{2A700}線'),'8/1/2':tile('Plain line')};
  const fetcher=async url=>{url=String(url);
@@ -441,11 +441,21 @@ test('tiles served as stored load the rare Han slices of their text, such as ser
   for(let i=0;i<100&&!maps.protocols.servicetiles;i++)await new Promise(r=>setTimeout(r,0));
   const plain=await maps.protocols.servicetiles({url:'servicetiles://8/1/2'},new AbortController());
   assert.ok(plain.data.byteLength>0);assert.equal(fonts.filter(f=>/rare-han/.test(f.url)).length,0,'a number whose bytes look like UTF-8 loads nothing');
-  let done=false;const pending=maps.protocols.servicetiles({url:'servicetiles://8/1/1'},new AbortController()).then(r=>{done=true;return r;});
+  const controller=new AbortController(),request={url:'servicetiles://8/1/1'};
+  let done=false,obsolete;
+  const cancelled=maps.protocols.servicetiles(request,controller).then(()=>{obsolete='delivered';},error=>{obsolete=error;});
+  const pending=maps.protocols.servicetiles(request,new AbortController()).then(r=>{done=true;return r;});
   const slice=()=>fonts.find(f=>/rare-han-v1\/2a7\.woff2/.test(f.url));
   for(let i=0;i<100&&!slice();i++)await new Promise(r=>setTimeout(r,0));
   assert.ok(slice(),'the route name requests its slice');assert.equal(done,false,'the tile waits for it');
-  slice().finish();assert.ok((await pending).data.byteLength>0);
+  controller.abort();
+  await new Promise(r=>setImmediate(r));
+  assert.equal(obsolete,controller.signal.reason,'the app protocol cancelled before the font settled');
+  assert.equal(done,false,'the current tile still needs the same font');
+  assert.equal(fonts.filter(f=>/rare-han-v1\/2a7\.woff2/.test(f.url)).length,1);
+  slice().finish();
+  assert.ok((await pending).data.byteLength>0);
+  await cancelled;
  }finally{dom.window.close();}
 });
 

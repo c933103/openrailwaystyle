@@ -993,6 +993,62 @@ function repairSymbolFadeRelease(source){
   return source;
 }
 
+// Unit vectors can round a parallel dot product outside acos's domain.
+export const MAPLIBRE_GLOBE_ANGLE_EDIT = Object.freeze(['Math.acos(t*n+e*r);return -e*n+t*r>0?o:-o', 'Math.acos(Math.max(-1,Math.min(1,t*n+e*r)));return -e*n+t*r>0?o:-o']);
+function repairGlobeAngle(source) {
+  const [before, after] = MAPLIBRE_GLOBE_ANGLE_EDIT;
+  if (source.split(before).length !== 2) throw new Error('Unexpected MapLibre globe angle code');
+  return source.replace(before, after);
+}
+// Skip construction while an entire worker layout family is explicitly hidden.
+const MAPLIBRE_HIDDEN_WORKER_EDITS = [
+ ['const t=this._layers[i.id]=e.bT(i,s);t._featureFilter=e.ah(t.filter,s),this.keyCache[i.id]&&delete this.keyCache[i.id];',
+  'delete this._layers[i.id];if(i.layout?.visibility!=="none"){const t=this._layers[i.id]=e.bT(i,s);t._featureFilter=e.ah(t.filter,s);}this.keyCache[i.id]&&delete this.keyCache[i.id];'],
+ ['const i=t.map((e=>this._layers[e.id])),s=i[0];if(s.isHidden())continue;',
+  'if(t.every(x=>x.layout?.visibility==="none"))continue;const i=t.map((x=>{if(this._layers[x.id])return this._layers[x.id];const y=this._layers[x.id]=e.bT(x,s);y._featureFilter=e.ah(y.filter,s);return y;})),s=i[0];if(s.isHidden())continue;'],
+];
+function deferHiddenWorkerLayers(source) {
+  for (const [before, after] of MAPLIBRE_HIDDEN_WORKER_EDITS) {
+    if (source.split(before).length !== 2) throw new Error('Unexpected MapLibre worker style index');
+    source = source.replace(before, () => after);
+  }
+  return source;
+}
+// For mutable GeoJSON, ownership must survive both worker and renderer completion.
+export const MAPLIBRE_GEOJSON_OWNERSHIP_EDITS = Object.freeze([
+  ["loadTile(t){return e._(this,void 0,void 0,(function*(){const{uid:e}=t,i=new s(t);i.abort=new AbortController;try{const s=this.loadVectorTile(t);if(!s)return null;const{vectorTile:r,rawData:o}=s;i.vectorTile=r,this.tileState.markLoaded(e,i);const n={rawData:o};this.tileState.setParsing(e,n);try{return yield this._parseWorkerTile(i,t,n)}finally{this.tileState.clearParsing(e);}}catch(t){throw i.status=\"done\",this.tileState.markLoaded(e,i),t}}))}",
+   "loadTile(t){return e._(this,void 0,void 0,(function*(){const{uid:e}=t,i=new s(t);i.abort=new AbortController;let attached=false;try{const s=this.loadVectorTile(t);if(!s)return null;const{vectorTile:r,rawData:o}=s;i.vectorTile=r,this.tileState.markLoaded(e,i);attached=true;const n={rawData:o};this.tileState.setParsing(e,n);try{return yield this._parseWorkerTile(i,t,n)}finally{if(this.tileState.parsing[e]===n)this.tileState.clearParsing(e);}}catch(t){i.status=\"done\";if(!attached||this.tileState.getLoaded(e)===i)this.tileState.markLoaded(e,i);throw t}}))}"],
+  ["e.abortController=new AbortController;const o=yield this.actor.sendAsync({type:t,data:i},e.abortController);delete e.abortController,e.unloadVectorData(),e.aborted||e.loadVectorData(o,this.map.painter,\"RT\"===t);",
+   "const atlasGeoOwner=new AbortController;e.abortController=atlasGeoOwner;let o;try{o=yield this.actor.sendAsync({type:t,data:i},atlasGeoOwner)}catch(atlasErr){if(e.abortController!==atlasGeoOwner||e.aborted||this._removed)return{atlasObsolete:true};delete e.abortController;throw atlasErr}if(e.abortController!==atlasGeoOwner||e.aborted||this._removed)return{atlasObsolete:true};delete e.abortController;e.unloadVectorData(),e.loadVectorData(o,this.map.painter,\"RT\"===t);"]
+]);
+// A worker reply is not an acknowledgement: it may lose renderer ownership.
+// Use one serial per worker scope and record acceptance on the source that
+// actually installed the bytes. Weak keys avoid retaining removed tiles.
+export const MAPLIBRE_GEOJSON_RAW_EDITS = Object.freeze([
+  ["class p{constructor(e,t,i,s=f){", "let atlasGeoRawSerial=0;class p{constructor(e,t,i,s=f){"],
+  ["_parseWorkerTile(t,i,s){return e._(this,void 0,void 0,(function*(){this._atlasPendingRaw||(this._atlasPendingRaw=new WeakMap);s&&this._atlasPendingRaw.set(t,s);const n=this._atlasPendingRaw.get(t);let r=yield t.parse(t.vectorTile,this.layerIndex,this.availableImages,this.actor,i.subdivisionGranularity);if(n){const{rawData:i}=n;r=e.e({rawTileData:i.slice(0),encoding:\"mvt\"},r);this._atlasPendingRaw.delete(t);}return r}))}", "_parseWorkerTile(t,i,s){return e._(this,void 0,void 0,(function*(){this._atlasPendingRaw||(this._atlasPendingRaw=new WeakMap);s&&this._atlasPendingRaw.set(t,s);const n=this._atlasPendingRaw.get(t);const token=t.atlasRawToken??(t.atlasRawToken=++atlasGeoRawSerial);let r=yield t.parse(t.vectorTile,this.layerIndex,this.availableImages,this.actor,i.subdivisionGranularity);r.atlasRawToken=token;if(i.atlasRawToken!==token){const raw=n?n.rawData.slice(0):h(t.vectorTile).rawData;r=e.e({rawTileData:raw,encoding:\"mvt\"},r);}if(this._atlasPendingRaw.get(t)===n)this._atlasPendingRaw.delete(t);return r}))}"],
+  ["const atlasGeoOwner=new AbortController;", "this._atlasAcceptedRaw||(this._atlasAcceptedRaw=new WeakMap);const accepted=this._atlasAcceptedRaw.get(e);i.atlasRawToken=e.latestRawTileData?accepted:undefined;const atlasGeoOwner=new AbortController;"],
+  ["e.unloadVectorData(),e.loadVectorData(o,this.map.painter,\"RT\"===t);", "e.unloadVectorData();if(!o||o.atlasRawToken!==i.atlasRawToken){e.latestRawTileData=undefined;e.latestEncoding=undefined;}e.loadVectorData(o,this.map.painter,\"RT\"===t);if(o?.rawTileData||o?.atlasRawToken===i.atlasRawToken&&e.latestRawTileData)this._atlasAcceptedRaw.set(e,o.atlasRawToken);else this._atlasAcceptedRaw.delete(e);"]
+]);
+// Exact edits from scripts/atlas-637-ivs/build.mjs. Keep the offline
+// upgrade self-contained for clients with only the previous shell cached.
+const ivsEdits = [
+  ["class Vh{constructor(t=\"\",e=[],n=[])", "function atlasUnits(text) {\n    if (!/[\\uFE00-\\uFE0F\\u{E0100}-\\u{E01EF}]/u.test(text)) return text;\n    const out = [];\n    for (const ch of text) {\n        const prev = out.at(-1);\n        if (/^[\\uFE00-\\uFE0F\\u{E0100}-\\u{E01EF}]$/u.test(ch) &&\n            prev && /^[\\p{Unified_Ideograph}\\u3006\\u3007\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-\\uFAFF\\u{20000}-\\u{2FA1F}\\u{30000}-\\u{3347F}]$/u.test(prev))\n            out[out.length - 1] += ch;\n        else out.push(ch);\n    }\n    return out;\n}\nfunction atlasSpan(unit) {\n    return unit.length > (unit.codePointAt(0) > 65535 ? 2 : 1) ? 2 : 1;\n}\nfunction atlasKey(unit) {\n    const base = unit.codePointAt(0), vs = unit.codePointAt(base > 65535 ? 2 : 1);\n    return vs === undefined ? base : 0x110000 + 256 * base + (vs < 65536 ? vs - 0xfe00 : vs - 0xe0100 + 16);\n}\nfunction atlasSections(sections) {\n    if (sections.length < 2 || !sections.some(s => /^[\\uFE00-\\uFE0F\\u{E0100}-\\u{E01EF}]/u.test(s.text))) return sections;\n    const out = [];\n    let last;\n    for (const section of sections) {\n        if (section.image) { last = null; out.push(section); continue; }\n        const copy = {text: section.text, fontStack: section.fontStack};\n        if (last && copy.text) {\n            const tail = [...last.text].at(-1), first = String.fromCodePoint(copy.text.codePointAt(0));\n            if (atlasUnits(tail + first).length === 1) {\n                last.text += first;\n                copy.text = copy.text.slice(first.length);\n            }\n        }\n        if (copy.text) { last = copy; out.push(copy); }\n    }\n    return out;\n}\nclass Vh{constructor(t=\"\",e=[],n=[])"],
+  ["for(const t of v.sections)if(t.image)f[t.image.name]", "for(const t of atlasSections(v.sections))if(t.image)f[t.image.name]"],
+  ["for(const s of t)if(e[s.codePointAt(0)]=!0,(n||r)&&i)", "for(const s of atlasUnits(t))if(e[atlasKey(s)]=!0,(n||r)&&i)"],
+  ["n.addTextSection(r,e);return n}length()", "n.addTextSection(r,e);\n        if(n.sections.length>1){\n            const units=atlasUnits(n.text);\n            if(Array.isArray(units)){\n                let offset=0;\n                for(const u of units){\n                    if(atlasSpan(u)===2)n.sectionIndex[offset+1]=n.sectionIndex[offset];\n                    offset+=atlasSpan(u);\n                }\n            }\n        }\n        return n}length()"],
+  ["determineLineBreaks(t,e,n,r,i){const s=[],o=this.determineAverageLineWidth(t,e,n,r,i),a=this.hasZeroWidthSpaces();let l=0,u=0;const c=this.text[Symbol.iterator]();let h=c.next();const p=this.text[Symbol.iterator]();p.next();let f=p.next();const d=this.text[Symbol.iterator]();d.next(),d.next();let y=d.next();for(;!h.done;){const e=this.getSection(u),m=h.value.codePointAt(0);if(Ss(m)||(l+=Ph(m,e,n,r,t,i)),!f.done){const t=ws(m),n=f.value.codePointAt(0);(Th[m]||t||\"imageName\"in e||!y.done&&Fh[n])&&s.push(Bh(u+1,l,o,s,zh(m,n,t&&a),!1));}u++,h=c.next(),f=p.next(),y=d.next();}return Ch(Bh(this.length(),l,o,s,0,!0))}determineAverageLineWidth(t,e,n,r,i){let s=0,o=0;for(const e of this.text){const a=this.getSection(o);s+=Ph(e.codePointAt(0),a,n,r,t,i),o++;}return s/Math.max(1,Math.ceil(s/e))}}", "determineLineBreaks(t,e,n,r,i){const s=[],o=this.determineAverageLineWidth(t,e,n,r,i),a=this.hasZeroWidthSpaces();let l=0,u=0;const units=atlasUnits(this.text),c=units[Symbol.iterator]();let h=c.next();const p=units[Symbol.iterator]();p.next();let f=p.next();const d=units[Symbol.iterator]();d.next(),d.next();let y=d.next();for(;!h.done;){const e=this.getSection(u),m=h.value.codePointAt(0);if(Ss(m)||(l+=Ph(atlasKey(h.value),e,n,r,t,i)),!f.done){const t=ws(m),n=f.value.codePointAt(0);(Th[m]||t||\"imageName\"in e||!y.done&&Fh[n])&&s.push(Bh(u+atlasSpan(h.value),l,o,s,zh(m,n,t&&a),!1));}u+=atlasSpan(h.value),h=c.next(),f=p.next(),y=d.next();}return Ch(Bh(this.length(),l,o,s,0,!0))}determineAverageLineWidth(t,e,n,r,i){let s=0,o=0;for(const e of atlasUnits(this.text)){const a=this.getSection(o);s+=Ph(atlasKey(e),a,n,r,t,i),o+=atlasSpan(e);}return s/Math.max(1,Math.ceil(s/e))}}"],
+  ["for(const s of o.text){const a=o.getSection(w)", "for(const s of atlasUnits(o.text)){const a=o.getSection(w)"],
+  ["let x;if(\"fontStack\"in a){if(x=cp(a,d,y,b,e,n)", "w+=atlasSpan(s);let x;if(\"fontStack\"in a){if(x=cp(a,atlasKey(s),y,b,e,n)"],
+  ["p+=S.advance*a.scale+u,w++;}", "p+=S.advance*a.scale+u;}"],
+  ["const g=e.bY(d.glyphDependencies,(e=>Object.keys(e).map(Number)))", "let hasIVS=false;const g=e.bY(d.glyphDependencies,(e=>{const ids=Object.keys(e).map(Number);if(ids[ids.length-1]>=0x110000)hasIVS=true;return ids}))"],
+  ["k=new i(w),x=new e.cN(b,I)", "k=hasIVS?(function pack(map,Atlas) {\n    const packed=Object.create(null), aliases=[];\n    for (const stack in map) {\n        const entries=packed[stack]=Object.create(null);\n        for(const key in map[stack]) {\n            const glyph=map[stack][key];\n            if (+key>=0x110000 && glyph && glyph.id!==+key) {\n                entries[glyph.id]=glyph;\n                aliases.push([stack,key,glyph.id]);\n            } else entries[key]=glyph;\n        }\n    }\n    const atlas=new Atlas(aliases.length?packed:map);\n    for(const [stack,key,id] of aliases)atlas.positions[stack][key]=atlas.positions[stack][id];\n    return atlas;\n})(w,i):new i(w),x=new e.cN(b,I)"],
+  ["glyphAtlasImage:k.image,imageAtlas:x", "atlasMissing:hasIVS?(function missing(map) {\n    let rows;\n    for (const stack in map) for (const id in map[stack])\n        if (+id>=0x110000 && map[stack][id]?.id!==+id) (rows??=[]).push([stack,+id]);\n    return rows;\n})(w):undefined,glyphAtlasImage:k.image,imageAtlas:x"],
+  ["loadVectorData(e,i,o){if(!0!==", "loadVectorData(e,i,o){if(!e?.etagUnmodified)this.atlasMissing=e?.atlasMissing;if(!0!=="],
+  ["_getAndCacheGlyphsPromise(e,i){return t._(", "_getAndCacheGlyphsPromise(e,i){\n        if(i>=0x110000){\n            const base=Math.floor((i-0x110000)/256);\n            const selected=this.atlasSelect?.(e,i);\n            if(selected)return Promise.resolve({stack:e,id:i,glyph:selected});\n            return this._getAndCacheGlyphsPromise(e,base).then(row=>({...row,id:i}));\n        }\n        return t._("],
+  ["_drawGlyph(e,i,o){const a=i===w", "_drawGlyph(e,i,o,unit){const a=i===w"],
+  ["const s=e[r].draw(String.fromCodePoint(o)),n=", "const s=e[r].draw(unit??String.fromCodePoint(o)),n="]
+];
 export const MAPLIBRE_BACKPORT = Object.freeze({
   upstreamSha256: '45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb',
   previousSha256: 'a1689c6e2f7119abaff9706daeaf6c3a2e9b184cf670120db5344f27b3c6caed',
@@ -1001,19 +1057,92 @@ export const MAPLIBRE_BACKPORT = Object.freeze({
   atlas4Sha256: 'd0ed321052a01314a9b3dd5384e0acecb1399fc755f4d3e3f07681f6ba213150',
   atlas6Sha256: '8ec05e0482b754be105a5fecc95c95db56c0d9db77f1c72ad56ae351f3bc7d70',
   atlas6Target: 'vendor/maplibre-gl-5.24.0-atlas.6.js',
-  sha256: '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',
-  target: 'vendor/maplibre-gl-5.24.0-atlas.7.js',
+  atlas7Target: 'vendor/maplibre-gl-5.24.0-atlas.7.js',
+  atlas7Sha256: '270223788b5bac232fb4c0e26fdfb4f46a40b378e713b9ba5b7ffc2ae5405038',
+  atlas9Target: 'vendor/maplibre-gl-5.24.0-atlas.9.js',
+  atlas9Sha256: '222c0c8b82d954c2d22c26d1eb43e9b763c06ea923caf4329f07aed8c42b390c',
+  atlas10Sha256: 'bce3aaeac4d48ec442ba98f0967c96b55b238ffc93c80321ab94b14c39e88a86',
+  atlas10Target: 'vendor/maplibre-gl-5.24.0-atlas.10.js',
+  atlas11Sha256: '0c50f49ef1c8edf21103b7c44faeb693579beb7c4f897d09384b9674482ed31d',
+  atlas11Target: 'vendor/maplibre-gl-5.24.0-atlas.11.js',
+  atlas12Sha256: '2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c',
+  atlas12Target: 'vendor/maplibre-gl-5.24.0-atlas.12.js',
+  atlas13Target: 'vendor/maplibre-gl-5.24.0-atlas.13.js',
+  atlas13Sha256: 'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8',
+  sha256: '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186',
+  target: 'vendor/maplibre-gl-5.24.0-atlas.14.js',
 });
 export async function backportMapLibre524(bytes, subtle) {
   if (!subtle) throw new Error('MapLibre backport requires integrity verification');
   const digest = async value => [...new Uint8Array(await subtle.digest('SHA-256', value))]
     .map(byte => byte.toString(16).padStart(2, '0')).join('');
   const inputHash = await digest(bytes);
-  if ([MAPLIBRE_BACKPORT.atlas5Sha256, MAPLIBRE_BACKPORT.atlas6Sha256].includes(inputHash)) {
+  // Move the click dead-zone test from every delta to single-touch activation.
+  // Use any second contact (including a stationary one) as a hard boundary.
+  const repairTouchPan = async atlas13 => {
+    if (await digest(atlas13) !== MAPLIBRE_BACKPORT.atlas13Sha256) throw new Error('Unexpected MapLibre output (atlas.13 intermediate)');
+    const raw = new TextDecoder('utf-8', {fatal:true}).decode(atlas13);
+    const marker = '_shouldBePrevented(e){return e<(this._map.cooperativeGestures.isEnabled()?2:1)}';
+    if (raw.split(marker).length !== 2) throw new Error('Unexpected MapLibre touch pan handler');
+    const at = raw.indexOf(marker), start = raw.lastIndexOf('class ', at), end = raw.indexOf('class ', at);
+    if (start < 0 || end < 0) throw new Error('Unexpected MapLibre touch pan bounds');
+    let handler = raw.slice(start, end);
+    for (const [before, after] of [
+   ['this._active=!1,this._touches={}','this._atlasSingleAccepted=!1,this._atlasPureSingle=!0,this._active=!1,this._touches={}'],
+   ['_calculateTransform(e,i,o){o.length>0&&(this._active=!0);','_calculateTransform(e,i,o){o.length>0&&(this._active=!0);o.length>1&&(this._atlasPureSingle=!1,this._atlasSingleAccepted=!1);'],
+   ['this._sum._add(l),this._sum.mag()<this._clickTolerance?void 0:{around:r.div(n),panDelta:l}','this._sum._add(l),this._sum.mag()<this._clickTolerance&&!(this._atlasPureSingle&&this._atlasSingleAccepted)?void 0:(()=>{const d=this._atlasPureSingle&&!this._atlasSingleAccepted?new t.P(this._sum.x,this._sum.y):l;this._atlasPureSingle&&(this._atlasSingleAccepted=!0);return {around:r.div(n),panDelta:d}})()']
+    ]) {
+      if (handler.split(before).length !== 2) throw new Error('Unexpected MapLibre touch pan code');
+      handler = handler.replace(before, () => after);
+    }
+    const out = new TextEncoder().encode(raw.slice(0,start) + handler + raw.slice(end));
+    if (await digest(out) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
+    return out;
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas13Sha256) return repairTouchPan(bytes);
+  const repairIvs = async atlas12 => {
+    if (await digest(atlas12) !== MAPLIBRE_BACKPORT.atlas12Sha256) throw new Error('Unexpected MapLibre output (atlas.12 intermediate)');
+    let source = new TextDecoder('utf-8', {fatal:true}).decode(atlas12);
+    for (const [before, after] of ivsEdits) {
+      if (source.split(before).length !== 2) throw new Error('Unexpected MapLibre IVS code');
+      source = source.replace(before, () => after);
+    }
+    return repairTouchPan(new TextEncoder().encode(source));
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas12Sha256) return repairIvs(bytes);
+  const repairGeoJsonOwnership = async atlas11 => {
+    if (await digest(atlas11) !== MAPLIBRE_BACKPORT.atlas11Sha256) throw new Error('Unexpected MapLibre output (atlas.11 intermediate)');
+    let source = new TextDecoder('utf-8', {fatal:true}).decode(atlas11);
+    for (const [before, after] of [...MAPLIBRE_GEOJSON_OWNERSHIP_EDITS, ...MAPLIBRE_GEOJSON_RAW_EDITS]) {
+      if (source.split(before).length !== 2) throw new Error('Unexpected MapLibre GeoJSON ownership code');
+      source = source.replace(before, () => after);
+    }
+    return repairIvs(new TextEncoder().encode(source));
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas11Sha256) return repairGeoJsonOwnership(bytes);
+  const repairUtf8 = async atlas10 => {
+    if (await digest(atlas10) !== MAPLIBRE_BACKPORT.atlas10Sha256) throw new Error('Unexpected MapLibre output (atlas.10 intermediate)');
+    const source = new TextDecoder('utf-8', {fatal:true}).decode(atlas10);
+    // The bundled pbf writer joins UTF-16 surrogates with OR. Use addition
+    // for the plane offset; it can carry into bits set by the lead surrogate.
+    const bad = 'r=i-55296<<10|r-56320|65536,i=null';
+    const fixed = 'r=((i-55296)<<10)+(r-56320)+65536,i=null';
+    if (source.split(bad).length !== 2) throw new Error('Unexpected MapLibre bundled UTF-8 writer');
+    const out = new TextEncoder().encode(source.replace(bad, fixed));
+    return repairGeoJsonOwnership(out);
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas10Sha256) return repairUtf8(bytes);
+  const finish = async atlas9 => {
+    if (await digest(atlas9) !== MAPLIBRE_BACKPORT.atlas9Sha256) throw new Error('Unexpected MapLibre output (atlas.9 intermediate)');
+    const out = new TextEncoder().encode(deferHiddenWorkerLayers(new TextDecoder('utf-8', {fatal:true}).decode(atlas9)));
+    return repairUtf8(out);
+  };
+  if (inputHash === MAPLIBRE_BACKPORT.atlas9Sha256) return finish(bytes);
+  if ([MAPLIBRE_BACKPORT.atlas5Sha256, MAPLIBRE_BACKPORT.atlas6Sha256, MAPLIBRE_BACKPORT.atlas7Sha256].includes(inputHash)) {
     const source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-    const patched=new TextEncoder().encode(repairSymbolFadeRelease(inputHash===MAPLIBRE_BACKPORT.atlas5Sha256?upgradeAtlas5Demand(source):source));
-    if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
-    return patched;
+    const atlas7=inputHash===MAPLIBRE_BACKPORT.atlas7Sha256?source:
+      repairSymbolFadeRelease(inputHash===MAPLIBRE_BACKPORT.atlas5Sha256?upgradeAtlas5Demand(source):source);
+    return finish(new TextEncoder().encode(repairGlobeAngle(atlas7)));
   }
   if (![MAPLIBRE_BACKPORT.upstreamSha256, MAPLIBRE_BACKPORT.previousSha256, MAPLIBRE_BACKPORT.atlas4Sha256].includes(inputHash)) throw new Error('Unexpected MapLibre input');
   const original = 'static removeAttributes(e){for(const{name:t,value:i}of e.attributes)d.isPossiblyDangerous(t,i)&&e.removeAttribute(t);}';
@@ -1053,7 +1182,5 @@ export async function backportMapLibre524(bytes, subtle) {
     if (patchedSource.split(before).length !== 2) throw new Error('Unexpected MapLibre tile demand code');
     patchedSource = patchedSource.replace(before, () => after);
   }
-  const patched = new TextEncoder().encode(repairSymbolFadeRelease(patchedSource.replace('//# sourceMappingURL=maplibre-gl.js.map\n', '')));
-  if (await digest(patched) !== MAPLIBRE_BACKPORT.sha256) throw new Error('Unexpected MapLibre output');
-  return patched;
+  return finish(new TextEncoder().encode(repairGlobeAngle(repairSymbolFadeRelease(patchedSource.replace('//# sourceMappingURL=maplibre-gl.js.map\n', '')))));
 }

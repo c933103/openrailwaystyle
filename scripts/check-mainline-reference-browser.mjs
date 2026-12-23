@@ -156,7 +156,9 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
     console.log('MAINLINE_CASE_END',JSON.stringify({...sample,at:new Date().toISOString()}));
   }
   assert.ok(await evaluate(page,()=>sourceErrors.some(e=>e.source==='missingLive')),'reference success cannot conceal live provider outage');
-  profiles.push({...profile,...await evaluate(page,()=>referenceReader.statistics())});
+  const {workerRoutes,observedLocalWorkers}=witness.snapshot();
+  profiles.push({...profile,...await evaluate(page,()=>referenceReader.statistics()),
+   ...(workerRoutes?{workerRoutes}:{}),...(observedLocalWorkers?{observedLocalWorkers}:{})});
   await screenshot(page,{path:`browser-review/mainline-${profile.name}.png`});
  }catch(error){
   primaryError=error;

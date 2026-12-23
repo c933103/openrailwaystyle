@@ -1,0 +1,117 @@
+{
+  "firefox": "144.0.2",
+  "results": [
+    {
+      "arm": "base",
+      "scope": "/",
+      "fault": false,
+      "observed": "usable origin module",
+      "saved": true,
+      "requests": [
+        {
+          "arm": "base",
+          "scope": "/",
+          "query": "?v=active"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "scope": "/",
+      "fault": true,
+      "observed": "import failed: TypeError",
+      "saved": false,
+      "requests": [
+        {
+          "arm": "base",
+          "scope": "/",
+          "query": "?v=active"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "scope": "/maps/",
+      "fault": false,
+      "observed": "usable origin module",
+      "saved": true,
+      "requests": [
+        {
+          "arm": "base",
+          "scope": "/maps/",
+          "query": "?v=active"
+        }
+      ]
+    },
+    {
+      "arm": "base",
+      "scope": "/maps/",
+      "fault": true,
+      "observed": "import failed: TypeError",
+      "saved": false,
+      "requests": [
+        {
+          "arm": "base",
+          "scope": "/maps/",
+          "query": "?v=active"
+        }
+      ]
+    },
+    {
+      "arm": "next",
+      "scope": "/",
+      "fault": false,
+      "observed": "usable origin module",
+      "saved": true,
+      "requests": [
+        {
+          "arm": "next",
+          "scope": "/",
+          "query": "?v=active"
+        }
+      ]
+    },
+    {
+      "arm": "next",
+      "scope": "/",
+      "fault": true,
+      "observed": "usable origin module",
+      "saved": false,
+      "requests": [
+        {
+          "arm": "next",
+          "scope": "/",
+          "query": "?v=active"
+        }
+      ]
+    },
+    {
+      "arm": "next",
+      "scope": "/maps/",
+      "fault": false,
+      "observed": "usable origin module",
+      "saved": true,
+      "requests": [
+        {
+          "arm": "next",
+          "scope": "/maps/",
+          "query": "?v=active"
+        }
+      ]
+    },
+    {
+      "arm": "next",
+      "scope": "/maps/",
+      "fault": true,
+      "observed": "usable origin module",
+      "saved": false,
+      "requests": [
+        {
+          "arm": "next",
+          "scope": "/maps/",
+          "query": "?v=active"
+        }
+      ]
+    }
+  ]
+}

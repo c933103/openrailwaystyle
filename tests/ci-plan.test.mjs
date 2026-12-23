@@ -48,6 +48,12 @@ test('anything the site is built from runs every check', () => {
   assert.deepEqual(groupsFor(null), everything, 'nothing to compare against');
 });
 
+test('preview IVS replay code and face data are not site build inputs', () => {
+  for (const file of ['runtime.mjs','production.mjs','faces.json'])
+    assert.deepEqual(groupsFor(['scripts/atlas-637-ivs/'+file]), [], file);
+  assert.deepEqual(groupsFor(['scripts/check-ivs-preview-off-browser.mjs']), ['rail-fixture:1']);
+});
+
 test('tests, docs, other pipelines and style sources (checked through the committed style) run no browser checks', () => {
   for (const changed of [['tests/platform-length.test.mjs'], ['docs/data-maintenance.md', 'scripts/build-heritage.mjs', 'tests/heritage.test.mjs'], ['styles/fonts/README.md'], ['scripts/style/layers/stations.mjs'], ['.github/workflows/heritage.yml']])
     assert.deepEqual(groupsFor(changed), [], changed.join(', '));
