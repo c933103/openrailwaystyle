@@ -1,0 +1,24 @@
+✔ tavan source marker is off the explicitly mapped rail node (1.982233ms)
+✔ tavan exact source identity preserved; actual relation resolves served rail anchor (1.479507ms)
+✔ tavan conflicting nearest track never selected without topology (1.041587ms)
+✔ tavan missing stop / stale topology / conflicting revision fails closed (2.947416ms)
+✔ tavan another explicit mapped stop position produces ambiguity, regardless of name or distance (0.413804ms)
+✔ tavan same numeric ID but wrong object type does not associate (0.242631ms)
+✔ tavan adjacent station sharing stop area is deliberately unresolved (0.218154ms)
+✔ tavan station node actually on two contiguous rail ways may keep one identical coordinate (8.304128ms)
+✔ tolgoit source marker is off the explicitly mapped rail node (0.34371ms)
+✔ tolgoit exact source identity preserved; actual relation resolves served rail anchor (0.805145ms)
+✔ tolgoit conflicting nearest track never selected without topology (0.897242ms)
+✔ tolgoit missing stop / stale topology / conflicting revision fails closed (2.44513ms)
+✔ tolgoit another explicit mapped stop position produces ambiguity, regardless of name or distance (1.317115ms)
+✔ tolgoit same numeric ID but wrong object type does not associate (0.156002ms)
+✔ tolgoit adjacent station sharing stop area is deliberately unresolved (0.179607ms)
+✔ tolgoit station node actually on two contiguous rail ways may keep one identical coordinate (1.475982ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 174.851003
