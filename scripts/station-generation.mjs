@@ -23,6 +23,26 @@ async function checkedFile(root,path,decoded){
   if(decoded) assert.equal(sha(gunzipSync(b,{maxOutputLength:128*1024*1024})),decoded,'Decoded member identity mismatch: '+path);
   return {path,bytes:b.byteLength,sha256:sha(b),...(decoded?{decodedSHA256:decoded}:{})};
 }
+// Match only the explicit sentinel emitted for git ls-remote exit 2.
+// Never treat a corrupt or unfinished station snapshot as absent.
+export function isMissingStationSnapshot(manifest,index,{qualified=false}={}){
+  if(!manifest||!index||Array.isArray(manifest)||Array.isArray(index))return false;
+  const expected=['complete','reason','schema',...(qualified?['memberIdentity']:[])].sort();
+  if(JSON.stringify(Object.keys(manifest).sort())!==JSON.stringify(expected)
+    ||manifest.complete!==false||manifest.schema!==1
+    ||manifest.reason!=='Worldwide OSM acquisition still in progress'
+    ||Object.keys(index).length!==1||!Array.isArray(index.tiles)||index.tiles.length!==0)return false;
+  if(!qualified)return true;
+  const i=manifest.memberIdentity;
+  return Boolean(i&&Object.keys(i).sort().join(',')==='sha256Atb1,sha256Index,version'
+    &&i.version===1&&hex.test(i.sha256Index)&&i.sha256Atb1&&typeof i.sha256Atb1==='object'
+    &&!Array.isArray(i.sha256Atb1)&&Object.keys(i.sha256Atb1).length===0);
+}
+export async function verifyMissingStationIndex(root,current){
+  if(!current.disabled)return;
+  const actual=await checkedFile(root,'index.json');
+  assert.equal(actual.sha256,current.indexSHA256,'Missing-station fallback index mismatch');
+}
 export async function generation(root,manifestBytes){
   const manifest=JSON.parse(manifestBytes),i=manifest.memberIdentity;
   assert.equal(i?.version,1);assert.match(i.sha256Index,hex);
@@ -30,6 +50,8 @@ export async function generation(root,manifestBytes){
   const idx=await checkedFile(root,indexpath);
   assert.equal(idx.sha256,i.sha256Index);
   const index=JSON.parse(await readFile(join(root,indexpath)));
+  if(isMissingStationSnapshot(manifest,index,{qualified:true}))
+    return {schema:1,manifestSHA256:sha(manifestBytes),indexSHA256:i.sha256Index,files:[idx],disabled:true};
   assert(validWorldStationSnapshot(manifest,index),'Invalid snapshot metadata');
   const expected=index.bundles;
   assert(expected.every(k=>key.test(k)));

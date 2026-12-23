@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir,copyFile,lstat} from 'node:fs/promises';
 import {join,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
-import {generation} from './station-generation.mjs';
+import {generation,verifyMissingStationIndex} from './station-generation.mjs';
 import {verifyServed} from './station-readback.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const hex=/^[a-f0-9]{64}$/;
@@ -38,7 +38,7 @@ export function recoveryName(p,digest){
 }
 export async function stageRecoveryCapsule({siteRoot,prepared,publication,archiveRoot}){
  const src=join(siteRoot,'data/station-points'),manifest=await readFile(join(src,'manifest.json'));
- const current=await generation(src,manifest);assert.deepEqual(current,prepared.current);
+ const current=await generation(src,manifest);await verifyMissingStationIndex(src,current);assert.deepEqual(current,prepared.current);
  const previous=prepared.previous??null,union=members(current,previous);
  // Validate the entire retained union in the exact staged tree. Store current
  // only: previous member bytes are independently checked on live readback.
