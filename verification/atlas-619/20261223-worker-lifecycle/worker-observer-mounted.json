@@ -1,0 +1,51 @@
+{
+  "engine": "143.0.7499.4",
+  "before": {
+    "profile": "chromium-control",
+    "droppedEvents": 0,
+    "droppedPending": 0,
+    "events": [
+      {
+        "kind": "local-worker-spawned",
+        "at": 1798067690344,
+        "id": 1
+      }
+    ],
+    "observedLocalWorkers": {
+      "spawned": 1,
+      "closed": 0,
+      "dropped": 0,
+      "live": [
+        {
+          "id": 1,
+          "elapsedMs": 8
+        }
+      ]
+    },
+    "pending": []
+  },
+  "after": {
+    "profile": "chromium-control",
+    "droppedEvents": 0,
+    "droppedPending": 0,
+    "events": [
+      {
+        "kind": "local-worker-spawned",
+        "at": 1798067690344,
+        "id": 1
+      },
+      {
+        "kind": "local-worker-closed",
+        "at": 1798067690354,
+        "id": 1
+      }
+    ],
+    "observedLocalWorkers": {
+      "spawned": 1,
+      "closed": 1,
+      "dropped": 0,
+      "live": []
+    },
+    "pending": []
+  }
+}
