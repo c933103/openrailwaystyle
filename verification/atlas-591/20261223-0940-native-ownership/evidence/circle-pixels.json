@@ -1,0 +1,28 @@
+{
+  "roi": [
+    524,
+    318,
+    541,
+    335
+  ],
+  "results": {
+    "old-double": {
+      "changedPixels": 15,
+      "maxL1": 131
+    },
+    "candidate": {
+      "changedPixels": 0,
+      "maxL1": 0
+    }
+  },
+  "imagesLeftToRight": [
+    "old-double",
+    "single-child-control",
+    "candidate"
+  ],
+  "sourceHashes": {
+    "baseline-evidence/raw-both.png": "630732bf51a879006293b938fa0b85038dd72e6359292c2d46e5ad351487a8f8",
+    "baseline-evidence/raw-child-only.png": "2c7455d1dcdcac0ed175d653fb4ca24b976211470f28ca462feeda4a02084db7",
+    "raw-both.png": "1816e888bc918964eae7a66e781c759ad25475fb39d7374fd5cec19807e3befa"
+  }
+}

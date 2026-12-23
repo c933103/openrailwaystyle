@@ -1,0 +1,1341 @@
+{
+  "browser": "143.0.7499.4",
+  "cases": [
+    {
+      "case": "base",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://local/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 17.3,
+      "loaded": true,
+      "styleLoaded": true,
+      "source": false,
+      "moving": false,
+      "projected": [],
+      "raw": [
+        {
+          "layer": "station-detail-normal-names",
+          "source": "stations",
+          "point": [
+            106.77857458591461,
+            47.90856659114161
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local"
+          }
+        },
+        {
+          "layer": "station-stations-dots",
+          "source": "stations",
+          "point": [
+            106.77857458591461,
+            47.90856659114161
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local"
+          }
+        }
+      ],
+      "markers": [
+        {
+          "layer": "station-stations-dots",
+          "error": 53.558107444566986
+        }
+      ],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station"
+    },
+    {
+      "case": "base-pixelDigest",
+      "sha256": "c4d1ba87f0d100ecba9db51cb84c624e2125a19c0dcdb379e56c9475ac5f0b33"
+    },
+    {
+      "case": "default",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://local/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 17.3,
+      "loaded": true,
+      "styleLoaded": true,
+      "source": false,
+      "moving": false,
+      "projected": [],
+      "raw": [
+        {
+          "layer": "station-detail-normal-names",
+          "source": "stations",
+          "point": [
+            106.77857458591461,
+            47.90856659114161
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local"
+          }
+        },
+        {
+          "layer": "station-stations-dots",
+          "source": "stations",
+          "point": [
+            106.77857458591461,
+            47.90856659114161
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local"
+          }
+        }
+      ],
+      "markers": [
+        {
+          "layer": "station-stations-dots",
+          "error": 53.558107444566986
+        }
+      ],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station"
+    },
+    {
+      "case": "default-pixelDigest",
+      "sha256": "c4d1ba87f0d100ecba9db51cb84c624e2125a19c0dcdb379e56c9475ac5f0b33"
+    },
+    {
+      "case": "broken",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://local/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 17.3,
+      "loaded": false,
+      "styleLoaded": true,
+      "source": false,
+      "moving": false,
+      "projected": [],
+      "raw": [
+        {
+          "layer": "station-detail-normal-names",
+          "source": "stations",
+          "point": [
+            106.77857458591461,
+            47.90856659114161
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local"
+          }
+        },
+        {
+          "layer": "station-stations-dots",
+          "source": "stations",
+          "point": [
+            106.77857458591461,
+            47.90856659114161
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local"
+          }
+        }
+      ],
+      "markers": [
+        {
+          "layer": "station-stations-dots",
+          "error": 53.558107444566986
+        }
+      ],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station",
+      "last_events": [
+        {
+          "reason": "cohort request",
+          "phase": "raw",
+          "viewEpoch": 0,
+          "joinEpoch": 0,
+          "cohort": {
+            "actual": [
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22806,
+                "overscaledZ": 17,
+                "wrap": 0
+              },
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22805,
+                "overscaledZ": 17,
+                "wrap": 0
+              }
+            ],
+            "requested": [],
+            "levels": [
+              16
+            ],
+            "serial": 1,
+            "rejected": "Error: publication-bound station projection unavailable"
+          }
+        },
+        {
+          "reason": "app-promotion-result",
+          "ok": false
+        },
+        {
+          "reason": "app-retire",
+          "cause": "same-camera qualification failed"
+        }
+      ]
+    },
+    {
+      "case": "broken-pixelDigest",
+      "sha256": "c4d1ba87f0d100ecba9db51cb84c624e2125a19c0dcdb379e56c9475ac5f0b33"
+    },
+    {
+      "case": "candidate",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://local/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 17.3,
+      "loaded": true,
+      "styleLoaded": true,
+      "source": true,
+      "moving": false,
+      "projected": [
+        {
+          "layer": "station-detail-normal-names-joined",
+          "source": "stations_join",
+          "point": [
+            106.7786255478859,
+            47.908413767142605
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local",
+            "sourceLon": 106.7785743
+          }
+        },
+        {
+          "layer": "station-stations-dots-joined",
+          "source": "stations_join",
+          "point": [
+            106.7786255478859,
+            47.908413767142605
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local",
+            "sourceLon": 106.7785743
+          }
+        }
+      ],
+      "raw": [],
+      "markers": [
+        {
+          "layer": "station-stations-dots-joined",
+          "error": 0.07283964423848484
+        }
+      ],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0,
+          "visibility": "visible"
+        },
+        {
+          "id": "station-stations-dots-joined",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station",
+      "last_events": [
+        {
+          "reason": "cohort request",
+          "phase": "raw",
+          "viewEpoch": 0,
+          "joinEpoch": 0,
+          "cohort": {
+            "actual": [
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22806,
+                "overscaledZ": 17,
+                "wrap": 0
+              },
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22805,
+                "overscaledZ": 17,
+                "wrap": 0
+              }
+            ],
+            "requested": [],
+            "levels": [
+              16
+            ],
+            "serial": 1
+          }
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "raw",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "local"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "raw",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "local"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "local"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "local"
+        },
+        {
+          "reason": "switch representation",
+          "phase": "joined",
+          "viewEpoch": 0,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "app-promotion-result",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": "inspector",
+      "details": "\u00d7\nRAILWAY STATION\n\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820\n\nSize follows mapped route importance, not passenger numbers.\n\nType\nstation\nStatus\npresent\nStation type\ntrain\nMapped size\nnormal\nOpen this node on OpenStreetMap \u2197\nNearby transport\n\nEnable \u201cOther transport & interchanges\u201d to see nearby facilities.\n\nDepartures\n\nDepartures could not load. Try again later.",
+      "hidden": false
+    },
+    {
+      "case": "disable-stations",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://local/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 17.3,
+      "loaded": false,
+      "styleLoaded": true,
+      "source": false,
+      "moving": false,
+      "projected": [],
+      "raw": [],
+      "markers": [],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 2.2163681287371113,
+          "stroke": 0.6,
+          "opacity": 0.88,
+          "visibility": "none"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station",
+      "last_events": [
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "local"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "local"
+        },
+        {
+          "reason": "switch representation",
+          "phase": "joined",
+          "viewEpoch": 0,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "app-promotion-result",
+          "ok": true
+        },
+        {
+          "reason": "switch representation",
+          "phase": "raw",
+          "viewEpoch": 0,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "retiring joined source",
+          "phase": "raw",
+          "viewEpoch": 0,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "retired obsolete joined source",
+          "phase": "raw",
+          "viewEpoch": 0,
+          "joinEpoch": 2
+        },
+        {
+          "reason": "app-retire",
+          "cause": "app settings changed"
+        }
+      ]
+    },
+    {
+      "case": "restore-stations",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://local/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 17.3,
+      "loaded": true,
+      "styleLoaded": true,
+      "source": true,
+      "moving": false,
+      "projected": [
+        {
+          "layer": "station-detail-normal-names-joined",
+          "source": "stations_join",
+          "point": [
+            106.7786255478859,
+            47.908413767142605
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local",
+            "sourceLon": 106.7785743
+          }
+        },
+        {
+          "layer": "station-stations-dots-joined",
+          "source": "stations_join",
+          "point": [
+            106.7786255478859,
+            47.908413767142605
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "language": "local",
+            "sourceLon": 106.7785743
+          }
+        }
+      ],
+      "raw": [],
+      "markers": [
+        {
+          "layer": "station-stations-dots-joined",
+          "error": 0.07283964423848484
+        }
+      ],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0,
+          "visibility": "visible"
+        },
+        {
+          "id": "station-stations-dots-joined",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station",
+      "last_events": [
+        {
+          "reason": "app-retire",
+          "cause": "app settings changed"
+        },
+        {
+          "reason": "cohort request",
+          "phase": "raw",
+          "viewEpoch": 0,
+          "joinEpoch": 0,
+          "cohort": {
+            "actual": [
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22806,
+                "overscaledZ": 17,
+                "wrap": 0
+              },
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22805,
+                "overscaledZ": 17,
+                "wrap": 0
+              }
+            ],
+            "requested": [],
+            "levels": [
+              16
+            ],
+            "serial": 1
+          }
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "raw",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "local"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "raw",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "local"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "local"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "local"
+        },
+        {
+          "reason": "switch representation",
+          "phase": "joined",
+          "viewEpoch": 0,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "app-promotion-result",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": "language-en",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 17.3,
+      "loaded": true,
+      "styleLoaded": true,
+      "source": true,
+      "moving": false,
+      "projected": [
+        {
+          "layer": "station-detail-normal-names-joined",
+          "source": "stations_join",
+          "point": [
+            106.7786255478859,
+            47.908413767142605
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "Tolgoit",
+            "language": "en",
+            "sourceLon": 106.7785743
+          }
+        },
+        {
+          "layer": "station-stations-dots-joined",
+          "source": "stations_join",
+          "point": [
+            106.7786255478859,
+            47.908413767142605
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "Tolgoit",
+            "language": "en",
+            "sourceLon": 106.7785743
+          }
+        }
+      ],
+      "raw": [],
+      "markers": [
+        {
+          "layer": "station-stations-dots-joined",
+          "error": 0.07283964423848484
+        }
+      ],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0,
+          "visibility": "visible"
+        },
+        {
+          "id": "station-stations-dots-joined",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station",
+      "last_events": [
+        {
+          "reason": "app-retire",
+          "cause": "style replacement"
+        },
+        {
+          "reason": "cohort request",
+          "phase": "raw",
+          "viewEpoch": 0,
+          "joinEpoch": 0,
+          "cohort": {
+            "actual": [
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22806,
+                "overscaledZ": 17,
+                "wrap": 0
+              },
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22805,
+                "overscaledZ": 17,
+                "wrap": 0
+              }
+            ],
+            "requested": [],
+            "levels": [
+              16
+            ],
+            "serial": 1
+          }
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "raw",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "raw",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "en"
+        },
+        {
+          "reason": "switch representation",
+          "phase": "joined",
+          "viewEpoch": 0,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "app-promotion-result",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": "low-zoom",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 11.8,
+      "loaded": true,
+      "styleLoaded": true,
+      "source": false,
+      "moving": false,
+      "projected": [],
+      "raw": [
+        {
+          "layer": "station-stations-normal-names",
+          "source": "stations",
+          "point": [
+            106.77856922149658,
+            47.90857558077457
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "Tolgoit",
+            "language": "en"
+          }
+        },
+        {
+          "layer": "station-provider-dots",
+          "source": "stations",
+          "point": [
+            106.77856922149658,
+            47.90857558077457
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "Tolgoit",
+            "language": "en"
+          }
+        }
+      ],
+      "markers": [],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 0.9600000000000001,
+          "stroke": 0.6,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station",
+      "last_events": [
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "en"
+        },
+        {
+          "reason": "switch representation",
+          "phase": "joined",
+          "viewEpoch": 0,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "app-promotion-result",
+          "ok": true
+        },
+        {
+          "reason": "switch representation",
+          "phase": "raw",
+          "viewEpoch": 1,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "retiring joined source",
+          "phase": "raw",
+          "viewEpoch": 1,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "retired obsolete joined source",
+          "phase": "raw",
+          "viewEpoch": 1,
+          "joinEpoch": 2
+        },
+        {
+          "reason": "app-retire",
+          "cause": "camera left eligible view"
+        }
+      ]
+    },
+    {
+      "case": "return",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 17.3,
+      "loaded": true,
+      "styleLoaded": true,
+      "source": true,
+      "moving": false,
+      "projected": [
+        {
+          "layer": "station-detail-normal-names-joined",
+          "source": "stations_join",
+          "point": [
+            106.7786255478859,
+            47.908413767142605
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "Tolgoit",
+            "language": "en",
+            "sourceLon": 106.7785743
+          }
+        },
+        {
+          "layer": "station-stations-dots-joined",
+          "source": "stations_join",
+          "point": [
+            106.7786255478859,
+            47.908413767142605
+          ],
+          "properties": {
+            "id": "node-1317293828-train-station",
+            "name": "Tolgoit",
+            "language": "en",
+            "sourceLon": 106.7785743
+          }
+        }
+      ],
+      "raw": [],
+      "markers": [
+        {
+          "layer": "station-stations-dots-joined",
+          "error": 0.07283964423848484
+        }
+      ],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0,
+          "visibility": "visible"
+        },
+        {
+          "id": "station-stations-dots-joined",
+          "radius": 3.9708000000000006,
+          "stroke": 0.9927000000000001,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station",
+      "last_events": [
+        {
+          "reason": "app-retire",
+          "cause": "camera left eligible view"
+        },
+        {
+          "reason": "cohort request",
+          "phase": "raw",
+          "viewEpoch": 0,
+          "joinEpoch": 0,
+          "cohort": {
+            "actual": [
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22806,
+                "overscaledZ": 17,
+                "wrap": 0
+              },
+              {
+                "z": 16,
+                "x": 52206,
+                "y": 22805,
+                "overscaledZ": 17,
+                "wrap": 0
+              }
+            ],
+            "requested": [],
+            "levels": [
+              16
+            ],
+            "serial": 1
+          }
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "raw",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "raw",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22806,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 16,
+          "x": 52206,
+          "y": 22805,
+          "lang": "en"
+        },
+        {
+          "reason": "switch representation",
+          "phase": "joined",
+          "viewEpoch": 0,
+          "joinEpoch": 1
+        },
+        {
+          "reason": "app-promotion-result",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": "sukh-parent",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 15.2,
+      "loaded": true,
+      "styleLoaded": true,
+      "source": true,
+      "moving": false,
+      "projected": [
+        {
+          "layer": "station-detail-normal-names-joined",
+          "source": "stations_join",
+          "point": [
+            106.1989438533783,
+            50.236394424279666
+          ],
+          "properties": {
+            "id": "node-300430547-train-station",
+            "name": "S\u00fckhbaatar",
+            "language": "en",
+            "sourceLon": 106.1994317
+          }
+        },
+        {
+          "layer": "station-stations-dots-joined",
+          "source": "stations_join",
+          "point": [
+            106.1989438533783,
+            50.236394424279666
+          ],
+          "properties": {
+            "id": "node-300430547-train-station",
+            "name": "S\u00fckhbaatar",
+            "language": "en",
+            "sourceLon": 106.1994317
+          }
+        }
+      ],
+      "raw": [],
+      "markers": [
+        {
+          "layer": "station-stations-dots-joined",
+          "error": 0.04831294216929715
+        }
+      ],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 3.2256,
+          "stroke": 0.8064,
+          "opacity": 0,
+          "visibility": "visible"
+        },
+        {
+          "id": "station-stations-dots-joined",
+          "radius": 3.2256,
+          "stroke": 0.8064,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "Explore the rail network \u00b7 click a line or station",
+      "last_events": [
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 15,
+          "x": 26051,
+          "y": 11079,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 15,
+          "x": 26050,
+          "y": 11079,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 15,
+          "x": 26049,
+          "y": 11079,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 15,
+          "x": 26051,
+          "y": 11078,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 15,
+          "x": 26050,
+          "y": 11078,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 15,
+          "x": 26049,
+          "y": 11078,
+          "lang": "en"
+        },
+        {
+          "reason": "switch representation",
+          "phase": "joined",
+          "viewEpoch": 1,
+          "joinEpoch": 3
+        },
+        {
+          "reason": "app-promotion-result",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "case": "sukh-child-failed",
+      "ready": true,
+      "projection": "mercator",
+      "rawURL": [
+        "atlasstation://en/https://openrailwaymap.app/standard_railway_text_stations/{z}/{x}/{y}"
+      ],
+      "zoom": 16.2,
+      "loaded": false,
+      "styleLoaded": false,
+      "source": false,
+      "moving": false,
+      "projected": [],
+      "raw": [
+        {
+          "layer": "station-detail-normal-names",
+          "source": "stations",
+          "point": [
+            106.199432015419,
+            50.23636097009327
+          ],
+          "properties": {
+            "id": "node-300430547-train-station",
+            "name": "S\u00fckhbaatar",
+            "language": "en"
+          }
+        },
+        {
+          "layer": "station-stations-dots",
+          "source": "stations",
+          "point": [
+            106.199432015419,
+            50.23636097009327
+          ],
+          "properties": {
+            "id": "node-300430547-train-station",
+            "name": "S\u00fckhbaatar",
+            "language": "en"
+          }
+        }
+      ],
+      "markers": [
+        {
+          "layer": "station-stations-dots",
+          "error": 52.479667701438274
+        }
+      ],
+      "paint": [
+        {
+          "id": "station-stations-dots",
+          "radius": 1.8549999999999995,
+          "stroke": 0.6,
+          "opacity": 0.88,
+          "visibility": "visible"
+        }
+      ],
+      "bodyStatus": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "last_events": [
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 15,
+          "x": 26050,
+          "y": 11078,
+          "lang": "en"
+        },
+        {
+          "reason": "app-prequal",
+          "kind": "join",
+          "z": 15,
+          "x": 26049,
+          "y": 11078,
+          "lang": "en"
+        },
+        {
+          "reason": "switch representation",
+          "phase": "joined",
+          "viewEpoch": 1,
+          "joinEpoch": 3
+        },
+        {
+          "reason": "app-promotion-result",
+          "ok": true
+        },
+        {
+          "reason": "request admission outside qualified set",
+          "phase": "joined",
+          "viewEpoch": 2,
+          "joinEpoch": 3,
+          "t": {
+            "z": 16,
+            "x": 52100,
+            "y": 22159
+          }
+        },
+        {
+          "reason": "switch representation",
+          "phase": "raw",
+          "viewEpoch": 2,
+          "joinEpoch": 3
+        },
+        {
+          "reason": "retiring joined source",
+          "phase": "raw",
+          "viewEpoch": 2,
+          "joinEpoch": 3
+        },
+        {
+          "reason": "retired obsolete joined source",
+          "phase": "raw",
+          "viewEpoch": 2,
+          "joinEpoch": 4
+        }
+      ]
+    },
+    {
+      "case": "candidate-pixelDigest",
+      "sha256": "a85a2a0a730eb51becdef8687e3449821e4fe8f6e092e330b67180fb2fb3be64"
+    },
+    {
+      "case": "canvas-default",
+      "native": false,
+      "state": "ready",
+      "points": [
+        {
+          "properties": {
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "name:en": "Tolgoit",
+            "name:fr": "Tolgo\u00eft",
+            "name:mn": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442",
+            "name:mn-Cyrl": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442",
+            "name:mn-Mong": "\u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "public_transport": "station",
+            "railway": "station",
+            "train": "yes",
+            "wikidata": "Q20094075",
+            "id": "node-1317293828-train-station",
+            "feature": "station",
+            "state": "present",
+            "station": "train",
+            "station_size": "normal",
+            "osm_version": 10,
+            "atlas_han": "none",
+            "atlas_zh": "",
+            "atlas_name": "Tolgoit",
+            "atlas_language": "en"
+          },
+          "sourceLayer": "standard_railway_text_stations",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              106.77857458591461,
+              47.908566591141614
+            ]
+          }
+        }
+      ],
+      "hit": [
+        {
+          "layer": "station-stations-dots",
+          "point": [
+            106.77857458591461,
+            47.90856659114161
+          ]
+        }
+      ],
+      "canvas": true,
+      "bodyStatus": "2D map: loading railway tiles\u2026",
+      "sha256": "f60c3f3ead050a17b48f25afc55c6dca213a6c9a97d494d947012a650010c7ef",
+      "request_count": 122,
+      "projection_request_count": 0
+    },
+    {
+      "case": "canvas-candidate",
+      "native": false,
+      "state": "ready",
+      "points": [
+        {
+          "properties": {
+            "name": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442 \u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "name:en": "Tolgoit",
+            "name:fr": "Tolgo\u00eft",
+            "name:mn": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442",
+            "name:mn-Cyrl": "\u0422\u043e\u043b\u0433\u043e\u0439\u0442",
+            "name:mn-Mong": "\u1832\u1823\u182f\u1824\u182d\u1820\u1822\u202f\u1832\u1820",
+            "public_transport": "station",
+            "railway": "station",
+            "train": "yes",
+            "wikidata": "Q20094075",
+            "id": "node-1317293828-train-station",
+            "feature": "station",
+            "state": "present",
+            "station": "train",
+            "station_size": "normal",
+            "osm_version": 10,
+            "atlas_han": "none",
+            "atlas_zh": "",
+            "atlas_name": "Tolgoit",
+            "atlas_language": "en"
+          },
+          "sourceLayer": "standard_railway_text_stations",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              106.77857458591461,
+              47.908566591141614
+            ]
+          }
+        }
+      ],
+      "hit": [
+        {
+          "layer": "station-stations-dots",
+          "point": [
+            106.77857458591461,
+            47.90856659114161
+          ]
+        }
+      ],
+      "canvas": true,
+      "bodyStatus": "2D map: loading railway tiles\u2026",
+      "sha256": "f60c3f3ead050a17b48f25afc55c6dca213a6c9a97d494d947012a650010c7ef",
+      "request_count": 122,
+      "projection_request_count": 0
+    }
+  ],
+  "pageErrors": [],
+  "fixtureProviderRequests": 330
+}
