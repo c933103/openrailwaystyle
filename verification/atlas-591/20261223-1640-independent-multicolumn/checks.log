@@ -1,0 +1,5 @@
+PASS original suffix mismatch [[26.167848699763567, 84.44799054373522], [-4.204878048780472, 84.32560975609755]]
+PASS 16 long native two-column orientation variants: weighted centroid span 0.09578381099379385 0.12594134159749615
+PASS dense 20 15 paired; zero orphans
+PASS 86 render frames; 73 moving; native x span 6.643201542912209 7.586834733893568 y span 92.19881021715616 95.99513212795551
+PASS 2 scope controls pixel and query identical
