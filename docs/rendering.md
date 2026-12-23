@@ -379,6 +379,12 @@ bounded snapshot declines oversized inputs rather than showing an arbitrary
 partial station set. This is a temporary continuity rule, not validation that
 a station's source coordinate is on its serving track.
 
+Point-label style resolution is memoized only for identical immutable decoded
+provider features, canonical tiles, camera zoom and filter zoom. Feature state
+and additional global inputs bypass reuse. Projection, collision and native
+font measurement continue to run on the current frame; cache entries follow
+feature reachability rather than retaining old decoded tiles.
+
 ## Branch lines at overview zooms
 
 Below zoom 7 the provider's tiles hold main lines only. From zoom 4 the atlas adds operating branch lines from its own [branch-line snapshot](data-maintenance.md#branch-line-snapshot), drawn under the main lines in the same colours, so a line such as the Ban'etsu West Line no longer disappears when zooming out. The snapshot is filled region by region (Japan first); regions not yet fetched show main lines only below zoom 7. Metro lines (`railway=subway`) come from the same snapshot at zooms 7–9, drawn like the detailed tracks in every view (bridges, tunnels and dual gauge included), since the provider's tiles hold them only from zoom 10; regions not yet fetched show metro lines from zoom 10. Train protection on these lines is read from both `railway:<system>` and `railway:train_protection` tags. Refreshed snapshots retain all systems: the first three occupy adjacent colour bands, matching the provider's three-slot limit; additional list values remain available in the infobox. Earlier snapshots require a regional refresh to gain the additional fields.

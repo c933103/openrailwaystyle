@@ -1,0 +1,87 @@
+{
+  "engine": "firefox",
+  "version": "144.0.2",
+  "outage": "loopback origin disconnects only the navigation request",
+  "results": [
+    {
+      "arm": "base",
+      "scope": "/",
+      "newer": [
+        "edition-2",
+        "edition-2"
+      ],
+      "older": [
+        "edition-1",
+        "edition-1"
+      ],
+      "installed": [
+        "edition-1",
+        "edition-2"
+      ],
+      "disconnected": [
+        "edition-1",
+        "edition-1"
+      ]
+    },
+    {
+      "arm": "base",
+      "scope": "/maps/",
+      "newer": [
+        "edition-2",
+        "edition-2"
+      ],
+      "older": [
+        "edition-1",
+        "edition-1"
+      ],
+      "installed": [
+        "edition-1",
+        "edition-2"
+      ],
+      "disconnected": [
+        "edition-1",
+        "edition-1"
+      ]
+    },
+    {
+      "arm": "next",
+      "scope": "/",
+      "newer": [
+        "edition-2",
+        "edition-2"
+      ],
+      "older": [
+        "edition-2",
+        "edition-2"
+      ],
+      "installed": [
+        "edition-2",
+        "edition-1"
+      ],
+      "disconnected": [
+        "edition-2",
+        "edition-2"
+      ]
+    },
+    {
+      "arm": "next",
+      "scope": "/maps/",
+      "newer": [
+        "edition-2",
+        "edition-2"
+      ],
+      "older": [
+        "edition-2",
+        "edition-2"
+      ],
+      "installed": [
+        "edition-2",
+        "edition-1"
+      ],
+      "disconnected": [
+        "edition-2",
+        "edition-2"
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261214-canvas-station-continuity';
+import {SEARCH_API} from './map-model.mjs?v=20261223-canvas-station-continuity';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

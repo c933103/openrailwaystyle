@@ -64,11 +64,10 @@ export function stationLayers(curatedFilter, curatedMarkerFilter = ['literal',tr
   for (const [tier, filter] of tiers) for (const [source, layer, minzoom, maxzoom] of [
     ['stationLow', 'standard_railway_text_stations_low', 4, 7],
     ['stationMed', 'standard_railway_text_stations_med', 6, 8],
-    ['stations', 'standard_railway_text_stations', 8, 12],
   ]) {
     names.push({
       id: `station-${source}-${tier}-names`, type: 'symbol', source, 'source-layer': layer, minzoom, maxzoom,
-      filter: ['all', filter,...(source==='stations'?[]:[source==='stationMed'?['any',['>=',['zoom'],7],curatedFilter]:curatedFilter]), ...(source === 'stations' ? [stationSelection, stationFeatures] : source === 'stationMed' ? [zoom6Small] : [stationSelection])],
+      filter: ['all', filter, source==='stationMed'?['any',['>=',['zoom'],7],curatedFilter]:curatedFilter, source==='stationMed'?zoom6Small:stationSelection],
       layout: {...stationText, 'text-optional': false},
       paint: stationInk,
     });
@@ -172,9 +171,12 @@ export function stationLayers(curatedFilter, curatedMarkerFilter = ['literal',tr
     layout: {...stationText, 'text-font': ['Noto Sans Regular'], 'text-size': ['interpolate', ['linear'], ['zoom'], 12, 12, 18, 15]},
     paint: { 'text-color': '#8a8076', 'text-halo-color': '#fffef8', 'text-halo-width': 2 },
   });
+  // Keep a single current-station symbol layer across z12: source,
+  // membership and label style are identical. Replacing the layer ID
+  // hides the previous placement before the next bucket can render.
   for (const [tier, filter] of tiers) names.push({
-    id: `station-detail-${tier}-names`, type: 'symbol', source: 'stations', 'source-layer': 'standard_railway_text_stations', minzoom: 12,
-    filter: ['all', filter, stationFeatures], layout: stationText, paint: stationInk,
+    id: `station-detail-${tier}-names`, type: 'symbol', source: 'stations', 'source-layer': 'standard_railway_text_stations', minzoom: 8,
+    filter: ['all', filter, stationFeatures], layout: {...stationText, 'text-optional': false}, paint: stationInk,
   });
   return {platforms, dots, names};
 }

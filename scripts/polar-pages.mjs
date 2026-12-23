@@ -13,6 +13,10 @@ async function statOptional(path) {
 
 async function inventory({dir, sha}) {
   if (!/^[\da-f]{40}$/.test(sha)) throw new Error('Invalid pinned polar source SHA');
+  return polarDigests(dir);
+}
+
+export async function polarDigests(dir) {
   // Check filenames before reading any indexed dependency, and only stage
   // actual named files (not symlinks, extra content or unpublished products).
   const files = new Set();
@@ -70,7 +74,7 @@ export async function verifyPolarPages(page, dir, fetcher = fetch, wait = delay)
     if (await statOptional(dir)) throw new Error('Staged polar directory lacks its publication receipt');
     return;
   }
-  const names = ['publication.json', ...POLAR_CAPS.flatMap(cap => [cap + '-index.json', cap + '-relief.png'])];
+  const names = ['publication.json', ...POLAR_CAPS.flatMap(cap => [cap + '-index.json', cap + '-relief.png', cap + '-features.json'])];
   for (const name of names) {
     const expected = digest(await readFile(join(dir, name)));
     const url = new URL('data/polar/' + name, page.replace(/\/?$/, '/'));
@@ -96,6 +100,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (receipt) console.log('Staged polar pair from', receipt.source, receipt.commit, Object.keys(receipt.files).length, 'files');
   } else if (command === 'verify') {
     await verifyPolarPages(a, b);
-    if (await statOptional(b)) console.log('Verified live polar receipt, both indexes and both relief assets');
+    if (await statOptional(b)) console.log('Verified live polar receipt, both indexes, relief and OSM features');
   } else throw new Error('Expected stage or verify');
 }

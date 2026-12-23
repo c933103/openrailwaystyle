@@ -224,6 +224,28 @@ export function transportationGroups(data) {
 // called with the named places in view, for labels; imagery(): whether the
 // background is satellite imagery. Existing polar terrain supplies a shaded
 // cartographic fallback until a photographed cap is available.
+function polarHttpError(name,response) {
+  const error = new Error(`${name}: HTTP ${response.status}`);
+  error.status = response.status;
+  const retryAfter=response.headers?.get('Retry-After');
+  if (retryAfter) {
+    const delay=/^[0-9]+$/.test(retryAfter)?Number(retryAfter)*1000:Date.parse(retryAfter)-Date.now();
+    if (Number.isFinite(delay) && delay>0) error.retryDelay=delay;
+  }
+  return error;
+}
+
+function recordPolarFailure(work,error) {
+  work.attempts++;
+  // A fixed asset with invalid bytes is different from an interrupted fetch.
+  // Respect the server deadline and bound requests per asset and generation.
+  const transient = error?.polarNetwork || error?.status===408 ||
+    error?.status===425 || error?.status===429 || error?.status>=500;
+  work.exhausted = !transient || work.attempts>=4;
+  if (!work.exhausted) {
+    work.notBefore=performance.now()+Math.max(1000*2**(work.attempts-1),error.retryDelay??0);
+  }
+}
 export class PolarLayer {
   constructor({data, units, maxTileBytes=32*1024*1024, maxTiles=64, relief = () => true, places = () => {}, imagery = () => false, palette = () => 'map', overlayVisibility}) {
     Object.assign(this, {id: 'polar-caps', type: 'custom', renderingMode: '2d', data, units, relief, places, imagery, palette, overlayVisibility});
@@ -232,9 +254,10 @@ export class PolarLayer {
   }
   onAdd(map, gl) { this.map = map; this.gl = gl; this.generation++;this.pending=new AbortController(); }
   onRemove() {
+    this.syncBaseDemand(null);
     this.preparedVisibility = undefined;
-    this.generation++;this.pending?.abort();this.detailPending?.abort();this.detailPending=null;
-    for (const tile of this.tiles.values()) this.freeMesh(tile);
+    this.generation++;this.pending?.abort();
+    for (const tile of this.tiles.values()) { tile.controller?.abort(); this.freeMesh(tile); }
     for (const cap of Object.values(this.caps)) {
       for (const mesh of Object.values(cap)) if (mesh?.buffers) this.freeMesh(mesh);
       if (cap.relief) this.gl.deleteTexture(cap.relief);
@@ -313,14 +336,26 @@ export class PolarLayer {
       gl.uniform1f(u.u_width, width * this.map.getPixelRatio());
     });
   }
-  async image(name, {nearest=false, expectedSize}={}) {
+  async fetchAsset(name,signal,body) {
+    try {
+      const response=await fetch(new URL(name,this.data),{signal});
+      if (!response.ok) throw polarHttpError(name,response);
+      // fetch resolves on headers; stream transport can still fail at read.
+      // Keep parsing SyntaxError, bitmap decoding and asset application separate.
+      return await response[body]();
+    } catch(error) {
+      if (error instanceof TypeError && !signal?.aborted) {
+        throw Object.assign(new Error(error.message,{cause:error}),{polarNetwork:true});
+      }
+      throw error;
+    }
+  }
+  async image(name, {nearest=false, expectedSize, signal=this.pending?.signal}={}) {
     const generation=this.generation;
-    const response = await fetch(new URL(name, this.data),{signal:this.pending?.signal});
-    if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
-    const blob = await response.blob();
+    const blob=await this.fetchAsset(name,signal,'blob');
     if (expectedSize && blob.size > 8*1024*1024) throw new Error('Polar depth asset exceeds 8 MiB');
     const bitmap = await createImageBitmap(blob, {premultiplyAlpha: 'none', colorSpaceConversion: 'none'});
-    if (generation!==this.generation) {bitmap.close?.();return null;}
+    if (generation!==this.generation || signal?.aborted) {bitmap.close?.();return null;}
     if (expectedSize && (bitmap.width!==expectedSize || bitmap.height!==expectedSize)) {
       bitmap.close?.();throw new Error('Polar depth image dimensions disagree with index');
     }
@@ -332,37 +367,116 @@ export class PolarLayer {
     bitmap.close?.();
     return texture;
   }
-  async json(name, signal = this.pending?.signal) {
-    const response = await fetch(new URL(name, this.data),{signal});
-    if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
-    return response.json();
+  json(name, signal = this.pending?.signal) {
+    return this.fetchAsset(name,signal,'json');
   }
-  // Load once per cap: the disc, its index of contour tiles and its features.
-  loadCap(cap) {
-    const state = this.caps[cap],generation=this.generation;
-    if (state.loading) return;
-    state.loading = true;
-    const disc = discMesh(cap);
-    state.disc = this.upload(disc, 'fill'); state.reliefMesh = this.upload(disc, 'relief');
-    this.image(`${cap}-relief.png`).then(texture => { if(!texture)return;if(generation!==this.generation){this.gl.deleteTexture(texture);return;}state.relief = texture; this.map.triggerRepaint(); }).catch(() => {});
-    Promise.all([this.json(`${cap}-index.json`), this.json(`${cap}-features.json`).catch(() => null)]).then(([index, features]) => {
-      if(generation!==this.generation)return;
-      state.index = index;
-      if (features) {
-        const areas = list => this.upload(fillMesh(cap, (list || []).map(rings => rings.map(r => decodeLine(r)))), 'fill');
-        state.water = areas(features.water); state.iceShelves = areas(features.iceShelves);
-        state.runways = this.upload(lineMesh(cap, features.runways.map(r => decodeLine(r))), 'line');
-        state.places = features.places.map(p => ({...p, lngLat: fromPolar(cap, [p.x, p.y])}));
+  // Retry deadlines wake the renderer only while the current frame needs
+  // that cap. No timer fetches data; renderCaps owns admission.
+  syncBaseDemand(view) {
+    this.baseDemand = view;
+    if (!view) this.retireRelief(null, false);
+    this.scheduleBaseRetry();
+  }
+  scheduleBaseRetry() {
+    let deadline = Infinity;
+    for (const [cap,state] of Object.entries(this.caps)) {
+      if (!this.baseDemand?.[cap]) continue;
+      for (const [key,work] of state.assetWork ?? []) {
+        if (key==='relief' && this.baseReliefDemand===false) continue;
+        if (!work.ready && !work.pending && !work.exhausted && work.notBefore !== undefined) {
+          deadline = Math.min(deadline,work.notBefore);
+        }
       }
-      this.map.triggerRepaint();
-    }).catch(error => { console.warn('Polar map data unavailable:', error.message); });
+      const satellite = state.satelliteWork;
+      if (this.baseImageryDemand && satellite && !state.satellite && !state.satelliteFailed &&
+          !satellite.pending && satellite.notBefore !== undefined) {
+        deadline = Math.min(deadline,satellite.notBefore);
+      }
+      const depth = state.depthWork;
+      if (this.baseDepthDemand && depth && !state.depth && !state.depthFailed &&
+          !depth.pending && depth.notBefore !== undefined) {
+        deadline = Math.min(deadline,depth.notBefore);
+      }
+    }
+    if (this.baseDemand) for (const key of this.visibleKeys) {
+      const work=this.tiles.get(key);
+      if (work?.failed && !work.loading && !work.exhausted && work.notBefore !== undefined) {
+        deadline=Math.min(deadline,work.notBefore);
+      }
+    }
+    if (this.baseRetryDeadline === deadline) return;
+    clearTimeout(this.baseRetryTimer);
+    this.baseRetryTimer = undefined;
+    this.baseRetryDeadline = deadline;
+    if (!Number.isFinite(deadline)) return;
+    const generation = this.generation;
+    this.baseRetryTimer = setTimeout(() => {
+      this.baseRetryTimer = undefined;
+      this.baseRetryDeadline = undefined;
+      if (this.generation === generation && this.baseDemand) this.map.triggerRepaint();
+    }, Math.min(2147483647,Math.max(0,Math.ceil(deadline-performance.now()))));
+  }
+  // Allocate the base mesh once; the visible cap independently requests
+  // each unresolved asset. A temporary error may not poison the cap.
+  retireRelief(view, needed) {
+    this.baseReliefDemand=needed;
+    for (const [cap,state] of Object.entries(this.caps)) {
+      if (needed && view?.[cap]) continue;
+      const work=state.assetWork?.get('relief');
+      if (!work?.controller) continue;
+      const controller=work.controller;
+      work.controller=undefined;
+      work.pending=false;
+      controller.abort();
+    }
+  }
+  loadCap(cap, needsRelief=true) {
+    const state=this.caps[cap],generation=this.generation;
+    if(!state.disc){
+      const disc=discMesh(cap);
+      state.disc=this.upload(disc,'fill');state.reliefMesh=this.upload(disc,'relief');
+      state.assetWork=new Map();
+    }
+    const request=(key,load,apply)=>{
+      const work=state.assetWork.get(key) ?? {attempts:0};
+      if(work.ready||work.pending||work.exhausted||(work.notBefore??0)>performance.now())return;
+      state.assetWork.set(key,work);
+      const controller=key==='relief'?new AbortController():undefined;
+      work.controller=controller;
+      work.pending=true;
+      const live=()=>this.generation===generation&&this.caps[cap]===state&&work.controller===controller;
+      Promise.resolve().then(()=>live()?load(controller?.signal):undefined).then(value=>{
+        if(!live()){if(key==='relief'&&value)this.gl.deleteTexture(value);return;}
+        apply(value);
+        work.ready=true;
+        this.map.triggerRepaint();
+      }).catch(error=>{
+        if(!live())return;
+        recordPolarFailure(work,error);
+        if(work.attempts===1)console.warn('Polar map data unavailable:',error.message);
+      }).finally(()=>{
+        if(!live())return;
+        work.pending=false;
+        work.controller=undefined;
+        this.scheduleBaseRetry();
+      });
+    };
+    request('index',()=>this.json(`${cap}-index.json`),index=>{state.index=index;});
+    request('features',()=>this.json(`${cap}-features.json`),features=>{
+      const areas=list=>this.upload(fillMesh(cap,(list||[]).map(rings=>rings.map(r=>decodeLine(r)))),'fill');
+      state.water=areas(features.water);state.iceShelves=areas(features.iceShelves);
+      state.runways=this.upload(lineMesh(cap,features.runways.map(r=>decodeLine(r))),'line');
+      state.places=features.places.map(p=>({...p,lngLat:fromPolar(cap,[p.x,p.y])}));
+    });
+    if(needsRelief) request('relief',signal=>this.image(`${cap}-relief.png`,{signal}),texture=>{if(!texture)throw new Error('Polar relief texture unavailable');state.relief=texture;});
   }
   // Old polar snapshots contain only a relief slope texture, not depths.
-  // Load the optional numeric depth raster once, only for a visible Map cap.
+  // Load the optional depth raster only when the visible frame uses it.
   // Validation prevents malformed indices from allocating unbounded GPU data.
   ensureDepth(cap, state) {
     const info = state.index?.depth, relief = state.index?.relief;
-    if (!info || state.depth || state.depthLoading || state.depthFailed) return;
+    if (!info || state.depth || state.depthLoading || state.depthFailed ||
+        (state.depthWork?.notBefore ?? 0) > performance.now()) return;
     if (info.format !== POLAR_DEPTH_FORMAT || !Number.isSafeInteger(info.size) ||
         info.size < 2 || info.size > POLAR_DEPTH_MAX_SIDE || !Number.isFinite(info.x0) ||
         !Number.isFinite(info.step) || info.step <= 0 ||
@@ -372,20 +486,23 @@ export class PolarLayer {
       console.warn('Polar depth index is incompatible; retaining flat water fill');
       return;
     }
-    const generation = this.generation;
-    state.depthLoading = true;
+    const generation = this.generation, work = state.depthWork ??= {attempts:0};
+    const live = () => generation === this.generation && this.caps[cap] === state;
+    state.depthLoading = work.pending = true;
     this.image(`${cap}-depth.png`, {nearest:true, expectedSize:info.size}).then(texture => {
-      if (generation !== this.generation || this.caps[cap] !== state) {
-        if (texture) this.gl.deleteTexture(texture);
-        return;
-      }
-      state.depthLoading = false;
-      if (texture) state.depth = texture;
-      this.map.triggerRepaint();
+      if (!live()) { if (texture) this.gl.deleteTexture(texture); return; }
+      if (!texture) throw new Error('Polar depth texture unavailable');
+      state.depth = texture;
+      if (this.baseDepthDemand && this.baseDemand?.[cap]) this.map.triggerRepaint();
     }).catch(error => {
-      if (generation !== this.generation || this.caps[cap] !== state) return;
-      state.depthLoading = false;state.depthFailed = true;
-      console.warn('Polar depth texture unavailable; retaining flat water fill:', error.message);
+      if (!live()) return;
+      recordPolarFailure(work,error);
+      state.depthFailed = work.exhausted;
+      if (work.attempts === 1) console.warn('Polar depth texture unavailable; retaining fallback:', error.message);
+    }).finally(() => {
+      if (!live()) return;
+      state.depthLoading = work.pending = false;
+      this.scheduleBaseRetry();
     });
   }
   // The colour bands and interpolation are taken from bathymetry.mjs, exactly
@@ -404,14 +521,27 @@ export class PolarLayer {
   }
   ensureSatellite(cap, state) {
     const info=state.index?.satellite;
-    if(!info || state.satellite || state.satelliteLoading || state.satelliteFailed)return;
+    if(!info || state.satellite || state.satelliteLoading || state.satelliteFailed ||
+      (state.satelliteWork?.notBefore??0)>performance.now())return;
     if(info.format!=='gibs-blue-marble-polar-v1' || info.size!==1024 || info.extent!==1048576 ||
       info.projection!==(cap==='north'?'EPSG:3413':'EPSG:3031')) {state.satelliteFailed=true;return;}
-    const generation=this.generation;state.satelliteLoading=true;
+    const generation=this.generation, work=state.satelliteWork??={attempts:0};
+    const live=()=>this.generation===generation&&this.caps[cap]===state;
+    state.satelliteLoading=work.pending=true;
     this.image(`${cap}-satellite.jpg`,{expectedSize:1024}).then(texture=>{
-      if(generation!==this.generation || this.caps[cap]!==state){if(texture)this.gl.deleteTexture(texture);return;}
-      state.satelliteLoading=false;if(texture)state.satellite=texture;this.map.triggerRepaint();
-    }).catch(()=>{if(generation===this.generation){state.satelliteLoading=false;state.satelliteFailed=true;}});
+      if(!live()){if(texture)this.gl.deleteTexture(texture);return;}
+      if(!texture)throw new Error('Polar satellite texture unavailable');
+      state.satellite=texture;
+      if(this.baseImageryDemand&&this.baseDemand?.[cap])this.map.triggerRepaint();
+    }).catch(error=>{
+      if(!live())return;
+      recordPolarFailure(work,error);
+      state.satelliteFailed=work.exhausted;
+    }).finally(()=>{
+      if (!live())return;
+      state.satelliteLoading=work.pending=false;
+      this.scheduleBaseRetry();
+    });
   }
   drawSatellite(cap,state,shaderData,projection,fade) {
     this.draw({...state.reliefMesh,kind:'satellite'},shaderData,projection,(gl,u)=>{
@@ -420,15 +550,68 @@ export class PolarLayer {
       gl.uniform1f(u.u_south,cap==='south'?1:0);gl.uniform1f(u.u_opacity,fade);
     });
   }
+  // View keys, not the cap as a whole, own contour and Carto requests.
+  // Keep the same cached record across retries so a repaint, pan or rapid
+  // reversal cannot restart the backoff or duplicate an overlapping read.
+  loadVisibleTile(key,detailed,build) {
+    let tile=this.tiles.get(key);
+    if (tile) this.tiles.delete(key); else tile={detailed,attempts:0};
+    this.tiles.set(key,tile);
+    if (tile.ready || tile.loading || tile.exhausted || (tile.notBefore??0)>performance.now()) return tile;
+    const generation=this.generation, controller=new AbortController();
+    const live=()=>generation===this.generation && this.tiles.get(key)===tile && tile.controller===controller;
+    tile.controller=controller;
+    tile.loading=true;
+    this.json(`${key}.json`,controller.signal).then(data=>{
+      if (!live()) return;
+      tile.parts=[];
+      const save=(mesh,kind)=>{
+        const part=this.upload(mesh,kind);
+        tile.parts.push(part);
+        return part;
+      };
+      build(data,tile,save);
+      tile.bytes=tile.parts.reduce((sum,mesh)=>sum+mesh.bytes,0)+(tile.places?.length??0)*256;
+      tile.ready=true;
+      tile.loading=false;
+      tile.failed=false;
+      this.map.triggerRepaint();
+    }).catch(error=>{
+      if (!live()) return;
+      this.freeMesh(tile);
+      tile.parts=[];
+      tile.failed=true;
+      recordPolarFailure(tile,error);
+    }).finally(()=>{
+      if (!live()) return;
+      tile.loading=false;
+      tile.controller=undefined;
+      this.pruneTiles();
+      this.scheduleBaseRetry();
+    });
+    return tile;
+  }
+  // Retire only non-overlapping reads after the complete frame selects keys.
+  // Leave failed records subject to the same cache budget as other tiles.
+  retireTiles(detailActive) {
+    for (const [key,tile] of this.tiles) {
+      if (this.visibleKeys.has(key)) continue;
+      if (tile.loading) {
+        const controller=tile.controller;
+        tile.controller=undefined;
+        tile.loading=false;
+        controller?.abort();
+        if (!tile.failed) this.tiles.delete(key);
+      } else if (tile.detailed && tile.ready && !detailActive) {
+        this.freeMesh(tile);
+        this.tiles.delete(key);
+      }
+    }
+  }
   // Contour tile: four meshes (land/seabed, fine/emphasised).
   loadTile(key) {
-    if (this.tiles.has(key)){const tile=this.tiles.get(key);this.tiles.delete(key);this.tiles.set(key,tile);return tile;}
-    const detailed = Number(key.split('-')[2]) > 0;
-    const tile = {loading: true, detailed},generation=this.generation;
-    this.tiles.set(key, tile);
-    const cap = key.split('-')[0];
-    this.json(`${key}.json`, detailed ? this.detailPending?.signal : this.pending?.signal).then(({lines}) => {
-      if(generation!==this.generation||this.tiles.get(key)!==tile)return;
+    const [cap,units,band]=key.split('-');
+    return this.loadVisibleTile(key,Number(band)>0,({lines},tile,save)=>{
       const groups = {landMinor: new Map(), landMajor: new Map(), seabedMinor: new Map(), seabedMajor: new Map()};
       tile.labels = [];
       for (const [ele, major, ...values] of lines) {
@@ -437,7 +620,7 @@ export class PolarLayer {
         const points = decodeLine(values);
         group.get(ele).lines.push(points);
         if (major && tile.labels.length < 128) {
-          const label = polarContourLabel(cap, points, ele, key.split('-')[1]);
+          const label = polarContourLabel(cap, points, ele, units);
           if (label) tile.labels.push(label);
         }
       }
@@ -451,46 +634,29 @@ export class PolarLayer {
         }
         // Four owned meshes as before; draw ranges retain actual contour
         // properties without duplicating buffers or losing depth information.
-        return [key, {...this.upload(lineMesh(cap, lines), 'line'), ranges}];
+        return [key, {...save(lineMesh(cap, lines), 'line'), ranges}];
       })));
-      tile.parts = Object.keys(groups).map(k => tile[k]); tile.loading = false;tile.bytes=tile.parts.reduce((sum,m)=>sum+m.bytes,0);
-      this.pruneTiles();
-      this.map.triggerRepaint();
-    }).catch(() => { tile.failed = true; });
-    return tile;
-  }
-  // Detailed meshes and in-flight requests exist only in a visible drawn
-  // Map, Carto or Hybrid cap. Satellite releases them; coarse data stays.
-  syncDetail(active) {
-    if (active) { this.detailPending ||= new AbortController(); return; }
-    this.detailPending?.abort();this.detailPending=null;
-    for (const [key, tile] of this.tiles) if (tile.detailed) { this.freeMesh(tile); this.tiles.delete(key); }
+    });
   }
   loadDetailTile(key) {
-    if (this.tiles.has(key)) { const tile=this.tiles.get(key);this.tiles.delete(key);this.tiles.set(key,tile);return tile; }
-    const tile = {loading: true, detailed: true}, generation = this.generation, cap = key.split('-')[0];
-    this.tiles.set(key, tile);
-    this.json(`${key}.json`, this.detailPending?.signal).then(data => {
-      if (generation !== this.generation || this.tiles.get(key) !== tile) return;
+    const cap=key.split('-')[0];
+    return this.loadVisibleTile(key,true,(data,tile,save)=>{
+      if (!data || typeof data!=='object' || Array.isArray(data)) throw new Error('Invalid polar Carto tile');
       const quantum = data.quantum || 0.001, decode = line => decodeLine(line, 0, line.length, quantum);
       const buildings = (data.buildings || []).map(rings => rings.map(decode));
-      tile.buildings = this.upload(fillMesh(cap, buildings), 'fill');
+      tile.buildings = save(fillMesh(cap, buildings), 'fill');
       // The Atlas style includes subdued footprints and independent outlines.
       const [tx,ty] = key.split('-').slice(2).map(Number), n = this.caps[cap].index?.carto?.n || 4;
       const size = 2 * CAP_RADIUS / n, x = -CAP_RADIUS + tx * size, y = -CAP_RADIUS + ty * size;
-      tile.buildingOutlines = this.upload(lineMesh(cap, detailOutlineLines(buildings, [x,y,x+size,y+size], quantum)), 'line');
-      tile.aprons = this.upload(fillMesh(cap, (data.aprons || []).map(rings => rings.map(decode))), 'fill');
-      for (const kind of ['waterways', 'taxiways']) tile[kind] = this.upload(lineMesh(cap, (data[kind] || []).map(decode)), 'line');
+      tile.buildingOutlines = save(lineMesh(cap, detailOutlineLines(buildings, [x,y,x+size,y+size], quantum)), 'line');
+      tile.aprons = save(fillMesh(cap, (data.aprons || []).map(rings => rings.map(decode))), 'fill');
+      for (const kind of ['waterways', 'taxiways']) tile[kind] = save(lineMesh(cap, (data[kind] || []).map(decode)), 'line');
       // Roads and paths grouped by transportation class when the tile records
       // it; otherwise one unclassified group each, which no road filter matches.
       tile.lineGroups = transportationGroups(data).map(group => ({...group,
-        mesh: this.upload(lineMesh(cap, group.lines.map(decode)), 'line'), lines: undefined}));
+        mesh: save(lineMesh(cap, group.lines.map(decode)), 'line'), lines: undefined}));
       tile.places = (data.places || []).map(p => ({...p, lngLat: fromPolar(cap, [p.x, p.y])}));
-      tile.parts = [...['buildings', 'buildingOutlines', 'aprons', 'waterways', 'taxiways'].map(k => tile[k]), ...tile.lineGroups.map(g => g.mesh)];
-      tile.loading = false; tile.bytes = tile.parts.reduce((sum, m) => sum + m.bytes, 0) + tile.places.length * 256;
-      this.pruneTiles(); this.map.triggerRepaint();
-    }).catch(() => { tile.failed = true; });
-    return tile;
+    });
   }
   // Keep the visible working set; old views have a byte and count budget.
   pruneTiles(active=this.visibleKeys) {
@@ -551,6 +717,9 @@ export class PolarLayer {
     catch (error) { this.failRender(error); }
   }
   failRender(error) {
+    this.visibleKeys=new Set();
+    this.syncBaseDemand(null);
+    this.retireTiles(false);
     this.broken = true;
     this.places([]);
     console.warn('Polar caps not drawn:', error?.message || error);
@@ -565,7 +734,8 @@ export class PolarLayer {
   renderCaps(gl, options, view) {
     const projection = options.defaultProjectionData, transition = projection.projectionTransition ?? 0;
     // Only on the globe: on the flat map there is nothing beyond 85.05°.
-    if (!view || !(transition > 0.01) || this.map.getProjection?.()?.type !== 'globe') { this.syncDetail(false);this.visibleKeys=new Set();this.pruneTiles();this.places([]); return; }
+    if (!view || !(transition > 0.01) || this.map.getProjection?.()?.type !== 'globe') { this.visibleKeys=new Set();this.syncBaseDemand(null);this.retireTiles(false);this.pruneTiles();this.places([]); return; }
+    this.baseDemand = view;
     const center = this.map.getCenter();
     // Zoom by the planet's size (MapLibre's zoom depends on the latitude).
     const cameraZoom = this.map.getZoom(), zoom = globeGroundZoom(cameraZoom,center.lat);
@@ -574,12 +744,17 @@ export class PolarLayer {
     gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.visibleKeys=new Set();
     const imagery = this.imagery(), background = this.palette(), carto = background === 'carto', hybrid = background === 'hybrid', custom = background === 'map' || hybrid;
+    this.baseImageryDemand = imagery;
     const mapPaint = custom ? polarStylePaint(this.map, cameraZoom, hybrid ? this.overlayVisibility : undefined) : null;
+    this.baseDepthDemand = imagery || Boolean(mapPaint?.depthVisible);
     const colours = carto ? CARTO_COLOURS : {...COLOURS, ...mapPaint?.colours};
-    this.syncDetail((carto || custom) && Boolean(view.north || view.south));
+    const detailActive=(carto || custom) && Boolean(view.north || view.south);
+    const terrain = this.relief();
+    const needsRelief=imagery || (terrain && (!custom || mapPaint.reliefVisible));
+    this.retireRelief(view, needsRelief);
     for (const cap of ['north', 'south']) {
       if (!view[cap]) continue;
-      this.loadCap(cap);
+      this.loadCap(cap, needsRelief);
       const state = this.caps[cap];
       if (imagery) {
         // This is derived terrain, not a satellite observation. Preserve the
@@ -596,7 +771,7 @@ export class PolarLayer {
           state.depthFailed = true;console.warn('Polar depth shader unavailable; retaining terrain fallback:', error.message);
         }
         this.fill(state.iceShelves, options.shaderData, projection, rgba('#cad8e6', fade));
-        if (state.relief && state.index?.relief) this.drawRelief(cap, state, options.shaderData, projection, zoom, fade,
+        if (needsRelief && state.relief && state.index?.relief) this.drawRelief(cap, state, options.shaderData, projection, zoom, fade,
           cap === 'south' ? {...RELIEF, shadow:'#dce6f0',highlight:'#f7fbff',accent:'#cad8e6'} : RELIEF);
 
       }
@@ -616,9 +791,8 @@ export class PolarLayer {
         }
       }
       if (!imagery && (!custom || mapPaint.iceShelfVisible)) this.fill(state.iceShelves, options.shaderData, projection, rgba(colours.iceShelf, (mapPaint?.iceShelfOpacity ?? 0.8) * fade));
-      const terrain = this.relief();
       const contours = [];
-      if (!imagery && terrain && (!custom || mapPaint.reliefVisible) && state.relief && state.index?.relief) this.drawRelief(cap, state, options.shaderData, projection, zoom, fade, mapPaint?.relief);
+      if (!imagery && needsRelief && state.relief && state.index?.relief) this.drawRelief(cap, state, options.shaderData, projection, zoom, fade, mapPaint?.relief);
       // The finest band prepared for this zoom (only the coarsest may exist).
       const bands = state.index?.units?.[units] || [], bandIndex = polarBandFor(zoom, background, bands.length), band = bands[bandIndex];
       if (band && terrain) {
@@ -719,8 +893,10 @@ export class PolarLayer {
       }
       if (zoom >= MIN_ZOOM.places && state.places && (!custom || mapPaint.placesVisible)) labels.push(...state.places.filter(p => !this.map.transform?.isLocationOccluded?.({lng: p.lngLat[0], lat: p.lngLat[1]})));
     }
+    this.retireTiles(detailActive);
     this.pruneTiles();
     const {clientWidth: width, clientHeight: height} = this.map.getContainer();
+    this.scheduleBaseRetry();
     this.places(labels.filter(p => {
       if (this.map.transform?.isLocationOccluded?.({lng: p.lngLat[0], lat: p.lngLat[1]})) return false;
       const at = this.map.project(p.lngLat);
