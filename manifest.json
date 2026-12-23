@@ -1,0 +1,64 @@
+{
+  "coverage": "world",
+  "built": "2026-12-23T13:12:30.498Z",
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "licence": "ODbL-1.0",
+  "parts": [
+    {
+      "bbox": [
+        -90,
+        -180,
+        90,
+        180
+      ],
+      "timestamp": "2026-11-26T21:21:01Z",
+      "features": 780847
+    }
+  ],
+  "features": 780847,
+  "states": {
+    "proposed": 19955,
+    "construction": 41889,
+    "disused": 197767,
+    "abandoned": 447002,
+    "razed": 73092,
+    "demolished": 521,
+    "removed": 621
+  },
+  "regression": {
+    "name": "남부내륙선",
+    "ways": 6,
+    "bbox": [
+      128.0459527,
+      34.8708296,
+      128.5578981,
+      36.1354894
+    ],
+    "ids": [
+      1555331998,
+      1555332000,
+      1555332004,
+      1555332005,
+      1555332006,
+      1575985429
+    ]
+  },
+  "loadingGauges": 218437,
+  "complete": true,
+  "oldestSource": "2026-11-26T21:21:01Z",
+  "newestSource": "2026-12-23T12:12:49Z",
+  "extract": {
+    "index": "20261223T121403Z-51311169920",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 66284147,
+    "kept": 1005246,
+    "waysWithoutGeometry": 0
+  },
+  "polar": {
+    "from": "rail-data",
+    "commit": "77f02aa158f47d17ba663c23313030eb3f366bc7",
+    "files": 101,
+    "copied": "2026-12-23T13:12:30.967Z"
+  }
+}
