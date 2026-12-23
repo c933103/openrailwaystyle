@@ -40,8 +40,13 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
   }
  }
  const findings = new Map();
+ // Stop-area boundaries do not establish independent ownership. Keep the
+ // first typed owner of each evidenced stop over the entire selected input.
+ // Repeated mentions of that station are idempotent; every distinct competing
+ // owner (including a later relation) makes both claims ambiguous. A single
+ // string per stop bounds the additional map, rather than one Set per stop.
+ const firstOwnerByStop = new Map();
  for(const area of areas) {
-  const claims = new Map();
   const memberIds=[...new Set(area.members.filter(m=>['','station'].includes(m.role)).map(m=>m.type+'-'+m.ref).filter(id=>inventory.has(id)))];
   const unknownMember=memberIds.some(id=>!railModes.includes(inventory.get(id).station));
   for(const m of area.members) {
@@ -64,14 +69,15 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
     if(stop.tags?.public_transport==='stop_position' && coordinate(stop) && paths.length) {
      f.stops.set(s.ref,{stopId:'node-'+s.ref,coordinates:[stop.lon,stop.lat],
        railWayIds:paths.map(([id])=>id).sort((a,b)=>a-b).map(id=>'way-'+id)});
-     const owners=claims.get(s.ref)??new Set();owners.add(stationId);claims.set(s.ref,owners);
+     const first=firstOwnerByStop.get(s.ref);
+     if(first===undefined)firstOwnerByStop.set(s.ref,stationId);
+     else if(first!==stationId) {
+      findings.get(first).sharedStop=true;
+      f.sharedStop=true;
+     }
     } else if(stopModes.length||stop.tags?.railway==='stop'||stop.tags?.public_transport==='stop_position'||paths.length) f.incomplete=true;
    }
   }
-  // A stop_area membership is a shared grouping, not proof that multiple
-  // mapped stations of the same compatible mode can all own one stop.
-  // Preserve separately evidenced modes, but leave competing claims unresolved.
-  for(const owners of claims.values())if(owners.size>1)for(const id of owners)findings.get(id).sharedStop=true;
  }
  const results = [...findings].sort(([a],[b])=>a.localeCompare(b)).map(([stationId,f])=>{
   const station=inventory.get(stationId);

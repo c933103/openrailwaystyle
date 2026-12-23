@@ -101,6 +101,22 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
     }
    } catch(error) {rejected.push({region:e?.region??null,reason:error.message});}
  }
+ // Region clipping and independently generated sidecars can hide a distinct
+ // typed owner from regional extraction. Count canonical-matching explicit
+ // claims across all verified regions before deciding which anchors survive.
+ // A competitor that is withheld for another reason still exposes ambiguity;
+ // stale station revisions and unverified sidecars do not establish a claim.
+ const firstOwnerByStop=new Map(),sharedStops=new Set();
+ for(const [stationId,rows] of byStation){
+  const c=canonical.get(stationId);
+  if(!c||!version(c.sourceVersion))continue;
+  for(const row of rows){
+   if(row.state!=='explicit'||row.sourceVersion!==c.sourceVersion||!pairsEqual(row.sourceCoordinates,c.sourceCoordinates))continue;
+   const first=firstOwnerByStop.get(row.stopId);
+   if(first===undefined)firstOwnerByStop.set(row.stopId,stationId);
+   else if(first!==stationId)sharedStops.add(row.stopId);
+  }
+ }
  const anchors=new Map(),withheld=new Map(), unavailable=new Set([...pending,...rejected.map(x=>x.region)]);
  for(const [stationId,all] of byStation) {
   const c=canonical.get(stationId);
@@ -132,6 +148,7 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   }
   const matching=a.railWayIds.filter(id=>eligible.every(x=>x.railWayIds.includes(id)));
   if(!matching.length){withheld.set(stationId,'track-conflict');continue;}
+  if(sharedStops.has(a.stopId)){withheld.set(stationId,'shared-stop-conflict');continue;}
   anchors.set(stationId,{stationId,sourceCoordinates:c.sourceCoordinates,coordinates:a.coordinates,
     stopId:a.stopId,railWayIds:matching,regions:eligible.map(x=>x.region).sort()});
  }

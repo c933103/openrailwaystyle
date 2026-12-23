@@ -1,0 +1,215 @@
+✖ separate stop areas cannot independently certify the same stop for distinct compatible typed IDs (16.812861ms)
+✖ ownership conflict is relation and station traversal-order independent (1.376885ms)
+✔ repeated same typed station and stop across relations are a single explicit claim (0.514164ms)
+✔ distinct stops in separate relations remain explicit (0.551058ms)
+✖ same numeric OSM station ID with different object types are distinct ownership claims (0.856542ms)
+✔ separate relation with incompatible mode cannot compete for the train stop (0.556206ms)
+✔ inactive competing stop area is not a claim (0.409829ms)
+✖ cross-relation ambiguity does not leak into a different independently served station (1.742078ms)
+✖ shared node with simultaneous separately tagged modes retains conservative same-area policy (0.737545ms)
+✖ independently certified region sidecars cannot both publish one stop for distinct station IDs (3.852501ms)
+✔ repeated same station and stop across verified regions is one eligible owner (0.489537ms)
+✔ separate regional stops do not suppress unrelated verified station anchors (0.549286ms)
+✔ stale regional competing station revision is not a current canonical ownership claim (0.756253ms)
+✖ explicit canonical competing claim still blocks a different anchor if competitor itself is withheld (0.97013ms)
+✔ tavan actual explicit station/stop/serving way (3.762418ms)
+✔ tavan same stop area includes two separate same-mode mapped stations, not proof both share the stop (9.447532ms)
+✔ tavan wrong mode cannot claim train stop (0.448797ms)
+✔ tavan distinct mode station and explicit different stop in the same stop area (0.870062ms)
+✔ tavan unknown sibling station cannot establish a unique explicit claim (0.490739ms)
+✔ tavan unresolved mode-less stop position is not silently ignored (0.521094ms)
+✔ tavan no known mode is not evidence (0.311443ms)
+✔ tavan no proof when explicit stop node is missing (1.307511ms)
+✔ tavan unrelated closer rail cannot replace explicit node membership (0.411542ms)
+✔ tolgoit actual explicit station/stop/serving way (0.462227ms)
+✔ tolgoit same stop area includes two separate same-mode mapped stations, not proof both share the stop (0.674943ms)
+✔ tolgoit wrong mode cannot claim train stop (0.401907ms)
+✔ tolgoit distinct mode station and explicit different stop in the same stop area (0.651477ms)
+✔ tolgoit unknown sibling station cannot establish a unique explicit claim (0.507174ms)
+✔ tolgoit unresolved mode-less stop position is not silently ignored (0.556516ms)
+✔ tolgoit no known mode is not evidence (0.282369ms)
+✔ tolgoit no proof when explicit stop node is missing (0.490489ms)
+✔ tolgoit unrelated closer rail cannot replace explicit node membership (0.470939ms)
+✔ existing compatible tram / light_rail semantics retained (0.621142ms)
+✔ existing compatible light_rail / tram semantics retained (0.470589ms)
+✔ assembler hook is opt-in, uses named inputs and does not mutate canonical files (15.816642ms)
+✔ a missing gap is relevant only if it could serve the station or stop (3.259491ms)
+✔ holes exclude interior only; shared boundaries and islands remain relevant (0.899366ms)
+✔ stored geometry and prospective plan are separate; unknown geometry is relevant (0.692239ms)
+✔ the ±180 cut is shared; malformed or unmatched plan never certifies exclusion (0.680841ms)
+✔ output attaches the unchanged snapshot and a proved exact track, not nearest rail (9.286082ms)
+✔ a missing gap covering the served track inhibits an otherwise eligible station (1.260412ms)
+✔ wrong generation or changed final graph cannot be published (1.913723ms)
+✔ disabled path produces byte-identical canonical station and search output (7.920764ms)
+✔ opt-in existing builder passes exact snapshot and assembly to new independent output (1.419238ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 37
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.648375
+
+✖ failing tests:
+
+test at tests/served-track-cross-relations.test.mjs:21:1
+✖ separate stop areas cannot independently certify the same stop for distinct compatible typed IDs (16.812861ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   'node-101': 'explicit',
+  +   'way-102': 'explicit'
+  -   'node-101': 'ambiguous',
+  -   'way-102': 'ambiguous'
+    }
+  
+      at assertConflict (./base/tests/served-track-cross-relations.test.mjs:18:10)
+      at TestContext.<anonymous> (./base/tests/served-track-cross-relations.test.mjs:21:114)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'node-101': 'explicit', 'way-102': 'explicit' },
+    expected: { 'node-101': 'ambiguous', 'way-102': 'ambiguous' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/served-track-cross-relations.test.mjs:22:1
+✖ ownership conflict is relation and station traversal-order independent (1.376885ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   'node-101': 'explicit',
+  +   'way-102': 'explicit'
+  -   'node-101': 'ambiguous',
+  -   'way-102': 'ambiguous'
+    }
+  
+      at assertConflict (./base/tests/served-track-cross-relations.test.mjs:18:10)
+      at TestContext.<anonymous> (./base/tests/served-track-cross-relations.test.mjs:25:3)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'node-101': 'explicit', 'way-102': 'explicit' },
+    expected: { 'node-101': 'ambiguous', 'way-102': 'ambiguous' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/served-track-cross-relations.test.mjs:38:1
+✖ same numeric OSM station ID with different object types are distinct ownership claims (0.856542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   'node-101': 'explicit',
+  +   'way-101': 'explicit'
+  -   'node-101': 'ambiguous',
+  -   'way-101': 'ambiguous'
+    }
+  
+      at TestContext.<anonymous> (./base/tests/served-track-cross-relations.test.mjs:41:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'node-101': 'explicit', 'way-101': 'explicit' },
+    expected: { 'node-101': 'ambiguous', 'way-101': 'ambiguous' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/served-track-cross-relations.test.mjs:52:1
+✖ cross-relation ambiguity does not leak into a different independently served station (1.742078ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   'node-101': 'explicit',
+  -   'node-101': 'ambiguous',
+      'relation-103': 'explicit',
+  +   'way-102': 'explicit'
+  -   'way-102': 'ambiguous'
+    }
+  
+      at TestContext.<anonymous> (./base/tests/served-track-cross-relations.test.mjs:55:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'node-101': 'explicit', 'relation-103': 'explicit', 'way-102': 'explicit' },
+    expected: { 'node-101': 'ambiguous', 'relation-103': 'explicit', 'way-102': 'ambiguous' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/served-track-cross-relations.test.mjs:58:1
+✖ shared node with simultaneous separately tagged modes retains conservative same-area policy (0.737545ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   'node-101': 'explicit',
+  +   'way-102': 'explicit'
+  -   'node-101': 'ambiguous',
+  -   'way-102': 'ambiguous'
+    }
+  
+      at assertConflict (./base/tests/served-track-cross-relations.test.mjs:18:10)
+      at TestContext.<anonymous> (./base/tests/served-track-cross-relations.test.mjs:64:3)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { 'node-101': 'explicit', 'way-102': 'explicit' },
+    expected: { 'node-101': 'ambiguous', 'way-102': 'ambiguous' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/served-track-cross-relations.test.mjs:83:1
+✖ independently certified region sidecars cannot both publish one stop for distinct station IDs (3.852501ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (./base/tests/served-track-cross-relations.test.mjs:86:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/served-track-cross-relations.test.mjs:105:1
+✖ explicit canonical competing claim still blocks a different anchor if competitor itself is withheld (0.97013ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (./base/tests/served-track-cross-relations.test.mjs:109:9)
+      at Test.runInAsyncScope (node:internal/test_runner/test:882:14)
+      at Test.run (node:internal/test_runner/test:1432:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1004:18)
+      at Test.postRun (node:internal/test_runner/test:1572:19)
+      at Test.run (node:internal/test_runner/test:1497:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
