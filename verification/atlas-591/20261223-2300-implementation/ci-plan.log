@@ -1,0 +1,26 @@
+✔ every browser check is in fixture-safe site/diagnostic CI or explicitly local-only (4.57184ms)
+✔ Firefox verification remains selected with its engine dependency and a live deployment check (153.979194ms)
+✔ Firefox Canvas basemap fixture is wired to hosted CI and its engine (89.090518ms)
+✔ anything the site is built from runs every check (119.171843ms)
+✔ preview IVS replay code and face data are not site build inputs (356.203652ms)
+✔ tests, docs, other pipelines and style sources (checked through the committed style) run no browser checks (388.686517ms)
+✔ a check, its helpers and its fixtures run only the checks that use them (2480.155356ms)
+✔ deployed fixture follows its delegated checker and archive dependency in safe CI (257.367506ms)
+✔ local references cover imports, dynamic imports and files read through new URL, without query strings (0.300506ms)
+✔ the matrix lists each job with its checks and preparation (0.247257ms)
+✔ a push reuses a pull request result only for the same code and data, from its newest status (1.537543ms)
+✔ the data digest follows every file name and byte of the assembled data (53.957458ms)
+✔ organized diagnostic and check helpers retain their exact browser CI selection (405.658617ms)
+✔ organized browser primitives preserve every existing CI consumer (1466.612543ms)
+✔ organized painter helpers preserve existing CI consumers (388.071713ms)
+✔ organized browser fixtures preserve existing CI consumers (1503.028432ms)
+✔ static diagnostic workflow filters retain coverage for relocated helpers (13.894304ms)
+✔ native512 terrain acceptance remains independently selected alongside original256 checks (73.183784ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7984.299157

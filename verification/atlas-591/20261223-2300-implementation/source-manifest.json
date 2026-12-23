@@ -1,0 +1,212 @@
+[
+  {
+    "path": ".github/workflows/canvas-renderer-switch-501.yml",
+    "sha": "803b091c630ccb234568d0cc39e8b155101f6f14",
+    "size": 10567,
+    "old": "2083eb083ca9997ff6c47d3b440fdd8f54f56e63",
+    "mode": "100644"
+  },
+  {
+    "path": "docs/rendering.md",
+    "sha": "c265786a5985967eba5ddaa3019fb174ebb0334b",
+    "size": 65191,
+    "old": "db0442b658df335ad981924f4a4cf1a8dfad1b00",
+    "mode": "100644"
+  },
+  {
+    "path": "scripts/check-flat-station-continuity-browser.mjs",
+    "sha": "4ec7392cf0d2e78479adb23ab8b4f4a6e36f2969",
+    "size": 12659,
+    "old": null,
+    "mode": "100644"
+  },
+  {
+    "path": "scripts/ci-plan.mjs",
+    "sha": "91e891b58500f155fce065940c88874ffb9def4a",
+    "size": 11679,
+    "old": "ee5dda092bbff8060d0d25a02c15ca6b68dd78e9",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/app.mjs",
+    "sha": "638d0c1245f0bf1e4873b4eed59bae7e2ee01547",
+    "size": 229485,
+    "old": "3633b00b2fe84575eaae692c55e5278efc8bdbfb",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/bathymetry.mjs",
+    "sha": "e00f08cbafd69a46cc2891fb9b1b0a747c212a19",
+    "size": 13225,
+    "old": "65fe6909da0381ee97db00e9e4da989033a06bfc",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/cjk-font.mjs",
+    "sha": "2f45b02385f4ef377d8f7720e3ea6accafa9c902",
+    "size": 4087,
+    "old": "da62a770ad603dcfca3d0e5f5fd163f733f7baed",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/data-check.html",
+    "sha": "ef481ecd9c1a3597d0d0fb1c2f5dbb893e869e6f",
+    "size": 1409,
+    "old": "3c2e79810ca6b0e815f8669003b97f493c6fca58",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/data-check.mjs",
+    "sha": "2a5505f50017fd9508326af7c29287e5746f69e9",
+    "size": 3844,
+    "old": "3a28fdee4107f7bcf96a891aa1560a8b37b96e95",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/departures-ui.mjs",
+    "sha": "6e17dad2fa1456193b4997fd97ae1098a24cba79",
+    "size": 7060,
+    "old": "47e13b9c066f7d9cdfd2a1dedb27c0d13a897feb",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/elevation.mjs",
+    "sha": "81e4bb282e52d9502d5bbee98b3941e18f01d1ee",
+    "size": 13633,
+    "old": "c0cf95c3ee77ee8e0b95e23475273be72902c888",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/energy-network.mjs",
+    "sha": "e90578b486cfe24a2a34ab86a43082c163f8f391",
+    "size": 3351,
+    "old": "32e02366bec54ec2ddc1c06b35cb841470a2a718",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/feature-inspector.mjs",
+    "sha": "cc54ed3eb022c3256596dcdc47689e75fe444afd",
+    "size": 9569,
+    "old": "f4316108ef7dafe88ae2fdd2a9c332f4a1c0f399",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/flat-frame.mjs",
+    "sha": "f36974c72c26215b80f7ee7618551264799a99da",
+    "size": 10154,
+    "old": "f1947533b63e37f335cc98fe48303e76fa7a5e98",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/flat-mount.mjs",
+    "sha": "c42cc8ca36e23e03d31cfe649004b74e6ce5411e",
+    "size": 36497,
+    "old": "d76679f47087be7591b600ccba345cd888466713",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/flat-station-continuity.mjs",
+    "sha": "a270056064b46a8dd2c93a965257ded575288069",
+    "size": 5949,
+    "old": null,
+    "mode": "100644"
+  },
+  {
+    "path": "styles/imagery.mjs",
+    "sha": "d304d32775c45dd47a00ef1df432a784cb99562c",
+    "size": 17912,
+    "old": "ff9e4eec9e9ac2e7e9d9ba522d621729e5d71684",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/index.html",
+    "sha": "af7aace84c88890fa0fc531a2993d267f02a1cee",
+    "size": 61722,
+    "old": "dc43028be5596dc96b93bd434b965696c34a1532",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/layer-semantics.mjs",
+    "sha": "fec0679beb371af246c08710b02a0d206d6ef9b4",
+    "size": 8494,
+    "old": "a127689ab6976e74f66dd80faa8340840f59a912",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/legend-ui.mjs",
+    "sha": "772a95f68bc436b224eb4909389f933ccee810f8",
+    "size": 17466,
+    "old": "8f917c89bf07d1d66cd33b05e0530f1c93cde87f",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/map-model.mjs",
+    "sha": "93d47add3da59e6ac7d54c4bf62822a09b32eb1d",
+    "size": 75668,
+    "old": "4f10b5462114ffc82e83e3715c2fc7c9a7e065fc",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/soviet-topo.mjs",
+    "sha": "cb00f6c4996253ffe112d23b934e096bbab6cfc1",
+    "size": 4701,
+    "old": "b1515163c5b2d17b2818915f27e811e9f299409c",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/station-search-reader.mjs",
+    "sha": "da3d2efa4c2713916d305ef09e0929d701f06977",
+    "size": 7319,
+    "old": "d0083dd82eb9bb55c86af3d536fce932b040841d",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/station-world.mjs",
+    "sha": "e25b88a1dc95bac079f4a04dcdeb5f6290acd52a",
+    "size": 11851,
+    "old": "a8cbbcd29deeb0b825b457b8d690299ee514b300",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/status-ui.mjs",
+    "sha": "50603683446205c53a50d4567eb97cab5f72ced3",
+    "size": 6709,
+    "old": "99d96684476ce9bbfada0f002c9e1523db73f7e5",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/sw.js",
+    "sha": "a45479cc2798465ac4f2ca56a3097c2655361804",
+    "size": 24379,
+    "old": "693e2bafaa216d8df7dc9b6cc96153dfb48ad8dc",
+    "mode": "100644"
+  },
+  {
+    "path": "styles/terrain-3d.mjs",
+    "sha": "7b391efea8f4fccf0d9e0420aaba351af60d75de",
+    "size": 17880,
+    "old": "d1ded9378e160526eff6d635ed3c2539b6f4cced",
+    "mode": "100644"
+  },
+  {
+    "path": "tests/flat-station-continuity.test.mjs",
+    "sha": "d3167781d50040c33e6307ad673a718458658c70",
+    "size": 4584,
+    "old": null,
+    "mode": "100644"
+  },
+  {
+    "path": "styles/flat-labels.mjs",
+    "sha": "1bce733857f73c3eda486e0c6e0e7b2c05a46f40",
+    "size": 31272,
+    "old": "330f16948856bbf245571aacb815074833b3c4b4",
+    "mode": "100644"
+  },
+  {
+    "path": "tests/flat-labels.test.mjs",
+    "sha": "71c505436c75e5bcf41fe127a31e1c9db7a365e6",
+    "size": 27897,
+    "old": "637f516f8b533498adfbc2d03d136a3813f3896d",
+    "mode": "100644"
+  }
+]

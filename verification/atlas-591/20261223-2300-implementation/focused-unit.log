@@ -1,0 +1,38 @@
+✔ frame respects style order, camera zoom and explicitly reports unsupported layers (4.510077ms)
+✔ vector frames clip each nonempty tile once per style layer, without combining styled strokes (4.759298ms)
+✔ station growth counts only selected layers and distinguishes complete-empty from missing coverage (2.656776ms)
+✔ evaluates recorded language, style filter and size, without reinterpreting literal braces in expression output (9.259081ms)
+✔ draws point text with deterministic priority and keeps unsupported symbols explicit (7.740785ms)
+✔ tries alternate anchor when the natural position is blocked (0.918835ms)
+✔ puts a line label on a visible segment, keeps reverse track text upright, and skips short sections (3.520488ms)
+✔ draws only accepted context markers, including unnamed facilities, and exposes just their painted hits (1.637512ms)
+✔ vertical Mongolian point layout keeps words joined, wraps right, and reserves only painted spans (1.565155ms)
+✔ labels a densely sampled straight line, not bends, reversals or disjoint runs (1.753143ms)
+✔ mixed-script line captions stay upright, wait for their font, and respect visible span length (0.596005ms)
+✔ level-crossing marks use the generated road and foot colours only in the configured zoom band (32.545273ms)
+✔ track-count badges preserve placement and leave another label visible at stations (29.167737ms)
+✔ CJK label measurement and painting use the supplied font fallback without switching Latin (5.030481ms)
+✔ Canvas point labels wrap using the generated hospital style width and preserve the icon hit (74.564401ms)
+✔ horizontal auto-wrap preserves hard names, nonbreaking spaces and single-line rail placement (0.556647ms)
+✔ width-limited all-Han point labels wrap without breaking variation sequences or changing rail-line text (4.428186ms)
+✔ mixed Han and kana hospital text wraps and leaves the neighboring facility selectable (28.985161ms)
+✔ kana width breaks do not start a new line with common dependent kana or marks (1.064291ms)
+✔ Canvas overview deduplicates only accepted current-language labels by typed station aliases (5.661498ms)
+✔ Canvas overview keeps a provider fallback when a different wrapped copy places the curated station (1.770399ms)
+✔ typed station anchors keep the traditional column fixed across mixed script widths, order and lines (6.856913ms)
+✔ mixed-script station text preserves native Mongolian joining controls and suffix separators (8.595726ms)
+✔ provider station style resolution is reused only for the same decoded feature, canonical tile and two zooms (1.80465ms)
+✔ reused provider style resolution does not reuse projected position or font measurement (0.644797ms)
+{"coverageControls":11,"paintRepeats":240,"dense":3072,"stats":{"snapshotReads":1,"snapshots":1,"indexVisits":3072,"paintVisits":3073}}
+✔ tests/flat-station-continuity.test.mjs (500.100152ms)
+✔ same typed station present in both provider zoom bands has one painted label and one hit (15.396224ms)
+✔ a missing or empty medium label does not claim the low provider identity (3.478946ms)
+✔ zoom thresholds still select the only available label before and after the overlap (13.557134ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 850.968141
