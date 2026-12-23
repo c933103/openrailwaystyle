@@ -1,0 +1,45 @@
+combined: 11 cases; 20 station observations, 17 full mixed pairs, 0 mixed orphan scripts, 3 mixed hidden pairs
+  native marker-relative span: (14.591, 43.882) (-13.952, 90.16)
+split: 11 cases; 20 station observations, 12 full mixed pairs, 3 mixed orphan scripts, 5 mixed hidden pairs
+  native marker-relative span: (-14.167, -14.135) (65.707, 66.212)
+split-variable: 11 cases; 20 station observations, 6 full mixed pairs, 14 mixed orphan scripts, 0 mixed hidden pairs
+  native marker-relative span: (-14.167, -14.135) (65.707, 66.212)
+grouped: 11 cases; 20 station observations, 12 full mixed pairs, 0 mixed orphan scripts, 8 mixed hidden pairs
+  native marker-relative span: (-0.642, -0.638) (35.376, 35.397)
+grouped-side: 11 cases; 20 station observations, 14 full mixed pairs, 0 mixed orphan scripts, 6 mixed hidden pairs
+  native marker-relative span: (-0.642, -0.638) (35.376, 35.397)
+grouped-adaptive: 11 cases; 20 station observations, 13 full mixed pairs, 0 mixed orphan scripts, 7 mixed hidden pairs
+  native marker-relative span: (-26.563, 114.062) (37.238, 37.797)
+variants-grouped-side: 8 cases; 8 station observations, 7 full mixed pairs, 0 mixed orphan scripts, 0 mixed hidden pairs
+  native marker-relative span: (-0.638, -0.638) (35.397, 35.397)
+adaptive-variants-left: 8 cases; 8 station observations, 7 full mixed pairs, 0 mixed orphan scripts, 0 mixed hidden pairs
+  native marker-relative span: (-2.341, 114.034) (1.17, 50.218)
+adaptive-variants-right: 8 cases; 8 station observations, 7 full mixed pairs, 0 mixed orphan scripts, 0 mixed hidden pairs
+  native marker-relative span: (-124.838, -25.332) (0.783, 50.338)
+adaptive-obstacle: 4 cases; 4 station observations, 3 full mixed pairs, 0 mixed orphan scripts, 1 mixed hidden pairs
+  native marker-relative span: (-26.563, 113.952) (37.344, 37.797)
+  [('clear', [], [(113.952, 37.344, 42.075)]), ('right-blocker', ['node-blocker-0'], [(-26.563, 37.797, -65.49)]), ('left-blocker', ['node-blocker-0'], [(113.952, 37.344, 42.075)]), ('both-blocked', ['node-blocker-0', 'node-blocker-1'], [(None, None, None)])]
+adaptive-wide-obstacle: 4 cases; 4 station observations, 1 full mixed pairs, 0 mixed orphan scripts, 3 mixed hidden pairs
+  native marker-relative span: (-0.7, -0.7) (34.316, 34.316)
+  [('clear', [], [(-0.7, 34.316, 68.878)]), ('right-blocker', ['node-blocker-0'], [(None, None, None)]), ('left-blocker', ['node-blocker-0'], [(None, None, None)]), ('both-blocked', ['node-blocker-0', 'node-blocker-1'], [(None, None, None)])]
+adaptive-wide-obstacle-far: 4 cases; 4 station observations, 3 full mixed pairs, 0 mixed orphan scripts, 1 mixed hidden pairs
+  native marker-relative span: (-0.7, 21.917) (34.316, 34.811)
+  [('clear', [], [(-0.7, 34.316, 68.878)]), ('right-blocker', ['node-blocker-0'], [(21.917, 34.811, -67.214)]), ('left-blocker', ['node-blocker-0'], [(-0.7, 34.316, 68.878)]), ('both-blocked', ['node-blocker-0', 'node-blocker-1'], [(None, None, None)])]
+adaptive-wide: 11 cases; 20 station observations, 14 full mixed pairs, 0 mixed orphan scripts, 6 mixed hidden pairs
+  native marker-relative span: (-0.705, -0.7) (34.27, 34.316)
+adaptive-wide-variants-left: 8 cases; 8 station observations, 7 full mixed pairs, 0 mixed orphan scripts, 0 mixed hidden pairs
+  native marker-relative span: (-0.7, -0.638) (34.316, 35.397)
+adaptive-wide-variants-right: 8 cases; 8 station observations, 7 full mixed pairs, 0 mixed orphan scripts, 0 mixed hidden pairs
+  native marker-relative span: (-0.638, -0.558) (35.17, 35.397)
+adaptive-debug: 4 cases; 4 station observations, 3 full mixed pairs, 0 mixed orphan scripts, 1 mixed hidden pairs
+  native marker-relative span: (-0.7, 21.917) (34.316, 34.811)
+adaptive-row-normal-obstacle: 4 cases; 4 station observations, 3 full mixed pairs, 0 mixed orphan scripts, 1 mixed hidden pairs
+  native marker-relative span: (-0.7, -0.558) (34.316, 35.17)
+  [('clear', [], [(-0.7, 34.316, 68.878)]), ('right-blocker', ['node-blocker-0'], [(-0.558, 35.17, -64.752)]), ('left-blocker', ['node-blocker-0'], [(-0.7, 34.316, 68.878)]), ('both-blocked', ['node-blocker-0', 'node-blocker-1'], [(None, None, None)])]
+adaptive-row-normal: 11 cases; 20 station observations, 14 full mixed pairs, 0 mixed orphan scripts, 6 mixed hidden pairs
+  native marker-relative span: (-0.705, -0.7) (34.27, 34.316)
+adaptive-row-normal-variants-left: 8 cases; 8 station observations, 7 full mixed pairs, 0 mixed orphan scripts, 0 mixed hidden pairs
+  native marker-relative span: (-0.7, -0.638) (34.316, 35.397)
+adaptive-row-normal-variants-right: 8 cases; 8 station observations, 7 full mixed pairs, 0 mixed orphan scripts, 0 mixed hidden pairs
+  native marker-relative span: (-0.638, -0.558) (35.17, 35.397)
+PASS adaptive atomic visibility, anchor stability, both directions, actual offset and equal worker width controls
