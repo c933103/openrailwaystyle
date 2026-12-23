@@ -1,0 +1,201 @@
+{
+  "cases": [
+    {
+      "file": "transition-candidate-fail-strict.json",
+      "querySamples": 82,
+      "pixelSamples": 5,
+      "afterFirstPaint": 2,
+      "minBottomStrong": 945,
+      "maxTopStrong": 936,
+      "settled": [
+        "stationLow",
+        "stationMed"
+      ],
+      "opacityTransferCount": 0
+    },
+    {
+      "file": "transition-candidate-recover-strict.json",
+      "querySamples": 14,
+      "pixelSamples": 7,
+      "afterFirstPaint": 7,
+      "minBottomStrong": 945,
+      "maxTopStrong": 936,
+      "settled": [
+        "stationMajor",
+        "stationMed"
+      ],
+      "opacityTransferCount": 0
+    },
+    {
+      "file": "transition-ownership-fail-atomic-strict.json",
+      "querySamples": 84,
+      "pixelSamples": 8,
+      "afterFirstPaint": 6,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMed"
+      ],
+      "opacityTransferCount": 1
+    },
+    {
+      "file": "transition-ownership-fail-strict.json",
+      "querySamples": 82,
+      "pixelSamples": 7,
+      "afterFirstPaint": 5,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMed"
+      ],
+      "opacityTransferCount": 0
+    },
+    {
+      "file": "transition-ownership-recover-atomic-strict.json",
+      "querySamples": 14,
+      "pixelSamples": 8,
+      "afterFirstPaint": 7,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 1
+    },
+    {
+      "file": "transition-ownership-recover-strict.json",
+      "querySamples": 13,
+      "pixelSamples": 4,
+      "afterFirstPaint": 4,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 0
+    },
+    {
+      "file": "neighbor-1/transition-ownership-neighbor-atomic-strict.json",
+      "querySamples": 34,
+      "pixelSamples": 8,
+      "afterFirstPaint": 8,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 2
+    },
+    {
+      "file": "neighbor-1/transition-ownership-neighbor-strict.json",
+      "querySamples": 32,
+      "pixelSamples": 8,
+      "afterFirstPaint": 8,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 0
+    },
+    {
+      "file": "neighbor-2/transition-ownership-neighbor-atomic-strict.json",
+      "querySamples": 31,
+      "pixelSamples": 6,
+      "afterFirstPaint": 6,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 2
+    },
+    {
+      "file": "neighbor-2/transition-ownership-neighbor-strict.json",
+      "querySamples": 32,
+      "pixelSamples": 7,
+      "afterFirstPaint": 7,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 0
+    },
+    {
+      "file": "neighbor-3/transition-ownership-neighbor-atomic-strict.json",
+      "querySamples": 31,
+      "pixelSamples": 9,
+      "afterFirstPaint": 9,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 2
+    },
+    {
+      "file": "neighbor-3/transition-ownership-neighbor-strict.json",
+      "querySamples": 34,
+      "pixelSamples": 14,
+      "afterFirstPaint": 14,
+      "minBottomStrong": 60,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 0
+    },
+    {
+      "file": "neighbor-4/transition-ownership-neighbor-atomic-strict.json",
+      "querySamples": 32,
+      "pixelSamples": 6,
+      "afterFirstPaint": 6,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 2
+    },
+    {
+      "file": "neighbor-4/transition-ownership-neighbor-strict.json",
+      "querySamples": 33,
+      "pixelSamples": 9,
+      "afterFirstPaint": 9,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 0
+    },
+    {
+      "file": "neighbor-5/transition-ownership-neighbor-atomic-strict.json",
+      "querySamples": 32,
+      "pixelSamples": 6,
+      "afterFirstPaint": 6,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 2
+    },
+    {
+      "file": "neighbor-5/transition-ownership-neighbor-strict.json",
+      "querySamples": 34,
+      "pixelSamples": 10,
+      "afterFirstPaint": 7,
+      "minBottomStrong": 945,
+      "maxTopStrong": 0,
+      "settled": [
+        "stationMajor"
+      ],
+      "opacityTransferCount": 0
+    }
+  ],
+  "oldNeighborDipCount": 1,
+  "newNeighborDipCount": 0,
+  "commitTestCount": 11
+}
