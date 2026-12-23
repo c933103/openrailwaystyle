@@ -1,0 +1,26 @@
+console Failed to load resource: the server responded with a status of 404 (Not Found)
+cohort-tolgoit-main-normal-local {"desired":false,"witness":{"markers":1,"labels":1,"maxError":0.15460068198246907},"requests":2,"join":0,"errors":[]}
+console Failed to load resource: the server responded with a status of 404 (Not Found)
+cohort-tolgoit-candidate-normal-local {"desired":true,"witness":{"markers":1,"labels":1,"maxError":0.07283964013388991},"requests":2,"join":2,"errors":[]}
+cohort-tolgoit-candidate-versioned-en {"desired":true,"witness":{"markers":1,"labels":1,"maxError":0.07283964013388991},"requests":2,"join":2,"errors":[]}
+console Failed to load resource: the server responded with a status of 404 (Not Found)
+cohort-tolgoit-candidate-stale-local {"desired":false,"witness":{"markers":1,"labels":1,"maxError":0.15460068198246907},"requests":2,"join":2,"errors":[]}
+cohort-tolgoit-candidate-displaced-en {"desired":false,"witness":{"markers":1,"labels":1,"maxError":0.15876238112563396},"requests":2,"join":2,"errors":[]}
+cohort-tolgoit-candidate-different-en {"desired":false,"witness":{"markers":1,"labels":1,"maxError":0.15460068198246907},"requests":2,"join":2,"errors":[]}
+console Failed to load resource: the server responded with a status of 404 (Not Found)
+cohort-tolgoit-candidate-fail-anchor-local {"desired":false,"witness":{"markers":1,"labels":1,"maxError":0.15460068198246907},"requests":2,"join":2,"errors":[]}
+console Failed to load resource: the server responded with a status of 404 (Not Found)
+cohort-tavan-main-normal-local {"desired":false,"witness":{"markers":1,"labels":1,"maxError":0.05897422718022631},"requests":2,"join":0,"errors":[]}
+console Failed to load resource: the server responded with a status of 404 (Not Found)
+cohort-tavan-candidate-normal-local {"desired":true,"witness":{"markers":1,"labels":1,"maxError":0.07804141883094061},"requests":2,"join":2,"errors":[]}
+cohort-sukh-main-cold-edge-en {"desired":false,"witness":{"baselineBlank":true},"requests":2,"join":0,"errors":[]}
+cohort-sukh-candidate-cold-edge-en {"desired":true,"witness":{"markers":1,"labels":1,"maxError":0.17931218517103278},"requests":3,"join":3,"errors":[]}
+cohort-sukh-candidate-fail-destination-en {"desired":false,"witness":{"markers":2,"labels":1,"maxError":0.25715426187103935},"requests":7,"join":5,"errors":["controlled destination failure","controlled destination failure"]}
+cohort-sukh-candidate-fail-parent-en {"desired":false,"witness":{"markers":1,"labels":1,"maxError":0.09468360518006785},"requests":5,"join":5,"errors":[]}
+cohort-sukh-main-normal-en {"desired":false,"witness":{"markers":1,"labels":1,"maxError":0.09468360518006785},"requests":4,"join":0,"errors":[]}
+cohort-sukh-candidate-normal-en {"desired":true,"witness":{"markers":1,"labels":1,"maxError":0.17931217581605574},"requests":4,"join":4,"errors":[]}
+cohort-sukh-candidate-cohort-normal-en {"desired":true,"witness":{"markers":1,"labels":1,"maxError":0.17931217581605574},"requests":5,"join":5,"errors":[]}
+cohort-tolgoit-candidate-same-name-en {"desired":true,"witness":{"markers":1,"labels":1,"maxError":0.07283964013388991},"requests":2,"join":2,"errors":[]}
+PROMOTION {"frames":2,"blank":0,"dual":0,"source":0,"visual":2}
+cohort-tolgoit-candidate-delay-anchor-en {"desired":true,"witness":{"markers":1,"labels":1,"maxError":0.07283964013388991},"requests":2,"join":2,"errors":[]}
+cohort-tolgoit-candidate-delay-direct-en {"desired":true,"witness":{"markers":1,"labels":1,"maxError":0.07283964013388991},"requests":2,"join":2,"errors":[]}

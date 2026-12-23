@@ -1,0 +1,66 @@
+import {prepareStationProjectionReader} from './projection/styles/station-projection-loader.mjs';
+import {createProviderAnchorTiles} from './provider-anchor-tiles.mjs';
+import {localizeTile} from './main/styles/tile-labels.mjs';
+import geojsonvt from 'geojson-vt';
+import vtpbf from 'vt-pbf';
+const P='standard_railway_text_stations';
+const data=await fetch('/fixture-cross-data.json').then(r=>r.json());
+const receipt=await fetch('/fixture-cross-receipt.json').then(r=>r.json());
+const mainStyle=await fetch('/style-subset.json').then(r=>r.json());
+const createIndex=features=>geojsonvt({type:'FeatureCollection',features},{maxZoom:18,indexMaxZoom:10,indexMaxPoints:0,tolerance:0,extent:4096,buffer:64});
+function payload(index,l,z,x,y){let t=index.getTile(z,x,y);if(!t)return new ArrayBuffer(0);return vtpbf.fromGeojsonVt({[l]:t},{version:2,extent:4096}).slice().buffer}
+window.mountFixture=async({name,arm,scenario='normal',lang='local',zoom=17.3})=>{
+ const s=data.stations[name];let props={...s.provider};
+ if(scenario==='stale')props.osm_version=s.version+1;
+ if(scenario==='versioned')props.osm_version=s.version;
+ if(scenario==='different')props.id='way-'+s.id.slice(5)+'-train-'+props.feature;
+ const coord=scenario==='displaced'?[s.source[0]+.00001,s.source[1]]:s.source;
+ const main={type:'Feature',properties:props,geometry:{type:'Point',coordinates:coord}};
+ const distinct={...main,properties:{...props,id:'way-9999-train-station',name:'Distinct station','name:en':'Distinct station',feature:'station'},geometry:{type:'Point',coordinates:[s.source[0]+.00040,s.source[1]+.00040]}};
+ const provider=createIndex([main,distinct]),rail=createIndex(data.rails);
+ const validated=await prepareStationProjectionReader({root:new URL('/data/station-projections/',location.href),canonicalRoot:new URL('/data/station-points/',location.href),receipt:receipt.receipt,canonicalBinding:receipt.binding,detailPrecision:true});
+ if(!validated)throw Error('projection receipt rejected');
+ const trace=[],errors=[],adapters=new Map();
+ let held=scenario==='delay-anchor',release;const barrier=new Promise(r=>release=r);
+ const readers=(lang)=>{if(adapters.has(lang))return adapters.get(lang);
+  const a=createProviderAnchorTiles({descriptor:validated.descriptor,readJoin:async(z,x,y)=>{
+   if(held)await barrier;
+   if(scenario==='fail-anchor')throw Error('controlled anchor failure');
+   return validated.readJoin(z,x,y);
+  },readRaw:async({z,x,y})=>{
+   if(scenario==='fail-destination'&&name==='sukh'&&z===16&&x===52100&&y===22159)throw Error('controlled destination failure');
+   if(scenario==='fail-parent'&&name==='sukh'&&z===15&&x===26050&&y===11079)throw Error('controlled parent failure');
+   const data=localizeTile(payload(provider,P,z,x,y),lang,{z,x,y});return data;
+  },track:(type,t)=>trace.push({type,lang,...t}),cohortZooms:scenario==='fail-destination'||scenario==='fail-parent'||scenario==='cohort-normal'?[16,15]:[]});adapters.set(lang,a);return a;};
+ const style=structuredClone(mainStyle);
+ style.glyphs=location.origin+'/glyphs/{fontstack}/{range}.pbf';
+ const prefix=lang=>`providerfixture://${lang}/{z}/{x}/{y}`;
+ style.sources.stations={type:'vector',tiles:[prefix(lang)],minzoom:8,maxzoom:16,promoteId:'id'};
+ style.sources.rails={type:'vector',tiles:['railfixture://{z}/{x}/{y}'],minzoom:3,maxzoom:18};
+ async function request({url},controller){
+  const [scheme,path]=url.split('://'),[z,x,y]=path.split('/').slice(-3).map(Number);
+  if(scheme==='railfixture')return {data:payload(rail,'rail',z,x,y)};
+  const currentLang=path.split('/')[0],t={z,x,y};trace.push({type:'requested',lang:currentLang,...t});
+  controller?.signal.throwIfAborted();
+  const data=await (arm==='candidate'?readers(currentLang).tile(t):readers(currentLang).raw(t));
+  controller?.signal.throwIfAborted();
+  // Returning a detached buffer would break retained raw response reuse.
+  return {data:data.slice(0)};
+ }
+ maplibregl.addProtocol('railfixture',request);maplibregl.addProtocol('providerfixture',request);
+ const center=scenario==='cold-edge'?[s.anchor[0]-.0011962134916672085,s.anchor[1]]:s.anchor;
+ const map=new maplibregl.Map({container:'map',style,center,zoom,bearing:scenario==='cold-edge'?0:19,attributionControl:false,fadeDuration:0,renderWorldCopies:true});
+ let idle=0,frames=0;map.on('error',e=>errors.push(String(e.error?.message??e)));map.on('idle',()=>idle++);map.on('render',()=>frames++);
+ const project=point=>{let p=map.project(point);return [p.x,p.y]};
+ const layers=style.layers.filter(l=>l.id.startsWith('station-')).map(l=>l.id);
+ const get=f=>({layer:f.layer.id,geometry:f.geometry.coordinates,point:project(f.geometry.coordinates),props:f.properties,id:f.id});
+ window.fixture={
+  read(){let features=[];try{features=map.queryRenderedFeatures([[0,0],[640,480]],{layers})}catch{}
+   const target=features.filter(f=>f.properties.id===props.id).map(get),distinct=features.filter(f=>f.properties.id==='way-9999-train-station').map(get);
+   return {idle,frames,loaded:map.loaded(),zoom:map.getZoom(),source:project(s.source),visual:project(s.anchor),providerPoint:project(coord),target,distinct,trace:[...trace],errors:[...errors],lang}},
+  release(){held=false;release()},
+  move(z,dx=0,dy=0){map.jumpTo({center:[center[0]+dx,center[1]+dy],zoom:z,bearing:scenario==='cold-edge'?0:19})},
+  language(next){lang=next;map.getSource('stations').setTiles([prefix(next)])},
+  close(){map.remove();maplibregl.removeProtocol('providerfixture');maplibregl.removeProtocol('railfixture')}
+ };
+};
