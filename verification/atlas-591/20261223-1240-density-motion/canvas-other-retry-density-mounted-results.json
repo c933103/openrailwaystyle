@@ -1,0 +1,596 @@
+{
+  "browser": "143.0.7499.4",
+  "fixture": {
+    "z": 14.2,
+    "y": 37,
+    "sparse": 127,
+    "mixed": 127.01382319152725,
+    "dense": 127.02615198397048,
+    "stationCount": 5,
+    "stations": [
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-101-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            126.99178080503785,
+            37
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-102-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            127.00373599771007,
+            37
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-201-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            127.02428398511545,
+            37
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-202-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            127.02458286493226,
+            37
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "properties": {
+          "id": "node-203-train-station",
+          "name": "Same name",
+          "feature": "station",
+          "state": "present",
+          "station": "train",
+          "station_size": "normal",
+          "railway": "station",
+          "train": "yes",
+          "osm_version": 1
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            127.0276463830545,
+            37
+          ]
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "scope": "canvas",
+      "label": "sparse",
+      "renderer": "canvas",
+      "center": [
+        127,
+        37
+      ],
+      "loaded": true,
+      "arcs": [
+        {
+          "x": 260.03702833343243,
+          "y": 320.02268884705313,
+          "r": 3.3048,
+          "line": 0.7343999743461609
+        },
+        {
+          "x": 579.9495202001066,
+          "y": 320.02268884705313,
+          "r": 3.3048,
+          "line": 0.7343999743461609
+        }
+      ],
+      "markerIds": [
+        "node-101-train-station",
+        "node-102-train-station"
+      ],
+      "factor": 1.7999999937122944
+    },
+    {
+      "scope": "canvas",
+      "label": "mixed",
+      "renderer": "canvas",
+      "center": [
+        127.01382319152725,
+        37
+      ],
+      "loaded": true,
+      "arcs": [
+        {
+          "x": -109.9629716670072,
+          "y": 320.02268884705313,
+          "r": 1.74,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 209.94952019966692,
+          "y": 320.02268884705313,
+          "r": 1.74,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 760.0324449488718,
+          "y": 320.02268884705313,
+          "r": 1.74,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 767.9297461394764,
+          "y": 320.02268884705313,
+          "r": 1.74,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 850.0616785217644,
+          "y": 320.02268884705313,
+          "r": 1.74,
+          "line": 0.6000000238418579
+        }
+      ],
+      "markerIds": [
+        "node-101-train-station",
+        "node-102-train-station",
+        "node-201-train-station",
+        "node-202-train-station",
+        "node-203-train-station"
+      ],
+      "factor": 1.0000000058435927
+    },
+    {
+      "scope": "canvas",
+      "label": "dense",
+      "renderer": "canvas",
+      "center": [
+        127.02615198397046,
+        37
+      ],
+      "loaded": true,
+      "arcs": [
+        {
+          "x": -120.05047979939516,
+          "y": 320.02268884705313,
+          "r": 1.74,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 430.0324449498097,
+          "y": 320.02268884705313,
+          "r": 1.74,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 437.9297461404143,
+          "y": 320.02268884705313,
+          "r": 1.74,
+          "line": 0.6000000238418579
+        },
+        {
+          "x": 520.0616785227023,
+          "y": 320.02268884705313,
+          "r": 1.74,
+          "line": 0.6000000238418579
+        }
+      ],
+      "markerIds": [
+        "node-102-train-station",
+        "node-201-train-station",
+        "node-202-train-station",
+        "node-203-train-station"
+      ],
+      "factor": 1.0000000058435927
+    },
+    {
+      "scope": "canvas",
+      "label": "return",
+      "renderer": "canvas",
+      "center": [
+        127,
+        37
+      ],
+      "loaded": true,
+      "arcs": [
+        {
+          "x": 260.03702833343243,
+          "y": 320.02268884705313,
+          "r": 3.3048,
+          "line": 0.7343999743461609
+        },
+        {
+          "x": 579.9495202001066,
+          "y": 320.02268884705313,
+          "r": 3.3048,
+          "line": 0.7343999743461609
+        }
+      ],
+      "markerIds": [
+        "node-101-train-station",
+        "node-102-train-station"
+      ],
+      "factor": 1.7999999937122944
+    }
+  ],
+  "trace": [
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13971,
+      "y": 6376,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13972,
+      "y": 6376,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13971,
+      "y": 6377,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13972,
+      "y": 6377,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_signals",
+      "z": 14,
+      "x": 13971,
+      "y": 6376,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 14,
+      "x": 13972,
+      "y": 6376,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 14,
+      "x": 13971,
+      "y": 6377,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 14,
+      "x": 13972,
+      "y": 6377,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13971,
+      "y": 6376,
+      "bytes": 39
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13972,
+      "y": 6376,
+      "bytes": 39
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13971,
+      "y": 6377,
+      "bytes": 240
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13972,
+      "y": 6377,
+      "bytes": 240
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13970,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13971,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13972,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13970,
+      "y": 6376,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13970,
+      "y": 6377,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13973,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13973,
+      "y": 6376,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13973,
+      "y": 6377,
+      "bytes": 136
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13970,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13971,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13972,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13970,
+      "y": 6376,
+      "bytes": 39
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13970,
+      "y": 6377,
+      "bytes": 39
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13973,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13973,
+      "y": 6376,
+      "bytes": 39
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13973,
+      "y": 6377,
+      "bytes": 354
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13970,
+      "y": 6378,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13971,
+      "y": 6378,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13972,
+      "y": 6378,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13973,
+      "y": 6378,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13970,
+      "y": 6378,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13971,
+      "y": 6378,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13972,
+      "y": 6378,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13973,
+      "y": 6378,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 14,
+      "x": 13973,
+      "y": 6376,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_signals",
+      "z": 14,
+      "x": 13973,
+      "y": 6377,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13974,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13974,
+      "y": 6376,
+      "bytes": 26
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13974,
+      "y": 6377,
+      "bytes": 136
+    },
+    {
+      "ds": "railway_line_high,railway_text_km",
+      "z": 14,
+      "x": 13974,
+      "y": 6378,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13974,
+      "y": 6375,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13974,
+      "y": 6376,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13974,
+      "y": 6377,
+      "bytes": 0
+    },
+    {
+      "ds": "standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text",
+      "z": 14,
+      "x": 13974,
+      "y": 6378,
+      "bytes": 0
+    }
+  ],
+  "errors": []
+}

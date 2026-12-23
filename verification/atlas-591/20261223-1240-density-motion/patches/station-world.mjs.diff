@@ -1,0 +1,32 @@
+--- a/styles/station-world.mjs
++++ b/styles/station-world.mjs
+@@ -36,6 +36,29 @@
+       'circle-stroke-width-transition':{duration:0,delay:0}};
+   };
+ }
++// Reuse a density sample only while the viewport's ground references stay
++// inside one third of the existing density halo. Forced source/visibility/
++// settle events still recompute; this is not a time delay or per-city rule.
++export function stationGrowthMotionSample(map,previous,force=false) {
++  const canvas=map.getCanvas(),width=canvas.clientWidth,height=canvas.clientHeight;
++  const valid=point=>point&&Number.isFinite(point.x)&&Number.isFinite(point.y);
++  const projectSafe=p=>{try{return map.project(p);}catch{return null;}};
++  const projection=map.getProjection()?.type;
++  if(!force&&previous?.width===width&&previous.height===height&&previous.projection===projection&&previous.refs?.length===5){
++    const close=previous.refs.every(({lngLat,x,y})=>{const p=projectSafe(lngLat);return valid(p)&&Math.hypot(p.x-x,p.y-y)<GROWTH_HALO/3;});
++    if(close)return {measure:false,sample:previous};
++  }
++  const refs=[];
++  if(width>0&&height>0){
++    for(const [x,y] of [[0,0],[width,0],[0,height],[width,height],[width/2,height/2]]){
++      try{
++        const p=map.unproject([x,y]),lngLat=[p.lng,p.lat],q=projectSafe(lngLat);
++        if(lngLat.every(Number.isFinite)&&valid(q)&&Math.hypot(q.x-x,q.y-y)<1)refs.push({lngLat,x,y});
++      }catch{}
++    }
++  }
++  return {measure:true,sample:{width,height,projection,refs}};
++}
+ export function measureWebglStationGrowth(map, layers, zoom, canonicalID=id=>id) {
+   const present=Array.from(layers).filter(l=>l.type==='circle'&&STATION_GROWTH_LAYERS.has(canonicalID(l.id))
+     && map.getLayoutProperty(l.id,'visibility')!=='none'
