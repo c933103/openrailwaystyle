@@ -1,0 +1,25 @@
+{
+  "main": "55a4567a9115425ba1ba7f4b144a919aa299b5d7",
+  "stationSnapshot": "afff8ea3256fa57e53959a28bb424a833a282ed0",
+  "browser": "Chromium 143 headless SwiftShader",
+  "exactSourceBlobs": {
+    "styles/app.mjs": "3633b00b2fe84575eaae692c55e5278efc8bdbfb",
+    "styles/tile-labels.mjs": "e6f218301af1237a8bb7ab582cf9e741b0baa2f2",
+    "styles/map-model.mjs": "4f10b5462114ffc82e83e3715c2fc7c9a7e065fc",
+    "styles/world.style.json": "7db066bdf0fe958dd7d67629d93445ebedc88cfe",
+    "styles/station-world.mjs": "a8cbbcd29deeb0b825b457b8d690299ee514b300"
+  },
+  "generatedVendor": "maplibre-gl-5.24.0-atlas.14.js",
+  "vendorSHA256": "3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186",
+  "scope": "test-only served bundle, historical station names/coordinates through loopback intercepted provider schema; zero upstream calls",
+  "playwright": "1.64.1",
+  "firefox": "157.0 / Playwright build 1555",
+  "firefoxWebGL2": false,
+  "flatBundleSHA256": "7d458df0a19a200f23fbd4505692be9ecf109a00c8e0a29b93f25ae464c66559",
+  "flatSourceBlobs": {
+    "styles/flat-mount.mjs": "d76679f47087be7591b600ccba345cd888466713",
+    "styles/flat-labels.mjs": "330f16948856bbf245571aacb815074833b3c4b4"
+  },
+  "vendorBlobLocal": "ebc7d1bb609fecdc39258dd14dec7464ac21dac9",
+  "browserBinarySHA256": "eb065e401f11b31fb8e9d8b15569d336661c5bb2f4daba8baaca684b76c83a2c"
+}
