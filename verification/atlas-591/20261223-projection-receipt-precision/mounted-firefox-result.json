@@ -1,0 +1,745 @@
+{
+  "cases": [
+    {
+      "browserName": "firefox",
+      "renderer": "canvas",
+      "a": {
+        "loaded": true,
+        "render": 4,
+        "expected": [
+          320.0000000002054,
+          239.9999999999293
+        ],
+        "real": [
+          320.0000000002054,
+          239.9999999999293
+        ],
+        "source": [
+          -8930.537735664884,
+          3425.2155801674735
+        ],
+        "allIDs": [
+          "node-200",
+          "node-201"
+        ],
+        "allHits": [
+          {
+            "id": "node-200",
+            "name": "Same name 𨋢 ᠲᠠᠪᠤᠨ",
+            "geometry": [
+              0.8999991416931152,
+              4.999995566768122
+            ],
+            "inspection": [
+              0.8999991416931152,
+              4.999995566768122
+            ],
+            "visualApplied": true,
+            "layer": "atlas_station_points"
+          },
+          {
+            "id": "node-201",
+            "name": "Same name 𨋢 ᠲᠠᠪᠤᠨ",
+            "geometry": [
+              0.9098052978515625,
+              4.99997419074843
+            ],
+            "inspection": [
+              0.9098052978515625,
+              4.99997419074843
+            ],
+            "layer": "atlas_station_points"
+          }
+        ],
+        "hits": [
+          {
+            "id": "node-200",
+            "name": "Same name 𨋢 ᠲᠠᠪᠤᠨ",
+            "geometry": [
+              0.8999991416931152,
+              4.999995566768122
+            ],
+            "inspection": [
+              -0.9,
+              5
+            ],
+            "visualApplied": true,
+            "source": "stationWorld",
+            "layer": "atlas_station_points"
+          }
+        ],
+        "projected": [
+          [
+            320.0034638546296,
+            240.02438906766577
+          ]
+        ],
+        "arcs": [
+          [
+            320.0034638546296,
+            240.02438906766577,
+            5
+          ],
+          [
+            370.43711101967847,
+            222.7820410833412,
+            5
+          ]
+        ],
+        "reads": [],
+        "physical": [
+          {
+            "path": "/data/station-projections/manifests/e25648d52c56e2fd0c8b2ff1f81dd3d911bf1343e0c75f90f1cef20b59b80e5b.json",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/indexes/7317b962ea64be6383b35a502a48e5ca9bdd87e89620ac1787be9d8890d2d6cc.json",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/members/136747edc437024c61b3be3ab20ea70addff5b1a3898702c1ed78a88edcfc529/3/4/3.bundle.gz",
+            "bytes": 0,
+            "status": 200
+          }
+        ],
+        "requests": [
+          [
+            "railfixture",
+            11,
+            1028,
+            995
+          ],
+          [
+            "railfixture",
+            11,
+            1029,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1028,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1029,
+            995
+          ]
+        ],
+        "events": [
+          {
+            "errors": [],
+            "painting": false,
+            "loading": true,
+            "railFallback": false,
+            "clamped": false
+          },
+          {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          },
+          {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          }
+        ]
+      },
+      "far": {
+        "loaded": true,
+        "render": 6,
+        "expected": [
+          320,
+          240
+        ],
+        "real": [
+          320,
+          240
+        ],
+        "source": [
+          319.33373382397923,
+          238.91645981429065
+        ],
+        "allIDs": [
+          "node-10073768618",
+          "node-1317293828"
+        ],
+        "allHits": [
+          {
+            "id": "node-10073768618",
+            "name": "Таван шар ᠲᠠᠪᠤᠨ ᠰᠢᠷ᠎ᠠ",
+            "geometry": [
+              106.81652784347534,
+              47.90899269802624
+            ],
+            "inspection": [
+              106.81652784347534,
+              47.90899269802624
+            ],
+            "visualApplied": true,
+            "layer": "atlas_station_points"
+          },
+          {
+            "id": "node-1317293828",
+            "name": "Толгойт ᠲᠣᠯᠤᠭᠠᠢ ᠲᠠ",
+            "geometry": [
+              106.77863359451294,
+              47.90841736300657
+            ],
+            "inspection": [
+              106.77863359451294,
+              47.90841736300657
+            ],
+            "visualApplied": true,
+            "layer": "atlas_station_points"
+          }
+        ],
+        "hits": [
+          {
+            "id": "node-1317293828",
+            "name": "Толгойт ᠲᠣᠯᠤᠭᠠᠢ ᠲᠠ",
+            "geometry": [
+              106.77863359451294,
+              47.90841736300658
+            ],
+            "inspection": [
+              106.7785743,
+              47.908567
+            ],
+            "visualApplied": true,
+            "source": "stationWorld",
+            "layer": "atlas_station_points"
+          }
+        ],
+        "projected": [
+          [
+            320.0334851050183,
+            239.95877216629626
+          ]
+        ],
+        "arcs": [
+          [
+            513.260311510277,
+            168.49146526624315,
+            5
+          ],
+          [
+            320.03348510501826,
+            239.95877216629628,
+            5
+          ]
+        ],
+        "reads": [],
+        "physical": [
+          {
+            "path": "/data/station-projections/manifests/e25648d52c56e2fd0c8b2ff1f81dd3d911bf1343e0c75f90f1cef20b59b80e5b.json",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/indexes/7317b962ea64be6383b35a502a48e5ca9bdd87e89620ac1787be9d8890d2d6cc.json",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/members/136747edc437024c61b3be3ab20ea70addff5b1a3898702c1ed78a88edcfc529/3/4/3.bundle.gz",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/members/61c31885f0bcea7fc81b51586a0c3447018b4c1eae06f587e028f3b091f458ea/3/6/2.bundle.gz",
+            "bytes": 0,
+            "status": 200
+          }
+        ],
+        "requests": [
+          [
+            "railfixture",
+            11,
+            1028,
+            995
+          ],
+          [
+            "railfixture",
+            11,
+            1029,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1028,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1029,
+            995
+          ],
+          [
+            "railfixture",
+            11,
+            1631,
+            712
+          ],
+          [
+            "railfixture",
+            11,
+            1631,
+            713
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1631,
+            712
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1631,
+            713
+          ]
+        ],
+        "events": [
+          {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          },
+          {
+            "errors": [],
+            "painting": false,
+            "loading": true,
+            "railFallback": false,
+            "clamped": false
+          },
+          {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          }
+        ]
+      },
+      "returned": {
+        "loaded": true,
+        "render": 8,
+        "expected": [
+          320.0000000002054,
+          239.9999999999293
+        ],
+        "real": [
+          320.0000000002054,
+          239.9999999999293
+        ],
+        "source": [
+          -8930.537735664884,
+          3425.2155801674735
+        ],
+        "allIDs": [
+          "node-200",
+          "node-201"
+        ],
+        "allHits": [
+          {
+            "id": "node-200",
+            "name": "Same name 𨋢 ᠲᠠᠪᠤᠨ",
+            "geometry": [
+              0.8999991416931152,
+              4.999995566768122
+            ],
+            "inspection": [
+              0.8999991416931152,
+              4.999995566768122
+            ],
+            "visualApplied": true,
+            "layer": "atlas_station_points"
+          },
+          {
+            "id": "node-201",
+            "name": "Same name 𨋢 ᠲᠠᠪᠤᠨ",
+            "geometry": [
+              0.9098052978515625,
+              4.99997419074843
+            ],
+            "inspection": [
+              0.9098052978515625,
+              4.99997419074843
+            ],
+            "layer": "atlas_station_points"
+          }
+        ],
+        "hits": [
+          {
+            "id": "node-200",
+            "name": "Same name 𨋢 ᠲᠠᠪᠤᠨ",
+            "geometry": [
+              0.8999991416931152,
+              4.999995566768122
+            ],
+            "inspection": [
+              -0.9,
+              5
+            ],
+            "visualApplied": true,
+            "source": "stationWorld",
+            "layer": "atlas_station_points"
+          }
+        ],
+        "projected": [
+          [
+            320.0034638546296,
+            240.02438906766577
+          ]
+        ],
+        "arcs": [
+          [
+            320.0034638546296,
+            240.02438906766577,
+            5
+          ],
+          [
+            370.43711101967847,
+            222.7820410833412,
+            5
+          ]
+        ],
+        "reads": [],
+        "physical": [
+          {
+            "path": "/data/station-projections/manifests/e25648d52c56e2fd0c8b2ff1f81dd3d911bf1343e0c75f90f1cef20b59b80e5b.json",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/indexes/7317b962ea64be6383b35a502a48e5ca9bdd87e89620ac1787be9d8890d2d6cc.json",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/members/136747edc437024c61b3be3ab20ea70addff5b1a3898702c1ed78a88edcfc529/3/4/3.bundle.gz",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/members/61c31885f0bcea7fc81b51586a0c3447018b4c1eae06f587e028f3b091f458ea/3/6/2.bundle.gz",
+            "bytes": 0,
+            "status": 200
+          }
+        ],
+        "requests": [
+          [
+            "railfixture",
+            11,
+            1028,
+            995
+          ],
+          [
+            "railfixture",
+            11,
+            1029,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1028,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1029,
+            995
+          ],
+          [
+            "railfixture",
+            11,
+            1631,
+            712
+          ],
+          [
+            "railfixture",
+            11,
+            1631,
+            713
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1631,
+            712
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1631,
+            713
+          ],
+          [
+            "railfixture",
+            11,
+            1028,
+            995
+          ],
+          [
+            "railfixture",
+            11,
+            1029,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1028,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1029,
+            995
+          ]
+        ],
+        "events": [
+          {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          },
+          {
+            "errors": [],
+            "painting": false,
+            "loading": true,
+            "railFallback": false,
+            "clamped": false
+          },
+          {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          }
+        ]
+      },
+      "b": {
+        "loaded": true,
+        "render": 4,
+        "expected": [
+          320.0000000002054,
+          239.9999999999293
+        ],
+        "real": [
+          320.0000000002054,
+          239.9999999999293
+        ],
+        "source": [
+          -8930.537735664884,
+          3425.2155801674735
+        ],
+        "allIDs": [
+          "node-200",
+          "node-201"
+        ],
+        "allHits": [
+          {
+            "id": "node-200",
+            "name": "Same name 𨋢 ᠲᠠᠪᠤᠨ",
+            "geometry": [
+              0.8999991416931152,
+              4.999995566768122
+            ],
+            "inspection": [
+              0.8999991416931152,
+              4.999995566768122
+            ],
+            "visualApplied": true,
+            "layer": "atlas_station_points"
+          },
+          {
+            "id": "node-201",
+            "name": "Revised same name 𨋢 ᠲᠠᠪᠤᠨ",
+            "geometry": [
+              0.9152984619140625,
+              4.99997419074843
+            ],
+            "inspection": [
+              0.9152984619140625,
+              4.99997419074843
+            ],
+            "layer": "atlas_station_points"
+          }
+        ],
+        "hits": [
+          {
+            "id": "node-200",
+            "name": "Same name 𨋢 ᠲᠠᠪᠤᠨ",
+            "geometry": [
+              0.8999991416931152,
+              4.999995566768122
+            ],
+            "inspection": [
+              -0.9,
+              5
+            ],
+            "visualApplied": true,
+            "source": "stationWorld",
+            "layer": "atlas_station_points"
+          }
+        ],
+        "projected": [
+          [
+            320.0034638546296,
+            240.02438906766577
+          ]
+        ],
+        "arcs": [
+          [
+            320.0034638546296,
+            240.02438906766577,
+            5
+          ],
+          [
+            398.6675118243202,
+            213.06153455206828,
+            5
+          ]
+        ],
+        "reads": [],
+        "physical": [
+          {
+            "path": "/data/station-projections/manifests/13310596795bb97d67902c664fa98b2137c241ef9d1c9e4ba16e6c7e44db650d.json",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/indexes/7317b962ea64be6383b35a502a48e5ca9bdd87e89620ac1787be9d8890d2d6cc.json",
+            "bytes": 0,
+            "status": 200
+          },
+          {
+            "path": "/data/station-projections/members/6ea8498034f32da92b2d22ea3254ea1580e9360fdc91918c55ab0b13a530c85b/3/4/3.bundle.gz",
+            "bytes": 0,
+            "status": 200
+          }
+        ],
+        "requests": [
+          [
+            "railfixture",
+            11,
+            1028,
+            995
+          ],
+          [
+            "railfixture",
+            11,
+            1029,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1028,
+            995
+          ],
+          [
+            "stationprojectiontiles",
+            11,
+            1029,
+            995
+          ]
+        ],
+        "events": [
+          {
+            "errors": [],
+            "painting": false,
+            "loading": true,
+            "railFallback": false,
+            "clamped": false
+          },
+          {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          },
+          {
+            "errors": [],
+            "painting": true,
+            "loading": false,
+            "railFallback": false,
+            "clamped": false
+          }
+        ]
+      },
+      "delta": 0.05311296009441662,
+      "oldReturnIdentical": true,
+      "requests": [
+        {
+          "publication": "siteA",
+          "url": "/data/station-projections/manifests/e25648d52c56e2fd0c8b2ff1f81dd3d911bf1343e0c75f90f1cef20b59b80e5b.json",
+          "sha256": "e25648d52c56e2fd0c8b2ff1f81dd3d911bf1343e0c75f90f1cef20b59b80e5b",
+          "bytes": 832
+        },
+        {
+          "publication": "siteA",
+          "url": "/data/station-projections/indexes/7317b962ea64be6383b35a502a48e5ca9bdd87e89620ac1787be9d8890d2d6cc.json",
+          "sha256": "7317b962ea64be6383b35a502a48e5ca9bdd87e89620ac1787be9d8890d2d6cc",
+          "bytes": 40
+        },
+        {
+          "publication": "siteA",
+          "url": "/data/station-projections/members/136747edc437024c61b3be3ab20ea70addff5b1a3898702c1ed78a88edcfc529/3/4/3.bundle.gz",
+          "sha256": "790d70a9543e6ab34102bcfade11f3bec58585d5b3c4aa664b6ce93f4aa8180d",
+          "bytes": 622
+        },
+        {
+          "publication": "siteB",
+          "url": "/data/station-projections/members/61c31885f0bcea7fc81b51586a0c3447018b4c1eae06f587e028f3b091f458ea/3/6/2.bundle.gz",
+          "sha256": "6ed79be191eb007cfd504e17786dfb65986a2aa740b5a50fd1497fe67d2744d0",
+          "bytes": 907
+        },
+        {
+          "publication": "siteB",
+          "url": "/data/station-projections/manifests/13310596795bb97d67902c664fa98b2137c241ef9d1c9e4ba16e6c7e44db650d.json",
+          "sha256": "13310596795bb97d67902c664fa98b2137c241ef9d1c9e4ba16e6c7e44db650d",
+          "bytes": 832
+        },
+        {
+          "publication": "siteB",
+          "url": "/data/station-projections/indexes/7317b962ea64be6383b35a502a48e5ca9bdd87e89620ac1787be9d8890d2d6cc.json",
+          "sha256": "7317b962ea64be6383b35a502a48e5ca9bdd87e89620ac1787be9d8890d2d6cc",
+          "bytes": 40
+        },
+        {
+          "publication": "siteB",
+          "url": "/data/station-projections/members/6ea8498034f32da92b2d22ea3254ea1580e9360fdc91918c55ab0b13a530c85b/3/4/3.bundle.gz",
+          "sha256": "3b65f9b9e3a17bee91c57e81a0a9cf69399cd3f715c794b82aa4f23de4d16835",
+          "bytes": 637
+        }
+      ]
+    }
+  ],
+  "outside": [],
+  "versions": {
+    "firefox": "144.0.2"
+  }
+}

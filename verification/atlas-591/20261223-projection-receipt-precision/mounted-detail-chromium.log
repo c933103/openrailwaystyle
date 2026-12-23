@@ -1,0 +1,8 @@
+{"browserName":"chromium","renderer":"webgl","station":"tavan","detailPrecision":false,"error":1.8966146568755529,"memberReads":1,"zoom":17.3}
+{"browserName":"chromium","renderer":"webgl","station":"tavan","detailPrecision":true,"error":0.038254450921279964,"memberReads":1,"zoom":17.3}
+{"browserName":"chromium","renderer":"webgl","station":"tolgoit","detailPrecision":false,"error":2.2426550626279913,"memberReads":1,"zoom":17.3}
+{"browserName":"chromium","renderer":"webgl","station":"tolgoit","detailPrecision":true,"error":0.03730853168094624,"memberReads":1,"zoom":17.3}
+{"browserName":"chromium","renderer":"canvas","station":"tavan","detailPrecision":false,"error":1.8966146508988955,"memberReads":1,"zoom":17.3}
+{"browserName":"chromium","renderer":"canvas","station":"tavan","detailPrecision":true,"error":0.038254455910697906,"memberReads":1,"zoom":17.3}
+{"browserName":"chromium","renderer":"canvas","station":"tolgoit","detailPrecision":false,"error":2.2426550722929033,"memberReads":1,"zoom":17.3}
+{"browserName":"chromium","renderer":"canvas","station":"tolgoit","detailPrecision":true,"error":0.03730852980525899,"memberReads":1,"zoom":17.3}
