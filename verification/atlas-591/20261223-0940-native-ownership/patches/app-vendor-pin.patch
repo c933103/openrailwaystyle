@@ -1,0 +1,11 @@
+--- a/styles/app.mjs
++++ b/styles/app.mjs
+@@ -275,7 +275,7 @@
+ }
+ let webglLibraries;
+ if (!useFlat) {
+-  const renderer=loadScript(new URL(candidateBinding?'vendor/maplibre-gl-5.24.0-atlas.15-station-candidate.js':MAPLIBRE_BACKPORT.target, import.meta.url).href, 'maplibregl', 'maplibre-js',candidateBinding?'sha256-avSj9kgxbuWhsRVhWM7Vd8HW8k/eOXXpQ18DSsLfPwE=':undefined);
++  const renderer=loadScript(new URL(candidateBinding?'vendor/maplibre-gl-5.24.0-atlas.16-station-ownership.js':MAPLIBRE_BACKPORT.target, import.meta.url).href, 'maplibregl', 'maplibre-js',candidateBinding?'sha256-VsrofP0JYkZoUr4sNnXyFKAp9rbhc3YDsdOlKNZDXmM=':undefined);
+   if(stagedFlatEntry){
+     // This failure is specific to the renderer pair. Do not catch failures
+     // of PMTiles, the common style or any map-data request as WebGL errors.
