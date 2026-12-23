@@ -231,24 +231,7 @@ jobs:
           cp -r mainline-output/. styles/data/mainline-reference/
           npx playwright install --with-deps chromium webkit
           node scripts/serve.mjs &
-          if node scripts/check-mainline-reference-browser.mjs --published; then
-            :
-          else
-            rc=$?
-            # Retain the original failed acceptance. These fresh processes only
-            # distinguish isolated case, local zoom transition and profile prefix.
-            if [[ "$GITHUB_EVENT_NAME" == pull_request && -s browser-review/mainline-failure.json ]]; then
-              mkdir -p browser-review/diagnostic-replay
-              for mode in cold transition prefix; do
-                if timeout 180s node scripts/check-mainline-reference-browser.mjs --published "--diagnostic-replay=$mode"; then
-                  printf '%s %s\n' "$mode" 0 >> browser-review/diagnostic-replay/status.txt
-                else
-                  printf '%s %s\n' "$mode" "$?" >> browser-review/diagnostic-replay/status.txt
-                fi
-              done
-            fi
-            exit "$rc"
-          fi
+          node scripts/check-mainline-reference-browser.mjs --published
           node scripts/record-mainline-acceptance.mjs mainline-output browser-review/mainline-reference.json
           node scripts/verify-mainline-snapshot.mjs mainline-output --require-browser-acceptance
       - name: Save source and browser acceptance diagnostics

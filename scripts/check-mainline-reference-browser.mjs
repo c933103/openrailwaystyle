@@ -1,6 +1,7 @@
 import {withinDeadline,closeBrowser,armWatchdog} from './mainline-browser-deadlines.mjs';
 import {mainlineRunnerWitness} from './mainline-runner-witness.mjs';
 import {referenceCases,diagnosticReplay} from './mainline-diagnostic-replay.mjs';
+import {shouldSupervise,superviseAcceptance} from './mainline-acceptance-supervisor.mjs';
 import {mainlineAtlasSample} from './mainline-atlas-sample.mjs';
 import {mainlineAtlasDiagnostics} from './mainline-atlas-diagnostics.mjs';
 import {mainlineOutageVisible} from './mainline-outage-check.mjs';
@@ -14,7 +15,6 @@ import {BROWSER_LIBRARIES} from './browser-libraries.mjs';
 import {MAINLINE_CONTROLS,MAINLINE_REGIONS,sha256} from './mainline-coverage.mjs';
 import {mainlineRegion,mainlineTiles} from './mainline-overview.mjs';
 let checkpoint={phase:'preparation'};
-const stopWatchdog=armWatchdog(()=>checkpoint);
 const evaluate=(page,fn,arg)=>withinDeadline(()=>page.evaluate(fn,arg),`browser evaluation ${JSON.stringify(checkpoint)}`);
 const screenshot=(page,options)=>withinDeadline(()=>page.screenshot({...options,timeout:5000}),'failure/snapshot capture',5000);
 const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
@@ -23,6 +23,9 @@ const replayArgs=process.argv.slice(2).filter(x=>x.startsWith('--diagnostic-repl
 assert.ok(replayArgs.length<=1,'Only one diagnostic replay mode per process');
 if(replayArgs.length)assert.ok(published&&new URL(base).origin==='http://127.0.0.1:4173',
  'Diagnostic replay requires the local published-generation fixture');
+if(shouldSupervise({published,replay:replayArgs.length>0,base}))
+ process.exit(superviseAcceptance({script:process.argv[1],args:process.argv.slice(2)}));
+const stopWatchdog=armWatchdog(()=>checkpoint);
 const style=published?await (await fetch(new URL('world.style.json',base))).json():JSON.parse(await readFile('styles/world.style.json'));
 // One neutral and one Infrastructure layer per mapped classification; the
 // compiled style starts with only the Infrastructure strokes visible.
