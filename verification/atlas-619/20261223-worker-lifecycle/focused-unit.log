@@ -1,0 +1,18 @@
+✔ finished and pending first-party bodies survive without page evaluation (2.966099ms)
+✔ observer excludes external and other resources; records distinct worker and crash signals (0.834869ms)
+✔ both evidence histories are bounded and discard by identity (0.601473ms)
+✔ worker-route liveness survives eviction from the tile timeline (0.539441ms)
+✔ worker route tracking bounds independent pending storage (0.311413ms)
+✔ blank peer is fully disabled by default (0.204023ms)
+✔ blank peer only evaluates on failure and deduplicates overlapping diagnostics (0.552921ms)
+✔ blank peer timeout, rejected RPC, disconnect and unavailable setup are distinct (42.670382ms)
+✔ a late peer context never opens a tab after the setup budget (16.460433ms)
+✔ local Blob-worker lifecycle is separate from interception and survives tile-event eviction (1.056248ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 230.652546

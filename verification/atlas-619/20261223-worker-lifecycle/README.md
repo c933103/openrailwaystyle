@@ -1,0 +1,5 @@
+# Independent worker lifecycle evidence, December 23
+
+Application-independent diagnostic PR #619 head cf5aeec5e88d0ba33d672c6654137356259d2adc. Three source blobs matched exact readback. The original observer patch applies with zero fuzz to main ec09d875bf0d48372006f8adefe6b97dd82aaec8. Added one bounded lifecycle control; all ten tests passed. The mounted Chromium 143.0.7499.4 control observed spawn and close in a local Blob worker with no interception. Portable replay helper only changes the import paths from the local checkout; select an installed Chromium binary using CHROMIUM_EXECUTABLE. Run in a fresh writable HOME, XDG dirs and TMPDIR. No public provider requests, no production runtime change, no claim that these lifecycle notifications prove worker responsiveness.
+
+Main #666 reference producer run 51456304249 initially completed 611 cases then stalled in Safari Chicago z3; same retained generation retry passed all 840 and 18 actual app cases with p95 900 ms. It does not solve the intermittent fault. New diagnostics are on a separate draft and remain unqualified for actual WebKit stall.
