@@ -1,0 +1,5 @@
+PASS 12 stock-vs-candidate prefix/suffix comparisons, all candidate |x| <1px; stock >35px
+PASS earlier 4 uncorrected left/right residuals 3–6px, explain padding
+PASS 3 excluded controls pixel/query unchanged, typed way/relation positive
+PASS real historic label IDs equal across two zoom levels; plain source section verified
+PASS actual render-frame motion/projection: all measured candidate |dx|<2px; stock >30px; blank samples retained, not parity
