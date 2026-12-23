@@ -1,0 +1,844 @@
+{
+  "browser": "144.0.2",
+  "outside": [],
+  "arms": {
+    "real-base": {
+      "pending": {
+        "low": "ready",
+        "med": "loading",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 3,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [
+            "node-7-train-train-station"
+          ],
+          "med": [],
+          "way": [],
+          "curated": []
+        },
+        "red": 177,
+        "blue": 0,
+        "green": 0
+      },
+      "ready": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 4,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [
+            "node-7-train-train-station"
+          ],
+          "med": [
+            "node-7-train-station"
+          ],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": []
+        },
+        "red": 177,
+        "blue": 350,
+        "green": 0
+      },
+      "fractional": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 5,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [
+            "node-7-train-train-station"
+          ],
+          "med": [
+            "node-7-train-station"
+          ],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": []
+        },
+        "red": 179,
+        "blue": 378,
+        "green": 0
+      },
+      "away": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [],
+        "medIds": [],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 7,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 34,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 35,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 34,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 35,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [],
+          "med": [],
+          "way": [],
+          "curated": []
+        },
+        "red": 0,
+        "blue": 0,
+        "green": 0
+      },
+      "return": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 9,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 34,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 35,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 34,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 35,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [
+            "node-7-train-train-station"
+          ],
+          "med": [
+            "node-7-train-station"
+          ],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": []
+        },
+        "red": 177,
+        "blue": 350,
+        "green": 0
+      },
+      "failed": {
+        "low": "ready",
+        "med": "failed",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [],
+        "status": {
+          "errors": [
+            "stationMed"
+          ],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 3,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [
+            "node-7-train-train-station"
+          ],
+          "med": [],
+          "way": [],
+          "curated": []
+        },
+        "red": 177,
+        "blue": 0,
+        "green": 0
+      },
+      "curated-true": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 3,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [
+            "node-7-train-train-station"
+          ],
+          "med": [
+            "node-7-train-station"
+          ],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": [
+            "node-7"
+          ]
+        },
+        "red": 177,
+        "blue": 350,
+        "green": 150
+      },
+      "curated-stale": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 3,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [
+            "node-7-train-train-station"
+          ],
+          "med": [
+            "node-7-train-station"
+          ],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": []
+        },
+        "red": 177,
+        "blue": 350,
+        "green": 0
+      }
+    },
+    "real-candidate": {
+      "pending": {
+        "low": "ready",
+        "med": "loading",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 3,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [
+            "node-7-train-train-station"
+          ],
+          "med": [],
+          "way": [],
+          "curated": []
+        },
+        "red": 177,
+        "blue": 0,
+        "green": 0
+      },
+      "ready": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 4,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [],
+          "med": [
+            "node-7-train-station"
+          ],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": []
+        },
+        "red": 0,
+        "blue": 350,
+        "green": 0
+      },
+      "fractional": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 5,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [],
+          "med": [
+            "node-7-train-station"
+          ],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": []
+        },
+        "red": 0,
+        "blue": 378,
+        "green": 0
+      },
+      "away": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [],
+        "medIds": [],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 7,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 34,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 35,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 34,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 35,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [],
+          "med": [],
+          "way": [],
+          "curated": []
+        },
+        "red": 0,
+        "blue": 0,
+        "green": 0
+      },
+      "return": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 9,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 34,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 35,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 34,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 35,
+            "y": 32
+          },
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [],
+          "med": [
+            "node-7-train-station"
+          ],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": []
+        },
+        "red": 0,
+        "blue": 350,
+        "green": 0
+      },
+      "failed": {
+        "low": "ready",
+        "med": "failed",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [],
+        "status": {
+          "errors": [
+            "stationMed"
+          ],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 3,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [
+            "node-7-train-train-station"
+          ],
+          "med": [],
+          "way": [],
+          "curated": []
+        },
+        "red": 177,
+        "blue": 0,
+        "green": 0
+      },
+      "curated-true": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 3,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [],
+          "med": [],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": [
+            "node-7"
+          ]
+        },
+        "red": 0,
+        "blue": 166,
+        "green": 150
+      },
+      "curated-stale": {
+        "low": "ready",
+        "med": "ready",
+        "lowIds": [
+          "node-7-train-train-station"
+        ],
+        "medIds": [
+          "node-7-train-station",
+          "way-7-train-station"
+        ],
+        "status": {
+          "errors": [],
+          "painting": true,
+          "loading": false,
+          "railFallback": false,
+          "clamped": false
+        },
+        "renderCount": 3,
+        "trace": [
+          {
+            "source": "stationLow",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          },
+          {
+            "source": "stationMed",
+            "z": 6,
+            "x": 32,
+            "y": 32
+          }
+        ],
+        "hits": {
+          "low": [],
+          "med": [
+            "node-7-train-station"
+          ],
+          "way": [
+            "way-7-train-station"
+          ],
+          "curated": []
+        },
+        "red": 0,
+        "blue": 350,
+        "green": 0
+      }
+    }
+  }
+}

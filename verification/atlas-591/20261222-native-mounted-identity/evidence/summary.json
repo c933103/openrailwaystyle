@@ -1,0 +1,654 @@
+{
+  "640": {
+    "browser": "144.0.2",
+    "external_requests": 0,
+    "arms": {
+      "real-base": {
+        "pending": {
+          "rgb": [
+            177,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "loading"
+        },
+        "ready": {
+          "rgb": [
+            177,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "fractional": {
+          "rgb": [
+            179,
+            378,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "away": {
+          "rgb": [
+            0,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 6,
+          "low": "ready",
+          "med": "ready"
+        },
+        "return": {
+          "rgb": [
+            177,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 8,
+          "low": "ready",
+          "med": "ready"
+        },
+        "failed": {
+          "rgb": [
+            177,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "failed"
+        },
+        "curated-true": {
+          "rgb": [
+            177,
+            350,
+            150
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": [
+              "node-7"
+            ]
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "curated-stale": {
+          "rgb": [
+            177,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        }
+      },
+      "real-candidate": {
+        "pending": {
+          "rgb": [
+            177,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "loading"
+        },
+        "ready": {
+          "rgb": [
+            0,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "fractional": {
+          "rgb": [
+            0,
+            378,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "away": {
+          "rgb": [
+            0,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 6,
+          "low": "ready",
+          "med": "ready"
+        },
+        "return": {
+          "rgb": [
+            0,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 8,
+          "low": "ready",
+          "med": "ready"
+        },
+        "failed": {
+          "rgb": [
+            177,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "failed"
+        },
+        "curated-true": {
+          "rgb": [
+            0,
+            166,
+            150
+          ],
+          "hits": {
+            "low": [],
+            "med": [],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": [
+              "node-7"
+            ]
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "curated-stale": {
+          "rgb": [
+            0,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        }
+      }
+    }
+  },
+  "420": {
+    "browser": "144.0.2",
+    "external_requests": 0,
+    "arms": {
+      "real-base": {
+        "pending": {
+          "rgb": [
+            177,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "loading"
+        },
+        "ready": {
+          "rgb": [
+            177,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "fractional": {
+          "rgb": [
+            179,
+            358,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "away": {
+          "rgb": [
+            0,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 6,
+          "low": "ready",
+          "med": "ready"
+        },
+        "return": {
+          "rgb": [
+            177,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 8,
+          "low": "ready",
+          "med": "ready"
+        },
+        "failed": {
+          "rgb": [
+            177,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "failed"
+        },
+        "curated-true": {
+          "rgb": [
+            177,
+            350,
+            150
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": [
+              "node-7"
+            ]
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "curated-stale": {
+          "rgb": [
+            177,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        }
+      },
+      "real-candidate": {
+        "pending": {
+          "rgb": [
+            177,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "loading"
+        },
+        "ready": {
+          "rgb": [
+            0,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "fractional": {
+          "rgb": [
+            0,
+            358,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "away": {
+          "rgb": [
+            0,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 6,
+          "low": "ready",
+          "med": "ready"
+        },
+        "return": {
+          "rgb": [
+            0,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 8,
+          "low": "ready",
+          "med": "ready"
+        },
+        "failed": {
+          "rgb": [
+            177,
+            0,
+            0
+          ],
+          "hits": {
+            "low": [
+              "node-7-train-train-station"
+            ],
+            "med": [],
+            "way": [],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "failed"
+        },
+        "curated-true": {
+          "rgb": [
+            0,
+            166,
+            150
+          ],
+          "hits": {
+            "low": [],
+            "med": [],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": [
+              "node-7"
+            ]
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        },
+        "curated-stale": {
+          "rgb": [
+            0,
+            350,
+            0
+          ],
+          "hits": {
+            "low": [],
+            "med": [
+              "node-7-train-station"
+            ],
+            "way": [
+              "way-7-train-station"
+            ],
+            "curated": []
+          },
+          "trace": 2,
+          "low": "ready",
+          "med": "ready"
+        }
+      }
+    }
+  }
+}

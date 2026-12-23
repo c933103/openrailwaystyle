@@ -1,0 +1,55 @@
+{
+  "browser": "144.0.2",
+  "requestsOutsideLoopback": 0,
+  "arms": [
+    {
+      "arm": "base",
+      "observedIds": [
+        "node-7-train-train-station",
+        "node-7-train-station",
+        "way-7-train-station"
+      ],
+      "hits": [
+        [
+          "station-stationMed-normal-names",
+          "node-7-train-station",
+          "Updated"
+        ],
+        [
+          "station-stationMed-normal-names",
+          "way-7-train-station",
+          "Updated"
+        ],
+        [
+          "station-stationLow-small-names",
+          "node-7-train-train-station",
+          "Original"
+        ]
+      ],
+      "red": 346,
+      "blue": 740
+    },
+    {
+      "arm": "candidate",
+      "observedIds": [
+        "node-7-train-train-station",
+        "node-7-train-station",
+        "way-7-train-station"
+      ],
+      "hits": [
+        [
+          "station-stationMed-normal-names",
+          "node-7-train-station",
+          "Updated"
+        ],
+        [
+          "station-stationMed-normal-names",
+          "way-7-train-station",
+          "Updated"
+        ]
+      ],
+      "red": 0,
+      "blue": 740
+    }
+  ]
+}

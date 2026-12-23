@@ -1,0 +1,17 @@
+real-base pending {"low":"ready","med":"loading","red":177,"blue":0,"hits":{"low":["node-7-train-train-station"],"med":[],"way":[],"curated":[]},"requests":2}
+real-base ready {"low":"ready","med":"ready","red":177,"blue":350,"hits":{"low":["node-7-train-train-station"],"med":["node-7-train-station"],"way":["way-7-train-station"],"curated":[]},"requests":2}
+real-base fractional {"low":"ready","med":"ready","red":179,"blue":378,"hits":{"low":["node-7-train-train-station"],"med":["node-7-train-station"],"way":["way-7-train-station"],"curated":[]},"requests":2}
+real-base away {"low":"ready","med":"ready","red":0,"blue":0,"hits":{"low":[],"med":[],"way":[],"curated":[]},"requests":6}
+real-base return {"low":"ready","med":"ready","red":177,"blue":350,"hits":{"low":["node-7-train-train-station"],"med":["node-7-train-station"],"way":["way-7-train-station"],"curated":[]},"requests":8}
+real-base failed {"low":"ready","med":"failed","red":177,"blue":0,"hits":{"low":["node-7-train-train-station"],"med":[],"way":[],"curated":[]},"requests":2}
+real-base curated true {"low":"ready","med":"ready","red":177,"blue":350,"hits":{"low":["node-7-train-train-station"],"med":["node-7-train-station"],"way":["way-7-train-station"],"curated":["node-7"]},"requests":2}
+real-base curated stale {"low":"ready","med":"ready","red":177,"blue":350,"hits":{"low":["node-7-train-train-station"],"med":["node-7-train-station"],"way":["way-7-train-station"],"curated":[]},"requests":2}
+real-candidate pending {"low":"ready","med":"loading","red":177,"blue":0,"hits":{"low":["node-7-train-train-station"],"med":[],"way":[],"curated":[]},"requests":2}
+real-candidate ready {"low":"ready","med":"ready","red":0,"blue":350,"hits":{"low":[],"med":["node-7-train-station"],"way":["way-7-train-station"],"curated":[]},"requests":2}
+real-candidate fractional {"low":"ready","med":"ready","red":0,"blue":378,"hits":{"low":[],"med":["node-7-train-station"],"way":["way-7-train-station"],"curated":[]},"requests":2}
+real-candidate away {"low":"ready","med":"ready","red":0,"blue":0,"hits":{"low":[],"med":[],"way":[],"curated":[]},"requests":6}
+real-candidate return {"low":"ready","med":"ready","red":0,"blue":350,"hits":{"low":[],"med":["node-7-train-station"],"way":["way-7-train-station"],"curated":[]},"requests":8}
+real-candidate failed {"low":"ready","med":"failed","red":177,"blue":0,"hits":{"low":["node-7-train-train-station"],"med":[],"way":[],"curated":[]},"requests":2}
+real-candidate curated true {"low":"ready","med":"ready","red":0,"blue":166,"hits":{"low":[],"med":[],"way":["way-7-train-station"],"curated":["node-7"]},"requests":2}
+real-candidate curated stale {"low":"ready","med":"ready","red":0,"blue":350,"hits":{"low":[],"med":["node-7-train-station"],"way":["way-7-train-station"],"curated":[]},"requests":2}
+PASS native mounted controls
