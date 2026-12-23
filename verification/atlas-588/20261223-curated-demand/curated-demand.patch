@@ -1,0 +1,198 @@
+--- a/styles/app.mjs
++++ b/styles/app.mjs
+@@ -716,7 +716,8 @@
+   }
+   return byIdentity;
+  });
+- promise.catch(()=>majorStationTiles.delete(key));
++ // An evicted request may fail after a successor for the same key was admitted.
++ promise.catch(()=>{if(majorStationTiles.get(key)===promise)majorStationTiles.delete(key);});
+  majorStationTiles.set(key,promise);
+  while(majorStationTiles.size>MAJOR_NAME_TILES)majorStationTiles.delete(majorStationTiles.keys().next().value);
+  return promise;
+@@ -728,11 +729,14 @@
+  const x=((Math.floor((lon+180)/360*n))%n+n)%n,y=Math.max(0,Math.min(n-1,Math.floor((.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n)));
+  return [[x,y],[(x+1)%n,y],[(x+n-1)%n,y],[x,Math.min(n-1,y+1)],[x,Math.max(0,y-1)]];
+ }
+-async function majorStationName(feature,language){
++async function majorStationName(feature,language,isDemandCurrent=()=>true){
+  const identities=new Set(String(feature.properties.osm_ids||feature.properties.id||'').split(';').filter(Boolean));
+  for(const z of MAJOR_NAME_ZOOMS)for(const [x,y] of majorNameTiles(feature.geometry.coordinates,z)){
+-  // A tile that fails is skipped; the remaining candidates may still name it.
++  // Recheck caller-specific demand before admitting each new lookup. The
++  // shared tile already admitted can still serve a retained/returning caller.
++  if(!isDemandCurrent())return null;
+   const found=await majorNameTile(language,z,x,y).catch(()=>null);
++  if(!isDemandCurrent())return null;
+   for(const id of identities){const p=found?.get(id);if(p)return p;}
+  }
+  return null;
+@@ -743,6 +747,7 @@
+  stationTileURL ||= map.getSource('stations')?.tiles?.[0]?.replace(/^atlasstation:\/\/[^/]+\//,'');
+  if(!source)return;
+  const generation=++majorStationGeneration,zoom=map.getZoom(),bounds=map.getBounds();
++ const isDemandCurrent=()=>generation===majorStationGeneration&&ready&&language===settings.language&&source===map.getSource('stationMajor')&&shouldRefreshCuratedStationSource({ready,stationsEnabled:settings.stations,background:settings.background,zoom:map.getZoom()});
+  majorStationsPromise ||= majorStationData?Promise.resolve(majorStationData):fetch(new URL(`major-stations.geojson?v=${assetVersion}`,import.meta.url)).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).catch(error=>{majorStationsPromise=undefined;throw error;});
+  majorStationsPromise.then(async data=>{
+   // Keep every curated location, but fetch names only at their label tier.
+@@ -753,7 +758,7 @@
+   const visible=data.features.filter(f=>{const [lon,lat]=f.geometry.coordinates,l=lon+360*Math.round((centre-lon)/360);return l>=west&&l<=east&&lat>=south&&lat<=north;});
+   const visibleIDs=new Set(visible.map(f=>f.id));
+   const wanted=zoom<7?visible.filter(f=>(f.properties.tier??7)<=Math.floor(zoom)):[];
+-  if(generation!==majorStationGeneration||!ready||language!==settings.language||source!==map.getSource('stationMajor'))return;
++  if(!isDemandCurrent())return;
+   // Publish locations immediately, before provider requests or rare-Han fonts
+   // settle. Only already-renderable names from this language may be reused.
+   const existing=new Map((majorStationSearchData?.language===language?majorStationSearchData.features:[]).map(f=>[f.id,f]));
+@@ -762,8 +767,8 @@
+   source.setData({type:'FeatureCollection',features:points});
+   // Provider metadata and the name adapter are optional for local geometry.
+   if(zoom>=7||!stationTileFor||!stationTileURL)return;
+-  const named=await Promise.all(wanted.map(f=>majorStationName(f,language).catch(()=>null)));
+-  if(generation!==majorStationGeneration||!ready||language!==settings.language||source!==map.getSource('stationMajor'))return;
++  const named=await Promise.all(wanted.map(f=>majorStationName(f,language,isDemandCurrent).catch(()=>null)));
++  if(!isDemandCurrent())return;
+   const names=new Map(wanted.map((f,i)=>[f.id,named[i]]));
+   // Hubs named earlier for this language keep their names off-view, so
+   // panning back does not blank them while their tiles are read again.
+@@ -778,7 +783,7 @@
+   // These names reach the map as GeoJSON, not through a tile protocol, so
+   // their rare Han slices load here (the layers draw atlas_name, else name).
+   const glyphs=new Set();for(const f of features)rareHanBlocks(f.properties.atlas_name||f.properties.name,glyphs);
+-  if(glyphs.size){await rareHanFonts.ensure(glyphs);if(generation!==majorStationGeneration||!ready||language!==settings.language||source!==map.getSource('stationMajor'))return;}
++  if(glyphs.size){await rareHanFonts.ensure(glyphs);if(!isDemandCurrent())return;}
+   majorStationSearchData={type:'FeatureCollection',language,features};
+   source.setData({type:'FeatureCollection',features});
+  }).catch(error=>console.warn('Major station names unavailable:',error.message));
+@@ -792,12 +797,13 @@
+  stationTileURL ||= map.getSource('stations')?.tiles?.[0]?.replace(/^atlasstation:\/\/[^/]+\//,'');
+  if(!stationTileURL)return;
+  const language=settings.language;
++ const isDemandCurrent=()=>currentFeature===open&&language===settings.language&&!$('details').hidden;
+  if(open.properties?.atlas_language===language&&open.properties?.atlas_name)return;
+  curatedData.then(data=>{
+-  if(currentFeature!==open||language!==settings.language||$('details').hidden)return;
++  if(!isDemandCurrent())return;
+   const curated=data.features.find(f=>f.properties.id===open.properties?.id);
+-  return curated&&majorStationName(curated,language).then(p=>{
+-   if(!p||currentFeature!==open||language!==settings.language||$('details').hidden)return;
++  return curated&&majorStationName(curated,language,isDemandCurrent).then(p=>{
++   if(!p||!isDemandCurrent())return;
+    open.properties={...curated.properties,name:p.name,localized_name:p.localized_name,atlas_name:p.atlas_name,atlas_language:language,atlas_name_source:'provider'};
+    showDetails(open);
+   });
+@@ -2213,7 +2219,7 @@
+     // The committed catalogue supplies geometry, not most names. Hydrate only
+     // the hubs visible at their label tier (or explicitly chosen), with the same provider and OSM
+     // identity/alias matching used by the WebGL overview.
+-    let curatedLanguage,curatedBatch='',curatedTemplate;
++    let curatedLanguage,curatedBatch='',curatedTemplate,curatedVisibleIDs=new Set();
+     const curatedNames=new Map(), curatedPending=new Map();
+     const renderCurated=()=>{
+       flat.setCuratedOverview({...majorStationData,features:majorStationData.features.map(feature=>{
+@@ -2231,24 +2237,31 @@
+       return template;
+     })().catch(error=>{curatedTemplate=null;throw error;});
+     let curatedRecovery=0;
+-    async function lookupCuratedName(feature,language){
++    async function lookupCuratedName(feature,language,consumer,isDemandCurrent){
+       const key=language+'/'+feature.id;
+       const attempt=()=>{
+         const existing=curatedPending.get(key);
+-        if(existing)return existing;
+-        const entry={recovery:curatedRecovery,promise:(async()=>{
+-          stationTileURL ||= await loadCuratedTemplate();
+-          if(stationsLifetime.signal.aborted)return null;
+-          return majorStationName(feature,language);
+-        })().catch(()=>null).finally(()=>curatedPending.delete(key))};
++        if(existing){existing.demands.set(consumer,isDemandCurrent);return existing;}
++        const entry={recovery:curatedRecovery,retired:false,demands:new Map([[consumer,isDemandCurrent]]),promise:null};
++        const needed=()=>{
++          const active=!stationsLifetime.signal.aborted&&[...entry.demands.values()].some(current=>current());
++          if(!active)entry.retired=true;
++          return active;
++        };
+         curatedPending.set(key,entry);
++        entry.promise=(async()=>{
++          stationTileURL ||= await loadCuratedTemplate();
++          if(!needed())return null;
++          return majorStationName(feature,language,needed);
++        })().catch(()=>null).finally(()=>{if(curatedPending.get(key)===entry)curatedPending.delete(key);});
+         return entry;
+       };
++      if(!isDemandCurrent())return null;
+       const first=attempt(), named=await first.promise;
+-      // The online event may arrive while the old offline request is still
+-      // failing. Reuse it if it succeeds, but don't count a stale miss as the
+-      // recovery attempt. All waiters share the new request too.
+-      if(!named&&first.recovery!==curatedRecovery&&language===settings.language&&
++      if(!isDemandCurrent())return null;
++      // An online event or a returning consumer may join the old request
++      // just as it retires. Only still-required work gets a fresh attempt.
++      if(!named&&(first.retired||first.recovery!==curatedRecovery)&&language===settings.language&&
+           !stationsLifetime.signal.aborted)return attempt().promise;
+       return named;
+     }
+@@ -2258,8 +2271,9 @@
+           (open.properties.atlas_language===language&&open.properties.atlas_name))return;
+       const feature=majorStationData?.features?.find(f=>String(f.properties.id)===String(open.properties.id));
+       if(!feature)return;
++      const isDemandCurrent=()=>currentFeature===open&&settings.language===language&&!$('details').hidden&&!stationsLifetime.signal.aborted;
+       const named=(curatedLanguage===language&&curatedNames.get(feature.id))||
+-        await lookupCuratedName(feature,language);
++        await lookupCuratedName(feature,language,'inspector',isDemandCurrent);
+       if(!named||stationsLifetime.signal.aborted||settings.language!==language||
+           currentFeature!==open||$('details').hidden||
+           (open.properties.atlas_language===language&&open.properties.atlas_name))return;
+@@ -2272,22 +2286,25 @@
+       if(curatedLanguage!==language){
+         curatedLanguage=language;curatedBatch='';curatedNames.clear();renderCurated();
+       }
+-      if(!stationTileFor||!majorStationData?.features?.length)return;
++      if(!camera||!stationTileFor||!majorStationData?.features?.length){curatedVisibleIDs.clear();curatedBatch='';return;}
+       const visible=majorStationData.features.filter(feature=>{
+         if((feature.properties.tier??7)>Math.floor(camera.zoom))return false;
+         const [x,y]=camera.project(feature.geometry.coordinates);
+         return x>=-32&&x<=camera.width+32&&y>=-32&&y<=camera.height+32;
+       });
+       const batch=visible.map(f=>f.id).join(',');
+-      if(!batch||batch===curatedBatch)return;
++      curatedVisibleIDs=new Set(visible.map(f=>f.id));
++      if(batch===curatedBatch)return;
+       curatedBatch=batch;
++      if(!batch)return;
+       const wanted=visible.filter(feature=>!curatedNames.has(feature.id));
+       if(!wanted.length)return;
+       let index=0;
+       const lookup=async()=>{
+         while(index<wanted.length && curatedLanguage===language && curatedBatch===batch && !stationsLifetime.signal.aborted){
+           const feature=wanted[index++];
+-          const name=await lookupCuratedName(feature,language);
++          const isDemandCurrent=()=>curatedLanguage===language&&settings.language===language&&settings.stations&&settings.background!=='satellite'&&curatedVisibleIDs.has(feature.id)&&!stationsLifetime.signal.aborted;
++          const name=await lookupCuratedName(feature,language,'overview',isDemandCurrent);
+           if(name&&language===settings.language&&curatedLanguage===language&&!stationsLifetime.signal.aborted){
+             curatedNames.set(feature.id,name);
+             renderCurated();
+--- a/styles/flat-mount.mjs
++++ b/styles/flat-mount.mjs
+@@ -70,6 +70,7 @@
+   let query=compileFlatVectorQuery(compiledLayers,{include:interactiveLayer,includeFill});
+   const curatedFallback=compileFlatCuratedStations(curatedStationData);
+   let curatedOverview=compileFlatPointCollection(curatedStationData,'curated-stations',3);
++  let curatedOverviewDemand=false;
+   const setCuratedOverview=collection=>{
+     curatedOverview=compileFlatPointCollection(collection,'curated-stations',3);
+     schedule();
+@@ -243,7 +244,11 @@
+     const curated=overview ? curatedOverview(camera)
+       : curatedSelected ? curatedFallback(camera):[];
+     if(curated.length)tiles.frame.set('stationMajor',curated);
+-    if(overview && layers.some(layer=>layer.source==='stationMajor'&&layer.type==='symbol'))onCuratedOverview?.(camera);
++    // Retire name admission only on departure of the actual rendered overview.
++    const nextCuratedDemand=overview && layers.some(layer=>layer.source==='stationMajor'&&layer.type==='symbol');
++    if(nextCuratedDemand)onCuratedOverview?.(camera);
++    else if(curatedOverviewDemand)onCuratedOverview?.(null);
++    curatedOverviewDemand=nextCuratedDemand;
+     visibleFrame=tiles.frame;
+     // Compute labels for the current zoom before painting local sources, so a
+     // cached length cannot flash in a frame below its display threshold.

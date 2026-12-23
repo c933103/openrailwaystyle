@@ -1,0 +1,66 @@
+{
+  "appSHA256": "3b5dfe31d5c41905917c9eb9c6f05d69c3855ac150a9554f1a2879c8169b9fdd",
+  "tests": [
+    {
+      "name": "actual curated z3 potential LRU cross-region keys",
+      "passed": true,
+      "stations": 56,
+      "keys": 280
+    },
+    {
+      "name": "retired direct query does not admit neighbours after held empty result",
+      "passed": false,
+      "error": "retired caller issued additional reads\n\n5 !== 1\n"
+    },
+    {
+      "name": "actual updateMajorStations retires old viewport lookup and keeps new one",
+      "passed": false,
+      "error": "old viewport issued more neighbour lookups\n\n6 !== 2\n"
+    },
+    {
+      "name": "actual disabled station layer retires ongoing name lookup without another generation",
+      "passed": false,
+      "error": "disabled layer admitted neighbours\n\n5 !== 1\n"
+    },
+    {
+      "name": "returning same key retains in-flight tile; old caller retires and current neighbour obtains name",
+      "passed": false,
+      "error": "obsolete caller consumed name\n+ actual - expected\n\n+ {\n+   atlas_name: 'fixture name',\n+   id: 'node-2149761647',\n+   localized_name: 'fixture name',\n+   name: 'fixture name'\n+ }\n- null\n"
+    },
+    {
+      "name": "evicted older rejection cannot remove newer coalesced request",
+      "passed": false,
+      "error": "late failure deleted successor\n\nPromise {\n  <pending>\n}\n"
+    },
+    {
+      "name": "current failed tile is still evicted and retried",
+      "passed": true,
+      "reads": 2
+    },
+    {
+      "name": "active missing name tries all five neighbours; language remains separate",
+      "passed": true,
+      "reads": 6
+    },
+    {
+      "name": "actual inspector stays independent of viewport retirement but stops on closure",
+      "passed": false,
+      "error": "closed inspector issued extra lookups\n\n5 !== 2\n"
+    },
+    {
+      "name": "typed same-number alias is not a match; correct identity on neighbour is admitted",
+      "passed": true,
+      "reads": 2
+    },
+    {
+      "name": "actual language switch admits new language while retired language does not scan neighbours",
+      "passed": false,
+      "error": "old-language neighbours admitted\n\n6 !== 2\n"
+    },
+    {
+      "name": "actual threshold transition to high zoom retires low-zoom name scans",
+      "passed": false,
+      "error": "old low-zoom neighbours admitted\n\n5 !== 1\n"
+    }
+  ]
+}
