@@ -1,0 +1,7 @@
+# Exact reconciled Canvas continuity implementation — 23:00 UTC follow-up
+
+Application PR #635 head a0045c9a5b780a6ca052bc651df3ce7f2a98d110, tree da5d5ed4d26a24bfc5ed0edb8f589774c0e56d02, parents old PR head 2ce86c4da568b7826a66336d07b0902bd07bea60 and current main ec09d875bf0d48372006f8adefe6b97dd82aaec8. All 30 changed files read back at the pinned commit, byte-identical to local inputs. The full manifest includes original and replacement blob IDs. The 19 shell-version-only source files preserve current-main bytes when the literal version is reversed.
+
+Local browser build: node scripts/build-browser.mjs exited 0 after restoring the four exact admin-backend source files and validating its existing secondary npm lock stamp. Canvas bundle SHA-256 1723a327e38499b871b5b8f89f996e7a2c6583546e37f217a61c6834b979da93. This exactly matches the preceding measured memo pilot, not a production artifact. Unit log: 29 passing tests including 11 continuity controls. CI-plan: 18 passed. Native Firefox 157: dense and sparse replacement/empty/terminal failure, four scenarios in all. Provider requests were handled by loopback fixture only. Fresh writable HOME, XDG dirs and TMPDIR used per process. No WebGL or public provider benchmark. Hosted CI and Code/Security review were still pending. Original cross-seam identity and source coordinate tasks remain open.
+
+Raw timing and screenshots already archived in the parent commit's carry-memo evidence. This follow-up adds actual final build/test receipts and source manifest without duplicate binary outputs.
