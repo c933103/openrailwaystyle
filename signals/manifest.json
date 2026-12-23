@@ -1,0 +1,17 @@
+{
+  "complete": true,
+  "generated": "2026-12-23T12:51:56.898Z",
+  "signals": 24389,
+  "tiles": 19233,
+  "oldestSource": "2026-11-26T21:21:01Z",
+  "newestSource": "2026-12-23T12:12:49Z",
+  "source": "OpenStreetMap via the Geofabrik extracts",
+  "license": "ODbL-1.0",
+  "description": "Worldwide OSM railway=signal nodes without railway:signal:direction, supplementing the direction-dependent OpenRailwayMap signal source.",
+  "extract": {
+    "index": "20261223T121403Z-51311169920",
+    "regions": 175,
+    "missingRegions": [],
+    "read": 42349
+  }
+}
