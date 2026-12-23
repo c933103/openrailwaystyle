@@ -1,0 +1,2 @@
+stress 0 12 rawReads 9 retired 12 bad 0
+stress 300 4 rawReads 9 retired 4 bad 0
