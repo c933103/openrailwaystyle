@@ -1,0 +1,54 @@
+--- a/styles/sw.js
++++ b/styles/sw.js
+@@ -12,7 +12,7 @@
+ // Their filenames pin the library version, so cached old/new app versions
+ // cannot overwrite one another's dependency bytes. Map tiles and data files
+ // are not handled here.
+-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}137`, KEEP_VERSIONS = 2;
++const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}141`, KEEP_VERSIONS = 2;
+ const FONT_CACHE='atlas-label-fonts-v1';
+ // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
+ // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
+@@ -59,7 +59,7 @@
+ const SHELL = /\/(app\.css|[\w-]+\.mjs|vendor\/[\w.-]+\.(?:js|css)|world\.style\.json|major-stations\.geojson|manifest\.webmanifest|atlas-icon[\w-]*\.(?:png|svg))$/;
+ // Saved at installation, so an app installed on the first visit (before this
+ // worker controlled the page) also opens offline.
+-const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
++const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'station-projection-deployment.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
+ 
+ // Only the staged entry can open without WebGL. The released entry and
+ // older pages still require the complete WebGL shell.
+@@ -141,6 +141,9 @@
+     return [key, response, false];
+   };
+   const needed = PRECACHE.filter(path => path !== './' && !(canvasEntry && GL_SHELL.has(path)));
++  // Only a build with a verified release binding may opt in. Canvas must not
++  // require the experimental WebGL renderer to open offline.
++  if(!canvasEntry && /<html\b[^>]*\bdata-station-projection="qualified"/i.test(await page.clone().text())) needed.push('vendor/station-projection-app.js','vendor/maplibre-gl-5.24.0-atlas.15-station-candidate.js');
+   const files = await Promise.all(needed.map(readAsset));
+   for (const [key, response, alreadyVersioned] of files) {
+     const pinned = versioned(key, version);
+@@ -244,6 +247,23 @@
+ // visit its assets may have loaded before this worker controlled the page.
+ let webglWarmup;
+ self.addEventListener('message', event => {
++  if(event.data==='atlas:cache-native-station-projection'&&event.source?.url?.startsWith(self.registration.scope)){
++    event.waitUntil((async()=>{
++      const cache=await caches.open(CACHE),page=await cache.match(shellKey());
++      if(!page)return;const html=await page.text(),version=pageVersion(html);
++      if(version!=='20261223-native-station-candidate'||!/<html\b[^>]*\bdata-station-projection="qualified"/i.test(html))return;
++      const pins=[['vendor/station-projection-app.js','0576a9d7d4f3224a0347c1abd2af1c54901c8471698a6cbd6499c574b4f57d9c'],['vendor/maplibre-gl-5.24.0-atlas.15-station-candidate.js','6af4a3f648316ee5a1b1156158ced577c1d6f24fde3975e9435f034ac2df3f01']];
++      for(const [path,digest] of pins){
++        const key=new URL(path,self.registration.scope).href,pin=versioned(key,version);
++        let response=await cache.match(pin);
++        if(!response)response=await fetch(pin,{cache:'no-cache'});
++        if(!response?.ok||response.type==='opaque')throw Error('candidate asset unavailable');
++        const bytes=await response.clone().arrayBuffer(),actual=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');
++        if(actual!==digest)throw Error('candidate asset integrity mismatch');
++        await cache.put(pin,response.clone());await cache.put(key,response);
++      }
++    })().catch(()=>{}));return;
++  }
+   if (event.data !== 'atlas:cache-webgl' || !event.source?.url?.startsWith(self.registration.scope)) return;
+   if (!webglWarmup) webglWarmup = (async () => {
+     const cache = await caches.open(CACHE);
