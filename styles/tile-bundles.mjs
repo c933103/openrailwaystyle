@@ -9,7 +9,7 @@
 // Container, gzip-compressed as a file: "ATB1", the header's byte length
 // (uint32, little-endian), a JSON header {"tiles": [[z, x, y, offset, length],
 // ...]} and the tile bytes. Identical tiles share their bytes.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-style-request';
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
 
 export const BUNDLE_FORMAT = 'atlas-tile-bundle-1';
 const MAGIC = [0x41, 0x54, 0x42, 0x31];
@@ -73,7 +73,7 @@ const gunzip = async data => {
 // them, so a bundle request is not cancelled with one tile's request; the
 // last `keep` bundles stay decoded. A failed index or bundle is fetched
 // again by the next tile that needs it.
-export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex, timeout = 20000}) {
+export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex, bundleIdentity, timeout = 20000}) {
   let indexRead, index=validatedBundleIndex
     ? {zoom:validatedBundleIndex.zoom,bundles:new Set(validatedBundleIndex.bundles)}
     : undefined;
@@ -95,11 +95,21 @@ export function createBundleReader({root, fetcher = fetch, keep = 24, decompress
     if (Array.isArray(data?.tiles)) return {tiles: new Set(data.tiles)};
     throw new Error('Invalid tile index');
   }).then(value => index = value).finally(() => { indexRead = undefined; });
-  const readBundle = key => bundles(key, () =>
-    shared(`${key}.bundle.gz`, async response => {
+  const readBundle = key => bundles(key, () => {
+    const identity = bundleIdentity?.get(key);
+    const memberPath = identity?.immutable ? `members/${identity.expected}/${key}.bundle.gz` : `${key}.bundle.gz`;
+    const location = new URL(memberPath, root);
+    if (identity && !identity.immutable) location.searchParams.set('atb1', identity.expected);
+    // Keep a shared, independently bounded read until its digest has passed.
+    // Cancelling one viewport consumer must not discard another's work.
+    return shared(location.href, async response => {
       if (!response.ok) throw new Error(`Tile bundle returned ${response.status}`);
-      return decodeBundle(await decompress(await response.arrayBuffer()));
-    }));
+      const bytes = await decompress(await response.arrayBuffer());
+      if (identity && await identity.digest(bytes) !== identity.expected)
+        throw new Error('Station bundle does not belong to the selected release');
+      return decodeBundle(bytes);
+    });
+  });
   async function tile(z, x, y, signal) {
     signal?.throwIfAborted();
     const known = index ?? await waitForSignal(readIndex(), signal);

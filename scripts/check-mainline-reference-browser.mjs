@@ -1,4 +1,5 @@
 import {withinDeadline,closeBrowser,armWatchdog} from './mainline-browser-deadlines.mjs';
+import {installMainlinePageWitness} from './mainline-page-witness.mjs';
 import {mainlineRunnerWitness} from './mainline-runner-witness.mjs';
 import {mainlineAtlasSample} from './mainline-atlas-sample.mjs';
 import {mainlineAtlasDiagnostics} from './mainline-atlas-diagnostics.mjs';
@@ -89,16 +90,23 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
   await page.goto(new URL('mainline-test.html',base).href);
   await page.setContent(`<html><body style="margin:0"><div id="test-map" style="width:${profile.width}px;height:${profile.height}px"></div></body></html>`);
   await page.addScriptTag({url:library});
+  await evaluate(page,installMainlinePageWitness);
   await evaluate(page,async({layers,base,module})=>{
-   const {createReferenceReader}=await import(module),reader=createReferenceReader({root:new URL('data/mainline-reference/',base)});
+   const {createReferenceReader,decompressReference}=await import(module);
+   const witness=window.mainlinePageWitness,reader=createReferenceReader({root:new URL('data/mainline-reference/',base),
+    decompress:(data,maxBytes)=>witness.decode(data,()=>decompressReference(data,maxBytes))});
    window.referenceReader=reader;window.referenceLayers=layers;
-   maplibregl.addProtocol('mainlinetiles',async(p,c)=>({data:await reader.tile(p.url.slice('mainlinetiles://'.length),c.signal)}));
+   maplibregl.addProtocol('mainlinetiles',async(p,c)=>{
+    const key=p.url.slice('mainlinetiles://'.length);
+    return {data:await witness.tile(key,()=>reader.tile(key,c.signal))};
+   });
    window.testMap=new maplibregl.Map({container:'test-map',minZoom:-2,maxZoom:9,center:[139.75,35.68],zoom:6,fadeDuration:0,
     canvasContextAttributes:{preserveDrawingBuffer:true},style:{version:8,sources:{
      railReference:{type:'vector',tiles:['mainlinetiles://{z}/{x}/{y}'],minzoom:0,maxzoom:6,promoteId:'id'},
      missingLive:{type:'vector',tiles:['https://mainline-fixture.invalid/{z}/{x}/{y}'],minzoom:0,maxzoom:6}},
     layers:[{id:'background',type:'background',paint:{'background-color':'#fafafa'}},...layers,
      {id:'missing-live',type:'line',source:'missingLive','source-layer':'missing',paint:{'line-color':'red'}}]}});
+   witness.watch(testMap);
    window.sourceErrors=[];testMap.on('error',e=>sourceErrors.push({source:e.sourceId,message:e.error?.message}));
   },{layers,base,module:readerModule});
   await page.waitForFunction(()=>testMap.isStyleLoaded(),null,{timeout:30000});
@@ -111,6 +119,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
     // Globe queryRenderedFeatures uses a planar approximation in this pinned
     // renderer. Isolate exact expected chains, then check their painted pixels.
     for(const layer of referenceLayers)testMap.setFilter(layer.id,['all',layer.filter,['in',['get','id'],['literal',expected]]]);
+    mainlinePageWitness.mark('camera-set');
    },{center:c.center,zoom,projection,expected});
    try{await withinDeadline(()=>page.waitForFunction(expected=>testMap.loaded()&&testMap.isSourceLoaded('railReference')&&
     testMap.querySourceFeatures('railReference',{sourceLayer:'atlas_mainline_overview',filter:['in',['get','id'],['literal',expected]]}).length,
@@ -128,9 +137,13 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
    }
    checkpoint={...checkpoint,phase:'render and pixel evidence'};
    const result=await evaluate(page,async expected=>{
+    mainlinePageWitness.mark('render-wait-start');
     await new Promise(resolve=>{testMap.once('render',resolve);testMap.triggerRepaint()});
+    mainlinePageWitness.mark('render-wait-end');
     const found=testMap.querySourceFeatures('railReference',{sourceLayer:'atlas_mainline_overview',filter:['in',['get','id'],['literal',expected]]});
-    const canvas=testMap.getCanvas(),gl=canvas.getContext('webgl2');gl.finish();
+    const canvas=testMap.getCanvas(),gl=canvas.getContext('webgl2');
+    mainlinePageWitness.mark('gpu-finish-start');gl.finish();mainlinePageWitness.mark('gpu-finish-end');
+    mainlinePageWitness.mark('pixel-scan-start');
     const scale=canvas.width/testMap.getContainer().clientWidth;let painted=0;
     for(const f of found){
      const lines=f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates;
@@ -143,6 +156,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
      }
      if(painted)break;
     }
+    mainlinePageWitness.mark('pixel-scan-end');
     return {ids:[...new Set(found.map(f=>f.properties.id))],painted,zoom:testMap.getZoom(),errors:sourceErrors.length};
    },expected);
    assert.ok(result.ids.length&&result.painted>0,`${profile.name} ${projection} ${c.name} z${zoom}: actual reference stroke must paint`);

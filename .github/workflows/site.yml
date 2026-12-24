@@ -614,6 +614,8 @@ jobs:
               rm "styles/data/traction/power/$name.geojson"
             fi
           done
+      - name: Stage immutable station-generation aliases
+        run: node scripts/station-pages-runner.mjs qualify styles
       # The code tree and a digest of the assembled data: a pull request
       # records it when its checks pass, and main skips the browser checks
       # only for the same key (snapshots move on their own).
@@ -776,6 +778,7 @@ jobs:
       contents: read
       actions: read
       pages: write
+      deployments: read
       id-token: write
     runs-on: ubuntu-latest
     steps:
@@ -813,6 +816,30 @@ jobs:
       # Offered from the verified release generation instead.
       - name: Keep the service-route ODbL table out of the published site
         run: rm -f styles/data/service-routes/service-routes.ndjson.gz
+      - name: Retain immediately preceding verified station generation
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/station-pages-runner.mjs prepare styles "$RUNNER_TEMP/station-prepared.json" https://10671435.xyz/
+      # Durable pre-publication evidence is not a successful deployment
+      # receipt. It allows the next serialized main run to recover a station
+      # publication that succeeded at Pages but failed a later check.
+      - name: Stage exact station recovery capsule
+        id: station-recovery
+        timeout-minutes: 5
+        env:
+          STATION_RECOVERY_DIR: ${{ runner.temp }}/station-recovery
+        run: node scripts/station-pages-runner.mjs stage-recovery styles "$RUNNER_TEMP/station-prepared.json"
+      - name: Station recovery capsule ${{ steps.station-recovery.outputs.digest }}
+        run: test -s "$RUNNER_TEMP/station-recovery/capsule.json"
+      - name: Upload station recovery capsule
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.station-recovery.outputs.name }}
+          path: ${{ runner.temp }}/station-recovery
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/configure-pages@v5
       # Deploy-only reruns retain earlier artifacts. Give each attempt its own
       # package so Pages selects it unambiguously without deleting evidence.
@@ -880,6 +907,13 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify-deployed-crossings.mjs "$PAGE_URL" styles/data/level-crossings
+      - name: Verify deployed current and retained station generations
+        id: station-readback
+        timeout-minutes: 12
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          STATION_RECEIPT_DIR: ${{ runner.temp }}/station-receipt
+        run: node scripts/station-pages-runner.mjs certify styles "$RUNNER_TEMP/station-prepared.json" "$PAGE_URL"
       - uses: actions/checkout@v4
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
@@ -906,6 +940,15 @@ jobs:
       - name: Retain verified extract generation ${{ inputs.extract_generation }}
         if: inputs.extract_generation != ''
         run: echo 'The requested extract generation passed the deployed Pages checks.'
+      - name: Station deployment receipt ${{ steps.station-readback.outputs.digest }}
+        run: test -s "$RUNNER_TEMP/station-receipt/receipt.json"
+      - name: Upload verified station deployment receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.station-readback.outputs.name }}
+          path: ${{ runner.temp }}/station-receipt
+          compression-level: 0
+          if-no-files-found: error
       - name: Save published map screenshots
         if: always()
         uses: actions/upload-artifact@v4

@@ -198,3 +198,42 @@ test('invalid offsets, non-integer coordinates and duplicate keys cannot alias r
   for (const invalid of [[3,1,0,-1,1], [3,1,0,0,-1], [3,1.5,0,0,1], [3,0,0,0,1]])
     assert.throws(() => decodeBundle(broken(invalid)), /tile bundle entry/);
 });
+
+// A generation identity must survive the startup reader's independent shared
+// lifetime; otherwise a pending digest can be evicted by an unrelated view.
+const releaseDigest = async data => {
+  const hash = await crypto.subtle.digest('SHA-256',data);
+  return Buffer.from(hash).toString('hex');
+};
+const releaseBundle = (key,value) => encodeBundle([[key,bytes(value)]]);
+for (const immutable of [true,false]) test(`generation-bound ${immutable?'immutable':'legacy'} bundle coalesces retained consumers through delayed digest`, async () => {
+  const a=releaseBundle('10/544/380',1), b=releaseBundle('10/548/380',2);
+  const [ha,hb]=await Promise.all([releaseDigest(a),releaseDigest(b)]);
+  let release,started;const firstDigest=new Promise(resolve=>{started=resolve;}); const gate=new Promise(resolve=>{release=resolve;});
+  const reads=[];let digests=0;
+  const identity=new Map([['8/136/95',{expected:ha,immutable,digest:async data=>{digests++;started();await gate;return releaseDigest(data)}}],['8/137/95',{expected:hb,immutable,digest:releaseDigest}]]);
+  const reader=createBundleReader({root,keep:1,validatedBundleIndex:{zoom:8,bundles:['136/95','137/95']},bundleIdentity:identity,decompress: data=>data,
+    fetcher:async (url,{signal}={})=>{reads.push(url);assert.notEqual(signal?.aborted,true);return {ok:true,arrayBuffer:()=>url.includes('/136/')?a:b}}});
+  const gone=new AbortController();let cancellation;const cancelled=reader.tile(10,544,380,gone.signal).then(()=>{cancellation='resolved'},e=>{cancellation=e.name});
+  // Without digest support the test must fail rather than hanging.
+  await Promise.race([firstDigest,new Promise((_,reject)=>setTimeout(()=>reject(new Error('identity digest not reached')),1000))]);
+  assert.deepEqual([...new Uint8Array(await reader.tile(10,548,380))],[2]);
+  const kept=reader.tile(10,544,380);gone.abort();await new Promise(setImmediate);
+  const heldReads=reads.length, earlyCancellation=cancellation;release();await cancelled;assert.equal(heldReads,2,'pending identity read was not evicted');assert.equal(earlyCancellation,'AbortError','obsolete consumer stopped before digest completed');assert.deepEqual([...new Uint8Array(await kept)],[1]);assert.equal(digests,1);
+  const expected=immutable?root+`members/${ha}/8/136/95.bundle.gz`:root+`8/136/95.bundle.gz?atb1=${ha}`;
+  assert.equal(reads[0],expected);assert.equal(reads[1],immutable?root+`members/${hb}/8/137/95.bundle.gz`:root+`8/137/95.bundle.gz?atb1=${hb}`);
+  await reader.tile(10,548,380);assert.equal(reads.length,3,'completed cache still respects capacity');
+});
+
+test('a generation digest timeout or mismatch never admits unverified bytes',async t=>{
+  const good=releaseBundle('10/544/380',7), bad=releaseBundle('10/544/380',9);const hash=await releaseDigest(good);
+  t.mock.timers.enable({apis:['setTimeout']});let release,attempt=0,signal;
+  const id=new Map([['8/136/95',{expected:hash,immutable:true,digest:async data=>{if(attempt===1)return new Promise(resolve=>{release=resolve;});return releaseDigest(data)}}]]);
+  const reader=createBundleReader({root,validatedBundleIndex:{zoom:8,bundles:['136/95']},bundleIdentity:id,decompress:data=>data,fetcher:async (_,init={})=>{signal=init.signal;++attempt;return {ok:true,arrayBuffer:()=>attempt===2?bad:good}}});
+  const tile=()=>reader.tile(10,544,380);let outcome;const first=tile().then(()=>{outcome='resolved'},e=>{outcome=e.name});
+  await new Promise(setImmediate);
+  assert.equal(typeof release,'function');const oldSignal=signal;t.mock.timers.tick(20000);await new Promise(setImmediate);const expired=outcome;
+  if(expired!=='TimeoutError'){release(hash);await first;assert.equal(expired,'TimeoutError','digest must be inside the independent read deadline');}
+  await first;assert.equal(oldSignal.aborted,true);
+  await assert.rejects(tile(),/selected release/);assert.deepEqual([...new Uint8Array(await tile())],[7]);release(hash);await new Promise(setImmediate);assert.deepEqual([...new Uint8Array(await tile())],[7]);assert.equal(attempt,3);
+});
