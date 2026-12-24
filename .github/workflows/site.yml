@@ -416,6 +416,7 @@ jobs:
           assert.ok(bytes>0&&bytes<=300*1024*1024,'Station snapshot exceeds hosting budget');
           console.log('Verified station snapshot',manifest.stations,'points',index.bundles.length,'bundles',bytes,'bytes');
           JS
+            node scripts/stage-station-tiles.mjs styles/data/station-points
           elif [ "$status" = 2 ]; then
             echo '{"complete":false,"schema":1,"reason":"Worldwide OSM acquisition still in progress"}' > styles/data/station-points/manifest.json
             echo '{"tiles":[]}' > styles/data/station-points/index.json

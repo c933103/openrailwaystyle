@@ -1,21 +1,54 @@
 // Include the body in the deadline and release the timer on fast reads.
 // Some WebViews have AbortController but no AbortSignal.timeout. Settle
 // the caller even when a reader ignores cancellation.
-export async function withAssetDeadline(timeout, read, message = 'Map asset timed out') {
+export async function withAssetDeadline(timeout, read, message = 'Map asset timed out', parent) {
+  parent?.throwIfAborted();
   const controller = new AbortController();
-  let timer;
+  let timer, cancel;
   const deadline = new Promise((_, reject) => {
-    timer = setTimeout(() => {
-      const error = new DOMException(message, 'TimeoutError');
+    const stop = error => {
       reject(error);
       controller.abort(error);
-    }, timeout);
+    };
+    timer = setTimeout(() => stop(new DOMException(message, 'TimeoutError')), timeout);
+    if (parent) {
+      cancel = () => stop(parent.reason);
+      parent.addEventListener('abort', cancel, {once:true});
+    }
   });
   try {
-    return await Promise.race([read(controller.signal), deadline]);
+    // Observe the deadline even if read aborts its parent and throws synchronously.
+    const work = parent ? new Promise(resolve => resolve(read(controller.signal))) : read(controller.signal);
+    return await Promise.race([deadline, work]);
   } finally {
     clearTimeout(timer);
+    parent?.removeEventListener('abort', cancel);
   }
+}
+
+// Enforce the limit on bytes actually read, including compressed or
+// chunked responses with no useful Content-Length.
+export async function readAssetBytes(stream, limit, exact) {
+  if (!stream) throw new Error('Missing asset body');
+  const reader = stream.getReader(), chunks = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) throw new Error('Asset exceeds byte limit');
+      chunks.push(value);
+    }
+    if (exact !== undefined && size !== exact) throw new Error('Incomplete asset response');
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    return bytes;
+  } catch (error) {
+    void reader.cancel().catch(() => {});
+    throw error;
+  } finally { reader.releaseLock(); }
 }
 
 // Cancel one tile's wait without aborting an index or ancestor shared by
