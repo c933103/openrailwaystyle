@@ -1,0 +1,132 @@
+{
+  "scope": "local WebKit 27.2 reader-worker-only controlled contrast, no map or production changes",
+  "fixture": {
+    "6/32/21": {
+      "sha256": "92fe5c78e4926a688b5ad1bac98c07e55e0d0610d2d738fdeca63854c9730285",
+      "decoded_sha256": "2dfc24c4235f201b728238dde476c8f99b16da01b12d376782146ef5c8bffca8"
+    },
+    "6/32/22": {
+      "sha256": "924fafbc6d294c2823978e733a2baf126d36c1a17e339352c41e4195735b473b",
+      "decoded_sha256": "40e476cae2936021ab4f3f8446a04a4dd5cc03c1422b448f81277dfdc756a5b4"
+    }
+  },
+  "series": [
+    {
+      "codec": "js",
+      "pairs": 80,
+      "exact_decodes": 160,
+      "p50_ms": 119.5,
+      "p95_ms": 185,
+      "max_ms": 343,
+      "peak_rss_kib": 317072,
+      "peak_anon_kib": 181160,
+      "peak_file_kib": 131060,
+      "peak_shmem_kib": 4916
+    },
+    {
+      "codec": "stock",
+      "pairs": 80,
+      "exact_decodes": 160,
+      "p50_ms": 22.0,
+      "p95_ms": 32,
+      "max_ms": 70,
+      "peak_rss_kib": 319116,
+      "peak_anon_kib": 185340,
+      "peak_file_kib": 129068,
+      "peak_shmem_kib": 4916
+    },
+    {
+      "codec": "native-no-witness",
+      "pairs": 80,
+      "exact_decodes": 160,
+      "p50_ms": 29.5,
+      "p95_ms": 61,
+      "max_ms": 231,
+      "peak_rss_kib": 318784,
+      "peak_anon_kib": 184508,
+      "peak_file_kib": 129360,
+      "peak_shmem_kib": 4916
+    },
+    {
+      "codec": "native",
+      "pairs": 80,
+      "exact_decodes": 160,
+      "p50_ms": 34.5,
+      "p95_ms": 51,
+      "max_ms": 108,
+      "peak_rss_kib": 319624,
+      "peak_anon_kib": 185292,
+      "peak_file_kib": 129416,
+      "peak_shmem_kib": 4916
+    }
+  ],
+  "stage_counts": {
+    "js-a": {
+      "pool-dispatch": 160,
+      "worker-received": 160,
+      "js-start": 160,
+      "js-read-done": 160,
+      "copy-done": 160,
+      "output-exact": 160,
+      "post-before": 160,
+      "post-after": 160,
+      "pool-received": 160
+    },
+    "native-a": {
+      "pool-dispatch": 160,
+      "worker-received": 160,
+      "native-start": 160,
+      "reader-created": 160,
+      "read-first-start": 160,
+      "input-first": 160,
+      "read-first-end": 160,
+      "input-close": 160,
+      "read-done": 160,
+      "copy-done": 160,
+      "output-exact": 160,
+      "post-before": 160,
+      "pool-received": 160,
+      "post-after": 160
+    }
+  },
+  "first_stress_native": {
+    "scope": "initial fully instrumented trial, timers not cleared until expiry; failed on pair 30, no map",
+    "dispatched": 60,
+    "completed": 58,
+    "unfinished": [
+      {
+        "bytes": 850532,
+        "id": 59,
+        "stages": [
+          "native-start",
+          "pool-dispatch",
+          "worker-received",
+          "reader-created",
+          "read-first-start",
+          "read-first-end",
+          "input-first",
+          "input-close",
+          "read-done",
+          "copy-done"
+        ]
+      },
+      {
+        "bytes": 830319,
+        "id": 60,
+        "stages": [
+          "pool-dispatch",
+          "worker-received",
+          "native-start",
+          "read-first-start",
+          "reader-created",
+          "read-first-end",
+          "input-first",
+          "read-done",
+          "input-close"
+        ]
+      }
+    ],
+    "process_exit": 1,
+    "caveat": "No isolated causal attribution; both native read-done, one copy-done, neither posted or pool-received. Clearing per-pair deadline timers and fresh processes coincided with all four followup arms passing."
+  }
+}
