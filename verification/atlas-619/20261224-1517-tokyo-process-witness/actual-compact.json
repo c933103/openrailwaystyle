@@ -1,0 +1,676 @@
+{
+  "scope": "six successful diagnostic arms, no acceptance or causal peer inference",
+  "run": 51612171383,
+  "artifact": 17779261378,
+  "sha256": "c04a993c84e34a45a2a0111757eca5805c169596987eb488b44612393ac912e6",
+  "members": 42,
+  "arms": [
+    {
+      "label": "0-cold-peer-0",
+      "mode": "cold",
+      "peer": 0,
+      "rc": 0,
+      "cases": 1,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 1007,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "slowest": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 1007,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 7,
+          "assetBytes": 1346544,
+          "decodedTileBytes": 3453312,
+          "cachedTileBytes": 3453312,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 1631
+              },
+              {
+                "id": 4,
+                "elapsedMs": 1629
+              }
+            ]
+          }
+        }
+      ],
+      "samples": 3,
+      "monitor_errors": 0,
+      "truncated": 0,
+      "peak": {
+        "elapsed": 2.0002545029999936,
+        "pid": 5117,
+        "start_ticks": 9747,
+        "rss_mib": 617.13671875,
+        "available": "14222992 kB",
+        "swap": "3145724 kB",
+        "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3\n",
+        "camera": {
+          "projection": "globe",
+          "name": "Japan\u2013Tokyo",
+          "zoom": -0.1
+        }
+      }
+    },
+    {
+      "label": "1-cold-peer-1",
+      "mode": "cold",
+      "peer": 1,
+      "rc": 0,
+      "cases": 1,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 945,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "slowest": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 945,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 7,
+          "assetBytes": 1346544,
+          "decodedTileBytes": 3453312,
+          "cachedTileBytes": 3453312,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 1321
+              },
+              {
+                "id": 4,
+                "elapsedMs": 1318
+              }
+            ]
+          }
+        }
+      ],
+      "samples": 3,
+      "monitor_errors": 0,
+      "truncated": 0,
+      "peak": {
+        "elapsed": 2.0013452459999996,
+        "pid": 5258,
+        "start_ticks": 10061,
+        "rss_mib": 559.59765625,
+        "available": "14109648 kB",
+        "swap": "3145724 kB",
+        "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3\n",
+        "camera": {
+          "projection": "globe",
+          "name": "Japan\u2013Tokyo",
+          "zoom": -0.1
+        }
+      }
+    },
+    {
+      "label": "2-prefix-peer-0",
+      "mode": "prefix",
+      "peer": 0,
+      "rc": 0,
+      "cases": 155,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 898,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "slowest": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 898,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 242,
+          "assetBytes": 54852723,
+          "decodedTileBytes": 155601457,
+          "cachedTileBytes": 16404322,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 44140
+              },
+              {
+                "id": 4,
+                "elapsedMs": 44138
+              }
+            ]
+          }
+        }
+      ],
+      "samples": 46,
+      "monitor_errors": 0,
+      "truncated": 0,
+      "peak": {
+        "elapsed": 29.003316791999993,
+        "pid": 5357,
+        "start_ticks": 10347,
+        "rss_mib": 850.3046875,
+        "available": "13864296 kB",
+        "swap": "3145724 kB",
+        "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3\n",
+        "camera": {
+          "projection": "mercator",
+          "name": "Poland\u2013Warsaw",
+          "zoom": 4
+        }
+      }
+    },
+    {
+      "label": "3-prefix-peer-1",
+      "mode": "prefix",
+      "peer": 1,
+      "rc": 0,
+      "cases": 155,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 920,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "slowest": {
+        "profile": "safari",
+        "projection": "mercator",
+        "name": "France\u2013Paris",
+        "zoom": 4,
+        "cameraZoom": 4,
+        "latencyMs": 15200,
+        "ids": [
+          "chain-44ba2ee6f2fe0",
+          "chain-ba603c3bf8d86",
+          "chain-86699faf70122",
+          "chain-936a0930f78ae",
+          "chain-955220e8b9a4b",
+          "chain-8ab9aecffd261",
+          "chain-2e7fbbaa004e0",
+          "chain-1a3b8882861f7",
+          "chain-353076e1b7823",
+          "chain-4fccf31024f11",
+          "chain-a4f28680bb5ea"
+        ],
+        "painted": 17
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 243,
+          "assetBytes": 54328878,
+          "decodedTileBytes": 149201288,
+          "cachedTileBytes": 16596429,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 59732
+              },
+              {
+                "id": 4,
+                "elapsedMs": 59729
+              }
+            ]
+          }
+        }
+      ],
+      "samples": 62,
+      "monitor_errors": 0,
+      "truncated": 0,
+      "peak": {
+        "elapsed": 60.01137129,
+        "pid": 5552,
+        "start_ticks": 14975,
+        "rss_mib": 7621.0546875,
+        "available": "6964332 kB",
+        "swap": "3145724 kB",
+        "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3\n",
+        "camera": {
+          "projection": "globe",
+          "name": "Japan\u2013Tokyo",
+          "zoom": -0.1
+        }
+      }
+    },
+    {
+      "label": "4-prefix-peer-1",
+      "mode": "prefix",
+      "peer": 1,
+      "rc": 0,
+      "cases": 155,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 896,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "slowest": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 896,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 242,
+          "assetBytes": 54852723,
+          "decodedTileBytes": 155601457,
+          "cachedTileBytes": 16596429,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 43931
+              },
+              {
+                "id": 4,
+                "elapsedMs": 43928
+              }
+            ]
+          }
+        }
+      ],
+      "samples": 45,
+      "monitor_errors": 0,
+      "truncated": 0,
+      "peak": {
+        "elapsed": 30.006407249000006,
+        "pid": 5786,
+        "start_ticks": 21172,
+        "rss_mib": 838.7734375,
+        "available": "13841656 kB",
+        "swap": "3145724 kB",
+        "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3\n",
+        "camera": {
+          "projection": "mercator",
+          "name": "Alpine crossing",
+          "zoom": -0.1
+        }
+      }
+    },
+    {
+      "label": "5-prefix-peer-0",
+      "mode": "prefix",
+      "peer": 0,
+      "rc": 0,
+      "cases": 155,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 894,
+        "ids": [
+          "chain-daf79e2e0a0fe",
+          "chain-967cf84956936",
+          "chain-7a0bf5145685f",
+          "chain-0b5b15a5225d6",
+          "chain-74a4d9eb9c23a",
+          "chain-f7f6234229b7d",
+          "chain-0834c36ebbf1f",
+          "chain-1a77fb62c01c9",
+          "chain-6b6d06e5309d4",
+          "chain-b1d004e5bc76a",
+          "chain-c3c4cdaabb5d4",
+          "chain-da6cd2a352afd",
+          "chain-db4b70aa39f4a",
+          "chain-bdb7a88d3b0fb",
+          "chain-80e6a8d2b1c54",
+          "chain-a770b270e3456"
+        ],
+        "painted": 10
+      },
+      "slowest": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "China\u2013Wuhan",
+        "zoom": -0.1,
+        "cameraZoom": -0.1,
+        "latencyMs": 895,
+        "ids": [
+          "chain-8cfd7ad518992",
+          "chain-c9384b2907c57",
+          "chain-9cd3c8bde923a",
+          "chain-b3c1281f80fd7",
+          "chain-5e8fdb2e4e96c",
+          "chain-61bd8c1a95059",
+          "chain-a51c6d9863a54",
+          "chain-d9ddf4d673a68",
+          "chain-d271b883301ab",
+          "chain-c18637e61a948",
+          "chain-39fca43b126e3",
+          "chain-344f116a1569b",
+          "chain-0fbfe212671ec",
+          "chain-c8c7784e4cb96",
+          "chain-80d8723e9f6b5",
+          "chain-27f5ce62d28d5"
+        ],
+        "painted": 29
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 244,
+          "assetBytes": 55128583,
+          "decodedTileBytes": 156366658,
+          "cachedTileBytes": 16404322,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 44043
+              },
+              {
+                "id": 4,
+                "elapsedMs": 44039
+              }
+            ]
+          }
+        }
+      ],
+      "samples": 45,
+      "monitor_errors": 0,
+      "truncated": 0,
+      "peak": {
+        "elapsed": 29.007187172999977,
+        "pid": 5942,
+        "start_ticks": 25661,
+        "rss_mib": 860.53125,
+        "available": "14278372 kB",
+        "swap": "3145724 kB",
+        "pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3\n",
+        "camera": {
+          "projection": "mercator",
+          "name": "Poland\u2013Warsaw",
+          "zoom": 4
+        }
+      }
+    }
+  ]
+}
