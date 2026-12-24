@@ -1,0 +1,965 @@
+diff --git a/styles/app.mjs b/styles/app.mjs
+index cb8283a..fe88d04 100644
+--- a/styles/app.mjs
++++ b/styles/app.mjs
+@@ -1,45 +1,45 @@
+-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261224-station-generation-tiles';
+-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261224-station-generation-tiles';
+-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261224-station-generation-tiles';
+-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261224-station-generation-tiles';
+-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261224-station-generation-tiles';
+-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261224-station-generation-tiles';
+-import {renderLegendUI} from './legend-ui.mjs?v=20261224-station-generation-tiles';
+-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261224-station-generation-tiles';
++import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261224-reference-decoder';
++import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261224-reference-decoder';
++import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261224-reference-decoder';
++import {bindTerrainViewport} from './viewport-settle.mjs?v=20261224-reference-decoder';
++import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261224-reference-decoder';
++import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261224-reference-decoder';
++import {renderLegendUI} from './legend-ui.mjs?v=20261224-reference-decoder';
++import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261224-reference-decoder';
+ 
+-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261224-station-generation-tiles';
+-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261224-station-generation-tiles';
+-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261224-station-generation-tiles';
+-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261224-station-generation-tiles';
+-import {createWorldFonts} from './world-font.mjs?v=20261224-station-generation-tiles';
+-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261224-station-generation-tiles';
++import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261224-reference-decoder';
++import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261224-reference-decoder';
++import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261224-reference-decoder';
++import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261224-reference-decoder';
++import {createWorldFonts} from './world-font.mjs?v=20261224-reference-decoder';
++import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261224-reference-decoder';
+ 
+-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261224-station-generation-tiles';
+-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261224-station-generation-tiles';
++import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261224-reference-decoder';
++import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261224-reference-decoder';
+ 
+-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261224-station-generation-tiles';
+-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261224-station-generation-tiles';
+-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261224-station-generation-tiles';
+-import {departureItem} from './departures-ui.mjs?v=20261224-station-generation-tiles';
+-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261224-station-generation-tiles';
+-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261224-station-generation-tiles';
+-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261224-station-generation-tiles';
+-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261224-station-generation-tiles';
+-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261224-station-generation-tiles';
+-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261224-station-generation-tiles';
+-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261224-station-generation-tiles';
+-import {installWatchGesture} from './watch-map.mjs?v=20261224-station-generation-tiles';
+-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261224-station-generation-tiles';
+-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261224-station-generation-tiles';
+-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261224-station-generation-tiles';
+-import {createBundleReader} from './tile-bundles.mjs?v=20261224-station-generation-tiles';
+-import {withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
+-import {createReferenceReader} from './mainline-reference.mjs?v=20261224-station-generation-tiles';
+-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261224-station-generation-tiles';
+-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261224-station-generation-tiles';
+-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261224-station-generation-tiles';
+-import {createStationSearchReader} from './station-search-reader.mjs?v=20261224-station-generation-tiles';
+-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261224-station-generation-tiles';
++import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261224-reference-decoder';
++import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261224-reference-decoder';
++import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261224-reference-decoder';
++import {departureItem} from './departures-ui.mjs?v=20261224-reference-decoder';
++import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261224-reference-decoder';
++import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261224-reference-decoder';
++import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261224-reference-decoder';
++import {installKeyboardPan} from './keyboard-pan.mjs?v=20261224-reference-decoder';
++import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261224-reference-decoder';
++import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261224-reference-decoder';
++import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261224-reference-decoder';
++import {installWatchGesture} from './watch-map.mjs?v=20261224-reference-decoder';
++import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261224-reference-decoder';
++import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261224-reference-decoder';
++import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261224-reference-decoder';
++import {createBundleReader} from './tile-bundles.mjs?v=20261224-reference-decoder';
++import {withAssetDeadline} from './asset-request.mjs?v=20261224-reference-decoder';
++import {createReferenceReader} from './mainline-reference.mjs?v=20261224-reference-decoder';
++import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261224-reference-decoder';
++import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261224-reference-decoder';
++import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261224-reference-decoder';
++import {createStationSearchReader} from './station-search-reader.mjs?v=20261224-reference-decoder';
++import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261224-reference-decoder';
+ 
+ const $ = id => document.getElementById(id);
+ $('help-power').textContent = POWER_FACILITY_EXPLANATION;
+@@ -107,7 +107,7 @@ let stationWorldActive = false, stationWorldLifecycle;
+ const stationViewPaint = createStationViewPaint();
+ let webglStationFactor=1;
+ let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
+-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261224-station-generation-tiles';
++const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261224-reference-decoder';
+ // An old active worker can save this new page before its replacement has
+ // installed. If that update is interrupted, only old first-party/CDN copies
+ // may be available offline. Read exact saved responses without contacting the
+diff --git a/styles/bathymetry.mjs b/styles/bathymetry.mjs
+index 362d86b..cae53b2 100644
+--- a/styles/bathymetry.mjs
++++ b/styles/bathymetry.mjs
+@@ -1,4 +1,4 @@
+-import {waitForViewport} from './viewport-settle.mjs?v=20261224-station-generation-tiles';
++import {waitForViewport} from './viewport-settle.mjs?v=20261224-reference-decoder';
+ // Colour sea elevations from the existing, repaired terrain cache. ETOPO1
+ // bathymetry disappears from the provider's finer tiles, so depth requests
+ // stop at zoom 10. Coastlines still use the basemap's detailed water polygons.
+diff --git a/styles/cjk-font.mjs b/styles/cjk-font.mjs
+index 33c7dc4..0eebd7a 100644
+--- a/styles/cjk-font.mjs
++++ b/styles/cjk-font.mjs
+@@ -1,4 +1,4 @@
+-import {RARE_HAN_FAMILY} from './rare-han.mjs?v=20261224-station-generation-tiles';
++import {RARE_HAN_FAMILY} from './rare-han.mjs?v=20261224-reference-decoder';
+ // Which local font draws Han labels. Names mix scripts (a Simplified name in
+ // the Traditional view, Hong Kong or Macao characters, Japanese kanji, rare
+ // extension characters), and a font missing some of them makes the browser
+diff --git a/styles/data-check.html b/styles/data-check.html
+index ae5ff8c..500d9fe 100644
+--- a/styles/data-check.html
++++ b/styles/data-check.html
+@@ -1,2 +1,2 @@
+ <!doctype html>
+-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Railway Atlas · Data connection check</title><link rel="icon" href="atlas-icon-192.png?rev=1b3a87900a12" type="image/png" sizes="192x192"><link rel="icon" href="atlas-icon.svg?rev=69d552ce10e7" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="atlas-icon-touch-180.png?rev=3d88aa125da7" sizes="180x180"><meta name="application-name" content="Railway Atlas"><link rel="stylesheet" href="app.css"><style>body{padding:24px;max-width:1000px;margin:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #ccd5cc;overflow-wrap:anywhere}.pass{color:#247046}.fail{color:#a02b22}button{margin:12px 0}</style></head><body><h1>Data connection check</h1><p>Checks the map’s metadata, font and search connections from this browser. It does not download railway tiles. This developer check works without WebGL.</p><button id="check">Check data connections</button><p id="summary" role="status">Ready.</p><table><thead><tr><th>Service</th><th>Result</th></tr></thead><tbody id="results"></tbody></table><p><a href="./">Return to Railway Atlas</a></p><script type="module" src="data-check.mjs?v=20261224-station-generation-tiles"></script></body></html>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Railway Atlas · Data connection check</title><link rel="icon" href="atlas-icon-192.png?rev=1b3a87900a12" type="image/png" sizes="192x192"><link rel="icon" href="atlas-icon.svg?rev=69d552ce10e7" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="atlas-icon-touch-180.png?rev=3d88aa125da7" sizes="180x180"><meta name="application-name" content="Railway Atlas"><link rel="stylesheet" href="app.css"><style>body{padding:24px;max-width:1000px;margin:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #ccd5cc;overflow-wrap:anywhere}.pass{color:#247046}.fail{color:#a02b22}button{margin:12px 0}</style></head><body><h1>Data connection check</h1><p>Checks the map’s metadata, font and search connections from this browser. It does not download railway tiles. This developer check works without WebGL.</p><button id="check">Check data connections</button><p id="summary" role="status">Ready.</p><table><thead><tr><th>Service</th><th>Result</th></tr></thead><tbody id="results"></tbody></table><p><a href="./">Return to Railway Atlas</a></p><script type="module" src="data-check.mjs?v=20261224-reference-decoder"></script></body></html>
+diff --git a/styles/data-check.mjs b/styles/data-check.mjs
+index 0fb6b78..11e9f2a 100644
+--- a/styles/data-check.mjs
++++ b/styles/data-check.mjs
+@@ -1,4 +1,4 @@
+-import {SEARCH_API} from './map-model.mjs?v=20261224-station-generation-tiles';
++import {SEARCH_API} from './map-model.mjs?v=20261224-reference-decoder';
+ const button = document.getElementById('check');
+ button.addEventListener('click', async () => {
+   button.disabled = true;
+diff --git a/styles/departures-ui.mjs b/styles/departures-ui.mjs
+index df1ba39..0835dbd 100644
+--- a/styles/departures-ui.mjs
++++ b/styles/departures-ui.mjs
+@@ -1,5 +1,5 @@
+-import {clock, trainSchedule} from './departures.mjs?v=20261224-station-generation-tiles';
+-import {withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
++import {clock, trainSchedule} from './departures.mjs?v=20261224-reference-decoder';
++import {withAssetDeadline} from './asset-request.mjs?v=20261224-reference-decoder';
+ 
+ const node = (document, tag, text = '', className = '') => {
+   const element = document.createElement(tag);
+diff --git a/styles/elevation.mjs b/styles/elevation.mjs
+index 0b4859e..509c979 100644
+--- a/styles/elevation.mjs
++++ b/styles/elevation.mjs
+@@ -4,9 +4,9 @@
+ // (about 9.5 m a pixel at the equator) are finer than most of the source data.
+ // Their bad pixels are repaired as for the map (dem-repair.mjs), the finer
+ // zoom included.
+-import {REFERENCE_FROM, REPAIR_FROM, referenceTile, repairPixels, witnessTiles, repairFromWitness} from './dem-repair.mjs?v=20261224-station-generation-tiles';
+-import {TERRAIN_TIMEOUT_MS, REPAIR_TIMEOUT_MS, terrainAbort, terrainTask, sharedTerrainTiles, terrainBlob, decodeTerrain} from './terrain-requests.mjs?v=20261224-station-generation-tiles';
+-import {DEPTH_ZOOM, WATER_ZOOM, oceanPolygons} from './bathymetry.mjs?v=20261224-station-generation-tiles';
++import {REFERENCE_FROM, REPAIR_FROM, referenceTile, repairPixels, witnessTiles, repairFromWitness} from './dem-repair.mjs?v=20261224-reference-decoder';
++import {TERRAIN_TIMEOUT_MS, REPAIR_TIMEOUT_MS, terrainAbort, terrainTask, sharedTerrainTiles, terrainBlob, decodeTerrain} from './terrain-requests.mjs?v=20261224-reference-decoder';
++import {DEPTH_ZOOM, WATER_ZOOM, oceanPolygons} from './bathymetry.mjs?v=20261224-reference-decoder';
+ export const ELEVATION_ZOOM = 14;
+ const TILE = 256, CACHE = 64;
+ 
+diff --git a/styles/energy-network.mjs b/styles/energy-network.mjs
+index 6af6a0f..f1e3648 100644
+--- a/styles/energy-network.mjs
++++ b/styles/energy-network.mjs
+@@ -1,5 +1,5 @@
+-import {createBundleReader} from './tile-bundles.mjs?v=20261224-station-generation-tiles';
+-import {ENERGY_TIERS} from './energy-network-schema.mjs?v=20261224-station-generation-tiles';
++import {createBundleReader} from './tile-bundles.mjs?v=20261224-reference-decoder';
++import {ENERGY_TIERS} from './energy-network-schema.mjs?v=20261224-reference-decoder';
+ export {ENERGY_TIERS};
+ export const ENERGY_DOMAINS=Object.freeze({electricity:{color:'#99000d',mark:'E',label:'Civil electricity'},fuel:{color:'#b35806',mark:'F',label:'Fuel supply chain'},coal:{color:'#8c510a',mark:'C',label:'Coal supply chain'},water:{color:'#41b6c4',mark:'W',label:'Water and steam supply'},battery:{color:'#008a83',mark:'B',label:'Battery storage'},hydrogen:{color:'#00acc1',mark:'H',label:'Hydrogen supply'},servicing:{color:'#6f7b82',mark:'S',label:'Rail servicing'}});
+ export const ENERGY_NETWORK_LINES=Object.freeze([
+diff --git a/styles/feature-inspector.mjs b/styles/feature-inspector.mjs
+index 3487923..39e182b 100644
+--- a/styles/feature-inspector.mjs
++++ b/styles/feature-inspector.mjs
+@@ -1,8 +1,8 @@
+-import {displayName, aerialwayKind, formatSpeed} from './map-model.mjs?v=20261224-station-generation-tiles';
+-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261224-station-generation-tiles';
+-import {contextDescription} from './context.mjs?v=20261224-station-generation-tiles';
+-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261224-station-generation-tiles';
+-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261224-station-generation-tiles';
++import {displayName, aerialwayKind, formatSpeed} from './map-model.mjs?v=20261224-reference-decoder';
++import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261224-reference-decoder';
++import {contextDescription} from './context.mjs?v=20261224-reference-decoder';
++import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261224-reference-decoder';
++import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261224-reference-decoder';
+ 
+ // DOM helpers shared by the feature inspector and train-protection legend.
+ export function createInspectorRows(textNode) {
+diff --git a/styles/imagery.mjs b/styles/imagery.mjs
+index 5979ad7..fed1207 100644
+--- a/styles/imagery.mjs
++++ b/styles/imagery.mjs
+@@ -6,7 +6,7 @@
+ // authorization failure (the free tier ends with the service privilege
+ // removed) switches the whole device to EOX for a while instead of
+ // re-requesting every tile from Esri.
+-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
++import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-reference-decoder';
+ 
+ export const EOX_TILES = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg';
+ export const EOX_MAX_ZOOM = 14;
+@@ -48,7 +48,7 @@ function interior(point,polygons) {
+ let regionData;
+ export async function regionalImagery(z,x,y) {
+   if(z<15 || z>IMAGERY_MAX_ZOOM)return null;
+-  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261224-station-generation-tiles'));
++  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261224-reference-decoder'));
+   const w=x/2**z*360-180,e=(x+1)/2**z*360-180,n=tileLatitude(z,y),s=tileLatitude(z,y+1);
+   for(const provider of REGIONAL) {
+     const [west,south,east,north]=provider.bounds;
+diff --git a/styles/index.html b/styles/index.html
+index 3a44c29..038ec6a 100644
+--- a/styles/index.html
++++ b/styles/index.html
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="en" data-flat-entry="staged">
++<html lang="en" data-flat-entry="staged" data-atlas-reference-worker="1">
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+@@ -34,8 +34,8 @@
+   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
+   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
+        Keep fetch mode and URLs identical to the requests in app.mjs. -->
+-  <link rel="modulepreload" href="app.mjs?v=20261224-station-generation-tiles">
+-  <script id="startup-style" data-style-url="world.style.json?v=20261224-station-generation-tiles">
++  <link rel="modulepreload" href="app.mjs?v=20261224-reference-decoder">
++  <script id="startup-style" data-style-url="world.style.json?v=20261224-reference-decoder">
+     // WebKit can fetch a preload again when the entry calls fetch. Give
+     // the entry this exact response, including a failure it may need to retry.
+     (() => {
+@@ -60,7 +60,7 @@
+     })();
+   </script>
+   <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
+-  <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261224-station-generation-tiles">
++  <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261224-reference-decoder">
+   <script id="startup-renderer-preload">
+     // Only preload MapLibre for the legacy entry. The normal entry waits for
+     // renderer selection so WebGL-disabled browsers never download it.
+@@ -70,7 +70,7 @@
+       }));
+     }
+   </script>
+-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261224-station-generation-tiles">
++  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261224-reference-decoder">
+   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
+        TLS/connection setup overlaps the library and style downloads instead
+        of starting only when MapLibre first requests TileJSON or glyphs.
+@@ -78,9 +78,9 @@
+   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
+   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
+   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
+-  <link href="vendor/flat-controls.css?v=20261224-station-generation-tiles" rel="stylesheet">
++  <link href="vendor/flat-controls.css?v=20261224-reference-decoder" rel="stylesheet">
+   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
+-  <link href="app.css?v=20261224-station-generation-tiles" rel="stylesheet">
++  <link href="app.css?v=20261224-reference-decoder" rel="stylesheet">
+ </head>
+ <body>
+   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
+@@ -352,6 +352,6 @@
+     }
+   </script>
+   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
+-  <script type="module" src="app.mjs?v=20261224-station-generation-tiles"></script>
++  <script type="module" src="app.mjs?v=20261224-reference-decoder"></script>
+ </body>
+ </html>
+diff --git a/styles/layer-semantics.mjs b/styles/layer-semantics.mjs
+index 5d818ac..87a9731 100644
+--- a/styles/layer-semantics.mjs
++++ b/styles/layer-semantics.mjs
+@@ -1,4 +1,4 @@
+-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261224-station-generation-tiles';
++import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261224-reference-decoder';
+ 
+ const VERSION = 1;
+ const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
+diff --git a/styles/legend-ui.mjs b/styles/legend-ui.mjs
+index 7adea83..915731d 100644
+--- a/styles/legend-ui.mjs
++++ b/styles/legend-ui.mjs
+@@ -1,8 +1,8 @@
+-import {ENERGY_DOMAINS,ENERGY_NETWORK_LINES} from './energy-network.mjs?v=20261224-station-generation-tiles';
+-import {speedBands, INFRASTRUCTURE, currentKey, NOT_ELECTRIFIED, NO_PROTECTION, UNKNOWN_COLOR, AERIALWAY_KINDS, AERIALWAY_CABLE, AERIALWAY_TICK, CONVEYING_COLOUR, INACTIVE_STATES, LIFECYCLE_PATTERNS} from './map-model.mjs?v=20261224-station-generation-tiles';
+-import {POWER_FACILITY_SYMBOL, POWER_METHOD_STROKES, POWER_FACILITY_LEGEND, ELECTRICITY_SIGNAL_STYLE, ELECTRICITY_SIGNAL_NOTE, POWER_FACILITY_LIMITS} from './power-facilities.mjs?v=20261224-station-generation-tiles';
+-import {FREQUENCY_LABELS, selectedFrequencyProfile, frequencyWidth} from './service-frequency.mjs?v=20261224-station-generation-tiles';
+-import {serviceCoverageMessages} from './service-status.mjs?v=20261224-station-generation-tiles';
++import {ENERGY_DOMAINS,ENERGY_NETWORK_LINES} from './energy-network.mjs?v=20261224-reference-decoder';
++import {speedBands, INFRASTRUCTURE, currentKey, NOT_ELECTRIFIED, NO_PROTECTION, UNKNOWN_COLOR, AERIALWAY_KINDS, AERIALWAY_CABLE, AERIALWAY_TICK, CONVEYING_COLOUR, INACTIVE_STATES, LIFECYCLE_PATTERNS} from './map-model.mjs?v=20261224-reference-decoder';
++import {POWER_FACILITY_SYMBOL, POWER_METHOD_STROKES, POWER_FACILITY_LEGEND, ELECTRICITY_SIGNAL_STYLE, ELECTRICITY_SIGNAL_NOTE, POWER_FACILITY_LIMITS} from './power-facilities.mjs?v=20261224-reference-decoder';
++import {FREQUENCY_LABELS, selectedFrequencyProfile, frequencyWidth} from './service-frequency.mjs?v=20261224-reference-decoder';
++import {serviceCoverageMessages} from './service-status.mjs?v=20261224-reference-decoder';
+ 
+ // State is retained by the application; each render reads current settings and coverage.
+ export function renderLegendUI({document, $, textNode, settings, inView, legendState,
+diff --git a/styles/mainline-reference.mjs b/styles/mainline-reference.mjs
+index 9ac09ca..9b793e5 100644
+--- a/styles/mainline-reference.mjs
++++ b/styles/mainline-reference.mjs
+@@ -1,6 +1,10 @@
+ // This reader accepts only a verified Atlas generation. An absent index,
+ // unavailable tile or corrupt payload is an ERROR, never an empty railway.
+-import {withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
++import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261224-reference-decoder';
++
++import {decompressReference} from './reference-decode.mjs?v=20261224-reference-decoder';
++import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261224-reference-decoder';
++export {decompressReference};
+ 
+ const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;
+ const generationRE=/^[a-f0-9]{24}$/;
+@@ -45,30 +49,51 @@ export function validateReferenceIndex(index,manifest){
+ async function digest(bytes){
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+ }
+-export async function decompressReference(data,maxBytes=MAX_DECODED){
+- // Feed verified compressed bytes in bounded, predictable chunks. The Blob
+- // stream intermittently stalled WebKit's native gzip pipeline in repeated
+- // reader-only and map camera replays; retain the native decoder and output cap.
+- const bytes=ArrayBuffer.isView(data)
+-  ?new Uint8Array(data.buffer,data.byteOffset,data.byteLength):new Uint8Array(data);
+- let inputOffset=0;
+- const input=new ReadableStream({
+-  pull(controller){
+-   if(inputOffset===bytes.byteLength){controller.close();return;}
+-   const end=Math.min(inputOffset+64*1024,bytes.byteLength);
+-   controller.enqueue(bytes.subarray(inputOffset,end));inputOffset=end;
++export function createReferenceReader({root,fetcher=fetch,decompress,timeout=15000,decodeTimeout=15000,maxActive=6,maxCacheBytes=16*1024**2}){
++ if(decompress!==undefined&&typeof decompress!=='function')throw Error('Missing bounded reference decompressor');
++ if(!Number.isSafeInteger(maxActive)||maxActive<1||maxActive>16)throw Error('Invalid reference concurrency');
++ if(!Number.isFinite(decodeTimeout)||decodeTimeout<=0)throw Error('Invalid reference decode deadline');
++ // On browsers with native workers, isolate a nonsettling decoder from the UI and healthy peers.
++ const decoder=decompress??(typeof Worker==='function'?createReferenceDecodePool({size:2,maxQueued:maxActive}):decompressReference);
++ const base=new URL(root),cache=new Map(),pending=new Map(),queue=[];let metadata,cachedBytes=0,assetRequests=0,assetBytes=0,decodedTileBytes=0,active=0,peakActive=0;
++ // Physical admission happens only for still-needed work. Once admitted,
++ // immutable shared reads remain reusable independently of individual callers.
++ const needed=job=>[...job.observers].some(observer=>!observer.signal?.aborted);
++ const obsolete=()=>new DOMException('Obsolete reference demand','AbortError');
++ function retireIfQueued(job){
++  if(!job.admitted&&!needed(job)&&pending.get(job.key)===job){
++   const i=queue.indexOf(job);if(i!==-1)queue.splice(i,1);
++   pending.delete(job.key);job.reject(obsolete());
+   }
+- });
+- const reader=input.pipeThrough(new DecompressionStream('gzip')).getReader();
+- const chunks=[];let size=0;
+- try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;
+-   if(size>maxBytes){await reader.cancel();throw Error('Oversized decoded OSM reference tile')}chunks.push(value)}}
+- finally{reader.releaseLock()}
+- const result=new Uint8Array(size);let offset=0;for(const c of chunks){result.set(c,offset);offset+=c.byteLength}return result.buffer;
+-}
+-export function createReferenceReader({root,fetcher=fetch,decompress=decompressReference,timeout=15000,maxCacheBytes=16*1024**2}){
+- if(typeof decompress!=='function')throw Error('Missing bounded reference decompressor');
+- const base=new URL(root),cache=new Map(),pending=new Map();let metadata,cachedBytes=0,assetRequests=0,assetBytes=0,decodedTileBytes=0;
++ }
++ function pump(){
++  while(active<maxActive&&queue.length){
++   const job=queue.shift();
++   if(!needed(job)){pending.delete(job.key);job.reject(obsolete());continue;}
++   job.admitted=true;active++;peakActive=Math.max(peakActive,active);
++   const finish=()=>{active--;if(pending.get(job.key)===job)pending.delete(job.key);pump();};
++   Promise.resolve().then(()=>{
++    // A view can retire between reserving a slot and dispatching fetch.
++    // Check actual surviving demand at the last synchronous admission edge.
++    if(!needed(job))throw obsolete();
++    return job.load();
++   }).then(value=>{finish();job.resolve(value)},error=>{finish();job.reject(error)});
++  }
++ }
++ function enqueue(key,load){
++  const job={key,load,observers:new Set(),admitted:false};job.promise=new Promise((resolve,reject)=>{job.resolve=resolve;job.reject=reject});
++  // Always observe internal terminal errors, even when everyone retires.
++  job.promise.catch(()=>{});pending.set(key,job);queue.push(job);return job;
++ }
++ async function observe(job,signal){
++  const observer={signal};job.observers.add(observer);
++  const retire=()=>{job.observers.delete(observer);retireIfQueued(job);};
++  signal?.addEventListener('abort',retire,{once:true});pump();
++  try{return await waitForSignal(job.promise,signal);}
++  finally{signal?.removeEventListener('abort',retire);retire();}
++ }
++ const boundedDigest=bytes=>withAssetDeadline(decodeTimeout,()=>digest(bytes),'Reference integrity check timed out');
++ const boundedDecode=(bytes)=>withAssetDeadline(decodeTimeout,signal=>decoder(bytes,MAX_DECODED,signal),'Reference decode timed out');
+  const read=(path,maxBytes)=>withAssetDeadline(timeout,signal=>readBytes(new URL(path,base),maxBytes,signal));
+  async function readBytes(url,maxBytes,signal){
+   const attempt=()=>{
+@@ -105,28 +130,31 @@ export function createReferenceReader({root,fetcher=fetch,decompress=decompressR
+  async function loadMetadata(){
+   const m=validateReferenceManifest(JSON.parse(new TextDecoder().decode(await read('manifest.json',256*1024))));
+   const bytes=await read(`generations/${m.generation}/index.json`,1024*1024);
+-  if(await digest(bytes)!==m.indexSha256)throw Error('Changed OSM reference index');
++  if(await boundedDigest(bytes)!==m.indexSha256)throw Error('Changed OSM reference index');
+   return {manifest:m,index:validateReferenceIndex(JSON.parse(new TextDecoder().decode(bytes)),m)};
+  }
+  return {async tile(key,signal){
+   if(!referenceTileKey(key))throw Error('Invalid OSM reference tile coordinate');
+   signal?.throwIfAborted();
+   metadata ||= loadMetadata().catch(error=>{metadata=undefined;throw error});
+-  const {manifest,index}=await metadata,entry=index.get(key);
++  const {manifest,index}=await waitForSignal(metadata,signal);
++  signal?.throwIfAborted();
++  const entry=index.get(key);
+   if(!entry)return new ArrayBuffer(0); // Verified absence in complete generation only.
+   if(cache.has(key)){const value=cache.get(key);cache.delete(key);cache.set(key,value);return value.slice(0)}
+-  if(!pending.has(key))pending.set(key,(async()=>{
++  const job=pending.get(key)??enqueue(key,async()=>{
+    const zipped=await read(`generations/${manifest.generation}/${key}.pbf.gz`,MAX_COMPRESSED);
+-   if(zipped.byteLength!==entry.bytes||await digest(zipped)!==entry.sha256)throw Error('Changed or truncated OSM reference tile');
+-   const raw=await decompress(zipped.buffer,MAX_DECODED);
++   if(zipped.byteLength!==entry.bytes||await boundedDigest(zipped)!==entry.sha256)throw Error('Changed or truncated OSM reference tile');
++   const raw=await boundedDecode(zipped.buffer);
+    const data=raw instanceof ArrayBuffer?raw:raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);
+    if(data.byteLength>MAX_DECODED||!data.byteLength)throw Error('Invalid decoded OSM reference tile');
+    decodedTileBytes+=data.byteLength;
+    cache.set(key,data);cachedBytes+=data.byteLength;
+    while(cachedBytes>maxCacheBytes&&cache.size){const oldest=cache.keys().next().value;cachedBytes-=cache.get(oldest).byteLength;cache.delete(oldest)}
+    return data;
+-  })().finally(()=>pending.delete(key)));
+-  const data=await pending.get(key);signal?.throwIfAborted();return data.slice(0);
++  });
++  const data=await observe(job,signal);signal?.throwIfAborted();return data.slice(0);
+  },statistics(){return {assetRequests,assetBytes,decodedTileBytes,cachedTileBytes:cachedBytes}},
++ demandStatistics(){return {active,peakActive,queued:queue.length,pending:pending.size}},
+  async manifest(){metadata ||= loadMetadata().catch(error=>{metadata=undefined;throw error});return (await metadata).manifest}};
+ }
+diff --git a/styles/map-model.mjs b/styles/map-model.mjs
+index 236027e..a199028 100644
+--- a/styles/map-model.mjs
++++ b/styles/map-model.mjs
+@@ -1,8 +1,8 @@
+-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261224-station-generation-tiles';
+-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261224-station-generation-tiles';
++export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261224-reference-decoder';
++export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261224-reference-decoder';
+ 
+-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261224-station-generation-tiles';
+-import {standardServiceWidth} from './service-frequency.mjs?v=20261224-station-generation-tiles';
++export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261224-reference-decoder';
++import {standardServiceWidth} from './service-frequency.mjs?v=20261224-reference-decoder';
+ // The provider normalizes maxspeed to km/h; speed_label retains source units
+ // and both directional values. Never infer a limit from railway class.
+ export const SPEED_BANDS = [
+@@ -606,7 +606,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
+ // made from its name, so it is the same wherever and whenever it is drawn.
+ // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
+ // without an owner, the unknown colour.
+-export {ownerColor} from './owner-color.mjs?v=20261224-station-generation-tiles';
++export {ownerColor} from './owner-color.mjs?v=20261224-reference-decoder';
+ export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
+ // Aerialways and escalators are drawn in every view. Infrastructure and Power
+ // show their type (thin line, ticks or arrows); every other view colours the
+diff --git a/styles/platform-length.mjs b/styles/platform-length.mjs
+index 4cbafc2..db91fb0 100644
+--- a/styles/platform-length.mjs
++++ b/styles/platform-length.mjs
+@@ -1,6 +1,6 @@
+ // Length of the complete mapped boarding edge, from the provider's feature
+ // API. Tile geometry is clipped and cannot supply that length reliably.
+-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
++import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-reference-decoder';
+ 
+ export const PLATFORM_SOURCE='standard_railway_platform_edges';
+ // OpenRailwayMap now groups these layer detail endpoints under the
+diff --git a/styles/power-facilities.mjs b/styles/power-facilities.mjs
+index 3ef7751..e39cdcc 100644
+--- a/styles/power-facilities.mjs
++++ b/styles/power-facilities.mjs
+@@ -1,7 +1,7 @@
+ // Railway energy supplies. Tag-based selection keeps roadside fuel stations,
+ // municipal water tanks and ordinary utility substations out of the Power view.
+ // The maintenance builder uses these same rules for the worldwide snapshot.
+-import {withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
++import {withAssetDeadline} from './asset-request.mjs?v=20261224-reference-decoder';
+ 
+ const SERVICING_LABELS = Object.freeze({fuel:'Train refuelling point', coal:'Steam engine coaling', water:'Steam engine water'});
+ export const POWER_FACILITY_KINDS = Object.freeze({
+diff --git a/styles/rare-han.mjs b/styles/rare-han.mjs
+index e279655..5227294 100644
+--- a/styles/rare-han.mjs
++++ b/styles/rare-han.mjs
+@@ -1,4 +1,4 @@
+-import {createFontSlices} from './font-slices.mjs?v=20261224-station-generation-tiles';
++import {createFontSlices} from './font-slices.mjs?v=20261224-reference-decoder';
+ 
+ // Rare Han characters (CJK Extensions B to J, U+20000-U+3FFFF) that the
+ // packaged or installed Chinese font lacks come from Jigmo slices of 256 code
+diff --git a/styles/reference-decode-pool.mjs b/styles/reference-decode-pool.mjs
+new file mode 100644
+index 0000000..d95eb75
+--- /dev/null
++++ b/styles/reference-decode-pool.mjs
+@@ -0,0 +1,48 @@
++// One lazy reusable decoder pool per reference reader. Admission is bounded
++// first by the reader (compressed buffers), then here (native decode workers).
++// A failed or timed-out worker cannot publish a late result or occupy a slot.
++export function createReferenceDecodePool({size=2,maxQueued=6,createWorker=()=>new Worker(new URL('./reference-decode-worker.mjs?v=20261224-reference-decoder',import.meta.url),{type:'module'})}={}){
++ if(!Number.isSafeInteger(size)||size<1||size>4||!Number.isSafeInteger(maxQueued)||maxQueued<0||maxQueued>16)throw Error('Invalid reference decoder bounds');
++ const slots=Array.from({length:size},()=>({worker:null,job:null})),queue=[];let serial=0;
++ function discard(slot){if(slot.worker){slot.worker.terminate();slot.worker=null;}}
++ function finish(slot,job,error,value){
++  if(job.finished)return;job.finished=true;job.signal?.removeEventListener('abort',job.abort);
++  if(slot?.job===job){slot.job=null;if(error)discard(slot);}
++  else{const i=queue.indexOf(job);if(i!==-1)queue.splice(i,1);}
++  if(error)job.reject(error);else job.resolve(value);
++  pump();
++ }
++ function pump(){
++  for(const slot of slots){
++   if(slot.job||!queue.length)continue;
++   const job=queue.shift();if(job.signal?.aborted){finish(null,job,job.signal.reason);continue;}
++   slot.job=job;job.slot=slot;
++   try{
++    const worker=slot.worker??=createWorker();
++    const failed=error=>{if(slot.worker===worker&&slot.job===job)finish(slot,job,error);};
++    worker.onmessage=({data})=>{
++     if(slot.worker!==worker||slot.job!==job)return;
++     if(data?.id!==job.id)return; // stale message cannot complete a newer job
++     if(data.ok===true&&data.value instanceof ArrayBuffer&&data.value.byteLength>0&&data.value.byteLength<=job.maxBytes)
++      finish(slot,job,null,data.value);
++     else failed(new Error(typeof data?.message==='string'?data.message:'Malformed reference decoder result'));
++    };
++    worker.onerror=()=>failed(new Error('Reference decoder worker failed'));
++    worker.onmessageerror=()=>failed(new Error('Reference decoder message failed'));
++    const bytes=job.bytes.slice(0); // preserve original verified compressed buffer
++    worker.postMessage({id:job.id,bytes,maxBytes:job.maxBytes},[bytes]);
++   }catch(error){finish(slot,job,error);}
++  }
++ }
++ return function decode(bytes,maxBytes,signal){
++  signal?.throwIfAborted();
++  if(!(bytes instanceof ArrayBuffer)||!Number.isSafeInteger(maxBytes)||maxBytes<1||maxBytes>8*1024**2)return Promise.reject(Error('Invalid reference decode input'));
++  if(slots.every(s=>s.job)&&queue.length>=maxQueued)return Promise.reject(Error('Reference decode queue full'));
++  return new Promise((resolve,reject)=>{
++   const job={id:++serial,bytes,maxBytes,signal,resolve,reject,finished:false,slot:null};
++   job.abort=()=>finish(job.slot,job,signal.reason||new DOMException('Aborted','AbortError'));
++   signal?.addEventListener('abort',job.abort,{once:true});queue.push(job);
++   if(signal?.aborted)job.abort();else pump();
++  });
++ };
++}
+diff --git a/styles/reference-decode-worker.mjs b/styles/reference-decode-worker.mjs
+new file mode 100644
+index 0000000..82675c4
+--- /dev/null
++++ b/styles/reference-decode-worker.mjs
+@@ -0,0 +1,9 @@
++import {decompressReference} from './reference-decode.mjs?v=20261224-reference-decoder';
++self.onmessage=async ({data})=>{
++ try{
++  if(!Number.isSafeInteger(data?.id)||!(data.bytes instanceof ArrayBuffer)||data.bytes.byteLength>2*1024**2||
++    !Number.isSafeInteger(data.maxBytes)||data.maxBytes<1||data.maxBytes>8*1024**2)throw Error('Invalid reference decoder input');
++  const value=await decompressReference(data.bytes,data.maxBytes);
++  self.postMessage({id:data.id,ok:true,value},[value]);
++ }catch(error){self.postMessage({id:data?.id,ok:false,message:String(error?.message||error)});}
++};
+diff --git a/styles/reference-decode.mjs b/styles/reference-decode.mjs
+new file mode 100644
+index 0000000..32dcfe1
+--- /dev/null
++++ b/styles/reference-decode.mjs
+@@ -0,0 +1,21 @@
++export async function decompressReference(data,maxBytes=8*1024**2){
++ // Feed verified compressed bytes in bounded, predictable chunks. The Blob
++ // stream intermittently stalled WebKit's native gzip pipeline in repeated
++ // reader-only and map camera replays; retain the native decoder and output cap.
++ const bytes=ArrayBuffer.isView(data)
++  ?new Uint8Array(data.buffer,data.byteOffset,data.byteLength):new Uint8Array(data);
++ let inputOffset=0;
++ const input=new ReadableStream({
++  pull(controller){
++   if(inputOffset===bytes.byteLength){controller.close();return;}
++   const end=Math.min(inputOffset+64*1024,bytes.byteLength);
++   controller.enqueue(bytes.subarray(inputOffset,end));inputOffset=end;
++  }
++ });
++ const reader=input.pipeThrough(new DecompressionStream('gzip')).getReader();
++ const chunks=[];let size=0;
++ try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;
++   if(size>maxBytes){await reader.cancel();throw Error('Oversized decoded OSM reference tile')}chunks.push(value)}}
++ finally{reader.releaseLock()}
++ const result=new Uint8Array(size);let offset=0;for(const c of chunks){result.set(c,offset);offset+=c.byteLength}return result.buffer;
++}
+diff --git a/styles/soviet-topo.mjs b/styles/soviet-topo.mjs
+index 1637d22..812b4a2 100644
+--- a/styles/soviet-topo.mjs
++++ b/styles/soviet-topo.mjs
+@@ -1,4 +1,4 @@
+-import {gridSize, series} from './soviet-coverage.mjs?v=20261224-station-generation-tiles';
++import {gridSize, series} from './soviet-coverage.mjs?v=20261224-reference-decoder';
+ 
+ const empty = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
+ const transparent = () => ({data: empty.slice().buffer});
+diff --git a/styles/station-search-reader.mjs b/styles/station-search-reader.mjs
+index b7c8ea5..0db2012 100644
+--- a/styles/station-search-reader.mjs
++++ b/styles/station-search-reader.mjs
+@@ -1,5 +1,5 @@
+-import {readAssetBytes as bytes} from './asset-request.mjs?v=20261224-station-generation-tiles';
+-import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261224-station-generation-tiles';
++import {readAssetBytes as bytes} from './asset-request.mjs?v=20261224-reference-decoder';
++import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261224-reference-decoder';
+ 
+ const MANIFEST_MAX = 4096, DIRECTORY_MAX = 192 * 1024, RAW_MAX = 768 * 1024, ROW_MAX = 4096;
+ const HEX = /^[0-9a-f]{64}$/;
+diff --git a/styles/station-world.mjs b/styles/station-world.mjs
+index e0b6230..b2724b8 100644
+--- a/styles/station-world.mjs
++++ b/styles/station-world.mjs
+@@ -2,11 +2,11 @@
+ // snapshot. Incomplete or missing acquisition never changes live station layers.
+ // Built by station-overview.mjs from the selected OSM source and published only
+ // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
+-import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
+-import {createBundleReader} from './tile-bundles.mjs?v=20261224-station-generation-tiles';
+-import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261224-station-generation-tiles';
+-import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261224-station-generation-tiles';
+-export {nextStationGrowth} from './map-model.mjs?v=20261224-station-generation-tiles';
++import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261224-reference-decoder';
++import {createBundleReader} from './tile-bundles.mjs?v=20261224-reference-decoder';
++import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261224-reference-decoder';
++import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261224-reference-decoder';
++export {nextStationGrowth} from './map-model.mjs?v=20261224-reference-decoder';
+ 
+ export const WORLD_STATION_SOURCE = 'stationWorld';
+ export const WORLD_STATION_DOTS = 'station-world-dots';
+diff --git a/styles/status-ui.mjs b/styles/status-ui.mjs
+index fe5c786..3dfbb4c 100644
+--- a/styles/status-ui.mjs
++++ b/styles/status-ui.mjs
+@@ -1,7 +1,7 @@
+-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261224-station-generation-tiles';
+-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261224-station-generation-tiles';
++import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261224-reference-decoder';
++import {terrain3DEnabled} from './terrain-3d.mjs?v=20261224-reference-decoder';
+ 
+-import {layerVisibility} from './layer-semantics.mjs?v=20261224-station-generation-tiles';
++import {layerVisibility} from './layer-semantics.mjs?v=20261224-reference-decoder';
+ 
+ // Snapshot only the ordered IDs, then read the actual live matching layers.
+ // getStyle serializes every paint, filter and source; a timer or stale
+diff --git a/styles/sw.js b/styles/sw.js
+index 88a6dc3..a1d5296 100644
+--- a/styles/sw.js
++++ b/styles/sw.js
+@@ -12,7 +12,7 @@
+ // Their filenames pin the library version, so cached old/new app versions
+ // cannot overwrite one another's dependency bytes. Map tiles and data files
+ // are not handled here.
+-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}142`, KEEP_VERSIONS = 2;
++const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}143`, KEEP_VERSIONS = 2;
+ const FONT_CACHE='atlas-label-fonts-v1';
+ // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
+ // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
+@@ -59,11 +59,14 @@ const legacyMapLibre = url => LEGACY_MAPLIBRE.has(url.origin + url.pathname);
+ const SHELL = /\/(app\.css|[\w-]+\.mjs|vendor\/[\w.-]+\.(?:js|css)|world\.style\.json|major-stations\.geojson|manifest\.webmanifest|atlas-icon[\w-]*\.(?:png|svg))$/;
+ // Saved at installation, so an app installed on the first visit (before this
+ // worker controlled the page) also opens offline.
+-const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'asset-request.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'font-slices.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'mongolian-forms.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
++const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'asset-request.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'reference-decode-pool.mjs', 'reference-decode.mjs', 'reference-decode-worker.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'font-slices.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'mongolian-forms.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
+ 
+ // Only the staged entry can open without WebGL. The released entry and
+ // older pages still require the complete WebGL shell.
+ const GL_SHELL = new Set(LIBRARIES.filter(path => path.startsWith('vendor/maplibre-gl-')));
++const REFERENCE_WORKER_FILES = new Set(['reference-decode-pool.mjs','reference-decode.mjs','reference-decode-worker.mjs']);
++const NATIVE_REFERENCE_WORKER_FILES = new Set(['reference-decode.mjs','reference-decode-worker.mjs']);
++const hasReferenceWorker = html => /<html\b[^>]*\bdata-atlas-reference-worker="1"/i.test(html);
+ const hasCanvasEntry = html => /<html\b[^>]*\bdata-flat-entry="staged"/i.test(html);
+ 
+ // The packaged page ships all static imports inside the same app.mjs URL.
+@@ -73,7 +76,8 @@ function shellFiles(html) {
+   const canvas = hasCanvasEntry(html);
+   const bundled = /<script type="module" src="app\.mjs\?v=[\w.-]+" data-atlas-bundle="1">/.test(html);
+   return PRECACHE.filter(path => path !== './' && !(canvas && GL_SHELL.has(path)) &&
+-    (!bundled || !path.endsWith('.mjs') || path === 'app.mjs' || path === 'imagery-regions.mjs'));
++    (!REFERENCE_WORKER_FILES.has(path) || hasReferenceWorker(html)) &&
++    (!bundled || !path.endsWith('.mjs') || path === 'app.mjs' || path === 'imagery-regions.mjs' || NATIVE_REFERENCE_WORKER_FILES.has(path)));
+ }
+ 
+ // The version the page asks for, read from its module script.
+diff --git a/styles/terrain-3d.mjs b/styles/terrain-3d.mjs
+index 3c23434..9d1a464 100644
+--- a/styles/terrain-3d.mjs
++++ b/styles/terrain-3d.mjs
+@@ -2,10 +2,10 @@
+ // the provider has no seabed elevations beyond z10. Restore only genuine sea
+ // cells from the coarse, bathymetry-bearing DEM; never alter inland depressions.
+ // All elevations remain metres, regardless of the contour-label unit setting.
+-import {depthTile, oceanPolygons, maskOcean, encodePng, heightGrid} from './bathymetry.mjs?v=20261224-station-generation-tiles';
+-import {encodeTerrarium} from './dem-repair.mjs?v=20261224-station-generation-tiles';
+-import {sharedTerrainTiles, terrainAbort} from './terrain-requests.mjs?v=20261224-station-generation-tiles';
+-import {globeGroundZoom, zoomForLatitude} from './globe-drag.mjs?v=20261224-station-generation-tiles';
++import {depthTile, oceanPolygons, maskOcean, encodePng, heightGrid} from './bathymetry.mjs?v=20261224-reference-decoder';
++import {encodeTerrarium} from './dem-repair.mjs?v=20261224-reference-decoder';
++import {sharedTerrainTiles, terrainAbort} from './terrain-requests.mjs?v=20261224-reference-decoder';
++import {globeGroundZoom, zoomForLatitude} from './globe-drag.mjs?v=20261224-reference-decoder';
+ 
+ // MapLibre renders its terrain DEM one zoom below the camera tile level.
+ // At globe/continent scales even mountains several kilometres high cover
+diff --git a/styles/tile-bundles.mjs b/styles/tile-bundles.mjs
+index 605b901..c601e9d 100644
+--- a/styles/tile-bundles.mjs
++++ b/styles/tile-bundles.mjs
+@@ -9,7 +9,7 @@
+ // Container, gzip-compressed as a file: "ATB1", the header's byte length
+ // (uint32, little-endian), a JSON header {"tiles": [[z, x, y, offset, length],
+ // ...]} and the tile bytes. Identical tiles share their bytes.
+-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
++import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-reference-decoder';
+ 
+ export const BUNDLE_FORMAT = 'atlas-tile-bundle-1';
+ const MAGIC = [0x41, 0x54, 0x42, 0x31];
+diff --git a/styles/world-font.mjs b/styles/world-font.mjs
+index ad3d9c8..8153305 100644
+--- a/styles/world-font.mjs
++++ b/styles/world-font.mjs
+@@ -1,4 +1,4 @@
+-import {createFontSlices} from './font-slices.mjs?v=20261224-station-generation-tiles';
++import {createFontSlices} from './font-slices.mjs?v=20261224-reference-decoder';
+ 
+ // Packaged fonts for the local scripts of common languages
+ // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the
+diff --git a/tests/mainline-reference-decode.test.mjs b/tests/mainline-reference-decode.test.mjs
+new file mode 100644
+index 0000000..95b8d0f
+--- /dev/null
++++ b/tests/mainline-reference-decode.test.mjs
+@@ -0,0 +1,85 @@
++import test from 'node:test';import assert from 'node:assert/strict';
++import {gzipSync} from 'node:zlib';import {createHash} from 'node:crypto';
++import {createReferenceReader,decompressReference} from '../styles/mainline-reference.mjs';
++import {createReferenceDecodePool} from '../styles/reference-decode-pool.mjs';
++import {withAssetDeadline} from '../styles/asset-request.mjs';
++const hash=b=>createHash('sha256').update(b).digest('hex');
++const defer=()=>{let resolve;const promise=new Promise(r=>resolve=r);return{promise,resolve}};
++const turn=()=>new Promise(r=>setTimeout(r,0));
++const raw=new Uint8Array([26,0]),tile=gzipSync(raw);
++function fixture({keys=['0/0/0','1/0/0','1/0/1','1/1/0','1/1/1'],hold,decode,maxActive,decodeTimeout}={}){
++ const generation='a'.repeat(24);
++ const index=JSON.stringify({schema:1,complete:true,generation,tiles:keys.map(key=>({key,bytes:tile.length,sha256:hash(tile)}))});
++ const manifest=JSON.stringify({schema:1,complete:true,generation,license:'ODbL-1.0',minzoom:0,maxzoom:6,
++  wayCount:1,oldestSource:'2026-10-09',newestSource:'2026-10-09',sources:Array(8).fill({}),indexSha256:hash(index)});
++ const calls=[];let fetching=0,peakFetches=0;const reader=createReferenceReader({root:'https://reference.invalid/',maxActive,decodeTimeout,decompress:decode,fetcher:async url=>{
++  const p=url.pathname.slice(1);if(p==='manifest.json')return new Response(manifest);if(p.endsWith('index.json'))return new Response(index);
++  const key=p.split('/').slice(-3).join('/').replace('.pbf.gz','');calls.push(key);fetching++;peakFetches=Math.max(peakFetches,fetching);try{if(hold)await hold(key);return new Response(tile)}finally{fetching--;}
++ }});
++ return {reader,calls,keys,peakFetches:()=>peakFetches};
++}
++test('stalled shared decode expires, late success cannot contaminate cache, next return retries',async()=>{
++ const late=defer(),entered=defer();let attempts=0;
++ const f=fixture({decodeTimeout:35,decode:async (bytes,max)=>{if(++attempts===1){entered.resolve();await late.promise;}return decompressReference(bytes,max)}});
++ const a=f.reader.tile('0/0/0'),b=f.reader.tile('0/0/0');
++ await entered.promise;
++ const settled=await Promise.allSettled([a,b]);assert.ok(settled.every(r=>r.status==='rejected'&&r.reason.name==='TimeoutError'));
++ assert.equal(f.reader.statistics().cachedTileBytes,0);assert.equal(f.reader.demandStatistics().active,0);
++ assert.deepEqual(new Uint8Array(await f.reader.tile('0/0/0')),raw);
++ late.resolve();await turn();assert.equal(f.reader.statistics().decodedTileBytes,raw.length);assert.equal(attempts,2);
++});
++test('physical admission bounded during rapid pan; obsolete queued unique work never fetches',async()=>{
++ const held=defer(),entered=defer();const f=fixture({maxActive:2,hold:async()=>{entered.resolve();await held.promise;}});
++ await f.reader.manifest();
++ const active=f.keys.slice(0,2).map(k=>f.reader.tile(k));
++ await entered.promise;await turn();
++ const obsolete=new AbortController(),reason=new Error('pan');
++ const retired=f.reader.tile(f.keys[2],obsolete.signal),remaining=f.reader.tile(f.keys[3]);
++ const returning=f.reader.tile(f.keys[0]);
++ await turn();assert.deepEqual(f.calls,f.keys.slice(0,2),'not-yet-eligible physical reads must not start');assert.deepEqual(f.reader.demandStatistics(),{active:2,peakActive:2,queued:2,pending:4});
++ obsolete.abort(reason);await assert.rejects(retired,e=>e===reason);
++ assert.equal(f.reader.demandStatistics().queued,1);
++ held.resolve();for(const b of await Promise.all([...active,remaining,returning]))assert.deepEqual(new Uint8Array(b),raw);
++ assert.deepEqual(f.calls,[f.keys[0],f.keys[1],f.keys[3]]);
++ assert.deepEqual(new Uint8Array(await f.reader.tile(f.keys[2])),raw);
++ assert.deepEqual(f.reader.demandStatistics(),{active:0,peakActive:2,queued:0,pending:0});
++});
++test('wide demand under compression cap is queued fairly without rejecting retained keys',async()=>{
++ const keys=['0/0/0',...Array.from({length:64},(_,i)=>'3/'+Math.floor(i/8)+'/'+i%8)];
++ const f=fixture({keys,maxActive:6,hold:()=>new Promise(r=>setTimeout(r,1))});
++ const responses=await Promise.all(keys.map(k=>f.reader.tile(k)));assert.equal(f.calls.length,65);
++ assert.ok(responses.every(b=>Buffer.from(b).equals(Buffer.from(raw))));
++ assert.ok(f.peakFetches()<=6,'bounded concurrent physical reads');assert.equal(f.reader.demandStatistics().peakActive,6);assert.equal(f.reader.demandStatistics().pending,0);
++});
++test('worker pool terminates one nonsettling worker, keeps the healthy peer and retries exact bytes',async()=>{
++ const workers=[];let calls=0;
++ const createWorker=()=>{const worker={terminated:false,terminate(){this.terminated=true;},postMessage(job){calls++;if(calls===1)return;queueMicrotask(()=>this.onmessage({data:{id:job.id,ok:true,value:raw.slice().buffer}}));}};workers.push(worker);return worker;};
++ const pool=createReferenceDecodePool({size:2,maxQueued:6,createWorker});
++ const bytes=new Uint8Array(tile).buffer,decode=()=>withAssetDeadline(35,s=>pool(bytes,8,s));
++ const stalled=decode(),healthy=decode();assert.deepEqual(new Uint8Array(await healthy),raw);
++ await assert.rejects(stalled,e=>e.name==='TimeoutError');assert.equal(workers[0].terminated,true);assert.equal(workers[1].terminated,false);
++ assert.deepEqual(new Uint8Array(await decode()),raw);assert.ok(workers.length>=2);assert.equal(bytes.byteLength,tile.length);
++});
++test('late result from dead worker and wrong job cannot resolve a fresh job',async()=>{
++ const workers=[];const pool=createReferenceDecodePool({size:1,maxQueued:2,createWorker:()=>{
++  const worker={terminate(){this.dead=true;},postMessage(job){this.job=job;}};workers.push(worker);return worker;
++ }});
++ const bytes=new Uint8Array(tile).buffer,old=withAssetDeadline(25,s=>pool(bytes,8,s));await assert.rejects(old,e=>e.name==='TimeoutError');
++ const fresh=withAssetDeadline(200,s=>pool(bytes,8,s));const [dead,live]=workers;
++ let settled=false;fresh.then(()=>settled=true,()=>settled=true);
++ dead.onmessage({data:{id:dead.job.id,ok:true,value:new Uint8Array([99]).buffer}});
++ live.onmessage({data:{id:dead.job.id,ok:true,value:new Uint8Array([99]).buffer}});
++ await turn();assert.equal(settled,false);
++ live.onmessage({data:{id:live.job.id,ok:true,value:raw.slice().buffer}});assert.deepEqual(new Uint8Array(await fresh),raw);
++});
++test('cancellation between admission reservation and physical request never fetches superseded coordinates',async()=>{
++ const f=fixture({maxActive:1}),a=new AbortController(),reason=new Error('view retired between reservation and dispatch');
++ await f.reader.manifest();
++ const pending=f.reader.tile(f.keys[1],a.signal);
++ queueMicrotask(()=>queueMicrotask(()=>a.abort(reason)));
++ await assert.rejects(pending,e=>e===reason);
++ await turn();
++ assert.deepEqual(f.calls,[]); // no physical tile fetch despite reserved next slot
++ assert.deepEqual(new Uint8Array(await f.reader.tile(f.keys[1])),raw);
++ assert.deepEqual(f.calls,[f.keys[1]]);
++});
+diff --git a/tests/mainline-reference-demand.test.mjs b/tests/mainline-reference-demand.test.mjs
+new file mode 100644
+index 0000000..f8ff8db
+--- /dev/null
++++ b/tests/mainline-reference-demand.test.mjs
+@@ -0,0 +1,105 @@
++import {test} from 'node:test';
++import assert from 'node:assert/strict';
++import {createHash} from 'node:crypto';
++import {gzipSync} from 'node:zlib';
++import {createReferenceReader,decompressReference} from '../styles/mainline-reference.mjs';
++const hash=x=>createHash('sha256').update(x).digest('hex');
++const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b});return {promise,resolve,reject}};
++function fixture({holdManifest,holdTile,decompress}={}){
++ const generation='a'.repeat(24),raw=new Uint8Array([26,0]),tile=gzipSync(raw),key0='0/0/0',key1='1/0/0';
++ const index=JSON.stringify({schema:1,complete:true,generation,tiles:[key0,key1].map(key=>({key,bytes:tile.length,sha256:hash(tile)}))});
++ const manifest=JSON.stringify({schema:1,complete:true,generation,minzoom:0,maxzoom:6,wayCount:1,license:'ODbL-1.0',
++  oldestSource:'2026-10-09T20:00:00Z',newestSource:'2026-10-09T20:00:00Z',sources:Array(8).fill({source:'fixture'}),indexSha256:hash(index)});
++ const calls=[],enteredManifest=deferred(),enteredTile=deferred(),root='https://reference.invalid/';
++ const reader=createReferenceReader({root,decompress,fetcher:async url=>{
++  const path=url.pathname.slice(1);calls.push(path);
++  if(path==='manifest.json'){enteredManifest.resolve();if(holdManifest)await holdManifest.promise;return new Response(manifest)}
++  if(path.endsWith('index.json'))return new Response(index);
++  enteredTile.resolve();if(holdTile)await holdTile.promise;return new Response(tile);
++ }});
++ return {reader,calls,enteredManifest,enteredTile,raw};
++}
++// Deterministic bounded negative tests: the held operation is not released
++// until the caller must already have settled. The timer is only a test bound.
++async function expectAbort(promise,reason){
++ let timer;
++ try{
++  await assert.rejects(Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('obsolete consumer kept waiting')),250)})]),error=>error===reason);
++ }finally{clearTimeout(timer)}
++}
++test('obsolete demand while shared metadata is pending never admits a tile',async()=>{
++ const hold=deferred(),f=fixture({holdManifest:hold}),a=new AbortController(),reason=new Error('obsolete camera');
++ const obsolete=f.reader.tile('1/0/0',a.signal),retained=f.reader.tile('0/0/0');
++ try{
++  await f.enteredManifest.promise;
++  a.abort(reason);await expectAbort(obsolete,reason);
++  assert.deepEqual(f.calls,['manifest.json']);
++ }finally{hold.resolve();await Promise.allSettled([obsolete,retained])}
++ assert.deepEqual(new Uint8Array(await retained),f.raw);
++ assert.equal(f.calls.filter(x=>x.endsWith('/1/0/0.pbf.gz')).length,0,'stale viewport cannot start its physical request after metadata');
++ assert.equal(f.calls.filter(x=>x.endsWith('/0/0/0.pbf.gz')).length,1);
++});
++test('aborted missing coordinate cannot report verified absence from a later metadata generation',async()=>{
++ const hold=deferred(),f=fixture({holdManifest:hold}),a=new AbortController(),reason=new Error('retired absence query');
++ const obsolete=f.reader.tile('6/31/31',a.signal);
++ try{await f.enteredManifest.promise;a.abort(reason);await expectAbort(obsolete,reason)}
++ finally{hold.resolve();await Promise.allSettled([obsolete])}
++ assert.equal((await f.reader.tile('6/31/31')).byteLength,0);
++ assert.equal(f.calls.length,2,'absence remains verified without tile request');
++});
++test('retained readers and a successor return share one admitted held tile after rapid reversal',async()=>{
++ const hold=deferred(),f=fixture({holdTile:hold}),a=new AbortController(),b=new AbortController(),reason=new Error('left camera');
++ const obsolete=f.reader.tile('1/0/0',a.signal),retained=f.reader.tile('1/0/0',b.signal);
++ let successor;
++ try{
++  await f.enteredTile.promise;a.abort(reason);await expectAbort(obsolete,reason);
++  successor=f.reader.tile('1/0/0');
++  assert.equal(f.calls.filter(x=>x.endsWith('.pbf.gz')).length,1);
++ }finally{hold.resolve();await Promise.allSettled([obsolete,retained,successor])}
++ for(const p of [retained,successor])assert.deepEqual(new Uint8Array(await p),f.raw);
++ assert.equal(f.calls.filter(x=>x.endsWith('.pbf.gz')).length,1);
++ const aBytes=await retained,bBytes=await successor;assert.notEqual(aBytes,bBytes);
++});
++test('aborted consumer releases during a stalled decode while a retained read can succeed',async()=>{
++ const hold=deferred(),entered=deferred(),f=fixture({decompress:async(data,max)=>{entered.resolve();await hold.promise;return decompressReference(data,max)}});
++ const a=new AbortController(),reason=new Error('zoom changed'),obsolete=f.reader.tile('0/0/0',a.signal),retained=f.reader.tile('0/0/0');
++ try{await entered.promise;a.abort(reason);await expectAbort(obsolete,reason)}
++ finally{hold.resolve();await Promise.allSettled([obsolete,retained])}
++ assert.deepEqual(new Uint8Array(await retained),f.raw);assert.equal(f.calls.filter(x=>x.endsWith('.pbf.gz')).length,1);
++ assert.deepEqual(new Uint8Array(await f.reader.tile('0/0/0')),f.raw);
++});
++test('already aborted, cached and absent requests never claim success after cancellation',async()=>{
++ const f=fixture(),a=new AbortController(),reason=new Error('already left');a.abort(reason);
++ await assert.rejects(f.reader.tile('0/0/0',a.signal),error=>error===reason);assert.equal(f.calls.length,0);
++ await f.reader.tile('0/0/0');
++ for(const key of ['0/0/0','6/31/31']){
++  const b=new AbortController(),pending=f.reader.tile(key,b.signal);b.abort(reason);
++  await assert.rejects(pending,error=>error===reason);
++ }
++ assert.equal(f.calls.length,3);
++});
++
++test('all consumers can retire without cancelling a valid admitted read needed by a new zoom return',async()=>{
++ const hold=deferred(),entered=deferred(),f=fixture({decompress:async(data,max)=>{entered.resolve();await hold.promise;return decompressReference(data,max)}});
++ const controllers=Array.from({length:8},()=>new AbortController()),reason=new Error('all old demand retired');
++ const observers=controllers.map(c=>f.reader.tile('1/0/0',c.signal));
++ let successor;
++ try{
++  await entered.promise;controllers.forEach(c=>c.abort(reason));
++  await Promise.all(observers.map(p=>expectAbort(p,reason)));
++  successor=f.reader.tile('1/0/0');assert.equal(f.calls.filter(x=>x.endsWith('.pbf.gz')).length,1);
++ }finally{hold.resolve();await Promise.allSettled([...observers,successor])}
++ assert.deepEqual(new Uint8Array(await successor),f.raw);
++ assert.equal(f.calls.filter(x=>x.endsWith('.pbf.gz')).length,1);
++});
++test('a delayed shared decode failure is not swallowed or cached when its obsolete observer has left',async()=>{
++ const entered=deferred(),hold=deferred(),failure=new Error('decoder refused corrupt data');
++ let attempts=0;
++ const f=fixture({decompress:async(data,max)=>{if(++attempts===1){entered.resolve();await hold.promise;throw failure}return decompressReference(data,max)}});
++ const a=new AbortController(),reason=new Error('retired'),obsolete=f.reader.tile('0/0/0',a.signal),retained=f.reader.tile('0/0/0');
++ try{
++  await entered.promise;a.abort(reason);await expectAbort(obsolete,reason);
++ }finally{hold.resolve();await Promise.allSettled([obsolete,retained])}
++ await assert.rejects(retained,error=>error===failure);
++ assert.deepEqual(new Uint8Array(await f.reader.tile('0/0/0')),f.raw);assert.equal(attempts,2);
++});
+diff --git a/tests/sw-install.test.mjs b/tests/sw-install.test.mjs
+index ae1eb37..50693d0 100644
+--- a/tests/sw-install.test.mjs
++++ b/tests/sw-install.test.mjs
+@@ -199,7 +199,7 @@ test('bundled startup installs the emitted files, keeps the previous native grap
+   const installed=next.requests.length;
+   assert.ok(installed < old.requests.length);
+   assert.deepEqual(next.requests.filter(url=>url.includes('.mjs?')).sort(),
+-    ['app.mjs','imagery-regions.mjs'].map(path=>scope+path+'?v='+version));
++    ['app.mjs','imagery-regions.mjs','reference-decode-worker.mjs','reference-decode.mjs'].map(path=>scope+path+'?v='+version).sort());
+   assert.ok(!next.requests.some(url=>url.includes('maplibre-gl-')));
+   assert.ok(next.requests.includes(scope+'vendor/flat-browser.js?v='+version));
+   await next.request('./',true);
+@@ -209,6 +209,9 @@ test('bundled startup installs the emitted files, keeps the previous native grap
+   assert.equal(await (await next.request('world.style.json?v='+version)).text(),site['world.style.json']);
+   assert.match(await (await next.request('map-model.mjs?v='+previous)).text(),/single-touch-pan/);
+   assert.match(await (await next.request('imagery-regions.mjs?v='+version)).text(),/imagery-regions/);
++  assert.match(await (await next.request('reference-decode-worker.mjs?v='+version)).text(),/reference-decode-worker/);
++  assert.match(await (await next.request('reference-decode.mjs?v='+version)).text(),/reference-decode/);
++  await assert.rejects(next.request('reference-decode-worker.mjs?v='+previous),/offline/);
+   await assert.rejects(next.request('map-model.mjs?v='+version),/offline/);
+   const rollback=startWorker({version:previous,stores:next.stores,canvasEntry:true});
+   assert.match(await (await rollback.request('./',true)).text(),/single-touch-pan/);
+@@ -220,7 +223,7 @@ test('bundled startup installs the emitted files, keeps the previous native grap
+ test('an interrupted bundled update cannot publish without its entry, style or lazy modules',async()=>{
+   const site=await packageStartup();
+   const assetBodies=new Map([[new URL(scope).pathname,site['index.html']]]);
+-  for(const fail of ['app.mjs','world.style.json','imagery-regions.mjs','flat-browser.js','tile-labels.js']){
++  for(const fail of ['app.mjs','world.style.json','imagery-regions.mjs','flat-browser.js','tile-labels.js','reference-decode-worker.mjs','reference-decode.mjs']){
+     const worker=startWorker({fail,assetBodies});
+     await assert.rejects(worker.lifecycle('install'),/truncated response/);
+     assert.deepEqual(worker.writes,[]);
