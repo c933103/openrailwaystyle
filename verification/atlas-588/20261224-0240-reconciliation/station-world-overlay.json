@@ -1,0 +1,162 @@
+{
+  "scope": "synthetic only",
+  "calls": [
+    "manifest",
+    "index",
+    "bundle"
+  ],
+  "results": [
+    {
+      "zoom": 3,
+      "markerCount": 8,
+      "crossingCount": 0,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 4,
+      "markerCount": 8,
+      "crossingCount": 0,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 5,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 6,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 7,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 8,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 10,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 11,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 12,
+      "markerCount": 0,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    }
+  ]
+}
