@@ -1,0 +1,3 @@
+PASS: all 8 synthetic station nodes independent of text and crossing ink at z3–11; preserved detail handoff at z12
+PASS: Service route colours remain exact through eight overlapping station rings; reversed paint order fails
+PASS: actual Atlas language, serialized/fresh style reloads and abort preserve all eight station identities
