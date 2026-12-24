@@ -1,4 +1,4 @@
-name: Mac WebKit WebGL startup isolation
+name: Mac ARM WebKit WebGL startup isolation
 'on':
   pull_request:
     types:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   replay:
     if: github.event.pull_request.number == 619 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
     - uses: actions/checkout@v4
@@ -53,14 +53,14 @@ jobs:
         cp -r mainline-output/. styles/data/mainline-reference/
 
         '
-    - name: Verify real macOS x86_64 Playwright browser bootstrap
+    - name: Verify real macOS arm64 Playwright browser bootstrap
       shell: bash
       timeout-minutes: 16
       run: 'set -euo pipefail
 
         test "$(uname -s)" = Darwin
 
-        test "$(uname -m)" = x86_64
+        test "$(uname -m)" = arm64
 
         mkdir -p browser-review/diagnostic-paired
 
@@ -80,11 +80,52 @@ jobs:
 
         npx playwright install chromium webkit
 
-        node --input-type=module -e ''import {webkit,chromium} from "playwright";for(const engine of [webkit,chromium]){const b=await engine.launch({headless:true,...(engine===chromium?{args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--enable-webgl","--ignore-gpu-blocklist"]}:{})});try{const p=await b.newPage();await p.setContent("<p>webkit-bootstrap</p>");const result=await p.evaluate(()=>({text:document.querySelector("p").textContent,userAgent:navigator.userAgent,webgl2:!!document.createElement("canvas").getContext("webgl2")}));if(result.text!=="webkit-bootstrap"||!result.webgl2)throw Error(JSON.stringify(result));console.log(engine.name(),b.version(),JSON.stringify(result))}finally{await b.close()}}''
+        node --input-type=module -e ''import {webkit,chromium} from "playwright";for(const engine of [webkit,chromium]){const b=await engine.launch({headless:true,...(engine===chromium?{args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--enable-webgl","--ignore-gpu-blocklist"]}:{})});try{const p=await b.newPage();await p.setContent("<p>webkit-bootstrap</p>");const result=await p.evaluate(()=>({text:document.querySelector("p").textContent,userAgent:navigator.userAgent,webgl2:!!document.createElement("canvas").getContext("webgl2")}));if(result.text!=="webkit-bootstrap")throw Error(JSON.stringify(result));console.log(engine.name(),b.version(),JSON.stringify(result))}finally{await b.close()}}''
 
         echo BOOTSTRAP_OK
 
         '
+    - name: Test unwrapped browser primitive draw and read on the same host
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p browser-review/diagnostic-paired
+        system_profiler SPDisplaysDataType > browser-review/diagnostic-paired/graphics-host.txt 2>&1 || true
+        cat > gpu-direct.mjs <<'JS'
+        import {webkit,chromium} from 'playwright';
+        import {writeFile} from 'node:fs/promises';
+        const rows=[];
+        const resultPath='browser-review/diagnostic-paired/direct-gpu-controls.json';
+        for(const engine of [webkit,chromium])for(const headless of [true,false])for(const kind of ['webgl','webgl2']){
+          const row={engine:engine.name(),headless,kind};let browser;
+          try {
+            browser=await engine.launch({headless,...(engine===chromium?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']}:{})});
+            row.version=browser.version();
+            const page=await browser.newPage({viewport:{width:390,height:450}});
+            await page.setContent('<canvas width="390" height="450"></canvas>');
+            row.result=await page.evaluate(async kind=>{
+              const canvas=document.querySelector('canvas'),events=[];
+              for(const type of ['webglcontextlost','webglcontextcreationerror','webglcontextrestored'])canvas.addEventListener(type,e=>events.push({type,at:performance.now(),status:e.statusMessage??null}));
+              const gl=canvas.getContext(kind,{preserveDrawingBuffer:false,antialias:false});
+              if(!gl)return {created:false,events};
+              const reads=[];
+              for(let i=0;i<8;i++){
+                const p=new Uint8Array(4);
+                gl.clearColor(.25,.5,.75,1);gl.clear(gl.COLOR_BUFFER_BIT);
+                gl.readPixels(1,1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);
+                reads.push({pixel:Array.from(p),error:gl.getError(),lost:gl.isContextLost()});
+                await new Promise(r=>setTimeout(r,100));
+              }
+              return {created:true,reads,events,attributes:gl.getContextAttributes(),pixelsExact:reads.every(r=>r.pixel.every((v,i)=>Math.abs(v-[64,128,191,255][i])<=1)&&!r.lost&&!r.error)};
+            },kind);
+          }catch(e){row.error=String(e.message).slice(0,1000)}
+          finally{if(browser)await browser.close().catch(()=>{});rows.push(row);await writeFile(resultPath,JSON.stringify({scope:'unwrapped Playwright controls only, no product acceptance',rows},null,2)+'\n');console.log(JSON.stringify(row))}
+        }
+        if(rows.length!==8)throw Error('incomplete direct control matrix');
+        JS
+        node --check gpu-direct.mjs
+        node gpu-direct.mjs > browser-review/diagnostic-paired/direct-gpu.log 2>&1
+        rm -f gpu-direct.mjs
     - name: Isolate macOS WebGL context loss before actual route acceptance
       shell: bash
       run: "set -euo pipefail\nmkdir -p browser-review/diagnostic-paired\nnode scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &\nserver_pid=$!\ntrap 'kill \"$server_pid\" 2>/dev/null || true; rm -f gpu-startup.mjs browser-review/mainline-failure.json' EXIT\nfor i in $(seq 1 20); do\n  if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi\n  sleep 1\ndone\ncurl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null\ntest \"$(git hash-object scripts/check-mainline-reference-browser.mjs)\" = 01fed9a9878a00dc2764dc7f5b103d48958645b0\ntest \"$(git hash-object styles/reference-decode.mjs)\" = 32dcfe140aa143c4c5df9f06c941c7693fc673c5\ntest \"$(git hash-object styles/reference-decode-worker.mjs)\" = 33d4fbdb53c3283e307aae33de1b2d14e2c00a96\ntest \"$(git hash-object styles/reference-decode-pool.mjs)\" = a4cd1a0445ffc00cac4115c3b51b2166d83e684b\ncat > gpu-startup.mjs <<'JS'\nimport {launchBrowser} from './scripts/browser.mjs';\nimport {BROWSER_LIBRARIES} from './scripts/browser-libraries.mjs';\nimport {createHash} from 'node:crypto';\nimport assert from 'node:assert/strict';\nimport {mkdir,writeFile} from 'node:fs/promises';\nconst base='http://127.0.0.1:4173/';\n\
