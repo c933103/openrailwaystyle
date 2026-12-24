@@ -1,0 +1,13 @@
+✔ a genuinely unseen parent after a station generation changes uses selected A, not mutable B (173.379657ms)
+✔ valid-looking different tile cannot poison a bound generation cache (50.032024ms)
+✔ two consumers coalesce one parent digest while concurrent abort leaves retained demand (46.50735ms)
+✔ invalid staged sidecar bytes are rejected even when valid station MVT (31.751485ms)
+✔ legacy per-tile A preserved through actual first bound B migration and later receipt retention (176.847255ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 795.810398
