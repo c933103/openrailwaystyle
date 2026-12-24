@@ -201,11 +201,25 @@ controls check retains its real-idle predicate and 60-second deadline.
 
 ## Completed worldwide OSM station-marker source
 
-The independent station-point acquisition is published in two distinct
-branches. `station-points-work` can contain incomplete data and is never
-imported by the website. Only the `station-points-data` release with a
-verified complete 32-region-or-more topology, a matching z3 bundle index and
-nonzero inventory is eligible for the map.
+The website uses the [selected station release](data-maintenance.md) from
+`station-points-extract-data` or `station-points-data`. It requires a verified
+complete topology with at least 32 regions, a matching z3 bundle index and
+a nonzero inventory. It never imports partial work from `station-points-work`.
+
+Both renderers read a coverage bit for each z3–7 tile. An empty tile needs
+no request. A populated tile costs one gzip file at the requested zoom.
+Crossing tile boundaries can mean more requests than fetching a whole z3
+bundle, but avoids downloading four unused zoom levels. Up to six transfers
+can run at once. Readers share each transfer until the last reader cancels.
+The cache holds at most 64 decoded tiles and 16 MiB. Each station file has
+a 20-second deadline, including the body. A tile's deadline also covers the
+queue and any fallback.
+
+An older index or invalid optional coverage uses the complete bundles.
+If a tab outlives the published generation (HTTP 404 or 410), it can still
+read the requested tile from a bundle. A missing expected tile, malformed
+response or transport error follows normal station recovery. Only confirmed
+absence in the snapshot returns an empty tile.
 
 Before that release exists, all original curated/provider/basemap station
 marker layers remain active. Once verified, `stationWorld` supplies independent
