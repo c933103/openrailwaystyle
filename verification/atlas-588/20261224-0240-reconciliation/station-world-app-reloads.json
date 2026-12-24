@@ -1,0 +1,769 @@
+{
+  "scope": "synthetic only",
+  "appResults": [
+    {
+      "action": "cold load",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "language reload",
+      "language": "fr",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "language reload",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "serialized style reload",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "fresh style reload",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "fresh style reload",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "intentional abort",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "speed view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "infrastructure view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "electrification view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "control view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "gauge view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "loading view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "service view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "owner view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "axle view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "service view",
+      "language": "en",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    },
+    {
+      "action": "Service language reload",
+      "language": "fr",
+      "source": true,
+      "markerIds": [
+        "node-1",
+        "node-2",
+        "node-3",
+        "node-4",
+        "node-5",
+        "node-6",
+        "node-7",
+        "node-8"
+      ],
+      "layers": 1,
+      "superseded": [
+        [
+          "station-major-dots",
+          "none"
+        ],
+        [
+          "station-stationLow-dots",
+          "none"
+        ],
+        [
+          "station-stationMed-dots",
+          "none"
+        ],
+        [
+          "station-provider-dots",
+          "none"
+        ],
+        [
+          "station-curated-fallback-dots",
+          "none"
+        ],
+        [
+          "station-basemap-fallback-dots",
+          "none"
+        ]
+      ]
+    }
+  ],
+  "calls": [
+    "manifest",
+    "index",
+    "bundle",
+    "manifest",
+    "index",
+    "bundle"
+  ]
+}
