@@ -1,4 +1,4 @@
-name: Worldwide Playwright WebKit macOS port contrast
+name: Mac WebKit WebGL startup isolation
 'on':
   pull_request:
     types:
@@ -16,7 +16,7 @@ jobs:
   replay:
     if: github.event.pull_request.number == 619 && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: macos-15-intel
-    timeout-minutes: 58
+    timeout-minutes: 30
     steps:
     - uses: actions/checkout@v4
       with:
@@ -27,8 +27,7 @@ jobs:
         node-version: '26'
         check-latest: true
     - name: Verify Node 26 security baseline
-      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+");
-        console.log(process.version)'
+      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
     - run: npm ci --ignore-scripts --no-audit --no-fund
     - name: Restore immutable already accepted fixture only
       env:
@@ -45,8 +44,7 @@ jobs:
 
         node scripts/verify-mainline-snapshot.mjs mainline-output --require-browser-acceptance
 
-        node -e ''const m=require("./mainline-output/manifest.json"); if(m.generation!=="b0bbe9ea2e5243c366465d72" || m.inputSha256!=="4853ccb43254eab90a5d66988222aa9a980c61f20f0ddcbea74726e34b35b7ee" ||
-        m.rendererAcceptance.sha256!=="1d18e3b47480cfa93007ea6257c15c2dd411cd70a30a28c7ef1a3f908da84998") throw Error("Fixture provenance changed")''
+        node -e ''const m=require("./mainline-output/manifest.json"); if(m.generation!=="b0bbe9ea2e5243c366465d72" || m.inputSha256!=="4853ccb43254eab90a5d66988222aa9a980c61f20f0ddcbea74726e34b35b7ee" || m.rendererAcceptance.sha256!=="1d18e3b47480cfa93007ea6257c15c2dd411cd70a30a28c7ef1a3f908da84998") throw Error("Fixture provenance changed")''
 
         npm run build
 
@@ -82,70 +80,25 @@ jobs:
 
         npx playwright install chromium webkit
 
-        node --input-type=module -e ''import {webkit,chromium} from "playwright";for(const engine of [webkit,chromium]){const b=await engine.launch({headless:true,...(engine===chromium?{args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--enable-webgl","--ignore-gpu-blocklist"]}:{})});try{const
-        p=await b.newPage();await p.setContent("<p>webkit-bootstrap</p>");const result=await p.evaluate(()=>({text:document.querySelector("p").textContent,userAgent:navigator.userAgent,webgl2:!!document.createElement("canvas").getContext("webgl2")}));if(result.text!=="webkit-bootstrap"||!result.webgl2)throw
-        Error(JSON.stringify(result));console.log(engine.name(),b.version(),JSON.stringify(result))}finally{await b.close()}}''
+        node --input-type=module -e ''import {webkit,chromium} from "playwright";for(const engine of [webkit,chromium]){const b=await engine.launch({headless:true,...(engine===chromium?{args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--enable-webgl","--ignore-gpu-blocklist"]}:{})});try{const p=await b.newPage();await p.setContent("<p>webkit-bootstrap</p>");const result=await p.evaluate(()=>({text:document.querySelector("p").textContent,userAgent:navigator.userAgent,webgl2:!!document.createElement("canvas").getContext("webgl2")}));if(result.text!=="webkit-bootstrap"||!result.webgl2)throw Error(JSON.stringify(result));console.log(engine.name(),b.version(),JSON.stringify(result))}finally{await b.close()}}''
 
         echo BOOTSTRAP_OK
 
         '
-    - name: Full identical WebKit profile lifecycle on macOS
+    - name: Isolate macOS WebGL context loss before actual route acceptance
       shell: bash
-      run: "set -euo pipefail\ntest -f styles/data/mainline-reference/manifest.json\nmkdir -p browser-review/diagnostic-paired\nprintf '%s\\n' '{\"profile\":\"safari\",\"projection\":\"globe\",\"name\"\
-        :\"Sparse Australia\u2013Kalgoorlie\",\"zoom\":7}' > browser-review/mainline-failure.json\ncp browser-review/mainline-failure.json browser-review/diagnostic-paired/full-safari-selector.json\ncat\
-        \ > \"$RUNNER_TEMP/generate-lifecycle.py\" <<'PY'\n\"\"\"Temporary diagnostic: keep every original browser check and compare precursor lifecycles.\"\"\"\nimport hashlib,os,sys,subprocess\nfrom pathlib\
-        \ import Path\ndef blob(data):return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\\0'+data).hexdigest()\ndef render(data):\n    assert blob(data)=='01fed9a9878a00dc2764dc7f5b103d48958645b0'\n\
-        \    s=data.decode()\n    def once(old,new):\n        nonlocal s\n        assert s.count(old)==1,old\n        s=s.replace(old,new,1)\n    once(\"const reportDir=replay?\",'''const predecessors=process.env.ATLAS_PREDECESSOR_DIAGNOSTIC==='1';\n\
-        assert.ok(!predecessors||replay?.mode==='prefix'&&replay.profile.name==='safari','Predecessor test must remain the local Safari prefix diagnostic');\nconst diagnosticProfiles=replay?(predecessors?allProfiles.slice(0,allProfiles.indexOf(replay.profile)+1):[replay.profile]):allProfiles;\n\
-        const expectedDiagnosticCount=replay?replay.expectedCaseCount+(predecessors?(diagnosticProfiles.length-1)*referenceCases(controls).length:0):null;\nconst reportDir=replay?''')\n    once('expectedCaseCount:replay.expectedCaseCount','expectedCaseCount:expectedDiagnosticCount,predecessors,profiles:diagnosticProfiles.map(p=>p.name)')\n\
-        \    once('for(const profile of replay?[replay.profile]:allProfiles){','''for(const profile of diagnosticProfiles){\n console.log('DIAGNOSTIC_PROFILE_BEFORE_LAUNCH',JSON.stringify({profile:profile.name,at:new\
-        \ Date().toISOString(),nodePid:process.pid,memory:process.memoryUsage()}));''')\n    once('const browser=await launchBrowser({engine:profile.engine});','''const browser=await launchBrowser({engine:profile.engine});\n\
-        \ console.log('DIAGNOSTIC_PROFILE_LAUNCHED',JSON.stringify({profile:profile.name,at:new Date().toISOString(),nodePid:process.pid,memory:process.memoryUsage()}));''')\n    once('of replay?replay.cases:referenceCases(controls)){','of\
-        \ replay&&profile===replay.profile?replay.cases:referenceCases(controls)){')\n    once('}finally{closing=true;await closeBrowser(page.context(),browser,{primaryError})}', '''}finally{\n  closing=true;\n\
-        \  console.log('DIAGNOSTIC_PROFILE_BEFORE_CLOSE',JSON.stringify({profile:profile.name,at:new Date().toISOString(),nodePid:process.pid,memory:process.memoryUsage()}));\n  await closeBrowser(page.context(),browser,{primaryError});\n\
-        \  console.log('DIAGNOSTIC_PROFILE_AFTER_CLOSE',JSON.stringify({profile:profile.name,at:new Date().toISOString(),nodePid:process.pid,memory:process.memoryUsage()}));\n }''')\n    once(\"assert.equal(samples.length,replay.expectedCaseCount,'Every\
-        \ selected diagnostic case must execute');\",\n         \"assert.equal(samples.length,expectedDiagnosticCount,'Every selected diagnostic case must execute');\\n assert.deepEqual(profiles.map(p=>p.name),diagnosticProfiles.map(p=>p.name),'all\
-        \ selected profile lifecycles must complete');\")\n    once('generation:manifest.generation,mode:replay.mode,failure:replay.failure,samples,profiles','generation:manifest.generation,mode:replay.mode,predecessors,expectedDiagnosticCount,failure:replay.failure,samples,profiles')\n\
-        \    once('   await evaluate(page,({center,zoom,projection,expected})=>{\\n    testMap.setProjection({type:projection});testMap.jumpTo({center,zoom});','''   console.log('MAINLINE_CAMERA_EVAL_BEGIN',JSON.stringify({...checkpoint,at:new\
-        \ Date().toISOString()}));\n await evaluate(page,({center,zoom,projection,expected})=>{\n  mainlinePageWitness.mark('camera-entry');\n  mainlinePageWitness.mark('camera-projection-start');\n  testMap.setProjection({type:projection});\n\
-        \  mainlinePageWitness.mark('camera-projection-end');\n  mainlinePageWitness.mark('camera-jump-start');\n  testMap.jumpTo({center,zoom});\n  mainlinePageWitness.mark('camera-jump-end');''')\n  \
-        \  once(\"    for(const layer of referenceLayers)testMap.setFilter(layer.id,['all',layer.filter,['in',['get','id'],['literal',expected]]]);\",'''    for(const layer of referenceLayers){\n   mainlinePageWitness.mark('camera-filter-start');\n\
-        \   testMap.setFilter(layer.id,['all',layer.filter,['in',['get','id'],['literal',expected]]]);\n   mainlinePageWitness.mark('camera-filter-end');\n  }''')\n    once(\"   },{center:c.center,zoom,projection,expected});\"\
-        ,\"   },{center:c.center,zoom,projection,expected});\\n   console.log('MAINLINE_CAMERA_EVAL_END',JSON.stringify({...checkpoint,at:new Date().toISOString()}));\")\n    return s\nif __name__=='__main__':\n\
-        \    name='scripts/check-mainline-reference-browser.mjs'\n    data=subprocess.check_output(['git','show','HEAD:'+name])\n    Path(name).write_text(render(data))\n    witness='scripts/mainline-runner-witness.mjs'\n\
-        \    raw=subprocess.check_output(['git','show','HEAD:'+witness])\n    assert blob(raw)=='3da9064c39f31f0a19da85981c9328029154c25f'\n    text=raw.decode(); marker=\"'camera-set','render-wait-start'\"\
-        \n    assert text.count(marker)==1\n    text=text.replace(marker,\"'camera-entry','camera-projection-start','camera-projection-end','camera-jump-start','camera-jump-end','camera-filter-start','camera-filter-end','camera-set','render-wait-start'\"\
-        ,1)\n    Path(witness).write_text(text)\nPY\ncat > \"$RUNNER_TEMP/atlas-619-process-witness.py\" <<'PY'\n\"\"\"Read process metadata for owned test descendants on a disposable macOS runner.\"\"\"\
-        \nimport collections,json,os,pathlib,signal,subprocess,sys,time\ndef tree_rows(raw,root):\n    children=collections.defaultdict(list);rows={}\n    for line in raw.splitlines():\n        fields=line.strip().split(None,3)\n\
-        \        if len(fields)!=4:continue\n        try:pid,ppid,rss=map(int,fields[:3])\n        except ValueError:continue\n        rows[pid]={'id':pid,'parent':ppid,'rssKiB':rss,'comm':pathlib.Path(fields[3]).name[:120]}\n\
-        \        children[ppid].append(pid)\n    seen=set();queue=[root];result=[]\n    while queue and len(seen)<256:\n        pid=queue.pop(0)\n        if pid in seen:continue\n        seen.add(pid)\n\
-        \        if pid in rows:result.append(rows[pid]);queue.extend(children[pid])\n    return result,bool(queue)\ndef sample(root):\n    p=subprocess.run(['ps','-axo','pid=,ppid=,rss=,comm='],text=True,capture_output=True,timeout=3,check=True)\n\
-        \    rows,truncated=tree_rows(p.stdout,root)\n    return {'epoch_ns':time.time_ns(),'scope':'descendants of diagnostic child only; XPC-reparented processes not attributed','root_pid':root,'processes':rows,'process_tree_truncated':truncated}\n\
-        def run(args):\n    out,log,*cmd=args\n    with open(out,'w',buffering=1) as f,open(log,'w') as l:\n        child=subprocess.Popen(cmd,stdout=l,stderr=subprocess.STDOUT,start_new_session=True)\n\
-        \        start=time.monotonic()\n        timed_out=False\n        try:\n            while child.poll() is None:\n                t=time.monotonic()\n                if t-start>=720:timed_out=True;break\n\
-        \                try:row=sample(child.pid);row['elapsed_sec']=t-start\n                except Exception as error:row={'monitor_error':type(error).__name__,'epoch_ns':time.time_ns(),'elapsed_sec':t-start}\n\
-        \                f.write(json.dumps(row,separators=(',',':'))+'\\n')\n                time.sleep(max(0,1-(time.monotonic()-t)))\n        finally:\n            if child.poll() is None:\n        \
-        \        os.killpg(child.pid,signal.SIGTERM)\n                try:child.wait(timeout=5)\n                except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait()\n     \
-        \       rc=124 if timed_out else child.returncode\n            f.write(json.dumps({'exit':rc,'epoch_ns':time.time_ns(),'elapsed_sec':time.monotonic()-start,'timeout':timed_out},separators=(',',':'))+'\\\
-        n')\n        return rc\ndef selftest():\n    rows,truncated=tree_rows('1 0 20 /bin/launchd\\n8 1 12 /tmp/runner\\n9 8 100 /tmp/WebKit.app/WebKit\\n10 9 80 /tmp/WebContent\\n11 1 700 /private/other\\\
-        n',8)\n    assert [r['id']for r in rows]==[8,9,10] and rows[-1]['rssKiB']==80\n    assert not truncated and 'private' not in json.dumps(rows)\n    print('isolated process tree control passed')\n\
-        if __name__=='__main__':\n    if sys.argv[1:]==['--self-test']:selftest()\n    else:sys.exit(run(sys.argv[1:]))\nPY\npython3 \"$RUNNER_TEMP/atlas-619-process-witness.py\" --self-test\n# Product\
-        \ reader/decoder bytes stay unchanged in every arm.\ntest \"$(git hash-object styles/reference-decode.mjs)\" = 32dcfe140aa143c4c5df9f06c941c7693fc673c5\ntest \"$(git hash-object styles/reference-decode-worker.mjs)\"\
-        \ = 33d4fbdb53c3283e307aae33de1b2d14e2c00a96\ntest \"$(git hash-object styles/reference-decode-pool.mjs)\" = a4cd1a0445ffc00cac4115c3b51b2166d83e684b\npython3 \"$RUNNER_TEMP/generate-lifecycle.py\"\
-        \nnode --check scripts/check-mainline-reference-browser.mjs\nnode --check scripts/mainline-runner-witness.mjs\nshasum -a 256 styles/reference-decode*.mjs scripts/check-mainline-reference-browser.mjs\
-        \ scripts/mainline-runner-witness.mjs > browser-review/diagnostic-paired/source-digests.txt\ngit diff --name-only > browser-review/diagnostic-paired/local-diff.txt\ndiff -u <(printf \"%s\\n\" scripts/check-mainline-reference-browser.mjs\
-        \ scripts/mainline-runner-witness.mjs | sort) <(sort browser-review/diagnostic-paired/local-diff.txt)\nnode scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &\nserver_pid=$!\n\
-        trap 'kill \"$server_pid\" 2>/dev/null || true; rm -f browser-review/mainline-failure.json' EXIT\nfor i in $(seq 1 20); do\n  if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then\
-        \ break; fi\n  sleep 1\ndone\ncurl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null\n: > browser-review/diagnostic-paired/status.tsv\nfor entry in 0:fresh-a 1:predecessors 0:fresh-b; do\n\
-        \  mode=\"${entry%:*}\"\n  label=\"${entry#*:}\"\n  rc=0\n  ATLAS_PREDECESSOR_DIAGNOSTIC=\"$mode\" ATLAS_MAINLINE_PEER_WITNESS=0 python3 \"$RUNNER_TEMP/atlas-619-process-witness.py\" \"browser-review/diagnostic-paired/$label-process.ndjson\"\
-        \ \"browser-review/diagnostic-paired/$label.log\" node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay=prefix || rc=$?\n  printf '%s\\t%s\\t%s\\n' \"$label\" \"$mode\"\
-        \ \"$rc\" >> browser-review/diagnostic-paired/status.tsv\n  if test -d browser-review/diagnostic-replay/prefix; then\n    mv browser-review/diagnostic-replay/prefix \"browser-review/diagnostic-paired/$label\"\
-        \n  fi\ndone\ntest \"$(wc -l < browser-review/diagnostic-paired/status.tsv)\" -eq 3\n"
+      run: "set -euo pipefail\nmkdir -p browser-review/diagnostic-paired\nnode scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &\nserver_pid=$!\ntrap 'kill \"$server_pid\" 2>/dev/null || true; rm -f gpu-startup.mjs browser-review/mainline-failure.json' EXIT\nfor i in $(seq 1 20); do\n  if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi\n  sleep 1\ndone\ncurl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null\ntest \"$(git hash-object scripts/check-mainline-reference-browser.mjs)\" = 01fed9a9878a00dc2764dc7f5b103d48958645b0\ntest \"$(git hash-object styles/reference-decode.mjs)\" = 32dcfe140aa143c4c5df9f06c941c7693fc673c5\ntest \"$(git hash-object styles/reference-decode-worker.mjs)\" = 33d4fbdb53c3283e307aae33de1b2d14e2c00a96\ntest \"$(git hash-object styles/reference-decode-pool.mjs)\" = a4cd1a0445ffc00cac4115c3b51b2166d83e684b\ncat > gpu-startup.mjs <<'JS'\nimport {launchBrowser} from './scripts/browser.mjs';\nimport {BROWSER_LIBRARIES} from './scripts/browser-libraries.mjs';\nimport {createHash} from 'node:crypto';\nimport assert from 'node:assert/strict';\nimport {mkdir,writeFile} from 'node:fs/promises';\nconst base='http://127.0.0.1:4173/';\n\
+        const lib=BROWSER_LIBRARIES.find(x=>x.package==='maplibre-gl'&&x.target.endsWith('.js'));\nconst url=new URL(lib.target,base).href;\nconst bytes=Buffer.from(await (await fetch(url)).arrayBuffer());\nassert.equal(createHash('sha256').update(bytes).digest('hex'),lib.sha256);\nconst out='browser-review/diagnostic-paired';await mkdir(out,{recursive:true});\nconst rows=[];\nconst save=()=>writeFile(out+'/mac-startup-controls.json',JSON.stringify({scope:'isolated local startup only; original actual renderer acceptance remains unchanged',vendor:lib.sha256,rows},null,2)+'\\n');\nasync function scenario(mode,kind,preserve){\n const row={mode,kind,preserve};let browser,page;\n try{\n  browser=await launchBrowser({engine:'webkit',headless:mode==='headless'});row.version=browser.version();\n  page=await browser.newPage({viewport:{width:390,height:450}});row.events=[];\n  const log=(kind,message)=>{if(row.events.length<40)row.events.push({kind,message:String(message).slice(0,500)})};\n  page.on('console',m=>log('console-'+m.type(),m.text()));page.on('pageerror',e=>log('pageerror',e.message));\n  page.on('requestfailed',r=>log('requestfailed',r.url()+' '+(r.failure()?.errorText??'')));\n \
+        \ await page.addInitScript(()=>{\n    window.probe={contexts:[],events:[]};window.referenceBlobs=new Map();\n    const oldURL=URL.createObjectURL.bind(URL);URL.createObjectURL=blob=>{const url=oldURL(blob);referenceBlobs.set(url,blob);return url};\n    const old=HTMLCanvasElement.prototype.getContext, seen=new WeakSet();\n    HTMLCanvasElement.prototype.getContext=function(type,opts){\n      const v=old.call(this,type,opts);\n      if(/webgl/i.test(type)&&!seen.has(this)){\n        seen.add(this);const record={type,width:this.width,height:this.height,at:performance.now(),options:opts??null,created:!!v,attributes:v?.getContextAttributes?.()??null};\n        if(v){const ext=v.getExtension('WEBGL_debug_renderer_info');record.vendor=ext?v.getParameter(ext.UNMASKED_VENDOR_WEBGL):v.getParameter(v.VENDOR);record.renderer=ext?v.getParameter(ext.UNMASKED_RENDERER_WEBGL):v.getParameter(v.RENDERER)}\n        probe.contexts.push(record);\n        for(const e of ['webglcontextlost','webglcontextrestored','webglcontextcreationerror'])this.addEventListener(e,event=>probe.events.push({type:e,at:performance.now(),status:event.statusMessage??null}));\n      }\n      return v;\n    };\n  });\n\
+        \  await page.context().route('blob:'+new URL(base).origin+'/**',async route=>{\n    const body=await page.evaluate(url=>referenceBlobs.get(url)?.text()??null,route.request().url());\n    assert.notEqual(body,null,'unrecorded Blob worker');await route.fulfill({body,contentType:'text/javascript'});\n  });\n  await page.route(base+'gpu-startup.html',r=>r.fulfill({contentType:'text/html',body:'<html><body style=\"margin:0\"><div id=\"map\" style=\"width:390px;height:450px\"></div></body></html>'}));\n  await page.goto(base+'gpu-startup.html');\n  if(kind==='bare'){\n   row.result=await page.evaluate(async preserve=>{\n     const c=document.createElement('canvas');c.width=390;c.height=450;document.body.append(c);\n     const gl=c.getContext('webgl2',{preserveDrawingBuffer:preserve,antialias:false});if(!gl)return {created:false};\n     const reads=[];\n     for(let i=0;i<8;i++){\n      const pixel=new Uint8Array(4);gl.clearColor(0.25,0.5,0.75,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.readPixels(1,1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);\n      reads.push({pixel:Array.from(pixel),error:gl.getError(),lost:gl.isContextLost()});\n      await new Promise(r=>setTimeout(r,100));\n     }\n     return\
+        \ {created:true,reads,pixelsExact:reads.every(r=>r.pixel.every((v,i)=>Math.abs(v-[64,128,191,255][i])<=1)&&!r.error&&!r.lost)};\n   },preserve);\n  }else{\n   await page.addScriptTag({url});\n   row.setup=await page.evaluate(preserve=>{\n    window.renderCounts={loads:0,renders:0,errors:[],pixels:[]};\n    window.testMap=new maplibregl.Map({container:'map',minZoom:-2,maxZoom:9,center:[139.75,35.68],zoom:6,fadeDuration:0,canvasContextAttributes:{preserveDrawingBuffer:preserve},style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#4080bf'}}]}});\n    testMap.on('load',()=>renderCounts.loads++);\n    testMap.on('error',e=>renderCounts.errors.push(String(e.error?.message??e)));\n    testMap.on('render',()=>{\n     renderCounts.renders++;const c=testMap.getCanvas(),gl=c.getContext('webgl2');if(gl&&renderCounts.pixels.length<8){\n       const pixel=new Uint8Array(4);gl.readPixels(1,1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);\n       renderCounts.pixels.push({pixel:Array.from(pixel),error:gl.getError(),lost:gl.isContextLost()});\n     }\n    });\n    return {version:maplibregl.version,workerCount:maplibregl.getWorkerCount()};\n   },preserve);\n   try{await\
+        \ page.waitForFunction(()=>testMap.isStyleLoaded()&&renderCounts.loads>0&&renderCounts.renders>0,null,{timeout:8000});row.styleLoaded=true;}catch(e){row.styleLoaded=false;row.waitError=e.message}\n   row.result=await page.evaluate(()=>({loaded:testMap.isStyleLoaded(),...renderCounts}));\n  }\n  row.witness=await page.evaluate(()=>probe);\n  row.screenshot=out+'/'+mode+'-'+kind+'-'+preserve+'.png';\n  await page.screenshot({path:row.screenshot,timeout:5000}).catch(e=>{row.screenshotError=e.message});\n }catch(e){row.error=String(e.message).slice(0,1500);if(page)try{row.witness=await page.evaluate(()=>probe)}catch{}}\n finally{if(browser)try{await browser.close()}catch(e){row.closeError=e.message}rows.push(row);await save();console.log('MAC_STARTUP_RESULT',JSON.stringify(row));}\n}\nfor(const mode of ['headless','headed'])for(const kind of ['bare','maplibre'])for(const preserve of [false,true])await scenario(mode,kind,preserve);\nassert.equal(rows.length,8);\nJS\nnode --check gpu-startup.mjs\nnode gpu-startup.mjs > browser-review/diagnostic-paired/mac-startup.log 2>&1\nprintf '%s\\n' '{\"profile\":\"safari\",\"projection\":\"globe\",\"name\":\"Sparse Australia–Kalgoorlie\",\"zoom\"\
+        :7}' > browser-review/mainline-failure.json\nrc=0\nATLAS_MAINLINE_PEER_WITNESS=0 node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay=cold > browser-review/diagnostic-paired/actual-cold.log 2>&1 || rc=$?\nprintf '%s\\n' \"$rc\" > browser-review/diagnostic-paired/actual-exit.txt\nif test -d browser-review/diagnostic-replay/cold; then mv browser-review/diagnostic-replay/cold browser-review/diagnostic-paired/actual-cold; fi\n"
     - name: Preserve diagnostic receipts only
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: atlas-worldwide-macos-webkit-619
+        name: atlas-mac-startup-controls-619
         path: 'browser-review/diagnostic-paired
 
           mainline-output/manifest.json
