@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir,copyFile,lstat} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {generation,retain,verifyMissingStationIndex} from './station-generation.mjs';
+import {generation,retain,verifyMissingStationIndex,checkedFile} from './station-generation.mjs';
 import {stageIdentity} from './station-stage.mjs';
 import {verifyServed} from './station-readback.mjs';
 import {bindReceipt,latestPublication,requireLegacyBootstrap,verifiedReceiptName} from './station-deployment-binding.mjs';
@@ -57,8 +57,34 @@ export async function prepareStationPublication({siteRoot,runs,readJobs,excludeR
  assert(!publication.recoveryStepPresent,'Latest publication has incomplete or unbound recovery metadata; do not bootstrap');
  const proof=await legacyProof(publication);
  requireLegacyBootstrap(publication,proof,allowedLegacyWorkflowBlobs);
- const size=await measureSite(siteRoot);assert(size.total<=limitBytes&&siteSizeVerdict(size.total)!=='fail');
- return {current,previous:null,previousPublication:publication,legacy:proof,addedBytes:0,siteBytes:size.total};
+ // A legacy #668 client already holds the old per-tile generation path
+ // without an immutable fallback identity. Preserve its entire preceding
+ // advertised sidecar from verified live ATB1 bytes at migration.
+ const {sidecarRoot,sidecarFiles,...legacy}=proof;
+ let previous=null,addedBytes=0;
+ const before=await measureSite(siteRoot);
+ if(legacy.sidecarSummary){
+  assert(sidecarRoot&&Array.isArray(sidecarFiles)&&sidecarFiles.length===legacy.sidecarSummary.tiles,'Legacy station tile retention is required');
+  const files=[],missing=[];
+  for(const e of sidecarFiles){
+   assert(e.path.startsWith('tiles/'+legacy.sidecarSummary.generation+'/')&&/^tiles\/[0-9a-f]{64}\/[3-7]\/(?:0|[1-9]\d{0,2})\/(?:0|[1-9]\d{0,2})\.pbf\.gz$/.test(e.path));
+   assert.deepEqual(await checkedFile(sidecarRoot,e.path,e.decodedSHA256),e);
+   try{files.push(await checkedFile(root,e.path,e.decodedSHA256));}
+   catch(err){if(err.code!=='ENOENT')throw err;missing.push(e);files.push(e);addedBytes+=e.bytes;}
+  }
+  assert(new Set(files.map(e=>e.path)).size===files.length);
+  assert(before.total+addedBytes<=limitBytes&&siteSizeVerdict(before.total+addedBytes)!=='fail','Legacy station tiles exceed site budget');
+  for(const e of missing){
+   let dir=root;for(const part of e.path.split('/').slice(0,-1)){dir=join(dir,part);try{await mkdir(dir)}catch(err){if(err.code!=='EEXIST')throw err}
+    const st=await lstat(dir);assert(st.isDirectory()&&!st.isSymbolicLink());}
+   await copyFile(join(sidecarRoot,e.path),join(root,e.path),1);
+   assert.deepEqual(await checkedFile(root,e.path,e.decodedSHA256),e);
+  }
+  previous={schema:1,manifestSHA256:legacy.manifestSHA256,indexSHA256:legacy.indexSHA256,files,legacySidecar:true};
+ }
+ const size=await measureSite(siteRoot);assert(size.total===before.total+addedBytes&&size.total<=limitBytes&&siteSizeVerdict(size.total)!=='fail');
+ assert.deepEqual(await generation(root,currentBytes),current);
+ return {current,previous,previousPublication:publication,legacy,addedBytes,siteBytes:size.total};
 }
 // Run after deployed readbacks, before artifact receipt upload. The caller
 // must retain the digest in successful step metadata and upload the exact
@@ -71,7 +97,7 @@ export async function certifyStationPublication({siteRoot,baseURL,prepared,publi
  const readback=await verifyServed(baseURL,{current,previous:prepared.previous,fetcher,attempts});
  const receipt={schema:1,publication,current,previous:prepared.previous,readback};
  const bytes=Buffer.from(JSON.stringify(receipt)+'\n'),digest=sha(bytes);
- assert(bytes.length<=256*1024);
+ assert(bytes.length<=16*1024*1024);
  // Archive only exact current members, index and manifest; no secrets or
  // unrelated Pages data, no mutable source paths, no third generation.
  await mkdir(archiveRoot);const stationRoot=join(archiveRoot,'station');await mkdir(stationRoot);

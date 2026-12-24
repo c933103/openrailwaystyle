@@ -52,3 +52,34 @@ test('asset cache applies recency to successes, shares pending reads and forgets
   assert.equal(await get('d'), 'd');
   assert.deepEqual(calls, ['a','b','c','b','d']);
 });
+
+test('parent cancellation rejects stalled work and releases the timer and listener', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const parent = new AbortController();
+  const {signal} = parent;
+  const read = fn => withAssetDeadline(20000,fn,undefined,signal);
+  assert.equal(await read(() => 7),7);
+  await assert.rejects(read(() => {throw Error('early');}), /early/);
+  assert.deepEqual(getEventListeners(signal,'abort'),[]);
+  let started;
+  const stop = assert.rejects(read(child => {
+    started=child;
+    return new Promise(()=>{});
+  }),{name:'AbortError'});
+  parent.abort();
+  await stop;
+  assert.equal(started.reason,signal.reason);
+  assert.deepEqual(getEventListeners(signal,'abort'),[]);
+  await assert.rejects(read(() => assert.fail('already cancelled')),{name:'AbortError'});
+  t.mock.timers.tick(20000);
+});
+
+test('an abort from inside a synchronous read observes both failures and removes the listener', async () => {
+  const parent = new AbortController();
+  await assert.rejects(withAssetDeadline(20, child => {
+    parent.abort();
+    assert.equal(child.reason,parent.signal.reason);
+    throw Error('reader also failed');
+  },undefined,parent.signal),{name:'AbortError'});
+  assert.deepEqual(getEventListeners(parent.signal,'abort'),[]);
+});

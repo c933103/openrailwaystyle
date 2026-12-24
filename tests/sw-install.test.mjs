@@ -1188,6 +1188,8 @@ test('source recovery release caches the existing recovery module and preserves 
 });
 
 for (const [release,previous,paths] of [
+ ['Individual station tiles','20261224-map-startup',['app.mjs','vendor/tile-labels.js','station-world.mjs','asset-request.mjs']],
+ ['Generation-bound individual station tiles','20261224-station-tiles',['app.mjs','vendor/tile-labels.js','station-world.mjs','asset-request.mjs']],
  ['Help date refresh','20261106-geojson-parse-1',['app.mjs','data-ages.mjs']],
  ['request-pool HTTP cleanup','20261110-station-line-width-1',['app.mjs','vendor/tile-labels.js']],
  ['request-pool calendar','20261112-request-cleanup-1',['app.mjs','vendor/tile-labels.js']],

@@ -7,11 +7,12 @@ import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {constants as fsConstants} from 'node:fs';
 import {validWorldStationSnapshot} from '../styles/station-world.mjs';
+import {verifySidecar} from './station-sidecar-identity.mjs';
 import {measureSite,siteSizeVerdict} from './check-site-size.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const hex=/^[a-f0-9]{64}$/, key=/^[0-7]\/[0-7]$/;
 const station='data/station-points';
-async function checkedFile(root,path,decoded){
+export async function checkedFile(root,path,decoded){
   // All paths are constructed from validated fixed schema components.
   let dir=root;const rootStat=await lstat(root);assert(rootStat.isDirectory()&&!rootStat.isSymbolicLink(),'Non-regular station root');const parts=path.split('/');
   for(const part of parts.slice(0,-1)){dir=join(dir,part);const ds=await lstat(dir);assert(ds.isDirectory()&&!ds.isSymbolicLink(),'Non-regular station directory: '+dir);}
@@ -20,7 +21,7 @@ async function checkedFile(root,path,decoded){
   assert(st.size<=(decoded?20*1024*1024:65536),'Station file too large');
   const b=await readFile(f);
   assert.equal(b.byteLength,st.size);
-  if(decoded) assert.equal(sha(gunzipSync(b,{maxOutputLength:128*1024*1024})),decoded,'Decoded member identity mismatch: '+path);
+  if(decoded) assert.equal(sha(gunzipSync(b,{maxOutputLength:path.endsWith('.pbf.gz')?16*1024*1024:128*1024*1024})),decoded,'Decoded member identity mismatch: '+path);
   return {path,bytes:b.byteLength,sha256:sha(b),...(decoded?{decodedSHA256:decoded}:{})};
 }
 // Match only the explicit sentinel emitted for git ls-remote exit 2.
@@ -69,6 +70,7 @@ export async function generation(root,manifestBytes){
     }
   }
   if(banded)assert(expected.every(k=>i.sha256Atb1Coarse[k]!==null||i.sha256Atb1Detail[k]!==null));
+  files.push(...await verifySidecar({manifest,index,readBundle:async k=>{const encoded=await readFile(join(root,'members/'+i.sha256Atb1[k]+'/3/'+k+'.bundle.gz'));return {encoded,decoded:gunzipSync(encoded,{maxOutputLength:128*1024*1024})}},checkedFile:(p,d)=>checkedFile(root,p,d)}));
   files.sort((a,b)=>a.path.localeCompare(b.path));
   return {schema:1,manifestSHA256:sha(manifestBytes),indexSHA256:i.sha256Index,files};
 }
