@@ -190,20 +190,23 @@ export function builderChanged(sha, head, paths, git) {
   return builderDelta(sha, head, paths, git) === 'builder';
 }
 
-// A version-only push still matches the workflow's path filter. Avoid a
-// second round of every-run downloads only if the whole plan is current.
-// A late cron, a missed builder push or a missing run keeps the normal plan.
-export function canSkipVersionPush({now, runs, lastRuns, rebuilt, event, head}, git) {
-  if (rebuilt.length || !runs.length || !event || event.after !== head ||
-      !/^[a-f0-9]{40}$/.test(event.before) || /^0+$/.test(event.before)) return false;
+function currentCycle(now, last) {
   // The scheduler runs every six hours from 03:23 UTC.
   const period = 6 * 60 * 60 * 1000;
   const anchor = Date.UTC(1970, 0, 1, 3, 23);
   const boundary = now.getTime() - (now.getTime() - anchor) % period;
+  return last >= boundary && last <= now.getTime();
+}
+
+// Keep the every-run group together. A railway-ways download can change
+// the inputs to branch lines and service routes.
+export function canSkipVersionPush({now, runs, lastRuns, rebuilt, event, head}, git) {
+  if (rebuilt.length || !runs.length || !event || event.after !== head ||
+      !/^[a-f0-9]{40}$/.test(event.before) || /^0+$/.test(event.before)) return false;
   for (const {id} of runs) {
     const last = Date.parse(lastRuns[id]?.started);
     if (!OSM_UPDATES.find(entry => entry.id === id)?.due.every ||
-        !(last >= boundary && last <= now.getTime())) return false;
+        !currentCycle(now, last)) return false;
   }
   try {
     return builderDelta(event.before, head, OSM_UPDATE_PATHS, git) === 'browser';
@@ -212,6 +215,26 @@ export function canSkipVersionPush({now, runs, lastRuns, rebuilt, event, head}, 
     // never substitutes for the required comparisons with successful runs.
     return false;
   }
+}
+
+// A previous push may have left a weekly or monthly builder change
+// unpublished. Keep that retry, including its inputs, even if this push
+// only changed browser versions. Any missed schedule keeps the full plan.
+export function versionPushRuns(plan, git) {
+  const {now, runs, lastRuns, rebuilt} = plan;
+  const retries = runs.filter(({id}) => {
+    if (!rebuilt.includes(id)) return false;
+    const due = OSM_UPDATES.find(entry => entry.id === id)?.due;
+    if (!due || due.every) return false;
+    const last = Date.parse(lastRuns[id]?.started);
+    return currentCycle(now, last) && last >= lastDueTime(due, now).getTime();
+  });
+  const rest = {
+    ...plan,
+    runs: runs.filter(run => !retries.includes(run)),
+    rebuilt: rebuilt.filter(id => !retries.some(run => run.id === id)),
+  };
+  return canSkipVersionPush(rest, git) ? retries : runs;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -230,9 +253,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (only === 'due' && process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_EVENT_PATH) {
     // An unavailable push payload leaves the normal catch-up plan intact.
     const event = await readFile(process.env.GITHUB_EVENT_PATH, 'utf8').then(JSON.parse).catch(() => null);
-    if (canSkipVersionPush({now, runs, lastRuns, rebuilt, event, head})) {
-      console.log('Only browser import versions changed. All datasets are current for this cycle.');
-      runs = [];
+    const kept = versionPushRuns({now, runs, lastRuns, rebuilt, event, head});
+    if (kept.length < runs.length) {
+      console.log('Only browser import versions changed. Skipping datasets already current for this cycle.');
+      runs = kept;
     }
   }
   for (const entry of OSM_UPDATES) {
