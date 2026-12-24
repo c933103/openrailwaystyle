@@ -55,6 +55,19 @@ test('dated multi-region fixtures supply actual mapped rail shapes and profiles'
   assert.ok(registry.gaps.some(g=>g.region==='Africa'));
 });
 
+test('a local timetable registry resolves its feeds in a directory with spaces and #',async t=>{
+  const {mkdtemp,rm,writeFile}=await import('node:fs/promises');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  const {gzipSync}=await import('node:zlib');
+  const dir=await mkdtemp(join(tmpdir(),'timetable #'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const registry=join(dir,'registry.json');
+  await writeFile(registry,JSON.stringify({feeds:[{output:'rail.json.gz'}]}));
+  await writeFile(join(dir,'rail.json.gz'),gzipSync(JSON.stringify(feed)));
+  assert.deepEqual((await loadTimetableServices(registry)).feeds,[feed]);
+});
+
 test('fixture assembly succeeds when the OSM service-data branch supplies no table',async()=>{
   const {mkdtemp,readFile,rm}=await import('node:fs/promises');
   const {tmpdir}=await import('node:os');

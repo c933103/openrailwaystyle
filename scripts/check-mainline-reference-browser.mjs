@@ -1,10 +1,13 @@
 import {withinDeadline,closeBrowser,armWatchdog} from './mainline-browser-deadlines.mjs';
+import {installMainlinePageWitness} from './mainline-page-witness.mjs';
 import {mainlineRunnerWitness,mainlinePeerProbe} from './mainline-runner-witness.mjs';
+import {referenceCases,diagnosticReplay} from './mainline-diagnostic-replay.mjs';
+import {shouldSupervise,superviseAcceptance} from './mainline-acceptance-supervisor.mjs';
 import {mainlineAtlasSample} from './mainline-atlas-sample.mjs';
 import {mainlineAtlasDiagnostics} from './mainline-atlas-diagnostics.mjs';
 import {mainlineOutageVisible} from './mainline-outage-check.mjs';
 import assert from 'node:assert/strict';
-import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {readFile,mkdir,writeFile,appendFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {launchBrowser} from './browser.mjs';
@@ -13,11 +16,17 @@ import {BROWSER_LIBRARIES} from './browser-libraries.mjs';
 import {MAINLINE_CONTROLS,MAINLINE_REGIONS,sha256} from './mainline-coverage.mjs';
 import {mainlineRegion,mainlineTiles} from './mainline-overview.mjs';
 let checkpoint={phase:'preparation'};
-const stopWatchdog=armWatchdog(()=>checkpoint);
 const evaluate=(page,fn,arg)=>withinDeadline(()=>page.evaluate(fn,arg),`browser evaluation ${JSON.stringify(checkpoint)}`);
 const screenshot=(page,options)=>withinDeadline(()=>page.screenshot({...options,timeout:5000}),'failure/snapshot capture',5000);
 const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
 const published=process.argv.includes('--published');
+const replayArgs=process.argv.slice(2).filter(x=>x.startsWith('--diagnostic-replay='));
+assert.ok(replayArgs.length<=1,'Only one diagnostic replay mode per process');
+if(replayArgs.length)assert.ok(published&&new URL(base).origin==='http://127.0.0.1:4173',
+ 'Diagnostic replay requires the local published-generation fixture');
+if(shouldSupervise({published,replay:replayArgs.length>0,base}))
+ process.exit(superviseAcceptance({script:process.argv[1],args:process.argv.slice(2)}));
+const stopWatchdog=armWatchdog(()=>checkpoint);
 const style=published?await (await fetch(new URL('world.style.json',base))).json():JSON.parse(await readFile('styles/world.style.json'));
 // One neutral and one Infrastructure layer per mapped classification; the
 // compiled style starts with only the Infrastructure strokes visible.
@@ -52,12 +61,24 @@ if(published){
  for(const [key,bytes] of data.tiles)paths.set(`generations/${generation}/${key}.pbf.gz`,bytes);
  controls=MAINLINE_CONTROLS.map((c,i)=>({...c,chainIdsByZoom:Object.fromEntries(Array.from({length:7},(_,z)=>[z,[`way-${1000+i}`]]))}));
 }
-await mkdir('browser-review',{recursive:true});
 // Compact world viewports permit an actual negative Mercator camera zoom;
 // taller-than-world Mercator viewports clamp zoom upward in MapLibre.
-for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
+const allProfiles=[{name:'desktop',engine:'chromium',width:800,height:450},
  {name:'android',engine:'chromium',width:360,height:450},
- {name:'safari',engine:'webkit',width:390,height:450}]){
+ {name:'safari',engine:'webkit',width:390,height:450}];
+const replay=replayArgs.length?diagnosticReplay({profiles:allProfiles,controls,
+ failure:JSON.parse(await readFile('browser-review/mainline-failure.json')),
+ mode:replayArgs[0].slice('--diagnostic-replay='.length),published,base}):null;
+const reportDir=replay?join('browser-review','diagnostic-replay',replay.mode):'browser-review';
+await mkdir(reportDir,{recursive:true});
+const reportPath=name=>join(reportDir,name);
+if(replay){
+ const plan={mode:replay.mode,failure:replay.failure,expectedCaseCount:replay.expectedCaseCount};
+ await writeFile(reportPath('plan.json'),JSON.stringify(plan,null,2)+'\n');
+ await writeFile(reportPath('completed-cases.ndjson'),'');
+ console.log('DIAGNOSTIC_REPLAY_START',JSON.stringify(plan));
+}
+for(const profile of replay?[replay.profile]:allProfiles){
  checkpoint={phase:'profile setup',profile:profile.name};
  const browser=await launchBrowser({engine:profile.engine});
  const peer=await mainlinePeerProbe(browser,{enabled:profile.engine==='webkit'&&process.env.ATLAS_MAINLINE_PEER_WITNESS==='1'});
@@ -91,20 +112,30 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
   await page.goto(new URL('mainline-test.html',base).href);
   await page.setContent(`<html><body style="margin:0"><div id="test-map" style="width:${profile.width}px;height:${profile.height}px"></div></body></html>`);
   await page.addScriptTag({url:library});
+  await evaluate(page,installMainlinePageWitness);
   await evaluate(page,async({layers,base,module})=>{
-   const {createReferenceReader}=await import(module),reader=createReferenceReader({root:new URL('data/mainline-reference/',base)});
+   const {createReferenceReader,decompressReference}=await import(module);
+   const {createReferenceDecodePool}=await import(new URL('reference-decode-pool.mjs',module));
+   // Observe the production native decode path, not a direct-gzip substitute.
+   const decoder=typeof Worker==='function'?createReferenceDecodePool({size:2,maxQueued:6}):decompressReference;
+   const witness=window.mainlinePageWitness,reader=createReferenceReader({root:new URL('data/mainline-reference/',base),
+    decompress:(data,maxBytes,signal)=>witness.decode(data,()=>decoder(data,maxBytes,signal))});
    window.referenceReader=reader;window.referenceLayers=layers;
-   maplibregl.addProtocol('mainlinetiles',async(p,c)=>({data:await reader.tile(p.url.slice('mainlinetiles://'.length),c.signal)}));
+   maplibregl.addProtocol('mainlinetiles',async(p,c)=>{
+    const key=p.url.slice('mainlinetiles://'.length);
+    return {data:await witness.tile(key,()=>reader.tile(key,c.signal))};
+   });
    window.testMap=new maplibregl.Map({container:'test-map',minZoom:-2,maxZoom:9,center:[139.75,35.68],zoom:6,fadeDuration:0,
     canvasContextAttributes:{preserveDrawingBuffer:true},style:{version:8,sources:{
      railReference:{type:'vector',tiles:['mainlinetiles://{z}/{x}/{y}'],minzoom:0,maxzoom:6,promoteId:'id'},
      missingLive:{type:'vector',tiles:['https://mainline-fixture.invalid/{z}/{x}/{y}'],minzoom:0,maxzoom:6}},
     layers:[{id:'background',type:'background',paint:{'background-color':'#fafafa'}},...layers,
      {id:'missing-live',type:'line',source:'missingLive','source-layer':'missing',paint:{'line-color':'red'}}]}});
+   witness.watch(testMap);
    window.sourceErrors=[];testMap.on('error',e=>sourceErrors.push({source:e.sourceId,message:e.error?.message}));
   },{layers,base,module:readerModule});
   await page.waitForFunction(()=>testMap.isStyleLoaded(),null,{timeout:30000});
-  for(const projection of ['mercator','globe'])for(const c of controls)for(const zoom of [-.1,0,3,4,5,6,7]){
+  for(const {projection,c,zoom} of replay?replay.cases:referenceCases(controls)){
    checkpoint={phase:'source readiness',profile:profile.name,projection,name:c.name,zoom};
     console.log('MAINLINE_CASE_START',JSON.stringify({...checkpoint,at:new Date().toISOString()}));
    const expected=c.chainIdsByZoom[Math.min(6,Math.max(0,Math.floor(zoom)))],started=Date.now();
@@ -113,6 +144,7 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
     // Globe queryRenderedFeatures uses a planar approximation in this pinned
     // renderer. Isolate exact expected chains, then check their painted pixels.
     for(const layer of referenceLayers)testMap.setFilter(layer.id,['all',layer.filter,['in',['get','id'],['literal',expected]]]);
+    mainlinePageWitness.mark('camera-set');
    },{center:c.center,zoom,projection,expected});
    try{await withinDeadline(()=>page.waitForFunction(expected=>testMap.loaded()&&testMap.isSourceLoaded('railReference')&&
     testMap.querySourceFeatures('railReference',{sourceLayer:'atlas_mainline_overview',filter:['in',['get','id'],['literal',expected]]}).length,
@@ -127,14 +159,18 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
     const failure={profile:profile.name,projection,name:c.name,zoom,expected,diagnostic,runner:witness.snapshot(),
      ...(peerObservation?{peer:await peerObservation}:{})};
     console.error('MAINLINE_RENDER_FAILURE',JSON.stringify(failure));
-    await writeFile('browser-review/mainline-failure.json',JSON.stringify(failure,null,2)+'\n');
-    await screenshot(page,{path:'browser-review/mainline-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));throw error;
+    await writeFile(reportPath('mainline-failure.json'),JSON.stringify(failure,null,2)+'\n');
+    await screenshot(page,{path:reportPath('mainline-failure.png')}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));throw error;
    }
    checkpoint={...checkpoint,phase:'render and pixel evidence'};
    const result=await evaluate(page,async expected=>{
+    mainlinePageWitness.mark('render-wait-start');
     await new Promise(resolve=>{testMap.once('render',resolve);testMap.triggerRepaint()});
+    mainlinePageWitness.mark('render-wait-end');
     const found=testMap.querySourceFeatures('railReference',{sourceLayer:'atlas_mainline_overview',filter:['in',['get','id'],['literal',expected]]});
-    const canvas=testMap.getCanvas(),gl=canvas.getContext('webgl2');gl.finish();
+    const canvas=testMap.getCanvas(),gl=canvas.getContext('webgl2');
+    mainlinePageWitness.mark('gpu-finish-start');gl.finish();mainlinePageWitness.mark('gpu-finish-end');
+    mainlinePageWitness.mark('pixel-scan-start');
     const scale=canvas.width/testMap.getContainer().clientWidth;let painted=0;
     for(const f of found){
      const lines=f.geometry.type==='LineString'?[f.geometry.coordinates]:f.geometry.coordinates;
@@ -147,29 +183,40 @@ for(const profile of [{name:'desktop',engine:'chromium',width:800,height:450},
      }
      if(painted)break;
     }
+    mainlinePageWitness.mark('pixel-scan-end');
     return {ids:[...new Set(found.map(f=>f.properties.id))],painted,zoom:testMap.getZoom(),errors:sourceErrors.length};
    },expected);
    assert.ok(result.ids.length&&result.painted>0,`${profile.name} ${projection} ${c.name} z${zoom}: actual reference stroke must paint`);
    assert.ok(Math.abs(result.zoom-zoom)<.001,`${profile.name} ${projection}: verify the actual camera zoom, not a clamped request`);
    const sample={profile:profile.name,projection,name:c.name,zoom,cameraZoom:result.zoom,latencyMs:Date.now()-started,ids:result.ids,painted:result.painted};
     samples.push(sample);
+    if(replay)await appendFile(reportPath('completed-cases.ndjson'),JSON.stringify(sample)+'\n');
     console.log('MAINLINE_CASE_END',JSON.stringify({...sample,at:new Date().toISOString()}));
   }
   assert.ok(await evaluate(page,()=>sourceErrors.some(e=>e.source==='missingLive')),'reference success cannot conceal live provider outage');
   const {workerRoutes,observedLocalWorkers}=witness.snapshot();
   profiles.push({...profile,...await evaluate(page,()=>referenceReader.statistics()),
    ...(workerRoutes?{workerRoutes}:{}),...(observedLocalWorkers?{observedLocalWorkers}:{})});
-  await screenshot(page,{path:`browser-review/mainline-${profile.name}.png`});
+  await screenshot(page,{path:reportPath(`mainline-${profile.name}.png`)});
  }catch(error){
   primaryError=error;
   console.error('MAINLINE_PROFILE_FAILURE',profile.name,error.stack||error.message);
   const peerObservation=await peer.failure?.();
-  await writeFile('browser-review/mainline-profile-failure.json',JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot(),
+  await writeFile(reportPath('mainline-profile-failure.json'),JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot(),
    ...(peerObservation?{peer:peerObservation}:{})},null,2)+'\n');
-  await screenshot(page,{path:'browser-review/mainline-profile-failure.png'}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
+  await screenshot(page,{path:reportPath('mainline-profile-failure.png')}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
   throw error;
  }finally{closing=true;await closeBrowser(page.context(),browser,{primaryError})}
 }
+if(replay){
+ assert.equal(samples.length,replay.expectedCaseCount,'Every selected diagnostic case must execute');
+ await writeFile(reportPath('diagnostic-result.json'),JSON.stringify({
+  scope:'subset diagnostic only; never a generation acceptance receipt',
+  generation:manifest.generation,mode:replay.mode,failure:replay.failure,samples,profiles
+ },null,2)+'\n');
+ stopWatchdog();
+ console.log('DIAGNOSTIC_REPLAY_COMPLETE',JSON.stringify({mode:replay.mode,cases:samples.length}));
+} else {
 const latencies=samples.map(s=>s.latencyMs).sort((a,b)=>a-b);
 // Exercise the actual Atlas module and theme selection too. This catches a
 // missing protocol registration or a runtime visibility override that the
@@ -229,3 +276,5 @@ const report={scope:published?'Actual OSM generation; exact chain identities':'S
 await writeFile('browser-review/mainline-reference.json',JSON.stringify(report,null,2)+'\n');
 stopWatchdog();
 console.log('PASS: independent reference with unavailable thematic provider',JSON.stringify({samples:samples.length,timing:report.timing,generation:manifest.generation}));
+
+}

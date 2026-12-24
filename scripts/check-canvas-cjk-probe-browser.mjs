@@ -22,17 +22,9 @@ const a=geojsonvt({type:'FeatureCollection',features:[point(1001,wording,190,260
 const b=geojsonvt({type:'FeatureCollection',features:[{type:'Feature',id:2001,properties:{id:'way-2001',feature:'rail',railway:'rail'},geometry:{type:'LineString',coordinates:[pt(50,550),pt(190,260),pt(340,140)]}}]},{maxZoom:16,indexMaxZoom:8,indexMaxPoints:0,buffer:64});
 const rawStyle=JSON.parse(await readFile(join(root,'styles/world.style.json'),'utf8'));
 const preview=createPreviewServer({root:join(root,'styles')});
-const source=await readFile(join(root,'styles/app.mjs'),'utf8');
-// Observe completion in the real application; never rewrite its decisions.
-const choiceMarker='cjkChoices.set(script,choice);';
-assert.equal(source.split(choiceMarker).length,2);
 const events=[];
 const server=createServer((req,res)=>{
  const u=new URL(req.url,origin),p=u.pathname;
- if(p==='/app.mjs'){
-  const body=source.replace(choiceMarker,choiceMarker+'globalThis.probeTrace?.push({kind:"choice",script,choice:choice?.family??null,t:performance.now()});').replace('function refreshCjkFont(){','function refreshCjkFont(){globalThis.probeTrace?.push({kind:"refresh",t:performance.now()});');
-  return res.writeHead(200,{'content-type':'application/javascript'}).end(body);
- }
  if(p==='/world.style.json'){
   const style=structuredClone(rawStyle);
   for(const [name,layer] of [['stations',station],['railway',tracks]]){
@@ -65,7 +57,12 @@ try{
   await ctx.addInitScript(({caseName,wording})=>{
    if(!/^https?:$/.test(location.protocol))return;
    localStorage.setItem('atlas_disable_webgl','1');
-   globalThis.probeTrace=[];
+   // Observe the actual entry in both the native and packaged site. A
+   // refresh is a decision by the app, independent of unrelated repaints.
+   Object.defineProperty(globalThis,'probeTrace',{get:()=>performance.getEntriesByType('mark')
+    .filter(e=>e.name.startsWith('atlas-cjk-'))
+    .map(e=>e.name==='atlas-cjk-refresh'?{kind:'refresh',t:e.startTime}
+      :{kind:'choice',script:e.name.slice('atlas-cjk-choice-'.length),t:e.startTime})});
    let release;const gate=new Promise(r=>{release=r});window.releaseProbe=release;
    const mine=[CanvasRenderingContext2D.prototype,globalThis.OffscreenCanvasRenderingContext2D?.prototype].filter(Boolean);
    for(const proto of mine){

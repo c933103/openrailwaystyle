@@ -9,6 +9,7 @@ import {flatReliefPaint,flatReliefPixels} from './flat-relief.mjs';
 import {flatFailure,flatRetryDue} from './flat-recovery.mjs';
 import {createFlatFramePlanner,flatStyleZoom,planFlatSourceTiles} from './flat-source-plan.mjs';
 import {createFlatSourceLoader} from './flat-source-loader.mjs';
+import {createStationInFlightCarry} from './flat-station-continuity.mjs';
 import {createFlatTileRequests,isDeferredFlatTileSource} from './flat-tile-requests.mjs';
 import {flatStationFallbackLayer,flatStationFallbackMask,compileFlatCuratedStations,compileFlatPointCollection} from './flat-station-fallback.mjs';
 import {createFlatGesture} from './flat-gesture.mjs';
@@ -26,6 +27,30 @@ import {flatDrawingAdapter, drawingLines} from './flat-drawing.mjs';
 const tileLayer = layer => layer.type === 'raster' || flatReliefPaint(layer) || flatTextLabel(layer) ||
   (['fill','line','circle'].includes(layer.type) && layer['source-layer'] != null &&
     layer.paint?.['fill-pattern'] == null && layer.paint?.['line-pattern'] == null);
+
+// Changing visibility installs a new style. Only its enabled layers need
+// expressions, including all zoom ranges for later camera moves. Compile
+// each geometry once for painting, hit testing and platform measurements.
+// This short-lived map belongs to one compilation. A subsequent style may
+// reuse a layer object with different paint or filters.
+export function compileFlatScene(layers, {include, includeFill} = {}) {
+  const enabled=layers.filter(layer=>layer.layout?.visibility!=='none');
+  const geometry=new Map();
+  const compileGeometry=layer=>{
+    if(!geometry.has(layer))geometry.set(layer,compileFlatGeometryStyle(layer));
+    return geometry.get(layer);
+  };
+  const draw=compileFlatFrame(enabled,{compileGeometry});
+  const query=compileFlatVectorQuery(enabled,{include,includeFill,compileGeometry});
+  // The platform tool also asks whether the layer exists in the style.
+  const platformLayers=new Map();
+  for(const layer of layers){
+    if(!['platform-edges','platform-areas','platform-outlines','platform-points'].includes(layer.id))continue;
+    platformLayers.set(layer.id,layer.layout?.visibility==='none'
+      ? null : {type:layer.type,...compileGeometry(layer)});
+  }
+  return {enabled,draw,query,platformLayers};
+}
 
 export function mountFlatMap({mount, style, styleURL, protocols, requestedView, initialDetail=0, onNavigate, onStatus, interactiveLayer, onInspect, onDrawingProfile, onReadout, onCamera, onCredits, imageryCredit, curatedStationData, onCuratedOverview, stationPaint, railTrackLayer, legendLayers, onLegendFrame, onPlatformFrame, getMongolianFont, getCjkFont, getOverviewLanguage, readDem, pointSources={}, shapeSources=[]}) {
   const document = mount.ownerDocument, window = document.defaultView;
@@ -61,13 +86,10 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   const reliefFor=layers=>new Map(layers.flatMap(layer=>{
     const paint=flatReliefPaint(layer);return paint?[[layer.source,paint]]:[];
   }));
-  let compiledLayers=frameLayers(style), reliefBySource=reliefFor(compiledLayers);
-  let draw=compileFlatFrame(compiledLayers);
-  const platformLayersFor=layers=>new Map(layers.filter(l=>['platform-edges','platform-areas','platform-outlines','platform-points'].includes(l.id))
-    .map(l=>[l.id,{type:l.type,...compileFlatGeometryStyle(l)}]));
-  let platformLayers=platformLayersFor(compiledLayers);
   const includeFill=layer=>layer.id==='platform-areas'||localData.get(layer.source)?.shapes===true;
-  let query=compileFlatVectorQuery(compiledLayers,{include:interactiveLayer,includeFill});
+  const compile=layers=>compileFlatScene(layers,{include:interactiveLayer,includeFill});
+  let compiledLayers=frameLayers(style), reliefBySource=reliefFor(compiledLayers);
+  let scene=compile(compiledLayers);
   const curatedFallback=compileFlatCuratedStations(curatedStationData);
   let curatedOverview=compileFlatPointCollection(curatedStationData,'curated-stations',3);
   const setCuratedOverview=collection=>{
@@ -76,6 +98,13 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   };
   let visibleFrame=new Map();
   const loader = createFlatSourceLoader({protocols}), metadata = new Map();
+  // Provider tiers can hand off within a source but not between sources.
+  // Exact authority, fallback activation and density still use queue state.
+  const stationCarry=new Map([
+    ['stationLow','standard_railway_text_stations_low'],
+    ['stationMed','standard_railway_text_stations_med'],
+    ['stations','standard_railway_text_stations'],
+  ].map(([source,layer])=>[source,createStationInFlightCarry({layer})]));
   const lifetime = new AbortController(), signal = lifetime.signal;
   const pixelRatio = Math.max(1,Math.min(3,window.devicePixelRatio||1));
   let wakeTimer=null, wakeDue=Infinity, recoveryWake=null;
@@ -201,8 +230,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     const styleZoom=flatStyleZoom(camera,tileDetail);
     // Visibility is evaluated at the same zoom in admission, painting and
     // picking. The unshifted ground camera still defines the viewport.
-    const layers=compiledLayers.filter(layer=>layer.layout?.visibility!=='none'&&
-      styleZoom>=(layer.minzoom??-Infinity)&&styleZoom<(layer.maxzoom??Infinity)&&tileLayer(layer));
+    const layers=scene.enabled.filter(layer=>styleZoom>=(layer.minzoom??-Infinity)&&styleZoom<(layer.maxzoom??Infinity)&&tileLayer(layer));
     const stationSource=styleZoom>=8?'stations':styleZoom>=7?'stationMed':null;
     const fallbackLayers=layers.some(layer=>flatStationFallbackLayer(layer.id));
     const checkStations=stationSource&&fallbackLayers&&layers.some(layer=>layer.source===stationSource);
@@ -265,7 +293,34 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     paintedSymbols=[];
     const railClip=flatRailReferenceClip(camera,{metadataFailed:railError,failed:tiles.errors.get(railSource),planned:plans.get(railSource)?.tiles});
     const targets=legendLayers?.(), legendFeatures=[];
-    const rendered=draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
+    const stationView=(id,read)=>({
+      plan:plans.get(id),tiles:tiles.frame.get(id)??[],coverage:sourceFrame.get(id)?.state,
+      errors:tiles.errors.get(id),read,
+    });
+    const rendered=scene.draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
+      // For pending views, the painter's frame-local decoder is reused.
+      // For ready views, sample only layers that actually painted, after the
+      // draw; the retained snapshot causes no additional MVT layer reads.
+      prepareSources:(exact,read)=>{
+        let presented=exact;
+        for(const [id,carry] of stationCarry){
+          const view=stationView(id,read);
+          if(view.coverage==='ready')continue;
+          const selected=carry(view);
+          if(selected!==view.tiles){
+            if(presented===exact)presented=new Map(exact);
+            presented.set(id,selected);
+          }
+        }
+        visibleFrame=presented;
+        return presented;
+      },
+      onDecodedFrame:read=>{
+        for(const [id,carry] of stationCarry){
+          const view=stationView(id,read);
+          if(view.coverage==='ready')carry(view);
+        }
+      },
       stationCoverage:source=>sourceFrame.get(source)?.state==='ready',
       stationLayerSelected:id=>!flatStationFallbackLayer(id)||stationFallbackSelected,
       stationGrowthFrame:animateStationGrowth,
@@ -334,7 +389,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   const inspectionHits=point=>{
     const [x,y]=point;
     if(x<0||x>camera.width||y<0||y>camera.height)return [];
-    const hits=query(camera,point,visibleFrame,allowFeature,flatStyleZoom(camera,tileDetail));
+    const hits=scene.query(camera,point,visibleFrame,allowFeature,flatStyleZoom(camera,tileDetail));
     for(const symbol of paintedSymbols){
       if(symbol.bounds.some(b=>x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom))
         hits.push({...symbol.hit,distance:Math.hypot(x-symbol.px,y-symbol.py)});
@@ -589,8 +644,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   const setStyle=next=>{
     if(disposed) return;
     const nextLayers=frameLayers(next);
-    const nextDraw=compileFlatFrame(nextLayers), nextRelief=reliefFor(nextLayers);
-    const nextQuery=compileFlatVectorQuery(nextLayers,{include:interactiveLayer,includeFill});
+    const nextScene=compile(nextLayers), nextRelief=reliefFor(nextLayers);
     for(const [id,entry] of metadata) {
       if(JSON.stringify(style.sources[id])!==JSON.stringify(next.sources[id])||
          JSON.stringify(reliefBySource.get(id))!==JSON.stringify(nextRelief.get(id))){
@@ -598,7 +652,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
         metadata.delete(id);
       }
     }
-    style=next;compiledLayers=nextLayers;reliefBySource=nextRelief;draw=nextDraw;query=nextQuery;platformLayers=platformLayersFor(nextLayers);
+    style=next;compiledLayers=nextLayers;reliefBySource=nextRelief;scene=nextScene;
     // Install the new plan before a tap can inspect old pixels/data.
     if(frame)window.cancelAnimationFrame(frame);
     render();
@@ -607,7 +661,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     const result=[],decoded=new WeakMap(),filterGlobal={zoom:flatStyleZoom(camera,tileDetail)};
     let count=0,vertices=0,work=0;
     for(const id of ids){
-      const layer=platformLayers.get(id);
+      const layer=scene.platformLayers.get(id);
       if(!layer?.visibleAt(filterGlobal.zoom))continue;
       for(const {tile,vector} of visibleFrame.get(layer.source)??[]){
         if(!vector)continue;
@@ -661,7 +715,7 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     Boolean(mouseRotation?.turned)||window.performance.now()<wheelMotionUntil);
   return {close,isMoving,invalidateLabels:schedule,moveTo,zoomBy,setDetail,resetNorth,showLocation,followLocation,setStyle,readSourcePoints,platformCandidates,
     inspectionAt:location=>inspectionHits(camera.project(location)),
-    getPlatformLayer:id=>platformLayers.has(id),
+    getPlatformLayer:id=>scene.platformLayers.has(id),
     platformProjection:{getContainer:()=>mount,project:lngLat=>{const [x,y]=camera.project(lngLat);return {x,y};},
       unproject:point=>{const [lng,lat]=camera.unproject(point);return {lng,lat};}},
     // Use the same planner and request budget as render(), even when the

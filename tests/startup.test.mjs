@@ -504,7 +504,7 @@ for (const previous of ['sw-before-first-party-libraries.js','sw-before-maplibre
   };
   const worker=source=>{
     const handlers={};
-    vm.runInNewContext(source,{URL,Response,Request,fetch:fetcher,caches,location:{origin:new URL(scope).origin},
+    vm.runInNewContext(source,{URL,Response,AbortController,setTimeout,clearTimeout,Request,fetch:fetcher,caches,location:{origin:new URL(scope).origin},
       self:{registration:{scope},addEventListener:(name,handler)=>handlers[name]=handler,skipWaiting:async()=>{},clients:{claim:async()=>{}}}});
     return handlers;
   };
@@ -1067,14 +1067,14 @@ test('app starts with the MapLibre 5 API and enables map controls', async () => 
     const uniformLowZoom=['step',['zoom'],'#123e52',7,['match',['get','station_size'],'large','#123e52','#0865c0']];
     assert.equal(JSON.stringify(maps[0].paint['station-major-3-names']),JSON.stringify(uniformLowZoom));
     assert.equal(JSON.stringify(maps[0].paint['station-stationLow-large-names']),JSON.stringify(uniformLowZoom));
-    assert.equal(JSON.stringify(maps[0].paint['station-stationMed-normal-names']),JSON.stringify(uniformLowZoom));
+    assert.equal(JSON.stringify(maps[0].paint['station-detail-normal-names']),JSON.stringify(uniformLowZoom));
     importanceColours.checked = true; importanceColours.dispatchEvent(new window.Event('change'));
     const importance=['match',['get','station_size'],'large','#123e52','#0865c0'];
     assert.equal(JSON.stringify(maps[0].paint['station-major-3-names']),JSON.stringify(importance));
     assert.equal(JSON.stringify(maps[0].paint['station-stationLow-large-names']),JSON.stringify(importance));
-    assert.equal(JSON.stringify(maps[0].paint['station-stationMed-normal-names']),JSON.stringify(importance));
+    assert.equal(JSON.stringify(maps[0].paint['station-detail-normal-names']),JSON.stringify(importance));
     assert.match(decodeURIComponent(window.document.cookie),/"stationImportanceColors":true/);
-    assert.equal(JSON.stringify(maps[0].options.style.layers.find(l=>l.id==='station-detail-large-names').paint['text-color']),JSON.stringify(importance),'detailed station colours are unchanged');
+    assert.equal(JSON.stringify(maps[0].options.style.layers.find(l=>l.id==='station-detail-large-names').paint['text-color']),JSON.stringify(uniformLowZoom),'initial unified paint retains original detailed colours above the transition');
     // Track-count boxes can be switched off.
     assert.equal(maps[0].visibility['infrastructure-track-count'],'visible');
     const counts = window.document.getElementById('trackCounts');
@@ -1154,7 +1154,7 @@ test('more detail cycles: the next zoom level at half size, two levels at a quar
     assert.equal(frame.classList.contains('detail'),true);
     assert.equal(maps[0].options.pixelRatio,(window.devicePixelRatio||1)/2,'the canvas keeps its pixel count');
     maps[0].handlers['style.load']();
-    assert.ok(maps[0].added.includes('drawing-line'),'drawing layers are installed with the map');
+    assert.equal(maps[0].getLayer('drawing-line')?.source,'atlas-drawing','drawing layers are installed with the map');
     // Changing level at the zoom limit keeps the viewport: the range shifts.
     const map = maps[0];
     assert.deepEqual([map.options.minZoom,map.options.maxZoom],[2,21]);

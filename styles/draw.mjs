@@ -246,6 +246,17 @@ const DRAW_EDIT_HINT = EDIT_HINT.slice(0, -1) + '; click or drag the small dot i
 const DOUBLE_CLICK_MS = 500;
 
 const STORE = 'openrailwayatlas-drawing';
+// Install the fixed definitions with the first WebGL style. MapLibre copies
+// the entire current style to validate each separate addSource/addLayer.
+// Keep user data out of style construction. The tools publish it once ready.
+export function prepareDrawingStyle(style) {
+  const layers = [...Drawing.styleLayers(), ...Measure.styleLayers()];
+  for (const id of new Set(layers.map(layer => layer.source))) {
+    style.sources[id] = {type:'geojson', data:{type:'FeatureCollection', features:[]}};
+  }
+  style.layers.push(...layers);
+}
+
 const COLOR = '#c2185b';
 const colour = ['coalesce', ['get','color'], COLOR];
 const HINTS = {point:'Click to place points.', line:'Click to add points; double-click or Finish to end. Turn on Curved for curve points (smooth), off for corners (straight). With the drawing tools closed, click a line for its elevation profile.', area:'Click to add corners; double-click or Finish to close.', erase:'Click a drawing to delete it.'};
@@ -326,6 +337,10 @@ export class Drawing {
     if (!map.getSource('atlas-drawing')) map.addSource('atlas-drawing', {type:'geojson', data:this.collection(true)});
     if (!map.getSource('atlas-drawing-draft')) map.addSource('atlas-drawing-draft', {type:'geojson', data:this.draftCollection()});
     if (!map.getSource('atlas-drawing-handles')) map.addSource('atlas-drawing-handles', {type:'geojson', data:this.handleCollection()});
+    this.layers = Drawing.styleLayers();
+    for (const layer of this.layers) if (!map.getLayer(layer.id)) map.addLayer(layer);
+  }
+  static styleLayers() {
     const label = {'text-field':['get','measure'],'text-font':['Noto Sans Bold'],'text-size':12,'text-allow-overlap':true};
     const labelPaint = {'text-color':colour,'text-halo-color':'#fffef8','text-halo-width':2};
     // line-dasharray cannot vary by feature: one line layer per dash style.
@@ -334,7 +349,7 @@ export class Drawing {
       layout:{'line-join':'round','line-cap':'round'},
       paint:{'line-color':colour, 'line-width':['coalesce',['get','width'],3], ...(dasharray ? {'line-dasharray':dasharray} : {})}});
     const selected = ['boolean', ['get','selected'], false];
-    this.layers = [
+    return [
       {id:'drawing-fill', type:'fill', source:'atlas-drawing', filter:['==',['geometry-type'],'Polygon'], paint:{'fill-color':colour,'fill-opacity':0.14}},
       line('drawing-line', 'solid'), line('drawing-line-dashed', 'dashed', [2.5, 1.8]), line('drawing-line-dotted', 'dotted', [0.1, 2]),
       {id:'drawing-points', type:'circle', source:'atlas-drawing', filter:['==',['geometry-type'],'Point'], paint:{'circle-color':colour,'circle-radius':['+', 3, ['coalesce',['get','width'],3]],'circle-stroke-color':'#fffef8','circle-stroke-width':2}},
@@ -350,7 +365,6 @@ export class Drawing {
         'circle-opacity':['case', ['has','mid'], 0.75, 1], 'circle-stroke-opacity':['case', ['has','mid'], 0.6, 1]}},
       pointTarget('drawing-handle-targets', 'atlas-drawing-handles'),
     ];
-    for (const layer of this.layers) if (!map.getLayer(layer.id)) map.addLayer(layer);
   }
   collection(withMeasure = false) {
     const units = this.units();
@@ -690,10 +704,13 @@ export class Measure {
   install() {
     const map = this.map;
     if (!map.getSource('atlas-measure')) map.addSource('atlas-measure', {type:'geojson', data:this.collection()});
+    for (const layer of Measure.styleLayers()) if (!map.getLayer(layer.id)) map.addLayer(layer);
+  }
+  static styleLayers() {
     const text = {'text-font':['Noto Sans Bold'],'text-size':12,'text-allow-overlap':true,'text-ignore-placement':true};
     const halo = {'text-color':INK,'text-halo-color':'#fffef8','text-halo-width':2.5};
     const selected = ['boolean', ['get','selected'], false];
-    const layers = [
+    return [
       {id:'measure-line', type:'line', source:'atlas-measure', filter:['==',['get','kind'],'segment'], layout:{'line-cap':'round'}, paint:{'line-color':INK,'line-width':2.5,'line-dasharray':[3,1.5]}},
       {id:'measure-arc', type:'line', source:'atlas-measure', filter:['==',['get','kind'],'arc'], layout:{'line-cap':'round'}, paint:{'line-color':'#e0701b','line-width':3}},
       pointTarget('measure-point-targets', 'atlas-measure', ['has','index']),
@@ -702,7 +719,6 @@ export class Measure {
       {id:'measure-segment-labels', type:'symbol', source:'atlas-measure', filter:['all',['==',['get','kind'],'segment'],['has','label']], layout:{...text,'text-field':['get','label'],'symbol-placement':'line-center','text-size':11}, paint:halo},
       {id:'measure-labels', type:'symbol', source:'atlas-measure', filter:['all',['==',['geometry-type'],'Point'],['has','label']], layout:{...text,'text-field':['get','label'],'text-offset':[0,-1.3]}, paint:halo},
     ];
-    for (const layer of layers) if (!map.getLayer(layer.id)) map.addLayer(layer);
   }
   collection() {
     const units = this.units(), live = this.cursor && !this.ended && this.mode === 'distance' ? [...this.points, this.cursor] : this.points;
