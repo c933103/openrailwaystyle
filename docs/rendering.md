@@ -364,6 +364,27 @@ Worldwide coverage means global source coverage, not a guarantee that every rail
 
 The browser has an additional independent station fallback, inserted after the checked-in style is loaded and before localization. From zoom 8 it uses only already-requested En Liberté `openmaptiles/poi` features explicitly classed as railway stations, halts, tram stops or subway stations. Fallback dots paint above level crossings but beneath the ordinary ORM station dots. Both fallback dots and collision-managed fallback names remain hidden while the relevant ORM station source is healthy; they are enabled only inside that source's failed canonical tile areas, avoiding double-rendering nearby but differently positioned station objects in healthy neighboring tiles. Only a metadata failure enables source-wide fallback. A successful tile clears its own failure mask; unloaded tiles, source replacement and language URL changes retire stale masks. Nonretryable station failures retain the same spatial boundary without initiating retries. Names are enabled only from zoom 8. Vetted major-station GeoJSON dots also remain eligible beyond zoom 7 without causing extra ORM name-tile lookups, but draw only on the corresponding station-source failure. All fallback layers respect the station toggle and remain visible in Carto/Hybrid, but not Satellite-only. The basemap can omit POIs at some zooms and regions; curated hubs are selective. **Neither fallback establishes complete worldwide station coverage or operating status.** Issue #175's independently extracted station-point generation remains incomplete and unintegrated until validated for publication. Fallback POIs have only the basemap-provided identity and may link to coordinates rather than a verified OSM object.
 
+### Station tiles changing resolution in Canvas
+
+Canvas can still paint already-seen station points in the portion of the
+current view whose replacement tiles are pending. The painter takes the last
+complete station snapshot for that source and generation from features it
+already decoded. It groups station points by replacement tile, not by name or
+the old screen position. A loaded replacement, including a valid empty tile,
+takes over that area. A terminal failure retires the old points and invokes the
+existing fallback policy; a different source generation cannot inherit them.
+No old network requests are kept alive. Distinct world copies are independent
+when painted but share the terminal status of their canonical request. The
+bounded snapshot declines oversized inputs rather than showing an arbitrary
+partial station set. This is a temporary continuity rule, not validation that
+a station's source coordinate is on its serving track.
+
+Point-label style resolution is memoized only for identical immutable decoded
+provider features, canonical tiles, camera zoom and filter zoom. Feature state
+and additional global inputs bypass reuse. Projection, collision and native
+font measurement continue to run on the current frame; cache entries follow
+feature reachability rather than retaining old decoded tiles.
+
 ## Branch lines at overview zooms
 
 Below zoom 7 the provider's tiles hold main lines only. From zoom 4 the atlas adds operating branch lines from its own [branch-line snapshot](data-maintenance.md#branch-line-snapshot), drawn under the main lines in the same colours, so a line such as the Ban'etsu West Line no longer disappears when zooming out. The snapshot is filled region by region (Japan first); regions not yet fetched show main lines only below zoom 7. Metro lines (`railway=subway`) come from the same snapshot at zooms 7–9, drawn like the detailed tracks in every view (bridges, tunnels and dual gauge included), since the provider's tiles hold them only from zoom 10; regions not yet fetched show metro lines from zoom 10. Train protection on these lines is read from both `railway:<system>` and `railway:train_protection` tags. Refreshed snapshots retain all systems: the first three occupy adjacent colour bands, matching the provider's three-slot limit; additional list values remain available in the infobox. Earlier snapshots require a regional refresh to gain the additional fields.
