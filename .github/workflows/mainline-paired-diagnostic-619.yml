@@ -13,8 +13,8 @@ concurrency:
 jobs:
   replay:
     if: github.event.pull_request.number == 619 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+    runs-on: ubuntu-26.04
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,7 +38,45 @@ jobs:
           npm run build
           mkdir -p styles/data/mainline-reference
           cp -r mainline-output/. styles/data/mainline-reference/
-          npx playwright install --with-deps webkit
+      - name: Bound and verify WebKit bootstrap independently of fixture replay
+        shell: bash
+        timeout-minutes: 16
+        run: |
+          set -euo pipefail
+          . /etc/os-release
+          test "$VERSION_ID" = 26.04
+          mkdir -p browser-review/diagnostic-paired
+          receipt=browser-review/diagnostic-paired/bootstrap.log
+          exec > >(tee -a "$receipt") 2>&1
+          echo "Runner release $VERSION_ID"
+          node --version
+          npx playwright --version
+          # Browser bits and OS dependency transport are separate. Do not
+          # reinterpret a canceled package download as a renderer failure.
+          timeout --kill-after=15s 180s npx playwright install webkit
+          smoke() {
+            timeout --kill-after=5s 30s node --input-type=module -e 'import {webkit} from "playwright";const b=await webkit.launch();try {const p=await b.newPage(); await p.setContent("<p>webkit-bootstrap</p>"); if(await p.locator("p").textContent()!=="webkit-bootstrap")throw Error("smoke"); console.log("WebKit version",b.version());}finally{await b.close()}'
+          }
+          if ! smoke; then
+            # The previously canceled job spent its whole time fetching
+            # packages from azure.archive.ubuntu.com through this mirrorlist.
+            # Use the standard official Ubuntu archive on the same release,
+            # with normal apt signature validation. Hosted runner only.
+            mirrors=/etc/apt/apt-mirrors.txt
+            test -f "$mirrors"
+            grep -q 'azure.archive.ubuntu.com/ubuntu' "$mirrors"
+            mirror_backup="$RUNNER_TEMP/atlas-619-apt-mirrors.original"
+            cp "$mirrors" "$mirror_backup"
+            restore_mirror() { sudo cp "$mirror_backup" "$mirrors"; }
+            trap restore_mirror EXIT
+            printf '%s\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee "$mirrors" >/dev/null
+            echo 'Using official Ubuntu upstream archive for bounded dependency install'
+            timeout --kill-after=20s 600s npx playwright install-deps webkit
+            smoke
+          fi
+          dpkg-query -W -f='${Package}\t${Version}\n' | sort > browser-review/diagnostic-paired/installed-packages.tsv
+          echo 'BOOTSTRAP_OK'
+
       - name: Paired WebKit diagnostic replays, never acceptance
         shell: bash
         run: |
@@ -56,9 +94,8 @@ jobs:
             fi
           }
           trap restore_selector EXIT
-          # Actual main run 51586194297, artifact 17768826118. Select the
-          # same case from the ordinary matrix; not a new acceptance limit.
-          printf '%s\n' '{"profile":"safari","projection":"globe","name":"France–Paris","zoom":5}' > browser-review/mainline-failure.json
+          # The first and second actual main failures used the same
+          # retained generation but different exact ordinary matrix cases.
           if ! curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then
             node scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &
             for i in $(seq 1 20); do
@@ -71,17 +108,25 @@ jobs:
           if test -d browser-review/diagnostic-replay; then
             mv browser-review/diagnostic-replay browser-review/diagnostic-paired/automatic-primary-failure
           fi
-          for mode in cold transition prefix; do
-            for peer in 0 1; do
-              rc=0
-              ATLAS_MAINLINE_PEER_WITNESS="$peer" timeout --kill-after=5s 180s node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay="$mode" > "browser-review/diagnostic-paired/${mode}-peer-${peer}.log" 2>&1 || rc=$?
-              printf '%s\t%s\t%s\n' "$mode" "$peer" "$rc" >> browser-review/diagnostic-paired/status.tsv
-              if test -d "browser-review/diagnostic-replay/$mode"; then
-                mv "browser-review/diagnostic-replay/$mode" "browser-review/diagnostic-paired/${mode}-peer-${peer}"
-              fi
+          for case_id in paris beijing; do
+            case "$case_id" in
+              paris) printf '%s\n' '{"profile":"safari","projection":"globe","name":"France–Paris","zoom":5}' > browser-review/mainline-failure.json ;;
+              beijing) printf '%s\n' '{"profile":"safari","projection":"globe","name":"China–Beijing","zoom":6}' > browser-review/mainline-failure.json ;;
+            esac
+            cp browser-review/mainline-failure.json "browser-review/diagnostic-paired/$case_id-selector.json"
+            for mode in cold transition prefix; do
+              for peer in 0 1; do
+                rc=0
+                label="$case_id-$mode-peer-$peer"
+                ATLAS_MAINLINE_PEER_WITNESS="$peer" timeout --kill-after=5s 180s node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay="$mode" > "browser-review/diagnostic-paired/$label.log" 2>&1 || rc=$?
+                printf '%s\t%s\t%s\t%s\n' "$case_id" "$mode" "$peer" "$rc" >> browser-review/diagnostic-paired/status.tsv
+                if test -d "browser-review/diagnostic-replay/$mode"; then
+                  mv "browser-review/diagnostic-replay/$mode" "browser-review/diagnostic-paired/$label"
+                fi
+              done
             done
           done
-          test "$(wc -l < browser-review/diagnostic-paired/status.tsv)" -eq 6
+          test "$(wc -l < browser-review/diagnostic-paired/status.tsv)" -eq 12
       - name: Preserve diagnostic receipts only
         if: always()
         uses: actions/upload-artifact@v4
