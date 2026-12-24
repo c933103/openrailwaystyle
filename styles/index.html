@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-flat-entry="staged">
+<html lang="en" data-flat-entry="staged" data-atlas-reference-worker="1">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -34,7 +34,33 @@
   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
-  <link rel="preload" as="fetch" crossorigin="anonymous" href="world.style.json?v=20261220-single-touch-pan">
+  <link rel="modulepreload" href="app.mjs?v=20261224-continuous-station-tiers">
+  <script id="startup-style" data-style-url="world.style.json?v=20261224-continuous-station-tiers">
+    // WebKit can fetch a preload again when the entry calls fetch. Give
+    // the entry this exact response, including a failure it may need to retry.
+    (() => {
+      if (!window.fetch || !window.AbortController) return;
+      const tag = document.getElementById('startup-style');
+      const url = new URL(tag.dataset.styleUrl, document.baseURI);
+      if (url.origin !== location.origin) return;
+      const controller = new AbortController();
+      const request = Promise.resolve().then(() => fetch(url, {signal: controller.signal}));
+      request.catch(() => {}); // A rejection may precede the entry module.
+      const expiry = setTimeout(() => {
+        delete tag.takeStyle;
+        controller.abort();
+      }, 20000);
+      tag.takeStyle = (href, deadline) => {
+        delete tag.takeStyle;
+        clearTimeout(expiry);
+        if (url.href !== href) { controller.abort(); return; }
+        deadline.addEventListener('abort', () => controller.abort(deadline.reason), {once: true});
+        return {request, signal: controller.signal};
+      };
+    })();
+  </script>
+  <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
+  <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261224-continuous-station-tiers">
   <script id="startup-renderer-preload">
     // Only preload MapLibre for the legacy entry. The normal entry waits for
     // renderer selection so WebGL-disabled browsers never download it.
@@ -44,7 +70,7 @@
       }));
     }
   </script>
-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261220-single-touch-pan">
+  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261224-continuous-station-tiers">
   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
        TLS/connection setup overlaps the library and style downloads instead
        of starting only when MapLibre first requests TileJSON or glyphs.
@@ -52,9 +78,9 @@
   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
-  <link href="vendor/flat-controls.css?v=20261220-single-touch-pan" rel="stylesheet">
+  <link href="vendor/flat-controls.css?v=20261224-continuous-station-tiers" rel="stylesheet">
   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
-  <link href="app.css?v=20261220-single-touch-pan" rel="stylesheet">
+  <link href="app.css?v=20261224-continuous-station-tiers" rel="stylesheet">
 </head>
 <body>
   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
@@ -298,18 +324,34 @@
     <p><a href="https://github.com/c933103/openrailwaystyle">Source code & report a problem ↗</a></p>
   </dialog>
   <noscript><div class="no-script">Enable JavaScript to use the interactive railway map.</div></noscript>
-  <script>
-    // Report app.mjs failing to download or start instead of leaving the
-    // loading message in place. app.mjs sets appStarted once it runs and then
-    // loads the map libraries itself.
-    addEventListener('error', event => {
-      if (document.body.dataset.appStarted || !(event instanceof ErrorEvent || event.target instanceof HTMLScriptElement)) return;
-      const status = document.getElementById('map-status');
-      status.classList.add('error');
-      status.textContent = 'The map could not load. Check your connection and reload the page.';
-    }, true);
+  <script id="startup-load-status">
+    // A stalled modulepreload may never fire an error. The entry is still
+    // allowed to start if it arrives after the warning.
+    {
+      const status = document.getElementById('map-status'), loading = status.textContent;
+      const message = 'The map could not load. Check your connection and reload the page.';
+      const report = () => {
+        if (document.body.dataset.appStarted) return;
+        status.classList.add('error');
+        status.textContent = message;
+      };
+      const failed = event => {
+        if (event instanceof ErrorEvent || event.target instanceof HTMLScriptElement) report();
+      };
+      const timer = setTimeout(report, 20000);
+      addEventListener('error', failed, true);
+      addEventListener('DOMContentLoaded', () => {
+        clearTimeout(timer);
+        removeEventListener('error', failed, true);
+        if (!document.body.dataset.appStarted) report();
+        else if (status.textContent === message) {
+          status.classList.remove('error');
+          status.textContent = loading;
+        }
+      }, {once:true});
+    }
   </script>
   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
-  <script type="module" src="app.mjs?v=20261220-single-touch-pan"></script>
+  <script type="module" src="app.mjs?v=20261224-continuous-station-tiers"></script>
 </body>
 </html>

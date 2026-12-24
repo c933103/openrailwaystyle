@@ -261,3 +261,25 @@ test('a short fetch budget cannot be extended by the first-party retry delay',as
  await assert.rejects(reader.manifest(),error=>error.name==='TimeoutError');
  assert.equal(requests,1,'no request is started after the original deadline');
 });
+
+test('a stalled reference body expires and cannot replace verified metadata or count late bytes',async t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const f=fixture();
+ let release,first;
+ const reader=createReferenceReader({root:'https://atlas.invalid/',timeout:100,fetcher:async(url,{signal})=>{
+  if(first)return f.fetcher(url);
+  first=signal;
+  return {ok:true,status:200,headers:new Headers(),arrayBuffer:()=>new Promise(resolve=>{release=resolve;})};
+ }});
+ const stalled=assert.rejects(reader.manifest(),{name:'TimeoutError'});
+ await new Promise(setImmediate);
+ t.mock.timers.tick(100);
+ await stalled;
+ assert.equal(first.aborted,true);
+ assert.equal((await reader.manifest()).generation,f.generation);
+ const stats=reader.statistics();
+ release(new Uint8Array([1,2,3]).buffer);
+ await new Promise(setImmediate);
+ assert.equal((await reader.manifest()).generation,f.generation);
+ assert.deepEqual(reader.statistics(),stats);
+});

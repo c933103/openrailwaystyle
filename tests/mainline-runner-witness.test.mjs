@@ -36,6 +36,53 @@ test('both evidence histories are bounded and discard by identity',()=>{
  const s=witness.snapshot();assert.equal(s.droppedPending,1);assert.equal(s.droppedEvents,1);
  assert.deepEqual(s.pending.map(x=>x.asset),['b','c']);assert.deepEqual(s.events.map(x=>x.asset),['b','c']);
 });
+
+const pageMessage=(page,value)=>page.emit('console',{text:()=> 'ATLAS_MAINLINE_PAGE_V1 '+JSON.stringify(value)});
+test('page-side stages survive independently when browser evaluation and HTTP are no longer available',()=>{
+ const {witness,page,set}=harness(),req=request('data/mainline-reference/generations/a/6/32/21.pbf.gz');
+ pageMessage(page,{kind:'installed',seq:1,ms:10});
+ pageMessage(page,{kind:'tile-start',seq:2,ms:11,id:1,key:'6/32/21'});
+ page.emit('request',req);page.emit('response',{request:()=>req,status:()=>200});page.emit('requestfinished',req);
+ pageMessage(page,{kind:'decode-start',seq:3,ms:32,id:2,bytes:32768});
+ pageMessage(page,{kind:'heartbeat',seq:4,ms:1000,renderCount:7,sourceCount:8});
+ set(32000);
+ // Deliberately no page evaluation/close; the observer owns the receipt.
+ const s=witness.snapshot();
+ assert.deepEqual(s.pending,[]);
+ assert.deepEqual(s.pageProgress.pending.map(x=>[x.kind,x.id,x.elapsedMs]),[['tile-start',1,31900],['decode-start',2,31900]]);
+ assert.equal(s.pageProgress.latestHeartbeat.renderCount,7);
+});
+test('distinguishes completed decode from render/GPU/pixel stage stalls and preserves heartbeat independently',()=>{
+ const {witness,page}=harness(4);
+ const stages=['installed','tile-start','decode-start','decode-end','tile-end','render-wait-start',
+  'render-wait-end','gpu-finish-start','gpu-finish-end','pixel-scan-start'];
+ stages.forEach((kind,i)=>pageMessage(page,{kind,seq:i+1,ms:i,id:kind.startsWith('decode')?2:1,bytes:33}));
+ for(let i=11;i<111;i++)pageMessage(page,{kind:'heartbeat',seq:i,ms:i,renderCount:2,sourceCount:3});
+ const s=witness.snapshot().pageProgress;
+ assert.equal(s.latestHeartbeat.seq,110);assert.equal(s.pending.length,0);
+ assert.deepEqual(s.events.map(x=>x.kind),['render-wait-end','gpu-finish-start','gpu-finish-end','pixel-scan-start']);
+ assert.equal(s.droppedEvents,6);
+});
+test('page evidence rejects malformed/out-of-range signals and strips unapproved values',()=>{
+ const {witness,page}=harness();
+ page.emit('console',{text:()=> 'ATLAS_MAINLINE_PAGE_V1 {'});
+ pageMessage(page,{kind:'tile-start',seq:1,ms:1,id:1,key:'https://example.invalid/private?secret=1'});
+ pageMessage(page,{kind:'tile-start',seq:1,ms:1,id:1,key:'6/64/0'});
+ pageMessage(page,{kind:'decode-start',seq:1,ms:1,id:1,bytes:9000000});
+ pageMessage(page,{kind:'tile-start',seq:1,ms:1,id:1,key:'6/32/1',url:'secret'});
+ pageMessage(page,{kind:'tile-end',seq:1,ms:2,id:1,bytes:12}); // duplicate sequence
+ pageMessage(page,{kind:'tile-error',seq:2,ms:2,id:1,error:'secret'});
+ const p=witness.snapshot().pageProgress;
+ assert.equal(p.lastSequence,2);assert.deepEqual(p.pending,[]);assert.equal(p.events.length,2);
+ assert.ok(!JSON.stringify(p).includes('secret'));
+});
+test('bounded pending records never conceal their own eviction',()=>{
+ const {witness,page}=harness(2);
+ for(let i=1;i<=3;i++)pageMessage(page,{kind:'tile-start',seq:i,ms:i,id:i,key:'6/1/1'});
+ const p=witness.snapshot().pageProgress;
+ assert.equal(p.droppedPending,1);assert.equal(p.droppedEvents,1);
+ assert.deepEqual(p.pending.map(x=>x.id),[2,3]);
+});
 test('worker-route liveness survives eviction from the tile timeline',()=>{
  const {witness,page,set}=harness(2);
  const pending=witness.workerBegin();set(103);

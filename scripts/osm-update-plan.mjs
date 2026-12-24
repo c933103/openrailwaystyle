@@ -143,14 +143,98 @@ export async function latestRun(repo, token, workflow, {counts = () => true, fet
   return run && {started: run.run_started_at || run.created_at, sha: run.head_sha};
 }
 
-// Whether any of `paths` differs between the commit a dataset last ran on and
-// the current one. The old commit is fetched alone when the checkout lacks it.
-export function builderChanged(sha, head, paths, git = (...args) => execFileSync('git', args, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 2_000_000})) {
+// These shared modules also import browser helpers. The snapshot builders
+// use their colour palette, bundle format and selection rules. The browser's
+// cache key on the helper import cannot affect those outputs.
+const browserImports = new Map([
+  ['styles/bathymetry.mjs', "import {waitForViewport} from './viewport-settle.mjs?v="],
+  ['styles/tile-bundles.mjs', "import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v="],
+  ['styles/power-facilities.mjs', "import {withAssetDeadline} from './asset-request.mjs?v="],
+]);
+
+// Compare the entire blob. Only an exact leading import following optional
+// line comments may lose its version. A string literal, other code or an
+// unfamiliar format must never hide a change to a builder.
+function withoutBrowserVersion(git, ref, path, prefix) {
+  if (!git('ls-tree', ref, '--', path).startsWith('100644 blob ')) return;
+  const source = git('cat-file', 'blob', ref + ':' + path);
+  if (/[\0\uFFFD\r\u2028\u2029]/.test(source)) return;
+  const lines = source.split('\n');
+  const first = lines.findIndex(line => !line.startsWith('//'));
+  const declaration = lines[first];
+  if (!declaration?.startsWith(prefix) || !/^[\w.-]+';$/.test(declaration.slice(prefix.length))) return;
+  lines[first] = prefix;
+  return lines.join('\n');
+}
+
+const runGit = (...args) => execFileSync('git', args, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 2_000_000});
+
+// The old commit is fetched alone when the checkout lacks it.
+function builderDelta(sha, head, paths, git = runGit) {
   if (!/^[a-f0-9]{40}$/.test(sha || '') || !/^[a-f0-9]{40}$/.test(head || '')) throw new Error('Invalid commit');
-  if (sha === head) return false;
+  if (sha === head || !paths.length) return 'none';
   try { git('cat-file', '-e', sha + '^{commit}'); }
   catch { git('fetch', '--depth=1', 'origin', sha); }
-  return git('diff', '--name-only', sha, head, '--', ...paths).trim() !== '';
+  const changed = git('diff', '--no-renames', '--name-only', sha, head, '--', ...paths).trim();
+  if (!changed) return 'none';
+  for (const path of changed.split('\n')) {
+    const prefix = browserImports.get(path);
+    if (!prefix) return 'builder';
+    const old = withoutBrowserVersion(git, sha, path, prefix);
+    if (old === undefined || old !== withoutBrowserVersion(git, head, path, prefix)) return 'builder';
+  }
+  return 'browser';
+}
+
+export function builderChanged(sha, head, paths, git) {
+  return builderDelta(sha, head, paths, git) === 'builder';
+}
+
+function currentCycle(now, last) {
+  // The scheduler runs every six hours from 03:23 UTC.
+  const period = 6 * 60 * 60 * 1000;
+  const anchor = Date.UTC(1970, 0, 1, 3, 23);
+  const boundary = now.getTime() - (now.getTime() - anchor) % period;
+  return last >= boundary && last <= now.getTime();
+}
+
+// Keep the every-run group together. A railway-ways download can change
+// the inputs to branch lines and service routes.
+export function canSkipVersionPush({now, runs, lastRuns, rebuilt, event, head}, git) {
+  if (rebuilt.length || !runs.length || !event || event.after !== head ||
+      !/^[a-f0-9]{40}$/.test(event.before) || /^0+$/.test(event.before)) return false;
+  for (const {id} of runs) {
+    const last = Date.parse(lastRuns[id]?.started);
+    if (!OSM_UPDATES.find(entry => entry.id === id)?.due.every ||
+        !currentCycle(now, last)) return false;
+  }
+  try {
+    return builderDelta(event.before, head, OSM_UPDATE_PATHS, git) === 'browser';
+  } catch {
+    // A force push may leave its old tip unavailable. This optional check
+    // never substitutes for the required comparisons with successful runs.
+    return false;
+  }
+}
+
+// A previous push may have left a weekly or monthly builder change
+// unpublished. Keep that retry, including its inputs, even if this push
+// only changed browser versions. Any missed schedule keeps the full plan.
+export function versionPushRuns(plan, git) {
+  const {now, runs, lastRuns, rebuilt} = plan;
+  const retries = runs.filter(({id}) => {
+    if (!rebuilt.includes(id)) return false;
+    const due = OSM_UPDATES.find(entry => entry.id === id)?.due;
+    if (!due || due.every) return false;
+    const last = Date.parse(lastRuns[id]?.started);
+    return currentCycle(now, last) && last >= lastDueTime(due, now).getTime();
+  });
+  const rest = {
+    ...plan,
+    runs: runs.filter(run => !retries.includes(run)),
+    rebuilt: rebuilt.filter(id => !retries.some(run => run.id === id)),
+  };
+  return canSkipVersionPush(rest, git) ? retries : runs;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -164,7 +248,17 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     lastRuns[entry.id] = await latestRun(repo, token, entry.workflow, entry.counts ? {counts: entry.counts} : {});
     if (lastRuns[entry.id] && builderChanged(lastRuns[entry.id].sha, head, entry.paths)) rebuilt.push(entry.id);
   }
-  const runs = dueUpdates(new Date(), lastRuns, {only, rebuilt, sources});
+  const now = new Date();
+  let runs = dueUpdates(now, lastRuns, {only, rebuilt, sources});
+  if (only === 'due' && process.env.GITHUB_EVENT_NAME === 'push' && process.env.GITHUB_EVENT_PATH) {
+    // An unavailable push payload leaves the normal catch-up plan intact.
+    const event = await readFile(process.env.GITHUB_EVENT_PATH, 'utf8').then(JSON.parse).catch(() => null);
+    const kept = versionPushRuns({now, runs, lastRuns, rebuilt, event, head});
+    if (kept.length < runs.length) {
+      console.log('Only browser import versions changed. Skipping datasets already current for this cycle.');
+      runs = kept;
+    }
+  }
   for (const entry of OSM_UPDATES) {
     if (entry.pilot && only !== entry.id) continue;
     if (skipAutomaticOverpass(entry.id, only, sources)) {

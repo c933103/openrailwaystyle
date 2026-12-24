@@ -38,6 +38,45 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
  let workerStarted=0,workerSettled=0,workerFailed=0,workerDropped=0;
  const localWorkers=new Map(),seenWorkers=new WeakSet();
  let workersSpawned=0,workersClosed=0,workersDropped=0;
+ const pageEvents=[],pagePending=new Map();let latestHeartbeat=null,pageDropped=0,pagePendingDropped=0,lastPageSequence=0;
+ const pageKinds=new Set(['installed','tile-start','tile-end','tile-error','decode-start','decode-end','decode-error',
+  'camera-set','render-wait-start','render-wait-end','gpu-finish-start','gpu-finish-end','pixel-scan-start','pixel-scan-end',
+  'context-lost','context-restored','heartbeat']);
+ const prefix='ATLAS_MAINLINE_PAGE_V1 ';
+ const safeNumber=value=>Number.isSafeInteger(value)&&value>=0;
+ const acceptPage=message=>{
+  // Accept only the tiny test-owned vocabulary and allowlisted values.
+  const line=message.text();
+  if(!line.startsWith(prefix)||line.length>512)return;
+  let value;try{value=JSON.parse(line.slice(prefix.length))}catch{return}
+  if(!value||!pageKinds.has(value.kind)||!safeNumber(value.seq)||value.seq<=lastPageSequence||!safeNumber(value.ms))return;
+  const {kind,seq,ms}=value,event={kind,seq,ms,at:now()};
+  const pair=/^(tile|decode)-(start|end|error)$/.exec(kind);
+  if(pair){
+   if(!safeNumber(value.id)||value.id===0)return;
+   event.id=value.id;
+   if(value.key!==undefined){
+    if(typeof value.key!=='string'||! /^(0|[1-6])\/(0|[1-9]\d*)\/(0|[1-9]\d*)$/.test(value.key))return;
+    const [z,x,y]=value.key.split('/').map(Number);
+    if(x>=2**z||y>=2**z)return;
+    event.key=value.key;
+   }
+   if(value.bytes!==undefined){if(!safeNumber(value.bytes)||value.bytes>8*1024**2)return;event.bytes=value.bytes}
+   const key=pair[1]+':'+value.id;
+   if(pair[2]==='start'){
+    if(pagePending.size===max){pagePending.delete(pagePending.keys().next().value);pagePendingDropped++}
+    pagePending.set(key,event);
+   }else pagePending.delete(key);
+  }
+  if(kind==='heartbeat'){
+   if(!safeNumber(value.renderCount)||!safeNumber(value.sourceCount))return;
+   event.renderCount=value.renderCount;event.sourceCount=value.sourceCount;latestHeartbeat=event;
+  }else{
+   if(pageEvents.length===max){pageEvents.shift();pageDropped++}
+   pageEvents.push(event);
+  }
+  lastPageSequence=seq;
+ };
  // Observer-only Playwright lifecycle events; do not evaluate a stuck worker,
  // retain external URLs, or infer execution from an intercepted response.
  const observeWorker=worker=>{
@@ -89,6 +128,7 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
    page.on('response',response);
    page.on('requestfinished',r=>finish(r,'asset-finished'));
    page.on('requestfailed',r=>finish(r,'asset-failed'));
+   page.on('console',acceptPage);
    page.on('crash',()=>append('page-crashed'));
    page.on('close',()=>append('page-closed'));
    browser.on('disconnected',()=>append('browser-disconnected'));
@@ -107,6 +147,8 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
     live:[...localWorkers].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}),
    ...(workerStarted?{workerRoutes:{started:workerStarted,settled:workerSettled,failed:workerFailed,dropped:workerDropped,
     pending:[...workers].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}),
-   pending:[...inFlight.values()].map(({id,asset,at})=>({id,asset,elapsedMs:Math.max(0,now()-at)}))}}
+   pending:[...inFlight.values()].map(({id,asset,at})=>({id,asset,elapsedMs:Math.max(0,now()-at)})),
+   ...(lastPageSequence?{pageProgress:{lastSequence:lastPageSequence,droppedEvents:pageDropped,droppedPending:pagePendingDropped,
+    latestHeartbeat,events:[...pageEvents],pending:[...pagePending.values()].map(event=>({...event,elapsedMs:Math.max(0,now()-event.at)}))}}:{})}}
  };
 }

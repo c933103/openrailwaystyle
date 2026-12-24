@@ -3,6 +3,7 @@ export {createBasemapSourceFactory, warmInitialBasemapArchive} from './basemap-r
 export {createGlyphFallback, emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {waitForViewport} from './viewport-settle.mjs';
 import {createRequestPool} from './request-pool.mjs';
+export {createStationTileReader} from './station-tiles.mjs';
 import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs';
 export {createMetadataRetries} from './provider-retry.mjs';
 import {railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
@@ -453,8 +454,18 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   // A station tile with its names in `lang`: the provider's tile in its
   // own names, merged with the translations any station still lacks.
   async function stationTile(url, lang, signal = new AbortController().signal, found) {
-    const [address, fragment = ''] = url.split('#');
-    const coordinates = tileCoordinates(address), target = Number(new URLSearchParams(fragment).get('underzoom'));
+    let [address, fragment = ''] = url.split('#');
+    const tiered = new URLSearchParams(fragment).get('stationtiers')==='1';
+    const coordinates = tileCoordinates(address);
+    const medium = tiered && coordinates && coordinates.z<8;
+    if(medium){
+      const physical=new URL(address);
+      if(physical.origin!==new URL(ORM).origin || !/^\/standard_railway_text_stations\/\d+\/\d+\/\d+(?:\.pbf)?$/.test(physical.pathname) || coordinates.z<6)
+        throw new Error('Invalid tiered station tile');
+      physical.pathname=physical.pathname.replace('/standard_railway_text_stations/','/standard_railway_text_stations_med/');
+      address=physical.href;
+    }
+    const target = medium ? 7 : Number(new URLSearchParams(fragment).get('underzoom'));
     const underzoom = coordinates && Number.isInteger(target) && target > coordinates.z ? target : 0;
     url = address;
     // The public station XYZ response is now composite. Only the logical
@@ -494,10 +505,21 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       const byId=new Map(stationFeatures(translated).map(f=>[String(f.properties.id ?? f.id),f.properties]));
       for(const f of stationFeatures(primary)) mergeStationTranslation(f.properties,byId.get(String(f.properties.id ?? f.id)),candidate);
     }
-    try { return writeLabels(primary,lang,found,sourceLayer); }
+    // Rename ONLY the normalized medium station layer, after localization and
+    // geometry processing against its real physical source. Other layers never
+    // become station labels. Keep full typed ID, extent and geometry unchanged.
+    const normalize = tile => {
+      if(!medium)return tile;
+      const layer=tile.layers.standard_railway_text_stations_med;
+      const name='standard_railway_text_stations';
+      return {layers:layer?{[name]:{...layer,name}}:{}};
+    };
+    try { return writeLabels(normalize(primary),lang,found,medium?'standard_railway_text_stations':sourceLayer); }
     catch (error) {
       console.error('Station labels unavailable:', error?.message || String(error));
-      return primaryData.slice(0);
+      if(!medium)return primaryData.slice(0);
+      const result=encode(normalize(readTile(primaryData,[sourceLayer])));
+      return result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength);
     }
   }
   maplibregl.addProtocol('atlasstation',async (params,controller)=>{
@@ -510,7 +532,9 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       // their zoom-N children, for providers that return nothing there.
       const [address, fragment = ''] = url.split('#');
       const data = await get(address,signal,true), {underzoom, ...ranges} = zoomOverrides(fragment);
-      return {data:{...data,...ranges,tiles:data.tiles.map(t=>`atlasstation://${lang}/${t}${underzoom ? `#underzoom=${underzoom}` : ''}`)}};
+      const tiered = new URLSearchParams(fragment).get('stationtiers')==='1';
+      const suffix = tiered ? '#stationtiers=1' : underzoom ? `#underzoom=${underzoom}` : '';
+      return {data:{...data,...ranges,tiles:data.tiles.map(t=>`atlasstation://${lang}/${t}${suffix}`)}};
     }
     const found = new Set();
     return {data:await withGlyphs(await stationTile(url,lang,controller.signal,found),found,controller.signal)};
