@@ -1,0 +1,253 @@
+{
+  "kind": "firefox",
+  "version": "157.0",
+  "raw": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+    "iterations": 30,
+    "durations": {
+      "stock": [
+        37,
+        29,
+        39,
+        23,
+        15,
+        21,
+        29,
+        18,
+        13,
+        25,
+        29,
+        12,
+        14,
+        20,
+        18,
+        16,
+        15,
+        18,
+        21,
+        17,
+        19,
+        29,
+        49,
+        18,
+        18,
+        31,
+        22,
+        27,
+        33,
+        30
+      ],
+      "isolated": [
+        92,
+        87,
+        123,
+        116,
+        61,
+        78,
+        57,
+        59,
+        45,
+        45,
+        57,
+        68,
+        58,
+        68,
+        70,
+        48,
+        60,
+        47,
+        57,
+        71,
+        35,
+        38,
+        46,
+        43,
+        114,
+        109,
+        100,
+        81,
+        66,
+        146
+      ],
+      "pool": [
+        119,
+        39,
+        17,
+        17,
+        11,
+        9,
+        8,
+        21,
+        15,
+        15,
+        19,
+        24,
+        21,
+        26,
+        18,
+        10,
+        10,
+        9,
+        9,
+        17,
+        10,
+        14,
+        16,
+        18,
+        15,
+        24,
+        23,
+        24,
+        19,
+        15
+      ]
+    },
+    "byteEqual": 180,
+    "negatives": [
+      {
+        "kind": "stock",
+        "type": "cap",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "stock",
+        "type": "crc",
+        "rejected": true,
+        "name": "TypeError"
+      },
+      {
+        "kind": "stock",
+        "type": "truncated",
+        "rejected": true,
+        "name": "TypeError"
+      },
+      {
+        "kind": "isolated",
+        "type": "cap",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "isolated",
+        "type": "crc",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "isolated",
+        "type": "truncated",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "pool",
+        "type": "cap",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "pool",
+        "type": "crc",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "pool",
+        "type": "truncated",
+        "rejected": true,
+        "name": "Error"
+      }
+    ],
+    "hang": {
+      "rejected": true,
+      "elapsed": 257,
+      "heartbeats": 23
+    },
+    "pooled": {
+      "stalled": "TimeoutError",
+      "peer": true,
+      "elapsed": 264,
+      "before": {
+        "created": 4,
+        "terminated": 3,
+        "completed": 60,
+        "peakActive": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "after": {
+        "created": 5,
+        "terminated": 4,
+        "completed": 61,
+        "peakActive": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "returnExact": true,
+      "recovered": {
+        "created": 6,
+        "terminated": 4,
+        "completed": 62,
+        "peakActive": 2,
+        "active": 0,
+        "queued": 0
+      }
+    },
+    "cancellation": {
+      "full": "Reference decode queue full",
+      "queuedResult": "AbortError",
+      "stuckResult": "TimeoutError",
+      "statistics": {
+        "created": 1,
+        "terminated": 1,
+        "completed": 0,
+        "peakActive": 1,
+        "active": 0,
+        "queued": 0
+      }
+    },
+    "results": [
+      {
+        "kind": "stock",
+        "first": "unsettled",
+        "retry": "unsettled",
+        "calls": 1,
+        "requests": 3,
+        "statistics": {
+          "assetRequests": 3,
+          "assetBytes": 1036416,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        }
+      },
+      {
+        "kind": "bounded",
+        "first": "TimeoutError",
+        "retry": "exact",
+        "calls": 2,
+        "requests": 4,
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1886948,
+          "decodedTileBytes": 2919388,
+          "cachedTileBytes": 2919388
+        }
+      }
+    ],
+    "heartbeat": {
+      "beat": 665,
+      "maxGap": 61
+    },
+    "pool": {
+      "created": 6,
+      "terminated": 4,
+      "completed": 63,
+      "peakActive": 2,
+      "active": 0,
+      "queued": 0
+    }
+  },
+  "requests": 229,
+  "blocked": []
+}

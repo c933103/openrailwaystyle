@@ -1,0 +1,48 @@
+{
+  "engineName": "chromium",
+  "version": "159.0.8154.112",
+  "maplibreSha256": "3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186",
+  "results": [
+    {
+      "projection": "mercator",
+      "mode": "stock",
+      "unavailable": "Error: page.evaluate: Error: Style is not done loading.\n    at ki._checkLoaded (http://127.0.0.1:33665/maplibre.js:323:277515)\n    at ki.setProjection (http://127.0.0.1:33665/maplibre.js:323:293103)\n    at ds.setProjection (http://127.0.0.1:33665/maplibre.js:323:499250)\n    at eval (eval at evaluate (:370:30), <anonymous>:15:85)\n    at async <anonymous>:396:30"
+    },
+    {
+      "projection": "mercator",
+      "mode": "pool",
+      "unavailable": "Error: page.evaluate: Error: Style is not done loading.\n    at ki._checkLoaded (http://127.0.0.1:33665/maplibre.js:323:277515)\n    at ki.setProjection (http://127.0.0.1:33665/maplibre.js:323:293103)\n    at ds.setProjection (http://127.0.0.1:33665/maplibre.js:323:499250)\n    at eval (eval at evaluate (:370:30), <anonymous>:15:85)\n    at async <anonymous>:396:30"
+    },
+    {
+      "projection": "mercator",
+      "mode": "stock-hang",
+      "unavailable": "Error: page.evaluate: Error: Style is not done loading.\n    at ki._checkLoaded (http://127.0.0.1:33665/maplibre.js:323:277515)\n    at ki.setProjection (http://127.0.0.1:33665/maplibre.js:323:293103)\n    at ds.setProjection (http://127.0.0.1:33665/maplibre.js:323:499250)\n    at eval (eval at evaluate (:370:30), <anonymous>:15:85)\n    at async <anonymous>:396:30"
+    },
+    {
+      "projection": "mercator",
+      "mode": "pool-hang",
+      "unavailable": "Error: page.evaluate: Error: Style is not done loading.\n    at ki._checkLoaded (http://127.0.0.1:33665/maplibre.js:323:277515)\n    at ki.setProjection (http://127.0.0.1:33665/maplibre.js:323:293103)\n    at ds.setProjection (http://127.0.0.1:33665/maplibre.js:323:499250)\n    at eval (eval at evaluate (:370:30), <anonymous>:15:85)\n    at async <anonymous>:396:30"
+    },
+    {
+      "projection": "globe",
+      "mode": "stock",
+      "unavailable": "Error: page.evaluate: Error: Style is not done loading.\n    at ki._checkLoaded (http://127.0.0.1:33665/maplibre.js:323:277515)\n    at ki.setProjection (http://127.0.0.1:33665/maplibre.js:323:293103)\n    at ds.setProjection (http://127.0.0.1:33665/maplibre.js:323:499250)\n    at eval (eval at evaluate (:370:30), <anonymous>:15:85)\n    at async <anonymous>:396:30"
+    },
+    {
+      "projection": "globe",
+      "mode": "pool",
+      "unavailable": "Error: page.evaluate: Error: Style is not done loading.\n    at ki._checkLoaded (http://127.0.0.1:33665/maplibre.js:323:277515)\n    at ki.setProjection (http://127.0.0.1:33665/maplibre.js:323:293103)\n    at ds.setProjection (http://127.0.0.1:33665/maplibre.js:323:499250)\n    at eval (eval at evaluate (:370:30), <anonymous>:15:85)\n    at async <anonymous>:396:30"
+    },
+    {
+      "projection": "globe",
+      "mode": "stock-hang",
+      "unavailable": "Error: page.evaluate: Error: Style is not done loading.\n    at ki._checkLoaded (http://127.0.0.1:33665/maplibre.js:323:277515)\n    at ki.setProjection (http://127.0.0.1:33665/maplibre.js:323:293103)\n    at ds.setProjection (http://127.0.0.1:33665/maplibre.js:323:499250)\n    at eval (eval at evaluate (:370:30), <anonymous>:15:85)\n    at async <anonymous>:396:30"
+    },
+    {
+      "projection": "globe",
+      "mode": "pool-hang",
+      "unavailable": "Error: page.evaluate: Error: Style is not done loading.\n    at ki._checkLoaded (http://127.0.0.1:33665/maplibre.js:323:277515)\n    at ki.setProjection (http://127.0.0.1:33665/maplibre.js:323:293103)\n    at ds.setProjection (http://127.0.0.1:33665/maplibre.js:323:499250)\n    at eval (eval at evaluate (:370:30), <anonymous>:15:85)\n    at async <anonymous>:396:30"
+    }
+  ],
+  "blocked": []
+}

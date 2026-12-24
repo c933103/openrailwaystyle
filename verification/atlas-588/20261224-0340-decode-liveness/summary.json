@@ -1,0 +1,1386 @@
+{
+  "scope": "local two-tile fixture, no production changes",
+  "maplibreSha256": "3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186",
+  "engines": {
+    "webkit": {
+      "version": "27.2",
+      "byteEqual": 180,
+      "negativeChecks": [
+        {
+          "kind": "stock",
+          "type": "cap",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "stock",
+          "type": "crc",
+          "rejected": true,
+          "name": "TypeError"
+        },
+        {
+          "kind": "stock",
+          "type": "truncated",
+          "rejected": true,
+          "name": "TypeError"
+        },
+        {
+          "kind": "isolated",
+          "type": "cap",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "isolated",
+          "type": "crc",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "isolated",
+          "type": "truncated",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "pool",
+          "type": "cap",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "pool",
+          "type": "crc",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "pool",
+          "type": "truncated",
+          "rejected": true,
+          "name": "Error"
+        }
+      ],
+      "metricsMs": {
+        "stock": {
+          "median": 21.0,
+          "p95": 35,
+          "max": 70
+        },
+        "isolated": {
+          "median": 40.5,
+          "p95": 72,
+          "max": 108
+        },
+        "pool": {
+          "median": 16.5,
+          "p95": 35,
+          "max": 60
+        }
+      },
+      "hang": {
+        "rejected": true,
+        "elapsed": 251,
+        "heartbeats": 21
+      },
+      "pool": {
+        "stalled": "TimeoutError",
+        "peer": true,
+        "elapsed": 254,
+        "before": {
+          "created": 4,
+          "terminated": 3,
+          "completed": 60,
+          "peakActive": 2,
+          "active": 0,
+          "queued": 0
+        },
+        "after": {
+          "created": 5,
+          "terminated": 4,
+          "completed": 61,
+          "peakActive": 2,
+          "active": 0,
+          "queued": 0
+        },
+        "returnExact": true,
+        "recovered": {
+          "created": 6,
+          "terminated": 4,
+          "completed": 62,
+          "peakActive": 2,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "cancellation": {
+        "full": "Reference decode queue full",
+        "queuedResult": "AbortError",
+        "stuckResult": "TimeoutError",
+        "statistics": {
+          "created": 1,
+          "terminated": 1,
+          "completed": 0,
+          "peakActive": 1,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "reader": [
+        {
+          "kind": "stock",
+          "first": "unsettled",
+          "retry": "unsettled",
+          "calls": 1,
+          "requests": 3,
+          "statistics": {
+            "assetRequests": 3,
+            "assetBytes": 1036416,
+            "decodedTileBytes": 0,
+            "cachedTileBytes": 0
+          }
+        },
+        {
+          "kind": "bounded",
+          "first": "TimeoutError",
+          "retry": "exact",
+          "calls": 2,
+          "requests": 4,
+          "statistics": {
+            "assetRequests": 4,
+            "assetBytes": 1886948,
+            "decodedTileBytes": 2919388,
+            "cachedTileBytes": 2919388
+          }
+        }
+      ],
+      "blocked": []
+    },
+    "chromium": {
+      "version": "159.0.8154.112",
+      "byteEqual": 180,
+      "negativeChecks": [
+        {
+          "kind": "stock",
+          "type": "cap",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "stock",
+          "type": "crc",
+          "rejected": true,
+          "name": "TypeError"
+        },
+        {
+          "kind": "stock",
+          "type": "truncated",
+          "rejected": true,
+          "name": "TypeError"
+        },
+        {
+          "kind": "isolated",
+          "type": "cap",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "isolated",
+          "type": "crc",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "isolated",
+          "type": "truncated",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "pool",
+          "type": "cap",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "pool",
+          "type": "crc",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "pool",
+          "type": "truncated",
+          "rejected": true,
+          "name": "Error"
+        }
+      ],
+      "metricsMs": {
+        "stock": {
+          "median": 13.699999999254942,
+          "p95": 40.100000001490116,
+          "max": 45.600000001490116
+        },
+        "isolated": {
+          "median": 35.400000002235174,
+          "p95": 64.29999999701977,
+          "max": 74.79999999701977
+        },
+        "pool": {
+          "median": 15.450000002980232,
+          "p95": 41.80000000447035,
+          "max": 42.5
+        }
+      },
+      "hang": {
+        "rejected": true,
+        "elapsed": 252.39999999850988,
+        "heartbeats": 26
+      },
+      "pool": {
+        "stalled": "TimeoutError",
+        "peer": true,
+        "elapsed": 278.5,
+        "before": {
+          "created": 4,
+          "terminated": 3,
+          "completed": 60,
+          "peakActive": 2,
+          "active": 0,
+          "queued": 0
+        },
+        "after": {
+          "created": 5,
+          "terminated": 4,
+          "completed": 61,
+          "peakActive": 2,
+          "active": 0,
+          "queued": 0
+        },
+        "returnExact": true,
+        "recovered": {
+          "created": 6,
+          "terminated": 4,
+          "completed": 62,
+          "peakActive": 2,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "cancellation": {
+        "full": "Reference decode queue full",
+        "queuedResult": "AbortError",
+        "stuckResult": "TimeoutError",
+        "statistics": {
+          "created": 1,
+          "terminated": 1,
+          "completed": 0,
+          "peakActive": 1,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "reader": [
+        {
+          "kind": "stock",
+          "first": "unsettled",
+          "retry": "unsettled",
+          "calls": 1,
+          "requests": 3,
+          "statistics": {
+            "assetRequests": 3,
+            "assetBytes": 1036416,
+            "decodedTileBytes": 0,
+            "cachedTileBytes": 0
+          }
+        },
+        {
+          "kind": "bounded",
+          "first": "TimeoutError",
+          "retry": "exact",
+          "calls": 2,
+          "requests": 4,
+          "statistics": {
+            "assetRequests": 4,
+            "assetBytes": 1886948,
+            "decodedTileBytes": 2919388,
+            "cachedTileBytes": 2919388
+          }
+        }
+      ],
+      "blocked": []
+    },
+    "firefox": {
+      "version": "157.0",
+      "byteEqual": 180,
+      "negativeChecks": [
+        {
+          "kind": "stock",
+          "type": "cap",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "stock",
+          "type": "crc",
+          "rejected": true,
+          "name": "TypeError"
+        },
+        {
+          "kind": "stock",
+          "type": "truncated",
+          "rejected": true,
+          "name": "TypeError"
+        },
+        {
+          "kind": "isolated",
+          "type": "cap",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "isolated",
+          "type": "crc",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "isolated",
+          "type": "truncated",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "pool",
+          "type": "cap",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "pool",
+          "type": "crc",
+          "rejected": true,
+          "name": "Error"
+        },
+        {
+          "kind": "pool",
+          "type": "truncated",
+          "rejected": true,
+          "name": "Error"
+        }
+      ],
+      "metricsMs": {
+        "stock": {
+          "median": 21.0,
+          "p95": 37,
+          "max": 49
+        },
+        "isolated": {
+          "median": 63.5,
+          "p95": 116,
+          "max": 146
+        },
+        "pool": {
+          "median": 17.0,
+          "p95": 26,
+          "max": 119
+        }
+      },
+      "hang": {
+        "rejected": true,
+        "elapsed": 257,
+        "heartbeats": 23
+      },
+      "pool": {
+        "stalled": "TimeoutError",
+        "peer": true,
+        "elapsed": 264,
+        "before": {
+          "created": 4,
+          "terminated": 3,
+          "completed": 60,
+          "peakActive": 2,
+          "active": 0,
+          "queued": 0
+        },
+        "after": {
+          "created": 5,
+          "terminated": 4,
+          "completed": 61,
+          "peakActive": 2,
+          "active": 0,
+          "queued": 0
+        },
+        "returnExact": true,
+        "recovered": {
+          "created": 6,
+          "terminated": 4,
+          "completed": 62,
+          "peakActive": 2,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "cancellation": {
+        "full": "Reference decode queue full",
+        "queuedResult": "AbortError",
+        "stuckResult": "TimeoutError",
+        "statistics": {
+          "created": 1,
+          "terminated": 1,
+          "completed": 0,
+          "peakActive": 1,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "reader": [
+        {
+          "kind": "stock",
+          "first": "unsettled",
+          "retry": "unsettled",
+          "calls": 1,
+          "requests": 3,
+          "statistics": {
+            "assetRequests": 3,
+            "assetBytes": 1036416,
+            "decodedTileBytes": 0,
+            "cachedTileBytes": 0
+          }
+        },
+        {
+          "kind": "bounded",
+          "first": "TimeoutError",
+          "retry": "exact",
+          "calls": 2,
+          "requests": 4,
+          "statistics": {
+            "assetRequests": 4,
+            "assetBytes": 1886948,
+            "decodedTileBytes": 2919388,
+            "cachedTileBytes": 2919388
+          }
+        }
+      ],
+      "blocked": []
+    }
+  },
+  "map": [
+    {
+      "projection": "mercator",
+      "mode": "stock",
+      "first": {
+        "ink": 8650,
+        "hash": "2a39076ed6b0118af3cbf38d3f377722fb41fe73485db3937ea4c8c4e1d96568",
+        "loaded": false,
+        "sourceLoaded": false,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 8668,
+        "idSha256": "65916cb22670a5776629d4c8cf7417fa158503793923306ad3bf7a0faa37f011"
+      },
+      "south": {
+        "ink": 5310,
+        "hash": "b3f8c6ce91c66eb5b6fad2ebd40c1b25b5fc6141d91a2efc217c0e6a7dcde129",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 1166,
+        "idSha256": "ab19944820c7fabdf4f1a1dd612b395097d4f526de911d139847db6b1ef05706"
+      },
+      "away": {
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 0,
+        "idSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "back": {
+        "ink": 17587,
+        "hash": "eb75eb3018649c58932c58425fb5341edcb93ffeef5a08fb485cc63cc2420db0",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 11663,
+        "idSha256": "1db8de14df33123e87fdd9c2fef5a132667e517d899ec2ab37cd378a0e3446a5"
+      },
+      "requests": [
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz"
+      ]
+    },
+    {
+      "projection": "mercator",
+      "mode": "pool",
+      "first": {
+        "ink": 17587,
+        "hash": "eb75eb3018649c58932c58425fb5341edcb93ffeef5a08fb485cc63cc2420db0",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 11663,
+        "idSha256": "1db8de14df33123e87fdd9c2fef5a132667e517d899ec2ab37cd378a0e3446a5"
+      },
+      "south": {
+        "ink": 5310,
+        "hash": "b3f8c6ce91c66eb5b6fad2ebd40c1b25b5fc6141d91a2efc217c0e6a7dcde129",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 1166,
+        "idSha256": "ab19944820c7fabdf4f1a1dd612b395097d4f526de911d139847db6b1ef05706"
+      },
+      "away": {
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 0,
+        "idSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "back": {
+        "ink": 17587,
+        "hash": "eb75eb3018649c58932c58425fb5341edcb93ffeef5a08fb485cc63cc2420db0",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 11663,
+        "idSha256": "1db8de14df33123e87fdd9c2fef5a132667e517d899ec2ab37cd378a0e3446a5"
+      },
+      "requests": [
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz"
+      ]
+    },
+    {
+      "projection": "mercator",
+      "mode": "stock-hang",
+      "first": {
+        "ink": 8650,
+        "hash": "2a39076ed6b0118af3cbf38d3f377722fb41fe73485db3937ea4c8c4e1d96568",
+        "loaded": false,
+        "sourceLoaded": false,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 8668,
+        "idSha256": "65916cb22670a5776629d4c8cf7417fa158503793923306ad3bf7a0faa37f011"
+      },
+      "south": {
+        "ink": 5310,
+        "hash": "b3f8c6ce91c66eb5b6fad2ebd40c1b25b5fc6141d91a2efc217c0e6a7dcde129",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 1166,
+        "idSha256": "ab19944820c7fabdf4f1a1dd612b395097d4f526de911d139847db6b1ef05706"
+      },
+      "away": {
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 0,
+        "idSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "back": {
+        "ink": 8650,
+        "hash": "2a39076ed6b0118af3cbf38d3f377722fb41fe73485db3937ea4c8c4e1d96568",
+        "loaded": false,
+        "sourceLoaded": false,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 8668,
+        "idSha256": "65916cb22670a5776629d4c8cf7417fa158503793923306ad3bf7a0faa37f011"
+      },
+      "requests": [
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz"
+      ]
+    },
+    {
+      "projection": "mercator",
+      "mode": "pool-hang",
+      "first": {
+        "ink": 8650,
+        "hash": "2a39076ed6b0118af3cbf38d3f377722fb41fe73485db3937ea4c8c4e1d96568",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [
+          {
+            "source": "railReference",
+            "message": "OSM reference decode timed out"
+          }
+        ],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 8668,
+        "idSha256": "65916cb22670a5776629d4c8cf7417fa158503793923306ad3bf7a0faa37f011"
+      },
+      "south": {
+        "ink": 5310,
+        "hash": "b3f8c6ce91c66eb5b6fad2ebd40c1b25b5fc6141d91a2efc217c0e6a7dcde129",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [
+          {
+            "source": "railReference",
+            "message": "OSM reference decode timed out"
+          }
+        ],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 1166,
+        "idSha256": "ab19944820c7fabdf4f1a1dd612b395097d4f526de911d139847db6b1ef05706"
+      },
+      "away": {
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [
+          {
+            "source": "railReference",
+            "message": "OSM reference decode timed out"
+          }
+        ],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 0,
+        "idSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "back": {
+        "ink": 17587,
+        "hash": "eb75eb3018649c58932c58425fb5341edcb93ffeef5a08fb485cc63cc2420db0",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [
+          {
+            "source": "railReference",
+            "message": "OSM reference decode timed out"
+          }
+        ],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 5,
+          "assetBytes": 2590141,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 11663,
+        "idSha256": "1db8de14df33123e87fdd9c2fef5a132667e517d899ec2ab37cd378a0e3446a5"
+      },
+      "requests": [
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz"
+      ]
+    },
+    {
+      "projection": "globe",
+      "mode": "stock",
+      "first": {
+        "ink": 9057,
+        "hash": "6ab057a8bd30ae34e890d961d898149fcfdea3c775eceea5b43515baf9d2fa1e",
+        "loaded": false,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 11696,
+        "idSha256": "2cf9fde851cef8107646679c244ba7c4b2d8f491a4fc6082bc626cb9b65568dd"
+      },
+      "south": {
+        "ink": 5212,
+        "hash": "451fdd338a8411187e15888a0696cd0327d251bc901d1d94bd462a595f197cd7",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 1185,
+        "idSha256": "589eb6571257553c9ad5f4b26c677c55d6df2448ef9df3bf6818b12b0814f3e5"
+      },
+      "away": {
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 0,
+        "idSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "back": {
+        "ink": 17675,
+        "hash": "f2285ca19303cb4d4afa4857b36937999a5ced7b8511d7dcce82d1d2ce90d4f2",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 11696,
+        "idSha256": "2cf9fde851cef8107646679c244ba7c4b2d8f491a4fc6082bc626cb9b65568dd"
+      },
+      "requests": [
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz"
+      ]
+    },
+    {
+      "projection": "globe",
+      "mode": "pool",
+      "first": {
+        "ink": 9057,
+        "hash": "6ab057a8bd30ae34e890d961d898149fcfdea3c775eceea5b43515baf9d2fa1e",
+        "loaded": false,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 11696,
+        "idSha256": "2cf9fde851cef8107646679c244ba7c4b2d8f491a4fc6082bc626cb9b65568dd"
+      },
+      "south": {
+        "ink": 5212,
+        "hash": "451fdd338a8411187e15888a0696cd0327d251bc901d1d94bd462a595f197cd7",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 1185,
+        "idSha256": "589eb6571257553c9ad5f4b26c677c55d6df2448ef9df3bf6818b12b0814f3e5"
+      },
+      "away": {
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 0,
+        "idSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "back": {
+        "ink": 17675,
+        "hash": "f2285ca19303cb4d4afa4857b36937999a5ced7b8511d7dcce82d1d2ce90d4f2",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 11696,
+        "idSha256": "2cf9fde851cef8107646679c244ba7c4b2d8f491a4fc6082bc626cb9b65568dd"
+      },
+      "requests": [
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz"
+      ]
+    },
+    {
+      "projection": "globe",
+      "mode": "stock-hang",
+      "first": {
+        "ink": 9057,
+        "hash": "6ab057a8bd30ae34e890d961d898149fcfdea3c775eceea5b43515baf9d2fa1e",
+        "loaded": false,
+        "sourceLoaded": false,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 8649,
+        "idSha256": "cb55a99cafbe64e86e038450c2cbf7f0270bef2718368c8c41da3c58c556ad7f"
+      },
+      "south": {
+        "ink": 5212,
+        "hash": "451fdd338a8411187e15888a0696cd0327d251bc901d1d94bd462a595f197cd7",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 1185,
+        "idSha256": "589eb6571257553c9ad5f4b26c677c55d6df2448ef9df3bf6818b12b0814f3e5"
+      },
+      "away": {
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 0,
+        "idSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "back": {
+        "ink": 9057,
+        "hash": "6ab057a8bd30ae34e890d961d898149fcfdea3c775eceea5b43515baf9d2fa1e",
+        "loaded": false,
+        "sourceLoaded": false,
+        "errors": [],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 8649,
+        "idSha256": "cb55a99cafbe64e86e038450c2cbf7f0270bef2718368c8c41da3c58c556ad7f"
+      },
+      "requests": [
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz"
+      ]
+    },
+    {
+      "projection": "globe",
+      "mode": "pool-hang",
+      "first": {
+        "ink": 9057,
+        "hash": "6ab057a8bd30ae34e890d961d898149fcfdea3c775eceea5b43515baf9d2fa1e",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [
+          {
+            "source": "railReference",
+            "message": "OSM reference decode timed out"
+          }
+        ],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 8649,
+        "idSha256": "cb55a99cafbe64e86e038450c2cbf7f0270bef2718368c8c41da3c58c556ad7f"
+      },
+      "south": {
+        "ink": 5212,
+        "hash": "451fdd338a8411187e15888a0696cd0327d251bc901d1d94bd462a595f197cd7",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [
+          {
+            "source": "railReference",
+            "message": "OSM reference decode timed out"
+          }
+        ],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 1185,
+        "idSha256": "589eb6571257553c9ad5f4b26c677c55d6df2448ef9df3bf6818b12b0814f3e5"
+      },
+      "away": {
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [
+          {
+            "source": "railReference",
+            "message": "OSM reference decode timed out"
+          }
+        ],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          }
+        ],
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1739609,
+          "decodedTileBytes": 2679845,
+          "cachedTileBytes": 2679845
+        },
+        "ids": 0,
+        "idSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "back": {
+        "ink": 17675,
+        "hash": "f2285ca19303cb4d4afa4857b36937999a5ced7b8511d7dcce82d1d2ce90d4f2",
+        "loaded": true,
+        "sourceLoaded": true,
+        "errors": [
+          {
+            "source": "railReference",
+            "message": "OSM reference decode timed out"
+          }
+        ],
+        "calls": [
+          {
+            "len": 830319,
+            "hang": false
+          },
+          {
+            "len": 850532,
+            "hang": true
+          },
+          {
+            "len": 850532,
+            "hang": false
+          }
+        ],
+        "statistics": {
+          "assetRequests": 5,
+          "assetBytes": 2590141,
+          "decodedTileBytes": 5599233,
+          "cachedTileBytes": 5599233
+        },
+        "ids": 11696,
+        "idSha256": "2cf9fde851cef8107646679c244ba7c4b2d8f491a4fc6082bc626cb9b65568dd"
+      },
+      "requests": [
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/22.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz",
+        "/data/generations/b0bbe9ea2e5243c366465d72/6/32/21.pbf.gz"
+      ]
+    }
+  ],
+  "rawMapSha256": "03ca551fad637fb6c400bac7682b353179722e7fee4e7e1c991332e8ed3fec07",
+  "rawMapArchiveSha256": "7ed7ec85b78bcd36f939ce9c4bff04f47ce11759c80554f6cf8d10341a2b21fc"
+}
