@@ -7,6 +7,7 @@ import {gzipSync} from 'node:zlib';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import {encodeBundle} from '../styles/tile-bundles.mjs';
+import {stationTileFixture} from './checks/station-tiles.mjs';
 import {launchBrowser} from './browser.mjs';
 import {rendererFixture,installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
@@ -268,4 +269,28 @@ assert.deepEqual(calls.filter(call=>call!=='bundle'),metadata,'style/language re
 assert.deepEqual(errors,[],'the full app must not throw during style replacement');
 await writeFile('browser-review/station-world-app-reloads.json',JSON.stringify({scope:'synthetic only',appResults,calls},null,2)+'\n');
 console.log('PASS: actual Atlas language, serialized/fresh style reloads and abort preserve all eight station identities');
+// Exercise the new paths in the actual application, keeping all old-layout
+// checks above, including style replacement and the service drawing order.
+const direct=stationTileFixture(index,parent),individual=[];
+const priorBundles=calls.filter(name=>name==='bundle').length;
+await page.route(new URL('index.json',root).href,route=>route.fulfill({json:direct.index}));
+await page.route(root.href+'tiles/**',route=>{
+ const key=route.request().url().slice(root.href.length);
+ individual.push(key);
+ const body=direct.tiles.get(key);
+ return body?route.fulfill({contentType:'application/gzip',body}):route.fulfill({status:404});
+});
+await page.goto(base+'?mode=infrastructure&language=en&stations=1&autoGlobe=0&relief=0&inactive=0&trackCounts=0&transport=0&destinations=0&constraints=0#7/15/15');
+await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
+await page.evaluate(async()=>{window.stationAppMap=(await import(document.querySelector('script[type="module"]').src)).map;});
+await appReady();
+assert.deepEqual(individual,[...direct.tiles.keys()].filter(path=>path.includes('/7/')),'one visible z7 tile');
+for(const zoom of [6,5,4,3,7,10]){
+ await page.evaluate(zoom=>stationAppMap.jumpTo({center:[15,15],zoom}),zoom);
+ await appReady();
+}
+assert.deepEqual(individual.slice().sort(),[...direct.tiles.keys()].sort(),'only one transfer per needed tile');
+assert.equal(calls.filter(name=>name==='bundle').length,priorBundles);
+assert.deepEqual(errors,[]);
+console.log('PASS: individual station files keep all eight station identities through z3–10 and never fetch the full bundle');
 } finally {await browser.close();await server.close();}

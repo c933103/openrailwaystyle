@@ -9,7 +9,7 @@
 // Container, gzip-compressed as a file: "ATB1", the header's byte length
 // (uint32, little-endian), a JSON header {"tiles": [[z, x, y, offset, length],
 // ...]} and the tile bytes. Identical tiles share their bytes.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-map-startup';
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-station-tiles';
 
 export const BUNDLE_FORMAT = 'atlas-tile-bundle-1';
 const MAGIC = [0x41, 0x54, 0x42, 0x31];
@@ -49,8 +49,12 @@ export function decodeBundle(data) {
   const {tiles} = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + length)));
   const body = 8 + length, result = new Map();
   for (const [z, x, y, offset, size] of tiles) {
+    if (![z, x, y, offset, size].every(value => Number.isSafeInteger(value) && value >= 0))
+      throw new Error('Invalid tile bundle entry');
     if (body + offset + size > bytes.length) throw new Error('Truncated tile bundle');
-    result.set(`${z}/${x}/${y}`, bytes.subarray(body + offset, body + offset + size));
+    const key = `${z}/${x}/${y}`;
+    if (result.has(key)) throw new Error('Duplicate tile bundle entry');
+    result.set(key, bytes.subarray(body + offset, body + offset + size));
   }
   return result;
 }
