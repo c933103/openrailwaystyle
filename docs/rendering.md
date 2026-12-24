@@ -26,12 +26,22 @@ The migration regression manifest in `tests/fixtures/style-composition-baseline.
 ## Map startup
 
 The page starts the application, style, label code, PMTiles and contours in
-parallel. The browser checks WebGL availability before requesting a renderer.
+parallel. The HTML starts one style request and hands the response to the
+entry module when their full URLs agree. This avoids a second download in
+WebKit while preserving early discovery. If the entry never claims it, the
+page abandons the read after 20 seconds. A late or differently versioned
+entry reads its own URL. The browser checks WebGL availability before
+requesting a renderer.
 When Canvas is selected it can download while the style is still arriving.
 The style has a 20-second deadline. A lost connection gets one fresh read
 within that deadline if the browser is online. HTTP errors and invalid JSON
 reach the map status immediately. Timers cover the response body and clear
 on completion. Opening the map does not require `AbortSignal.timeout`.
+
+`node scripts/check-startup-preloads-browser.mjs` checks that the style,
+labels, contours and PMTiles start before the application entry finishes.
+In Chromium and WebKit the Canvas check holds back the style response while
+the renderer downloads, then requires one request for the pinned style.
 
 If the entry module stalls for 20 seconds, the page shows a reload message
 and can still recover when the file arrives. Once the entry starts, required

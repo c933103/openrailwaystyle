@@ -34,10 +34,33 @@
   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
-  <link rel="modulepreload" href="app.mjs?v=20261224-station-tiles">
-  <link rel="preload" as="fetch" crossorigin="anonymous" href="world.style.json?v=20261224-station-tiles">
+  <link rel="modulepreload" href="app.mjs?v=20261224-style-request">
+  <script id="startup-style" data-style-url="world.style.json?v=20261224-style-request">
+    // WebKit can fetch a preload again when the entry calls fetch. Give
+    // the entry this exact response, including a failure it may need to retry.
+    (() => {
+      if (!window.fetch || !window.AbortController) return;
+      const tag = document.getElementById('startup-style');
+      const url = new URL(tag.dataset.styleUrl, document.baseURI);
+      if (url.origin !== location.origin) return;
+      const controller = new AbortController();
+      const request = Promise.resolve().then(() => fetch(url, {signal: controller.signal}));
+      request.catch(() => {}); // A rejection may precede the entry module.
+      const expiry = setTimeout(() => {
+        delete tag.takeStyle;
+        controller.abort();
+      }, 20000);
+      tag.takeStyle = (href, deadline) => {
+        delete tag.takeStyle;
+        clearTimeout(expiry);
+        if (url.href !== href) { controller.abort(); return; }
+        deadline.addEventListener('abort', () => controller.abort(deadline.reason), {once: true});
+        return {request, signal: controller.signal};
+      };
+    })();
+  </script>
   <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
-  <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261224-station-tiles">
+  <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261224-style-request">
   <script id="startup-renderer-preload">
     // Only preload MapLibre for the legacy entry. The normal entry waits for
     // renderer selection so WebGL-disabled browsers never download it.
@@ -47,7 +70,7 @@
       }));
     }
   </script>
-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261224-station-tiles">
+  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261224-style-request">
   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
        TLS/connection setup overlaps the library and style downloads instead
        of starting only when MapLibre first requests TileJSON or glyphs.
@@ -55,9 +78,9 @@
   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
-  <link href="vendor/flat-controls.css?v=20261224-station-tiles" rel="stylesheet">
+  <link href="vendor/flat-controls.css?v=20261224-style-request" rel="stylesheet">
   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
-  <link href="app.css?v=20261224-station-tiles" rel="stylesheet">
+  <link href="app.css?v=20261224-style-request" rel="stylesheet">
 </head>
 <body>
   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
@@ -329,6 +352,6 @@
     }
   </script>
   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
-  <script type="module" src="app.mjs?v=20261224-station-tiles"></script>
+  <script type="module" src="app.mjs?v=20261224-style-request"></script>
 </body>
 </html>
