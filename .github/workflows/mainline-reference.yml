@@ -234,52 +234,6 @@ jobs:
           node scripts/check-mainline-reference-browser.mjs --published
           node scripts/record-mainline-acceptance.mjs mainline-output browser-review/mainline-reference.json
           node scripts/verify-mainline-snapshot.mjs mainline-output --require-browser-acceptance
-      # Temporary, isolated #619 experiment. Non-production; never use
-      # replay receipts as ordinary acceptance evidence.
-      - name: Paired WebKit diagnostic replay with and without blank peer
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.number == 619
-        shell: bash
-        run: |
-          set -eu
-          test -f styles/data/mainline-reference/manifest.json
-          mkdir -p browser-review/diagnostic-paired
-          if test -f browser-review/mainline-failure.json; then
-            cp browser-review/mainline-failure.json browser-review/diagnostic-paired/original-failure.json
-          fi
-          restore_selector() {
-            if test -f browser-review/diagnostic-paired/original-failure.json; then
-              cp browser-review/diagnostic-paired/original-failure.json browser-review/mainline-failure.json
-            else
-              rm -f browser-review/mainline-failure.json
-            fi
-          }
-          trap restore_selector EXIT
-          # Actual main run 51586194297, artifact 17768826118. Select the
-          # same case from the ordinary matrix; not a new acceptance limit.
-          printf '%s\n' '{"profile":"safari","projection":"globe","name":"France–Paris","zoom":5}' > browser-review/mainline-failure.json
-          if ! curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then
-            node scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &
-            for i in $(seq 1 20); do
-              if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi
-              sleep 1
-            done
-          fi
-          curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null
-          # Preserve any automatic failure replays before the paired trial.
-          if test -d browser-review/diagnostic-replay; then
-            mv browser-review/diagnostic-replay browser-review/diagnostic-paired/automatic-primary-failure
-          fi
-          for mode in cold transition prefix; do
-            for peer in 0 1; do
-              rc=0
-              ATLAS_MAINLINE_PEER_WITNESS="$peer" timeout --kill-after=5s 180s node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay="$mode" > "browser-review/diagnostic-paired/${mode}-peer-${peer}.log" 2>&1 || rc=$?
-              printf '%s\t%s\t%s\n' "$mode" "$peer" "$rc" >> browser-review/diagnostic-paired/status.tsv
-              if test -d "browser-review/diagnostic-replay/$mode"; then
-                mv "browser-review/diagnostic-replay/$mode" "browser-review/diagnostic-paired/${mode}-peer-${peer}"
-              fi
-            done
-          done
-          test "$(wc -l < browser-review/diagnostic-paired/status.tsv)" -eq 6
       - name: Save source and browser acceptance diagnostics
         if: always()
         uses: actions/upload-artifact@v4
