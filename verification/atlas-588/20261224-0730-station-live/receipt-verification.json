@@ -1,0 +1,21 @@
+{
+  "archiveSHA256": "c098b571929000e6412e54c3b2d03cd20a8accd67fc5f90604674303d1cbec76",
+  "receiptSHA256": "49a0b65c0c3458c3c4c8d8b531fecd2465c6200ff7e10b8d73f15be818e1ebb3",
+  "publication": {
+    "runId": 51528163748,
+    "attempt": 1,
+    "head": "755943bc7029241c8f6f93a5caba835a5bae7a05"
+  },
+  "readback": {
+    "current": "500050d781265dc5bae8765e7f98b037055c273640edb8ec8e8ecc852f63496b",
+    "previous": "f1aa74922f1a1637f5ac4b429444dd8f9b80fa11f73b431185e19b728e5e4759",
+    "verifiedPaths": 2550,
+    "exactFile": 2549,
+    "decodedTransport": 0
+  },
+  "currentFiles": 2549,
+  "previousFiles": 2496,
+  "overlappingFiles": 2496,
+  "previousManifestSHA256": "f1aa74922f1a1637f5ac4b429444dd8f9b80fa11f73b431185e19b728e5e4759",
+  "verifiedArchiveFiles": 2551
+}
