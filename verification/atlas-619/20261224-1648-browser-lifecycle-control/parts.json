@@ -1,0 +1,41 @@
+{
+  "sha256": "93fc9a9f1599abfae7c57d66f8cc80d4bc735fe86e20f4b8f8ed56844adbac8a",
+  "size": 76708,
+  "parts": [
+    {
+      "name": "local-evidence.zip.part-00",
+      "bytes": 12000,
+      "sha256": "8746c9f409b04f367a10fc739bdffd3039726edd7cbbabbe520edd52abae5847"
+    },
+    {
+      "name": "local-evidence.zip.part-01",
+      "bytes": 12000,
+      "sha256": "e62c040f9882d71bcf1ebb9ee45da42b65678c36584a92ffe86cb7dbdde9772d"
+    },
+    {
+      "name": "local-evidence.zip.part-02",
+      "bytes": 12000,
+      "sha256": "f88b45feaa42eace41354584a3253c1565f0d7e85f5d8770e33b8e59d4c3707a"
+    },
+    {
+      "name": "local-evidence.zip.part-03",
+      "bytes": 12000,
+      "sha256": "e005173bb1d73f9f61faf79e71610b183c07c0fe43533eba48e839df4e3924bc"
+    },
+    {
+      "name": "local-evidence.zip.part-04",
+      "bytes": 12000,
+      "sha256": "5dd8e4179496516c1bde9efd052e0ef297af5f7abc3594ef2a9cb5ea17dc2410"
+    },
+    {
+      "name": "local-evidence.zip.part-05",
+      "bytes": 12000,
+      "sha256": "fe7f36d13583afd0ca0014ca1d536c59b6251796e36a110e530c9e891ed4a5c3"
+    },
+    {
+      "name": "local-evidence.zip.part-06",
+      "bytes": 4708,
+      "sha256": "0aca2e717ecba3977e95f68df62365e21e9e1cc2cd63d19e75851eda451ee445"
+    }
+  ]
+}

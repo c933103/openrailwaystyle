@@ -1,0 +1,274 @@
+{
+  "scope": "isolated exact compressed buffers and separate real GPU readback, not actual reference raster acceptance",
+  "arms": [
+    {
+      "arm": "fresh-a",
+      "profile": "safari",
+      "version": "27.2",
+      "pairs": 40,
+      "medianMs": 29.5,
+      "p95Ms": 63,
+      "peakRSSMiB": {
+        "MainThread": 112.0,
+        "WPEWebProcess": 363.1
+      },
+      "blocked": []
+    },
+    {
+      "arm": "fresh-b",
+      "profile": "safari",
+      "version": "27.2",
+      "pairs": 40,
+      "medianMs": 29.5,
+      "p95Ms": 54,
+      "peakRSSMiB": {
+        "MainThread": 112.0,
+        "WPEWebProcess": 344.9
+      },
+      "blocked": []
+    },
+    {
+      "arm": "fresh-nogl",
+      "profile": "safari",
+      "version": "27.2",
+      "pairs": 40,
+      "medianMs": 22.0,
+      "p95Ms": 33,
+      "peakRSSMiB": {
+        "MainThread": 111.9,
+        "WPEWebProcess": 326.3
+      },
+      "blocked": []
+    },
+    {
+      "arm": "predecessors-nogl",
+      "profile": "desktop",
+      "version": "159.0.8154.112",
+      "pairs": 40,
+      "medianMs": 18.349999994039536,
+      "p95Ms": 24.299999997019768,
+      "peakRSSMiB": {
+        "MainThread": 123.4,
+        "chrome-headless": 214.6,
+        "WPEWebProcess": 337.2
+      },
+      "blocked": []
+    },
+    {
+      "arm": "predecessors-nogl",
+      "profile": "android",
+      "version": "159.0.8154.112",
+      "pairs": 40,
+      "medianMs": 18.600000001490116,
+      "p95Ms": 44.79999999701977,
+      "peakRSSMiB": {
+        "MainThread": 123.4,
+        "chrome-headless": 214.6,
+        "WPEWebProcess": 337.2
+      },
+      "blocked": []
+    },
+    {
+      "arm": "predecessors-nogl",
+      "profile": "safari",
+      "version": "27.2",
+      "pairs": 40,
+      "medianMs": 20.5,
+      "p95Ms": 43,
+      "peakRSSMiB": {
+        "MainThread": 123.4,
+        "chrome-headless": 214.6,
+        "WPEWebProcess": 337.2
+      },
+      "blocked": []
+    },
+    {
+      "arm": "predecessors",
+      "profile": "desktop",
+      "version": "159.0.8154.112",
+      "pairs": 40,
+      "medianMs": 25.799999997019768,
+      "p95Ms": 58,
+      "peakRSSMiB": {
+        "MainThread": 127.2,
+        "chrome-headless": 240.1,
+        "WPEWebProcess": 330.5
+      },
+      "blocked": []
+    },
+    {
+      "arm": "predecessors",
+      "profile": "android",
+      "version": "159.0.8154.112",
+      "pairs": 40,
+      "medianMs": 26.100000008940697,
+      "p95Ms": 52.5,
+      "peakRSSMiB": {
+        "MainThread": 127.2,
+        "chrome-headless": 240.1,
+        "WPEWebProcess": 330.5
+      },
+      "blocked": []
+    },
+    {
+      "arm": "predecessors",
+      "profile": "safari",
+      "version": "27.2",
+      "pairs": 40,
+      "medianMs": 28.0,
+      "p95Ms": 45,
+      "peakRSSMiB": {
+        "MainThread": 127.2,
+        "chrome-headless": 240.1,
+        "WPEWebProcess": 330.5
+      },
+      "blocked": []
+    }
+  ],
+  "firstLifecycleFailure": {
+    "arm": "predecessors",
+    "profile": "safari",
+    "deadlinePairIndex0": 13,
+    "previousChromePairs": 80,
+    "source": "first-run/predecessors-local-lifecycle.log",
+    "peakRSSMiB": {
+      "MainThread": 121.5,
+      "chrome-headless": 242.7,
+      "WPEWebProcess": 278.7
+    },
+    "freshControlPassed": true,
+    "limitations": "no independent stage receipt in failed local sample; predecessor causality not established"
+  },
+  "allArmsSameNodeInitial": {
+    "profiles": 5,
+    "pairs": 200,
+    "allPassed": true
+  },
+  "normalSyntheticRun": {
+    "run": 51617684087,
+    "artifact": 17782725294,
+    "digest": "273d7c62f3495c115d4c28cf8992216573159a2fdbddf133de8152670f48ea5f",
+    "scope": "Synthetic renderer fixtures; no OSM completeness claim",
+    "samples": 840,
+    "appSamples": 18,
+    "timing": {
+      "medianMs": 67,
+      "p95Ms": 824
+    },
+    "providerRequests": 0,
+    "profiles": [
+      {
+        "name": "desktop",
+        "engine": "chromium",
+        "width": 800,
+        "height": 450,
+        "assetRequests": 72,
+        "assetBytes": 27329,
+        "decodedTileBytes": 21854,
+        "cachedTileBytes": 21854,
+        "observedLocalWorkers": {
+          "spawned": 1,
+          "closed": 0,
+          "dropped": 0,
+          "live": [
+            {
+              "id": 1,
+              "elapsedMs": 49593
+            }
+          ]
+        }
+      },
+      {
+        "name": "android",
+        "engine": "chromium",
+        "width": 360,
+        "height": 450,
+        "assetRequests": 72,
+        "assetBytes": 27329,
+        "decodedTileBytes": 21854,
+        "cachedTileBytes": 21854,
+        "observedLocalWorkers": {
+          "spawned": 1,
+          "closed": 0,
+          "dropped": 0,
+          "live": [
+            {
+              "id": 1,
+              "elapsedMs": 44103
+            }
+          ]
+        }
+      },
+      {
+        "name": "safari",
+        "engine": "webkit",
+        "width": 390,
+        "height": 450,
+        "assetRequests": 72,
+        "assetBytes": 27329,
+        "decodedTileBytes": 21854,
+        "cachedTileBytes": 21854,
+        "workerRoutes": {
+          "started": 2,
+          "settled": 2,
+          "failed": 0,
+          "dropped": 0,
+          "pending": []
+        },
+        "observedLocalWorkers": {
+          "spawned": 2,
+          "closed": 0,
+          "dropped": 0,
+          "live": [
+            {
+              "id": 3,
+              "elapsedMs": 41944
+            },
+            {
+              "id": 4,
+              "elapsedMs": 41941
+            }
+          ]
+        }
+      }
+    ],
+    "parisZ6Mercator": [
+      {
+        "profile": "desktop",
+        "projection": "mercator",
+        "name": "France\u2013Paris",
+        "zoom": 6,
+        "cameraZoom": 6,
+        "latencyMs": 82,
+        "ids": [
+          "way-1010"
+        ],
+        "painted": 12
+      },
+      {
+        "profile": "android",
+        "projection": "mercator",
+        "name": "France\u2013Paris",
+        "zoom": 6,
+        "cameraZoom": 6,
+        "latencyMs": 81,
+        "ids": [
+          "way-1010"
+        ],
+        "painted": 12
+      },
+      {
+        "profile": "safari",
+        "projection": "mercator",
+        "name": "France\u2013Paris",
+        "zoom": 6,
+        "cameraZoom": 6,
+        "latencyMs": 65,
+        "ids": [
+          "way-1010"
+        ],
+        "painted": 12
+      }
+    ]
+  }
+}
