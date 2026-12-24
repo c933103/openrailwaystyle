@@ -105,6 +105,25 @@ and non-file paths return 404. If a file read fails after a response starts, tha
 response is closed and the preview remains available for subsequent requests.
 Byte-range responses for archive assets remain supported.
 
+After `npm run build`, use `node scripts/serve.mjs --packaged` to test the
+startup files used by Pages. Restart the server after editing them. It bundles
+the application, removes whitespace from the style JSON and marks the HTML
+in memory. The ordinary preview keeps native modules for debugging.
+
+The site workflow runs `scripts/package-startup.mjs` after checking the
+generated style and staging search data. It copies only `app.mjs`,
+`world.style.json` and `index.html` into the site artifact. Keep the source
+version pins in sync, including the preload URLs. The worker uses the HTML
+marker to cache the bundle and the lazy imagery regions module. Unmarked
+pages still require the full native module list for offline startup.
+
+On a return visit, the service worker allows 20 seconds to read the page
+and the required files for an update. If a read stalls, the worker stops
+the outstanding requests and serves the last complete version when available.
+Initial installation and background WebGL caching each allow 60 seconds
+for downloads. An interrupted update cannot publish late responses. The
+worker tests simulate stalled headers, partial bodies and cancelled visits.
+
 ## Source layout and generated files
 
 | Path | Purpose |

@@ -306,7 +306,7 @@ for (const [initialStatus, statusCode, coordinateOnly] of [[403, 403], [503, 503
       applyRailReferenceState: () => {}, // this fixture isolates station failure presentation
       updateMapStatus, terrain3DSelected: false, deferStatusCensus: false, map: f.map, ready: true, stationWorldActive: false, clickable: [], isClickable: id => id.startsWith('station-'), stationFailures: f.state, railRecovery: f.recovery, errors, sourceFailureStates: new Map(), status,
       settings: {stations: true, background: 'map', mode: 'infrastructure'},
-      stationFallbackFilter, stationFallbackMarkersEnabled, stationFallbackNamesEnabled,
+      STATION_FALLBACK_IDS, stationFallbackFilter, stationFallbackMarkersEnabled, stationFallbackNamesEnabled,
     });
     update();assert.match(status.textContent, /station data unavailable/);
     if (coordinateOnly) {

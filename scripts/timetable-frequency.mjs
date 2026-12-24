@@ -8,6 +8,18 @@ import {TIMETABLE_MATCHER_REVISION} from './timetable-frequency-version.mjs';
 import {operatorBindingIndex,operatorBindingForAgency} from './timetable-operator-bindings.mjs';
 
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+// Preserve JSON.stringify([...routes, ...ways]) in insertion order without
+// materialising the entire worldwide table as one array and string.
+function tableDigest(table) {
+  const digest = createHash('sha256').update('[');
+  let first = true;
+  for (const rows of [table.routes, table.ways]) for (const row of rows.values()) {
+    if (!first) digest.update(',');
+    first = false;
+    digest.update(JSON.stringify(row));
+  }
+  return digest.update(']').digest('hex');
+}
 const text=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('und').replace(/[\s\p{P}]/gu,'');
 const reference=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('und').replace(/\s/gu,'');
 const osmKind=value=>value==='light_rail'?'tram':value;
@@ -241,7 +253,7 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings}={
       }
     }
     rows.sort((a,b)=>a.way-b.way||a.relation-b.relation||a.line-b.line||a.edge-b.edge);
-    return {schema:1,matcher_revision:TIMETABLE_MATCHER_REVISION,osm_sha256:hash([...table.routes.values()].concat([...table.ways.values()])),records,sections:rows,
+    return {schema:1,matcher_revision:TIMETABLE_MATCHER_REVISION,osm_sha256:tableDigest(table),records,sections:rows,
       feeds:summaries.filter(s=>usedSources.has(s.id)).map(s=>({...s,routesWithProfiles:appliedBySource.get(s.id).routes.size,availableSegments:appliedBySource.get(s.id).sections})),matching:{feeds:summaries.map(({source,...s})=>({...s,routesWithProfiles:appliedBySource.get(s.id)?.routes.size||0,availableSegments:appliedBySource.get(s.id)?.sections||0})),sections:rows.length,conflictingSections:conflicts}};
   }
   return {addFeed,finish};
@@ -264,7 +276,9 @@ export function indexTimetableSections(artifact){
 }
 
 export function bindTimetableSections(table,artifact){
-  const index=indexTimetableSections(artifact),service=serviceRoutes(table),bound=new Map();let staleSections=0;
+  const index=indexTimetableSections(artifact),bound=new Map();let staleSections=0;
+  if (!index.size) return {sections:bound,staleSections};
+  const service=serviceRoutes(table);
   for(const [id,sections] of index){
     const way=table.ways.get(id);if(!way){staleSections+=sections.length;continue;}
     const routes=new Map(wayRoutes(way,table.routes).map(k=>service.get(k)).filter(Boolean).map(r=>[r.relation,r]));

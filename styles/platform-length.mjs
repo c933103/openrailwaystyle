@@ -1,5 +1,7 @@
 // Length of the complete mapped boarding edge, from the provider's feature
 // API. Tile geometry is clipped and cannot supply that length reliably.
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261223-map-startup';
+
 export const PLATFORM_SOURCE='standard_railway_platform_edges';
 // OpenRailwayMap now groups these layer detail endpoints under the
 // dedicated platforms source; the vector tile layer names did not change.
@@ -89,19 +91,18 @@ export function ringsOverlap(a,b,eps=0){
  return false;
 }
 export function createPlatformTileGeometry({tileURL,decode,fetcher=fetch,zoom=PLATFORM_TILE_ZOOM,maxTiles=48,timeout=8000}={}){
- const tiles=new Map();
- const read=(x,y)=>{
-  const key=`${x}/${y}`;if(tiles.has(key)){const v=tiles.get(key);tiles.delete(key);tiles.set(key,v);return v;}
-  const template=tileURL();if(!template)return Promise.reject(new Error('Platform tiles not ready'));
-  const url=template.replace('{z}',zoom).replace('{x}',x).replace('{y}',y);
-  const promise=fetcher(url,{signal:AbortSignal.timeout(timeout)}).then(async r=>{
+ const tiles=createAssetCache(maxTiles);
+ const read=(x,y,signal)=>{
+  signal?.throwIfAborted();
+  const promise=tiles(`${x}/${y}`,()=>withAssetDeadline(timeout,async child=>{
+   const template=tileURL();if(!template)throw new Error('Platform tiles not ready');
+   const url=template.replace('{z}',zoom).replace('{x}',x).replace('{y}',y);
+   const r=await fetcher(url,{signal:child});
    if(r.status===204||r.status===404)return [];
    if(!r.ok)throw new Error(`Platform tile HTTP ${r.status}`);
    return decode(await r.arrayBuffer());
-  });
-  promise.catch(()=>tiles.delete(key));
-  tiles.set(key,promise);while(tiles.size>maxTiles)tiles.delete(tiles.keys().next().value);
-  return promise;
+  }));
+  return waitForSignal(promise,signal);
  };
  // seeds: [[x,y]] tiles holding the visible piece. Resolves to
  // {length, length_estimated, length_basis, tiles} or null when it cannot be
@@ -109,17 +110,12 @@ export function createPlatformTileGeometry({tileURL,decode,fetcher=fetch,zoom=PL
  // multipolygon part lies beyond them.
  // An aborted signal rejects at once; tiles already requested stay cached
  // for whoever needs them next.
- const until=(promise,signal)=>!signal?promise:new Promise((resolve,reject)=>{
-  if(signal.aborted){reject(signal.reason);return;}
-  const stop=()=>reject(signal.reason);signal.addEventListener('abort',stop,{once:true});
-  promise.then(resolve,reject).finally(()=>signal.removeEventListener('abort',stop));
- });
  async function measure(id,seeds,signal){
   const n=2**zoom,queue=seeds.map(([x,y])=>[x,y]),seen=new Set(),found=[];let vertices=0;
   while(queue.length){
    const [x,y]=queue.shift(),key=`${x}/${y}`;if(seen.has(key))continue;
    if(seen.size>=PLATFORM_TILE_LIMIT)return null;seen.add(key);
-   for(const piece of await until(read(x,y),signal)){
+   for(const piece of await read(x,y,signal)){
     if(String(piece.id)!==String(id))continue;found.push({x,y,piece});
     for(const ring of piece.geometry){vertices+=ring.length;if(vertices>PLATFORM_GEOMETRY_LIMITS.vertices*8)return null;
      for(const [px,py] of ring){
@@ -158,7 +154,7 @@ export function createPlatformTileGeometry({tileURL,decode,fetcher=fetch,zoom=PL
   const seed=platformTilesFor(coordinates,zoom)[0];if(!seed)return null;
   const margin=2,n=2**zoom;
   const pieceAt=async(x,y)=>{
-   const pieces=(await until(read(x,y),signal)).filter(p=>String(p.id)===String(id));
+   const pieces=(await read(x,y,signal)).filter(p=>String(p.id)===String(id));
    if(pieces.length!==1||pieces[0].type!==2||pieces[0].geometry.length!==1)return null;
    const {extent,geometry:[line]}=pieces[0];
    if(!(extent>2*margin)||!Number.isSafeInteger(extent)||line.length<2||line.length>PLATFORM_GEOMETRY_LIMITS.vertices||

@@ -13,18 +13,17 @@ import {responseChunks} from './response-chunks.mjs';
 import {createStagedProviderPause} from './staged-provider-pause.mjs';
 import {mkdir, readFile, writeFile, rm, appendFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {gunzipSync} from 'node:zlib';
 import {STAGES, quarters} from './branch-lines.mjs';
-import {MIN_ZOOM, MAX_ZOOM, migrateServiceDownloads, retireServiceEurope, addResult, geometrySummary, commitStage, discardStage, partQuery, readTable, routeStages, routeView, stageChange, suspiciousChange, toTable} from './service-routes.mjs';
+import {MIN_ZOOM, MAX_ZOOM, migrateServiceDownloads, retireServiceEurope, addResult, geometrySummary, commitStage, discardStage, partQuery, routeStages, routeView, stageChange, suspiciousChange, toTable} from './service-routes.mjs';
 import {createHash} from 'node:crypto';
-import {writeServiceFiles} from './service-routes-files.mjs';
+import {readServiceTable, writeServiceFiles} from './service-routes-files.mjs';
 import {stageGeometryHealth, refreshRelationDependencyHealth} from './service-geometry-health.mjs';
 
 import {selectDownloadStage, startStagePass, recordStageRegion, finishStagePass, dropStalePass} from './download-stages.mjs';
 import {describeOverpassError, workflowWarning} from './overpass-errors.mjs';
 
 const api = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
-const previous = process.env.PREVIOUS_DATA ? new URL(`file://${process.env.PREVIOUS_DATA.replace(/\/?$/, '/')}`) : null;
+const previous = process.env.PREVIOUS_DATA;
 const out = new URL('../service-data/', import.meta.url);
 const RUN_BUDGET = Number(process.env.BUDGET_BYTES || 50_000_000);
 // Downloads over any 24 hours, scheduled and manual runs together.
@@ -43,8 +42,8 @@ let downloaded = 0, requests = 0;
 let table = {routes: new Map(), ways: new Map()}, state = {stages: {}};
 if (previous) {
   try {
-    table = readTable(gunzipSync(await readFile(new URL('service-routes.ndjson.gz', previous))).toString());
-    state = JSON.parse(await readFile(new URL('state.json', previous), 'utf8'));
+    table = await readServiceTable(await readFile(join(previous, 'service-routes.ndjson.gz')));
+    state = JSON.parse(await readFile(join(previous, 'state.json'), 'utf8'));
   } catch (error) {
     // A published snapshot that cannot be read must not be replaced by a
     // fresh first stage (which would drop every other region's routes).

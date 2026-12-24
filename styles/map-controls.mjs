@@ -304,7 +304,15 @@ export function installControlLayout({frame, mapElement, panel, status, readout,
     set('--map-info-bottom', f.bottom - low);
     set('--map-info-width', Math.max(1, right - left - Math.max(10, sl) - Math.max(10, sr)));
     const stackElement = currentCorner();
-    if (!stackElement) return;
+    if (!stackElement) {
+      // A failed renderer has no scale or readout. The menu still needs to
+      // scroll clear of the status message, including when it wraps.
+      const notice = visible(status);
+      const overlaps = menu && notice && menu.left < notice.right && menu.right > notice.left;
+      const floor = overlaps ? Math.min(low, notice.top - gap) : low;
+      set('--map-panel-height', Math.max(48, floor - (menu?.top ?? high)));
+      return;
+    }
     // Measure the actual stack after its available width is applied. A long
     // readout can wrap; its height is not a fixed 80-pixel clearance.
     const stack = stackElement.getBoundingClientRect(), height = stack.height;
@@ -818,7 +826,10 @@ export function atlasMongolianVerticalize(shaping, writingMode, maxWidth, lineHe
   }
 }
 
-export const MAPLIBRE_MONGOLIAN_SOURCE = `/*atlas-mongolian-start*/${atlasMongolianShapeText.toString()}\n${atlasMongolianVerticalize.toString()}/*atlas-mongolian-end*/`;
+// Recovery verifies each rebuilt distribution byte for byte. The packaged
+// entry supplies the original function text before the minifier rewrites it.
+export const MAPLIBRE_MONGOLIAN_SOURCE = import.meta.atlasMongolianSource ??
+  `/*atlas-mongolian-start*/${atlasMongolianShapeText.toString()}\n${atlasMongolianVerticalize.toString()}/*atlas-mongolian-end*/`;
 export const MAPLIBRE_MONGOLIAN_EDITS = Object.freeze([
   Object.freeze(['function Mh(t,e,n){', `${MAPLIBRE_MONGOLIAN_SOURCE}function Mh(t,e,n){`]),
   Object.freeze(['Bs.applyArabicShaping&&(t=Bs.applyArabicShaping(t)),t}',
@@ -910,9 +921,10 @@ export function createMapLibreTileDemand(){
   return {tracks,read,enter,release,entryCurrent,begin,attach,current,finish,retire,evict,evicted};
 }
 
+const demandSource = import.meta.atlasDemandSource ?? createMapLibreTileDemand.toString();
 const MAPLIBRE_DEMAND_EDITS = [
   ['function B(){return L||(L=new k(F(),t.M),L.registerMessageHandler("GR",((e,i,o)=>t.m(i,o)))),L}',
-    `const atlasTileDemand=(${createMapLibreTileDemand})();function B(){return L||(L=new k(F(),t.M),L.registerMessageHandler("GR",((e,i,o)=>atlasTileDemand.read(i,o,t.m)))),L}`],
+    `const atlasTileDemand=(${demandSource})();function B(){return L||(L=new k(F(),t.M),L.registerMessageHandler("GR",((e,i,o)=>atlasTileDemand.read(i,o,t.m)))),L}`],
   ['const t=e.tileID.canonical.url(this.tiles,this.map.getPixelRatio(),this.scheme),i={request:yield this.map._requestManager.transformRequest(t,"Tile"),uid:e.uid,',
     'const t=e.tileID.canonical.url(this.tiles,this.map.getPixelRatio(),this.scheme),entered=atlasTileDemand.tracks(t)?atlasTileDemand.enter(e,(!this.map._requestManager._transformRequestFn&&e.tileID.canonical.z<=this.maxzoom)?this.map._atlasRetainTileRead:null,t):null;let i;try{i={request:yield this.map._requestManager.transformRequest(t,"Tile"),uid:e.uid,'],
   ['overzoomParameters:yield this._getOverzoomParameters(e),etag:e.etag};i.request.collectResourceTiming=this._collectResourceTiming;let o="RT"',
@@ -959,7 +971,7 @@ function upgradeAtlas5Demand(source){
   const startAt=source.indexOf(begin),endAt=source.indexOf(end,startAt+begin.length);
   if(startAt<0||endAt<0||source.split(begin).length!==2||source.split(end).length!==2)
     throw new Error('Unexpected cached MapLibre demand tracker');
-  let result=source.slice(0,startAt+begin.length)+createMapLibreTileDemand.toString()+source.slice(endAt);
+  let result=source.slice(0,startAt+begin.length)+demandSource+source.slice(endAt);
   for(const [before,after] of MAPLIBRE_ATLAS5_HANDOFF_EDITS){
     if(result.split(before).length!==2)throw new Error('Unexpected cached MapLibre request route');
     result=result.replace(before,()=>after);

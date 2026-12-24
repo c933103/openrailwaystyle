@@ -8,6 +8,7 @@ import {gunzipSync} from 'node:zlib';
 import {backportMapLibre524} from '../styles/map-controls.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
 import {BROWSER_LIBRARIES} from '../scripts/browser-libraries.mjs';
+import {packageStartup} from '../scripts/package-startup.mjs';
 import * as cachedStationCompatibility from './fixtures/cached-station-compatibility.mjs';
 
 const source = readFileSync(new URL('../styles/sw.js', import.meta.url), 'utf8');
@@ -95,7 +96,9 @@ function startWorker({version = 'new', fail = '', stores = new Map(), code = sou
       ? {body:priorMapLibre,type:'application/javascript'} : new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0-atlas.1.js')
       ? {body:previousMapLibre,type:'application/javascript'} : legacyDistributions.get(url) ?? (new URL(url).pathname.endsWith('/vendor/maplibre-gl-5.24.0.js')
       ? legacyDistributions.get('https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js') : null);
-    const body = page ? `${canvasEntry?'<html data-flat-entry="staged">':''}<script type="module" src="app.mjs?v=${servedVersion}"></script>` : assetBodies.get(new URL(url).pathname)??legacy?.body??`${version}: ${url}`;
+    const body = assetBodies.get(new URL(url).pathname) ?? (page
+      ? `${canvasEntry?'<html data-flat-entry="staged">':''}<script type="module" src="app.mjs?v=${servedVersion}"></script>`
+      : legacy?.body ?? `${version}: ${url}`);
     let consumed = false;
     return new Response(new ReadableStream({
       pull(controller) {
@@ -111,7 +114,7 @@ function startWorker({version = 'new', fail = '', stores = new Map(), code = sou
     });
   };
   vm.runInNewContext(code, {
-    URL, Response, Headers, Request, fetch, caches, location: {origin: new URL(scope).origin},
+    URL, Response, AbortController, setTimeout, clearTimeout, Headers, Request, fetch, caches, location: {origin: new URL(scope).origin},
     self: {
       crypto: noLegacyCrypto ? undefined : webcrypto,
       registration: {scope}, addEventListener: (name, fn) => handlers.set(name, fn),
@@ -176,6 +179,62 @@ test('a staged Canvas renderer is available from the exact warm shell version of
   worker.setOffline();
   assert.equal(await (await worker.request(current)).text(), 'canvas-shell: '+scope+current);
   await assert.rejects(worker.request(path+'?v=other-shell'));
+});
+
+test('bundled startup installs the emitted files, keeps the previous native graph and supports rollback',async()=>{
+  const site=await packageStartup();
+  const previous='20261220-single-touch-pan';
+  const version=site['index.html'].match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
+  assert.notEqual(version,previous);
+  const assetBodies=new Map(Object.entries(site).map(([path,body])=>[
+    new URL(path==='index.html'?'./':path,scope).pathname,body,
+  ]));
+  const oldCode = source.replace(/CACHE = `\$\{PREFIX\}\d+`/, () => `CACHE = \`\${PREFIX}${generation - 1}\``);
+  const old=startWorker({version:previous,code:oldCode,canvasEntry:true});
+  await old.lifecycle('install');
+  await old.lifecycle('activate');
+  const next=startWorker({version,assetBodies,stores:old.stores,fail:'map-model.mjs',rejectExternal:true});
+  await next.lifecycle('install');
+  await next.lifecycle('activate');
+  const installed=next.requests.length;
+  assert.ok(installed < old.requests.length);
+  assert.deepEqual(next.requests.filter(url=>url.includes('.mjs?')).sort(),
+    ['app.mjs','imagery-regions.mjs'].map(path=>scope+path+'?v='+version));
+  assert.ok(!next.requests.some(url=>url.includes('maplibre-gl-')));
+  assert.ok(next.requests.includes(scope+'vendor/flat-browser.js?v='+version));
+  await next.request('./',true);
+  next.setOffline();
+  assert.equal(await (await next.request('./',true)).text(),site['index.html']);
+  assert.equal(await (await next.request('app.mjs?v='+version)).text(),new TextDecoder().decode(site['app.mjs']));
+  assert.equal(await (await next.request('world.style.json?v='+version)).text(),site['world.style.json']);
+  assert.match(await (await next.request('map-model.mjs?v='+previous)).text(),/single-touch-pan/);
+  assert.match(await (await next.request('imagery-regions.mjs?v='+version)).text(),/imagery-regions/);
+  await assert.rejects(next.request('map-model.mjs?v='+version),/offline/);
+  const rollback=startWorker({version:previous,stores:next.stores,canvasEntry:true});
+  assert.match(await (await rollback.request('./',true)).text(),/single-touch-pan/);
+  rollback.setOffline();
+  assert.match(await (await rollback.request('map-model.mjs?v='+previous)).text(),/single-touch-pan/);
+  console.log('Installed shell requests',old.requests.length,'native,',installed,'bundled');
+});
+
+test('an interrupted bundled update cannot publish without its entry, style or lazy modules',async()=>{
+  const site=await packageStartup();
+  const assetBodies=new Map([[new URL(scope).pathname,site['index.html']]]);
+  for(const fail of ['app.mjs','world.style.json','imagery-regions.mjs','flat-browser.js','tile-labels.js']){
+    const worker=startWorker({fail,assetBodies});
+    await assert.rejects(worker.lifecycle('install'),/truncated response/);
+    assert.deepEqual(worker.writes,[]);
+    assert.equal(worker.skipped,false);
+  }
+});
+
+test('an unknown bundle version still requires every native dependency',async()=>{
+  const entry='<html data-flat-entry="staged"><script type="module" src="app.mjs?v=next" data-atlas-bundle="2"></script>';
+  const assetBodies=new Map([[new URL(scope).pathname,entry]]);
+  const worker=startWorker({version:'next',assetBodies,fail:'font-slices.mjs'});
+  await assert.rejects(worker.lifecycle('install'),/truncated response/);
+  assert.deepEqual(worker.writes,[]);
+  assert.equal(worker.skipped,false);
 });
 
 test('a staged Canvas shell installs without either half of the WebGL pair but keeps common inputs strict',async()=>{
@@ -692,6 +751,25 @@ test('hidden-mask release refreshes the app and executable guard through the exi
   map.painter._renderTileClippingMasks({isHidden:()=>false});assert.equal(calls,1);
 });
 
+// Only the current graph imports the asset reader. Leave previous fixtures
+// untouched and require its exact, version-pinned bytes from the offline cache.
+const requestSource = readFileSync(new URL('../styles/asset-request.mjs',import.meta.url),'utf8');
+const withRequestModule = bodies => new Map(bodies).set(new URL('asset-request.mjs',scope).pathname,requestSource);
+async function cachedPowerModule(worker, version) {
+  const url = new URL('power-facilities.mjs?v='+version,scope);
+  const power = new vm.SourceTextModule(await (await worker.request(url.href)).text(), {identifier:url.href});
+  await power.link(async (path, parent) => {
+    assert.equal(parent,power);
+    assert.equal(path,'./asset-request.mjs?v='+version);
+    const identifier = new URL(path,parent.identifier).href;
+    const code = await (await worker.request(identifier)).text();
+    assert.equal(code,requestSource);
+    return new vm.SourceTextModule(code,{identifier});
+  });
+  await power.evaluate();
+  return power.namespace;
+}
+
 test('Power presentation upgrades a compact old module graph without mixing cached releases',async()=>{
   // These are deliberately synthetic compatibility responses, not archived
   // application sources. Exact historical bytes remain in immutable Git refs.
@@ -727,7 +805,7 @@ test('Power presentation upgrades a compact old module graph without mixing cach
   const stale=await evaluate(await(await unchanged.request('power-facilities.mjs?v='+previous)).text());
   assert.equal(stale.powerFacilityName(storage),'Steam locomotive water tank');
   assert.equal(stale.powerFacilityEnergyRows,undefined);
-  const next=startWorker({version,stores:old.stores,assetBodies:current,rejectExternal:true});
+  const next=startWorker({version,stores:old.stores,assetBodies:withRequestModule(current),rejectExternal:true});
   await bounded(next.request('./',true));next.setOffline();
   for(const [path,body] of current){
     assert.equal(await(await next.request(path+'?v='+version)).text(),body,'new tabs receive exact current bytes offline');
@@ -746,7 +824,7 @@ test('Power presentation upgrades a compact old module graph without mixing cach
   await oldApp.link((specifier,referrer)=>oldModule(new URL(specifier,referrer.identifier).href));await oldApp.evaluate();
   assert.equal(oldApp.namespace.powerFacilityName(storage),'Steam locomotive water tank');
   assert.equal(oldApp.namespace.previousModule,'departures.mjs');
-  const fixed=await evaluate(await(await next.request('power-facilities.mjs?v='+version)).text());
+  const fixed=await cachedPowerModule(next,version);
   assert.equal(fixed.powerFacilityName(storage),'Railway water tank');
   assert.deepEqual(Object.fromEntries(fixed.powerFacilityEnergyRows({'fuel:adblue':'yes','plant:source':'solar'})),{'Recorded supplies':'adblue','Fuel tags':'fuel:adblue=yes','Plant energy source':'solar'});
   // Exercise the actual cached parser with a malformed sibling, not a dated
@@ -937,7 +1015,7 @@ test('destination identity upgrades a compact old module graph and keeps current
     assert.equal(await(await unchanged.request(path+'?v='+previous)).text(),body);
     assert.equal(unchanged.requests.filter(url=>new URL(url).pathname===path).length,0,'token reuse retains stale cached responses');
   }
-  const next=startWorker({version,stores:old.stores,assetBodies:current,rejectExternal:true});
+  const next=startWorker({version,stores:old.stores,assetBodies:withRequestModule(current),rejectExternal:true});
   await bounded(next.request('./',true));next.setOffline();
   for(const [path,body] of current){
     assert.equal(await(await next.request(path+'?v='+version)).text(),body,'new tabs receive exact current bytes offline');
@@ -968,7 +1046,7 @@ test('destination identity upgrades a compact old module graph and keeps current
   const board=await fixed.stationDepartures({lat:0,lon:0,names:['Central']},{fetch});
   assert.equal(board.rows.length,1);assert.equal(board.rows[0].tripId,'trip-1');
   assert.deepEqual(Object.fromEntries(board.stopResults.map(result=>[result.stopId,result.status])),{a:'rejected',b:'fulfilled'});
-  const power=await evaluate(await(await next.request('power-facilities.mjs?v='+version)).text());
+  const power=await cachedPowerModule(next,version);
   assert.equal(power.powerFacilityName({power_kind:'water_tank',man_made:'storage_tank',content:'water',usage:'railway'}),'Railway water tank');
   assert.deepEqual(Object.fromEntries(power.powerFacilityEnergyRows({'fuel:adblue':'yes','plant:source':'solar'})),{'Recorded supplies':'adblue','Fuel tags':'fuel:adblue=yes','Plant energy source':'solar'});
   assert.deepEqual([...next.stores.keys()],cacheNames,'no cache generation change or purge');
@@ -992,7 +1070,7 @@ test('search row-isolation release updates cached app/model together and retains
   const unchanged=startWorker({version:previous,stores:old.stores,assetBodies:current,rejectExternal:true});
   await bounded(unchanged.request('./',true));
   assert.equal(await(await unchanged.request('map-model.mjs?v='+previous)).text(),oldBodies.get(new URL('map-model.mjs',scope).pathname),'unchanged token retains the stale parser');
-  const next=startWorker({version,stores:old.stores,assetBodies:current,rejectExternal:true});
+  const next=startWorker({version,stores:old.stores,assetBodies:withRequestModule(current),rejectExternal:true});
   await bounded(next.request('./',true));next.setOffline();
   for(const path of paths){
     assert.equal(await(await next.request(path+'?v='+version)).text(),current.get(new URL(path,scope).pathname));
@@ -1001,6 +1079,7 @@ test('search row-isolation release updates cached app/model together and retains
   const modules=new Map();
   async function load(url){
     const parsed=new URL(url,scope);assert.equal(parsed.origin,new URL(scope).origin);
+    assert.equal(parsed.searchParams.get('v'),version,'each imported module is pinned to the same release');
     if(!modules.has(parsed.href))modules.set(parsed.href,new vm.SourceTextModule(await(await next.request(parsed.href)).text(),{identifier:parsed.href}));
     return modules.get(parsed.href);
   }

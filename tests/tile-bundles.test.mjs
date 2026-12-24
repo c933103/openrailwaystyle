@@ -89,3 +89,99 @@ test('an earlier one-file-per-tile snapshot and the empty first-run index still 
   const empty = createBundleReader({root, fetcher: server({'index.json': {tiles: []}}).fetcher, decompress: gunzip});
   assert.equal(await empty.tile(10, 544, 380), null);
 });
+
+test('cancelled snapshot reads skip the index, body or decompression as soon as possible', async () => {
+  let release, decoded = 0;
+  const requests = [];
+  const reader = createBundleReader({root, decompress: async data => { decoded++; return data; },
+    fetcher: async (url, {signal}) => {
+      requests.push(url);
+      if (url.endsWith('index.json')) {
+        assert.equal(signal.aborted, false);
+        return {ok:true, json:()=>new Promise(resolve=>{release=resolve;})};
+      }
+      return {ok:true, arrayBuffer:async()=>{late.abort();return bytes(1).buffer;}};
+    }});
+  const early = new AbortController(), mid = new AbortController(), late = new AbortController();
+  early.abort();
+  await assert.rejects(reader.tile(10,544,380,early.signal),{name:'AbortError'});
+  assert.deepEqual(requests,[]);
+  const stopped = assert.rejects(reader.tile(10,544,380,mid.signal),{name:'AbortError'});
+  const transferred = assert.rejects(reader.tile(10,545,380,late.signal),{name:'AbortError'});
+  await new Promise(setImmediate);
+  mid.abort();
+  release({tiles:['10/544/380','10/545/380']});
+  await Promise.all([stopped,transferred]);
+  assert.deepEqual(requests,[root+'index.json',root+'10/545/380.pbf.gz']);
+  assert.equal(decoded,0);
+});
+
+test('a malformed snapshot index does not become a permanently empty tile set', async () => {
+  const files = {'index.json': {tiles:'not an index'}};
+  const {fetcher,requests} = server(files);
+  const reader = createBundleReader({root,fetcher});
+  await assert.rejects(reader.tile(10,544,380),/Invalid tile index/);
+  files['index.json'] = {bundles:['136/95']};
+  await assert.rejects(reader.tile(10,544,380),/Invalid tile index zoom/);
+  files['index.json'] = {tiles:['10/544/380']};
+  files['10/544/380.pbf.gz'] = bytes(8);
+  assert.deepEqual([...new Uint8Array(await reader.tile(10,544,380))],[8]);
+  assert.equal(requests.filter(path=>path==='index.json').length,3);
+});
+
+test('pending bundles stay shared when panning beyond the decoded cache capacity', async () => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const reads = [];
+  const reader = createBundleReader({root, keep:1, validatedBundleIndex:{zoom:8,bundles:['136/95','137/95']},
+    decompress: data => data, fetcher:async (url,{signal}) => {
+      reads.push(url);
+      const first = url.endsWith('136/95.bundle.gz');
+      if (first) await gate;
+      assert.equal(signal.aborted, false);
+      return {ok:true, arrayBuffer:() => encodeBundle([[first?'10/544/380':'10/548/380',bytes(7)]])};
+    }});
+  const controller = new AbortController();
+  const gone = reader.tile(10,544,380,controller.signal);
+  await reader.tile(10,548,380);
+  const kept = reader.tile(10,544,380);
+  controller.abort();
+  await assert.rejects(gone, {name:'AbortError'});
+  assert.equal(reads.length, 2, 'no duplicate when the view returns before the body arrives');
+  release();
+  assert.deepEqual([...new Uint8Array(await kept)], [7]);
+  await reader.tile(10,548,380);
+  assert.equal(reads.length, 3, 'completed cache still holds only one decoded archive');
+});
+
+for (const stage of ['index', 'bundle']) test(`stalled ${stage} body times out and cannot overwrite a later success`, async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  let release, stuck, attempts = 0;
+  const reader = createBundleReader({root, decompress: data => data, fetcher: async (url, {signal}) => {
+    const index = url.endsWith('index.json');
+    const read = () => {
+      if (index === (stage === 'index') && ++attempts === 1) {
+        stuck = signal;
+        return new Promise(resolve => { release = resolve; });
+      }
+      return index ? {zoom:8,bundles:['136/95']} : encodeBundle([['10/544/380',bytes(2)]]);
+    };
+    return {ok:true, json:read, arrayBuffer:read};
+  }});
+  const tile = () => reader.tile(10,544,380);
+  const a = new AbortController();
+  const cancelled = reader.tile(10,544,380,a.signal);
+  const expired = assert.rejects(tile(), {name:'TimeoutError'});
+  await new Promise(setImmediate);
+  a.abort();
+  await assert.rejects(cancelled, {name:'AbortError'});
+  assert.equal(stuck.aborted,false);
+  t.mock.timers.tick(20000);
+  await expired;
+  assert.equal(stuck.aborted,true);
+  assert.deepEqual([...new Uint8Array(await tile())], [2]);
+  release(stage === 'index' ? {tiles:[]} : encodeBundle([['10/544/380',bytes(1)]]));
+  await new Promise(setImmediate);
+  assert.deepEqual([...new Uint8Array(await tile())], [2]);
+  assert.equal(attempts,2);
+});

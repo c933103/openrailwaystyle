@@ -9,6 +9,8 @@
 // Container, gzip-compressed as a file: "ATB1", the header's byte length
 // (uint32, little-endian), a JSON header {"tiles": [[z, x, y, offset, length],
 // ...]} and the tile bytes. Identical tiles share their bytes.
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261223-map-startup';
+
 export const BUNDLE_FORMAT = 'atlas-tile-bundle-1';
 const MAGIC = [0x41, 0x54, 0x42, 0x31];
 
@@ -67,47 +69,51 @@ const gunzip = async data => {
 // them, so a bundle request is not cancelled with one tile's request; the
 // last `keep` bundles stay decoded. A failed index or bundle is fetched
 // again by the next tile that needs it.
-export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex}) {
-  let index=validatedBundleIndex
-    ? Promise.resolve({zoom:validatedBundleIndex.zoom,bundles:new Set(validatedBundleIndex.bundles)})
+export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex, timeout = 20000}) {
+  let indexRead, index=validatedBundleIndex
+    ? {zoom:validatedBundleIndex.zoom,bundles:new Set(validatedBundleIndex.bundles)}
     : undefined;
-  const bundles = new Map();
+  const bundles = createAssetCache(keep);
   const url = path => new URL(path, root).href;
-  const readIndex = () => index ||= fetcher(url('index.json')).then(async response => {
+  // A stalled shared read must not pin a rejected or perpetually pending
+  // snapshot for every future viewport. A single tile cannot cancel it.
+  const shared = (path, decode) => withAssetDeadline(timeout, async signal => {
+    const response = await fetcher(url(path), {signal});
+    return decode(response);
+  });
+  const readIndex = () => indexRead ||= shared('index.json', async response => {
     if (!response.ok) throw new Error(`Tile index returned ${response.status}`);
     const data = await response.json();
-    return Array.isArray(data.bundles)
-      ? {zoom: data.zoom, bundles: new Set(data.bundles)}
-      : {tiles: new Set(Array.isArray(data.tiles) ? data.tiles : [])};
-  }).catch(error => { index = undefined; throw error; });
-  const readBundle = key => {
-    if (bundles.has(key)) {
-      const pending = bundles.get(key);
-      bundles.delete(key); bundles.set(key, pending);
-      return pending;
+    if (Array.isArray(data?.bundles)) {
+      if (!Number.isInteger(data.zoom) || data.zoom < 0 || data.zoom > 30) throw new Error('Invalid tile index zoom');
+      return {zoom: data.zoom, bundles: new Set(data.bundles)};
     }
-    const pending = fetcher(url(`${key}.bundle.gz`)).then(async response => {
+    if (Array.isArray(data?.tiles)) return {tiles: new Set(data.tiles)};
+    throw new Error('Invalid tile index');
+  }).then(value => index = value).finally(() => { indexRead = undefined; });
+  const readBundle = key => bundles(key, () =>
+    shared(`${key}.bundle.gz`, async response => {
       if (!response.ok) throw new Error(`Tile bundle returned ${response.status}`);
       return decodeBundle(await decompress(await response.arrayBuffer()));
-    });
-    pending.catch(() => { if (bundles.get(key) === pending) bundles.delete(key); });
-    bundles.set(key, pending);
-    while (bundles.size > keep) bundles.delete(bundles.keys().next().value);
-    return pending;
-  };
+    }));
   async function tile(z, x, y, signal) {
-    const known = await readIndex();
+    signal?.throwIfAborted();
+    const known = index ?? await waitForSignal(readIndex(), signal);
     signal?.throwIfAborted();
     const key = `${z}/${x}/${y}`;
     if (known.tiles) {
       if (!known.tiles.has(key)) return null;
       const response = await fetcher(url(`${key}.pbf.gz`), {signal});
       if (!response.ok) throw new Error(`Tile returned ${response.status}`);
-      return decompress(await response.arrayBuffer());
+      const bytes = await response.arrayBuffer();
+      signal?.throwIfAborted();
+      const data = await decompress(bytes);
+      signal?.throwIfAborted();
+      return data;
     }
     const bundle = bundleKey(z, x, y, known.zoom);
     if (!bundle || !known.bundles.has(bundle)) return null;
-    const tiles = await readBundle(`${known.zoom}/${bundle}`);
+    const tiles = await waitForSignal(readBundle(`${known.zoom}/${bundle}`), signal);
     signal?.throwIfAborted();
     const bytes = tiles.get(key);
     return bytes ? bytes.slice().buffer : null;

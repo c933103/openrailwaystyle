@@ -148,7 +148,7 @@ function changedFiles(event, before) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.main) {
   const {EVENT, BEFORE, REF, REPO, SHA, KEY, GITHUB_TOKEN, GITHUB_OUTPUT} = process.env;
   const output = text => { if (GITHUB_OUTPUT) appendFileSync(GITHUB_OUTPUT, text); };
   const command = process.argv[2];

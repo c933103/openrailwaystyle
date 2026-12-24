@@ -504,7 +504,7 @@ for (const previous of ['sw-before-first-party-libraries.js','sw-before-maplibre
   };
   const worker=source=>{
     const handlers={};
-    vm.runInNewContext(source,{URL,Response,Request,fetch:fetcher,caches,location:{origin:new URL(scope).origin},
+    vm.runInNewContext(source,{URL,Response,AbortController,setTimeout,clearTimeout,Request,fetch:fetcher,caches,location:{origin:new URL(scope).origin},
       self:{registration:{scope},addEventListener:(name,handler)=>handlers[name]=handler,skipWaiting:async()=>{},clients:{claim:async()=>{}}}});
     return handlers;
   };
@@ -1154,7 +1154,7 @@ test('more detail cycles: the next zoom level at half size, two levels at a quar
     assert.equal(frame.classList.contains('detail'),true);
     assert.equal(maps[0].options.pixelRatio,(window.devicePixelRatio||1)/2,'the canvas keeps its pixel count');
     maps[0].handlers['style.load']();
-    assert.ok(maps[0].added.includes('drawing-line'),'drawing layers are installed with the map');
+    assert.equal(maps[0].getLayer('drawing-line')?.source,'atlas-drawing','drawing layers are installed with the map');
     // Changing level at the zoom limit keeps the viewport: the range shifts.
     const map = maps[0];
     assert.deepEqual([map.options.minZoom,map.options.maxZoom],[2,21]);

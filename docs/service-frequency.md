@@ -418,6 +418,18 @@ limits also remain unresolved scalability constraints for valid large feeds.
 
 ## Geometry and service identity
 
+The worldwide route table is read and written in batches of complete NDJSON
+rows so it can grow beyond the JavaScript string limit. Snapshot files keep
+their sorted order, final newline and gzip settings. The matcher separately
+hashes the in-memory routes followed by the ways in insertion order, including
+the brackets and commas of the original JSON array.
+
+Grouping joins shared tracks before sampling distances between disconnected
+relations of the same service. If no member of a bundle has a timetable record
+or matching headway, the tile builder reuses default widths and offsets for
+that bundle size. Reuse is scoped to a build, with distinct feature groups for
+each zoom range, route, position and set of contributors.
+
 OSM service grouping retains the lowest relation ID as its canonical display
 identity and a sorted, deduplicated `relations` list in the grouped model.
 Service vector tiles serialize `group_relation_ids` and `segment_relation_ids`

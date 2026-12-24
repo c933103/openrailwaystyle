@@ -110,7 +110,7 @@ async function changeRun(t, extra = {}) {
   const zlib = await import('node:zlib');
   const vm = (await import('node:vm')).default;
   const checkpoints = await import('../scripts/crossing-checkpoint.mjs');
-  const previous = await mkdtemp(join(tmpdir(), 'crossing-changes-'));
+  const previous = await mkdtemp(join(tmpdir(), 'crossing changes #'));
   t.after(() => rm(previous, {recursive: true, force: true}));
   const since = '2026-10-01T00:00:00Z', roots = crossingData.startRegions();
   await writeFile(join(previous, 'regions.json'), JSON.stringify({version: 3, since, regions: roots.map(r => ({...r, fetched: since})), ...extra, reply: undefined}));
@@ -136,7 +136,7 @@ async function changeRun(t, extra = {}) {
       return new Response(osmXml(''));
     },
   });
-  const dependencies = {'node:fs/promises': {...fs, rm: async () => { throw new Error('no output expected'); }}, 'node:zlib': zlib,
+  const dependencies = {'node:path': {join}, 'node:fs/promises': {...fs, rm: async () => { throw new Error('no output expected'); }}, 'node:zlib': zlib,
     './crossing-request.mjs': crossingRequest, './crossing-data.mjs': crossingData, './crossing-checkpoint.mjs': checkpoints, './overpass-purpose.mjs': requestPurpose};
   const module = new vm.SourceTextModule(source, {context, initializeImportMeta: meta => { meta.url = 'file:///fixture/scripts/build-crossings.mjs'; }});
   await module.link(specifier => {
