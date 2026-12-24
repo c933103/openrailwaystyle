@@ -1,0 +1,863 @@
+{
+  "run": 51607272750,
+  "artifact": 17775974822,
+  "archive_sha256": "21d6f6b452796ca72afde872077124a1327493a8862e463d6d7a6a6551044b4e",
+  "members": 67,
+  "scope": "diagnostic only, 11/12 arms passed, one actual third-place failure; peer treatment causal effect unproven",
+  "rows": [
+    {
+      "case": "paris",
+      "mode": "cold",
+      "peer": 0,
+      "rc": 0,
+      "completed": 1,
+      "expected": 1,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "France\u2013Paris",
+        "zoom": 5,
+        "cameraZoom": 5,
+        "latencyMs": 1037,
+        "ids": [
+          "chain-2abc68ccf7c01",
+          "chain-44ba2ee6f2fe0",
+          "chain-f743a59abf8b8",
+          "chain-ed65ecd2290d8",
+          "chain-ba603c3bf8d86",
+          "chain-86699faf70122",
+          "chain-936a0930f78ae",
+          "chain-955220e8b9a4b",
+          "chain-87dbe689e8555",
+          "chain-a557f273dfe3c",
+          "chain-7c6d6a7df72a9",
+          "chain-26f2bafa75238",
+          "chain-29a57fddc4ed4",
+          "chain-15c4dab3ead28",
+          "chain-061b5fd960fe6",
+          "chain-356fab07a62d1"
+        ],
+        "painted": 5
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 10,
+          "assetBytes": 2709304,
+          "decodedTileBytes": 7549310,
+          "cachedTileBytes": 7549310,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 1670
+              },
+              {
+                "id": 4,
+                "elapsedMs": 1667
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "paris",
+      "mode": "cold",
+      "peer": 1,
+      "rc": 0,
+      "completed": 1,
+      "expected": 1,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "France\u2013Paris",
+        "zoom": 5,
+        "cameraZoom": 5,
+        "latencyMs": 970,
+        "ids": [
+          "chain-2abc68ccf7c01",
+          "chain-44ba2ee6f2fe0",
+          "chain-f743a59abf8b8",
+          "chain-ed65ecd2290d8",
+          "chain-ba603c3bf8d86",
+          "chain-86699faf70122",
+          "chain-936a0930f78ae",
+          "chain-955220e8b9a4b",
+          "chain-87dbe689e8555",
+          "chain-a557f273dfe3c",
+          "chain-7c6d6a7df72a9",
+          "chain-26f2bafa75238",
+          "chain-29a57fddc4ed4",
+          "chain-15c4dab3ead28",
+          "chain-061b5fd960fe6",
+          "chain-356fab07a62d1"
+        ],
+        "painted": 5
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 10,
+          "assetBytes": 2709304,
+          "decodedTileBytes": 7549310,
+          "cachedTileBytes": 7549310,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 1351
+              },
+              {
+                "id": 4,
+                "elapsedMs": 1348
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "paris",
+      "mode": "transition",
+      "peer": 0,
+      "rc": 0,
+      "completed": 5,
+      "expected": 5,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "France\u2013Paris",
+        "zoom": 5,
+        "cameraZoom": 5,
+        "latencyMs": 431,
+        "ids": [
+          "chain-2abc68ccf7c01",
+          "chain-44ba2ee6f2fe0",
+          "chain-f743a59abf8b8",
+          "chain-ed65ecd2290d8",
+          "chain-ba603c3bf8d86",
+          "chain-86699faf70122",
+          "chain-936a0930f78ae",
+          "chain-955220e8b9a4b",
+          "chain-87dbe689e8555",
+          "chain-a557f273dfe3c",
+          "chain-7c6d6a7df72a9",
+          "chain-26f2bafa75238",
+          "chain-29a57fddc4ed4",
+          "chain-15c4dab3ead28",
+          "chain-061b5fd960fe6",
+          "chain-356fab07a62d1"
+        ],
+        "painted": 5
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 21,
+          "assetBytes": 7452794,
+          "decodedTileBytes": 20795322,
+          "cachedTileBytes": 16312771,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 2759
+              },
+              {
+                "id": 4,
+                "elapsedMs": 2757
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "paris",
+      "mode": "transition",
+      "peer": 1,
+      "rc": 0,
+      "completed": 5,
+      "expected": 5,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "France\u2013Paris",
+        "zoom": 5,
+        "cameraZoom": 5,
+        "latencyMs": 435,
+        "ids": [
+          "chain-2abc68ccf7c01",
+          "chain-44ba2ee6f2fe0",
+          "chain-f743a59abf8b8",
+          "chain-ed65ecd2290d8",
+          "chain-ba603c3bf8d86",
+          "chain-86699faf70122",
+          "chain-936a0930f78ae",
+          "chain-955220e8b9a4b",
+          "chain-87dbe689e8555",
+          "chain-a557f273dfe3c",
+          "chain-7c6d6a7df72a9",
+          "chain-26f2bafa75238",
+          "chain-29a57fddc4ed4",
+          "chain-15c4dab3ead28",
+          "chain-061b5fd960fe6",
+          "chain-356fab07a62d1"
+        ],
+        "painted": 5
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 21,
+          "assetBytes": 7452794,
+          "decodedTileBytes": 20795322,
+          "cachedTileBytes": 16312771,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 2743
+              },
+              {
+                "id": 4,
+                "elapsedMs": 2741
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "paris",
+      "mode": "prefix",
+      "peer": 0,
+      "rc": 1,
+      "completed": 154,
+      "expected": 215,
+      "failure": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "Japan\u2013Tokyo",
+        "zoom": -0.1,
+        "diagnostic": {
+          "unavailable": "source failure diagnostics exceeded 5000 ms"
+        }
+      },
+      "last_page_events": [
+        {
+          "kind": "pixel-scan-end",
+          "seq": 2371,
+          "ms": 59210,
+          "at": 1798123554079
+        },
+        {
+          "kind": "camera-set",
+          "seq": 2372,
+          "ms": 59212,
+          "at": 1798123554082
+        },
+        {
+          "kind": "tile-start",
+          "seq": 2373,
+          "ms": 59229,
+          "at": 1798123554102,
+          "id": 618,
+          "key": "0/0/0"
+        },
+        {
+          "kind": "tile-end",
+          "seq": 2374,
+          "ms": 59230,
+          "at": 1798123554103,
+          "id": 618,
+          "bytes": 1604429
+        }
+      ],
+      "latest_heartbeat": {
+        "kind": "heartbeat",
+        "seq": 2375,
+        "ms": 59479,
+        "at": 1798123554349,
+        "renderCount": 2464,
+        "sourceCount": 857
+      },
+      "host_pending": [],
+      "page_pending": [],
+      "worker_routes": {
+        "started": 2,
+        "settled": 2,
+        "failed": 0,
+        "dropped": 0,
+        "pending": []
+      }
+    },
+    {
+      "case": "paris",
+      "mode": "prefix",
+      "peer": 1,
+      "rc": 0,
+      "completed": 215,
+      "expected": 215,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "France\u2013Paris",
+        "zoom": 5,
+        "cameraZoom": 5,
+        "latencyMs": 423,
+        "ids": [
+          "chain-2abc68ccf7c01",
+          "chain-44ba2ee6f2fe0",
+          "chain-f743a59abf8b8",
+          "chain-ed65ecd2290d8",
+          "chain-ba603c3bf8d86",
+          "chain-86699faf70122",
+          "chain-936a0930f78ae",
+          "chain-955220e8b9a4b",
+          "chain-87dbe689e8555",
+          "chain-a557f273dfe3c",
+          "chain-7c6d6a7df72a9",
+          "chain-26f2bafa75238",
+          "chain-29a57fddc4ed4",
+          "chain-15c4dab3ead28",
+          "chain-061b5fd960fe6",
+          "chain-356fab07a62d1"
+        ],
+        "painted": 5
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 335,
+          "assetBytes": 76457793,
+          "decodedTileBytes": 216984260,
+          "cachedTileBytes": 16312771,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 65806
+              },
+              {
+                "id": 4,
+                "elapsedMs": 65802
+              }
+            ]
+          }
+        }
+      ],
+      "tokyo": [
+        {
+          "profile": "safari",
+          "projection": "globe",
+          "name": "Japan\u2013Tokyo",
+          "zoom": -0.1,
+          "cameraZoom": -0.1,
+          "latencyMs": 896,
+          "ids": [
+            "chain-daf79e2e0a0fe",
+            "chain-967cf84956936",
+            "chain-7a0bf5145685f",
+            "chain-0b5b15a5225d6",
+            "chain-74a4d9eb9c23a",
+            "chain-f7f6234229b7d",
+            "chain-0834c36ebbf1f",
+            "chain-1a77fb62c01c9",
+            "chain-6b6d06e5309d4",
+            "chain-b1d004e5bc76a",
+            "chain-c3c4cdaabb5d4",
+            "chain-da6cd2a352afd",
+            "chain-db4b70aa39f4a",
+            "chain-bdb7a88d3b0fb",
+            "chain-80e6a8d2b1c54",
+            "chain-a770b270e3456"
+          ],
+          "painted": 10
+        }
+      ]
+    },
+    {
+      "case": "beijing",
+      "mode": "cold",
+      "peer": 0,
+      "rc": 0,
+      "completed": 1,
+      "expected": 1,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "China\u2013Beijing",
+        "zoom": 6,
+        "cameraZoom": 6,
+        "latencyMs": 927,
+        "ids": [
+          "chain-c6c2571096a23",
+          "chain-bffe8a1206aa7",
+          "chain-2a616dbfbd16e",
+          "chain-c6a023869df84",
+          "chain-5688790ab7279",
+          "chain-a5dbee6314e04",
+          "chain-a638a76489f0f",
+          "chain-9d45b3eeff8ee",
+          "chain-b8df0a9f0ba16",
+          "chain-8f1bbbafd5788",
+          "chain-bcdc210e68c85",
+          "chain-4d8e06b5f00ea",
+          "chain-b953945c33dad",
+          "chain-2798b214e7288",
+          "chain-58c1a510dc39a",
+          "chain-a41499b9936ef"
+        ],
+        "painted": 7
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 10,
+          "assetBytes": 1049948,
+          "decodedTileBytes": 2743804,
+          "cachedTileBytes": 2743804,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 1311
+              },
+              {
+                "id": 4,
+                "elapsedMs": 1309
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "beijing",
+      "mode": "cold",
+      "peer": 1,
+      "rc": 0,
+      "completed": 1,
+      "expected": 1,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "China\u2013Beijing",
+        "zoom": 6,
+        "cameraZoom": 6,
+        "latencyMs": 915,
+        "ids": [
+          "chain-c6c2571096a23",
+          "chain-bffe8a1206aa7",
+          "chain-2a616dbfbd16e",
+          "chain-c6a023869df84",
+          "chain-5688790ab7279",
+          "chain-a5dbee6314e04",
+          "chain-a638a76489f0f",
+          "chain-9d45b3eeff8ee",
+          "chain-b8df0a9f0ba16",
+          "chain-8f1bbbafd5788",
+          "chain-bcdc210e68c85",
+          "chain-4d8e06b5f00ea",
+          "chain-b953945c33dad",
+          "chain-2798b214e7288",
+          "chain-58c1a510dc39a",
+          "chain-a41499b9936ef"
+        ],
+        "painted": 7
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 10,
+          "assetBytes": 1049948,
+          "decodedTileBytes": 2743804,
+          "cachedTileBytes": 2743804,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 1296
+              },
+              {
+                "id": 4,
+                "elapsedMs": 1293
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "beijing",
+      "mode": "transition",
+      "peer": 0,
+      "rc": 0,
+      "completed": 6,
+      "expected": 6,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "China\u2013Beijing",
+        "zoom": 6,
+        "cameraZoom": 6,
+        "latencyMs": 338,
+        "ids": [
+          "chain-c6c2571096a23",
+          "chain-bffe8a1206aa7",
+          "chain-2a616dbfbd16e",
+          "chain-c6a023869df84",
+          "chain-5688790ab7279",
+          "chain-a5dbee6314e04",
+          "chain-a638a76489f0f",
+          "chain-9d45b3eeff8ee",
+          "chain-b8df0a9f0ba16",
+          "chain-8f1bbbafd5788",
+          "chain-bcdc210e68c85",
+          "chain-4d8e06b5f00ea",
+          "chain-b953945c33dad",
+          "chain-2798b214e7288",
+          "chain-58c1a510dc39a",
+          "chain-a41499b9936ef"
+        ],
+        "painted": 7
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 25,
+          "assetBytes": 3056439,
+          "decodedTileBytes": 7770924,
+          "cachedTileBytes": 7770924,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 2891
+              },
+              {
+                "id": 4,
+                "elapsedMs": 2887
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "beijing",
+      "mode": "transition",
+      "peer": 1,
+      "rc": 0,
+      "completed": 6,
+      "expected": 6,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "China\u2013Beijing",
+        "zoom": 6,
+        "cameraZoom": 6,
+        "latencyMs": 336,
+        "ids": [
+          "chain-c6c2571096a23",
+          "chain-bffe8a1206aa7",
+          "chain-2a616dbfbd16e",
+          "chain-c6a023869df84",
+          "chain-5688790ab7279",
+          "chain-a5dbee6314e04",
+          "chain-a638a76489f0f",
+          "chain-9d45b3eeff8ee",
+          "chain-b8df0a9f0ba16",
+          "chain-8f1bbbafd5788",
+          "chain-bcdc210e68c85",
+          "chain-4d8e06b5f00ea",
+          "chain-b953945c33dad",
+          "chain-2798b214e7288",
+          "chain-58c1a510dc39a",
+          "chain-a41499b9936ef"
+        ],
+        "painted": 7
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 25,
+          "assetBytes": 3056439,
+          "decodedTileBytes": 7770924,
+          "cachedTileBytes": 7770924,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 2915
+              },
+              {
+                "id": 4,
+                "elapsedMs": 2913
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "case": "beijing",
+      "mode": "prefix",
+      "peer": 0,
+      "rc": 0,
+      "completed": 146,
+      "expected": 146,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "China\u2013Beijing",
+        "zoom": 6,
+        "cameraZoom": 6,
+        "latencyMs": 338,
+        "ids": [
+          "chain-c6c2571096a23",
+          "chain-bffe8a1206aa7",
+          "chain-2a616dbfbd16e",
+          "chain-c6a023869df84",
+          "chain-5688790ab7279",
+          "chain-a5dbee6314e04",
+          "chain-a638a76489f0f",
+          "chain-9d45b3eeff8ee",
+          "chain-b8df0a9f0ba16",
+          "chain-8f1bbbafd5788",
+          "chain-bcdc210e68c85",
+          "chain-4d8e06b5f00ea",
+          "chain-b953945c33dad",
+          "chain-2798b214e7288",
+          "chain-58c1a510dc39a",
+          "chain-a41499b9936ef"
+        ],
+        "painted": 7
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 234,
+          "assetBytes": 54183215,
+          "decodedTileBytes": 153805165,
+          "cachedTileBytes": 14608030,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 40520
+              },
+              {
+                "id": 4,
+                "elapsedMs": 40517
+              }
+            ]
+          }
+        }
+      ],
+      "tokyo": []
+    },
+    {
+      "case": "beijing",
+      "mode": "prefix",
+      "peer": 1,
+      "rc": 0,
+      "completed": 146,
+      "expected": 146,
+      "target": {
+        "profile": "safari",
+        "projection": "globe",
+        "name": "China\u2013Beijing",
+        "zoom": 6,
+        "cameraZoom": 6,
+        "latencyMs": 336,
+        "ids": [
+          "chain-c6c2571096a23",
+          "chain-bffe8a1206aa7",
+          "chain-2a616dbfbd16e",
+          "chain-c6a023869df84",
+          "chain-5688790ab7279",
+          "chain-a5dbee6314e04",
+          "chain-a638a76489f0f",
+          "chain-9d45b3eeff8ee",
+          "chain-b8df0a9f0ba16",
+          "chain-8f1bbbafd5788",
+          "chain-bcdc210e68c85",
+          "chain-4d8e06b5f00ea",
+          "chain-b953945c33dad",
+          "chain-2798b214e7288",
+          "chain-58c1a510dc39a",
+          "chain-a41499b9936ef"
+        ],
+        "painted": 7
+      },
+      "profiles": [
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 234,
+          "assetBytes": 54183215,
+          "decodedTileBytes": 153805165,
+          "cachedTileBytes": 16192641,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 40724
+              },
+              {
+                "id": 4,
+                "elapsedMs": 40722
+              }
+            ]
+          }
+        }
+      ],
+      "tokyo": []
+    }
+  ]
+}
