@@ -1,0 +1,35 @@
+{
+  "artifact_sha256": "2266d63ee019accf5939f3bcb717e3250f4f9fb54bf7bebf88bc023c015dc7ea",
+  "parts": [
+    {
+      "name": "actual.zip.part-00",
+      "size": 12000,
+      "sha": "7b963ec7a51c6df4ff0d9748a88ddcda9df63bb6"
+    },
+    {
+      "name": "actual.zip.part-01",
+      "size": 12000,
+      "sha": "37d38efff3d7d25202723612feac5f9c63814bba"
+    },
+    {
+      "name": "actual.zip.part-02",
+      "size": 12000,
+      "sha": "5c2fc539dccd2432d2c9c2bda8e9494dd58e6427"
+    },
+    {
+      "name": "actual.zip.part-03",
+      "size": 12000,
+      "sha": "6e40ed010bc94d2f2f93f7870a5d545407a69a4a"
+    },
+    {
+      "name": "actual.zip.part-04",
+      "size": 12000,
+      "sha": "ec2748138e2bae0406ca069bb0d59883ac0cd97e"
+    },
+    {
+      "name": "actual.zip.part-05",
+      "size": 9134,
+      "sha": "2cb4224b99803a8eb2812846fcf61d1d9e2a9fc2"
+    }
+  ]
+}
