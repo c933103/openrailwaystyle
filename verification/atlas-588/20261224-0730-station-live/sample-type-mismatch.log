@@ -1,0 +1,50 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ Buffer(25609) [Uint8Array] [
+- Uint8Array(25609) [
+    26,
+    133,
+    200,
+    1,
+    120,
+
+    at file:///workspace/scratch/bbca2890f602/atlas-0730-live/sample.mjs:24:158
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Promise.all (index 1)
+    at async file:///workspace/scratch/bbca2890f602/atlas-0730-live/sample.mjs:24:14 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: Buffer(25609) [Uint8Array] [
+     26, 133, 200,   1, 120,   2,  10,  20,  97, 116, 108,  97,
+    115,  95, 115, 116,  97, 116, 105, 111, 110,  95, 112, 111,
+    105, 110, 116, 115,  40, 128,  32,  18,  31,   8, 161, 171,
+    155, 187,  37,  18,  14,   0,   0,   1,   1,   2,   2,   3,
+      3,   4,   4,   5,   5,   6,   6,  24,   1,  34,   5,   9,
+    250,  11, 254,  24,  18,  31,   8, 162, 171, 155, 187,  37,
+     18,  14,   0,   7,   1,   1,   2,   8,   3,   3,   4,   4,
+      5,   9,   6,   6,  24,   1,  34,   5,   9, 198,   3, 138,
+     28,  18,  31,   8,
+    ... 25509 more items
+  ],
+  expected: Uint8Array(25609) [
+     26, 133, 200,   1, 120,   2,  10,  20,  97, 116, 108,  97,
+    115,  95, 115, 116,  97, 116, 105, 111, 110,  95, 112, 111,
+    105, 110, 116, 115,  40, 128,  32,  18,  31,   8, 161, 171,
+    155, 187,  37,  18,  14,   0,   0,   1,   1,   2,   2,   3,
+      3,   4,   4,   5,   5,   6,   6,  24,   1,  34,   5,   9,
+    250,  11, 254,  24,  18,  31,   8, 162, 171, 155, 187,  37,
+     18,  14,   0,   7,   1,   1,   2,   8,   3,   3,   4,   4,
+      5,   9,   6,   6,  24,   1,  34,   5,   9, 198,   3, 138,
+     28,  18,  31,   8,
+    ... 25509 more items
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
