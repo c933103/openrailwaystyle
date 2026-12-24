@@ -2068,6 +2068,10 @@ async function initialize() {
   // (dem-worker.mjs); relief shading reads its tiles through it too.
   mlcontour.workerUrl = new URL(`vendor/dem-worker.js?v=${assetVersion}`, import.meta.url).href;
   dem = new mlcontour.DemSource({url:DEM_URL,encoding:'terrarium',maxzoom:15,worker:true,cacheSize:200,timeoutMs:20000,id:'atlas'});
+  // The contour library sends a separate initialization request, even with
+  // relief off. A navigation can interrupt its reply. Observe that failure
+  // without blocking the map or changing the handling of actual tile errors.
+  dem.manager?.loaded?.catch(error => console.warn('Terrain worker initialization failed:', error?.message ?? error));
   dem.setupMaplibre(tileProtocols);
   // Level crossings, branch lines, service routes and signals are served as
   // stored (names not localized); the rare Han in their text still loads.
