@@ -219,9 +219,10 @@ test('branch and axle overlays share an index, including a recoverable first fai
   }finally{await close(state);}
 });
 
-for (const stage of ['headers','body']) test(`a dropped style connection at ${stage} recovers once within the original deadline`,async()=>{
+for (const earlyStyle of [false,true]) for (const stage of ['headers','body'])
+test(`${earlyStyle?'HTML':'Entry'}: a dropped style connection at ${stage} recovers once within the original deadline`,async()=>{
   const reads=[];
-  const app=await start({fetcher:async(input,options)=>{
+  const app=await start({earlyStyle,fetcher:async(input,options)=>{
     if (!String(input).includes('world.style.json')) return fixture([])(input);
     reads.push({url:String(input),...options});
     if (reads.length===1) {
@@ -260,13 +261,13 @@ test('a disconnect while the browser is offline does not trigger another style r
   } finally { await close(app); }
 });
 
-for(const [problem,attempts,message] of [
+for(const earlyStyle of [false,true]) for(const [problem,attempts,message] of [
   ['HTTP',1,/HTTP 503/],['invalid JSON',1,/style is invalid/],['missing layers',1,/style is invalid/],
   ['persistent disconnect',2,/Check your connection and reload/],
 ])
-test(`style error stays visible on ${problem} with bounded attempts`,async()=>{
+test(`${earlyStyle?'HTML':'Entry'}: style error stays visible on ${problem} with bounded attempts`,async()=>{
   let count=0;
-  const app=await start({fetcher:async input=>{
+  const app=await start({earlyStyle,fetcher:async input=>{
     if (!String(input).includes('world.style.json'))return fixture([])(input);
     count++;
     if(problem==='HTTP')return {ok:false,status:503};
@@ -343,4 +344,96 @@ test('held imagery config never gates the map, only a still-needed imagery reque
     assert.equal(requests.filter(u=>u.pathname.endsWith('/imagery-config.json')).length,1);
     assert.equal(app.maps.length,1);
   }finally{release({}); await close(app);}
+});
+
+test('unclaimed HTML style reads expire without an entry or a late unhandled rejection', async () => {
+  const dom = new JSDOM(html, {url:'https://atlas.example/map/',runScripts:'outside-only'});
+  const {window} = dom;
+  const tag = window.document.getElementById('startup-style');
+  try {
+    let expire, observed;
+    window.setTimeout = (fn,ms) => {assert.equal(ms,20000);expire=fn;};
+    window.fetch = async (url,{signal}) => {
+      observed=signal;
+      assert.equal(url.href,new URL(tag.dataset.styleUrl,window.document.baseURI).href);
+      return new Promise((_,reject) => signal.addEventListener('abort',()=>reject(signal.reason)));
+    };
+    window.eval(tag.textContent);
+    await tick();
+    assert.equal(observed.aborted,false);
+    expire();
+    await tick();
+    assert.equal(observed.aborted,true);
+    assert.equal(tag.takeStyle,undefined);
+  } finally {window.close();}
+});
+
+test('a late entry can start the map after the abandoned HTML request expires', async () => {
+  const startupTimers = new Map(), signals = [];
+  const state = await start({startupTimers,earlyStyle:async window => {
+    await tick();
+    assert.equal(startupTimers.size,1);
+    const [[id,expire]] = startupTimers;
+    startupTimers.delete(id);
+    expire();
+    assert.equal(signals[0].aborted,true);
+    assert.equal(window.document.getElementById('startup-style').takeStyle,undefined);
+  },fetcher:async (input,options) => {
+    if (!String(input).includes('world.style.json')) return fixture([])(input);
+    signals.push(options.signal);
+    if (signals.length === 1) return new Promise((_,reject) => {
+      options.signal.addEventListener('abort',()=>reject(options.signal.reason));
+    });
+    return fixture([])(input);
+  }});
+  try {
+    assert.equal(signals.length,2);
+    assert.equal(signals[1].aborted,false);
+    assert.equal(startupTimers.size,0);
+    assert.equal(state.maps.length,1);
+    assert.deepEqual(state.errors,[]);
+  } finally {await close(state);}
+});
+
+test('a different entry pin abandons the HTML style and uses its own version', async () => {
+  const reads=[];
+  const state=await start({earlyStyle:true,assetQuery:'?v=other-entry',fetcher:async (input,options)=>{
+    if(!String(input).includes('world.style.json'))return fixture([])(input);
+    reads.push({url:new URL(input),signal:options.signal});
+    if(reads.length===1)return new Promise(()=>{});
+    return fixture([])(input);
+  }});
+  try {
+    assert.equal(reads.length,2);
+    assert.notEqual(reads[0].url.search,reads[1].url.search);
+    assert.equal(reads[0].signal.aborted,true);
+    assert.equal(reads[1].url.search,'?v=other-entry');
+    assert.equal(reads[1].signal.aborted,false);
+    assert.equal(state.maps.length,1);
+    assert.deepEqual(state.errors,[]);
+  } finally {await close(state);}
+});
+
+for(const stage of ['headers','body']) test(`a claimed HTML style releases stalled ${stage} under the entry deadline`, async () => {
+  const startupTimers=new Map(), reads=[];
+  const state=await start({earlyStyle:true,startupTimers,fetcher:async(input,{signal}={})=>{
+    if(!String(input).includes('world.style.json'))return fixture([])(input);
+    reads.push(signal);
+    const stalled = new Promise(()=>{});
+    return stage==='headers'?stalled:{ok:true,json:()=>stalled};
+  }});
+  try {
+    assert.equal(state.window.document.getElementById('startup-style').takeStyle,undefined);
+    assert.equal(reads.length,1);
+    assert.equal(reads[0].aborted,false);
+    assert.equal(startupTimers.size,1);
+    for(const expire of [...startupTimers.values()])expire();
+    await wait();
+    assert.equal(reads[0].aborted,true);
+    assert.equal(reads.length,1);
+    assert.equal(state.maps.length,0);
+    assert.equal(state.errors.length,1);
+    assert.match(state.window.document.getElementById('map-status').textContent,/style timed out/i);
+    assert.equal(startupTimers.size,0);
+  } finally {await close(state);}
 });

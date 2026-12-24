@@ -1973,10 +1973,13 @@ let locate = () => ({});
 // read shares the original deadline. HTTP decisions, invalid JSON and an
 // offline browser should reach the startup error handler immediately.
 function readMapStyle(url) {
-  return withAssetDeadline(20000, async signal => {
+  return withAssetDeadline(20000, async deadline => {
+    const early = $('startup-style')?.takeStyle?.(url.href, deadline);
+    const signal = early?.signal ?? deadline;
     for (let attempt = 0; ; attempt++) {
       try {
-        const response = await fetch(url, attempt ? {signal, cache:'reload'} : {signal});
+        const response = await (attempt ? fetch(url, {signal, cache:'reload'})
+          : early?.request ?? fetch(url, {signal}));
         if (!response.ok) {
           response.body?.cancel().catch(() => {});
           throw new Error(`The map style could not load (HTTP ${response.status}). Reload to try again.`);
