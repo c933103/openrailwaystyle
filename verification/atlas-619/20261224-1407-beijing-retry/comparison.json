@@ -1,0 +1,358 @@
+{
+  "scope": "Same exact merged-main workflow, same retained data and prior acceptance manifest, different failures on attempt 1 and 2; diagnostic only",
+  "results": [
+    {
+      "artifact": 17768826118,
+      "job": 159440259398,
+      "archive_sha256": "233092f1c3fe960e8e46cf0143f238248bda782c23ea2817d2ff7696ccaffc0c",
+      "crc_ok": true,
+      "generation": "b0bbe9ea2e5243c366465d72",
+      "input_sha256": "25dc1928c1406a65ad405314fa2a4e97e63dc940904a06a93bfa8510de66d3ac",
+      "case": {
+        "profile": "safari",
+        "name": "France–Paris",
+        "projection": "globe",
+        "zoom": 5
+      },
+      "diagnostic": {
+        "unavailable": "source failure diagnostics exceeded 5000 ms"
+      },
+      "host_pending": [],
+      "page_pending": [],
+      "heartbeat": {
+        "kind": "heartbeat",
+        "seq": 3350,
+        "ms": 88822,
+        "at": 1798116187756,
+        "renderCount": 3743,
+        "sourceCount": 1240
+      },
+      "last_page_events": [
+        {
+          "kind": "decode-start",
+          "seq": 3340,
+          "ms": 88625,
+          "at": 1798116187561,
+          "id": 880,
+          "bytes": 344592
+        },
+        {
+          "kind": "decode-start",
+          "seq": 3341,
+          "ms": 88626,
+          "at": 1798116187561,
+          "id": 881,
+          "bytes": 799705
+        },
+        {
+          "kind": "decode-end",
+          "seq": 3342,
+          "ms": 88634,
+          "at": 1798116187568,
+          "id": 879,
+          "bytes": 310375
+        },
+        {
+          "kind": "tile-end",
+          "seq": 3343,
+          "ms": 88634,
+          "at": 1798116187568,
+          "id": 876,
+          "bytes": 310375
+        },
+        {
+          "kind": "decode-end",
+          "seq": 3344,
+          "ms": 88646,
+          "at": 1798116187580,
+          "id": 880,
+          "bytes": 969467
+        },
+        {
+          "kind": "tile-end",
+          "seq": 3345,
+          "ms": 88647,
+          "at": 1798116187581,
+          "id": 877,
+          "bytes": 969467
+        },
+        {
+          "kind": "decode-end",
+          "seq": 3346,
+          "ms": 88647,
+          "at": 1798116187581,
+          "id": 878,
+          "bytes": 2114239
+        },
+        {
+          "kind": "tile-end",
+          "seq": 3347,
+          "ms": 88647,
+          "at": 1798116187581,
+          "id": 874,
+          "bytes": 2114239
+        },
+        {
+          "kind": "decode-end",
+          "seq": 3348,
+          "ms": 88674,
+          "at": 1798116187608,
+          "id": 881,
+          "bytes": 2306346
+        },
+        {
+          "kind": "tile-end",
+          "seq": 3349,
+          "ms": 88674,
+          "at": 1798116187608,
+          "id": 875,
+          "bytes": 2306346
+        }
+      ],
+      "last_host_events": [
+        {
+          "kind": "asset-start",
+          "at": 1798116187447,
+          "id": 336,
+          "asset": "generations/b0bbe9ea2e5243c366465d72/5/16/11.pbf.gz"
+        },
+        {
+          "kind": "asset-start",
+          "at": 1798116187448,
+          "id": 337,
+          "asset": "generations/b0bbe9ea2e5243c366465d72/5/16/10.pbf.gz"
+        },
+        {
+          "kind": "asset-start",
+          "at": 1798116187448,
+          "id": 338,
+          "asset": "generations/b0bbe9ea2e5243c366465d72/5/15/11.pbf.gz"
+        },
+        {
+          "kind": "asset-start",
+          "at": 1798116187449,
+          "id": 339,
+          "asset": "generations/b0bbe9ea2e5243c366465d72/5/15/10.pbf.gz"
+        },
+        {
+          "kind": "asset-response",
+          "at": 1798116187531,
+          "id": 336,
+          "status": 200
+        },
+        {
+          "kind": "asset-finished",
+          "at": 1798116187531,
+          "id": 336,
+          "elapsedMs": 84
+        },
+        {
+          "kind": "asset-response",
+          "at": 1798116187532,
+          "id": 338,
+          "status": 200
+        },
+        {
+          "kind": "asset-finished",
+          "at": 1798116187534,
+          "id": 338,
+          "elapsedMs": 86
+        },
+        {
+          "kind": "asset-response",
+          "at": 1798116187537,
+          "id": 339,
+          "status": 200
+        },
+        {
+          "kind": "asset-finished",
+          "at": 1798116187537,
+          "id": 339,
+          "elapsedMs": 88
+        },
+        {
+          "kind": "asset-response",
+          "at": 1798116187542,
+          "id": 337,
+          "status": 200
+        },
+        {
+          "kind": "asset-finished",
+          "at": 1798116187542,
+          "id": 337,
+          "elapsedMs": 94
+        }
+      ]
+    },
+    {
+      "artifact": 17772218673,
+      "job": 159478204681,
+      "archive_sha256": "a852db4ffe68c4ad048f684068f075428ef65378e957b54419cfe3195b7a07f2",
+      "crc_ok": true,
+      "generation": "b0bbe9ea2e5243c366465d72",
+      "input_sha256": "25dc1928c1406a65ad405314fa2a4e97e63dc940904a06a93bfa8510de66d3ac",
+      "case": {
+        "profile": "safari",
+        "name": "China–Beijing",
+        "projection": "globe",
+        "zoom": 6
+      },
+      "diagnostic": {
+        "unavailable": "source failure diagnostics exceeded 5000 ms"
+      },
+      "host_pending": [],
+      "page_pending": [],
+      "heartbeat": {
+        "kind": "heartbeat",
+        "seq": 2214,
+        "ms": 58575,
+        "at": 1798120307996,
+        "renderCount": 2233,
+        "sourceCount": 786
+      },
+      "last_page_events": [
+        {
+          "kind": "tile-end",
+          "seq": 2228,
+          "ms": 58694,
+          "at": 1798120308116,
+          "id": 575,
+          "bytes": 178872
+        },
+        {
+          "kind": "decode-end",
+          "seq": 2229,
+          "ms": 58695,
+          "at": 1798120308116,
+          "id": 581,
+          "bytes": 9900
+        },
+        {
+          "kind": "tile-end",
+          "seq": 2230,
+          "ms": 58695,
+          "at": 1798120308119,
+          "id": 577,
+          "bytes": 9900
+        },
+        {
+          "kind": "render-wait-start",
+          "seq": 2231,
+          "ms": 58911,
+          "at": 1798120308331
+        },
+        {
+          "kind": "render-wait-end",
+          "seq": 2232,
+          "ms": 58918,
+          "at": 1798120308338
+        },
+        {
+          "kind": "gpu-finish-start",
+          "seq": 2233,
+          "ms": 58924,
+          "at": 1798120308346
+        },
+        {
+          "kind": "gpu-finish-end",
+          "seq": 2234,
+          "ms": 58926,
+          "at": 1798120308347
+        },
+        {
+          "kind": "pixel-scan-start",
+          "seq": 2235,
+          "ms": 58926,
+          "at": 1798120308347
+        },
+        {
+          "kind": "pixel-scan-end",
+          "seq": 2236,
+          "ms": 58926,
+          "at": 1798120308347
+        },
+        {
+          "kind": "camera-set",
+          "seq": 2237,
+          "ms": 58946,
+          "at": 1798120308366
+        }
+      ],
+      "last_host_events": [
+        {
+          "kind": "asset-start",
+          "at": 1798120308021,
+          "id": 230,
+          "asset": "generations/b0bbe9ea2e5243c366465d72/5/26/12.pbf.gz"
+        },
+        {
+          "kind": "asset-start",
+          "at": 1798120308023,
+          "id": 231,
+          "asset": "generations/b0bbe9ea2e5243c366465d72/5/25/12.pbf.gz"
+        },
+        {
+          "kind": "asset-start",
+          "at": 1798120308024,
+          "id": 232,
+          "asset": "generations/b0bbe9ea2e5243c366465d72/5/26/11.pbf.gz"
+        },
+        {
+          "kind": "asset-start",
+          "at": 1798120308026,
+          "id": 233,
+          "asset": "generations/b0bbe9ea2e5243c366465d72/5/25/11.pbf.gz"
+        },
+        {
+          "kind": "asset-response",
+          "at": 1798120308058,
+          "id": 230,
+          "status": 200
+        },
+        {
+          "kind": "asset-finished",
+          "at": 1798120308061,
+          "id": 230,
+          "elapsedMs": 40
+        },
+        {
+          "kind": "asset-response",
+          "at": 1798120308061,
+          "id": 232,
+          "status": 200
+        },
+        {
+          "kind": "asset-finished",
+          "at": 1798120308064,
+          "id": 232,
+          "elapsedMs": 40
+        },
+        {
+          "kind": "asset-response",
+          "at": 1798120308065,
+          "id": 231,
+          "status": 200
+        },
+        {
+          "kind": "asset-finished",
+          "at": 1798120308066,
+          "id": 231,
+          "elapsedMs": 43
+        },
+        {
+          "kind": "asset-response",
+          "at": 1798120308070,
+          "id": 233,
+          "status": 200
+        },
+        {
+          "kind": "asset-finished",
+          "at": 1798120308070,
+          "id": 233,
+          "elapsedMs": 44
+        }
+      ]
+    }
+  ],
+  "conclusion": "Earlier Paris z5 after tile read/decode; later Beijing z6 after camera-set with last completed prior frame. Both lose page diagnostics with no outstanding HTTP or page stage. Fixed geographic or zoom-specific tile absence cannot explain this as the sole cause; no proof of renderer process mechanism. No third retry until independent evidence."
+}
