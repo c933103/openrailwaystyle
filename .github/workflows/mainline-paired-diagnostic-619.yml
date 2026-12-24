@@ -1,5 +1,5 @@
 # Temporary read-only diagnostic for existing draft PR #619.
-name: Balanced Tokyo WebKit liveness and process witness
+name: Paris WebKit decoder, memory and pixel-readback contrast
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -17,6 +17,9 @@ jobs:
     timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -77,18 +80,106 @@ jobs:
           dpkg-query -W -f='${Package}\t${Version}\n' | sort > browser-review/diagnostic-paired/installed-packages.tsv
           echo 'BOOTSTRAP_OK'
 
-      - name: Balanced exact Tokyo prefix and cold controls with independent process sampling
+      - name: Exact Paris prefix with independent stage and memory witnesses
         shell: bash
         run: |
           set -euo pipefail
           test -f styles/data/mainline-reference/manifest.json
           mkdir -p browser-review/diagnostic-paired
-          # Actual third-location stall (51607272750), same retained fixture.
-          # Reproduce the exact 155th case, and balance order of the blank
-          # peer treatment. The primary source-readiness limit is untouched.
-          printf '%s\n' '{"profile":"safari","projection":"globe","name":"Japan–Tokyo","zoom":-0.1}' > browser-review/mainline-failure.json
-          cp browser-review/mainline-failure.json browser-review/diagnostic-paired/tokyo-selector.json
-          trap 'rm -f browser-review/mainline-failure.json' EXIT
+          printf '%s\n' '{"profile":"safari","projection":"mercator","name":"France–Paris","zoom":6}' > browser-review/mainline-failure.json
+          cp browser-review/mainline-failure.json browser-review/diagnostic-paired/paris-selector.json
+          cat > "$RUNNER_TEMP/generate-diagnostic.py" <<'PY'
+          """Disposable hosted replay only: checkout originals, verify every changed source hash."""
+          import sys,hashlib,subprocess
+          from pathlib import Path
+          mode,arm=sys.argv[1:3]
+          assert mode in ('native','js') and arm in ('native-a','native-noreadback','js-a','js-b','native-b')
+          root=Path.cwd()
+          orig={'styles/reference-decode.mjs':'32dcfe140aa143c4c5df9f06c941c7693fc673c5',
+                'styles/reference-decode-worker.mjs':'33d4fbdb53c3283e307aae33de1b2d14e2c00a96',
+                'styles/reference-decode-pool.mjs':'a4cd1a0445ffc00cac4115c3b51b2166d83e684b',
+                'scripts/check-mainline-reference-browser.mjs':'01fed9a9878a00dc2764dc7f5b103d48958645b0'}
+          for p,h in orig.items():
+              data=subprocess.check_output(['git','show','HEAD:'+p])
+              actual=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+              assert actual==h,(p,actual)
+              (root/p).write_bytes(data)
+          # All arms use same witness logic, only decoder selection and the expressly
+          # marked prefix readback contrast differ. Target pixel acceptance never skipped.
+          w=root/'styles/reference-decode-diagnostic-witness.mjs'
+          w.write_text(f'''const arm={arm!r};
+          export function decodeWitness(id,bytes,stage,n=0,digest=null){{
+           if(![850532,830319].includes(bytes))return;
+           const row={{arm,id,bytes,stage,n,clock:Math.round(performance.now()),digest}};
+           // Direct loopback-only observer; no awaiting, no provider/user data.
+           try{{fetch('http://127.0.0.1:4174/witness',{{method:'POST',mode:'no-cors',body:JSON.stringify(row),keepalive:true}}).catch(()=>{{}})}}catch{{}}
+          }}
+          export function traceFor(id,bytes){{return (stage,n=0,digest=null)=>decodeWitness(id,bytes,stage,n,digest)}}
+          ''')
+          p=root/'styles/reference-decode.mjs';s=p.read_text()
+          s=s.replace('data,maxBytes=8*1024**2)',"data,maxBytes=8*1024**2,trace=()=>{})")
+          s=s.replace('let inputOffset=0;', "let inputOffset=0;trace('native-start',bytes.byteLength);")
+          s=s.replace('controller.close();return;', "trace('input-close',inputOffset);controller.close();return;")
+          s=s.replace('controller.enqueue(bytes.subarray(inputOffset,end));inputOffset=end;', "controller.enqueue(bytes.subarray(inputOffset,end));if(inputOffset===0)trace('input-first',end);inputOffset=end;")
+          s=s.replace("const reader=input.pipeThrough(new DecompressionStream('gzip')).getReader();", "const reader=input.pipeThrough(new DecompressionStream('gzip')).getReader();trace('reader-created');")
+          s=s.replace('try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;', "try{trace('read-first-start');while(true){const {done,value}=await reader.read();if(done){trace('read-done',size);break;}if(size===0)trace('read-first-end',value.byteLength);size+=value.byteLength;")
+          s=s.replace('return result.buffer;', "trace('copy-done',result.byteLength);return result.buffer;")
+          p.write_text(s)
+          # Pinned transitive fflate package is used only in disposable diagnostic.
+          # Input fixture is already digest-verified by the unchanged reader. Do not
+          # imply this codec has independently qualified invalid-gzip handling.
+          js=root/'styles/reference-decode-diagnostic-js.mjs'
+          js.write_text("""import {Gunzip} from './reference-decode-diagnostic-fflate.mjs';
+          export async function decodeJS(data,maxBytes,trace){
+           const input=new Uint8Array(data),chunks=[];let size=0;
+           trace('js-start',input.byteLength);
+           const stream=new Gunzip((value,final)=>{
+            size+=value.byteLength;if(size>maxBytes)throw Error('Oversized diagnostic decoded tile');
+            chunks.push(value);if(final)trace('js-read-done',size);
+           });
+           for(let offset=0;offset<input.byteLength;offset+=16384){
+            const end=Math.min(input.byteLength,offset+16384);
+            stream.push(input.subarray(offset,end),end===input.byteLength);
+           }
+           const result=new Uint8Array(size);let offset=0;for(const c of chunks){result.set(c,offset);offset+=c.byteLength}
+           trace('copy-done',result.byteLength);return result.buffer;
+          }
+          """)
+          import shutil
+          ff=root/'node_modules/fflate/esm/browser.js'
+          shutil.copyfile(ff,root/'styles/reference-decode-diagnostic-fflate.mjs')
+          p=root/'styles/reference-decode-worker.mjs';s=p.read_text()
+          s="import {traceFor} from './reference-decode-diagnostic-witness.mjs';\nimport {decodeJS} from './reference-decode-diagnostic-js.mjs';\n"+s
+          s=s.replace('try{','const trace=traceFor(data?.id,data?.bytes?.byteLength);trace(\'worker-received\');\n try{',1)
+          s=s.replace('const value=await decompressReference(data.bytes,data.maxBytes);',f"""const value=await {'decodeJS' if mode=='js' else 'decompressReference'}(data.bytes,data.maxBytes,trace);
+            if([850532,830319].includes(data.bytes.byteLength)){{
+             const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',value))).map(x=>x.toString(16).padStart(2,'0')).join('');
+             const expected=data.bytes.byteLength===850532?'2dfc24c4235f201b728238dde476c8f99b16da01b12d376782146ef5c8bffca8':'40e476cae2936021ab4f3f8446a04a4dd5cc03c1422b448f81277dfdc756a5b4';
+             // Compare source bytes too, since expected output is for the exact two verified fixtures.
+             const inputDigest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data.bytes))).map(x=>x.toString(16).padStart(2,'0')).join('');
+             const expectedInput=data.bytes.byteLength===850532?'92fe5c78e4926a688b5ad1bac98c07e55e0d0610d2d738fdeca63854c9730285':'924fafbc6d294c2823978e733a2baf126d36c1a17e339352c41e4195735b473b';
+             if(inputDigest===expectedInput&&digest!==expected)throw Error('Diagnostic exact output mismatch');
+             trace(inputDigest===expectedInput?'output-exact':'different-input',value.byteLength,digest);
+            }}
+            trace('post-before',value.byteLength);""")
+          s=s.replace('self.postMessage({id:data.id,ok:true,value},[value]);','self.postMessage({id:data.id,ok:true,value},[value]);trace(\'post-after\');')
+          s=s.replace('}catch(error){self.postMessage','}catch(error){trace(\'worker-error\');self.postMessage')
+          p.write_text(s)
+          p=root/'styles/reference-decode-pool.mjs';s=p.read_text()
+          s="import {decodeWitness} from './reference-decode-diagnostic-witness.mjs';\n"+s
+          s=s.replace('if(data?.id!==job.id)return;', "if(data?.id!==job.id)return;")
+          s=s.replace("if(data?.id!==job.id)return; // stale message cannot complete a newer job","if(data?.id!==job.id)return; // stale message cannot complete a newer job\n     decodeWitness(job.id,job.bytes.byteLength,'pool-received',data?.value?.byteLength||0);")
+          s=s.replace('worker.postMessage({id:job.id,bytes,maxBytes:job.maxBytes},[bytes]);',"decodeWitness(job.id,job.bytes.byteLength,'pool-dispatch');worker.postMessage({id:job.id,bytes,maxBytes:job.maxBytes},[bytes]);")
+          p.write_text(s)
+          if arm=='native-noreadback':
+           p=root/'scripts/check-mainline-reference-browser.mjs';s=p.read_text()
+           s=s.replace('const result=await evaluate(page,async expected=>{', """const skipPrefixPixels=!!replay&&!(c.name===replay.failure.name&&projection===replay.failure.projection&&zoom===replay.failure.zoom);
+             const result=await evaluate(page,async ({expected,skipPrefixPixels})=>{""",1)
+           s=s.replace("const canvas=testMap.getCanvas(),gl=canvas.getContext('webgl2');","if(skipPrefixPixels)return {ids:[...new Set(found.map(f=>f.properties.id))],painted:null,zoom:testMap.getZoom(),errors:sourceErrors.length,diagnosticSkippedPixels:true};\n    const canvas=testMap.getCanvas(),gl=canvas.getContext('webgl2');",1)
+           s=s.replace('},expected);\n   assert.ok(result.ids.length&&result.painted>0','},{expected,skipPrefixPixels});\n   assert.ok(result.ids.length&&(skipPrefixPixels||result.painted>0)',1)
+           s=s.replace('ids:result.ids,painted:result.painted};','ids:result.ids,painted:result.painted,diagnosticSkippedPixels:!!result.diagnosticSkippedPixels};',1)
+           p.write_text(s)
+          PY
           cat > "$RUNNER_TEMP/atlas-619-process-witness.py" <<'PY'
           """Disposable Linux runner, observe only the launched diagnostic process tree."""
           import collections,json,os,signal,subprocess,sys,time
@@ -146,6 +237,13 @@ jobs:
                       top.extend(t for t in threads if t['id']==pid)
                   head.update(threads_seen=len(threads),threads_listed=len(tasks),top_threads=top,
                               wait_counts=[{'comm':c,'state':s,'wchan':w,'count':n} for (c,s,w),n in sorted(waits.items())])
+                  status={}
+                  for line in (read(p/'status') or '').splitlines():
+                      field,_,value=line.partition(':')
+                      if field in ('VmSize','VmRSS','RssAnon','RssFile','RssShmem','VmSwap','VmData'):
+                          parts=value.split()
+                          if len(parts)==2 and parts[0].isdigit() and parts[1]=='kB':status[field]=int(parts[0])
+                  head['memory_kib']=status
                   rows.append(head)
               mem={}
               for line in (read(Path('/proc/meminfo')) or '').splitlines():
@@ -180,35 +278,70 @@ jobs:
                   return child.returncode
           if __name__=='__main__':sys.exit(run(sys.argv[1:]))
           PY
-          python3 -m py_compile "$RUNNER_TEMP/atlas-619-process-witness.py"
-          if ! curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then
-            node scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &
-            for i in $(seq 1 20); do
-              if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi
-              sleep 1
-            done
-          fi
+          cat > "$RUNNER_TEMP/atlas-619-witness-receiver.py" <<'PY'
+          """Local bounded worker-stage witness; accepts no arbitrary source data."""
+          import json,re,sys,time,threading
+          from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
+          stages={'pool-dispatch','pool-received','worker-received','native-start','input-first','input-close','reader-created','read-first-start','read-first-end','read-done','copy-done','js-start','js-read-done','output-exact','different-input','post-before','post-after','worker-error'}
+          arms={'native-a','native-b','js-a','js-b','native-noreadback'}
+          lock=threading.Lock()
+          class Handler(BaseHTTPRequestHandler):
+           def do_GET(self):
+            self.send_response(200 if self.path=='/health' else 404);self.end_headers()
+           def do_POST(self):
+            try:
+             length=int(self.headers.get('Content-Length','0'))
+             if self.path!='/witness' or not 0<length<=512:raise ValueError()
+             v=json.loads(self.rfile.read(length))
+             if set(v)!= {'arm','id','bytes','stage','n','clock','digest'}:raise ValueError()
+             if v['arm'] not in arms or v['stage'] not in stages or v['bytes'] not in (850532,830319):raise ValueError()
+             if any(type(v[k]) is not int or not 0<=v[k]<=2**40 for k in ('id','bytes','n','clock')):raise ValueError()
+             if v['digest'] is not None and (not isinstance(v['digest'],str) or not re.fullmatch('[0-9a-f]{64}',v['digest'])):raise ValueError()
+             with lock:
+              v['host_epoch_ns']=time.time_ns();print(json.dumps(v,separators=(',',':')),flush=True)
+             self.send_response(204);self.send_header('Access-Control-Allow-Origin','*');self.end_headers()
+            except (ValueError,KeyError,TypeError, OSError):
+             self.send_response(400);self.end_headers()
+           def log_message(self,*args):pass
+          ThreadingHTTPServer(('127.0.0.1',4174),Handler).serve_forever()
+          PY
+          python3 -m py_compile "$RUNNER_TEMP/generate-diagnostic.py" "$RUNNER_TEMP/atlas-619-process-witness.py" "$RUNNER_TEMP/atlas-619-witness-receiver.py"
+          python3 "$RUNNER_TEMP/atlas-619-witness-receiver.py" > browser-review/diagnostic-paired/decoder-events.ndjson &
+          witness_pid=$!
+          node scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$witness_pid" "$server_pid" 2>/dev/null || true; rm -f browser-review/mainline-failure.json' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null && curl -fsS http://127.0.0.1:4174/health -o /dev/null; then break; fi
+            sleep 1
+          done
           curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null
+          curl -fsS http://127.0.0.1:4174/health -o /dev/null
+          # Local witness health and exact paired gzip bytes.
+          node --input-type=module -e 'import {readFileSync} from "node:fs";import {createHash} from "node:crypto";import {gunzipSync} from "node:zlib";let root="mainline-output/generations/b0bbe9ea2e5243c366465d72/6/32/";for(let [k,h] of [["21","92fe5c78e4926a688b5ad1bac98c07e55e0d0610d2d738fdeca63854c9730285"],["22","924fafbc6d294c2823978e733a2baf126d36c1a17e339352c41e4195735b473b"]]){let b=readFileSync(root+k+".pbf.gz");if(createHash("sha256").update(b).digest("hex")!==h)throw Error("fixture");console.log(k,b.length,createHash("sha256").update(gunzipSync(b)).digest("hex"))}' > browser-review/diagnostic-paired/target-hashes.log
           : > browser-review/diagnostic-paired/status.tsv
-          for entry in cold:0 cold:1 prefix:0 prefix:1 prefix:1 prefix:0; do
-            mode="${entry%:*}"
-            peer="${entry#*:}"
-            count=$(wc -l < browser-review/diagnostic-paired/status.tsv)
-            count=${count:-0}
-            label="$count-$mode-peer-$peer"
+          for entry in native:native-a js:js-a native:native-noreadback js:js-b native:native-b; do
+            codec="${entry%:*}"
+            label="${entry#*:}"
+            python3 "$RUNNER_TEMP/generate-diagnostic.py" "$codec" "$label"
+            node --check scripts/check-mainline-reference-browser.mjs
+            node --check styles/reference-decode.mjs
+            node --check styles/reference-decode-worker.mjs
+            node --check styles/reference-decode-pool.mjs
+            sha256sum styles/reference-decode*.mjs scripts/check-mainline-reference-browser.mjs > "browser-review/diagnostic-paired/$label-source-digests.txt"
             rc=0
-            ATLAS_MAINLINE_PEER_WITNESS="$peer" python3 "$RUNNER_TEMP/atlas-619-process-witness.py" "browser-review/diagnostic-paired/$label-process.ndjson" "browser-review/diagnostic-paired/$label.log" timeout --kill-after=5s 180s node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay="$mode" || rc=$?
-            printf '%s\t%s\t%s\t%s\n' "$label" "$mode" "$peer" "$rc" >> browser-review/diagnostic-paired/status.tsv
-            if test -d "browser-review/diagnostic-replay/$mode"; then
-              mv "browser-review/diagnostic-replay/$mode" "browser-review/diagnostic-paired/$label"
+            ATLAS_MAINLINE_PEER_WITNESS=1 python3 "$RUNNER_TEMP/atlas-619-process-witness.py" "browser-review/diagnostic-paired/$label-process.ndjson" "browser-review/diagnostic-paired/$label.log" timeout --kill-after=5s 110s node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay=prefix || rc=$?
+            printf '%s\t%s\t%s\n' "$label" "$codec" "$rc" >> browser-review/diagnostic-paired/status.tsv
+            if test -d browser-review/diagnostic-replay/prefix; then
+              mv browser-review/diagnostic-replay/prefix "browser-review/diagnostic-paired/$label"
             fi
           done
-          test "$(wc -l < browser-review/diagnostic-paired/status.tsv)" -eq 6
+          test "$(wc -l < browser-review/diagnostic-paired/status.tsv)" -eq 5
       - name: Preserve diagnostic receipts only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: atlas-paired-webkit-diagnostic-619
+          name: atlas-paired-paris-decoder-619
           path: |
             browser-review/diagnostic-paired
             mainline-output/manifest.json
