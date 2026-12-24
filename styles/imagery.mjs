@@ -6,6 +6,8 @@
 // authorization failure (the free tier ends with the service privilege
 // removed) switches the whole device to EOX for a while instead of
 // re-requesting every tile from Esri.
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261224-reference-decoder';
+
 export const EOX_TILES = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg';
 export const EOX_MAX_ZOOM = 14;
 // NASA's WMTS capabilities advertise Blue Marble on a 256px z0–8 grid.
@@ -46,7 +48,7 @@ function interior(point,polygons) {
 let regionData;
 export async function regionalImagery(z,x,y) {
   if(z<15 || z>IMAGERY_MAX_ZOOM)return null;
-  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261223-mainline-demand'));
+  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261224-reference-decoder'));
   const w=x/2**z*360-180,e=(x+1)/2**z*360-180,n=tileLatitude(z,y),s=tileLatitude(z,y+1);
   for(const provider of REGIONAL) {
     const [west,south,east,north]=provider.bounds;
@@ -86,9 +88,10 @@ const imageType = response => /^image\//i.test(response.headers?.get?.('content-
 // Reads the deployment's imagery & admin configuration; any failure means EOX only.
 export async function loadImageryConfig(url, {fetcher = fetch, timeout = 3000} = {}) {
   try {
-    const response = await fetcher(url, {cache: 'no-store', signal: AbortSignal.timeout(timeout)});
-    if (!response.ok) return {};
-    const config = await response.json();
+    const config = await withAssetDeadline(timeout, async signal => {
+      const response = await fetcher(url, {cache: 'no-store', signal});
+      return response.ok ? response.json() : null;
+    });
     if (!config || typeof config !== 'object') return {};
     const out = {};
     if (typeof config.esriKey === 'string' && /^[A-Za-z0-9._-]{20,}$/.test(config.esriKey)) {
@@ -124,17 +127,6 @@ export function applyImageryConfig(source, {esriKey} = {}) {
   return source;
 }
 
-// Cancel one tile's wait without aborting an ancestor used by other tiles.
-function waitForSignal(promise, signal) {
-  if(!signal)return promise;
-  if(signal.aborted)return Promise.reject(signal.reason || new DOMException('Aborted','AbortError'));
-  return new Promise((resolve,reject)=>{
-    const abort=()=>{signal.removeEventListener('abort',abort);reject(signal.reason || new DOMException('Aborted','AbortError'));};
-    signal.addEventListener('abort',abort,{once:true});
-    Promise.resolve(promise).then(value=>{signal.removeEventListener('abort',abort);resolve(value);},error=>{signal.removeEventListener('abort',abort);reject(error);});
-  });
-}
-
 // Wait for optional deployment config at tile admission, not map creation.
 // One cancelled viewport must not cancel shared config or make a stale network call.
 export function createDeferredImageryProtocol(config, options) {
@@ -151,7 +143,7 @@ export function createDeferredImageryProtocol(config, options) {
   };
 }
 
-export function createImageryProtocol({esriKey = '', fetcher = fetch, storage, now = Date.now, monotonic = () => performance.now(), timeoutSignal = () => AbortSignal.timeout(15000), resample = resampleTile} = {}) {
+export function createImageryProtocol({esriKey = '', fetcher = fetch, storage, now = Date.now, monotonic = () => performance.now(), timeoutSignal, resample = resampleTile} = {}) {
   // Reading localStorage itself throws when the browser denies storage.
   if (storage === undefined) { try { storage = globalThis.localStorage; } catch { storage = null; } }
   const read = () => { try { return Number(storage?.getItem(ESRI_OFF_KEY)) || 0; } catch { return 0; } };
@@ -167,7 +159,12 @@ export function createImageryProtocol({esriKey = '', fetcher = fetch, storage, n
     while(providers.size>4096)providers.delete(providers.keys().next().value);
     return {data};
   };
-  const ancestors = new Map();
+  const ancestors = createAssetCache(8);
+  const shared = load => {
+    if (!timeoutSignal) return withAssetDeadline(15000, load);
+    const signal = timeoutSignal();
+    return waitForSignal(load(signal), signal);
+  };
   const bytes = async (url, signal) => {
     const response = await fetcher(url, {signal});
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -178,36 +175,24 @@ export function createImageryProtocol({esriKey = '', fetcher = fetch, storage, n
   const eox = async (z, x, y, signal) => {
     if (z <= EOX_MAX_ZOOM) return bytes(fill(EOX_TILES, z, x, y), signal);
     const depth = z - EOX_MAX_ZOOM, ax = x >> depth, ay = y >> depth, key = `${ax}/${ay}`;
-    if (!ancestors.has(key)) {
-      const timeout=timeoutSignal();
-      const pending = waitForSignal(bytes(fill(EOX_TILES, EOX_MAX_ZOOM, ax, ay),timeout),timeout);
-      pending.catch(() => { if (ancestors.get(key) === pending) ancestors.delete(key); });
-      ancestors.set(key, pending);
-      while (ancestors.size > 8) ancestors.delete(ancestors.keys().next().value);
-    }
     signal?.throwIfAborted();
-    const data=await waitForSignal(ancestors.get(key),signal);
+    const pending = ancestors(key, () => shared(child => bytes(fill(EOX_TILES, EOX_MAX_ZOOM, ax, ay), child)));
+    const data=await waitForSignal(pending,signal);
     signal?.throwIfAborted();
     return waitForSignal(resample(data, depth, x - (ax << depth), y - (ay << depth)),signal);
   };
   const regionalPauses = new Map();
-  const polarAncestors = new Map();
+  const polarAncestors = createAssetCache(8);
   const southern = async (z, x, y, signal) => {
     const depth=Math.max(0,z-GIBS_MAX_ZOOM), factor=2**depth;
     const az=z-depth, ax=Math.floor(x/factor), ay=Math.floor(y/factor), key=`${az}/${ax}/${ay}`;
     signal?.throwIfAborted();
-    if (!polarAncestors.has(key)) {
-      const timeout=timeoutSignal();
-      const pending=waitForSignal((async()=>{
-        const response=await fetcher(fill(GIBS_TILES,az,ax,ay),{signal:timeout});
-        if (!response.ok || !imageType(response)) throw new Error(`GIBS imagery unavailable: HTTP ${response.status}`);
-        return response.arrayBuffer();
-      })(),timeout);
-      pending.catch(()=>{if(polarAncestors.get(key)===pending)polarAncestors.delete(key);});
-      polarAncestors.set(key,pending);
-      while(polarAncestors.size>8)polarAncestors.delete(polarAncestors.keys().next().value);
-    }
-    const data=await waitForSignal(polarAncestors.get(key),signal);
+    const pending = polarAncestors(key, () => shared(async child => {
+      const response=await fetcher(fill(GIBS_TILES,az,ax,ay),{signal:child});
+      if (!response.ok || !imageType(response)) throw new Error(`GIBS imagery unavailable: HTTP ${response.status}`);
+      return response.arrayBuffer();
+    }));
+    const data=await waitForSignal(pending,signal);
     signal?.throwIfAborted();
     return depth ? waitForSignal(resample(data,depth,x-ax*factor,y-ay*factor),signal) : data.slice(0);
   };

@@ -1,4 +1,4 @@
-import {waitForViewport} from './viewport-settle.mjs?v=20261223-mainline-demand';
+import {waitForViewport} from './viewport-settle.mjs?v=20261224-reference-decoder';
 // Colour sea elevations from the existing, repaired terrain cache. ETOPO1
 // bathymetry disappears from the provider's finer tiles, so depth requests
 // stop at zoom 10. Coastlines still use the basemap's detailed water polygons.
@@ -148,6 +148,15 @@ export function maskOcean(context, polygons, size) {
   context.globalCompositeOperation = 'source-over';
 }
 
+// postMessage clones the complete backing store. Both depth and 3D terrain
+// can send a native height grid directly, keeping the DEM readable for the
+// page fallback. Isolate subviews so unrelated bytes never reach a worker.
+export function heightGrid({width, height, data}) {
+  const standalone = data instanceof Float32Array && data.buffer instanceof ArrayBuffer &&
+    data.byteLength === data.buffer.byteLength;
+  return {width, height, data: standalone ? data : Float32Array.from(data)};
+}
+
 // A depth worker (depth-worker.mjs): send(message, signal) resolves with
 // its answer; forget(key) drops the polygons kept for a tile. A cancelled
 // tile's answer is discarded, and its polygons forgotten. A worker that
@@ -157,13 +166,19 @@ export function maskOcean(context, polygons, size) {
 function depthWorker(create) {
   const worker = create(), waiting = new Map(), state = {failed: false};
   let next = 0;
-  const forget = key => { if (!state.failed) worker.postMessage({key, drop: true}); };
   const fail = message => {
+    if (state.failed) return;
     state.failed = true;
     worker.terminate?.();
     for (const call of waiting.values()) call.reject(Object.assign(new Error(message || 'Depth worker failed'), {workerFailed: true}));
     waiting.clear();
   };
+  const post = message => {
+    if (state.failed) return;
+    try { worker.postMessage(message); }
+    catch (error) { fail(error?.message); }
+  };
+  const forget = key => post({key, drop: true});
   worker.onmessage = ({data}) => {
     const call = waiting.get(data.id);
     if (!call) return;
@@ -171,7 +186,7 @@ function depthWorker(create) {
     waiting.delete(data.id);
     call.resolve(data);
   };
-  worker.onerror = event => fail(event?.message);
+  worker.onerror = worker.onmessageerror = event => fail(event?.message);
   const send = (message, signal) => new Promise((resolve, reject) => {
     if (state.failed) { reject(Object.assign(new Error('Depth worker failed'), {workerFailed: true})); return; }
     if (signal.aborted) { forget(message.key); reject(signal.reason); return; }
@@ -180,7 +195,7 @@ function depthWorker(create) {
     const settle = done => value => { signal.removeEventListener('abort', abort); done(value); };
     waiting.set(id, {resolve: settle(resolve), reject: settle(reject)});
     signal.addEventListener('abort', abort, {once: true});
-    worker.postMessage({...message, id});
+    post({...message, id});
   });
   return {send, forget, get failed() { return state.failed; }};
 }
@@ -218,20 +233,21 @@ export function installBathymetry(maplibre, dem, {waterTile, readTile, createWor
     const water = await waterTile(z, x, y, controller);
     controller.signal.throwIfAborted();
     // In the worker while it works; on the page without one, or after it failed.
+    let heights;
     const inWorker = async () => {
-      const {ocean} = await worker.send({key: requestKey, water: water.data ?? new ArrayBuffer(0)}, controller.signal);
+      const {ocean} = await worker.send({key: requestKey, water: water.data}, controller.signal);
       if (!ocean) return blankDepthTile; // No extra DEM request inland.
       const tile = depthTile(z, x, y);
-      let heights;
       try { heights = await dem.getDemTile(tile.z, tile.x, tile.y, controller); controller.signal.throwIfAborted(); }
       catch (error) { worker.forget(requestKey); throw error; }
-      // A copy: the terrain cache keeps its own.
-      return (await worker.send({key: requestKey, tile, heights: {width: heights.width, height: heights.height, data: Float32Array.from(heights.data)}}, controller.signal)).data;
+      return (await worker.send({key: requestKey, tile, heights: heightGrid(heights)}, controller.signal)).data;
     };
     const onPage = async () => {
-      const polygons = water.data?.byteLength ? oceanPolygons(readTile(water.data)) : [];
+      controller.signal.throwIfAborted();
+      const polygons = oceanPolygons(readTile(water.data));
       if (!polygons.length) return blankDepthTile; // No extra DEM request inland.
-      const tile = depthTile(z, x, y), heights = await dem.getDemTile(tile.z, tile.x, tile.y, controller);
+      const tile = depthTile(z, x, y);
+      heights ??= await dem.getDemTile(tile.z, tile.x, tile.y, controller);
       controller.signal.throwIfAborted();
       const image = canvas(256), context = image.getContext('2d');
       context.putImageData(new ImageData(colourPixels(heights, tile), 256, 256), 0, 0);
@@ -239,7 +255,8 @@ export function installBathymetry(maplibre, dem, {waterTile, readTile, createWor
       return encodePng(image);
     };
     let data;
-    if (worker && !worker.failed) {
+    if (!water.data?.byteLength) data = blankDepthTile;
+    else if (worker && !worker.failed) {
       try { data = await inWorker(); }
       catch (error) { if (!error?.workerFailed) throw error; data = await onPage(); }
     } else data = await onPage();

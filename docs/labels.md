@@ -44,6 +44,12 @@ Elsewhere Chinese uses its recorded Chinese variants and Japanese its recorded J
 
 Each label tile records the region and Chinese area at every feature's centre (`atlas_han`, `atlas_zh`); clicked operating lines and search results use their own coordinates.
 
+The browser builds each region index only for points within its padded
+bounds. The index stores the original coordinates in double precision,
+groups edges by latitude and caches up to 128 visited columns in each band.
+When refreshing the outlines, run `node --test tests/names.test.mjs` to
+check the bounds still cover every ring and the offshore margin.
+
 Regions come from Natural Earth 1:10m admin-0 and admin-1 de facto boundaries, plus OpenStreetMap boundary relations for Wa State and Mong La (ODbL), geoBoundaries Myanmar townships for Kokang (Myanmar Analytics Project, CC BY 4.0) and Thai districts (Royal Thai Survey Department / OCHA ROAP, CC BY 3.0 IGO) (`scripts/build-han-region.mjs`); these finer outlines take precedence over Natural Earth's borders, bundled with the label code rather than fetched separately.
 
 Coasts are simplified to about 1 km. Sea within 12 nautical miles goes to the nearest land, so piers, bridges and undersea tunnels such as Seikan count with the coast they leave, while land in another country never counts; land borders keep about 200 m detail, but Natural Earth itself can be a kilometre or more off in places (for example at Padang Besar on the Malaysia–Thailand border), so a place that close to a border can be assigned to the neighbouring area.

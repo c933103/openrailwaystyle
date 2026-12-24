@@ -15,7 +15,7 @@ function harness(scope, shouldReject, originStatus = 200) {
     [scope + 'app.mjs?v=old', js('old executable bytes')],
   ]);
   runInContext(worker, createContext({
-    URL, Response, location:new URL(scope),
+    URL, Response, AbortController, setTimeout, clearTimeout, location:new URL(scope),
     self:{registration:{scope},addEventListener:(name,fn)=>listeners.set(name,fn)},
     caches:{open:async()=>({
       match:async key=>values.get(String(key))?.clone(),

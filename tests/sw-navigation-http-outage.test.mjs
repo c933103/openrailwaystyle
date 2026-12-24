@@ -15,7 +15,7 @@ function harness(scope, { status = 503, installed = true } = {}) {
   const requests = [];
   const writes = [];
   runInContext(source, createContext({
-    URL, Response,
+    URL, Response, AbortController, setTimeout, clearTimeout,
     location: new URL(scope),
     self: {registration: {scope}, addEventListener: (name, fn) => listeners.set(name, fn)},
     caches: {open: async () => ({

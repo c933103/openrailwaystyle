@@ -4,12 +4,12 @@
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchBrowser} from './browser.mjs';
-import {createPolarFrameWitness} from './polar-frame-witness.mjs';
 import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {DEPTH_COLOURS, depthColour} from '../styles/bathymetry.mjs';
 import {CAP_RADIUS, POLAR_DEPTH_FORMAT} from '../styles/polar.mjs';
 import {png, encodePolarDepth} from './polar-depth.mjs';
 import {depthFixturePng} from './bathymetry-browser-fixture.mjs';
+import {createPolarFrameWitness,parsePolarFrameWitness} from './polar-frame-witness.mjs';
 const demPng=depthFixturePng(10,0).toString('base64');
 
 const {script:mapLibreScript}=await readPackagedMapLibreAssets();
@@ -17,8 +17,8 @@ const browser=await launchBrowser();
 try {
   for(const cap of ['south','north']) for(const depth of [20,3000]) {
     const page=await browser.newPage({viewport:{width:1000,height:700}});
-    const errors=[],warnings=[],requests=[];
     try {
+    const errors=[],warnings=[],requests=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('console',m=>{if(m.type()==='warning')warnings.push(m.text());});
     const size=9, x0=-CAP_RADIUS-20, step=(2*CAP_RADIUS+40)/(size-1);
@@ -42,9 +42,15 @@ try {
       import {allowPolarCentres,zoomForLatitude} from './globe-drag.mjs';
       import {syncTerrain3D,syncHighPitchTileBudget} from './terrain-3d.mjs';
       const dem=Uint8Array.from(atob('${demPng}'),c=>c.charCodeAt(0)).buffer;
-      window.demProtocol={begun:0,fulfilled:0};
-      maplibregl.addProtocol('atlas-terrain',async()=>{
-        window.demProtocol.begun++;const data=dem.slice(0);window.demProtocol.fulfilled++;return {data};
+      const demRequests={started:0,completed:0,failed:0,abortedAtEntry:0};
+      maplibregl.addProtocol('atlas-terrain',async(request,controller)=>{
+        demRequests.started++;
+        try {
+          if(controller?.signal?.aborted)demRequests.abortedAtEntry++;
+          const data=dem.slice(0);
+          demRequests.completed++;
+          return {data};
+        } catch(error){demRequests.failed++;throw error;}
       });
       window.zoomForLatitude=zoomForLatitude;
       window.background='map';window.draws=0;
@@ -106,12 +112,8 @@ try {
         map.addLayer(layer);map.jumpTo({center:[0,${latitude}],zoom:15+Math.log2(Math.cos(${latitude}*Math.PI/180))});
       });
       window.frame=(${createPolarFrameWitness.toString()})(map,{
-        snapshot:()=>({center:map.getCenter().toArray(),zoom:map.getZoom(),pitch:map.getPitch(),
-          moving:map.isMoving(),loaded:map.loaded(),styleLoaded:map.isStyleLoaded(),tilesLoaded:map.areTilesLoaded(),
-          terrain:map.getTerrain(),terrainSourceLoaded:map.isSourceLoaded('terrain3d'),
-          draws:window.draws,demProtocol:{...window.demProtocol},errorCount:window.rendererErrors.length}),
-        store:receipt=>{window.frameWitness=receipt;},
-        finish:()=>map.getCanvas().getContext('webgl2').finish()
+        finish:()=>map.getCanvas().getContext('webgl2').finish(),draws:()=>window.draws,
+        requests:()=>({...demRequests}),record:witness=>{window.frameTimeout=witness;}
       });
       // The following fixture-only state changes do not mutate the camera,
       // style or sources. They need a fresh GPU frame, not a new global
@@ -142,7 +144,7 @@ try {
       </script>`}));
     await page.goto('http://127.0.0.1:4173/polar-depth-check.html');
     await page.waitForFunction(()=>window.layer?.caps?.[window.map.getCenter().lat>0?'north':'south']?.depth && window.draws>0,null,{timeout:60000});
-    await page.evaluate(()=>window.frame('initial source and depth idle'));
+    await page.evaluate(()=>window.frame('initial depth'));
     const actual=await page.evaluate(()=>window.pixel());
     const expected=depthColour(-depth);
     for(let i=0;i<3;i++)assert.ok(Math.abs(actual[i]-expected[i])<=5,
@@ -161,7 +163,7 @@ try {
           map.jumpTo({center:[0,lat],zoom:window.zoomForLatitude(12,0,lat),pitch});
           await window.paintPolarState('first frame at pitch '+pitch);
           frames.push({pitch,draws:window.draws-before,terrain:!!map.getTerrain(),pixel:window.pixel()});
-          await window.frame('first frame subsequent idle pitch '+pitch);
+          await window.frame('first frame follow-up pitch '+pitch);
         }
         return frames;
       },{sign});
@@ -182,7 +184,7 @@ try {
       const result=await page.evaluate(async ({lat,pitch,sign})=>{
         const map=window.map;
         map.jumpTo({center:[0,sign*lat],zoom:window.zoomForLatitude(12,0,sign*lat),pitch});
-        await window.frame('tilted camera lat '+lat+' pitch '+pitch);
+        await window.frame('latitude '+lat+' pitch '+pitch);
         return {pixel:window.pixel(),draws:window.draws,terrain:map.getTerrain(),
           pitch:map.getPitch(),center:map.getCenter().toArray(),
           capPoint:window.capPoint(),terrainPoint:map.project(map.getCenter()),
@@ -202,25 +204,25 @@ try {
       // hidden/absent cap must not satisfy the positive palette assertion.
       const hidden=await page.evaluate(async()=>{
         window.map.setLayoutProperty('terrain-bathymetry','visibility','none');
-        await window.frame('tilted bathymetry hidden');const pixel=window.pixel();
+        await window.frame('depth hidden at tilted camera');const pixel=window.pixel();
         window.map.setLayoutProperty('terrain-bathymetry','visibility','visible');
-        await window.frame('tilted bathymetry restored');return pixel;
+        await window.frame('depth restored at tilted camera');return pixel;
       });
       assert.ok(hidden.slice(0,3).some((value,i)=>Math.abs(value-expected[i])>5),
         `${cap} ${lat}/${pitch}: hiding depth must change actual framebuffer pixels`);
     }
     await page.evaluate(async ({latitude})=>{
       window.map.jumpTo({center:[0,latitude],zoom:window.zoomForLatitude(15,0,latitude),pitch:0});
-      await window.frame('pole to horizontal camera return');
+      await window.frame('return from pole to initial flat camera');
     },{latitude});
     const withoutDepth=await page.evaluate(async()=>{
       window.map.setLayoutProperty('terrain-bathymetry','visibility','none');
-      await window.frame('horizontal bathymetry hidden');return window.pixel();
+      await window.frame('depth hidden at flat camera');return window.pixel();
     });
     const under=cap==='north'?[191,216,224]:[242,241,233]; // water / land of this style
     for(let i=0;i<3;i++)assert.ok(Math.abs(withoutDepth[i]-under[i])<=5,
       `${cap}: hidden bathymetry should revert to the plain cap, got ${withoutDepth}`);
-    await page.evaluate(async()=>{window.map.removeLayer('terrain-bathymetry');await window.frame('horizontal bathymetry removed');});
+    await page.evaluate(async()=>{window.map.removeLayer('terrain-bathymetry');await window.frame('depth style layer removed');});
     const removed=await page.evaluate(()=>window.pixel());
     assert.deepEqual(removed,withoutDepth,'removing the style layer must hide depth instead of reverting to fallback depth paint');
     await page.evaluate(async label=>{window.background='carto';await window.paintPolarState(label);},`${cap} Carto at ${depth}m`);
@@ -261,20 +263,14 @@ try {
     assert.ok(!warnings.some(x=>/Polar depth|Polar caps not drawn/.test(x)),warnings.join('\n'));
     console.log(`PASS ${cap}: depth ${depth} m, exact shared palette, toggle/removed layers, Carto isolation and Satellite/Hybrid depth palette`);
     } catch(error) {
-      const failure={cap,depth,error:String(error?.message??error),requestNames:[...new Set(requests)].slice(0,40)};
-      // Do not let diagnostics recover, replace, or extend the original gate.
-      let timer;
-      try {
-        failure.frame=await Promise.race([
-          page.evaluate(()=>window.frameWitness??null),
-          new Promise(resolve=>{timer=setTimeout(()=>resolve({unavailable:'diagnostic read deadline'}),2000);})
-        ]);
-      } catch(readError) {failure.frame={unavailable:String(readError?.message??readError).slice(0,200)};}
-      finally {clearTimeout(timer);}
-      await mkdir('browser-review',{recursive:true});
-      await writeFile('browser-review/polar-depth-failure.json',JSON.stringify(failure,null,2)+'\n');
-      console.error('POLAR_DEPTH_FAILURE',JSON.stringify(failure));
+      const witness=parsePolarFrameWitness(error?.message);
+      if(witness){
+        // Keep the original failure even if evidence storage fails.
+        await mkdir('browser-review',{recursive:true}).then(()=>writeFile(
+          `browser-review/polar-depth-timeout-${cap}-${depth}.json`,JSON.stringify(witness,null,2)+'\n')).catch(()=>{});
+      }
       throw error;
-    } finally {await page.close();}
+    }
+    await page.close();
   }
 } finally {await browser.close();}

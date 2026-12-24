@@ -1,0 +1,95 @@
+name: Qualify station recovery without publishing
+on:
+  pull_request:
+    paths:
+      - 'scripts/station-*.mjs'
+      - 'scripts/check-station-recovery-artifact.mjs'
+      - 'tests/station-release-identity.test.mjs'
+      - 'tests/station-recovery.test.mjs'
+      - 'tests/station-hosted-artifact.test.mjs'
+      - 'tests/station-missing-fallback.test.mjs'
+      - '.github/workflows/station-recovery-qualification.yml'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  deployments: read
+  actions: read
+jobs:
+  recover-station:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      capsule-digest: ${{ steps.capsule.outputs.digest }}
+      capsule-name: ${{ steps.capsule.outputs.name }}
+      capsule-checkout: ${{ steps.capsule.outputs.checkout }}
+      capsule-attempt: ${{ steps.capsule.outputs.attempt }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      artifact-digest: ${{ steps.upload.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - name: Reproduce post-deployment failure and validate recovery controls
+        run: node --test tests/station-release-identity.test.mjs tests/station-recovery.test.mjs tests/station-hosted-artifact.test.mjs tests/station-missing-fallback.test.mjs
+      - name: Qualify real environment-to-run-to-job metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/station-pages-runner.mjs probe-metadata
+      - name: Stage synthetic recovery fixture
+        id: capsule
+        env:
+          STATION_FIXTURE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/check-station-recovery-artifact.mjs stage "$RUNNER_TEMP/station-hosted-capsule"
+      - name: Hosted recovery capsule ${{ steps.capsule.outputs.digest }}
+        run: test -s "$RUNNER_TEMP/station-hosted-capsule/capsule.json"
+      - name: Upload hosted recovery fixture
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.capsule.outputs.name }}
+          path: ${{ runner.temp }}/station-hosted-capsule
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+  fresh-capsule-readback:
+    needs: recover-station
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - name: Independently download exact capsule and qualify station readback on localhost
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATION_FIXTURE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          STATION_FIXTURE_DIGEST: ${{ needs.recover-station.outputs.capsule-digest }}
+          STATION_FIXTURE_ARTIFACT_ID: ${{ needs.recover-station.outputs.artifact-id }}
+          STATION_FIXTURE_ZIP_DIGEST: ${{ needs.recover-station.outputs.artifact-digest }}
+          STATION_FIXTURE_CHECKOUT: ${{ needs.recover-station.outputs.capsule-checkout }}
+          STATION_FIXTURE_STAGE_ATTEMPT: ${{ needs.recover-station.outputs.capsule-attempt }}
+        run: node scripts/check-station-recovery-artifact.mjs check
+  live-legacy-readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - name: Verify current legacy station generation without publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/station-pages-runner.mjs probe-legacy https://10671435.xyz/

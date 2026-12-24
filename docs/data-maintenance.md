@@ -693,6 +693,17 @@ most one Overpass region per run. Only a complete generation is published to
 [rendering contract](rendering.md#completed-worldwide-osm-station-marker-source)
 describes the complete-only runtime integration and remaining coverage limits.
 
+During site assembly, `node scripts/stage-station-tiles.mjs styles/data/station-points`
+runs once on the fresh, verified release copy. It preserves the manifest and
+z3 bundles for installed clients. It checks tile coordinates, layer and count,
+then reads back every gzip file and compares the decoded bytes to the source.
+Only then does it add `tilesV1` to the staged `index.json`. Its generation
+identifies the source bundles and its coverage mask has one bit for each
+of 21,824 possible tiles, in ascending zoom, row, then column order (low
+bit first). The website reads `tiles/<generation>/<z>/<x>/<y>.pbf.gz`.
+This adds a second compressed copy to the Pages size check. The data branch,
+station selection, attribution, search sidecar and acquisition stay unchanged.
+
 A complete generation is then kept current with changes instead of a new
 cycle: each run makes one worldwide request for the changes since the
 generation's database time (`changesSince` in its state, at first its cycle's
