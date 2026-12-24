@@ -18,13 +18,14 @@ const paths = {app:'/app.mjs', style:'/world.style.json', labels:'/vendor/tile-l
   contour:'/vendor/maplibre-contour.js', archive:'/vendor/pmtiles-4.2.1.js', canvas:'/vendor/flat-browser.js'};
 const hintLine = /  <link rel="(?:preload|modulepreload)"[^>]+href="[^"]+">\n/g;
 const rendererHint = /  <script id="startup-renderer-preload">[\s\S]*?<\/script>\n/g;
-const control = pageHtml.replace(hintLine,'').replace(rendererHint,'');
-assert.equal([...pageHtml.matchAll(hintLine)].length,5,'keep the application and four common inputs discoverable');
+const styleHint = /  <script id="startup-style" data-src="world\.style\.json\?v=[\w.-]+">[\s\S]*?<\/script>\n/g;
+const control = pageHtml.replace(hintLine,'').replace(rendererHint,'').replace(styleHint,'');
+assert.equal([...pageHtml.matchAll(styleHint)].length,1,'one early style request');
+assert.equal([...pageHtml.matchAll(hintLine), ...pageHtml.matchAll(styleHint)].length,5,'keep the application and four common inputs discoverable');
 assert.equal([...pageHtml.matchAll(rendererHint)].length,1,'keep the conditional renderer hint');
 const canvasEntry=/<html\b[^>]* data-flat-entry="staged">/.test(pageHtml);
 const samples = {};
-let releaseStyle;
-const heldStyle = new Promise(resolve=>{releaseStyle=resolve;});
+let heldStyle, releaseStyle;
 const server = createServer(async (req,res) => {
   try {
     const {pathname,search} = new URL(req.url,'http://localhost');
@@ -103,9 +104,10 @@ try {
       await context.close();
     }
   }
-  if(canvasEntry) {
+  async function canvasStartup(client, engine) {
+    heldStyle = new Promise(resolve=>{releaseStyle=resolve;});
     const base = `http://127.0.0.1:${server.address().port}/canvas/`;
-    const context = await browser.newContext({viewport:{width:412,height:915}});
+    const context = await client.newContext({viewport:{width:412,height:915}});
     try {
       await installEmptyMapProviders(context,base,{firstParty:'network'});
       await context.addInitScript(()=>localStorage.setItem('atlas_disable_webgl','1'));
@@ -120,11 +122,19 @@ try {
       await page.waitForLoadState('networkidle',{timeout:15000});
       const requests=samples.canvas.filter(r=>r.stage==='request');
       assert.equal(requests.filter(r=>r.path===paths.canvas).length,1);
+      const styles=requests.filter(r=>r.path===paths.style);
+      assert.equal(styles.length,1,engine+' must fetch the style only once');
+      assert.equal(styles[0].search,requests.find(r=>r.path===paths.app).search);
       assert.ok(!requests.some(r=>r.path.includes('/maplibre-gl-') || r.path.endsWith('/terrain-3d-worker.js')));
       assert.ok(!requests.some(r=>r.path.endsWith('/frequency-manifest.json')));
       assert.deepEqual(exceptions,[]);
-      console.log('Canvas loads once before style completion without WebGL, 3D terrain or service metadata');
+      console.log(engine,'Canvas and style each load once without WebGL, 3D terrain or service metadata');
     } finally {releaseStyle();await context.close();}
+  }
+  if(canvasEntry) {
+    await canvasStartup(browser,'Chromium');
+    const webkit=await launchBrowser({engine:'webkit'});
+    try {await canvasStartup(webkit,'WebKit');} finally {await webkit.close();}
   }
 } finally {
   try { await browser?.close(); }
