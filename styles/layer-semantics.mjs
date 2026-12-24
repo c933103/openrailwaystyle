@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261223-provider-cluster-identity';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261224-provider-cluster-identity';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;

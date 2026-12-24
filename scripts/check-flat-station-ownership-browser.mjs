@@ -52,10 +52,10 @@ try{
       return [{tile,vector:{layer:()=>points.map(([id,name,x])=>({id,type:1,extent:100,
         paths:[[{x,y:40}]],properties:{id,name,station_size:'small'}}))}}];
     }
-    function sample(phase,zoom,med,block=[]){
+    function sample(phase,zoom,med,block=[],lowId='node-7'){
       const hits=[];
       cam.zoom=zoom;
-      const f=new Map([['stationLow',vector([['node-7','Low',15]])],
+      const f=new Map([['stationLow',vector([[lowId,'Low',15]])],
         ...(med===null?[]:[['stationMed',vector(med)]]),
         ['places',vector([['node-7','City',83]])],['blocker',vector(block)]]);
       draw(ctx,cam,f,{onSymbol:(g,l)=>hits.push([g.id,l.feature.id,l.label])});
@@ -71,13 +71,27 @@ try{
     const medium=[['node-7','Same',42],['way-7','Same',61]];
     return [sample('pending',6.5,null),sample('overlap',6.5,medium),
       sample('missing-name',6.5,[['node-7','',42]]),sample('lower-band',5.99,medium),
-      sample('upper-band',7,medium),sample('collision',6.5,[medium[0]],[['node-9','Wide conflict',42]])];
+      sample('upper-band',7,medium),sample('collision',6.5,[medium[0]],[['node-9','Wide conflict',42]]),
+      ...(()=>{
+        const low='node-7-train-train-station',med='node-7-train-station';
+        const clustered=[[med,'Same',42],['way-7-train-station','Same',61]];
+        return [sample('cluster-pending',6.5,null,[],low),
+          sample('cluster-overlap',6.5,clustered,[],low),
+          sample('cluster-missing-name',6.5,[[med,'',42]],[],low),
+          sample('cluster-collision',6.5,[clustered[0]],[['node-9','Wide conflict',42]],low),
+          sample('cluster-recovery',6.5,clustered,[],low),
+          sample('cluster-retired',6.5,null,[],low),
+          sample('cluster-recovery-again',6.5,clustered,[],low)];
+      })()];
   },fixtureLayers);
   console.log(JSON.stringify({engine:browser.browserType().name(),version:browser.version(),rows},null,2));
   assert.deepEqual(rows.map(r=>r.ink.map(n=>n>0)),[
     [true,false,true],[false,true,true],[true,false,true],[false,false,true],[false,true,true],[true,false,true],
+    [true,false,true],[false,true,true],[true,false,true],[true,false,true],[false,true,true],[true,false,true],[false,true,true],
   ],'painted source at provider transition');
   assert.deepEqual(rows[1].hits.map(h=>h.slice(1)),[['node-7','Same'],['way-7','Same'],['node-7','City']]);
+  for(const row of rows.filter(row=>['cluster-overlap','cluster-recovery','cluster-recovery-again'].includes(row.phase)))
+    assert.deepEqual(row.hits.map(h=>h.slice(1)),[['node-7-train-station','Same'],['way-7-train-station','Same'],['node-7','City']],row.phase);
 } finally {
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));
