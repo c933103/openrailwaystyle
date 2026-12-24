@@ -8,7 +8,7 @@ import {gunzipSync,gzipSync} from 'node:zlib';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {dirname,join} from 'node:path';
 import {decodeBundle} from '../styles/tile-bundles.mjs';
-import {coverageFor,STATION_TILE_LIMIT} from '../styles/station-tiles.mjs';
+import {coverageFor,STATION_TILE_LIMIT} from '../styles/station-tile-layout.mjs';
 import {tileTable} from './station-sidecar-identity.mjs';
 import {validWorldStationSnapshot} from '../styles/station-world.mjs';
 import {isMissingStationSnapshot} from './station-generation.mjs';

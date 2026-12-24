@@ -3,7 +3,7 @@
 // of one z3 parent. The legacy index remains unchanged for old clients.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {coverageFor,STATION_TILE_LIMIT} from '../styles/station-tiles.mjs';
+import {coverageFor,STATION_TILE_LIMIT} from '../styles/station-tile-layout.mjs';
 import {decodeBundle} from '../styles/tile-bundles.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const hex=/^[a-f0-9]{64}$/;
