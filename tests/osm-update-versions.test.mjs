@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {builderChanged, canSkipVersionPush, dueUpdates, OSM_UPDATES, OSM_UPDATE_PATHS} from '../scripts/osm-update-plan.mjs';
+import {builderChanged, canSkipVersionPush, versionPushRuns, dueUpdates, OSM_UPDATES, OSM_UPDATE_PATHS} from '../scripts/osm-update-plan.mjs';
 
 const modules = ['styles/bathymetry.mjs', 'styles/tile-bundles.mjs', 'styles/power-facilities.mjs'];
 const original = Object.fromEntries(modules.map(path => [path, readFileSync(new URL('../' + path, import.meta.url), 'utf8')]));
@@ -98,4 +98,45 @@ test('a version-only push saves the redundant cycle without dropping overdue or 
   // Keep the six-hour boundary in the planner aligned with the actual schedule.
   const workflow = readFileSync(new URL('../.github/workflows/osm-updates.yml', import.meta.url), 'utf8');
   assert.ok(workflow.includes("cron: '23 3-23/6 * * *'"));
+});
+
+test('a pending calendar rebuild keeps its job without another current rail download', t => {
+  const {before, head, next, git, save} = versions(t);
+  const now = new Date('2026-12-24T08:16:57Z');
+  const lastRuns = Object.fromEntries(OSM_UPDATES.map(({id}) => [id, {started:'2026-12-24T04:55:05Z'}]));
+  const event = {before, after:head};
+  const plan = (rebuilt, history = lastRuns, at = now) => ({
+    now:at, head, event, lastRuns:history, rebuilt, runs:dueUpdates(at, history, {rebuilt}),
+  });
+  const current = plan([]);
+  assert.deepEqual(versionPushRuns(current, git), []);
+  const pending = plan(['heritage']);
+  const retry = pending.runs.find(run => run.id === 'heritage');
+  assert.ok(retry && pending.runs.some(run => run.id === 'railway-ways'));
+  assert.deepEqual(versionPushRuns(pending, git), [retry]);
+
+  const multiple = plan(['gap-tiles', 'heritage', 'lifecycle']);
+  const kept = versionPushRuns(multiple, git);
+  assert.deepEqual(kept.map(run => run.id), ['lifecycle', 'heritage', 'gap-tiles']);
+  assert.equal(kept[2].inputs, 'gaps_only=true');
+  // Friday's 03:00 deadline can fall inside the 21:23–03:23 cycle.
+  const friday = new Date('2026-12-25T03:10:00Z');
+  const early = Object.fromEntries(OSM_UPDATES.map(({id}) => [id, {started:'2026-12-25T00:01:00Z'}]));
+  const overdue = plan(['lifecycle'], early, friday);
+  assert.deepEqual(versionPushRuns(overdue, git), overdue.runs);
+
+  const mixed = save({...next, 'styles/polar.mjs':'export const projection = 2;\n'});
+  for (const input of [
+    plan(['heritage', 'railway-ways']), plan(['heritage', 'branch-lines']),
+    plan(['heritage', 'service-routes']), plan(['heritage', 'traction']),
+    plan(['heritage'], {...lastRuns, heritage:undefined}),
+    plan(['heritage'], {...lastRuns, heritage:{started:'2026-12-24T03:22:59Z'}}),
+    plan(['heritage'], {...lastRuns, heritage:{started:'2026-12-24T08:17:00Z'}}),
+    plan(['heritage'], {...lastRuns, 'branch-lines':undefined}),
+    plan(['heritage'], {...lastRuns, lifecycle:undefined}),
+    {...pending, now:new Date('2026-12-24T09:23:00Z')},
+    {...pending, event:null},
+    {...pending, head:mixed, event:{before, after:mixed}},
+  ]) assert.deepEqual(versionPushRuns(input, git), input.runs);
+  assert.deepEqual(versionPushRuns(pending, () => { throw Error('missing base'); }), pending.runs);
 });
