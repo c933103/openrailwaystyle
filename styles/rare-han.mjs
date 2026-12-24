@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261223-map-startup';
+import {createFontSlices} from './font-slices.mjs?v=20261224-map-startup';
 
 // Rare Han characters (CJK Extensions B to J, U+20000-U+3FFFF) that the
 // packaged or installed Chinese font lacks come from Jigmo slices of 256 code
