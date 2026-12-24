@@ -3012,19 +3012,19 @@
     }
   },
   "dataInputSha256": "0f0cabddcc3e2d5886a052b5eb12dc77d47b73499c1f31ad0d4cec489d53541e",
-  "inputSha256": "bc4f27b1b9d6d33df223afbf682d75c87b9d33a2d169e5b84d83aa27bff30501",
+  "inputSha256": "25dc1928c1406a65ad405314fa2a4e97e63dc940904a06a93bfa8510de66d3ac",
   "rendererAcceptance": {
     "complete": true,
-    "path": "generations/b0bbe9ea2e5243c366465d72/renderer-acceptance-94c6770ad97edbd78206a885fa0e33329f788b28455e4ab1f36814024bb47658.json",
-    "sha256": "94c6770ad97edbd78206a885fa0e33329f788b28455e4ab1f36814024bb47658",
-    "inputSha256": "bc4f27b1b9d6d33df223afbf682d75c87b9d33a2d169e5b84d83aa27bff30501",
+    "path": "generations/b0bbe9ea2e5243c366465d72/renderer-acceptance-b86ff00b1e26deab9a22d871b2335fe5c1d1c7b4c73d50bf0dd3b2498300e91f.json",
+    "sha256": "b86ff00b1e26deab9a22d871b2335fe5c1d1c7b4c73d50bf0dd3b2498300e91f",
+    "inputSha256": "25dc1928c1406a65ad405314fa2a4e97e63dc940904a06a93bfa8510de66d3ac",
     "samples": 840,
     "appSamples": 18,
-    "assetRequests": 1553,
-    "assetBytes": 386481484,
+    "assetRequests": 1556,
+    "assetBytes": 386858115,
     "timing": {
       "medianMs": 350,
-      "p95Ms": 902
+      "p95Ms": 895
     }
   }
 }
