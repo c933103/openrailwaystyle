@@ -46,6 +46,11 @@ Saved drawings and unfinished work populate those sources once the style
 is ready. Contour sources reload only if the selected units have changed
 since the style was prepared.
 
+The contour worker starts independently of the map. If its initialization
+request fails or times out during navigation, Atlas logs a warning and keeps
+the railway map available. Individual terrain tile failures still reach
+their callers.
+
 Canvas compiles just the layers enabled by the current settings, across
 all zoom ranges. Drawing, hit testing and platform measurements share
 each layer's geometry expressions. A style replacement builds a fresh set

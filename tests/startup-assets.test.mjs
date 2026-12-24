@@ -57,6 +57,35 @@ const fixture = (requests,{styleBody,imageryBody,styleStatus=200}={}) => async i
   throw new Error(`Unexpected startup fixture request: ${url}`);
 };
 
+test('terrain worker startup can time out without holding or failing the railway map', async () => {
+  const state = await start({delayLabels:true});
+  const {window, maps} = state;
+  try {
+    const init = Promise.withResolvers();
+    const warnings = [];
+    window.console.warn = (...args) => warnings.push(args);
+    const DemSource = window.mlcontour.DemSource;
+    window.mlcontour.DemSource = class extends DemSource {
+      constructor(options) {
+        super(options);
+        this.manager = {loaded:init.promise};
+      }
+    };
+    state.loadLabels();
+    await wait();
+    assert.equal(maps.length, 1, 'the map opens while terrain initialization is pending');
+    const map = maps[0];
+    assert.ok(maps.protocols['atlas-terrain']);
+    init.reject(new Error('timed out'));
+    await wait();
+    assert.deepEqual(warnings, [['Terrain worker initialization failed:', 'timed out']]);
+    assert.deepEqual(state.errors, []);
+    assert.equal(maps.length, 1);
+    assert.equal(maps[0], map);
+    assert.ok(!window.document.getElementById('map-status').classList.contains('error'));
+  } finally { await close(state); }
+});
+
 test('first-party startup inputs begin before libraries and labels resolve, once per startup',async()=>{
   const requests=[];
   const state=await start({delayLibraries:true,delayLabels:true,assetQuery:'?v=overlap-fixture',fetcher:fixture(requests)});
