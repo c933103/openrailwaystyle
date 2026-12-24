@@ -1,0 +1,10 @@
+{
+  "source_head": "cfdc40e3d6425bef7edd7df76b4b78ced759565d",
+  "source_path": "verification/atlas-591/20261222-provider-cluster-identity/20261224-native-replay.json",
+  "bytes": 84090,
+  "git_blob": "6c3acaffee3b67c6d49daa284eeb91d25c1c8e7c",
+  "sha256": "ba38e1da9c8482854a5d387feeaf5b837ddda8b7e691b137f16aa8cdd0419790",
+  "consumers": "Only compact README; no runtime or test reads",
+  "source_base": "c861eaada99510c1ae30b7b09577e02a58967e96",
+  "scope": "Local synthetic Chromium/Firefox draw and hit evidence, no public provider data"
+}
