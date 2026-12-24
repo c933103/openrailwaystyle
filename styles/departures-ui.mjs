@@ -1,4 +1,4 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261223-provider-cluster-identity';
+import {clock, trainSchedule} from './departures.mjs?v=20261224-provider-cluster-identity';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

@@ -88,7 +88,7 @@ export function compileFlatTextLabel(layer) {
     const spec=latest[section+'_symbol'][name];
     return [key,normalizePropertyExpression(layer[section]?.[name]??spec.default,spec)];
   }):[];
-  return {
+  const compiled={
     sourceLayer:layer['source-layer'],placement,
     resolve(global,feature,canonical,state={},filterGlobal=global) {
       if((placement==='point'?feature.type!==1:feature.type!==2&&feature.type!==3)||!filter(filterGlobal,feature,canonical)) return null;
@@ -113,6 +113,24 @@ export function compileFlatTextLabel(layer) {
       return {...values,label,...(icon?{iconName,...icon}:{})};
     },
   };
+  // Reuse only the provider station style resolution for the
+  // same immutable decoded feature and canonical tile at identical zooms.
+  // Screen projection, collision, glyph/font layout and placement stay live.
+  // Nonempty state or other global inputs are not eligible.
+  if(providerStation(layer.id)&&placement==='point'&&!iconName&&!badgeImage){
+    const exact=compiled.resolve.bind(compiled),memo=new WeakMap();
+    const onlyZoom=g=>Object.keys(g).length===1&&Number.isFinite(g.zoom);
+    compiled.resolve=(global,feature,canonical,state={},filterGlobal=global)=>{
+      if(!onlyZoom(global)||!onlyZoom(filterGlobal)||!canonical||Object.keys(state).length)
+        return exact(global,feature,canonical,state,filterGlobal);
+      const old=memo.get(feature),{x,y,z}=canonical;
+      if(old&&old.g===global.zoom&&old.f===filterGlobal.zoom&&old.x===x&&old.y===y&&old.z===z)return old.value;
+      const value=exact(global,feature,canonical,state,filterGlobal);
+      memo.set(feature,{g:global.zoom,f:filterGlobal.zoom,x,y,z,value});
+      return value;
+    };
+  }
+  return compiled;
 }
 
 export function flatLabelCandidates(compiled,features,tile,camera,global,featureState,filterGlobal=global) {

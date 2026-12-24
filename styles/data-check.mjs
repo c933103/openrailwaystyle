@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261223-provider-cluster-identity';
+import {SEARCH_API} from './map-model.mjs?v=20261224-provider-cluster-identity';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

@@ -38,11 +38,11 @@ try{
    }else this.fillStyle='#4033b0';
    return original(text,x,y);
   };
-  return ['bottom','top','left','right'].flatMap(anchor=>matrix.map(([test,label])=>{
+  return [['station-major-6-names','node-1'],['station-stations-normal-names','node-1-train-train-station']].flatMap(([groupId,objectId])=>['bottom','top','left','right'].flatMap(anchor=>matrix.map(([test,label])=>{
    origin=[];hits=[];context.clearRect(0,0,430,330);
    const fixture={label,px,py,size,variable:[anchor],radial:.4,maxWidth:12,opacity:1,
-    haloWidth:0,color:'#000',padding:0,feature:{id:1,properties:{id:'node-1'}}};
-   const draws=drawFlatTextLabels(context,{width:430,height:330},[{id:'station-major-6-names',candidates:[fixture]}],{
+    haloWidth:0,color:'#000',padding:0,feature:{id:1,properties:{id:objectId}}};
+   const draws=drawFlatTextLabels(context,{width:430,height:330},[{id:groupId,candidates:[fixture]}],{
     getMongolianFont:()=>size+'px "Atlas Station Mongolian"',onSymbol:(_,f,rects)=>hits.push(...rects),
    });
    const data=context.getImageData(0,0,430,330).data;
@@ -52,19 +52,19 @@ try{
      x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);count++;
     }
    }
-   return {anchor,test,draws:draws.get('station-major-6-names'),count,relativeInk:[x0-px,y0-py,x1-px,y1-py],
+   return {groupId,anchor,test,draws:draws.get(groupId),count,relativeInk:[x0-px,y0-py,x1-px,y1-py],
      relativeOrigin:origin.map(([x,y])=>[x-px,y-py]),hitCount:hits.length};
-  }));
+  })));
  });
- assert.equal(results.length,32);
+ assert.equal(results.length,64);
  if(process.argv.includes('--measure'))console.log(JSON.stringify(results,null,2));
- for(const anchor of ['top','bottom','left','right']){
-  const cases=results.filter(row=>row.anchor===anchor);
+ for(const groupId of ['station-major-6-names','station-stations-normal-names'])for(const anchor of ['top','bottom','left','right']){
+  const cases=results.filter(row=>row.anchor===anchor&&row.groupId===groupId);
   const [control]=cases;
   assert.equal(cases.length,8);
   assert.ok(control.count>0,anchor+' must paint the standalone traditional label');
   for(const row of cases){
-   const problem=anchor+' '+row.test;
+   const problem=groupId+' '+anchor+' '+row.test;
    assert.equal(row.draws,1,problem+' places exactly one station label');
    assert.equal(row.relativeOrigin.length,1,problem+' draws one traditional column');
    assert.deepEqual(row.relativeOrigin,control.relativeOrigin,problem+' anchors as the standalone column');
@@ -72,5 +72,5 @@ try{
    assert.equal(row.count,control.count,problem+' retains the same painted ink');
   }
  }
- if(!process.argv.includes('--measure'))console.log('Painted station-script anchors verified: 32 Firefox Canvas cases');
+ if(!process.argv.includes('--measure'))console.log('Painted station-script anchors verified: 64 Firefox Canvas cases');
 }finally{await browser?.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
