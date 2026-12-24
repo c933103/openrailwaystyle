@@ -355,7 +355,7 @@ test('unclaimed HTML style reads expire without an entry or a late unhandled rej
     window.setTimeout = (fn,ms) => {assert.equal(ms,20000);expire=fn;};
     window.fetch = async (url,{signal}) => {
       observed=signal;
-      assert.equal(url.href,new URL(tag.dataset.src,window.document.baseURI).href);
+      assert.equal(url.href,new URL(tag.dataset.styleUrl,window.document.baseURI).href);
       return new Promise((_,reject) => signal.addEventListener('abort',()=>reject(signal.reason)));
     };
     window.eval(tag.textContent);
