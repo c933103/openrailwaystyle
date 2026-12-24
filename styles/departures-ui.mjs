@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261224-reference-decoder';
-import {withAssetDeadline} from './asset-request.mjs?v=20261224-reference-decoder';
+import {clock, trainSchedule} from './departures.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {withAssetDeadline} from './asset-request.mjs?v=20261224-provider-cluster-identity-reconciled';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

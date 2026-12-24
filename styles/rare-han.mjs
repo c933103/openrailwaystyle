@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261224-reference-decoder';
+import {createFontSlices} from './font-slices.mjs?v=20261224-provider-cluster-identity-reconciled';
 
 // Rare Han characters (CJK Extensions B to J, U+20000-U+3FFFF) that the
 // packaged or installed Chinese font lacks come from Jigmo slices of 256 code

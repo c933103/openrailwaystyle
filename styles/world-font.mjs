@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261224-reference-decoder';
+import {createFontSlices} from './font-slices.mjs?v=20261224-provider-cluster-identity-reconciled';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

@@ -2,20 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
-const token='20261224-reference-decoder';
-test('mainline reader change is bound to one complete app and shell generation',async()=>{
- const [app,index,worker]=await Promise.all([
-  readFile(new URL('../styles/app.mjs',import.meta.url),'utf8'),
-  readFile(new URL('../styles/index.html',import.meta.url),'utf8'),
-  readFile(new URL('../styles/sw.js',import.meta.url),'utf8'),
- ]);
- assert.ok((app.match(new RegExp('\\?v='+token,'g'))||[]).length>30);
+test('mainline decoder remains bound to the current complete app and shell generation',async()=>{
+ const [app,index,worker,pool,ref,decodeWorker]=await Promise.all([
+  'app.mjs','index.html','sw.js','reference-decode-pool.mjs','mainline-reference.mjs','reference-decode-worker.mjs',
+ ].map(path=>readFile(new URL('../styles/'+path,import.meta.url),'utf8')));
+ const match=index.match(/src="app\.mjs\?v=([\w.-]+)"/);
+ assert.ok(match,'versioned app entry');const token=match[1];
+ const imports=[...app.matchAll(/(?:from |import\()['"]\.\/[\w-]+\.mjs\?v=([\w.-]+)/g)];
+ assert.ok(imports.length>30);
+ assert.ok(imports.every(row=>row[1]===token),'no mixed app imports');
  assert.doesNotMatch(app,/20261220-single-touch-pan/);
- assert.match(app,new RegExp("from './mainline-reference\\.mjs\\?v="+token+"'"));
- assert.match(app,new RegExp("assetVersion = .* \\|\\| '"+token+"'"));
- assert.match(index,new RegExp('app\\.mjs\\?v='+token));
- assert.doesNotMatch(index,/20261220-single-touch-pan/);
- assert.match(worker,/CACHE = `\$\{PREFIX\}143`/);
+ assert.ok(app.includes("from './mainline-reference.mjs?v="+token+"'"));
+ assert.ok(app.includes("|| '"+token+"'"));
+ for(const [text,label] of [[ref,'reader'],[pool,'pool'],[decodeWorker,'worker']]){
+  const versions=[...text.matchAll(/\?v=([\w.-]+)/g)];
+  assert.ok(versions.length>0,label);
+  assert.ok(versions.every(row=>row[1]===token),label+' version consistency');
+ }
+ const cache=worker.match(/CACHE = `\$\{PREFIX\}(\d+)`/);
+ assert.ok(cache&&Number(cache[1])>=143,'cache generation must retain reference decoder change');
  assert.match(worker,/'mainline-reference\.mjs'/);
  for(const module of ['reference-decode.mjs','reference-decode-pool.mjs','reference-decode-worker.mjs'])assert.ok(worker.includes(module),module);
 });
