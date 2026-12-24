@@ -1,0 +1,22 @@
+✔ a bundle holds its tiles, shares identical ones and rejects damaged data (4.299835ms)
+✔ bundle keys are the tile at the bundle zoom; coarser tiles have none (1.032844ms)
+✔ tiles of one bundle come from one request, shared by concurrent tiles (39.313629ms)
+✔ one cancelled tile does not cancel the bundle other tiles wait for (6.143633ms)
+✔ a failed index or bundle is requested again; old bundles are dropped beyond the limit (6.925915ms)
+✔ an earlier one-file-per-tile snapshot and the empty first-run index still read (1.678903ms)
+✔ cancelled snapshot reads skip the index, body or decompression as soon as possible (4.889245ms)
+✔ a malformed snapshot index does not become a permanently empty tile set (1.449272ms)
+✔ pending bundles stay shared when panning beyond the decoded cache capacity (1.513918ms)
+✔ stalled index body times out and cannot overwrite a later success (4.163773ms)
+✔ stalled bundle body times out and cannot overwrite a later success (4.463048ms)
+✔ generation-bound immutable bundle coalesces retained consumers through delayed digest (12.65356ms)
+✔ generation-bound legacy bundle coalesces retained consumers through delayed digest (13.181054ms)
+✔ a generation digest timeout or mismatch never admits unverified bytes (16.893041ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1290.655187
