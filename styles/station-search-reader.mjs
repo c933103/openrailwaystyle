@@ -1,4 +1,5 @@
-import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261223-mainline-demand';
+import {readAssetBytes as bytes} from './asset-request.mjs?v=20261224-reference-decoder';
+import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261224-reference-decoder';
 
 const MANIFEST_MAX = 4096, DIRECTORY_MAX = 192 * 1024, RAW_MAX = 768 * 1024, ROW_MAX = 4096;
 const HEX = /^[0-9a-f]{64}$/;
@@ -11,24 +12,6 @@ const bounded = (n,min,max) => Number.isSafeInteger(n) && n>=min && n<=max;
 const text = v => typeof v==='string' && v.length<=512;
 const unavailable = () => ({status:'unavailable',features:[]});
 const empty = status => ({status,features:[]});
-async function bytes(stream, max, exact) {
-  if(!stream) throw new Error('Missing station search bytes');
-  const r=stream.getReader(), out=[]; let size=0;
-  try{
-    for(;;){
-      const {done,value}=await r.read();
-      if(done)break;
-      size+=value.byteLength;
-      if(size>max)throw new Error('Station search exceeded byte budget');
-      out.push(value);
-    }
-    if(exact!==undefined && size!==exact)throw new Error('Incomplete station search response');
-    const b=new Uint8Array(size);let pos=0;
-    for(const chunk of out){b.set(chunk,pos);pos+=chunk.byteLength;}
-    return b;
-  }catch(error){ void r.cancel().catch(()=>{}); throw error; }
-  finally{r.releaseLock();}
-}
 const jsonBody = async(stream,limit,exact)=>JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await bytes(stream,limit,exact)));
 const discard = response => { void response.body?.cancel().catch(()=>{}); };
 function asFeature(row) {

@@ -1,6 +1,7 @@
 // Validate the exact, owned aggregate copy before an artifact is uploaded.
 // Publication metadata must already be safe; verify the input digest before
 // producing a canonical gzip and binding the uploaded manifest to its bytes.
+import {fileURLToPath} from 'node:url';
 import {readFile,stat,writeFile} from 'node:fs/promises';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
@@ -18,7 +19,7 @@ export function validateAppliedFrequency(bytes,manifest){
  if(artifact.osm_sha256!==binding.osm_sha256||artifact.sections.length!==binding.sections||!Array.isArray(artifact.feeds)||!artifact.matching||artifact.matching.sections!==artifact.sections.length||!isDeepStrictEqual(artifact,publishedMetadata(artifact)))throw new Error('Invalid applied profile publication');
  return artifact;
 }
-if(process.argv[1]&&resolve(process.argv[1])===resolve(new URL(import.meta.url).pathname)){
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  try{
   const [manifestPath,profilePath]=process.argv.slice(2),[m,p]=await Promise.all([stat(manifestPath),stat(profilePath)]);
   if(!m.isFile()||!p.isFile()||m.size>64*1024*1024||p.size>MAX_APPLIED_BYTES)throw new Error('Invalid applied profile file');

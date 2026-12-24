@@ -33,10 +33,12 @@ function hitDistance(type, point, paths, paint, closed=false) {
 
 // Query the same clipped frame and paint/filter rules used for display.
 // Areas are opt-in for prepared feature snapshots with actual detail panels.
-export function compileFlatVectorQuery(layers, {include = () => true, includeFill = () => false} = {}) {
+export function compileFlatVectorQuery(layers, {
+  include = () => true, includeFill = () => false, compileGeometry = compileFlatGeometryStyle,
+} = {}) {
   const order = layers.filter(layer => (['line','circle'].includes(layer.type)||layer.type==='fill'&&includeFill(layer)) &&
     layer['source-layer'] != null && layer.paint?.['line-pattern'] == null &&
-    include(layer.id)).map(layer=>({type:layer.type,...compileFlatGeometryStyle(layer)})).reverse();
+    include(layer.id)).map(layer=>({type:layer.type,...compileGeometry(layer)})).reverse();
   return (camera, point, frame, allowFeature, styleZoom=camera.zoom) => {
     if (!point.every(Number.isFinite) || point[0]<0 || point[0]>camera.width ||
         point[1]<0 || point[1]>camera.height) return [];

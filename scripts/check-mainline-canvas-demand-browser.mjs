@@ -45,6 +45,7 @@ const srv=createServer(async(req,res)=>{
  if(path==='/flat-browser.js')return send(await readFile('styles/vendor/flat-browser.js'),'text/javascript');
  if(path==='/shared-tile-protocols.mjs')return send(await readFile('styles/shared-tile-protocols.mjs'),'text/javascript');
  if(path==='/old.mjs'||path==='/new.mjs')return send(await readFile(path==='/old.mjs'?previous:'styles/mainline-reference.mjs'),'text/javascript');
+ if(['/asset-request.mjs','/reference-decode.mjs','/reference-decode-pool.mjs','/reference-decode-worker.mjs'].includes(path))return send(await readFile('styles'+path),'text/javascript');
  const m=/^\/data\/(old|new)\/(.+)$/.exec(path);
  if(!m)return res.writeHead(404).end();
  const r=runs.get(m[1]);if(!r)return res.writeHead(404).end();

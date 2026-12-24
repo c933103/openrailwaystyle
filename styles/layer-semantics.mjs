@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261223-mainline-demand';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261224-reference-decoder';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;

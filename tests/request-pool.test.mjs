@@ -73,6 +73,52 @@ test('foreground tiles go ahead of queued derived work; same-URL demand is promo
   } finally {pool.dispose();}
 });
 
+test('saturated queues keep age, FIFO ties and live reader priority across a pan', async () => {
+  const calls = [], active = deferred();
+  let now = 0;
+  const pool = createRequestPool({concurrency: 2, perOrigin: 1, now: () => now, fetcher: url => {
+    calls.push(new URL(url).pathname);
+    return calls.length === 1 ? active.promise : Promise.resolve(ok(1));
+  }});
+  const url = name => 'https://rail.example/' + name;
+  try {
+    const requests = [pool.get(url('active')), pool.get(url('old'), undefined, {priority: 2})];
+    now = 10000;
+    requests.push(pool.get(url('derived'), undefined, {priority: 2}));
+    const left = new AbortController();
+    const cancelled = assert.rejects(pool.get(url('derived'), left.signal), {name:'AbortError'});
+    requests.push(pool.get(url('visible-1')), pool.get(url('visible-2')));
+    left.abort();
+    await cancelled;
+    await pool.get('https://glyph.example/free');
+    assert.deepEqual(calls, ['/active','/free']);
+    active.resolve(ok(0));
+    await Promise.all(requests);
+    assert.deepEqual(calls, ['/active','/free','/old','/visible-1','/visible-2','/derived']);
+    assert.equal(pool.stats().queued, 0);
+    assert.equal(pool.stats().peak, 2);
+  } finally { pool.dispose(); }
+});
+
+test('cancelling an active read and queued burst leaves a replacement for the same URL live', async () => {
+  const sent = [];
+  const pool = createRequestPool({concurrency: 1, retries: [], fetcher: (url, {signal}) => {
+    sent.push({url,signal});
+    return sent.length === 1 ? new Promise(() => {}) : Promise.resolve(ok(8));
+  }});
+  try {
+    const address = i => 'https://rail.example/' + i;
+    const controllers = Array.from({length: 100}, () => new AbortController());
+    const gone = controllers.map((c,i) => assert.rejects(pool.get(address(i), c.signal), {name:'AbortError'}));
+    for (const c of controllers) c.abort();
+    const replacement = pool.get(address(0));
+    await Promise.all(gone);
+    assert.deepEqual(await replacement, bytes(8));
+    assert.deepEqual(sent.map(c=>[c.url,c.signal.aborted]), [[address(0),true],[address(0),false]]);
+    assert.equal(pool.stats().cancelled, controllers.length);
+  } finally { pool.dispose(); }
+});
+
 for (const status of [408, 429, 503, 520]) test(`HTTP ${status} is retried once; only recovered bytes are cached`, async () => {
   let count = 0;
   const pool = createRequestPool({retries: [0], fetcher: async () => ++count === 1 ? bad(status) : ok(9)});
