@@ -38,7 +38,7 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
     return compiled;
   });
   let priorDensity;
-  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,stationCoverage,stationLayerSelected,stationGrowthFrame,styleZoom=camera.zoom} = {}) {
+  return function draw(context, camera, exactSources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,prepareSources,onDecodedFrame,stationPaint,stationCoverage,stationLayerSelected,stationGrowthFrame,styleZoom=camera.zoom} = {}) {
     const unsupported = [];
     // Keep paint and layout sizes on the ground camera. A style filter
     // determines feature membership at the same zoom as its layer.
@@ -56,6 +56,7 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
       if(!cache.has(name))cache.set(name,vector.layer(name,frame));
       return cache.get(name);
     };
+    const sources=prepareSources?.(exactSources,decodedLayer)??exactSources;
     let stationGrowth=1;
     if(stationCoverage){
       const expected=ordered.filter(l=>l.geometry&&l.visibleAt(styleZoom)
@@ -172,6 +173,7 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
         onSymbol:(id,label,bounds)=>onSymbol?.(groups.get(id),label,bounds),
       }))layerDraws.set(id,count);
     } finally { context.restore(); }
+    onDecodedFrame?.((vector,name)=>decoded.get(vector)?.get(name));
     return {layerDraws,unsupported};
   };
 }

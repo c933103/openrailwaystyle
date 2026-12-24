@@ -9,6 +9,7 @@ import {flatReliefPaint,flatReliefPixels} from './flat-relief.mjs';
 import {flatFailure,flatRetryDue} from './flat-recovery.mjs';
 import {createFlatFramePlanner,flatStyleZoom,planFlatSourceTiles} from './flat-source-plan.mjs';
 import {createFlatSourceLoader} from './flat-source-loader.mjs';
+import {createStationInFlightCarry} from './flat-station-continuity.mjs';
 import {createFlatTileRequests,isDeferredFlatTileSource} from './flat-tile-requests.mjs';
 import {flatStationFallbackLayer,flatStationFallbackMask,compileFlatCuratedStations,compileFlatPointCollection} from './flat-station-fallback.mjs';
 import {createFlatGesture} from './flat-gesture.mjs';
@@ -97,6 +98,13 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
   };
   let visibleFrame=new Map();
   const loader = createFlatSourceLoader({protocols}), metadata = new Map();
+  // Provider tiers can hand off within a source but not between sources.
+  // Exact authority, fallback activation and density still use queue state.
+  const stationCarry=new Map([
+    ['stationLow','standard_railway_text_stations_low'],
+    ['stationMed','standard_railway_text_stations_med'],
+    ['stations','standard_railway_text_stations'],
+  ].map(([source,layer])=>[source,createStationInFlightCarry({layer})]));
   const lifetime = new AbortController(), signal = lifetime.signal;
   const pixelRatio = Math.max(1,Math.min(3,window.devicePixelRatio||1));
   let wakeTimer=null, wakeDue=Infinity, recoveryWake=null;
@@ -285,7 +293,34 @@ export function mountFlatMap({mount, style, styleURL, protocols, requestedView, 
     paintedSymbols=[];
     const railClip=flatRailReferenceClip(camera,{metadataFailed:railError,failed:tiles.errors.get(railSource),planned:plans.get(railSource)?.tiles});
     const targets=legendLayers?.(), legendFeatures=[];
+    const stationView=(id,read)=>({
+      plan:plans.get(id),tiles:tiles.frame.get(id)??[],coverage:sourceFrame.get(id)?.state,
+      errors:tiles.errors.get(id),read,
+    });
     const rendered=scene.draw(context,camera,tiles.frame,{styleZoom,getIcon,getMongolianFont,getCjkFont,overviewLanguage:getOverviewLanguage?.(),legendLayers:targets,stationPaint,
+      // For pending views, the painter's frame-local decoder is reused.
+      // For ready views, sample only layers that actually painted, after the
+      // draw; the retained snapshot causes no additional MVT layer reads.
+      prepareSources:(exact,read)=>{
+        let presented=exact;
+        for(const [id,carry] of stationCarry){
+          const view=stationView(id,read);
+          if(view.coverage==='ready')continue;
+          const selected=carry(view);
+          if(selected!==view.tiles){
+            if(presented===exact)presented=new Map(exact);
+            presented.set(id,selected);
+          }
+        }
+        visibleFrame=presented;
+        return presented;
+      },
+      onDecodedFrame:read=>{
+        for(const [id,carry] of stationCarry){
+          const view=stationView(id,read);
+          if(view.coverage==='ready')carry(view);
+        }
+      },
       stationCoverage:source=>sourceFrame.get(source)?.state==='ready',
       stationLayerSelected:id=>!flatStationFallbackLayer(id)||stationFallbackSelected,
       stationGrowthFrame:animateStationGrowth,

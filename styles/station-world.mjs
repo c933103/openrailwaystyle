@@ -2,10 +2,10 @@
 // snapshot. Incomplete or missing acquisition never changes live station layers.
 // Source: station-points-data, built by station-overview.mjs and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {createBundleReader} from './tile-bundles.mjs?v=20261223-map-startup';
-import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261223-map-startup';
-import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261223-map-startup';
-export {nextStationGrowth} from './map-model.mjs?v=20261223-map-startup';
+import {createBundleReader} from './tile-bundles.mjs?v=20261224-map-startup';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261224-map-startup';
+import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261224-map-startup';
+export {nextStationGrowth} from './map-model.mjs?v=20261224-map-startup';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';

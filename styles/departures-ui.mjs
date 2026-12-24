@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261223-map-startup';
-import {withAssetDeadline} from './asset-request.mjs?v=20261223-map-startup';
+import {clock, trainSchedule} from './departures.mjs?v=20261224-map-startup';
+import {withAssetDeadline} from './asset-request.mjs?v=20261224-map-startup';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

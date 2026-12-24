@@ -1,6 +1,6 @@
 // This reader accepts only a verified Atlas generation. An absent index,
 // unavailable tile or corrupt payload is an ERROR, never an empty railway.
-import {withAssetDeadline} from './asset-request.mjs?v=20261223-map-startup';
+import {withAssetDeadline} from './asset-request.mjs?v=20261224-map-startup';
 
 const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;
 const generationRE=/^[a-f0-9]{24}$/;

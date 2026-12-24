@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261223-map-startup';
+import {SEARCH_API} from './map-model.mjs?v=20261224-map-startup';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
