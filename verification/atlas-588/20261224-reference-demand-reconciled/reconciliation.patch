@@ -1,0 +1,30 @@
+--- stock.mjs	2026-12-24 10:42:59.870687656 +0900
++++ styles/mainline-reference.mjs	2026-12-24 10:43:01.789092011 +0900
+@@ -1,6 +1,6 @@
+ // This reader accepts only a verified Atlas generation. An absent index,
+ // unavailable tile or corrupt payload is an ERROR, never an empty railway.
+-import {withAssetDeadline} from './asset-request.mjs?v=20261224-map-startup';
++import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261224-map-startup';
+ 
+ const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;
+ const generationRE=/^[a-f0-9]{24}$/;
+@@ -112,7 +112,9 @@
+   if(!referenceTileKey(key))throw Error('Invalid OSM reference tile coordinate');
+   signal?.throwIfAborted();
+   metadata ||= loadMetadata().catch(error=>{metadata=undefined;throw error});
+-  const {manifest,index}=await metadata,entry=index.get(key);
++  const {manifest,index}=await waitForSignal(metadata,signal);
++  signal?.throwIfAborted();
++  const entry=index.get(key);
+   if(!entry)return new ArrayBuffer(0); // Verified absence in complete generation only.
+   if(cache.has(key)){const value=cache.get(key);cache.delete(key);cache.set(key,value);return value.slice(0)}
+   if(!pending.has(key))pending.set(key,(async()=>{
+@@ -126,7 +128,7 @@
+    while(cachedBytes>maxCacheBytes&&cache.size){const oldest=cache.keys().next().value;cachedBytes-=cache.get(oldest).byteLength;cache.delete(oldest)}
+    return data;
+   })().finally(()=>pending.delete(key)));
+-  const data=await pending.get(key);signal?.throwIfAborted();return data.slice(0);
++  const data=await waitForSignal(pending.get(key),signal);signal?.throwIfAborted();return data.slice(0);
+  },statistics(){return {assetRequests,assetBytes,decodedTileBytes,cachedTileBytes:cachedBytes}},
+  async manifest(){metadata ||= loadMetadata().catch(error=>{metadata=undefined;throw error});return (await metadata).manifest}};
+ }
