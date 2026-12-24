@@ -1,5 +1,5 @@
 # Temporary read-only diagnostic for existing draft PR #619.
-name: Paired WebKit reference liveness diagnostic
+name: Balanced Tokyo WebKit liveness and process witness
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -21,8 +21,8 @@ jobs:
         with:
           node-version: '26'
           check-latest: true
-      - name: Require patched Node 26
-        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+")'
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Restore immutable already accepted fixture only
         env:
@@ -77,25 +77,110 @@ jobs:
           dpkg-query -W -f='${Package}\t${Version}\n' | sort > browser-review/diagnostic-paired/installed-packages.tsv
           echo 'BOOTSTRAP_OK'
 
-      - name: Paired WebKit diagnostic replays, never acceptance
+      - name: Balanced exact Tokyo prefix and cold controls with independent process sampling
         shell: bash
         run: |
-          set -eu
+          set -euo pipefail
           test -f styles/data/mainline-reference/manifest.json
           mkdir -p browser-review/diagnostic-paired
-          if test -f browser-review/mainline-failure.json; then
-            cp browser-review/mainline-failure.json browser-review/diagnostic-paired/original-failure.json
-          fi
-          restore_selector() {
-            if test -f browser-review/diagnostic-paired/original-failure.json; then
-              cp browser-review/diagnostic-paired/original-failure.json browser-review/mainline-failure.json
-            else
-              rm -f browser-review/mainline-failure.json
-            fi
-          }
-          trap restore_selector EXIT
-          # The first and second actual main failures used the same
-          # retained generation but different exact ordinary matrix cases.
+          # Actual third-location stall (51607272750), same retained fixture.
+          # Reproduce the exact 155th case, and balance order of the blank
+          # peer treatment. The primary source-readiness limit is untouched.
+          printf '%s\n' '{"profile":"safari","projection":"globe","name":"Japan–Tokyo","zoom":-0.1}' > browser-review/mainline-failure.json
+          cp browser-review/mainline-failure.json browser-review/diagnostic-paired/tokyo-selector.json
+          trap 'rm -f browser-review/mainline-failure.json' EXIT
+          cat > "$RUNNER_TEMP/atlas-619-process-witness.py" <<'PY'
+          """Disposable Linux runner, observe only the launched diagnostic process tree."""
+          import collections,json,os,signal,subprocess,sys,time
+          from pathlib import Path
+          HZ=os.sysconf('SC_CLK_TCK')
+          def read(path):
+              try:return path.read_text()
+              except (FileNotFoundError,ProcessLookupError,PermissionError,OSError):return None
+          def stat(path):
+              s=read(path)
+              if not s:return None
+              try:
+                  left=s.index('(');right=s.rindex(')');r=s[right+2:].split()
+                  return {'id':int(s[:left].strip()),'comm':s[left+1:right], 'state':r[0],
+                          'parent':int(r[1]),'user':int(r[11]),'system':int(r[12]),'start_ticks':int(r[19]),
+                          'rss_pages':int(r[21])}
+              except (ValueError,IndexError):return None
+          def sample(root_pid,previous):
+              queue=[root_pid];seen=set();rows=[];current={}
+              # Some procfs configurations omit task/children. Enumerate only PID and
+              # PPID to recover the ancestry, then sample only our child's descendants.
+              children=collections.defaultdict(list)
+              proc=subprocess.run(['ps','-e','-o','pid=,ppid='],capture_output=True,text=True,timeout=3,check=True)
+              for line in proc.stdout.splitlines():
+                  child,parent=map(int,line.split());children[parent].append(child)
+              while queue and len(seen)<256:
+                  pid=queue.pop(0)
+                  if pid in seen:continue
+                  seen.add(pid);queue.extend(children.get(pid,()))
+                  p=Path('/proc')/str(pid);head=stat(p/'stat')
+                  if not head:continue
+                  threads=[];waits=collections.Counter()
+                  try:tasks=list((p/'task').iterdir())
+                  except OSError:continue
+                  for task in tasks[:512]:
+                      info=stat(task/'stat')
+                      if not info:continue
+                      child=read(task/'children')
+                      if child:queue.extend(int(x) for x in child.split() if x.isdigit())
+                      wait=(read(task/'wchan') or '').strip()[:80]
+                      waits[(info['comm'],info['state'],wait)]+=1
+                      key=(pid,head['start_ticks'],info['id'],info['start_ticks'])
+                      cpu=info['user']+info['system'];current[key]=cpu
+                      old=previous.get(key)
+                      if old is not None and cpu>=old:info['delta_cpu_ticks']=cpu-old
+                      else:info['delta_cpu_ticks']=None
+                      info['wchan']=wait
+                      sched=(read(task/'schedstat') or '').strip().split()
+                      if len(sched)==3 and all(t.isdigit() for t in sched):info['schedstat_ns']=[int(t) for t in sched]
+                      threads.append(info)
+                  # Keep the process main thread plus busiest thread samples. Aggregate
+                  # *all* captured wait states so quiet/deadlocked threads aren't hidden.
+                  top=sorted(threads,key=lambda x:x['delta_cpu_ticks'] if x['delta_cpu_ticks'] is not None else -1,reverse=True)[:12]
+                  if not any(t['id']==pid for t in top):
+                      top.extend(t for t in threads if t['id']==pid)
+                  head.update(threads_seen=len(threads),threads_listed=len(tasks),top_threads=top,
+                              wait_counts=[{'comm':c,'state':s,'wchan':w,'count':n} for (c,s,w),n in sorted(waits.items())])
+                  rows.append(head)
+              mem={}
+              for line in (read(Path('/proc/meminfo')) or '').splitlines():
+                  if line.split(':')[0] in ('MemAvailable','SwapFree'):
+                      mem[line.split(':')[0]]=line.split(':',1)[1].strip()
+              pressure={k:read(Path('/proc/pressure')/k) for k in ('cpu','memory','io')}
+              return {'epoch_ns':time.time_ns(),'monotonic_ns':time.monotonic_ns(),'clk_tck':HZ,'pagesize':os.sysconf('SC_PAGE_SIZE'),
+                      'scope':'descendants of diagnostic child only','root_pid':root_pid,
+                      'processes':rows,'process_tree_truncated':bool(queue),'meminfo':mem,'pressure':pressure},current
+          def run(args):
+              out,log,*cmd=args
+              if not cmd:raise ValueError('no command')
+              with open(out,'w',buffering=1) as f,open(log,'w') as l:
+                  child=subprocess.Popen(cmd,stdout=l,stderr=subprocess.STDOUT,start_new_session=True)
+                  previous={};start=time.monotonic()
+                  try:
+                      while child.poll() is None:
+                          t=time.monotonic()
+                          try:
+                              row,previous=sample(child.pid,previous)
+                              row['elapsed_sec']=t-start
+                          except Exception as error:
+                              row={'monitor_error':type(error).__name__,'epoch_ns':time.time_ns(),'elapsed_sec':t-start}
+                          f.write(json.dumps(row,separators=(',',':'))+'\n')
+                          time.sleep(max(0,1-(time.monotonic()-t)))
+                  finally:
+                      if child.poll() is None:
+                          os.killpg(child.pid,signal.SIGTERM)
+                          try:child.wait(timeout=5)
+                          except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait()
+                      f.write(json.dumps({'exit':child.returncode,'epoch_ns':time.time_ns(),'elapsed_sec':time.monotonic()-start},separators=(',',':'))+'\n')
+                  return child.returncode
+          if __name__=='__main__':sys.exit(run(sys.argv[1:]))
+          PY
+          python3 -m py_compile "$RUNNER_TEMP/atlas-619-process-witness.py"
           if ! curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then
             node scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &
             for i in $(seq 1 20); do
@@ -104,29 +189,21 @@ jobs:
             done
           fi
           curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null
-          # Preserve any automatic failure replays before the paired trial.
-          if test -d browser-review/diagnostic-replay; then
-            mv browser-review/diagnostic-replay browser-review/diagnostic-paired/automatic-primary-failure
-          fi
-          for case_id in paris beijing; do
-            case "$case_id" in
-              paris) printf '%s\n' '{"profile":"safari","projection":"globe","name":"France–Paris","zoom":5}' > browser-review/mainline-failure.json ;;
-              beijing) printf '%s\n' '{"profile":"safari","projection":"globe","name":"China–Beijing","zoom":6}' > browser-review/mainline-failure.json ;;
-            esac
-            cp browser-review/mainline-failure.json "browser-review/diagnostic-paired/$case_id-selector.json"
-            for mode in cold transition prefix; do
-              for peer in 0 1; do
-                rc=0
-                label="$case_id-$mode-peer-$peer"
-                ATLAS_MAINLINE_PEER_WITNESS="$peer" timeout --kill-after=5s 180s node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay="$mode" > "browser-review/diagnostic-paired/$label.log" 2>&1 || rc=$?
-                printf '%s\t%s\t%s\t%s\n' "$case_id" "$mode" "$peer" "$rc" >> browser-review/diagnostic-paired/status.tsv
-                if test -d "browser-review/diagnostic-replay/$mode"; then
-                  mv "browser-review/diagnostic-replay/$mode" "browser-review/diagnostic-paired/$label"
-                fi
-              done
-            done
+          : > browser-review/diagnostic-paired/status.tsv
+          for entry in cold:0 cold:1 prefix:0 prefix:1 prefix:1 prefix:0; do
+            mode="${entry%:*}"
+            peer="${entry#*:}"
+            count=$(wc -l < browser-review/diagnostic-paired/status.tsv)
+            count=${count:-0}
+            label="$count-$mode-peer-$peer"
+            rc=0
+            ATLAS_MAINLINE_PEER_WITNESS="$peer" python3 "$RUNNER_TEMP/atlas-619-process-witness.py" "browser-review/diagnostic-paired/$label-process.ndjson" "browser-review/diagnostic-paired/$label.log" timeout --kill-after=5s 180s node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay="$mode" || rc=$?
+            printf '%s\t%s\t%s\t%s\n' "$label" "$mode" "$peer" "$rc" >> browser-review/diagnostic-paired/status.tsv
+            if test -d "browser-review/diagnostic-replay/$mode"; then
+              mv "browser-review/diagnostic-replay/$mode" "browser-review/diagnostic-paired/$label"
+            fi
           done
-          test "$(wc -l < browser-review/diagnostic-paired/status.tsv)" -eq 12
+          test "$(wc -l < browser-review/diagnostic-paired/status.tsv)" -eq 6
       - name: Preserve diagnostic receipts only
         if: always()
         uses: actions/upload-artifact@v4
