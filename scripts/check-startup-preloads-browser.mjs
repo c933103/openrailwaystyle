@@ -18,7 +18,7 @@ const paths = {app:'/app.mjs', style:'/world.style.json', labels:'/vendor/tile-l
   contour:'/vendor/maplibre-contour.js', archive:'/vendor/pmtiles-4.2.1.js', canvas:'/vendor/flat-browser.js'};
 const hintLine = /  <link rel="(?:preload|modulepreload)"[^>]+href="[^"]+">\n/g;
 const rendererHint = /  <script id="startup-renderer-preload">[\s\S]*?<\/script>\n/g;
-const styleHint = /  <script id="startup-style" data-src="world\.style\.json\?v=[\w.-]+">[\s\S]*?<\/script>\n/g;
+const styleHint = /  <script id="startup-style" data-style-url="world\.style\.json\?v=[\w.-]+">[\s\S]*?<\/script>\n/g;
 const control = pageHtml.replace(hintLine,'').replace(rendererHint,'').replace(styleHint,'');
 assert.equal([...pageHtml.matchAll(styleHint)].length,1,'one early style request');
 assert.equal([...pageHtml.matchAll(hintLine), ...pageHtml.matchAll(styleHint)].length,5,'keep the application and four common inputs discoverable');

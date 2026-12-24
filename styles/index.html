@@ -35,13 +35,13 @@
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
   <link rel="modulepreload" href="app.mjs?v=20261224-style-request">
-  <script id="startup-style" data-src="world.style.json?v=20261224-style-request">
+  <script id="startup-style" data-style-url="world.style.json?v=20261224-style-request">
     // WebKit can fetch a preload again when the entry calls fetch. Give
     // the entry this exact response, including a failure it may need to retry.
     (() => {
       if (!window.fetch || !window.AbortController) return;
       const tag = document.getElementById('startup-style');
-      const url = new URL(tag.dataset.src, document.baseURI);
+      const url = new URL(tag.dataset.styleUrl, document.baseURI);
       if (url.origin !== location.origin) return;
       const controller = new AbortController();
       const request = Promise.resolve().then(() => fetch(url, {signal: controller.signal}));
