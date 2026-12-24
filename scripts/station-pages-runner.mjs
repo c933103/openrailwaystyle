@@ -21,7 +21,9 @@ const allowedLegacyWorkflowBlobs=new Set([
  'd89d780c7c08e7fa818d4b20f00bc966d1935799',
  // #668 adds only the reviewed individual-tile staging line; its live
  // legacy proof must now reconstruct and retain the advertised generation.
- '008d3868bce7229acb352df10b68a4c95eb6ff0b'
+ '008d3868bce7229acb352df10b68a4c95eb6ff0b',
+ // #669 adds WebKit installation to the startup-preload browser cohort only.
+ 'a0f4167df8bc51db6114f60f0ca792f32e1ae68e'
 ]);
 // Use environment deployment history rather than runs sorted by creation date:
 // rerunning an old Actions run can publish after a newer run.

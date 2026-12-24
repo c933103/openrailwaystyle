@@ -228,10 +228,12 @@ try {
   await other.evaluate(()=>{location.hash='2/0/0';}); // B still auto-switches
   await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'true' &&
     JSON.parse(localStorage.getItem('atlas_view')||'{}').g === true);
-  await other.waitForFunction(async () => {
-    const {map} = await import(document.querySelector('script[type="module"]').src);
-    return Boolean(map.getLayer('polar-caps'));
-  });
+  // Poll a Boolean. An asynchronous predicate can resolve to false
+  // after Playwright has already accepted the Promise as truthy.
+  const entry = await other.evaluateHandle(() => import(document.querySelector('script[type="module"]').src));
+  try {
+    await other.waitForFunction(({map}) => Boolean(map.getLayer('polar-caps')), entry);
+  } finally { await entry.dispose(); }
   assert.equal(polarRequests.length, 1, 'the transition loads and attaches the renderer once');
   await other.close();
 

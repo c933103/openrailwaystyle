@@ -35,7 +35,30 @@
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
   <link rel="modulepreload" href="app.mjs?v=20261224-station-generation-tiles">
-  <link rel="preload" as="fetch" crossorigin="anonymous" href="world.style.json?v=20261224-station-generation-tiles">
+  <script id="startup-style" data-style-url="world.style.json?v=20261224-station-generation-tiles">
+    // WebKit can fetch a preload again when the entry calls fetch. Give
+    // the entry this exact response, including a failure it may need to retry.
+    (() => {
+      if (!window.fetch || !window.AbortController) return;
+      const tag = document.getElementById('startup-style');
+      const url = new URL(tag.dataset.styleUrl, document.baseURI);
+      if (url.origin !== location.origin) return;
+      const controller = new AbortController();
+      const request = Promise.resolve().then(() => fetch(url, {signal: controller.signal}));
+      request.catch(() => {}); // A rejection may precede the entry module.
+      const expiry = setTimeout(() => {
+        delete tag.takeStyle;
+        controller.abort();
+      }, 20000);
+      tag.takeStyle = (href, deadline) => {
+        delete tag.takeStyle;
+        clearTimeout(expiry);
+        if (url.href !== href) { controller.abort(); return; }
+        deadline.addEventListener('abort', () => controller.abort(deadline.reason), {once: true});
+        return {request, signal: controller.signal};
+      };
+    })();
+  </script>
   <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
   <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261224-station-generation-tiles">
   <script id="startup-renderer-preload">
