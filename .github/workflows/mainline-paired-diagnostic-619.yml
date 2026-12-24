@@ -1,5 +1,5 @@
 # Temporary diagnostic only: preserve complete real predecessor profile lifecycles.
-name: Paris WebKit predecessor browser lifecycle contrast
+name: London globe WebKit camera entry and stage contrast
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -84,14 +84,14 @@ jobs:
           dpkg-query -W -f='${Package}\t${Version}\n' | sort > browser-review/diagnostic-paired/installed-packages.tsv
           echo 'BOOTSTRAP_OK'
 
-      - name: Exact Safari prefix with or without the ordinary predecessor lifecycles
+      - name: Exact London globe Safari prefix with camera-stage witness
         shell: bash
         run: |
           set -euo pipefail
           test -f styles/data/mainline-reference/manifest.json
           mkdir -p browser-review/diagnostic-paired
-          printf '%s\n' '{"profile":"safari","projection":"mercator","name":"France–Paris","zoom":6}' > browser-review/mainline-failure.json
-          cp browser-review/mainline-failure.json browser-review/diagnostic-paired/paris-selector.json
+          printf '%s\n' '{"profile":"safari","projection":"globe","name":"United Kingdom–London","zoom":6}' > browser-review/mainline-failure.json
+          cp browser-review/mainline-failure.json browser-review/diagnostic-paired/london-selector.json
           cat > "$RUNNER_TEMP/generate-lifecycle.py" <<'PY'
           """Temporary diagnostic: keep every original browser check and compare precursor lifecycles."""
           import hashlib,os,sys,subprocess
@@ -124,11 +124,33 @@ jobs:
               once("assert.equal(samples.length,replay.expectedCaseCount,'Every selected diagnostic case must execute');",
                    "assert.equal(samples.length,expectedDiagnosticCount,'Every selected diagnostic case must execute');\n assert.deepEqual(profiles.map(p=>p.name),diagnosticProfiles.map(p=>p.name),'all selected profile lifecycles must complete');")
               once('generation:manifest.generation,mode:replay.mode,failure:replay.failure,samples,profiles','generation:manifest.generation,mode:replay.mode,predecessors,expectedDiagnosticCount,failure:replay.failure,samples,profiles')
+              once('   await evaluate(page,({center,zoom,projection,expected})=>{\n    testMap.setProjection({type:projection});testMap.jumpTo({center,zoom});','''   console.log('MAINLINE_CAMERA_EVAL_BEGIN',JSON.stringify({...checkpoint,at:new Date().toISOString()}));
+           await evaluate(page,({center,zoom,projection,expected})=>{
+            mainlinePageWitness.mark('camera-entry');
+            mainlinePageWitness.mark('camera-projection-start');
+            testMap.setProjection({type:projection});
+            mainlinePageWitness.mark('camera-projection-end');
+            mainlinePageWitness.mark('camera-jump-start');
+            testMap.jumpTo({center,zoom});
+            mainlinePageWitness.mark('camera-jump-end');''')
+              once("    for(const layer of referenceLayers)testMap.setFilter(layer.id,['all',layer.filter,['in',['get','id'],['literal',expected]]]);",'''    for(const layer of referenceLayers){
+             mainlinePageWitness.mark('camera-filter-start');
+             testMap.setFilter(layer.id,['all',layer.filter,['in',['get','id'],['literal',expected]]]);
+             mainlinePageWitness.mark('camera-filter-end');
+            }''')
+              once("   },{center:c.center,zoom,projection,expected});","   },{center:c.center,zoom,projection,expected});\n   console.log('MAINLINE_CAMERA_EVAL_END',JSON.stringify({...checkpoint,at:new Date().toISOString()}));")
               return s
           if __name__=='__main__':
               name='scripts/check-mainline-reference-browser.mjs'
               data=subprocess.check_output(['git','show','HEAD:'+name])
               Path(name).write_text(render(data))
+              witness='scripts/mainline-runner-witness.mjs'
+              raw=subprocess.check_output(['git','show','HEAD:'+witness])
+              assert blob(raw)=='3da9064c39f31f0a19da85981c9328029154c25f'
+              text=raw.decode(); marker="'camera-set','render-wait-start'"
+              assert text.count(marker)==1
+              text=text.replace(marker,"'camera-entry','camera-projection-start','camera-projection-end','camera-jump-start','camera-jump-end','camera-filter-start','camera-filter-end','camera-set','render-wait-start'",1)
+              Path(witness).write_text(text)
           PY
           cat > "$RUNNER_TEMP/atlas-619-process-witness.py" <<'PY'
           """Disposable Linux runner, observe only the launched diagnostic process tree."""
@@ -234,8 +256,10 @@ jobs:
           test "$(git hash-object styles/reference-decode-pool.mjs)" = a4cd1a0445ffc00cac4115c3b51b2166d83e684b
           python3 "$RUNNER_TEMP/generate-lifecycle.py"
           node --check scripts/check-mainline-reference-browser.mjs
-          sha256sum styles/reference-decode*.mjs scripts/check-mainline-reference-browser.mjs > browser-review/diagnostic-paired/source-digests.txt
+          node --check scripts/mainline-runner-witness.mjs
+          sha256sum styles/reference-decode*.mjs scripts/check-mainline-reference-browser.mjs scripts/mainline-runner-witness.mjs > browser-review/diagnostic-paired/source-digests.txt
           git diff --name-only > browser-review/diagnostic-paired/local-diff.txt
+          diff -u <(printf "%s\n" scripts/check-mainline-reference-browser.mjs scripts/mainline-runner-witness.mjs | sort) <(sort browser-review/diagnostic-paired/local-diff.txt)
           node scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true; rm -f browser-review/mainline-failure.json' EXIT
@@ -260,7 +284,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: atlas-paired-paris-predecessors-619
+          name: atlas-london-globe-camera-stages-619
           path: |
             browser-review/diagnostic-paired
             mainline-output/manifest.json
