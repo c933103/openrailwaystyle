@@ -1,0 +1,669 @@
+{
+  "runs": [
+    {
+      "name": "native-a",
+      "cases": 76,
+      "max": 585,
+      "p50": 357.5,
+      "p95": 479,
+      "paris": [
+        {
+          "zoom": -0.1,
+          "latencyMs": 370,
+          "painted": 7
+        },
+        {
+          "zoom": 0,
+          "latencyMs": 66,
+          "painted": 9
+        },
+        {
+          "zoom": 3,
+          "latencyMs": 476,
+          "painted": 20
+        },
+        {
+          "zoom": 4,
+          "latencyMs": 503,
+          "painted": 5
+        },
+        {
+          "zoom": 5,
+          "latencyMs": 479,
+          "painted": 5
+        },
+        {
+          "zoom": 6,
+          "latencyMs": 445,
+          "painted": 6
+        }
+      ],
+      "target_ids": 16,
+      "target_painted": 6,
+      "skipped_pixels": 0,
+      "processes": [
+        {
+          "id": 5974,
+          "sample_count": 24,
+          "rss_peak_kib": 824224,
+          "anon_peak_kib": 629656,
+          "file_peak_kib": 193192,
+          "shmem_peak_kib": 1376,
+          "last": [
+            24.004607928000013,
+            {
+              "VmSize": 76630308,
+              "VmRSS": 824224,
+              "RssAnon": 629656,
+              "RssFile": 193192,
+              "RssShmem": 1376,
+              "VmData": 73351352,
+              "VmSwap": 0
+            }
+          ]
+        },
+        {
+          "id": 5931,
+          "sample_count": 24,
+          "rss_peak_kib": 276844,
+          "anon_peak_kib": 92884,
+          "file_peak_kib": 180540,
+          "shmem_peak_kib": 3600,
+          "last": [
+            24.004607928000013,
+            {
+              "VmSize": 75176024,
+              "VmRSS": 276512,
+              "RssAnon": 92372,
+              "RssFile": 180540,
+              "RssShmem": 3600,
+              "VmData": 72788872,
+              "VmSwap": 0
+            }
+          ]
+        }
+      ],
+      "profile": {
+        "name": "safari",
+        "engine": "webkit",
+        "width": 390,
+        "height": 450,
+        "assetRequests": 116,
+        "assetBytes": 24727204,
+        "decodedTileBytes": 69754701,
+        "cachedTileBytes": 16158684,
+        "workerRoutes": {
+          "started": 2,
+          "settled": 2,
+          "failed": 0,
+          "dropped": 0,
+          "pending": []
+        },
+        "observedLocalWorkers": {
+          "spawned": 2,
+          "closed": 0,
+          "dropped": 0,
+          "live": [
+            {
+              "id": 3,
+              "elapsedMs": 23135
+            },
+            {
+              "id": 4,
+              "elapsedMs": 23128
+            }
+          ]
+        }
+      },
+      "stages": {
+        "pool-dispatch": 3,
+        "worker-received": 3,
+        "native-start": 3,
+        "reader-created": 3,
+        "input-first": 3,
+        "read-first-start": 3,
+        "read-first-end": 3,
+        "input-close": 3,
+        "read-done": 3,
+        "copy-done": 3,
+        "pool-received": 3,
+        "post-before": 3,
+        "post-after": 3,
+        "output-exact": 3
+      },
+      "missing": []
+    },
+    {
+      "name": "js-a",
+      "cases": 76,
+      "max": 613,
+      "p50": 355.0,
+      "p95": 518,
+      "paris": [
+        {
+          "zoom": -0.1,
+          "latencyMs": 369,
+          "painted": 7
+        },
+        {
+          "zoom": 0,
+          "latencyMs": 66,
+          "painted": 9
+        },
+        {
+          "zoom": 3,
+          "latencyMs": 493,
+          "painted": 20
+        },
+        {
+          "zoom": 4,
+          "latencyMs": 542,
+          "painted": 5
+        },
+        {
+          "zoom": 5,
+          "latencyMs": 548,
+          "painted": 5
+        },
+        {
+          "zoom": 6,
+          "latencyMs": 496,
+          "painted": 6
+        }
+      ],
+      "target_ids": 16,
+      "target_painted": 6,
+      "skipped_pixels": 0,
+      "processes": [
+        {
+          "id": 6228,
+          "sample_count": 24,
+          "rss_peak_kib": 837292,
+          "anon_peak_kib": 631124,
+          "file_peak_kib": 204792,
+          "shmem_peak_kib": 1376,
+          "last": [
+            24.009110427000024,
+            {
+              "VmSize": 76610532,
+              "VmRSS": 837292,
+              "RssAnon": 631124,
+              "RssFile": 204792,
+              "RssShmem": 1376,
+              "VmData": 70591816,
+              "VmSwap": 0
+            }
+          ]
+        },
+        {
+          "id": 6185,
+          "sample_count": 24,
+          "rss_peak_kib": 273808,
+          "anon_peak_kib": 91696,
+          "file_peak_kib": 178640,
+          "shmem_peak_kib": 3600,
+          "last": [
+            24.009110427000024,
+            {
+              "VmSize": 75175880,
+              "VmRSS": 272780,
+              "RssAnon": 90540,
+              "RssFile": 178640,
+              "RssShmem": 3600,
+              "VmData": 73164732,
+              "VmSwap": 0
+            }
+          ]
+        }
+      ],
+      "profile": {
+        "name": "safari",
+        "engine": "webkit",
+        "width": 390,
+        "height": 450,
+        "assetRequests": 116,
+        "assetBytes": 24727204,
+        "decodedTileBytes": 69754701,
+        "cachedTileBytes": 16158684,
+        "workerRoutes": {
+          "started": 2,
+          "settled": 2,
+          "failed": 0,
+          "dropped": 0,
+          "pending": []
+        },
+        "observedLocalWorkers": {
+          "spawned": 2,
+          "closed": 0,
+          "dropped": 0,
+          "live": [
+            {
+              "id": 3,
+              "elapsedMs": 23298
+            },
+            {
+              "id": 4,
+              "elapsedMs": 23293
+            }
+          ]
+        }
+      },
+      "stages": {
+        "pool-dispatch": 3,
+        "worker-received": 3,
+        "js-start": 3,
+        "js-read-done": 3,
+        "copy-done": 3,
+        "post-before": 3,
+        "post-after": 3,
+        "output-exact": 3,
+        "pool-received": 3
+      },
+      "missing": []
+    },
+    {
+      "name": "native-noreadback",
+      "cases": 76,
+      "max": 571,
+      "p50": 352.5,
+      "p95": 482,
+      "paris": [
+        {
+          "zoom": -0.1,
+          "latencyMs": 357,
+          "painted": null
+        },
+        {
+          "zoom": 0,
+          "latencyMs": 65,
+          "painted": null
+        },
+        {
+          "zoom": 3,
+          "latencyMs": 482,
+          "painted": null
+        },
+        {
+          "zoom": 4,
+          "latencyMs": 520,
+          "painted": null
+        },
+        {
+          "zoom": 5,
+          "latencyMs": 504,
+          "painted": null
+        },
+        {
+          "zoom": 6,
+          "latencyMs": 453,
+          "painted": 6
+        }
+      ],
+      "target_ids": 16,
+      "target_painted": 6,
+      "skipped_pixels": 75,
+      "processes": [
+        {
+          "id": 6465,
+          "sample_count": 24,
+          "rss_peak_kib": 859320,
+          "anon_peak_kib": 655032,
+          "file_peak_kib": 202912,
+          "shmem_peak_kib": 1376,
+          "last": [
+            24.008199632000014,
+            {
+              "VmSize": 76626744,
+              "VmRSS": 859320,
+              "RssAnon": 655032,
+              "RssFile": 202912,
+              "RssShmem": 1376,
+              "VmData": 73944464,
+              "VmSwap": 0
+            }
+          ]
+        },
+        {
+          "id": 6422,
+          "sample_count": 24,
+          "rss_peak_kib": 273728,
+          "anon_peak_kib": 91576,
+          "file_peak_kib": 178680,
+          "shmem_peak_kib": 3600,
+          "last": [
+            24.008199632000014,
+            {
+              "VmSize": 75176024,
+              "VmRSS": 273444,
+              "RssAnon": 91164,
+              "RssFile": 178680,
+              "RssShmem": 3600,
+              "VmData": 73128436,
+              "VmSwap": 0
+            }
+          ]
+        }
+      ],
+      "profile": {
+        "name": "safari",
+        "engine": "webkit",
+        "width": 390,
+        "height": 450,
+        "assetRequests": 116,
+        "assetBytes": 24727204,
+        "decodedTileBytes": 69754701,
+        "cachedTileBytes": 16158684,
+        "workerRoutes": {
+          "started": 2,
+          "settled": 2,
+          "failed": 0,
+          "dropped": 0,
+          "pending": []
+        },
+        "observedLocalWorkers": {
+          "spawned": 2,
+          "closed": 0,
+          "dropped": 0,
+          "live": [
+            {
+              "id": 3,
+              "elapsedMs": 22963
+            },
+            {
+              "id": 4,
+              "elapsedMs": 22959
+            }
+          ]
+        }
+      },
+      "stages": {
+        "pool-dispatch": 3,
+        "native-start": 3,
+        "worker-received": 3,
+        "reader-created": 3,
+        "read-first-start": 3,
+        "input-first": 3,
+        "read-first-end": 3,
+        "input-close": 3,
+        "read-done": 3,
+        "copy-done": 3,
+        "output-exact": 3,
+        "post-before": 3,
+        "post-after": 3,
+        "pool-received": 3
+      },
+      "missing": []
+    },
+    {
+      "name": "js-b",
+      "cases": 76,
+      "max": 618,
+      "p50": 359.5,
+      "p95": 502,
+      "paris": [
+        {
+          "zoom": -0.1,
+          "latencyMs": 369,
+          "painted": 7
+        },
+        {
+          "zoom": 0,
+          "latencyMs": 66,
+          "painted": 9
+        },
+        {
+          "zoom": 3,
+          "latencyMs": 490,
+          "painted": 20
+        },
+        {
+          "zoom": 4,
+          "latencyMs": 561,
+          "painted": 5
+        },
+        {
+          "zoom": 5,
+          "latencyMs": 535,
+          "painted": 5
+        },
+        {
+          "zoom": 6,
+          "latencyMs": 444,
+          "painted": 6
+        }
+      ],
+      "target_ids": 16,
+      "target_painted": 6,
+      "skipped_pixels": 0,
+      "processes": [
+        {
+          "id": 6721,
+          "sample_count": 24,
+          "rss_peak_kib": 814292,
+          "anon_peak_kib": 610024,
+          "file_peak_kib": 202892,
+          "shmem_peak_kib": 1492,
+          "last": [
+            24.003858097999995,
+            {
+              "VmSize": 76610344,
+              "VmRSS": 814292,
+              "RssAnon": 610024,
+              "RssFile": 202892,
+              "RssShmem": 1376,
+              "VmData": 72429544,
+              "VmSwap": 0
+            }
+          ]
+        },
+        {
+          "id": 6678,
+          "sample_count": 24,
+          "rss_peak_kib": 274128,
+          "anon_peak_kib": 91704,
+          "file_peak_kib": 178952,
+          "shmem_peak_kib": 3600,
+          "last": [
+            24.003858097999995,
+            {
+              "VmSize": 75176012,
+              "VmRSS": 273828,
+              "RssAnon": 91276,
+              "RssFile": 178952,
+              "RssShmem": 3600,
+              "VmData": 72403524,
+              "VmSwap": 0
+            }
+          ]
+        }
+      ],
+      "profile": {
+        "name": "safari",
+        "engine": "webkit",
+        "width": 390,
+        "height": 450,
+        "assetRequests": 116,
+        "assetBytes": 24727204,
+        "decodedTileBytes": 69754701,
+        "cachedTileBytes": 16158684,
+        "workerRoutes": {
+          "started": 2,
+          "settled": 2,
+          "failed": 0,
+          "dropped": 0,
+          "pending": []
+        },
+        "observedLocalWorkers": {
+          "spawned": 2,
+          "closed": 0,
+          "dropped": 0,
+          "live": [
+            {
+              "id": 3,
+              "elapsedMs": 23323
+            },
+            {
+              "id": 4,
+              "elapsedMs": 23319
+            }
+          ]
+        }
+      },
+      "stages": {
+        "pool-dispatch": 3,
+        "worker-received": 3,
+        "js-start": 3,
+        "js-read-done": 3,
+        "copy-done": 3,
+        "output-exact": 3,
+        "post-before": 3,
+        "post-after": 3,
+        "pool-received": 3
+      },
+      "missing": []
+    },
+    {
+      "name": "native-b",
+      "cases": 76,
+      "max": 598,
+      "p50": 358.5,
+      "p95": 480,
+      "paris": [
+        {
+          "zoom": -0.1,
+          "latencyMs": 361,
+          "painted": 7
+        },
+        {
+          "zoom": 0,
+          "latencyMs": 64,
+          "painted": 9
+        },
+        {
+          "zoom": 3,
+          "latencyMs": 458,
+          "painted": 20
+        },
+        {
+          "zoom": 4,
+          "latencyMs": 533,
+          "painted": 5
+        },
+        {
+          "zoom": 5,
+          "latencyMs": 480,
+          "painted": 5
+        },
+        {
+          "zoom": 6,
+          "latencyMs": 460,
+          "painted": 6
+        }
+      ],
+      "target_ids": 16,
+      "target_painted": 6,
+      "skipped_pixels": 0,
+      "processes": [
+        {
+          "id": 6960,
+          "sample_count": 24,
+          "rss_peak_kib": 838084,
+          "anon_peak_kib": 633596,
+          "file_peak_kib": 203112,
+          "shmem_peak_kib": 1376,
+          "last": [
+            24.003871513000007,
+            {
+              "VmSize": 76593984,
+              "VmRSS": 838084,
+              "RssAnon": 633596,
+              "RssFile": 203112,
+              "RssShmem": 1376,
+              "VmData": 74090984,
+              "VmSwap": 0
+            }
+          ]
+        },
+        {
+          "id": 6917,
+          "sample_count": 24,
+          "rss_peak_kib": 273936,
+          "anon_peak_kib": 91652,
+          "file_peak_kib": 178684,
+          "shmem_peak_kib": 3600,
+          "last": [
+            24.003871513000007,
+            {
+              "VmSize": 75176012,
+              "VmRSS": 273896,
+              "RssAnon": 91612,
+              "RssFile": 178684,
+              "RssShmem": 3600,
+              "VmData": 69834224,
+              "VmSwap": 0
+            }
+          ]
+        }
+      ],
+      "profile": {
+        "name": "safari",
+        "engine": "webkit",
+        "width": 390,
+        "height": 450,
+        "assetRequests": 116,
+        "assetBytes": 24727204,
+        "decodedTileBytes": 69754701,
+        "cachedTileBytes": 16158684,
+        "workerRoutes": {
+          "started": 2,
+          "settled": 2,
+          "failed": 0,
+          "dropped": 0,
+          "pending": []
+        },
+        "observedLocalWorkers": {
+          "spawned": 2,
+          "closed": 0,
+          "dropped": 0,
+          "live": [
+            {
+              "id": 3,
+              "elapsedMs": 22952
+            },
+            {
+              "id": 4,
+              "elapsedMs": 22948
+            }
+          ]
+        }
+      },
+      "stages": {
+        "pool-dispatch": 3,
+        "native-start": 3,
+        "worker-received": 3,
+        "read-first-start": 3,
+        "input-first": 3,
+        "reader-created": 3,
+        "read-first-end": 3,
+        "input-close": 3,
+        "read-done": 3,
+        "copy-done": 3,
+        "output-exact": 3,
+        "post-before": 3,
+        "post-after": 3,
+        "pool-received": 3
+      },
+      "missing": []
+    }
+  ],
+  "event_count": 180,
+  "local_codec_negative_control": {
+    "library": "fflate 0.8.3 Gunzip, streaming16KiB, callback cap",
+    "good": "accepted exact2919388B",
+    "modified_crc": "accepted2919388B (invalid)",
+    "truncated_3byte_trailer": "accepted2919388B (invalid)",
+    "trailing_non_gzip": "rejected",
+    "9MiB expansion": "rejected from callback after decoder already produced9437184B (not strict preallocation cap)",
+    "conclusion": "Cannot promote diagnostic JS codec; violates original malformed and bounded output acceptance. No production change from it."
+  }
+}
