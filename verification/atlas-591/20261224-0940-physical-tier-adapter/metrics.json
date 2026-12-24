@@ -1,0 +1,294 @@
+{
+  "actual-candidate": {
+    "sample_count": 68,
+    "zero_ink": 0,
+    "minimum_ink": 894,
+    "requests": 8,
+    "request_paths": {
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/88": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/88": 1,
+      "/standard_railway_text_stations_med/7/102/44": 1,
+      "/standard_railway_text_stations_med/7/101/44": 1,
+      "/standard_railway_text_stations_med/7/102/45": 1,
+      "/standard_railway_text_stations_med/7/101/45": 1
+    },
+    "settled_ids": [
+      [
+        "node-90000001",
+        "node-90000000"
+      ],
+      [
+        "node-90000005",
+        "node-90000001"
+      ],
+      [
+        "node-90000001",
+        "node-90000000"
+      ],
+      [
+        "node-90000005",
+        "node-90000001"
+      ],
+      [
+        "node-90000001",
+        "node-90000000"
+      ]
+    ],
+    "page_errors": [],
+    "gl_error_samples": 0
+  },
+  "actual-stock": {
+    "sample_count": 68,
+    "zero_ink": 17,
+    "minimum_ink": 0,
+    "requests": 8,
+    "request_paths": {
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/88": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/88": 1,
+      "/standard_railway_text_stations_med/7/102/44": 1,
+      "/standard_railway_text_stations_med/7/101/44": 1,
+      "/standard_railway_text_stations_med/7/102/45": 1,
+      "/standard_railway_text_stations_med/7/101/45": 1
+    },
+    "settled_ids": [
+      [
+        "node-90000001",
+        "node-90000000"
+      ],
+      [
+        "node-90000005",
+        "node-90000001"
+      ],
+      [
+        "node-90000001",
+        "node-90000000"
+      ],
+      [
+        "node-90000005",
+        "node-90000001"
+      ],
+      [
+        "node-90000001",
+        "node-90000000"
+      ]
+    ],
+    "page_errors": [],
+    "gl_error_samples": 0
+  },
+  "single-candidate": {
+    "sample_count": 59,
+    "zero_ink": 0,
+    "minimum_ink": 502,
+    "requests": 8,
+    "request_paths": {
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/88": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/88": 1,
+      "/standard_railway_text_stations_med/7/102/44": 1,
+      "/standard_railway_text_stations_med/7/101/44": 1,
+      "/standard_railway_text_stations_med/7/102/45": 1,
+      "/standard_railway_text_stations_med/7/101/45": 1
+    },
+    "settled_ids": [
+      [
+        "node-566997277"
+      ],
+      [
+        "node-566997277"
+      ],
+      [
+        "node-566997277"
+      ],
+      [
+        "node-566997277"
+      ],
+      [
+        "node-566997277"
+      ]
+    ],
+    "page_errors": [],
+    "gl_error_samples": 0
+  },
+  "single-stock": {
+    "sample_count": 49,
+    "zero_ink": 17,
+    "minimum_ink": 0,
+    "requests": 8,
+    "request_paths": {
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/88": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/88": 1,
+      "/standard_railway_text_stations_med/7/102/44": 1,
+      "/standard_railway_text_stations_med/7/101/44": 1,
+      "/standard_railway_text_stations_med/7/102/45": 1,
+      "/standard_railway_text_stations_med/7/101/45": 1
+    },
+    "settled_ids": [
+      [
+        "node-566997277"
+      ],
+      [
+        "node-566997277"
+      ],
+      [
+        "node-566997277"
+      ],
+      [
+        "node-566997277"
+      ],
+      [
+        "node-566997277"
+      ]
+    ],
+    "page_errors": [],
+    "gl_error_samples": 0
+  },
+  "wide-candidate": {
+    "sample_count": 46,
+    "zero_ink": 0,
+    "minimum_ink": 955,
+    "requests": 38,
+    "request_paths": {
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/88": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/88": 1,
+      "/standard_railway_text_stations_med/7/102/44": 1,
+      "/standard_railway_text_stations_med/7/101/44": 1,
+      "/standard_railway_text_stations_low/6/51/22": 1,
+      "/standard_railway_text_stations_low/6/50/22": 1,
+      "/standard_railway_text_stations_low/6/51/21": 1,
+      "/standard_railway_text_stations_low/6/50/21": 1,
+      "/standard_railway_text_stations_med/7/102/45": 1,
+      "/standard_railway_text_stations_med/7/103/44": 1,
+      "/standard_railway_text_stations_med/7/103/45": 1,
+      "/standard_railway_text_stations_med/7/100/44": 1,
+      "/standard_railway_text_stations_med/7/100/45": 1,
+      "/standard_railway_text_stations_med/7/101/45": 1,
+      "/standard_railway_text_stations_med/7/102/42": 1,
+      "/standard_railway_text_stations_med/7/102/43": 1,
+      "/standard_railway_text_stations_med/7/103/42": 1,
+      "/standard_railway_text_stations_med/7/103/43": 1,
+      "/standard_railway_text_stations_med/7/100/42": 1,
+      "/standard_railway_text_stations_med/7/100/43": 1,
+      "/standard_railway_text_stations_med/7/101/42": 1,
+      "/standard_railway_text_stations_med/7/101/43": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/210/97": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/211/97": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/211/99": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/202/84": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/212/97": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/209/97": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/212/99": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/84": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/210/98": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/211/98": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/210/99": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/201/84": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/210/96": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/211/96": 1
+    },
+    "settled_ids": [
+      [
+        "node-90000001",
+        "node-90000000"
+      ],
+      [
+        "node-90000005",
+        "node-90000001"
+      ],
+      [
+        "node-90000001",
+        "node-90000000"
+      ],
+      [
+        "node-90000005",
+        "node-90000001"
+      ],
+      [
+        "node-90000001",
+        "node-90000000"
+      ]
+    ],
+    "page_errors": [],
+    "gl_error_samples": 0
+  },
+  "wide-stock": {
+    "sample_count": 48,
+    "zero_ink": 20,
+    "minimum_ink": 0,
+    "requests": 40,
+    "request_paths": {
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/89": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/204/88": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/88": 1,
+      "/standard_railway_text_stations_med/7/102/44": 1,
+      "/standard_railway_text_stations_med/7/101/44": 1,
+      "/standard_railway_text_stations_low/6/51/22": 1,
+      "/standard_railway_text_stations_low/6/50/22": 1,
+      "/standard_railway_text_stations_low/6/51/21": 1,
+      "/standard_railway_text_stations_low/6/50/21": 1,
+      "/standard_railway_text_stations_med/7/102/45": 1,
+      "/standard_railway_text_stations_med/7/103/44": 1,
+      "/standard_railway_text_stations_med/7/103/45": 1,
+      "/standard_railway_text_stations_med/7/100/44": 1,
+      "/standard_railway_text_stations_med/7/100/45": 1,
+      "/standard_railway_text_stations_med/7/101/45": 1,
+      "/standard_railway_text_stations_med/7/102/42": 1,
+      "/standard_railway_text_stations_med/7/102/43": 1,
+      "/standard_railway_text_stations_med/7/103/42": 1,
+      "/standard_railway_text_stations_med/7/103/43": 1,
+      "/standard_railway_text_stations_med/7/100/42": 1,
+      "/standard_railway_text_stations_med/7/100/43": 1,
+      "/standard_railway_text_stations_med/7/101/42": 1,
+      "/standard_railway_text_stations_med/7/101/43": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/210/97": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/211/97": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/211/99": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/202/84": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/212/97": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/209/97": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/212/99": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/203/84": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/211/98": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/210/98": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/210/99": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/201/84": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/211/96": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/210/96": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/211/100": 1,
+      "/standard_railway_text_stations,standard_railway_grouped_stations,standard_railway_grouped_station_areas,standard_station_entrances,standard_railway_stop_positions,standard_interlocking,standard_interlocking_text/8/202/85": 1
+    },
+    "settled_ids": [
+      [
+        "node-90000001",
+        "node-90000000"
+      ],
+      [
+        "node-90000005",
+        "node-90000001"
+      ],
+      [
+        "node-90000001",
+        "node-90000000"
+      ],
+      [
+        "node-90000001",
+        "node-90000000"
+      ],
+      [
+        "node-90000001",
+        "node-90000000"
+      ]
+    ],
+    "page_errors": [],
+    "gl_error_samples": 0
+  }
+}
