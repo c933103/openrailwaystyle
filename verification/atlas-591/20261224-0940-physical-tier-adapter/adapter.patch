@@ -1,0 +1,227 @@
+--- a/styles/app.mjs
++++ b/styles/app.mjs
+@@ -1,3 +1,4 @@
++import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261224-provider-cluster-identity-reconciled';
+ import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261224-provider-cluster-identity-reconciled';
+ import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261224-provider-cluster-identity-reconciled';
+ import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261224-provider-cluster-identity-reconciled';
+@@ -726,7 +727,7 @@
+ const CHECKBOXES = ['stations', 'stationImportanceColors', 'trackCounts', 'labels', 'inactive', 'relief', 'names', 'autoGlobe', 'readout', 'transport', 'destinations', 'constraints'];
+ const DEFAULT_STATION_TEXT_COLOR = ['match', ['get','station_size'], 'large', '#123e52', '#0865c0'];
+ const LOW_ZOOM_STATION_TEXT_COLOR = '#123e52';
+-const isLowZoomStationLayer = id => id.endsWith('-names') && (id.startsWith('station-major-') || id.startsWith('station-stationLow-') || id.startsWith('station-stationMed-'));
++const isLowZoomStationLayer = id => id.endsWith('-names') && (id.startsWith('station-major-') || id.startsWith('station-stationLow-') || id.startsWith('station-stationMed-') || !useFlat&&isUnifiedStationName(id));
+ const lowZoomStationTextColor = () => settings.stationImportanceColors
+   ? DEFAULT_STATION_TEXT_COLOR
+   : ['step', ['zoom'], LOW_ZOOM_STATION_TEXT_COLOR, 7, DEFAULT_STATION_TEXT_COLOR];
+@@ -1478,6 +1479,7 @@
+ }
+ const unwrap = url => url.replace(/^atlas(?:base|station):\/\/[^/]+\//,'').replace(/^atlas(?:rail|lg|owner|axle|text):\/\//,'');
+ function localizeStyle(style) {
++  if(!useFlat)unifyWebglStationNames(style);
+   // MapLibre draws Han glyphs with each layer's own font stack, so the Han
+   // font (packaged or chosen installed) joins every explicit stack.
+   const script=cjkScript(settings.language),family=loadedCjkFonts.has(script)?bundledCjkFamily(script):cjkChoices.get(script)?.family||null;
+@@ -2855,7 +2857,7 @@
+   });
+   const action = pendingDraw; pendingDraw = undefined; action?.();
+   let recoveryRemoved = false, recoveryStatusPending = false;
+-  stationFailures = createStationFallbackState(map);
++  stationFailures = createStationFallbackState(map,{sourceAtZoom:zoom=>zoom>=7?'stations':null,sourceIds:['stations']});
+   railReferenceFailures = createRailReferenceState(map,settings,{sourcePaused:source=>Boolean(source.url && labelProtocols.originPaused(unwrap(source.url)))});
+   railRecovery = createRailProviderRecovery(map, {provider: ORM, onChange: () => {
+     // Timer-driven retirement also changes status. Defer/coalesce notifications
+--- a/styles/tile-labels.mjs
++++ b/styles/tile-labels.mjs
+@@ -454,8 +454,18 @@
+   // A station tile with its names in `lang`: the provider's tile in its
+   // own names, merged with the translations any station still lacks.
+   async function stationTile(url, lang, signal = new AbortController().signal, found) {
+-    const [address, fragment = ''] = url.split('#');
+-    const coordinates = tileCoordinates(address), target = Number(new URLSearchParams(fragment).get('underzoom'));
++    let [address, fragment = ''] = url.split('#');
++    const tiered = new URLSearchParams(fragment).get('stationtiers')==='1';
++    const coordinates = tileCoordinates(address);
++    const medium = tiered && coordinates && coordinates.z<8;
++    if(medium){
++      const physical=new URL(address);
++      if(physical.origin!==new URL(ORM).origin || !/^\/standard_railway_text_stations\/\d+\/\d+\/\d+(?:\.pbf)?$/.test(physical.pathname) || coordinates.z<6)
++        throw new Error('Invalid tiered station tile');
++      physical.pathname=physical.pathname.replace('/standard_railway_text_stations/','/standard_railway_text_stations_med/');
++      address=physical.href;
++    }
++    const target = medium ? 7 : Number(new URLSearchParams(fragment).get('underzoom'));
+     const underzoom = coordinates && Number.isInteger(target) && target > coordinates.z ? target : 0;
+     url = address;
+     // The public station XYZ response is now composite. Only the logical
+@@ -495,10 +505,21 @@
+       const byId=new Map(stationFeatures(translated).map(f=>[String(f.properties.id ?? f.id),f.properties]));
+       for(const f of stationFeatures(primary)) mergeStationTranslation(f.properties,byId.get(String(f.properties.id ?? f.id)),candidate);
+     }
+-    try { return writeLabels(primary,lang,found,sourceLayer); }
++    // Rename ONLY the normalized medium station layer, after localization and
++    // geometry processing against its real physical source. Other layers never
++    // become station labels. Keep full typed ID, extent and geometry unchanged.
++    const normalize = tile => {
++      if(!medium)return tile;
++      const layer=tile.layers.standard_railway_text_stations_med;
++      const name='standard_railway_text_stations';
++      return {layers:layer?{[name]:{...layer,name}}:{}};
++    };
++    try { return writeLabels(normalize(primary),lang,found,medium?'standard_railway_text_stations':sourceLayer); }
+     catch (error) {
+       console.error('Station labels unavailable:', error?.message || String(error));
+-      return primaryData.slice(0);
++      if(!medium)return primaryData.slice(0);
++      const result=encode(normalize(readTile(primaryData,[sourceLayer])));
++      return result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength);
+     }
+   }
+   maplibregl.addProtocol('atlasstation',async (params,controller)=>{
+@@ -511,7 +532,9 @@
+       // their zoom-N children, for providers that return nothing there.
+       const [address, fragment = ''] = url.split('#');
+       const data = await get(address,signal,true), {underzoom, ...ranges} = zoomOverrides(fragment);
+-      return {data:{...data,...ranges,tiles:data.tiles.map(t=>`atlasstation://${lang}/${t}${underzoom ? `#underzoom=${underzoom}` : ''}`)}};
++      const tiered = new URLSearchParams(fragment).get('stationtiers')==='1';
++      const suffix = tiered ? '#stationtiers=1' : underzoom ? `#underzoom=${underzoom}` : '';
++      return {data:{...data,...ranges,tiles:data.tiles.map(t=>`atlasstation://${lang}/${t}${suffix}`)}};
+     }
+     const found = new Set();
+     return {data:await withGlyphs(await stationTile(url,lang,controller.signal,found),found,controller.signal)};
+--- a/styles/sw.js
++++ b/styles/sw.js
+@@ -59,7 +59,7 @@
+ const SHELL = /\/(app\.css|[\w-]+\.mjs|vendor\/[\w.-]+\.(?:js|css)|world\.style\.json|major-stations\.geojson|manifest\.webmanifest|atlas-icon[\w-]*\.(?:png|svg))$/;
+ // Saved at installation, so an app installed on the first visit (before this
+ // worker controlled the page) also opens offline.
+-const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'asset-request.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'reference-decode-pool.mjs', 'reference-decode.mjs', 'reference-decode-worker.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'font-slices.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'mongolian-forms.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
++const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'webgl-station-tiers.mjs', 'asset-request.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'reference-decode-pool.mjs', 'reference-decode.mjs', 'reference-decode-worker.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'font-slices.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'mongolian-forms.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
+ 
+ // Only the staged entry can open without WebGL. The released entry and
+ // older pages still require the complete WebGL shell.
+--- /dev/null
++++ b/styles/webgl-station-tiers.mjs
+@@ -0,0 +1,31 @@
++// One MapLibre layer/source identity for the same provider station through
++// z7/z8. Canvas keeps its own already-qualified tier/ownership path.
++// Replace each medium layer at its original rank and move former names below
++// those layers (former is only active from z12). Curated/low overlap retains
++// original order, rather than making medium names outrank curated hubs.
++const tiers=['mover','light-rail','metro','halt','small','normal','large'];
++export const isUnifiedStationName=id=>/^station-detail-(?:mover|light-rail|metro|halt|small|normal|large)-names$/.test(id);
++export function unifyWebglStationNames(style){
++ const source=style.sources.stations;
++ if(!source?.url||!style.layers.some(l=>l.id==='station-stationMed-mover-names'))return style;
++ const byId=new Map(style.layers.map(l=>[l.id,l])), replacements=new Map(), retired=new Set();
++ for(const tier of tiers){
++  const med=byId.get('station-stationMed-'+tier+'-names'),detail=byId.get('station-detail-'+tier+'-names');
++  if(!med||!detail||med.maxzoom!==detail.minzoom||JSON.stringify(med.layout)!==JSON.stringify(detail.layout)||JSON.stringify(med.paint)!==JSON.stringify(detail.paint))
++   throw new Error('Incompatible station tier layers: '+tier);
++  replacements.set(med.id,{...detail,minzoom:med.minzoom,filter:['case',['<',['zoom'],detail.minzoom],med.filter,detail.filter]});
++  retired.add(detail.id);
++ }
++ const former=byId.get('station-former-names');
++ if(!former)throw new Error('Missing former station layer');
++ const first=style.layers.findIndex(l=>l.id.startsWith('station-stationLow-')&&l.id.endsWith('-names'));
++ if(first<0)throw new Error('Missing low station names');
++ style.layers=style.layers.flatMap((layer,i)=>{
++  if(retired.has(layer.id)||layer.id===former.id)return [];
++  return [...(i===first?[former]:[]),replacements.get(layer.id)??layer];
++ });
++ // Detail source remains the inspector's source. URL fragment stays local;
++ // the existing adapter chooses physical z6/7 medium or z8+ detail.
++ source.minzoom=6;source.url=source.url.split('#')[0]+'#minzoom=6&stationtiers=1';
++ return style;
++}
+--- /dev/null
++++ b/tests/webgl-station-tiers.test.mjs
+@@ -0,0 +1,88 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFile} from 'node:fs/promises';
++import {featureFilter} from '@maplibre/maplibre-gl-style-spec';
++import encode from 'vt-pbf';
++import {unifyWebglStationNames} from '../styles/webgl-station-tiers.mjs';
++import {installLabelProtocols,readTile} from '../styles/tile-labels.mjs';
++const template=JSON.parse(await readFile(new URL('../styles/world.style.json',import.meta.url)));
++const names=style=>style.layers.filter(l=>l.id.startsWith('station-')&&l.id.endsWith('-names'));
++const tier=id=>id.replace(/^station-(stationMed|detail)-/,'station-common-');
++const eligible=(style,zoom,p)=>names(style).filter(l=>zoom>=l.minzoom&&zoom<(l.maxzoom??24)&&featureFilter(l.filter).filter({zoom},{type:1,properties:p})).map(l=>tier(l.id));
++test('one WebGL label identity preserves exact tier selection AND order at every transition',()=>{
++ const style=unifyWebglStationNames(structuredClone(template));
++ assert.equal(style.sources.stations.minzoom,6);
++ assert.equal(style.sources.stations.url,template.sources.stations.url+'#minzoom=6&stationtiers=1');
++ assert.deepEqual(style.sources.stationMed,template.sources.stationMed);
++ const list=names(style);assert.equal(list.filter(l=>l.source==='stations'&&l.id.startsWith('station-detail-')).length,7);
++ assert.ok(list.filter(l=>l.id.startsWith('station-detail-')).every(l=>l.minzoom===6&&!l.maxzoom));
++ for(const zoom of [3,4,5.99,6,6.99,7,7.99,8,8.01,9.99,10,11,12,17,22])
++ for(const station of ['train','subway','light_rail','monorail','tram',undefined])
++ for(const station_size of ['large','normal','small',undefined])
++ for(const feature of ['station','halt','tram_stop',undefined])
++ for(const state of ['present','abandoned',undefined]){
++  const p={id:'node-2000-train-station',station,station_size,feature,state,tier:6};
++  assert.deepEqual(eligible(style,zoom,p),eligible(template,zoom,p),JSON.stringify({zoom,p}));
++ }
++ assert.deepEqual(unifyWebglStationNames(structuredClone(style)),style);
++});
++const origin='https://openrailwaymap.app';
++const med='standard_railway_text_stations_med',detail='standard_railway_text_stations';
++const props={id:'node-123-train-station',osm_id:123,osm_type:'node',feature:'station',station:'train',station_size:'large',name:'Station', 'name:en':'Station English'};
++function fixture(layer,id=1){
++ const p={...props,id:'node-'+id+'-train-station',osm_id:id};
++ const bytes=encode.fromGeojsonVt({[layer]:{features:[{id,type:1,geometry:[[1000,1500]],tags:p}]},...(layer===detail?{standard_railway_grouped_stations:{features:[{type:1,geometry:[[50,50]],tags:{id:p.id,name:'Unrelated'}}]}}:{})},{version:2,extent:4096});
++ return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
++}
++test('actual adapter shares physical baselines with medium markers and detail consumers, preserving names and geometry',async()=>{
++ const handler={},requests=[];
++ const api=installLabelProtocols({addProtocol:(id,fn)=>handler[id]=fn},{},async url=>{
++  requests.push(url);const u=new URL(url),key=u.pathname.split('/');
++  const layer=key[1]===med?med:detail;const id=1000+Number(key[3])*10+Number(key[4]);
++  assert.ok(layer===med?Number(key[2])===7:Number(key[2])>=8,'wrong provider tier requested');
++  return {ok:true,status:200,arrayBuffer:async()=>fixture(layer,id)};
++ });
++ const read=(url,type='arrayBuffer')=>handler.atlasstation({url:'atlasstation://en/'+url,type},new AbortController());
++ try{
++  const meta=(await read(origin+'/'+detail+'#minzoom=6&stationtiers=1','json')).data;
++  assert.equal(meta.minzoom,6);assert.equal(meta.maxzoom,16);assert.match(meta.tiles[0],/#stationtiers=1$/);
++  const [unified,marker]=await Promise.all([read(origin+'/'+detail+'/7/3/4#stationtiers=1'),read(origin+'/'+med+'/7/3/4')]);
++  const ul=readTile(unified.data).layers,ml=readTile(marker.data).layers;
++  assert.deepEqual(Object.keys(ul),[detail]);assert.equal(ul[detail].extent,ml[med].extent);
++  assert.deepEqual(ul[detail].feature(0).properties,ml[med].feature(0).properties);
++  assert.deepEqual(ul[detail].feature(0).loadGeometry(),ml[med].feature(0).loadGeometry());
++  assert.equal(ul[detail].feature(0).properties.atlas_name,'Station English');
++  assert.equal(requests.length,1,'same actual bytes reused, no hidden detail request');
++  const [parent,baseline]=await Promise.all([read(origin+'/'+detail+'/6/2/2#stationtiers=1'),read(origin+'/'+med+'/6/2/2#underzoom=7')]);
++  const a=readTile(parent.data).layers[detail],b=readTile(baseline.data).layers[med];
++  assert.equal(a.length,4);assert.equal(a.length,b.length);
++  for(let i=0;i<a.length;i++){assert.deepEqual(a.feature(i).properties,b.feature(i).properties);assert.deepEqual(a.feature(i).loadGeometry(),b.feature(i).loadGeometry());}
++  assert.equal(requests.length,5,'four real medium children coalesced');
++  const [close,old]=await Promise.all([read(origin+'/'+detail+'/8/6/8#stationtiers=1'),read(origin+'/'+detail+'/8/6/8')]);
++  assert.deepEqual(new Uint8Array(close.data),new Uint8Array(old.data));
++  assert.equal(requests.length,6,'same actual detail bytes reused');
++  assert.match(requests.at(-1),/standard_railway_text_stations,standard_railway_grouped_stations,/);
++ }finally{api.dispose();}
++});
++test('medium route preserves translation choice and typed identities, and rejects invalid coordinates and upstream failure',async()=>{
++ const handler={},calls=[];
++ const bytes=(layer,rows)=>{const b=encode.fromGeojsonVt({[layer]:{features:rows.map((p,i)=>({type:1,id:i+1,geometry:[[1000+200*i,1500]],tags:p}))}},{version:2});return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);};
++ const api=installLabelProtocols({addProtocol:(id,fn)=>handler[id]=fn},{},async url=>{
++  const u=new URL(url);calls.push(u.href);
++  if(u.pathname.endsWith('/7/4/4'))return {ok:false,status:404};
++  assert.ok(u.pathname.startsWith('/'+med+'/7/'));
++  const lang=u.searchParams.get('lang');
++  const rows=['node','way'].map(type=>({id:type+'-123-train-station',osm_type:type,osm_id:123,feature:'station',name:type==='node'?'Local node':'Local way',...(lang==='en'?{'name:en':type==='node'?'English node':'English way'}:{})}));
++  return {ok:true,status:200,arrayBuffer:async()=>bytes(med,rows)};
++ },{tileRetries:[]});
++ const read=(lang,tile)=>handler.atlasstation({url:'atlasstation://'+lang+'/'+origin+'/'+detail+'/'+tile+'#stationtiers=1'},new AbortController());
++ try{
++  const a=readTile((await read('en','7/3/4')).data).layers[detail];
++  assert.deepEqual(Array.from({length:a.length},(_,i)=>[a.feature(i).properties.id,a.feature(i).properties.atlas_name]),[['node-123-train-station','English node'],['way-123-train-station','English way']]);
++  const local=readTile((await read('local','7/3/4')).data).layers[detail];
++  assert.deepEqual(Array.from({length:local.length},(_,i)=>local.feature(i).properties.atlas_name),['Local node','Local way']);
++  await assert.rejects(read('en','7/4/4'));
++  await assert.rejects(read('en','5/1/1'),/Invalid tiered station tile/);
++  assert.ok(calls.every(url=>!url.includes('/'+detail+'/')));
++ }finally{api.dispose();}
++});
