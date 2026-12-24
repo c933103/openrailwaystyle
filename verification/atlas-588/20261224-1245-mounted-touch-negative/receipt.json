@@ -1,0 +1,64 @@
+{
+  "negative": {
+    "result": {
+      "browser": "159.0.8154.112",
+      "touch": {
+        "start": 2,
+        "move": 30,
+        "end": 2
+      },
+      "rows": [
+        {
+          "steps": 3,
+          "outward": 333.9999996592803,
+          "held": 110.9999991332092,
+          "settled": 110.9999991332092
+        },
+        {
+          "steps": 12,
+          "outward": 333.9999974132564,
+          "held": 27.999995287165746,
+          "settled": 27.999995287165746
+        }
+      ]
+    },
+    "exit": 1
+  },
+  "current": {
+    "result": {
+      "browser": "159.0.8154.112",
+      "touch": {
+        "start": 2,
+        "move": 30,
+        "end": 2
+      },
+      "rows": [
+        {
+          "steps": 3,
+          "outward": 333.9999996592803,
+          "held": 0.0000011550072649996544,
+          "settled": 0.0000011550072649996544
+        },
+        {
+          "steps": 12,
+          "outward": 333.99999828822445,
+          "held": 0.0000032409253662990523,
+          "settled": 0.0000032409253662990523
+        }
+      ]
+    },
+    "exit": 0
+  },
+  "mergedMain": "398542a1ad5ee3f26a356b8a3563b8ae944202c8",
+  "candidateTree": "39b6da68f37abadf1f150206686b1e8771f13f30",
+  "fixtures": {
+    "scripts/check-maplibre-touch-pan-browser.mjs": "8f725ed65c65f9afef195eb02e585a0cc66bf845",
+    "tests/fixtures/maplibre-historical.mjs": "d8c4c05bc91a4cca36fee50ecf055b81920ca9ae",
+    "scripts/atlas-app-browser-fixture.mjs": "805429d610112ec1c33c4201b683fcb04b943193",
+    "scripts/browser-renderer-fixture.mjs": "91feb80b424fd4edbd7fdf60277c500a89c009d6",
+    "scripts/browser.mjs": "faea21524522b4e7396032fae72523843cf8656e"
+  },
+  "negativeVendorSHA256": "eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8",
+  "candidateVendorSHA256": "3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186",
+  "scope": "Mounted trusted Chromium159 with local empty fixture providers and phone-sized 492x933. Negative recreated by exact pinned restoreAtlas13, first attempt system chromium shell missing actual binary, then both replayed using Chrome for Testing 159. No actual physical-device/rail paint or two-contact acceptance claimed."
+}
