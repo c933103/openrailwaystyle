@@ -1067,14 +1067,14 @@ test('app starts with the MapLibre 5 API and enables map controls', async () => 
     const uniformLowZoom=['step',['zoom'],'#123e52',7,['match',['get','station_size'],'large','#123e52','#0865c0']];
     assert.equal(JSON.stringify(maps[0].paint['station-major-3-names']),JSON.stringify(uniformLowZoom));
     assert.equal(JSON.stringify(maps[0].paint['station-stationLow-large-names']),JSON.stringify(uniformLowZoom));
-    assert.equal(JSON.stringify(maps[0].paint['station-stationMed-normal-names']),JSON.stringify(uniformLowZoom));
+    assert.equal(JSON.stringify(maps[0].paint['station-detail-normal-names']),JSON.stringify(uniformLowZoom));
     importanceColours.checked = true; importanceColours.dispatchEvent(new window.Event('change'));
     const importance=['match',['get','station_size'],'large','#123e52','#0865c0'];
     assert.equal(JSON.stringify(maps[0].paint['station-major-3-names']),JSON.stringify(importance));
     assert.equal(JSON.stringify(maps[0].paint['station-stationLow-large-names']),JSON.stringify(importance));
-    assert.equal(JSON.stringify(maps[0].paint['station-stationMed-normal-names']),JSON.stringify(importance));
+    assert.equal(JSON.stringify(maps[0].paint['station-detail-normal-names']),JSON.stringify(importance));
     assert.match(decodeURIComponent(window.document.cookie),/"stationImportanceColors":true/);
-    assert.equal(JSON.stringify(maps[0].options.style.layers.find(l=>l.id==='station-detail-large-names').paint['text-color']),JSON.stringify(importance),'detailed station colours are unchanged');
+    assert.equal(JSON.stringify(maps[0].options.style.layers.find(l=>l.id==='station-detail-large-names').paint['text-color']),JSON.stringify(uniformLowZoom),'initial unified paint retains original detailed colours above the transition');
     // Track-count boxes can be switched off.
     assert.equal(maps[0].visibility['infrastructure-track-count'],'visible');
     const counts = window.document.getElementById('trackCounts');

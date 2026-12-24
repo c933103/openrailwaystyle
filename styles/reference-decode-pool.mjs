@@ -1,7 +1,7 @@
 // One lazy reusable decoder pool per reference reader. Admission is bounded
 // first by the reader (compressed buffers), then here (native decode workers).
 // A failed or timed-out worker cannot publish a late result or occupy a slot.
-export function createReferenceDecodePool({size=2,maxQueued=6,createWorker=()=>new Worker(new URL('./reference-decode-worker.mjs?v=20261224-provider-cluster-identity-reconciled',import.meta.url),{type:'module'})}={}){
+export function createReferenceDecodePool({size=2,maxQueued=6,createWorker=()=>new Worker(new URL('./reference-decode-worker.mjs?v=20261224-continuous-station-tiers',import.meta.url),{type:'module'})}={}){
  if(!Number.isSafeInteger(size)||size<1||size>4||!Number.isSafeInteger(maxQueued)||maxQueued<0||maxQueued>16)throw Error('Invalid reference decoder bounds');
  const slots=Array.from({length:size},()=>({worker:null,job:null})),queue=[];let serial=0;
  function discard(slot){if(slot.worker){slot.worker.terminate();slot.worker=null;}}
