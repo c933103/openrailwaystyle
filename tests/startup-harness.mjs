@@ -17,6 +17,7 @@ import net from 'node:net';
 import http from 'node:http';
 import https from 'node:https';
 import { JSDOM } from 'jsdom';
+import {flatEntryFixture} from '../scripts/flat-entry-fixture.mjs';
 import * as sovietModule from '../styles/soviet-topo.mjs';
 import * as googleModule from '../styles/google-maps.mjs';
 import * as model from '../styles/map-model.mjs';
@@ -63,6 +64,7 @@ test.after(()=>assert.deepEqual(unmockedRequests,[],'every startup request must 
 process.on('exit',()=>{if(unmockedRequests.length)process.exitCode=1;});
 
 const html = await readFile(new URL('../styles/index.html', import.meta.url), 'utf8');
+const rollbackHtml = flatEntryFixture(html).rollback();
 const appURL = new URL('../styles/app.mjs', import.meta.url);
 const code = await readFile(appURL, 'utf8');
 const style = JSON.parse(await readFile(new URL('../styles/world.style.json', import.meta.url), 'utf8'));
@@ -74,7 +76,7 @@ const legacyDistributions=await Promise.all(BROWSER_LIBRARIES.map(async library=
 }))));
 
 async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, stationSearchFetcher, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rollbackEntry=false, noAbortTimeout=false, startupTimers, earlyStyle=false } = {}) {
-  const entry = rollbackEntry ? html.replace(' data-flat-entry="staged"','') : html;
+  const entry = rollbackEntry ? rollbackHtml : html;
   const dom = new JSDOM(entry, {url:`https://example.org/openrailwaystyle/${search}`, runScripts:'outside-only'});
   if (cookie) dom.window.document.cookie = `${cookie}; path=/`;
   const window = dom.window;
