@@ -9,13 +9,13 @@ import {generation,verifyMissingStationIndex} from './station-generation.mjs';
 import {verifyServed} from './station-readback.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const hex=/^[a-f0-9]{64}$/;
-const member=/^(?:indexes\/[a-f0-9]{64}\.json|members\/[a-f0-9]{64}\/3\/[0-7]\/[0-7](?:\.coarse|\.detail)?\.bundle\.gz)$/;
+const member=/^(?:indexes\/[a-f0-9]{64}\.json|members\/[a-f0-9]{64}\/3\/[0-7]\/[0-7](?:\.coarse|\.detail)?\.bundle\.gz|tiles\/[0-9a-f]{64}\/(?:digests\/[0-7]\/[0-7]\.json|[3-7]\/(?:0|[1-9]\d{0,2})\/(?:0|[1-9]\d{0,2})\.pbf\.gz))$/;
 const positive=n=>Number.isSafeInteger(n)&&n>0;
 const identity=p=>({runId:p.runId,attempt:p.attempt,head:p.head});
 function members(current,previous){
  const union=new Map();
  for(const r of [current,previous].filter(Boolean)){
-  assert(r.schema===1&&hex.test(r.manifestSHA256)&&hex.test(r.indexSHA256)&&Array.isArray(r.files)&&r.files.length<=193);
+  assert(r.schema===1&&hex.test(r.manifestSHA256)&&hex.test(r.indexSHA256)&&Array.isArray(r.files)&&r.files.length<=22081);
   const own=new Set();
   for(const e of r.files){
    assert(!own.has(e.path),'Duplicate member in generation');own.add(e.path);
@@ -47,7 +47,7 @@ export async function stageRecoveryCapsule({siteRoot,prepared,publication,archiv
   assert.equal(b.length,e.bytes);assert.equal(sha(b),e.sha256);
  }
  const capsule={schema:1,kind:'station-prepublication-recovery',publication:identity(publication),current,previous};
- const data=Buffer.from(JSON.stringify(capsule)+'\n'),digest=sha(data);assert(data.length<=256*1024);
+ const data=Buffer.from(JSON.stringify(capsule)+'\n'),digest=sha(data);assert(data.length<=16*1024*1024);
  await mkdir(archiveRoot);const dest=join(archiveRoot,'station');await mkdir(dest);
  await writeFile(join(dest,'manifest.json'),manifest,{flag:'wx'});
  for(const e of current.files){const target=join(dest,e.path);await mkdir(dirname(target),{recursive:true});await copyFile(await checkedPath(src,e.path),target);}
@@ -58,7 +58,7 @@ export async function stageRecoveryCapsule({siteRoot,prepared,publication,archiv
 // Shared byte/readback verifier. This checks station data only and does not
 // assert a production Pages deployment. Its caller must establish metadata.
 export async function verifyRecoveryCapsuleBytes({publication,digest,bytes,root,baseURL,fetcher=fetch,attempts=1}){
- assert(hex.test(digest??'')&&bytes.length<=256*1024&&sha(bytes)===digest,'Recovery capsule digest mismatch');
+ assert(hex.test(digest??'')&&bytes.length<=16*1024*1024&&sha(bytes)===digest,'Recovery capsule digest mismatch');
  const c=JSON.parse(bytes);
  assert(c.schema===1&&c.kind==='station-prepublication-recovery');assert.deepEqual(c.publication,identity(publication));
  members(c.current,c.previous);

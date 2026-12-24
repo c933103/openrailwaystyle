@@ -6,6 +6,7 @@ import {join,dirname} from 'node:path';
 import {createHash,randomUUID} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {validWorldStationSnapshot} from '../styles/station-world.mjs';
+import {buildSidecarDigests} from './station-sidecar-identity.mjs';
 import {generation,isMissingStationSnapshot} from './station-generation.mjs';
 const sha = b=>createHash('sha256').update(b).digest('hex');
 const MiB=1024*1024;
@@ -52,7 +53,8 @@ async function immutableWrite(root,rel,bytes) {
   assert.deepEqual(await bounded(root,rel,Math.max(bytes.length,65536)),bytes,'Conflicting immutable alias '+rel);
 }
 export async function stageIdentity(root){
-  const manifestBytes=await bounded(root,'manifest.json',65536),indexBytes=await bounded(root,'index.json',65536);
+  const manifestBytes=await bounded(root,'manifest.json',65536),legacyIndexBytes=await bounded(root,'index.json',65536);
+  let indexBytes=legacyIndexBytes;
   const manifest=JSON.parse(manifestBytes),index=JSON.parse(indexBytes);
   const disabled=isMissingStationSnapshot(manifest,index);
   assert(disabled||validWorldStationSnapshot(manifest,index),'Incomplete or invalid station snapshot');
@@ -67,6 +69,10 @@ export async function stageIdentity(root){
   }
   if(!disabled)assert.equal(tiles,manifest.tiles,'Manifest does not account for all tiles');
   assert(encoded<=300*MiB,'Station snapshot exceeds source budget');
+  if(index.tilesV1){
+    const bound=await buildSidecarDigests({manifest,index,readBundle:async k=>{const encoded=await bounded(root,'3/'+k+'.bundle.gz',20*MiB);return {encoded,decoded:gunzipSync(encoded,{maxOutputLength:128*MiB})}},writeDigest:(name,bytes)=>immutableWrite(root,name,bytes)});
+    indexBytes=Buffer.from(JSON.stringify(bound)+'\n');assert(indexBytes.length<=65536);
+  }
   const sha256Index=sha(indexBytes),newManifest=Buffer.from(JSON.stringify({...manifest,memberIdentity:{version:1,sha256Index,sha256Atb1}})+'\n');
   assert(newManifest.length<=65536);
   for(const member of members){

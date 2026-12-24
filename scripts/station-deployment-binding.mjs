@@ -59,7 +59,7 @@ export function bindReceipt(publication,artifacts,receiptBytes){
   const a=matches[0];
   assert(a.expired===false&&a.workflow_run?.id===publication.runId&&a.workflow_run?.head_sha===publication.head,'Artifact run/head mismatch or expired');
   assert(a.workflow_run?.head_branch==='main','Not a main artifact');
-  assert(receiptBytes.length<=256*1024&&sha(receiptBytes)===publication.receiptDigest,'Receipt digest mismatch');
+  assert(receiptBytes.length<=16*1024*1024&&sha(receiptBytes)===publication.receiptDigest,'Receipt digest mismatch');
   const r=JSON.parse(receiptBytes);
   assert.equal(r.schema,1);assert.deepEqual(r.publication,{runId:publication.runId,attempt:publication.attempt,head:publication.head});
   assert(hex.test(r.current?.manifestSHA256??'')&&Array.isArray(r.current?.files));

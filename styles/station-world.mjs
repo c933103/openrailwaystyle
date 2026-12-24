@@ -1,11 +1,12 @@
 // Runtime-only installation of a completed Atlas-owned worldwide OSM station
 // snapshot. Incomplete or missing acquisition never changes live station layers.
-// Source: station-points-data, built by station-overview.mjs and published only
+// Built by station-overview.mjs from the selected OSM source and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {createBundleReader} from './tile-bundles.mjs?v=20261224-station-release-identity-2';
-import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261224-station-release-identity-2';
-import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261224-station-release-identity-2';
-export {nextStationGrowth} from './map-model.mjs?v=20261224-station-release-identity-2';
+import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261224-station-generation-tiles';
+import {createBundleReader} from './tile-bundles.mjs?v=20261224-station-generation-tiles';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261224-station-generation-tiles';
+import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261224-station-generation-tiles';
+export {nextStationGrowth} from './map-model.mjs?v=20261224-station-generation-tiles';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';
@@ -78,7 +79,7 @@ const indexValid = (i, m) => i && i.zoom === 3 && Array.isArray(i.bundles) &&
   i.bundles.length === m.bundles &&
   new Set(i.bundles).size === i.bundles.length &&
   i.bundles.every(key => {
-    if (!/^[0-7]\/[0-7]$/.test(key)) return false;
+    if (typeof key !== 'string' || !/^[0-7]\/[0-7]$/.test(key)) return false;
     const [x,y] = key.split('/').map(Number);
     return x >= 0 && x < 8 && y >= 0 && y < 8;
   });
@@ -128,25 +129,27 @@ function validKey(value) {
 // runs do not send any vector tile requests. A snapshot failure is optional,
 // not an excuse to hide the curated/ORM/basemap fallback dots.
 export async function prepareWorldStationOverlay({
-  root,fetcher=fetch,logger=console,signal,
+  root,fetcher=fetch,logger=console,signal,createStationTileReader,
 }={}) {
   if (!(root instanceof URL) || root.protocol !== 'https:' && root.protocol !== 'http:')
     throw new Error('World station root must be a local absolute HTTP(S) URL');
   const hex64 = /^[a-f0-9]{64}$/;
   const digest = async bytes=>Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),
     x=>x.toString(16).padStart(2,'0')).join('');
-  const json = async (name,expected) => {
-    const response=await fetcher(new URL(name,root),{signal,redirect:'error'});
-    if(!response.ok)return null;
-    // First-party generated assets only; keep the metadata bounded.
+  const json = (name,expected) => withAssetDeadline(20000, async child => {
+    const response=await fetcher(new URL(name,root),{signal:child,redirect:'error'});
     const declared=Number(response.headers?.get?.('content-length'));
-    if(Number.isFinite(declared)&&declared>65536)throw new Error('Station metadata oversized');
-    const bytes=await response.arrayBuffer();
-    if(bytes.byteLength>65536)throw new Error('Station metadata oversized');
+    if(response.status!==200||declared>65536){
+      void response.body?.cancel().catch(()=>{});
+      if(response.status!==200)return null;
+      throw new Error('Station metadata oversized');
+    }
+    const bytes=await readAssetBytes(response.body,65536);
     if(expected && await digest(bytes)!==expected)
       throw new Error('Station index does not belong to the selected release');
+    child.throwIfAborted();
     return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
-  };
+  },'Station metadata timed out',signal);
   let manifest,index,bundleIdentity;
   try {
     manifest=await json('manifest.json');
@@ -178,7 +181,8 @@ export async function prepareWorldStationOverlay({
     if(error?.name!=='AbortError')logger.warn?.('Worldwide station snapshot not usable:',error.message);
     return null;
   }
-  const reader=createBundleReader({root,fetcher,keep:16,validatedBundleIndex:index,bundleIdentity});
+  const fallback=createBundleReader({root,fetcher,keep:16,validatedBundleIndex:index,bundleIdentity});
+  const reader=createStationTileReader?.({root,fetcher,manifest,index,fallback,logger}) ?? fallback;
   return {
     manifest,
     memberIdentityVerifiedOnRead:Boolean(bundleIdentity),
@@ -189,7 +193,11 @@ export async function prepareWorldStationOverlay({
         const key=String(params.url).slice((WORLD_STATION_PROTOCOL+'://').length);
         if(!validKey(key))throw new Error('Invalid station-world tile coordinate');
         const [z,x,y]=key.split('/').map(Number);
-        const bytes=await reader.tile(z,x,y,controller?.signal);
+        // The per-tile queue and a retired generation's bundle fallback
+        // share a single budget, including time spent waiting for a slot.
+        const bytes=reader===fallback ? await fallback.tile(z,x,y,controller?.signal)
+          : await withAssetDeadline(20000, child=>reader.tile(z,x,y,child),
+            'Station tile timed out',controller?.signal);
         return {data:bytes || new ArrayBuffer(0)};
       });
     },
@@ -223,6 +231,7 @@ export async function prepareWorldStationOverlay({
 // Preparation belongs to the map session, installation to each loaded style.
 // In-flight preparation must never add layers to a superseded/loading style.
 export function installWorldStationLifecycle({map,maplibregl,onChange=()=>{},logger=console,...options}) {
+  const lifetime=new AbortController();
   let task,active=false,disabled=false,removed=false,styleReady=false,revision=0;
   const change=(value,force=false)=>{if(force||active!==value){active=value;onChange(value,styleReady);}};
   const loading=()=>{styleReady=false;revision++;change(false);};
@@ -230,8 +239,8 @@ export function installWorldStationLifecycle({map,maplibregl,onChange=()=>{},log
     const current=++revision;
     styleReady=true;change(false,true);
     if(disabled||removed)return;
-    task ||= prepareWorldStationOverlay({...options,logger}).then(overlay=>{
-      if(overlay&&!removed)overlay.register(maplibregl);
+    task ||= prepareWorldStationOverlay({signal:lifetime.signal,...options,logger}).then(overlay=>{
+      if(overlay&&!removed&&!disabled)overlay.register(maplibregl);
       return overlay;
     });
     try {
@@ -243,9 +252,9 @@ export function installWorldStationLifecycle({map,maplibregl,onChange=()=>{},log
       logger.warn?.('World station snapshot not activated:',error.message);
     }
   };
-  const remove=()=>{removed=true;revision++;};
+  const remove=()=>{removed=true;revision++;lifetime.abort();};
   map.on('styledataloading',loading);
   map.on('style.load',loaded);
   map.on('remove',remove);
-  return {disable(){disabled=true;revision++;change(false);}};
+  return {disable(){disabled=true;revision++;lifetime.abort();change(false);}};
 }

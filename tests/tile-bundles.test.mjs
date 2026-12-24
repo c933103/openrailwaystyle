@@ -186,6 +186,19 @@ for (const stage of ['index', 'bundle']) test(`stalled ${stage} body times out a
   assert.equal(attempts,2);
 });
 
+test('invalid offsets, non-integer coordinates and duplicate keys cannot alias real tile bytes', () => {
+  const broken = entry => {
+    const header = new TextEncoder().encode(JSON.stringify({tiles:[[3,0,0,0,1],entry]}));
+    const out = new Uint8Array(9 + header.length);
+    out.set(encodeBundle([]).subarray(0,4));
+    new DataView(out.buffer).setUint32(4,header.length,true);
+    out.set(header,8);
+    return out;
+  };
+  for (const invalid of [[3,1,0,-1,1], [3,1,0,0,-1], [3,1.5,0,0,1], [3,0,0,0,1]])
+    assert.throws(() => decodeBundle(broken(invalid)), /tile bundle entry/);
+});
+
 // A generation identity must survive the startup reader's independent shared
 // lifetime; otherwise a pending digest can be evicted by an unrelated view.
 const releaseDigest = async data => {
