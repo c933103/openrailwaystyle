@@ -1,0 +1,460 @@
+{
+  "engineName": "firefox",
+  "version": "157.0",
+  "flatBrowserSha256": "201fbac818ab58f1fe325c2c51aa1d3d77f897d167fbf4f0ca3528338744e0e7",
+  "results": [
+    {
+      "projection": "canvas",
+      "mode": "stock",
+      "first": {
+        "name": "opening",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 2,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "south": {
+        "name": "adjacent",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 3,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "away": {
+        "name": "away",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 4,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "back": {
+        "name": "return",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 5,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "requests": []
+    },
+    {
+      "projection": "canvas",
+      "mode": "pool",
+      "first": {
+        "name": "opening",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 2,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "south": {
+        "name": "adjacent",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 3,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "away": {
+        "name": "away",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 4,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "back": {
+        "name": "return",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 5,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "requests": []
+    },
+    {
+      "projection": "canvas",
+      "mode": "stock-hang",
+      "first": {
+        "name": "opening",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 2,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "south": {
+        "name": "adjacent",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 3,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "away": {
+        "name": "away",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 4,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "back": {
+        "name": "return",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 5,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "requests": []
+    },
+    {
+      "projection": "canvas",
+      "mode": "pool-hang",
+      "first": {
+        "name": "opening",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 2,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "south": {
+        "name": "adjacent",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 3,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "away": {
+        "name": "away",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 4,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "back": {
+        "name": "return",
+        "loaded": "inactive",
+        "sourceLoaded": false,
+        "frames": 5,
+        "ink": 0,
+        "hash": "129088dbe47210f6c76e204e2055080c25fac6bcd14586f40c052a8f2fbcadd4",
+        "ids": [],
+        "errors": [
+          "primary"
+        ],
+        "calls": [],
+        "statistics": {
+          "assetRequests": 0,
+          "assetBytes": 0,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        },
+        "pool": {
+          "created": 0,
+          "terminated": 0,
+          "completed": 0,
+          "peakActive": 0,
+          "active": 0,
+          "queued": 0
+        }
+      },
+      "requests": []
+    }
+  ],
+  "blocked": []
+}
