@@ -1,0 +1,93 @@
+# Temporary read-only diagnostic for existing draft PR #619.
+name: Paired WebKit reference liveness diagnostic
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/mainline-paired-diagnostic-619.yml'
+permissions:
+  contents: read
+concurrency:
+  group: atlas-paired-webkit-619-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    if: github.event.pull_request.number == 619 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Require patched Node 26
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+")'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Restore immutable already accepted fixture only
+        env:
+          FIXTURE_SHA: '9de119182dfdb8131f93fa9e7c6da71347066fbb'
+        run: |
+          set -eu
+          git fetch --no-tags --depth=1 origin "$FIXTURE_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$FIXTURE_SHA"
+          mkdir mainline-output
+          git archive FETCH_HEAD | tar -x -C mainline-output
+          node scripts/verify-mainline-snapshot.mjs mainline-output --require-browser-acceptance
+          node -e 'const m=require("./mainline-output/manifest.json"); if(m.generation!=="b0bbe9ea2e5243c366465d72" || m.inputSha256!=="4853ccb43254eab90a5d66988222aa9a980c61f20f0ddcbea74726e34b35b7ee" || m.rendererAcceptance.sha256!=="1d18e3b47480cfa93007ea6257c15c2dd411cd70a30a28c7ef1a3f908da84998") throw Error("Fixture provenance changed")'
+          npm run build
+          mkdir -p styles/data/mainline-reference
+          cp -r mainline-output/. styles/data/mainline-reference/
+          npx playwright install --with-deps webkit
+      - name: Paired WebKit diagnostic replays, never acceptance
+        shell: bash
+        run: |
+          set -eu
+          test -f styles/data/mainline-reference/manifest.json
+          mkdir -p browser-review/diagnostic-paired
+          if test -f browser-review/mainline-failure.json; then
+            cp browser-review/mainline-failure.json browser-review/diagnostic-paired/original-failure.json
+          fi
+          restore_selector() {
+            if test -f browser-review/diagnostic-paired/original-failure.json; then
+              cp browser-review/diagnostic-paired/original-failure.json browser-review/mainline-failure.json
+            else
+              rm -f browser-review/mainline-failure.json
+            fi
+          }
+          trap restore_selector EXIT
+          # Actual main run 51586194297, artifact 17768826118. Select the
+          # same case from the ordinary matrix; not a new acceptance limit.
+          printf '%s\n' '{"profile":"safari","projection":"globe","name":"France–Paris","zoom":5}' > browser-review/mainline-failure.json
+          if ! curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then
+            node scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &
+            for i in $(seq 1 20); do
+              if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi
+              sleep 1
+            done
+          fi
+          curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null
+          # Preserve any automatic failure replays before the paired trial.
+          if test -d browser-review/diagnostic-replay; then
+            mv browser-review/diagnostic-replay browser-review/diagnostic-paired/automatic-primary-failure
+          fi
+          for mode in cold transition prefix; do
+            for peer in 0 1; do
+              rc=0
+              ATLAS_MAINLINE_PEER_WITNESS="$peer" timeout --kill-after=5s 180s node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay="$mode" > "browser-review/diagnostic-paired/${mode}-peer-${peer}.log" 2>&1 || rc=$?
+              printf '%s\t%s\t%s\n' "$mode" "$peer" "$rc" >> browser-review/diagnostic-paired/status.tsv
+              if test -d "browser-review/diagnostic-replay/$mode"; then
+                mv "browser-review/diagnostic-replay/$mode" "browser-review/diagnostic-paired/${mode}-peer-${peer}"
+              fi
+            done
+          done
+          test "$(wc -l < browser-review/diagnostic-paired/status.tsv)" -eq 6
+      - name: Preserve diagnostic receipts only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-paired-webkit-diagnostic-619
+          path: |
+            browser-review/diagnostic-paired
+            mainline-output/manifest.json
+          retention-days: 14
