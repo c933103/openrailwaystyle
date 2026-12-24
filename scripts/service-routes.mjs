@@ -10,7 +10,7 @@ import vtpbf from 'vt-pbf';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
 import {observeGeometry, legacyGeometry, reconcileGeometry, geometryLines, geometryStatus} from './service-geometry.mjs';
 import {STAGES, fallbackStage, legacyEuropeReady, migrateDownloadStages, partSelection} from './download-stages.mjs';
-import {frequencyBundle} from '../styles/service-frequency.mjs';
+import {frequencyBundle, matchHeadway} from '../styles/service-frequency.mjs';
 
 export const MIN_ZOOM = 7, LOCAL_MIN_ZOOM = 10, MAX_ZOOM = 12, LAYER = 'service_routes';
 // Light rail, trams and monorails from zoom 10, as in the other views.
@@ -297,12 +297,17 @@ const storedWay = way => ({...way,
   ...(way.nextGeometry ? {nextGeometry: Object.fromEntries(Object.entries(way.nextGeometry).map(([stage, evidence]) =>
     [stage, storedGeometry(evidence, way.nextLines?.[stage])]))} : {})});
 // The table (NDJSON): routes and ways, with the stages that found them.
-export const writeTable = ({routes, ways}) => [
-  ...[...routes.values()].sort((a, b) => a.key.localeCompare(b.key)).map(r => JSON.stringify({type: 'route', ...r})),
-  ...[...ways.values()].sort((a, b) => a.id - b.id).map(w => JSON.stringify({type: 'way', ...storedWay(w)})),
-].join('\n') + '\n';
-export function readTable(text) {
-  const routes = new Map(), ways = new Map();
+// The worldwide table can exceed the maximum length of a JS string. Keep
+// its canonical ordering and trailing newline, including for an empty table.
+export function* tableRows({routes, ways}) {
+  for (const r of [...routes.values()].sort((a, b) => a.key.localeCompare(b.key)))
+    yield JSON.stringify({type: 'route', ...r}) + '\n';
+  for (const w of [...ways.values()].sort((a, b) => a.id - b.id))
+    yield JSON.stringify({type: 'way', ...storedWay(w)}) + '\n';
+  if (!routes.size && !ways.size) yield '\n';
+}
+export const writeTable = table => [...tableRows(table)].join('');
+export function readTable(text, {routes = new Map(), ways = new Map()} = {}) {
   for (const line of text.split('\n')) if (line) {
     const {type, ...item} = JSON.parse(line);
     if (type === 'route') routes.set(item.key, item);
@@ -366,33 +371,42 @@ export function geometrySummary({routes, ways}) {
 const NEAR = 0.1; // degrees: relations of one service this close are one route
 export function serviceRoutes({routes, ways}) {
   const views = new Map([...routes.values()].map(route => [route.key, routeView(route)]).filter(([, view]) => view.active !== false));
-  const parent = new Map([...views.keys()].map(key => [key, key])), cells = new Map();
+  const parent = new Map([...views.keys()].map(key => [key, key]));
   const find = key => { const p = parent.get(key); if (p === key) return key; const root = find(p); parent.set(key, root); return root; };
   const join = (a, b) => { const [ra, rb] = [find(a), find(b)]; if (ra !== rb) parent.set(ra, rb); };
   const group = key => views.get(key).group ?? key;
-  // Each relation's lines as points at most NEAR / 2 apart, filed by cells
-  // NEAR wide, so two relations are near where their tracks are (not merely
-  // their extents, which overlap for long or diagonal routes far apart).
-  const cellOf = (x, y) => `${Math.floor(x / NEAR)},${Math.floor(y / NEAR)}`;
-  const file = (key, x, y) => {
-    if (!cells.has(key)) cells.set(key, new Map());
-    const own = cells.get(key), cell = cellOf(x, y);
-    if (!own.has(cell)) own.set(cell, []);
-    own.get(cell).push([x, y]);
-  };
+  // Only namesakes can merge. Join shared tracks first so we never sample
+  // geometry for unique names or groups already connected by shared tracks.
+  const peers = Map.groupBy(views.keys(), group), tracks = new Map();
+  for (const same of peers.values()) if (same.length > 1) for (const key of same) tracks.set(key, []);
   for (const way of ways.values()) {
-    const keys = wayRoutes(way, routes).filter(key => views.has(key));
-    for (const key of keys) for (const line of drawnLines(way)) line.forEach(([x, y], i) => {
-      if (i) {
-        const [px, py] = line[i - 1], steps = Math.ceil(Math.hypot(x - px, y - py) / (NEAR / 2));
-        for (let k = 1; k < steps; k++) file(key, px + (x - px) * k / steps, py + (y - py) * k / steps);
-      }
-      file(key, x, y);
-    });
+    const keys = wayRoutes(way, routes).filter(key => tracks.has(key));
+    for (const key of keys) tracks.get(key).push(way);
     for (const same of Map.groupBy(keys, group).values()) for (const key of same.slice(1)) join(same[0], key);
   }
+  // Sample each relation at most NEAR / 2 apart, filed by cells NEAR wide.
+  // Keep just one group of grids. Tracks can be near even when only a
+  // non-representative member of a connected component passes the other line.
+  const cells = new Map();
+  const grid = key => {
+    if (cells.has(key)) return cells.get(key);
+    const own = new Map();
+    const file = (x, y) => {
+      const cell = `${Math.floor(x / NEAR)},${Math.floor(y / NEAR)}`;
+      if (!own.has(cell)) own.set(cell, []);
+      own.get(cell).push([x, y]);
+    };
+    for (const way of tracks.get(key)) for (const line of drawnLines(way)) line.forEach(([x, y], i) => {
+      if (i) {
+        const [px, py] = line[i - 1], steps = Math.ceil(Math.hypot(x - px, y - py) / (NEAR / 2));
+        for (let k = 1; k < steps; k++) file(px + (x - px) * k / steps, py + (y - py) * k / steps);
+      }
+      file(x, y);
+    });
+    cells.set(key, own);
+    return own;
+  };
   const near = (a, b) => {
-    if (!a || !b) return false;
     const [small, large] = a.size <= b.size ? [a, b] : [b, a];
     for (const points of small.values()) for (const [x, y] of points) {
       const cx = Math.floor(x / NEAR), cy = Math.floor(y / NEAR);
@@ -401,8 +415,13 @@ export function serviceRoutes({routes, ways}) {
     }
     return false;
   };
-  for (const same of Map.groupBy(views.keys(), group).values())
-    for (let i = 0; i < same.length; i++) for (let j = i + 1; j < same.length; j++) if (find(same[i]) !== find(same[j]) && near(cells.get(same[i]), cells.get(same[j]))) join(same[i], same[j]);
+  for (const same of peers.values()) {
+    if (same.length < 2) continue;
+    for (let i = 0; i < same.length; i++) for (let j = i + 1; j < same.length; j++) {
+      if (find(same[i]) !== find(same[j]) && near(grid(same[i]), grid(same[j]))) join(same[i], same[j]);
+    }
+    cells.clear();
+  }
   const out = new Map();
   for (const members of Map.groupBy(views.keys(), find).values()) {
     // The lowest relation gives the link and the name; translations and
@@ -481,8 +500,15 @@ export function joinLines(lines) {
 // "shapes" can be bare stop-to-stop chords. Frequencies only ever attach to
 // these routes (headways).
 export function buildTiles({routes, ways}, {headways, timetables, now=Date.now()} = {}) {
-  const out = new Map(), sets = [[new Map(), MIN_ZOOM, LOCAL_MIN_ZOOM - 1, r => !LOCAL_KINDS.includes(r.kind)], [new Map(), LOCAL_MIN_ZOOM, MAX_ZOOM, () => true]];
+  const out = new Map(), sets = [
+    {minZoom: MIN_ZOOM, maxZoom: LOCAL_MIN_ZOOM - 1, shown: r => !LOCAL_KINDS.includes(r.kind)},
+    {minZoom: LOCAL_MIN_ZOOM, maxZoom: MAX_ZOOM, shown: () => true},
+  ].map(set => ({...set, groups: new Map(), defaults: new Map()}));
   const service = serviceRoutes({routes, ways}), relationIds = new Map();
+  // Without evidence for any member, the whole bundle's default frequency
+  // attributes depend only on its size. Never reuse them for partial,
+  // expired, explicitly unmatched or zero-valued timetable records.
+  const unknown = new Map();
   for (const way of ways.values()) {
     // Keep the actual eligible contributors separate from the whole service
     // group. The display identity need not itself contribute to this way.
@@ -508,38 +534,63 @@ export function buildTiles({routes, ways}, {headways, timetables, now=Date.now()
       return oriented.slice(1).map((b,e)=>({lines:[[oriented[e],b]],records:new Map(sections.filter(s=>s.line===l&&s.edge===(reversed?line.length-2-e:e)).map(s=>[s.relation,s.record]))}));
     }) : [{lines:original.map(orient),records:new Map()}];
     for(const {lines,records} of parts){
-    if (!lines.length) continue;
-    for (const [groups, , , shown] of sets) {
-      const list = all.filter(shown);
-      const frequency = headways || records.size ? frequencyBundle(list, lines, headways, list.map(r=>records.get(r.relation)),now) : null;
-      // Names as name and name:xx, as the map's other labels, so they follow
-      // the label language.
-      list.forEach((route, i) => {
-        const properties = {id: `relation-${route.relation}`, name: route.label, ...route.names,
-          // MVT attributes are scalar: encode sorted numeric IDs as JSON text.
-          // Including both in the grouping key prevents joining segments whose
-          // contributing relations differ, even if their display identity agrees.
-          group_relation_ids: JSON.stringify(route.relations),
-          segment_relation_ids: JSON.stringify([...contributors.get(route)].sort((a, b) => a - b)),
-          ref: route.ref, colour: route.colour, kind: route.kind, network: route.network, operator: route.operator, i, n: list.length,
-          // Its place across the bundle (−(n−1) … n−1), for its name's offset.
-          slot: Math.max(-63, Math.min(63, 2 * i - (list.length - 1)))};
-        if (frequency) Object.assign(properties, frequency[i]);
-        const key = JSON.stringify(properties);
-        if (!groups.has(key)) groups.set(key, {properties, lines: []});
-        groups.get(key).lines.push(...lines);
-      });
+      if (!lines.length) continue;
+      for (const {groups, shown, defaults} of sets) {
+        const list = all.filter(shown);
+        if (!list.length) continue;
+        const plain = headways && !records.size && !list.some(route => matchHeadway(route, lines, headways));
+        let frequency;
+        if (plain) {
+          if (!unknown.has(list.length)) unknown.set(list.length, frequencyBundle(list, lines, headways, [], now));
+          frequency = unknown.get(list.length);
+        } else if (headways || records.size) {
+          frequency = frequencyBundle(list, lines, headways, list.map(r => records.get(r.relation)), now);
+        }
+        // Names as name and name:xx, as the map's other labels, so they follow
+        // the label language.
+        list.forEach((route, i) => {
+          const ids = JSON.stringify([...contributors.get(route)].sort((a, b) => a - b));
+          // Repeated ways of the same route can reuse the complete group
+          // without rebuilding and serializing all of its hourly attributes.
+          let cache, position;
+          if (plain) {
+            if (!defaults.has(route)) defaults.set(route, new Map());
+            cache = defaults.get(route);
+            position = `${i}/${list.length}/${ids}`;
+            const hit = cache.get(position);
+            if (hit) {
+              hit.lines.push(...lines);
+              return;
+            }
+          }
+          const properties = {id: `relation-${route.relation}`, name: route.label, ...route.names,
+            // MVT attributes are scalar: encode sorted numeric IDs as JSON text.
+            // Including both in the grouping key prevents joining segments whose
+            // contributing relations differ, even if their display identity agrees.
+            group_relation_ids: JSON.stringify(route.relations),
+            segment_relation_ids: ids,
+            ref: route.ref, colour: route.colour, kind: route.kind, network: route.network, operator: route.operator, i, n: list.length,
+            // Its place across the bundle (−(n−1) … n−1), for its name's offset.
+            slot: Math.max(-63, Math.min(63, 2 * i - (list.length - 1)))};
+          if (frequency) Object.assign(properties, frequency[i]);
+          const key = JSON.stringify(properties);
+          if (!groups.has(key)) groups.set(key, {properties, lines: []});
+          const target = groups.get(key);
+          if (cache) cache.set(position, target);
+          target.lines.push(...lines);
+        });
+      }
     }
   }
-  }
-  for (const set of sets) {
-    const [groups, minZoom, maxZoom] = set;
+  for (const {groups, defaults, minZoom, maxZoom} of sets) {
+    defaults.clear();
     // Consecutive ways with the same route in the same place become one
     // line, long enough for its name.
     const features = [...groups.values()].map(({properties, lines}) => {
       const joined = joinLines(lines);
       return {type: 'Feature', properties, geometry: joined.length === 1 ? {type: 'LineString', coordinates: joined[0]} : {type: 'MultiLineString', coordinates: joined}};
     });
+    groups.clear();
     const index = geojsonvt({type: 'FeatureCollection', features}, {maxZoom, indexMaxZoom: maxZoom, indexMaxPoints: 0, tolerance: 1, extent: 4096, buffer: 64});
     for (const {z, x, y} of index.tileCoords) {
       if (z < minZoom) continue;

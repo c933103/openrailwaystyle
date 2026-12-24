@@ -502,7 +502,7 @@ try {
     failStyle=true;
     current=await fresh(false,false,true);
     await current.page.goto(origin);
-    await current.page.getByText('The map style could not load. Reload to try again.').waitFor();
+    await current.page.getByText('The map style could not load (HTTP 503). Reload to try again.', {exact:true}).waitFor();
     assert.deepEqual(await current.page.evaluate(()=>window.webglAttempts),['webgl2'],'broken shared style never attempts the painter');
     assert.equal(await current.page.locator('canvas.atlas-flat-preview').count(),0);
     await current.context.close();

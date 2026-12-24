@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import {sourceCopyOptions} from './helpers/source-copy.mjs';
 import assert from 'node:assert/strict';
@@ -624,7 +625,7 @@ test('the workflow gives the gaps run a time budget inside its job limit', async
   const root = await mkdtemp(join(tmpdir(), 'gap-cli-'));
   t.after(() => rm(root, {recursive: true, force: true}));
   await writeFile(join(root, 'gaps.json'), '{"tiles":[]}');
-  const cli = env => spawnSync(process.execPath, [new URL('../scripts/acquire-gap-tiles.mjs', import.meta.url).pathname, join(root, 'gaps.json'), join(root, 'out')], {encoding: 'utf8', env: {...process.env, ...env}});
+  const cli = env => spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/acquire-gap-tiles.mjs', import.meta.url)), join(root, 'gaps.json'), join(root, 'out')], {encoding: 'utf8', env: {...process.env, ...env}});
   assert.notEqual(cli({GAP_TIME_BUDGET_MINUTES: 'soon'}).status, 0);
   assert.notEqual(cli({GAP_TIME_BUDGET_MINUTES: '0'}).status, 0);
   const ok = cli({GAP_TIME_BUDGET_MINUTES: '170'});

@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -6,7 +7,7 @@ import {webcrypto} from 'node:crypto';
 import {backportMapLibre524} from '../styles/map-controls.mjs';
 import {verifyMapLibreGeoJSONSource} from '../scripts/maplibre-backport.mjs';
 
-const root = new URL('../node_modules/maplibre-gl/', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../node_modules/maplibre-gl/', import.meta.url));
 const source = await verifyMapLibreGeoJSONSource(root);
 const modules = new Map();
 async function workerModule(fixed) {

@@ -159,6 +159,6 @@ export async function pruneTileCache(directory, {now = Date.now, maxAge = TILE_C
   }
   return {kept, dropped};
 }
-if (import.meta.url === `file://${process.argv[1]}` && process.argv[2] === 'prune') {
+if (import.meta.main && process.argv[2] === 'prune') {
   console.log('Tile cache:', await pruneTileCache(process.argv[3]));
 }

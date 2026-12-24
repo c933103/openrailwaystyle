@@ -59,7 +59,7 @@ function runProcess(check, endpoint) {
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.main) {
   const {concurrency, label, checks} = parseArguments(process.argv.slice(2));
   const results = await runChecks(checks, {concurrency, run: runProcess, launch: () => chromium.launchServer({headless: true, args: BROWSER_ARGS})});
   await mkdir('browser-review', {recursive: true});
