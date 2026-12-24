@@ -1,6 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp, readFile, rm, symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {parseArguments, runChecks} from '../scripts/run-browser-checks.mjs';
+
+test('browser commands actually run under a checkout path containing spaces and #', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'atlas checks #'));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  const root = join(dir, 'project'), output = join(dir, 'plan');
+  await symlink(fileURLToPath(new URL('../', import.meta.url)), root, 'dir');
+  const run = (name, ...args) => spawnSync(process.execPath, [
+    '--preserve-symlinks-main', join(root, 'scripts', name + '.mjs'), ...args,
+  ], {cwd: root, encoding: 'utf8', env: {...process.env, EVENT: 'workflow_dispatch', GITHUB_OUTPUT: output}});
+  const plan = run('ci-plan');
+  assert.equal(plan.status, 0, plan.stderr);
+  assert.match(await readFile(output, 'utf8'), /^browser=true$/m);
+  const runner = run('run-browser-checks', '--concurrency', '0');
+  assert.equal(runner.status, 1, runner.stderr);
+  assert.match(runner.stderr, /--concurrency must be at least 1/);
+  const prune = run('browser', 'prune', dir);
+  assert.equal(prune.status, 0, prune.stderr);
+  assert.match(prune.stdout, /Tile cache: .*kept: 0, dropped: 0/);
+});
 
 test('runner arguments take browser checks only, with a concurrency of at least one', () => {
   assert.deepEqual(parseArguments(['--concurrency', '3', '--label', 'maps', 'scripts/check-map-browser.mjs', 'check-polar-browser.mjs']),

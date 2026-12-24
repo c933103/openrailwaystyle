@@ -176,7 +176,8 @@ function boardDom(feed) {
   const dom = new JSDOM('<div id="panel"></div>'), document = dom.window.document;
   let now = 1000;
   const settings = {language: 'en'};
-  const context = vm.createContext({document, AbortSignal, departureItem, plannerLink, TRANSITOUS_SOURCES,
+  const context = vm.createContext({document, AbortSignal, AbortController, DOMException, setTimeout, clearTimeout,
+    departureItem, plannerLink, TRANSITOUS_SOURCES,
     Date: {now: () => now}, settings, displayName, osmObject,
     stationDepartures: (station, options) => stationDepartures(station, {...options, fetch: (...args) => feed.current.fetch(...args)}),
     textNode: (tag, text, className = '') => {
@@ -195,6 +196,33 @@ function boardDom(feed) {
     }};
 }
 const partialMessage = 'Some departures could not load. The board may be incomplete.';
+test('a timed-out stop leaves the completed timetable visible and cached', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  let pending;
+  const fast = fixture({times:[observation]});
+  const view = boardDom({current:{fetch:(url, options) => {
+    if (new URL(url).searchParams.get('stopId') !== 'b') return fast.fetch(url, options);
+    pending = options.signal;
+    return new Promise((_,reject) => pending.addEventListener('abort', () => reject(pending.reason), {once:true}));
+  }}});
+  try {
+    view.show();
+    await new Promise(setImmediate);
+    t.mock.timers.tick(14999);
+    assert.equal(pending.aborted, false);
+    assert.ok(view.panel.querySelector('.departure-progress'));
+    t.mock.timers.tick(1);
+    assert.equal(pending.reason.name, 'TimeoutError');
+    await view.settle();
+    assert.equal(view.panel.querySelector('.departure-warning')?.textContent, partialMessage);
+    assert.match(view.panel.textContent, /Harbour/);
+    view.show();
+    await view.settle();
+    assert.equal(fast.calls.length, 2, 'reuse the completed lookup and board');
+    assert.match(view.panel.textContent, /Harbour/);
+  } finally {view.dom.window.close();}
+});
+
 test('DOM keeps numeric and lexical destination conflicts separate through cached and translated redraws', async () => {
   for (const order of [['a','b'], ['b','a']]) for (const [a, b] of [
     ['Terminal 1','Terminal 10'], ['Central','Central 2'], ['中央1','中央10'],

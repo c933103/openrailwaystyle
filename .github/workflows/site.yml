@@ -633,6 +633,13 @@ jobs:
       # a failure (#330, B7).
       - name: Record the data dates
         run: node scripts/data-ages.mjs styles
+      # Package only after checking the readable sources and staging the
+      # station search descriptor. Browser jobs and Pages use the same files.
+      - name: Bundle Atlas startup for the reviewed site
+        run: |
+          node scripts/package-startup.mjs "$RUNNER_TEMP/atlas-startup"
+          cp "$RUNNER_TEMP/atlas-startup/"{app.mjs,index.html,world.style.json} styles/
+          node --check styles/app.mjs
       # GitHub Pages publishes at most 1 GB: fail before that, with a
       # breakdown by dataset in the step summary.
       - name: Check the site size

@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {build} from 'esbuild';
@@ -8,7 +9,7 @@ const {outputFiles: [{text: script}]} = await build({
   stdin: {contents: `export {flatCamera} from './flat-camera.mjs';
     export {flatVectorTile, drawFlatVectorLayer} from './flat-vector.mjs';
     export {compileFlatGeometryStyle} from './flat-style.mjs';`,
-    resolveDir: new URL('../styles/', import.meta.url).pathname, sourcefile: 'flat-vector-fixture.mjs'},
+    resolveDir: fileURLToPath(new URL('../styles/', import.meta.url)), sourcefile: 'flat-vector-fixture.mjs'},
   bundle:true, format:'esm', write:false,
 });
 const mvt = flatVectorFixture();

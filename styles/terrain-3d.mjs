@@ -2,10 +2,10 @@
 // the provider has no seabed elevations beyond z10. Restore only genuine sea
 // cells from the coarse, bathymetry-bearing DEM; never alter inland depressions.
 // All elevations remain metres, regardless of the contour-label unit setting.
-import {depthTile, oceanPolygons, maskOcean, encodePng} from './bathymetry.mjs?v=20261223-canvas-station-continuity';
-import {encodeTerrarium} from './dem-repair.mjs?v=20261223-canvas-station-continuity';
-import {sharedTerrainTiles, terrainAbort} from './terrain-requests.mjs?v=20261223-canvas-station-continuity';
-import {globeGroundZoom, zoomForLatitude} from './globe-drag.mjs?v=20261223-canvas-station-continuity';
+import {depthTile, oceanPolygons, maskOcean, encodePng, heightGrid} from './bathymetry.mjs?v=20261224-map-startup';
+import {encodeTerrarium} from './dem-repair.mjs?v=20261224-map-startup';
+import {sharedTerrainTiles, terrainAbort} from './terrain-requests.mjs?v=20261224-map-startup';
+import {globeGroundZoom, zoomForLatitude} from './globe-drag.mjs?v=20261224-map-startup';
 
 // MapLibre renders its terrain DEM one zoom below the camera tile level.
 // At globe/continent scales even mountains several kilometres high cover
@@ -294,7 +294,7 @@ function paintWorker(create) {
         });
         signal.addEventListener('abort', abort, {once: true});
         try { worker.postMessage({...message, id}); }
-        catch (error) { cleanup(); reject(error); }
+        catch (error) { fail(error); }
       });
     },
   };
@@ -303,10 +303,7 @@ function paintWorker(create) {
 // Each reader has independent cancellation. The shared output LRU is bounded,
 // and DEM fetches continue to use the existing repaired, bounded DEM manager.
 export function installTerrain3D(maplibre, dem, {waterTile, readTile, createWorker, keep = 32, seabedDem = dem}) {
-  let worker = null;
-  if (createWorker && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
-    try { worker = paintWorker(createWorker); } catch { worker = null; }
-  }
+  let worker, workerAttempted = false;
   const load = sharedTerrainTiles(async (key, signal) => {
     const [z, x, y] = key.split('/').map(Number);
     const controller = new AbortController();
@@ -314,6 +311,14 @@ export function installTerrain3D(maplibre, dem, {waterTile, readTile, createWork
     signal.addEventListener('abort', abort, {once: true});
     try {
       if (signal.aborted) throw terrainAbort();
+      // Canvas and ordinary overhead maps never request a mesh. On the
+      // first real request, let worker startup overlap the DEM transfer.
+      if (!workerAttempted) {
+        workerAttempted = true;
+        if (createWorker && typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined') {
+          try { worker = paintWorker(createWorker); } catch { /* Paint on the page. */ }
+        }
+      }
       const fine = await dem.getDemTile(z, x, y, controller);
       if (signal.aborted) throw terrainAbort();
       let coarse = null, water = null, tile = null;
@@ -329,11 +334,7 @@ export function installTerrain3D(maplibre, dem, {waterTile, readTile, createWork
           if (signal.aborted) throw terrainAbort();
         }
       }
-      const message = {
-        fine: {width: fine.width, height: fine.height, data: Float32Array.from(fine.data)},
-        coarse: coarse ? {width: coarse.width, height: coarse.height, data: Float32Array.from(coarse.data)} : null,
-        tile, water,
-      };
+      const message = {fine: heightGrid(fine), coarse: coarse ? heightGrid(coarse) : null, tile, water};
       if (worker && !worker.failed) {
         try { return await worker.paint(message, signal); }
         catch (error) { if (!error?.workerFailed) throw error; }

@@ -15,7 +15,7 @@ function paintExpression(layer, name) {
 // loading, permissions, style mutations and the lifetime of decoded tiles.
 // Recompile after style changes. Unsupported visible layers are surfaced,
 // rather than treated as successfully rendered.
-export function compileFlatFrame(layers) {
+export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryStyle} = {}) {
   const ordered = layers.map(layer => {
     const {id, type, source, minzoom = -Infinity, maxzoom = Infinity} = layer;
     const visible = layer.layout?.visibility !== 'none';
@@ -32,7 +32,7 @@ export function compileFlatFrame(layers) {
       if (layer['source-layer'] == null) return {...compiled, type:'unsupported'};
       if (layer.paint?.['fill-pattern'] != null || layer.paint?.['line-pattern'] != null)
         return {...compiled, type:'unsupported'};
-      compiled.geometry = compileFlatGeometryStyle(layer);
+      compiled.geometry = compileGeometry(layer);
     }
     if (type==='symbol') compiled.label=compileFlatTextLabel(layer);
     return compiled;

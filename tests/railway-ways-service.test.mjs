@@ -49,8 +49,9 @@ test('service routes, given the store, are built from it without any Overpass re
   assert.equal(first.manifest.source, 'railway-ways-data');
   assert.equal(first.output, 'publish=true\nredeploy=true\n');
   // The same stored pass again: nothing taken, nothing to redeploy.
-  await cp(first.out, join(root, 'previous'), {recursive: true});
-  const second = await run(join(root, 'previous'));
+  const previous = join(root, 'previous #1');
+  await cp(first.out, previous, {recursive: true});
+  const second = await run(previous);
   assert.deepEqual(second.manifest.run.stages, []);
   assert.equal(second.output, 'publish=true\nredeploy=false\n');
   assert.deepEqual([...second.table.routes.keys()], ['r100']);
