@@ -772,11 +772,39 @@ async function majorStationName(feature,language){
  }
  return null;
 }
+// In MapLibre 5.24 a second GeoJSON load can replace the tile's controller
+// while the worker cancels its first parse. That parse never replies. Retire
+// its actor callback only after this same tile has a different owner.
+const guardedStationSources=new WeakSet();
+function guardStationTileLoads(source){
+ if(guardedStationSources.has(source)||typeof source.loadTile!=='function')return;
+ const load=source.loadTile;
+ source.loadTile=function(tile,...args){
+  const previous=tile.abortController;
+  const result=load.call(this,tile,...args);
+  if(previous && tile.abortController && previous!==tile.abortController)previous.abort();
+  return result;
+ };
+ guardedStationSources.add(source);
+}
+// setData invalidates all the source's tiles. Keep an unchanged collection
+// through camera moves, including the two phases of deferred name lookup.
+let populatedMajorSource;
+function publishMajorStations(source,language,features){
+ const prior=majorStationSearchData;
+ if(source===populatedMajorSource && prior?.language===language &&
+    prior.features.length===features.length && features.every((f,i)=>f===prior.features[i]))return;
+ majorStationSearchData={type:'FeatureCollection',language,features};
+ populatedMajorSource=source;
+ try{source.setData({type:'FeatureCollection',features});}
+ catch(error){populatedMajorSource=null;throw error;}
+}
 function updateMajorStations(){
  if(!shouldRefreshCuratedStationSource({ready,stationsEnabled:settings.stations,background:settings.background,zoom:map.getZoom()}))return;
  const source=map.getSource('stationMajor'),language=settings.language;
  stationTileURL ||= map.getSource('stations')?.tiles?.[0]?.replace(/^atlasstation:\/\/[^/]+\//,'');
  if(!source)return;
+ guardStationTileLoads(source);
  const generation=++majorStationGeneration,zoom=map.getZoom(),bounds=map.getBounds();
  majorStationsPromise ||= majorStationData?Promise.resolve(majorStationData):fetch(new URL(`major-stations.geojson?v=${assetVersion}`,import.meta.url)).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).catch(error=>{majorStationsPromise=undefined;throw error;});
  majorStationsPromise.then(async data=>{
@@ -793,8 +821,7 @@ function updateMajorStations(){
   // settle. Only already-renderable names from this language may be reused.
   const existing=new Map((majorStationSearchData?.language===language?majorStationSearchData.features:[]).map(f=>[f.id,f]));
   const points=data.features.map(f=>existing.get(f.id)||(visibleIDs.has(f.id)?{...f,properties:{...f.properties,name:'',atlas_name:''}}:null)).filter(Boolean);
-  majorStationSearchData={type:'FeatureCollection',language,features:points};
-  source.setData({type:'FeatureCollection',features:points});
+  publishMajorStations(source,language,points);
   // Provider metadata and the name adapter are optional for local geometry.
   if(zoom>=7||!stationTileFor||!stationTileURL)return;
   const named=await Promise.all(wanted.map(f=>majorStationName(f,language).catch(()=>null)));
@@ -802,20 +829,19 @@ function updateMajorStations(){
   const names=new Map(wanted.map((f,i)=>[f.id,named[i]]));
   // Hubs named earlier for this language keep their names off-view, so
   // panning back does not blank them while their tiles are read again.
-  const previous=new Map((majorStationSearchData?.language===language?majorStationSearchData.features:[]).map(f=>[f.id,f]));
-  const features=data.features.map(f=>{
+  const features=points.map(f=>{
    const p=names.get(f.id);
-   if(p)return {...f,properties:{...f.properties,name:p.name,localized_name:p.localized_name,atlas_name:p.atlas_name,atlas_language:language,atlas_name_source:'provider'}};
-   // A location is always present when in view, independently of whether
-   // its translated name has been fetched or has label priority yet.
-   return previous.get(f.id)||(visibleIDs.has(f.id)?{...f,properties:{...f.properties,name:'',atlas_name:''}}:null);
-  }).filter(Boolean);
+   if(!p)return f;
+   const old=f.properties;
+   if(old.atlas_name_source==='provider' && old.atlas_language===language &&
+      old.name===p.name && old.localized_name===p.localized_name && old.atlas_name===p.atlas_name)return f;
+   return {...f,properties:{...old,name:p.name,localized_name:p.localized_name,atlas_name:p.atlas_name,atlas_language:language,atlas_name_source:'provider'}};
+  });
   // These names reach the map as GeoJSON, not through a tile protocol, so
   // their rare Han slices load here (the layers draw atlas_name, else name).
   const glyphs=new Set();for(const f of features)rareHanBlocks(f.properties.atlas_name||f.properties.name,glyphs);
   if(glyphs.size){await rareHanFonts.ensure(glyphs);if(generation!==majorStationGeneration||!ready||language!==settings.language||source!==map.getSource('stationMajor'))return;}
-  majorStationSearchData={type:'FeatureCollection',language,features};
-  source.setData({type:'FeatureCollection',features});
+  publishMajorStations(source,language,features);
  }).catch(error=>console.warn('Major station names unavailable:',error.message));
 }
 // Selecting an unnamed curated dot resolves only that hub. The same guarded
@@ -2849,6 +2875,7 @@ async function initialize() {
 
   map.on('remove', () => {requestRefresh.dispose();recoveryRemoved=true;document.removeEventListener('visibilitychange',wakeRailRecovery);window.removeEventListener('online',wakeRailRecovery);railRecovery.dispose();otherMetadataRetries.dispose();labelProtocols.dispose?.();});
   map.on('error', e => {
+    if(e.sourceId==='stationMajor')populatedMajorSource=null; // Retry even an identical view.
     // Any failed complete-snapshot tile returns to the original station dots,
     // rather than making its geographic region blank or misreporting coverage.
     if(e.sourceId===WORLD_STATION_SOURCE) {

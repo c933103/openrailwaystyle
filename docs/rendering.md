@@ -652,6 +652,14 @@ stale result from replacing the current details. Departure matching is cached
 by the supplied names as well as position, so an earlier unnamed lookup cannot
 mask the selected hub's later provider name.
 
+Repeated moves that leave curated locations and names unchanged reuse the
+current GeoJSON. A new source, changed language, new point, changed name or
+source error makes the next update eligible again. With MapLibre 5.24, a
+second load of the same station tile can cancel the first parse in the worker
+without replying to its caller. Atlas releases the first request only when
+the loader has assigned a different controller to that tile. This guard is
+local to the `stationMajor` source. The packaged renderer stays unchanged.
+
 `check-overview-markers-browser.mjs` uses the production station and backbone
 layers with the real MapLibre renderer and synthetic, fixture-only geometry.
 It checks marker continuity at zooms 3, 4, 5, 6, 7, 8 and 12 while names collide,
