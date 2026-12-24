@@ -1,0 +1,861 @@
+{
+  "head": "e2a383d8f06e1e7bc3e5567154c269a3f0e93b48",
+  "artifacts": {
+    "17801548275": {
+      "artifactId": 17801548275,
+      "bytes": 25139,
+      "sha256": "dadbc2a8d631a4673ae11e637d0b56734203659e1227b6f8c8bc0e20b1d5cd70",
+      "members": 19,
+      "actualColdFailure": {
+        "phase": "profile setup",
+        "message": "page.waitForFunction: Timeout 30000ms exceeded.",
+        "events": [
+          {
+            "kind": "installed",
+            "seq": 1,
+            "ms": 300,
+            "at": 1798146729031
+          },
+          {
+            "kind": "context-lost",
+            "seq": 2,
+            "ms": 412,
+            "at": 1798146729145
+          }
+        ],
+        "latestHeartbeat": {
+          "kind": "heartbeat",
+          "seq": 32,
+          "ms": 30403,
+          "at": 1798146759146,
+          "renderCount": 0,
+          "sourceCount": 0
+        },
+        "routes": {
+          "started": 2,
+          "settled": 2,
+          "failed": 0,
+          "dropped": 0,
+          "pending": []
+        }
+      },
+      "vendorSha256": "3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186",
+      "controls": [
+        {
+          "mode": "headless",
+          "kind": "bare",
+          "preserveDrawingBuffer": false,
+          "version": "27.2",
+          "contextCreated": true,
+          "contextAttributes": null,
+          "contextLossMs": 3,
+          "pixelsExact": false,
+          "firstRead": {
+            "pixel": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "error": 37442,
+            "lost": true
+          },
+          "styleLoaded": null,
+          "renders": null
+        },
+        {
+          "mode": "headless",
+          "kind": "bare",
+          "preserveDrawingBuffer": true,
+          "version": "27.2",
+          "contextCreated": true,
+          "contextAttributes": null,
+          "contextLossMs": 1,
+          "pixelsExact": false,
+          "firstRead": {
+            "pixel": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "error": 37442,
+            "lost": true
+          },
+          "styleLoaded": null,
+          "renders": null
+        },
+        {
+          "mode": "headless",
+          "kind": "maplibre",
+          "preserveDrawingBuffer": false,
+          "version": "27.2",
+          "contextCreated": true,
+          "contextAttributes": null,
+          "contextLossMs": 77,
+          "pixelsExact": null,
+          "firstRead": null,
+          "styleLoaded": false,
+          "renders": 0
+        },
+        {
+          "mode": "headless",
+          "kind": "maplibre",
+          "preserveDrawingBuffer": true,
+          "version": "27.2",
+          "contextCreated": true,
+          "contextAttributes": null,
+          "contextLossMs": 17,
+          "pixelsExact": null,
+          "firstRead": null,
+          "styleLoaded": false,
+          "renders": 0
+        },
+        {
+          "mode": "headed",
+          "kind": "bare",
+          "preserveDrawingBuffer": false,
+          "version": "27.2",
+          "contextCreated": true,
+          "contextAttributes": null,
+          "contextLossMs": 2,
+          "pixelsExact": false,
+          "firstRead": {
+            "pixel": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "error": 37442,
+            "lost": true
+          },
+          "styleLoaded": null,
+          "renders": null
+        },
+        {
+          "mode": "headed",
+          "kind": "bare",
+          "preserveDrawingBuffer": true,
+          "version": "27.2",
+          "contextCreated": true,
+          "contextAttributes": null,
+          "contextLossMs": 2,
+          "pixelsExact": false,
+          "firstRead": {
+            "pixel": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "error": 37442,
+            "lost": true
+          },
+          "styleLoaded": null,
+          "renders": null
+        },
+        {
+          "mode": "headed",
+          "kind": "maplibre",
+          "preserveDrawingBuffer": false,
+          "version": "27.2",
+          "contextCreated": true,
+          "contextAttributes": null,
+          "contextLossMs": 29,
+          "pixelsExact": null,
+          "firstRead": null,
+          "styleLoaded": false,
+          "renders": 0
+        },
+        {
+          "mode": "headed",
+          "kind": "maplibre",
+          "preserveDrawingBuffer": true,
+          "version": "27.2",
+          "contextCreated": true,
+          "contextAttributes": null,
+          "contextLossMs": 23,
+          "pixelsExact": null,
+          "firstRead": null,
+          "styleLoaded": false,
+          "renders": 0
+        }
+      ]
+    },
+    "17799618459": {
+      "artifactId": 17799618459,
+      "bytes": 70103,
+      "sha256": "a8c5991cb61ad7e0db7fdee22ac1fd894d595e4758dc4868032e11e278314a0a",
+      "members": 5,
+      "synthetic": {
+        "samples": 840,
+        "appSamples": 18,
+        "timing": {
+          "medianMs": 81,
+          "p95Ms": 875
+        },
+        "providerRequests": 0,
+        "scope": "Synthetic renderer fixtures; no OSM completeness claim"
+      }
+    },
+    "17801330176": {
+      "artifactId": 17801330176,
+      "bytes": 314006,
+      "sha256": "b8733b77c0aff64494fb6047ab54913068d1549f70b3efb06e79fd1dd1a02b29",
+      "members": 6,
+      "synthetic": {
+        "samples": 840,
+        "appSamples": 18,
+        "timing": {
+          "medianMs": 67,
+          "p95Ms": 824
+        },
+        "providerRequests": 0,
+        "scope": "Synthetic renderer fixtures; no OSM completeness claim"
+      }
+    },
+    "17800666627": {
+      "artifactId": 17800666627,
+      "bytes": 89936,
+      "sha256": "0c332db6cc82ec9aca3461a72c12f8ec50b356d76755632e6a5fe8f0aaa84bb9",
+      "members": 19,
+      "subset": {
+        "cold": {
+          "samples": 1,
+          "minPaint": 21,
+          "lastLatencyMs": 934,
+          "decodedTileBytes": 7978462
+        },
+        "prefix": {
+          "samples": 221,
+          "minPaint": 2,
+          "lastLatencyMs": 459,
+          "decodedTileBytes": 236699272
+        },
+        "transition": {
+          "samples": 4,
+          "minPaint": 11,
+          "lastLatencyMs": 450,
+          "decodedTileBytes": 15199461
+        }
+      },
+      "worldwideFailure": {
+        "name": "Spain\u2013Madrid",
+        "zoom": 4,
+        "projection": "globe",
+        "profile": "safari",
+        "heartbeat": {
+          "kind": "heartbeat",
+          "seq": 3384,
+          "ms": 65399,
+          "at": 1798145326051,
+          "renderCount": 3833,
+          "sourceCount": 1257
+        },
+        "routes": {
+          "started": 2,
+          "settled": 2,
+          "failed": 0,
+          "dropped": 0,
+          "pending": []
+        }
+      },
+      "actualColdFailure": {
+        "phase": "source readiness",
+        "message": "source readiness {\"phase\":\"source readiness\",\"profile\":\"safari\",\"projection\":\"globe\",\"name\":\"Spain\u2013Madrid\",\"zoom\":4} exceeded 35000 ms",
+        "events": [
+          {
+            "kind": "render-wait-end",
+            "seq": 3342,
+            "ms": 64190,
+            "at": 1798145324835
+          },
+          {
+            "kind": "gpu-finish-start",
+            "seq": 3343,
+            "ms": 64211,
+            "at": 1798145324857
+          },
+          {
+            "kind": "gpu-finish-end",
+            "seq": 3344,
+            "ms": 64212,
+            "at": 1798145324857
+          },
+          {
+            "kind": "pixel-scan-start",
+            "seq": 3345,
+            "ms": 64212,
+            "at": 1798145324857
+          },
+          {
+            "kind": "pixel-scan-end",
+            "seq": 3346,
+            "ms": 64213,
+            "at": 1798145324858
+          },
+          {
+            "kind": "camera-set",
+            "seq": 3347,
+            "ms": 64219,
+            "at": 1798145324864
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3348,
+            "ms": 64235,
+            "at": 1798145324883,
+            "id": 886,
+            "key": "6/32/22"
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3349,
+            "ms": 64242,
+            "at": 1798145324887,
+            "id": 886,
+            "bytes": 2679845
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3350,
+            "ms": 64242,
+            "at": 1798145324887,
+            "id": 887,
+            "key": "6/32/21"
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3351,
+            "ms": 64243,
+            "at": 1798145324889,
+            "id": 887,
+            "bytes": 2919388
+          },
+          {
+            "kind": "render-wait-start",
+            "seq": 3352,
+            "ms": 64379,
+            "at": 1798145325024
+          },
+          {
+            "kind": "render-wait-end",
+            "seq": 3354,
+            "ms": 64386,
+            "at": 1798145325031
+          },
+          {
+            "kind": "gpu-finish-start",
+            "seq": 3355,
+            "ms": 64410,
+            "at": 1798145325055
+          },
+          {
+            "kind": "gpu-finish-end",
+            "seq": 3356,
+            "ms": 64411,
+            "at": 1798145325056
+          },
+          {
+            "kind": "pixel-scan-start",
+            "seq": 3357,
+            "ms": 64411,
+            "at": 1798145325056
+          },
+          {
+            "kind": "pixel-scan-end",
+            "seq": 3358,
+            "ms": 64411,
+            "at": 1798145325056
+          },
+          {
+            "kind": "camera-set",
+            "seq": 3359,
+            "ms": 64414,
+            "at": 1798145325059
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3360,
+            "ms": 64425,
+            "at": 1798145325070,
+            "id": 888,
+            "key": "0/0/0"
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3361,
+            "ms": 64442,
+            "at": 1798145325087,
+            "id": 889,
+            "bytes": 628699
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3362,
+            "ms": 64449,
+            "at": 1798145325094,
+            "id": 889,
+            "bytes": 1604429
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3363,
+            "ms": 64449,
+            "at": 1798145325094,
+            "id": 888,
+            "bytes": 1604429
+          },
+          {
+            "kind": "render-wait-start",
+            "seq": 3364,
+            "ms": 65238,
+            "at": 1798145325883
+          },
+          {
+            "kind": "render-wait-end",
+            "seq": 3365,
+            "ms": 65257,
+            "at": 1798145325902
+          },
+          {
+            "kind": "gpu-finish-start",
+            "seq": 3366,
+            "ms": 65263,
+            "at": 1798145325908
+          },
+          {
+            "kind": "gpu-finish-end",
+            "seq": 3367,
+            "ms": 65265,
+            "at": 1798145325910
+          },
+          {
+            "kind": "pixel-scan-start",
+            "seq": 3368,
+            "ms": 65265,
+            "at": 1798145325910
+          },
+          {
+            "kind": "pixel-scan-end",
+            "seq": 3369,
+            "ms": 65265,
+            "at": 1798145325910
+          },
+          {
+            "kind": "camera-set",
+            "seq": 3370,
+            "ms": 65270,
+            "at": 1798145325914
+          },
+          {
+            "kind": "render-wait-start",
+            "seq": 3371,
+            "ms": 65348,
+            "at": 1798145325993
+          },
+          {
+            "kind": "render-wait-end",
+            "seq": 3372,
+            "ms": 65354,
+            "at": 1798145325999
+          },
+          {
+            "kind": "gpu-finish-start",
+            "seq": 3373,
+            "ms": 65361,
+            "at": 1798145326007
+          },
+          {
+            "kind": "gpu-finish-end",
+            "seq": 3374,
+            "ms": 65362,
+            "at": 1798145326007
+          },
+          {
+            "kind": "pixel-scan-start",
+            "seq": 3375,
+            "ms": 65363,
+            "at": 1798145326007
+          },
+          {
+            "kind": "pixel-scan-end",
+            "seq": 3376,
+            "ms": 65363,
+            "at": 1798145326008
+          },
+          {
+            "kind": "camera-set",
+            "seq": 3377,
+            "ms": 65366,
+            "at": 1798145326011
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3378,
+            "ms": 65375,
+            "at": 1798145326024,
+            "id": 890,
+            "key": "3/3/3"
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3379,
+            "ms": 65375,
+            "at": 1798145326024,
+            "id": 891,
+            "key": "3/3/2"
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3380,
+            "ms": 65375,
+            "at": 1798145326024,
+            "id": 892,
+            "key": "3/4/3"
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3381,
+            "ms": 65375,
+            "at": 1798145326024,
+            "id": 893,
+            "key": "3/4/2"
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3382,
+            "ms": 65376,
+            "at": 1798145326024,
+            "id": 894,
+            "key": "3/2/2"
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3383,
+            "ms": 65376,
+            "at": 1798145326025,
+            "id": 895,
+            "key": "3/5/2"
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3385,
+            "ms": 65404,
+            "at": 1798145326053,
+            "id": 896,
+            "bytes": 52544
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3386,
+            "ms": 65404,
+            "at": 1798145326053,
+            "id": 897,
+            "bytes": 103122
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3387,
+            "ms": 65405,
+            "at": 1798145326053,
+            "id": 898,
+            "bytes": 223316
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3388,
+            "ms": 65405,
+            "at": 1798145326053,
+            "id": 899,
+            "bytes": 100771
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3389,
+            "ms": 65405,
+            "at": 1798145326053,
+            "id": 900,
+            "bytes": 175999
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3390,
+            "ms": 65406,
+            "at": 1798145326053,
+            "id": 896,
+            "bytes": 135248
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3391,
+            "ms": 65406,
+            "at": 1798145326053,
+            "id": 890,
+            "bytes": 135248
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3392,
+            "ms": 65407,
+            "at": 1798145326056,
+            "id": 897,
+            "bytes": 264038
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3393,
+            "ms": 65407,
+            "at": 1798145326056,
+            "id": 892,
+            "bytes": 264038
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3394,
+            "ms": 65426,
+            "at": 1798145326072,
+            "id": 898,
+            "bytes": 629953
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3395,
+            "ms": 65427,
+            "at": 1798145326072,
+            "id": 891,
+            "bytes": 629953
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3396,
+            "ms": 65427,
+            "at": 1798145326072,
+            "id": 899,
+            "bytes": 233209
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3397,
+            "ms": 65427,
+            "at": 1798145326072,
+            "id": 895,
+            "bytes": 233209
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3398,
+            "ms": 65428,
+            "at": 1798145326075,
+            "id": 901,
+            "bytes": 1373869
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3399,
+            "ms": 65430,
+            "at": 1798145326075,
+            "id": 900,
+            "bytes": 481136
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3400,
+            "ms": 65430,
+            "at": 1798145326075,
+            "id": 894,
+            "bytes": 481136
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3401,
+            "ms": 65452,
+            "at": 1798145326100,
+            "id": 901,
+            "bytes": 3872986
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3402,
+            "ms": 65454,
+            "at": 1798145326100,
+            "id": 893,
+            "bytes": 3872986
+          },
+          {
+            "kind": "render-wait-start",
+            "seq": 3403,
+            "ms": 65717,
+            "at": 1798145326362
+          },
+          {
+            "kind": "render-wait-end",
+            "seq": 3404,
+            "ms": 65724,
+            "at": 1798145326369
+          },
+          {
+            "kind": "gpu-finish-start",
+            "seq": 3405,
+            "ms": 65748,
+            "at": 1798145326395
+          },
+          {
+            "kind": "gpu-finish-end",
+            "seq": 3406,
+            "ms": 65750,
+            "at": 1798145326395
+          },
+          {
+            "kind": "pixel-scan-start",
+            "seq": 3407,
+            "ms": 65750,
+            "at": 1798145326395
+          },
+          {
+            "kind": "pixel-scan-end",
+            "seq": 3408,
+            "ms": 65750,
+            "at": 1798145326395
+          },
+          {
+            "kind": "camera-set",
+            "seq": 3409,
+            "ms": 65753,
+            "at": 1798145326398
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3410,
+            "ms": 65768,
+            "at": 1798145326417,
+            "id": 902,
+            "key": "4/7/5"
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3411,
+            "ms": 65769,
+            "at": 1798145326418,
+            "id": 903,
+            "key": "4/8/5"
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3412,
+            "ms": 65769,
+            "at": 1798145326418,
+            "id": 904,
+            "key": "4/7/6"
+          },
+          {
+            "kind": "tile-start",
+            "seq": 3413,
+            "ms": 65770,
+            "at": 1798145326419,
+            "id": 905,
+            "key": "4/8/6"
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3414,
+            "ms": 65799,
+            "at": 1798145326452,
+            "id": 906,
+            "bytes": 319137
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3415,
+            "ms": 65800,
+            "at": 1798145326452,
+            "id": 907,
+            "bytes": 68203
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3416,
+            "ms": 65801,
+            "at": 1798145326452,
+            "id": 908,
+            "bytes": 73324
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3417,
+            "ms": 65802,
+            "at": 1798145326452,
+            "id": 907,
+            "bytes": 177316
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3418,
+            "ms": 65803,
+            "at": 1798145326452,
+            "id": 904,
+            "bytes": 177316
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3419,
+            "ms": 65810,
+            "at": 1798145326455,
+            "id": 908,
+            "bytes": 188500
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3420,
+            "ms": 65810,
+            "at": 1798145326455,
+            "id": 905,
+            "bytes": 188500
+          },
+          {
+            "kind": "decode-end",
+            "seq": 3421,
+            "ms": 65810,
+            "at": 1798145326455,
+            "id": 906,
+            "bytes": 904739
+          },
+          {
+            "kind": "tile-end",
+            "seq": 3422,
+            "ms": 65810,
+            "at": 1798145326455,
+            "id": 902,
+            "bytes": 904739
+          },
+          {
+            "kind": "decode-start",
+            "seq": 3423,
+            "ms": 65834,
+            "at": 1798145326479,
+            "id": 909,
+            "bytes": 1683506
+          }
+        ],
+        "latestHeartbeat": {
+          "kind": "heartbeat",
+          "seq": 3384,
+          "ms": 65399,
+          "at": 1798145326051,
+          "renderCount": 3833,
+          "sourceCount": 1257
+        },
+        "routes": {
+          "started": 2,
+          "settled": 2,
+          "failed": 0,
+          "dropped": 0,
+          "pending": []
+        }
+      }
+    }
+  },
+  "liveIndexSha256": "d7d8a721053147500fc2c2354a7763234d0e54a9ee4227203b3a88fa63af2721",
+  "main": "398542a1ad5ee3f26a356b8a3563b8ae944202c8"
+}
