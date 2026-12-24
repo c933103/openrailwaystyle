@@ -64,7 +64,7 @@ test('production and PR retain distinct branch requirements and exact upload tim
  assert.throws(()=>bindRecoveryArtifact({...args,createdNotAfter:iso(2)}));
 });
 
-async function legacyScenario(t,{changedPublication=false,unreviewed=false,identityAware=false}={}){
+async function legacyScenario(t,{changedPublication=false,unreviewed=false,identityAware=false,workflowBlob='ba90cd6ab49c8e034155b1600e49ccbc5e1d93f0'}={}){
  const {probeLiveLegacy}=await import('../scripts/station-pages-runner.mjs');
  const {encodeBundle}=await import('../styles/tile-bundles.mjs');
  const {gzipSync}=await import('node:zlib');
@@ -77,7 +77,7 @@ async function legacyScenario(t,{changedPublication=false,unreviewed=false,ident
  const service={repo,get:async path=>{
   if(path.startsWith('deployments?')){windows++;return [{id:changedPublication&&windows>1?11:10,environment:'github-pages',sha:head}];}
   if(path.startsWith('actions/runs/')){const id=Number(path.split('/').at(-1));return {id,head_sha:head,head_branch:'main',run_attempt:1,path:'.github/workflows/site.yml',event:'push'};}
-  if(path.startsWith('contents/'))return {sha:unreviewed?'f'.repeat(40):'ba90cd6ab49c8e034155b1600e49ccbc5e1d93f0'};
+  if(path.startsWith('contents/'))return {sha:unreviewed?'f'.repeat(40):workflowBlob};
   assert.fail('unexpected API path '+path);
  },paginated:async path=>{
   if(path.startsWith('deployments/')){const id=Number(path.split('/')[1]);return [{log_url:`${origin}/${repo}/actions/runs/${id}/job/${id+100}`}];}
@@ -101,4 +101,11 @@ test('legacy probe refuses a concurrent publication even with exactly unchanged 
 test('unreviewed workflow and already-identity-aware publication do not read or mislabel legacy data',async t=>{
  const a=await legacyScenario(t,{unreviewed:true});await assert.rejects(()=>a.run(),/not explicitly reviewed/);assert.equal(a.getReads(),0);
  const b=await legacyScenario(t,{identityAware:true});const result=await b.run();assert.equal(result.kind,'legacy-readback-not-applicable');assert.equal(b.getReads(),0);
+});
+
+test('exact #667 startup-only legacy workflow still requires complete bound readback',async t=>{
+ const s=await legacyScenario(t,{workflowBlob:'d89d780c7c08e7fa818d4b20f00bc966d1935799'}),out=await s.run();
+ assert.equal(out.kind,'read-only-live-legacy-qualification-not-deployment');assert.equal(out.proof.workflowBlob,'d89d780c7c08e7fa818d4b20f00bc966d1935799');assert.equal(s.getWindows(),2);assert.equal(s.getReads(),5);
+ const changed=await legacyScenario(t,{workflowBlob:'d89d780c7c08e7fa818d4b20f00bc966d1935799',changedPublication:true});
+ await assert.rejects(()=>changed.run(),/Live publication changed/);assert.equal(changed.getReads(),5);
 });

@@ -1,4 +1,47 @@
-import {test,assert,start,style,tick} from './startup-harness.mjs';
+import {JSDOM} from 'jsdom';
+import {test,assert,start,style,tick,html} from './startup-harness.mjs';
+
+test('a silent entry stall shows a warning and a late successful module clears it', () => {
+  const dom = new JSDOM(html, {runScripts:'outside-only'});
+  const {window} = dom, {document} = window;
+  try {
+    const status = document.getElementById('map-status'), loading = status.textContent;
+    let deadline;
+    window.setTimeout = (fn, ms) => { assert.equal(ms, 20000); return deadline = fn; };
+    window.clearTimeout = timer => { assert.equal(timer, deadline); deadline = null; };
+    window.eval(document.getElementById('startup-load-status').textContent);
+    const image = document.createElement('img');
+    document.body.append(image);
+    image.dispatchEvent(new window.Event('error'));
+    assert.equal(status.textContent, loading);
+    deadline();
+    assert.ok(status.classList.contains('error'));
+    assert.match(status.textContent, /reload/);
+    document.body.dataset.appStarted = 'true';
+    window.dispatchEvent(new window.Event('DOMContentLoaded'));
+    assert.equal(deadline, null);
+    assert.equal(status.textContent, loading);
+    assert.equal(status.classList.contains('error'), false);
+  } finally { window.close(); }
+});
+
+test('an explicit entry error is reported immediately and library errors belong to the running app', () => {
+  const dom = new JSDOM(html, {runScripts:'outside-only'});
+  const {window} = dom, {document} = window;
+  try {
+    const status = document.getElementById('map-status');
+    const entry = document.querySelector('script[type="module"]');
+    window.eval(document.getElementById('startup-load-status').textContent);
+    entry.dispatchEvent(new window.Event('error'));
+    assert.ok(status.classList.contains('error'));
+    assert.match(status.textContent, /reload/);
+    document.body.dataset.appStarted = 'true';
+    status.textContent = 'Library status';
+    entry.dispatchEvent(new window.Event('error'));
+    window.dispatchEvent(new window.Event('DOMContentLoaded'));
+    assert.equal(status.textContent, 'Library status');
+  } finally { window.close(); }
+});
 
 const wait = async () => { for(let i=0;i<10;i++) await tick(); };
 const close = async state => {
@@ -13,6 +56,35 @@ const fixture = (requests,{styleBody,imageryBody,styleStatus=200}={}) => async i
     return {ok:true,json:async()=>imageryBody?await imageryBody:{}};
   throw new Error(`Unexpected startup fixture request: ${url}`);
 };
+
+test('terrain worker startup can time out without holding or failing the railway map', async () => {
+  const state = await start({delayLabels:true});
+  const {window, maps} = state;
+  try {
+    const init = Promise.withResolvers();
+    const warnings = [];
+    window.console.warn = (...args) => warnings.push(args);
+    const DemSource = window.mlcontour.DemSource;
+    window.mlcontour.DemSource = class extends DemSource {
+      constructor(options) {
+        super(options);
+        this.manager = {loaded:init.promise};
+      }
+    };
+    state.loadLabels();
+    await wait();
+    assert.equal(maps.length, 1, 'the map opens while terrain initialization is pending');
+    const map = maps[0];
+    assert.ok(maps.protocols['atlas-terrain']);
+    init.reject(new Error('timed out'));
+    await wait();
+    assert.deepEqual(warnings, [['Terrain worker initialization failed:', 'timed out']]);
+    assert.deepEqual(state.errors, []);
+    assert.equal(maps.length, 1);
+    assert.equal(maps[0], map);
+    assert.ok(!window.document.getElementById('map-status').classList.contains('error'));
+  } finally { await close(state); }
+});
 
 test('first-party startup inputs begin before libraries and labels resolve, once per startup',async()=>{
   const requests=[];
@@ -32,6 +104,24 @@ test('first-party startup inputs begin before libraries and labels resolve, once
   }finally{await close(state);}
 });
 
+test('an older browser without AbortSignal.timeout can still open the map and Service', async () => {
+  let service = 0;
+  const state = await start({styleLoaded:true, noAbortTimeout:true, fetcher:async (input, options) => {
+    if (!String(input).endsWith('frequency-manifest.json')) return fixture([])(input);
+    assert.ok(options.signal);
+    service++;
+    return {ok:true,json:async()=>({schema:3,profiles:[]})};
+  }});
+  try {
+    assert.equal(state.window.AbortSignal.timeout, undefined);
+    assert.equal(state.maps.length, 1);
+    state.window.document.querySelector('[data-mode="service"]').click();
+    await wait();
+    assert.equal(service, 1);
+    assert.deepEqual(state.errors, []);
+  } finally {await close(state);}
+});
+
 test('map still waits for the required style body even when libraries are ready',async()=>{
   let release;const body=new Promise(resolve=>{release=resolve;});
   const requests=[],state=await start({fetcher:fixture(requests,{styleBody:body})});
@@ -43,6 +133,154 @@ test('map still waits for the required style body even when libraries are ready'
     assert.equal(state.maps.length,1);
     assert.deepEqual(state.errors,[]);
   }finally{release(structuredClone(style));await close(state);}
+});
+
+for (const delay of ['delayLabels', 'delayLibraries']) {
+  test(`a stalled common startup file releases the UI and cannot mount late (${delay})`, async () => {
+    const startupTimers = new Map();
+    const state = await start({[delay]:true, startupTimers, noAbortTimeout:true});
+    try {
+      assert.equal(state.maps.length, 0);
+      assert.ok(startupTimers.size > 0, 'an outstanding file needs a deadline');
+      for (const expire of [...startupTimers.values()]) expire();
+      await wait();
+      assert.equal(startupTimers.size, 0);
+      const status = state.window.document.getElementById('map-status');
+      assert.equal(status.classList.contains('error'), true);
+      assert.match(status.textContent, /too long.*reload/i);
+      assert.equal(state.errors.length, 1);
+      assert.equal(state.window.document.head.querySelectorAll('script[src]').length, 0);
+      state.loadLabels(); state.loadLibraries();
+      await wait();
+      assert.equal(state.maps.length, 0);
+      assert.equal(state.errors.length, 1);
+      assert.equal(startupTimers.size, 0);
+    } finally { await close(state); }
+  });
+}
+
+test('a fast startup clears the deadlines for every required map file', async () => {
+  const startupTimers = new Map();
+  const state = await start({delayLibraries:true, delayLabels:true, startupTimers});
+  try {
+    assert.ok(startupTimers.size > 0);
+    state.loadLibraries(); state.loadLabels();
+    await wait();
+    assert.equal(state.maps.length, 1);
+    assert.equal(startupTimers.size, 0);
+    assert.deepEqual(state.errors, []);
+  } finally { await close(state); }
+});
+
+test('Service metadata waits for demand, recovers on re-entry and stays shared on redraw',async()=>{
+  let visits=0,release;
+  const state=await start({styleLoaded:true,fetcher:async(input,init)=>{
+    if (!String(input).includes('frequency-manifest.json')) return fixture([])(input,init);
+    visits++;
+    assert.ok(init.signal);
+    if (visits===1) return {ok:false,status:503};
+    return {ok:true,json:()=>new Promise(resolve=>{release=resolve;})};
+  }});
+  const doc=state.window.document;
+  const switchTo=mode=>doc.querySelector('[data-mode="'+mode+'"]').click();
+  try{
+    assert.equal(visits,0);
+    switchTo('speed');
+    assert.equal(visits,0);
+    switchTo('service');await wait();
+    assert.match(doc.getElementById('service-data-status').textContent,/could not be loaded/);
+    switchTo('service');await wait();
+    assert.equal(visits,1,'failure does not loop on settings changes');
+    switchTo('speed');switchTo('service');await wait();
+    assert.match(doc.getElementById('service-data-status').textContent,/is loading/);
+    switchTo('speed');switchTo('service');
+    assert.equal(visits,2,'a pending request is reused');
+    release({schema:3,profiles:['offpeak']});await wait();
+    assert.equal(doc.querySelector('#frequency-period option[value="peak"]').hidden,true);
+    switchTo('speed');switchTo('service');await wait();
+    assert.equal(visits,2,'the successful manifest is shared for the page lifetime');
+    assert.deepEqual(state.errors,[]);
+  }finally{await close(state);}
+});
+
+test('branch and axle overlays share an index, including a recoverable first failure',async()=>{
+  let requests=0;
+  const state=await start({styleLoaded:true,fetcher:async input=>{
+    if(!String(input).endsWith('/data/branch-lines/index.json'))return fixture([])(input);
+    requests++;
+    return requests===1?{ok:false,status:503}:{ok:true,json:async()=>({tiles:[]})};
+  }});
+  try{
+    const read=scheme=>state.maps.protocols[scheme]({url:scheme+'://8/1/1'},new AbortController());
+    await Promise.all(['branchtiles','axlebranch'].map(scheme=>assert.rejects(read(scheme),/503/)));
+    assert.equal(requests,1);
+    for(const scheme of ['axlebranch','branchtiles'])assert.equal((await read(scheme)).data.byteLength,0);
+    assert.equal(requests,2);
+  }finally{await close(state);}
+});
+
+for (const stage of ['headers','body']) test(`a dropped style connection at ${stage} recovers once within the original deadline`,async()=>{
+  const reads=[];
+  const app=await start({fetcher:async(input,options)=>{
+    if (!String(input).includes('world.style.json')) return fixture([])(input);
+    reads.push({url:String(input),...options});
+    if (reads.length===1) {
+      if (stage==='headers') throw new TypeError('Connection interrupted');
+      return {ok:true,json:async()=>{throw new TypeError('Interrupted response stream');}};
+    }
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try{
+    assert.equal(reads.length,2);
+    assert.equal(reads[1].url,reads[0].url);
+    assert.ok(reads[0].signal);
+    assert.equal(reads[1].signal,reads[0].signal);
+    assert.equal(reads[1].cache,'reload');
+    assert.equal(app.maps.length,1);
+    assert.deepEqual(app.errors,[]);
+  }finally{await close(app);}
+});
+
+test('a disconnect while the browser is offline does not trigger another style request', async () => {
+  let reads=0, disconnect;
+  const app=await start({fetcher:async input=>{
+    if (!String(input).includes('world.style.json')) return fixture([])(input);
+    reads++;
+    return new Promise((_,reject)=>{disconnect=reject;});
+  }});
+  try {
+    Object.defineProperty(app.window.navigator, 'onLine', {value:false});
+    disconnect(new TypeError('Offline'));
+    await wait();
+    assert.equal(reads,1);
+    assert.equal(app.maps.length,0);
+    assert.equal(app.errors.length,1);
+    assert.ok(app.window.document.getElementById('map-status').classList.contains('error'));
+    assert.match(app.window.document.getElementById('map-status').textContent,/Check your connection and reload/);
+  } finally { await close(app); }
+});
+
+for(const [problem,attempts,message] of [
+  ['HTTP',1,/HTTP 503/],['invalid JSON',1,/style is invalid/],['missing layers',1,/style is invalid/],
+  ['persistent disconnect',2,/Check your connection and reload/],
+])
+test(`style error stays visible on ${problem} with bounded attempts`,async()=>{
+  let count=0;
+  const app=await start({fetcher:async input=>{
+    if (!String(input).includes('world.style.json'))return fixture([])(input);
+    count++;
+    if(problem==='HTTP')return {ok:false,status:503};
+    if(problem==='invalid JSON')return {ok:true,json:async()=>{throw new SyntaxError('Malformed style');}};
+    if(problem==='missing layers')return {ok:true,json:async()=>({sources:{}})};
+    throw new TypeError('Connection interrupted');
+  }});
+  try{
+    assert.equal(count,attempts);
+    assert.equal(app.maps.length,0);
+    assert.equal(app.errors.length,1);
+    assert.ok(app.window.document.getElementById('map-status').classList.contains('error'));
+    assert.match(app.window.document.getElementById('map-status').textContent,message);
+  }finally{await close(app);}
 });
 
 for(const failure of ['http','json'])test(`early style ${failure} failure reaches the startup error handler while libraries are pending`,async()=>{

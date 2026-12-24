@@ -1,3 +1,5 @@
+import {createFontSlices} from './font-slices.mjs?v=20261224-station-release-identity-2';
+
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the
 // remote glyph source serves only some Unicode ranges, so characters it
@@ -60,67 +62,22 @@ export const worldFontKey = ({family, weight, block}) => `${family}:${weight}:${
 // A slice that loads after its glyphs were released without it calls
 // onLoad(keys) (gathered over `notifyDelay` ms) so the app can drop the
 // cached glyphs drawn without it and redraw.
-export function createWorldFonts({root, fetcher = fetch, FontFace = globalThis.FontFace, fonts = globalThis.document?.fonts, wait = 8000, retryDelay = 60000, indexTimeout = 30000, now = Date.now, onLoad, notifyDelay = 1000} = {}) {
-  const loads = new Map(), failed = new Map(), loaded = new Set(), missed = new Set(), late = new Set();
-  const attempts = new Map();
-  let index, indexRetry = 0, notifyTimer;
-  const backoff = key => { const n = attempts.get(key) ?? 0; attempts.set(key, n + 1); return retryDelay * 2 ** Math.min(n, 4); };
-  const retryLater = delay => {
-    const timer = setTimeout(() => {
-      if (missed.size) available().then(have => { for (const key of missed) if (have.has(key)) load(key); });
-    }, delay + 50);
-    timer.unref?.();
-  };
-  const notify = key => {
-    late.add(key);
-    notifyTimer ??= setTimeout(() => { notifyTimer = undefined; const keys = new Set(late); late.clear(); onLoad?.(keys); }, notifyDelay);
-  };
-  const available = () => {
-    if (!index && now() >= indexRetry) {
-      let timer;
-      const request = Promise.resolve().then(() => fetcher(new URL('index.json', root).href))
-        .then(response => response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`)));
-      index = Promise.race([request, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Index timed out')), indexTimeout); })])
-        .finally(() => clearTimeout(timer))
-        .then(data => {
-          attempts.delete('index');
-          const keys = new Set();
-          for (const [family, weights] of Object.entries(data?.families || {}))
-            for (const [weight, blocks] of Object.entries(weights || {}))
-              if (Array.isArray(blocks)) for (const block of blocks) keys.add(`${family}:${weight}:${block}`);
-          return keys;
-        })
-        .catch(() => { const delay = backoff('index'); index = undefined; indexRetry = now() + delay; retryLater(delay); return new Set(); });
-    }
-    return index || Promise.resolve(new Set());
-  };
-  const load = key => {
-    if (loads.has(key)) return loads.get(key);
-    if (now() < (failed.get(key) ?? 0)) return Promise.resolve(false);
-    const [family, weight, block] = key.split(':'), blockNumber = Number(block);
-    const url = new URL(`${family}-${weight}-${blockNumber.toString(16).padStart(3, '0')}.woff2`, root).href;
-    const face = new FontFace(WORLD_FONT_FAMILIES[family] || family, `url("${url}")`, {unicodeRange: worldFontRange(blockNumber), weight: String(weight)});
-    fonts.add(face);
-    const pending = face.load().then(() => {
-      loaded.add(key); attempts.delete(key);
-      if (missed.delete(key)) notify(key);
-      return true;
-    }, () => {
-      const delay = backoff(key);
-      fonts.delete(face); loads.delete(key); failed.set(key, now() + delay); retryLater(delay);
-      return false;
-    });
-    loads.set(key, pending);
-    return pending;
-  };
-  async function ensure(requests) {
-    if (!requests?.size || !FontFace || !fonts) return;
-    const keys = [...requests].map(worldFontKey);
-    const work = available().then(have => Promise.all(keys.filter(key => have.has(key)).map(load)));
-    let timer;
-    await Promise.race([work, new Promise(resolve => { timer = setTimeout(resolve, wait); })]);
-    clearTimeout(timer);
-    for (const key of keys) if (!loaded.has(key)) missed.add(key);
-  }
-  return {ensure, isLoaded: key => loaded.has(worldFontKey(key))};
+export function createWorldFonts(options) {
+  return createFontSlices(options, {
+    keyFor: worldFontKey,
+    readIndex(data) {
+      if (!data?.families || typeof data.families !== 'object' || Array.isArray(data.families))
+        throw new Error('Invalid world font index');
+      const keys = new Set();
+      for (const [family, weights] of Object.entries(data.families))
+        for (const [weight, blocks] of Object.entries(weights || {}))
+          if (Array.isArray(blocks)) for (const block of blocks) keys.add(`${family}:${weight}:${block}`);
+      return keys;
+    },
+    createFace(FontFace, root, key) {
+      const [family, weight, block] = key.split(':'), blockNumber = Number(block);
+      const url = new URL(`${family}-${weight}-${blockNumber.toString(16).padStart(3, '0')}.woff2`, root).href;
+      return new FontFace(WORLD_FONT_FAMILIES[family] || family, `url("${url}")`, {unicodeRange: worldFontRange(blockNumber), weight});
+    },
+  });
 }
