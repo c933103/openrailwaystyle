@@ -9,6 +9,7 @@ import vtPbf from 'vt-pbf';
 import {createPreviewServer} from './serve.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {encodeBundle} from '../styles/tile-bundles.mjs';
+import {stationTileFixture} from './checks/station-tiles.mjs';
 
 const html=(await readFile('styles/index.html','utf8'));
 const preview=createPreviewServer({root:'styles'});
@@ -33,10 +34,12 @@ const centre=2048;
 const world='Snapshot-only railway station';
 const established='Established fallback station';
 const layer='atlas_station_points';
-const bundle=gzipSync(encodeBundle(new Map([
+const stationTiles=new Map([
   ['4/8/7',bytes(layer,[46101,world,[centre,centre]])],
   ['3/4/3',bytes(layer,[46101,world,[centre/2,2048+centre/2]])],
-])));
+]);
+const bundle=gzipSync(encodeBundle(stationTiles));
+const direct=stationTileFixture(index,stationTiles,manifest);
 const fallbackLayer='standard_railway_text_stations_low';
 const establishedPoint=[46102,established,[centre+768,centre]];
 const fallback=bytes(fallbackLayer,establishedPoint);
@@ -57,8 +60,11 @@ const server=createServer((req,res)=>{
   if(path==='/major-stations.geojson')return write('application/json','{"type":"FeatureCollection","features":[]}');
   if(path.startsWith('/data/station-points/')){
     seen.push(path);
-    if(path.endsWith('/manifest.json'))return write('application/json',JSON.stringify(['incomplete','selected-only'].includes(mode)?{...manifest,complete:false}:manifest));
+    if(path.endsWith('/manifest.json'))return write('application/json',JSON.stringify(['incomplete','selected-only'].includes(mode)?{...manifest,complete:false}:mode==='individual'?direct.manifest:manifest));
     if(path.endsWith('/index.json'))return write('application/json',JSON.stringify(index));
+    if(mode==='individual'&&path.endsWith('/'+direct.indexPath))return write('application/json',direct.indexBytes);
+    const tile=direct.tiles.get(path.slice('/data/station-points/'.length));
+    if(mode==='individual'&&tile)return write('application/gzip',tile);
     if(path.endsWith('/3/4/3.bundle.gz')&&mode==='complete')return write('application/gzip',bundle);
     return res.writeHead(404).end();
   }
@@ -116,10 +122,10 @@ try{
     assert.deepEqual([...searchRequests].sort(),['api.openrailwaymap.org','nominatim.openstreetmap.org']);
     return p.locator('#search-results button').filter({hasText:curated});
   }
-  for(const [state,z] of [['complete',4],['complete',3],['incomplete',4],['broken-bundle',4],['reconnect-sparse',4],['reconnect-dense',4],['selected-only',4]]){
+  for(const [state,z,individual] of [['complete',4],['complete',3],['complete',4,true],['incomplete',4],['broken-bundle',4],['reconnect-sparse',4],['reconnect-dense',4],['selected-only',4]]){
     const reconnect=state.startsWith('reconnect-');
     denseFallback=state==='reconnect-dense';
-    mode=reconnect?'incomplete':state;
+    mode=individual?'individual':reconnect?'incomplete':state;
     curatedUnavailable=reconnect;
     seen.length=0;curatedRequests.length=0;
     const p=await browser.newPage(),failures=[],curatedFinished=[];
@@ -270,8 +276,12 @@ try{
           await p.mouse.click(px,py);
           await p.getByRole('heading',{name,exact:true}).waitFor({timeout:5000});
         }
-        assert.equal(seen.filter(path=>path.endsWith('/index.json')).length,1);
-        assert.equal(seen.filter(path=>path.endsWith('.bundle.gz')).length,1);
+        assert.equal(seen.filter(path=>individual?path.endsWith('/'+direct.indexPath):path.endsWith('/index.json')).length,1);
+        if(individual)assert.equal(seen.filter(path=>path.includes('/digests/')).length,1);
+        if(individual){
+          const expected=[...direct.tiles.keys()].find(name=>name.endsWith('/4/8/7.pbf.gz'));
+          assert.deepEqual(seen.filter(path=>path.endsWith('.gz')),['/data/station-points/'+expected]);
+        }else assert.equal(seen.filter(path=>path.endsWith('.bundle.gz')).length,1);
       }else if(mode==='incomplete'){
         assert.deepEqual(seen,['/data/station-points/manifest.json']);
       }else{
@@ -313,7 +323,7 @@ try{
         const zoomed=await expectRing((1.15+(1.8-1.15)/3)*scale,.38);
         console.log('Canvas reconnect ring:',state,'z4',initial.diameter,'z5',zoomed.diameter);
       }
-      console.log('Canvas world stations:',state,'z'+z,'painted and opened exact node',expectedID,'with names disabled');
+      console.log('Canvas world stations:',individual?'individual':state,'z'+z,'painted and opened exact node',expectedID,'with names disabled');
     }finally{await p.close();}
   }
 } finally{await browser?.close();server.close();await rm(profile,{recursive:true,force:true});}

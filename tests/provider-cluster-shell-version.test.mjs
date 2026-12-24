@@ -2,19 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
-const token='20261224-provider-cluster-identity';
-
-test('provider-cluster identity change has a complete shell generation after current 138 and reserved 139',async()=>{
-  const [app,index,worker,label]=await Promise.all([
-    readFile(new URL('../styles/app.mjs',import.meta.url),'utf8'),
-    readFile(new URL('../styles/index.html',import.meta.url),'utf8'),
-    readFile(new URL('../styles/sw.js',import.meta.url),'utf8'),
-    readFile(new URL('../styles/flat-labels.mjs',import.meta.url),'utf8'),
-  ]);
-  assert.ok((app.match(new RegExp('\\?v='+token,'g'))||[]).length>30);
-  assert.doesNotMatch(app,/20261223-canvas-station-continuity/);
-  assert.match(index,new RegExp('app\\.mjs\\?v='+token));
-  assert.doesNotMatch(index,/20261223-canvas-station-continuity/);
-  assert.match(worker,/CACHE = `\$\{PREFIX\}140`/);
-  assert.match(label,/const providerStationIdentity = /);
+test('provider cluster normalization is bound to the current complete shell generation',async()=>{
+ const [app,index,worker,label]=await Promise.all([
+  'app.mjs','index.html','sw.js','flat-labels.mjs',
+ ].map(path=>readFile(new URL('../styles/'+path,import.meta.url),'utf8')));
+ const match=index.match(/src="app\.mjs\?v=([\w.-]+)"/);
+ assert.ok(match,'versioned app entry');const token=match[1];
+ const versions=[...app.matchAll(/(?:from |import\()['"]\.\/[\w-]+\.mjs\?v=([\w.-]+)/g)];
+ assert.ok(versions.length>30);
+ assert.ok(versions.every(row=>row[1]===token),'no mixed app imports');
+ assert.ok(index.includes('vendor/tile-labels.js?v='+token));
+ assert.match(app,/loadModule\('tile-labels'\)/);
+ assert.match(worker,/'vendor\/tile-labels\.js'/);
+ assert.doesNotMatch(app,/20261223-canvas-station-continuity/);
+ assert.doesNotMatch(index,/20261223-canvas-station-continuity/);
+ const cache=worker.match(/CACHE = `\$\{PREFIX\}(\d+)`/);
+ assert.ok(cache&&Number(cache[1])>=144,'cache generation must retain provider identity after reference decoder shell 143');
+ assert.match(label,/const providerStationIdentity = /);
 });

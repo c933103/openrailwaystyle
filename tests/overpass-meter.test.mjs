@@ -9,7 +9,7 @@ import {join} from 'node:path';
 import {promisify} from 'node:util';
 
 // A local fixture server only: no provider is asked.
-const meter = new URL('../scripts/overpass-meter.mjs', import.meta.url).pathname;
+const meter = new URL('../scripts/overpass-meter.mjs', import.meta.url).href;
 async function serve(t) {
   const server = createServer((request, response) => {
     if (request.url === '/big') { response.end('x'.repeat(100000)); return; }

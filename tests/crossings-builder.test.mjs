@@ -3,6 +3,7 @@ import * as crossingRequest from '../scripts/crossing-request.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {join} from 'node:path';
 import vm from 'node:vm';
 import * as crossings from '../scripts/crossing-data.mjs';
 import * as checkpoint from '../scripts/crossing-checkpoint.mjs';
@@ -58,6 +59,7 @@ async function run(reply, {byteLimit, dynamicClock = false, earlyWake = 0} = {})
     },
   });
   const dependencies = {
+    'node:path': {join},
     'node:fs/promises':Object.fromEntries(['mkdir', 'readFile', 'writeFile', 'rm'].map(name => [name, forbid(name)])),
     'node:zlib':{gzipSync:() => assert.fail('unexpected compression'), gunzipSync:() => assert.fail('unexpected decompression')},
     './crossing-request.mjs': {...crossingRequest, crossingResponseText: (response, usage) => crossingRequest.crossingResponseText(response, usage, byteLimit), crossingRetryDelay: (attempt, header, at) => crossingRequest.crossingRetryDelay(attempt, header, at ?? ClockDate.now())}, './crossing-data.mjs':crossings,

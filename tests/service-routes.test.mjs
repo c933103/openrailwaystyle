@@ -191,3 +191,64 @@ test('service routes: a refresh missing many routes is caught even when their wa
   assert.equal(suspiciousChange(change), true);
   assert.equal(suspiciousChange({routes: {stale: 1, total: 30}, ways: {stale: 0, total: 200}}), false);
 });
+
+test('shared tracks retain all members for proximity, including the interior of long segments', () => {
+  const rel = (id, ids, ref = '1') => ({type: 'relation', id, tags: {route: 'subway', network: 'Metro', ref, name: 'Line ' + ref},
+    members: ids.map(ref => ({type: 'way', ref, role: ''}))});
+  const way = (id, x, lat, length = .01) => ({type: 'way', id, geometry: [{lon: x, lat}, {lon: x + length, lat}]});
+  const t = {routes: new Map(), ways: new Map()};
+  addResult(t, toTable({elements: [
+    rel(1, [10]), rel(2, [10, 11]), rel(3, [12]), rel(4, [13]), rel(5, [10], '2'),
+    way(10, 1, 0), way(11, 3, 0, 1), way(12, 3.5, .09), way(13, 3.5, .20),
+  ]}), 'A');
+  commitStage(t, 'A');
+  const routes = serviceRoutes(t);
+  assert.deepEqual(routes.get('r1').relations, [1, 2, 3]);
+  assert.equal(routes.get('r1'), routes.get('r3'));
+  assert.deepEqual(routes.get('r4').relations, [4]);
+  assert.deepEqual(routes.get('r5').relations, [5]);
+});
+
+test('Service tiles preserve contributor, headway, unmatched, zero and expired data across repeated ways', () => {
+  const tags = {route: 'subway', network: 'Metro', ref: 'ISL', name: 'Island'};
+  const rel = (id, ids) => ({type: 'relation', id, tags, members: ids.map(ref => ({type: 'way', ref, role: ''}))});
+  const way = (id, x) => ({type: 'way', id, geometry: [{lon: x, lat: 22.3}, {lon: x + .01, lat: 22.3}]});
+  const tram = {...rel(3, [16, 17]), tags: {route: 'tram', ref: '5', name: 'Tram'}};
+  const table = {routes: new Map(), ways: new Map()};
+  addResult(table, toTable({elements: [
+    rel(1, [10, 11, 12, 13, 14, 15, 16, 17]), rel(2, [14]), tram, way(10, 2), way(11, 114.2),
+    way(12, 3), way(13, 4), way(14, 5), way(15, 6), way(16, 7), way(17, 8),
+  ]}), 'A');
+  commitStage(table, 'A');
+  const headways = {schema: 1, source: {id: 'mtr-hk', checked: '2026-10-01', review_after_days: 90},
+    routes: [{id: 'island', scope: 'whole_route', match: {ref: 'ISL', network: 'Metro', kind: 'subway'},
+      profiles: {am: {minutes: [2, 3]}}}]};
+  const now = Date.parse('2026-10-02T00:00:00Z'), until = now / 1000 + 86400;
+  const evidence = (properties, profiles = {}) => [{line: 0, edge: 0, relation: 1, record: {properties, profiles}}];
+  const timetables = new Map([
+    [12, evidence({frequency_until: until, frequency_status: 'unmatched'})],
+    [13, evidence({frequency_until: until}, {am: {rate: 0}})],
+    [15, evidence({frequency_until: until - 86401}, {am: {rate: 9}})],
+  ]);
+  const tiles = buildTiles(table, {headways, timetables, now});
+  const read = x => {
+    const key = '12/' + Math.floor((180 + x + .005) / 360 * 4096) + '/';
+    const data = [...tiles].find(([id]) => id.startsWith(key))[1];
+    const layer = new VectorTile(new Pbf(data)).layers[LAYER];
+    return layer.feature(0).properties;
+  };
+  assert.equal(read(2).frequency_status, 'unknown');
+  assert.equal(read(114.2).frequency_am, 20);
+  assert.equal(read(3).frequency_status, 'unmatched');
+  assert.equal(read(4).frequency_am, 0);
+  assert.equal(read(5).segment_relation_ids, '[1,2]');
+  assert.equal(read(5).frequency_status, 'unknown');
+  assert.equal(read(6).frequency_status_am, 'expired');
+  assert.equal(read(7).n, 2);
+  assert.equal(read(8).frequency_offset_am, -2);
+  // An unrelated record on each edge must leave the same groups, offsets
+  // and line geometry at both the overview and detail zooms.
+  const extra = new Map([...table.ways.keys()].map(id => [id,
+    [...(timetables.get(id) || []), {line: 0, edge: 0, relation: 99, record: {}}]]));
+  assert.deepEqual(buildTiles(table, {headways, timetables: extra, now}), tiles);
+});
