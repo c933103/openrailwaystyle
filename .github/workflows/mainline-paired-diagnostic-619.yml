@@ -1,4 +1,4 @@
-name: Mac ARM WebKit WebGL startup isolation
+name: Worldwide WebKit allocator-label and idle-retention contrast
 'on':
   pull_request:
     types:
@@ -15,8 +15,8 @@ concurrency:
 jobs:
   replay:
     if: github.event.pull_request.number == 619 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: macos-15
-    timeout-minutes: 30
+    runs-on: ubuntu-26.04
+    timeout-minutes: 58
     steps:
     - uses: actions/checkout@v4
       with:
@@ -27,7 +27,8 @@ jobs:
         node-version: '26'
         check-latest: true
     - name: Verify Node 26 security baseline
-      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+");
+        console.log(process.version)'
     - run: npm ci --ignore-scripts --no-audit --no-fund
     - name: Restore immutable already accepted fixture only
       env:
@@ -44,7 +45,8 @@ jobs:
 
         node scripts/verify-mainline-snapshot.mjs mainline-output --require-browser-acceptance
 
-        node -e ''const m=require("./mainline-output/manifest.json"); if(m.generation!=="b0bbe9ea2e5243c366465d72" || m.inputSha256!=="4853ccb43254eab90a5d66988222aa9a980c61f20f0ddcbea74726e34b35b7ee" || m.rendererAcceptance.sha256!=="1d18e3b47480cfa93007ea6257c15c2dd411cd70a30a28c7ef1a3f908da84998") throw Error("Fixture provenance changed")''
+        node -e ''const m=require("./mainline-output/manifest.json"); if(m.generation!=="b0bbe9ea2e5243c366465d72" || m.inputSha256!=="4853ccb43254eab90a5d66988222aa9a980c61f20f0ddcbea74726e34b35b7ee" ||
+        m.rendererAcceptance.sha256!=="1d18e3b47480cfa93007ea6257c15c2dd411cd70a30a28c7ef1a3f908da84998") throw Error("Fixture provenance changed")''
 
         npm run build
 
@@ -53,96 +55,133 @@ jobs:
         cp -r mainline-output/. styles/data/mainline-reference/
 
         '
-    - name: Verify real macOS arm64 Playwright browser bootstrap
+    - name: Bound and verify Chromium and WebKit bootstrap independently of fixture replay
       shell: bash
       timeout-minutes: 16
-      run: 'set -euo pipefail
-
-        test "$(uname -s)" = Darwin
-
-        test "$(uname -m)" = arm64
-
-        mkdir -p browser-review/diagnostic-paired
-
-        receipt=browser-review/diagnostic-paired/bootstrap.log
-
-        exec > >(tee -a "$receipt") 2>&1
-
-        sw_vers
-
-        uname -m
-
-        node --version
-
-        npx playwright --version
-
-        # Install the exact locked Playwright engines, not Safari or a different browser.
-
-        npx playwright install chromium webkit
-
-        node --input-type=module -e ''import {webkit,chromium} from "playwright";for(const engine of [webkit,chromium]){const b=await engine.launch({headless:true,...(engine===chromium?{args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--enable-webgl","--ignore-gpu-blocklist"]}:{})});try{const p=await b.newPage();await p.setContent("<p>webkit-bootstrap</p>");const result=await p.evaluate(()=>({text:document.querySelector("p").textContent,userAgent:navigator.userAgent,webgl2:!!document.createElement("canvas").getContext("webgl2")}));if(result.text!=="webkit-bootstrap")throw Error(JSON.stringify(result));console.log(engine.name(),b.version(),JSON.stringify(result))}finally{await b.close()}}''
-
-        echo BOOTSTRAP_OK
-
-        '
-    - name: Test unwrapped browser primitive draw and read on the same host
+      run: "set -euo pipefail\n. /etc/os-release\ntest \"$VERSION_ID\" = 26.04\nmkdir -p browser-review/diagnostic-paired\nreceipt=browser-review/diagnostic-paired/bootstrap.log\nexec > >(tee -a \"$receipt\"\
+        ) 2>&1\necho \"Runner release $VERSION_ID\"\nnode --version\nnpx playwright --version\n# Browser bits and OS dependency transport are separate. Do not\n# reinterpret a canceled package download\
+        \ as a renderer failure.\ntimeout --kill-after=15s 180s npx playwright install chromium webkit\nsmoke() {\n  timeout --kill-after=5s 30s node --input-type=module -e 'import {webkit} from \"playwright\"\
+        ;const b=await webkit.launch();try {const p=await b.newPage(); await p.setContent(\"<p>webkit-bootstrap</p>\"); if(await p.locator(\"p\").textContent()!==\"webkit-bootstrap\")throw Error(\"smoke\"\
+        ); console.log(\"WebKit version\",b.version());}finally{await b.close()}'\n}\nchromium_smoke() {\n  timeout --kill-after=5s 30s node --input-type=module -e 'import {chromium} from \"playwright\"\
+        ;const b=await chromium.launch({args:[\"--no-sandbox\"]});try {const p=await b.newPage();await p.setContent(\"<p>chromium-bootstrap</p>\");if(await p.locator(\"p\").textContent()!==\"chromium-bootstrap\"\
+        )throw Error(\"smoke\")}finally{await b.close()}'\n}\nif ! smoke || ! chromium_smoke; then\n  # The previously canceled job spent its whole time fetching\n  # packages from azure.archive.ubuntu.com\
+        \ through this mirrorlist.\n  # Use the standard official Ubuntu archive on the same release,\n  # with normal apt signature validation. Hosted runner only.\n  mirrors=/etc/apt/apt-mirrors.txt\n\
+        \  test -f \"$mirrors\"\n  grep -q 'azure.archive.ubuntu.com/ubuntu' \"$mirrors\"\n  mirror_backup=\"$RUNNER_TEMP/atlas-619-apt-mirrors.original\"\n  cp \"$mirrors\" \"$mirror_backup\"\n  restore_mirror()\
+        \ { sudo cp \"$mirror_backup\" \"$mirrors\"; }\n  trap restore_mirror EXIT\n  printf '%s\\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee \"$mirrors\" >/dev/null\n  echo 'Using official Ubuntu\
+        \ upstream archive for bounded dependency install'\n  timeout --kill-after=20s 600s npx playwright install-deps chromium webkit\n  smoke\n  chromium_smoke\nfi\ndpkg-query -W -f='${Package}\\t${Version}\\\
+        n' | sort > browser-review/diagnostic-paired/installed-packages.tsv\necho 'BOOTSTRAP_OK'\n"
+    - name: Full Safari lifecycle with exact allocator family and idle plateau
       shell: bash
-      run: |
-        set -euo pipefail
-        mkdir -p browser-review/diagnostic-paired
-        system_profiler SPDisplaysDataType > browser-review/diagnostic-paired/graphics-host.txt 2>&1 || true
-        cat > gpu-direct.mjs <<'JS'
-        import {webkit,chromium} from 'playwright';
-        import {writeFile} from 'node:fs/promises';
-        const rows=[];
-        const resultPath='browser-review/diagnostic-paired/direct-gpu-controls.json';
-        for(const engine of [webkit,chromium])for(const headless of [true,false])for(const kind of ['webgl','webgl2']){
-          const row={engine:engine.name(),headless,kind};let browser;
-          try {
-            browser=await engine.launch({headless,...(engine===chromium?{args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']}:{})});
-            row.version=browser.version();
-            const page=await browser.newPage({viewport:{width:390,height:450}});
-            await page.setContent('<canvas width="390" height="450"></canvas>');
-            row.result=await page.evaluate(async kind=>{
-              const canvas=document.querySelector('canvas'),events=[];
-              for(const type of ['webglcontextlost','webglcontextcreationerror','webglcontextrestored'])canvas.addEventListener(type,e=>events.push({type,at:performance.now(),status:e.statusMessage??null}));
-              const gl=canvas.getContext(kind,{preserveDrawingBuffer:false,antialias:false});
-              if(!gl)return {created:false,events};
-              const reads=[];
-              for(let i=0;i<8;i++){
-                const p=new Uint8Array(4);
-                gl.clearColor(.25,.5,.75,1);gl.clear(gl.COLOR_BUFFER_BIT);
-                gl.readPixels(1,1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);
-                reads.push({pixel:Array.from(p),error:gl.getError(),lost:gl.isContextLost()});
-                await new Promise(r=>setTimeout(r,100));
-              }
-              return {created:true,reads,events,attributes:gl.getContextAttributes(),pixelsExact:reads.every(r=>r.pixel.every((v,i)=>Math.abs(v-[64,128,191,255][i])<=1)&&!r.lost&&!r.error)};
-            },kind);
-          }catch(e){row.error=String(e.message).slice(0,1000)}
-          finally{if(browser)await browser.close().catch(()=>{});rows.push(row);await writeFile(resultPath,JSON.stringify({scope:'unwrapped Playwright controls only, no product acceptance',rows},null,2)+'\n');console.log(JSON.stringify(row))}
-        }
-        if(rows.length!==8)throw Error('incomplete direct control matrix');
-        JS
-        node --check gpu-direct.mjs
-        node gpu-direct.mjs > browser-review/diagnostic-paired/direct-gpu.log 2>&1
-        rm -f gpu-direct.mjs
-    - name: Isolate macOS WebGL context loss before actual route acceptance
-      shell: bash
-      run: "set -euo pipefail\nmkdir -p browser-review/diagnostic-paired\nnode scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &\nserver_pid=$!\ntrap 'kill \"$server_pid\" 2>/dev/null || true; rm -f gpu-startup.mjs browser-review/mainline-failure.json' EXIT\nfor i in $(seq 1 20); do\n  if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi\n  sleep 1\ndone\ncurl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null\ntest \"$(git hash-object scripts/check-mainline-reference-browser.mjs)\" = 01fed9a9878a00dc2764dc7f5b103d48958645b0\ntest \"$(git hash-object styles/reference-decode.mjs)\" = 32dcfe140aa143c4c5df9f06c941c7693fc673c5\ntest \"$(git hash-object styles/reference-decode-worker.mjs)\" = 33d4fbdb53c3283e307aae33de1b2d14e2c00a96\ntest \"$(git hash-object styles/reference-decode-pool.mjs)\" = a4cd1a0445ffc00cac4115c3b51b2166d83e684b\ncat > gpu-startup.mjs <<'JS'\nimport {launchBrowser} from './scripts/browser.mjs';\nimport {BROWSER_LIBRARIES} from './scripts/browser-libraries.mjs';\nimport {createHash} from 'node:crypto';\nimport assert from 'node:assert/strict';\nimport {mkdir,writeFile} from 'node:fs/promises';\nconst base='http://127.0.0.1:4173/';\n\
-        const lib=BROWSER_LIBRARIES.find(x=>x.package==='maplibre-gl'&&x.target.endsWith('.js'));\nconst url=new URL(lib.target,base).href;\nconst bytes=Buffer.from(await (await fetch(url)).arrayBuffer());\nassert.equal(createHash('sha256').update(bytes).digest('hex'),lib.sha256);\nconst out='browser-review/diagnostic-paired';await mkdir(out,{recursive:true});\nconst rows=[];\nconst save=()=>writeFile(out+'/mac-startup-controls.json',JSON.stringify({scope:'isolated local startup only; original actual renderer acceptance remains unchanged',vendor:lib.sha256,rows},null,2)+'\\n');\nasync function scenario(mode,kind,preserve){\n const row={mode,kind,preserve};let browser,page;\n try{\n  browser=await launchBrowser({engine:'webkit',headless:mode==='headless'});row.version=browser.version();\n  page=await browser.newPage({viewport:{width:390,height:450}});row.events=[];\n  const log=(kind,message)=>{if(row.events.length<40)row.events.push({kind,message:String(message).slice(0,500)})};\n  page.on('console',m=>log('console-'+m.type(),m.text()));page.on('pageerror',e=>log('pageerror',e.message));\n  page.on('requestfailed',r=>log('requestfailed',r.url()+' '+(r.failure()?.errorText??'')));\n \
-        \ await page.addInitScript(()=>{\n    window.probe={contexts:[],events:[]};window.referenceBlobs=new Map();\n    const oldURL=URL.createObjectURL.bind(URL);URL.createObjectURL=blob=>{const url=oldURL(blob);referenceBlobs.set(url,blob);return url};\n    const old=HTMLCanvasElement.prototype.getContext, seen=new WeakSet();\n    HTMLCanvasElement.prototype.getContext=function(type,opts){\n      const v=old.call(this,type,opts);\n      if(/webgl/i.test(type)&&!seen.has(this)){\n        seen.add(this);const record={type,width:this.width,height:this.height,at:performance.now(),options:opts??null,created:!!v,attributes:v?.getContextAttributes?.()??null};\n        if(v){const ext=v.getExtension('WEBGL_debug_renderer_info');record.vendor=ext?v.getParameter(ext.UNMASKED_VENDOR_WEBGL):v.getParameter(v.VENDOR);record.renderer=ext?v.getParameter(ext.UNMASKED_RENDERER_WEBGL):v.getParameter(v.RENDERER)}\n        probe.contexts.push(record);\n        for(const e of ['webglcontextlost','webglcontextrestored','webglcontextcreationerror'])this.addEventListener(e,event=>probe.events.push({type:e,at:performance.now(),status:event.statusMessage??null}));\n      }\n      return v;\n    };\n  });\n\
-        \  await page.context().route('blob:'+new URL(base).origin+'/**',async route=>{\n    const body=await page.evaluate(url=>referenceBlobs.get(url)?.text()??null,route.request().url());\n    assert.notEqual(body,null,'unrecorded Blob worker');await route.fulfill({body,contentType:'text/javascript'});\n  });\n  await page.route(base+'gpu-startup.html',r=>r.fulfill({contentType:'text/html',body:'<html><body style=\"margin:0\"><div id=\"map\" style=\"width:390px;height:450px\"></div></body></html>'}));\n  await page.goto(base+'gpu-startup.html');\n  if(kind==='bare'){\n   row.result=await page.evaluate(async preserve=>{\n     const c=document.createElement('canvas');c.width=390;c.height=450;document.body.append(c);\n     const gl=c.getContext('webgl2',{preserveDrawingBuffer:preserve,antialias:false});if(!gl)return {created:false};\n     const reads=[];\n     for(let i=0;i<8;i++){\n      const pixel=new Uint8Array(4);gl.clearColor(0.25,0.5,0.75,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.readPixels(1,1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);\n      reads.push({pixel:Array.from(pixel),error:gl.getError(),lost:gl.isContextLost()});\n      await new Promise(r=>setTimeout(r,100));\n     }\n     return\
-        \ {created:true,reads,pixelsExact:reads.every(r=>r.pixel.every((v,i)=>Math.abs(v-[64,128,191,255][i])<=1)&&!r.error&&!r.lost)};\n   },preserve);\n  }else{\n   await page.addScriptTag({url});\n   row.setup=await page.evaluate(preserve=>{\n    window.renderCounts={loads:0,renders:0,errors:[],pixels:[]};\n    window.testMap=new maplibregl.Map({container:'map',minZoom:-2,maxZoom:9,center:[139.75,35.68],zoom:6,fadeDuration:0,canvasContextAttributes:{preserveDrawingBuffer:preserve},style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#4080bf'}}]}});\n    testMap.on('load',()=>renderCounts.loads++);\n    testMap.on('error',e=>renderCounts.errors.push(String(e.error?.message??e)));\n    testMap.on('render',()=>{\n     renderCounts.renders++;const c=testMap.getCanvas(),gl=c.getContext('webgl2');if(gl&&renderCounts.pixels.length<8){\n       const pixel=new Uint8Array(4);gl.readPixels(1,1,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);\n       renderCounts.pixels.push({pixel:Array.from(pixel),error:gl.getError(),lost:gl.isContextLost()});\n     }\n    });\n    return {version:maplibregl.version,workerCount:maplibregl.getWorkerCount()};\n   },preserve);\n   try{await\
-        \ page.waitForFunction(()=>testMap.isStyleLoaded()&&renderCounts.loads>0&&renderCounts.renders>0,null,{timeout:8000});row.styleLoaded=true;}catch(e){row.styleLoaded=false;row.waitError=e.message}\n   row.result=await page.evaluate(()=>({loaded:testMap.isStyleLoaded(),...renderCounts}));\n  }\n  row.witness=await page.evaluate(()=>probe);\n  row.screenshot=out+'/'+mode+'-'+kind+'-'+preserve+'.png';\n  await page.screenshot({path:row.screenshot,timeout:5000}).catch(e=>{row.screenshotError=e.message});\n }catch(e){row.error=String(e.message).slice(0,1500);if(page)try{row.witness=await page.evaluate(()=>probe)}catch{}}\n finally{if(browser)try{await browser.close()}catch(e){row.closeError=e.message}rows.push(row);await save();console.log('MAC_STARTUP_RESULT',JSON.stringify(row));}\n}\nfor(const mode of ['headless','headed'])for(const kind of ['bare','maplibre'])for(const preserve of [false,true])await scenario(mode,kind,preserve);\nassert.equal(rows.length,8);\nJS\nnode --check gpu-startup.mjs\nnode gpu-startup.mjs > browser-review/diagnostic-paired/mac-startup.log 2>&1\nprintf '%s\\n' '{\"profile\":\"safari\",\"projection\":\"globe\",\"name\":\"Sparse Australia–Kalgoorlie\",\"zoom\"\
-        :7}' > browser-review/mainline-failure.json\nrc=0\nATLAS_MAINLINE_PEER_WITNESS=0 node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay=cold > browser-review/diagnostic-paired/actual-cold.log 2>&1 || rc=$?\nprintf '%s\\n' \"$rc\" > browser-review/diagnostic-paired/actual-exit.txt\nif test -d browser-review/diagnostic-replay/cold; then mv browser-review/diagnostic-replay/cold browser-review/diagnostic-paired/actual-cold; fi\n"
+      run: "set -euo pipefail\ntest -f styles/data/mainline-reference/manifest.json\nmkdir -p browser-review/diagnostic-paired\nprintf '%s\\n' '{\"profile\":\"safari\",\"projection\":\"globe\",\"name\"\
+        :\"Sparse Australia\u2013Kalgoorlie\",\"zoom\":7}' > browser-review/mainline-failure.json\ncp browser-review/mainline-failure.json browser-review/diagnostic-paired/full-safari-selector.json\ncat\
+        \ > \"$RUNNER_TEMP/generate-lifecycle.py\" <<'PY'\n\"\"\"Temporary diagnostic: keep every original browser check and compare precursor lifecycles.\"\"\"\nimport hashlib,os,sys,subprocess\nfrom pathlib\
+        \ import Path\ndef blob(data):return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\\0'+data).hexdigest()\ndef render(data):\n    assert blob(data)=='01fed9a9878a00dc2764dc7f5b103d48958645b0'\n\
+        \    s=data.decode()\n    def once(old,new):\n        nonlocal s\n        assert s.count(old)==1,old\n        s=s.replace(old,new,1)\n    once(\"const reportDir=replay?\",'''const predecessors=process.env.ATLAS_PREDECESSOR_DIAGNOSTIC==='1';\n\
+        assert.ok(!predecessors||replay?.mode==='prefix'&&replay.profile.name==='safari','Predecessor test must remain the local Safari prefix diagnostic');\nconst diagnosticProfiles=replay?(predecessors?allProfiles.slice(0,allProfiles.indexOf(replay.profile)+1):[replay.profile]):allProfiles;\n\
+        const expectedDiagnosticCount=replay?replay.expectedCaseCount+(predecessors?(diagnosticProfiles.length-1)*referenceCases(controls).length:0):null;\nconst reportDir=replay?''')\n    once('expectedCaseCount:replay.expectedCaseCount','expectedCaseCount:expectedDiagnosticCount,predecessors,profiles:diagnosticProfiles.map(p=>p.name)')\n\
+        \    once('for(const profile of replay?[replay.profile]:allProfiles){','''for(const profile of diagnosticProfiles){\n console.log('DIAGNOSTIC_PROFILE_BEFORE_LAUNCH',JSON.stringify({profile:profile.name,at:new\
+        \ Date().toISOString(),nodePid:process.pid,memory:process.memoryUsage()}));''')\n    once('const browser=await launchBrowser({engine:profile.engine});','''const browser=await launchBrowser({engine:profile.engine});\n\
+        \ console.log('DIAGNOSTIC_PROFILE_LAUNCHED',JSON.stringify({profile:profile.name,at:new Date().toISOString(),nodePid:process.pid,memory:process.memoryUsage()}));''')\n    once('of replay?replay.cases:referenceCases(controls)){','of\
+        \ replay&&profile===replay.profile?replay.cases:referenceCases(controls)){')\n    once('}finally{closing=true;await closeBrowser(page.context(),browser,{primaryError})}', '''}finally{\n  closing=true;\n\
+        \  console.log('DIAGNOSTIC_PROFILE_BEFORE_CLOSE',JSON.stringify({profile:profile.name,at:new Date().toISOString(),nodePid:process.pid,memory:process.memoryUsage()}));\n  // A diagnostic-only idle\
+        \ plateau after the unchanged selected checks.\n  // Do not retry or reclassify a failed check during this observation.\n  if(profile.name==='safari'){\n   console.log('DIAGNOSTIC_IDLE_PLATEAU_BEGIN',JSON.stringify({profile:profile.name,at:new\
+        \ Date().toISOString(),failed:!!primaryError}));\n   await new Promise(resolve=>setTimeout(resolve,30000));\n   console.log('DIAGNOSTIC_IDLE_PLATEAU_END',JSON.stringify({profile:profile.name,at:new\
+        \ Date().toISOString(),failed:!!primaryError}));\n  }\n  await closeBrowser(page.context(),browser,{primaryError});\n  console.log('DIAGNOSTIC_PROFILE_AFTER_CLOSE',JSON.stringify({profile:profile.name,at:new\
+        \ Date().toISOString(),nodePid:process.pid,memory:process.memoryUsage()}));\n }''')\n    once(\"assert.equal(samples.length,replay.expectedCaseCount,'Every selected diagnostic case must execute');\"\
+        ,\n         \"assert.equal(samples.length,expectedDiagnosticCount,'Every selected diagnostic case must execute');\\n assert.deepEqual(profiles.map(p=>p.name),diagnosticProfiles.map(p=>p.name),'all\
+        \ selected profile lifecycles must complete');\")\n    once('generation:manifest.generation,mode:replay.mode,failure:replay.failure,samples,profiles','generation:manifest.generation,mode:replay.mode,predecessors,expectedDiagnosticCount,failure:replay.failure,samples,profiles')\n\
+        \    once('   await evaluate(page,({center,zoom,projection,expected})=>{\\n    testMap.setProjection({type:projection});testMap.jumpTo({center,zoom});','''   console.log('MAINLINE_CAMERA_EVAL_BEGIN',JSON.stringify({...checkpoint,at:new\
+        \ Date().toISOString()}));\n await evaluate(page,({center,zoom,projection,expected})=>{\n  mainlinePageWitness.mark('camera-entry');\n  mainlinePageWitness.mark('camera-projection-start');\n  testMap.setProjection({type:projection});\n\
+        \  mainlinePageWitness.mark('camera-projection-end');\n  mainlinePageWitness.mark('camera-jump-start');\n  testMap.jumpTo({center,zoom});\n  mainlinePageWitness.mark('camera-jump-end');''')\n  \
+        \  once(\"    for(const layer of referenceLayers)testMap.setFilter(layer.id,['all',layer.filter,['in',['get','id'],['literal',expected]]]);\",'''    for(const layer of referenceLayers){\n   mainlinePageWitness.mark('camera-filter-start');\n\
+        \   testMap.setFilter(layer.id,['all',layer.filter,['in',['get','id'],['literal',expected]]]);\n   mainlinePageWitness.mark('camera-filter-end');\n  }''')\n    once(\"   },{center:c.center,zoom,projection,expected});\"\
+        ,\"   },{center:c.center,zoom,projection,expected});\\n   console.log('MAINLINE_CAMERA_EVAL_END',JSON.stringify({...checkpoint,at:new Date().toISOString()}));\")\n    return s\nif __name__=='__main__':\n\
+        \    name='scripts/check-mainline-reference-browser.mjs'\n    data=subprocess.check_output(['git','show','HEAD:'+name])\n    Path(name).write_text(render(data))\n    witness='scripts/mainline-runner-witness.mjs'\n\
+        \    raw=subprocess.check_output(['git','show','HEAD:'+witness])\n    assert blob(raw)=='3da9064c39f31f0a19da85981c9328029154c25f'\n    text=raw.decode(); marker=\"'camera-set','render-wait-start'\"\
+        \n    assert text.count(marker)==1\n    text=text.replace(marker,\"'camera-entry','camera-projection-start','camera-projection-end','camera-jump-start','camera-jump-end','camera-filter-start','camera-filter-end','camera-set','render-wait-start'\"\
+        ,1)\n    Path(witness).write_text(text)\nPY\ncat > \"$RUNNER_TEMP/atlas-619-process-witness.py\" <<'PY'\n\"\"\"Disposable Linux runner, observe only the launched diagnostic process tree.\"\"\"\n\
+        import collections,hashlib,json,os,re,signal,subprocess,sys,time\nfrom pathlib import Path\nHZ=os.sysconf('SC_CLK_TCK')\nMAPPING_THRESHOLDS=(600*1024,1500*1024,3000*1024,6000*1024,9000*1024)\nmapping_seen={}\n\
+        MAPPING_PERIOD_S=15\nMAPPING_LIMIT=48\nHEADER=re.compile(r'^([0-9a-f]+)-([0-9a-f]+) ([rwxps-]{4}) [0-9a-f]+ [0-9a-f]+:[0-9a-f]+ +[0-9]+(?: +(.*))?$')\nFIELDS=('Size','Rss','Pss','Anonymous','Private_Dirty','Private_Clean','Shared_Dirty','Shared_Clean','AnonHugePages','Swap')\n\
+        def classify(path):\n    if not path:return 'unnamed-anonymous'\n    if path.startswith('[anon:') or path.startswith('[anon_shmem:'):\n        low=path.lower()\n        for token in ('gigacage','bmalloc','javascriptcore','jsc','webassembly','webkit','malloc','heap','stack','jit'):\n\
+        \            if token in low:return 'labeled-anon:'+token\n        return 'other-labeled-anonymous'\n    if path in ('[heap]','[stack]','[vdso]','[vvar]','[vsyscall]'):return path\n    low=path.lower()\n\
+        \    if 'memfd:' in low:return 'memfd'\n    if path.startswith('/dev/dri/'):return 'graphics-device'\n    if path.startswith('/dev/shm/'):return 'shared-memory'\n    if '.so' in low:return 'shared-library'\n\
+        \    if path.startswith('['):return 'other-kernel'\n    return 'other-file'\n# The old broad \"malloc\" group intentionally conflates several labels.\n# Only established, exact allocator labels\
+        \ are disclosed; unknown names,\n# raw paths and addresses are never included in the serialized evidence.\ndef allocator_tag(path,coarse):\n    if coarse!='labeled-anon:malloc':return None\n   \
+        \ if not path or not path.startswith('[anon:') or not path.endswith(']'):\n        return 'unknown-malloc-label'\n    v=path[6:-1].strip().casefold()\n    return {'glibc: malloc':'glibc-mmap-or-fallback',\n\
+        \            'glibc: malloc arena':'glibc-thread-arena',\n            'glibc: loader malloc':'glibc-loader',\n            'malloc':'generic-malloc'}.get(v,'unknown-malloc-label')\n\ndef mapping_reason(state,rss,now):\n\
+        \    if state['count']>=MAPPING_LIMIT:return None\n    crossed=[level for level in MAPPING_THRESHOLDS if rss>=level and level not in state['crossed']]\n    previous=state.get('last_rss')\n    periodic=(rss>=MAPPING_THRESHOLDS[0]\
+        \ or (previous is not None and previous>=MAPPING_THRESHOLDS[0])) and now-state.get('last',now)>=MAPPING_PERIOD_S\n    decrease=previous is not None and previous>=MAPPING_THRESHOLDS[0] and rss<=previous*0.5\n\
+        \    if not (crossed or periodic or decrease):return None\n    state['crossed'].update(crossed);state['last']=now;state['last_rss']=rss;state['count']+=1\n    return {'crossedKiB':crossed,'periodic':periodic,'largeDecrease':decrease,'sampleOrdinal':state['count']}\n\
+        \ndef summarize_smaps(raw):\n    aggregate=collections.defaultdict(lambda:collections.Counter());alloc=collections.defaultdict(lambda:collections.Counter());maps=[];cur=None\n    def finish():\n\
+        \        if not cur:return\n        key=(cur['kind'],cur['perms'])\n        a=aggregate[key];a['maps']+=1\n        for k,v in cur['metrics'].items():a[k]+=v\n        tag=cur.get('allocatorTag')\n\
+        \        if tag:\n            b=alloc[(tag,cur['perms'])];b['maps']+=1\n            for k,v in cur['metrics'].items():b[k]+=v\n        maps.append(cur)\n    for line in raw.splitlines():\n     \
+        \   m=HEADER.match(line)\n        if m:\n            finish()\n            # Never store raw address ranges or filenames; within-process\n            # opaque region ID lets subsequent samples detect\
+        \ retention.\n            begin,end,perms,path=m.groups();kind=classify(path)\n            rid=hashlib.sha256((begin+'/'+end+'/'+kind).encode()).hexdigest()[:16]\n            cur={'region':rid,'kind':kind,'perms':perms,'metrics':{}}\n\
+        \            tag=allocator_tag(path,kind)\n            if tag:cur['allocatorTag']=tag\n            continue\n        if cur:\n            k,sep,v=line.partition(':')\n            parts=v.strip().split()\n\
+        \            if k in FIELDS and len(parts)==2 and parts[0].isdigit() and parts[1]=='kB':cur['metrics'][k]=int(parts[0])\n    finish()\n    if not maps or not any('Rss' in x['metrics'] for x in maps):raise\
+        \ ValueError('missing smaps metrics')\n    return {'mappingCount':len(maps),'groups':[{'kind':k,'perms':p,**dict(v)} for (k,p),v in sorted(aggregate.items())],\n             'allocatorGroups':[{'tag':tag,'perms':perms,**dict(v)}\
+        \ for (tag,perms),v in sorted(alloc.items())],\n             'largestByRss':sorted(maps,key=lambda x:x['metrics'].get('Rss',0),reverse=True)[:16]}\ndef mapping_sample(p,pid,start,rss):\n    key=(pid,start);state=mapping_seen.setdefault(key,{'crossed':set(),'count':0})\n\
+        \    reason=mapping_reason(state,rss,time.monotonic())\n    if reason is None:return None\n    # procfs metadata only. Same launched browser descendant; no\n    # memory contents, no ptrace, no\
+        \ credentials, no elevated access.\n    def alarm(_sig,_frame):raise TimeoutError('bounded smaps metadata snapshot')\n    prior=signal.signal(signal.SIGALRM,alarm);signal.alarm(3)\n    try:\n  \
+        \      with (p/'smaps').open('r',errors='replace') as f:raw=f.read(16*1024*1024+1)\n        if len(raw)>16*1024*1024:raise ValueError('smaps size limit')\n        after=stat(p/'stat')\n        if\
+        \ not after or after['id']!=pid or after['start_ticks']!=start:raise ValueError('process identity changed during smaps')\n        return {**reason,'observedRssKiB':rss,'mappingSummary':summarize_smaps(raw)}\n\
+        \    except (OSError,TimeoutError,ValueError) as e:\n        return {**reason,'observedRssKiB':rss,'unavailable':type(e).__name__}\n    finally:\n        signal.alarm(0);signal.signal(signal.SIGALRM,prior)\n\
+        def selftest_smaps():\n    raw='1000-2000 rw-p 00000000 00:00 0 [anon:JSC-heap]\\nSize: 4 kB\\nRss: 3 kB\\nAnonymous: 3 kB\\n2000-3000 rw-p 00000000 00:00 0\\nSize: 4 kB\\nRss: 2 kB\\nAnonymous:\
+        \ 2 kB\\n3000-4000 r--p 00000000 00:00 0 /private/sensitive-path.so\\nSize: 4 kB\\nRss: 1 kB\\n'\n    q=summarize_smaps(raw);assert q['mappingCount']==3 and sum(g.get('Rss',0) for g in q['groups'])==6\n\
+        \    assert q['largestByRss'][0]['kind']=='labeled-anon:jsc' and 'sensitive-path' not in json.dumps(q)\n    assert len({x['region'] for x in q['largestByRss']})==3\n    assert classify('/dev/dri/renderD128')=='graphics-device'\
+        \ and classify('/dev/shm/example')=='shared-memory'\n    labels=[' glibc: malloc',' glibc: malloc arena',' glibc: loader malloc','malloc','secret-unknown-malloc-label']\n    fixture=''.join(f'{(i+1)*4096:x}-{(i+2)*4096:x}\
+        \ rw-p 00000000 00:00 0 [anon:{label}]\\nSize: 4 kB\\nRss: {i+1} kB\\nPrivate_Dirty: {i+1} kB\\n' for i,label in enumerate(labels))\n    q=summarize_smaps(fixture)\n    assert q['mappingCount']==5\
+        \ and len(q['allocatorGroups'])==5\n    totals={x['tag']:x['Rss'] for x in q['allocatorGroups']}\n    assert totals=={'glibc-mmap-or-fallback':1,'glibc-thread-arena':2,'glibc-loader':3,'generic-malloc':4,'unknown-malloc-label':5}\n\
+        \    coarse=next(x for x in q['groups'] if x['kind']=='labeled-anon:malloc')\n    assert coarse['Rss']==sum(totals.values())==15\n    assert 'secret-unknown' not in json.dumps(q) and '1000-2000'\
+        \ not in json.dumps(q)\n    state={'crossed':set(),'count':0}\n    assert mapping_reason(state,300*1024,0) is None\n    assert mapping_reason(state,700*1024,1)['crossedKiB']==[600*1024]\n    assert\
+        \ mapping_reason(state,701*1024,2) is None\n    assert mapping_reason(state,710*1024,16)['periodic']\n    assert mapping_reason(state,300*1024,17)['largeDecrease']\n    assert mapping_reason(state,1700*1024,18)['crossedKiB']==[1500*1024]\n\
+        \    state['count']=MAPPING_LIMIT;assert mapping_reason(state,10000*1024,100) is None\n    print('bounded mapping attribution, exact-label reconciliation, periodic/shrink sampling and confidentiality\
+        \ controls passed')\ndef read(path):\n    try:return path.read_text()\n    except (FileNotFoundError,ProcessLookupError,PermissionError,OSError):return None\ndef stat(path):\n    s=read(path)\n\
+        \    if not s:return None\n    try:\n        left=s.index('(');right=s.rindex(')');r=s[right+2:].split()\n        return {'id':int(s[:left].strip()),'comm':s[left+1:right], 'state':r[0],\n     \
+        \           'parent':int(r[1]),'user':int(r[11]),'system':int(r[12]),'start_ticks':int(r[19]),\n                'rss_pages':int(r[21])}\n    except (ValueError,IndexError):return None\ndef sample(root_pid,previous):\n\
+        \    queue=[root_pid];seen=set();rows=[];current={}\n    # Some procfs configurations omit task/children. Enumerate only PID and\n    # PPID to recover the ancestry, then sample only our child's\
+        \ descendants.\n    children=collections.defaultdict(list)\n    proc=subprocess.run(['ps','-e','-o','pid=,ppid='],capture_output=True,text=True,timeout=3,check=True)\n    for line in proc.stdout.splitlines():\n\
+        \        child,parent=map(int,line.split());children[parent].append(child)\n    while queue and len(seen)<256:\n        pid=queue.pop(0)\n        if pid in seen:continue\n        seen.add(pid);queue.extend(children.get(pid,()))\n\
+        \        p=Path('/proc')/str(pid);head=stat(p/'stat')\n        if not head:continue\n        threads=[];waits=collections.Counter()\n        try:tasks=list((p/'task').iterdir())\n        except\
+        \ OSError:continue\n        for task in tasks[:512]:\n            info=stat(task/'stat')\n            if not info:continue\n            child=read(task/'children')\n            if child:queue.extend(int(x)\
+        \ for x in child.split() if x.isdigit())\n            wait=(read(task/'wchan') or '').strip()[:80]\n            waits[(info['comm'],info['state'],wait)]+=1\n            key=(pid,head['start_ticks'],info['id'],info['start_ticks'])\n\
+        \            cpu=info['user']+info['system'];current[key]=cpu\n            old=previous.get(key)\n            if old is not None and cpu>=old:info['delta_cpu_ticks']=cpu-old\n            else:info['delta_cpu_ticks']=None\n\
+        \            info['wchan']=wait\n            sched=(read(task/'schedstat') or '').strip().split()\n            if len(sched)==3 and all(t.isdigit() for t in sched):info['schedstat_ns']=[int(t) for\
+        \ t in sched]\n            threads.append(info)\n        # Keep the process main thread plus busiest thread samples. Aggregate\n        # *all* captured wait states so quiet/deadlocked threads aren't\
+        \ hidden.\n        top=sorted(threads,key=lambda x:x['delta_cpu_ticks'] if x['delta_cpu_ticks'] is not None else -1,reverse=True)[:12]\n        if not any(t['id']==pid for t in top):\n         \
+        \   top.extend(t for t in threads if t['id']==pid)\n        head.update(threads_seen=len(threads),threads_listed=len(tasks),top_threads=top,\n                    wait_counts=[{'comm':c,'state':s,'wchan':w,'count':n}\
+        \ for (c,s,w),n in sorted(waits.items())])\n        status={}\n        for line in (read(p/'status') or '').splitlines():\n            field,_,value=line.partition(':')\n            if field in\
+        \ ('VmSize','VmRSS','RssAnon','RssFile','RssShmem','VmSwap','VmData'):\n                parts=value.split()\n                if len(parts)==2 and parts[0].isdigit() and parts[1]=='kB':status[field]=int(parts[0])\n\
+        \        head['memory_kib']=status\n        if 'WPEWebProcess' in head['comm']:\n            mapping=mapping_sample(p,pid,head['start_ticks'],status.get('VmRSS',0))\n            if mapping:head['rss_mapping_attribution']=mapping\n\
+        \        rows.append(head)\n    mem={}\n    for line in (read(Path('/proc/meminfo')) or '').splitlines():\n        if line.split(':')[0] in ('MemAvailable','SwapFree'):\n            mem[line.split(':')[0]]=line.split(':',1)[1].strip()\n\
+        \    pressure={k:read(Path('/proc/pressure')/k) for k in ('cpu','memory','io')}\n    return {'epoch_ns':time.time_ns(),'monotonic_ns':time.monotonic_ns(),'clk_tck':HZ,'pagesize':os.sysconf('SC_PAGE_SIZE'),\n\
+        \            'scope':'descendants of diagnostic child only','root_pid':root_pid,\n            'processes':rows,'process_tree_truncated':bool(queue),'meminfo':mem,'pressure':pressure},current\ndef\
+        \ run(args):\n    out,log,*cmd=args\n    if not cmd:raise ValueError('no command')\n    with open(out,'w',buffering=1) as f,open(log,'w') as l:\n        child=subprocess.Popen(cmd,stdout=l,stderr=subprocess.STDOUT,start_new_session=True)\n\
+        \        previous={};start=time.monotonic()\n        try:\n            while child.poll() is None:\n                t=time.monotonic()\n                try:\n                    row,previous=sample(child.pid,previous)\n\
+        \                    row['elapsed_sec']=t-start\n                except Exception as error:\n                    row={'monitor_error':type(error).__name__,'epoch_ns':time.time_ns(),'elapsed_sec':t-start}\n\
+        \                f.write(json.dumps(row,separators=(',',':'))+'\\n')\n                time.sleep(max(0,1-(time.monotonic()-t)))\n        finally:\n            if child.poll() is None:\n        \
+        \        os.killpg(child.pid,signal.SIGTERM)\n                try:child.wait(timeout=5)\n                except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait()\n     \
+        \       f.write(json.dumps({'exit':child.returncode,'epoch_ns':time.time_ns(),'elapsed_sec':time.monotonic()-start},separators=(',',':'))+'\\n')\n        return child.returncode\nif __name__=='__main__':\n\
+        \    if sys.argv[1:]==['--self-test']:selftest_smaps()\n    else:sys.exit(run(sys.argv[1:]))\nPY\npython3 \"$RUNNER_TEMP/atlas-619-process-witness.py\" --self-test\n# Product reader/decoder bytes\
+        \ stay unchanged in every arm.\ntest \"$(git hash-object styles/reference-decode.mjs)\" = 32dcfe140aa143c4c5df9f06c941c7693fc673c5\ntest \"$(git hash-object styles/reference-decode-worker.mjs)\"\
+        \ = 33d4fbdb53c3283e307aae33de1b2d14e2c00a96\ntest \"$(git hash-object styles/reference-decode-pool.mjs)\" = a4cd1a0445ffc00cac4115c3b51b2166d83e684b\npython3 \"$RUNNER_TEMP/generate-lifecycle.py\"\
+        \nnode --check scripts/check-mainline-reference-browser.mjs\nnode --check scripts/mainline-runner-witness.mjs\nsha256sum styles/reference-decode*.mjs scripts/check-mainline-reference-browser.mjs\
+        \ scripts/mainline-runner-witness.mjs > browser-review/diagnostic-paired/source-digests.txt\ngit diff --name-only > browser-review/diagnostic-paired/local-diff.txt\ndiff -u <(printf \"%s\\n\" scripts/check-mainline-reference-browser.mjs\
+        \ scripts/mainline-runner-witness.mjs | sort) <(sort browser-review/diagnostic-paired/local-diff.txt)\nnode scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &\nserver_pid=$!\n\
+        trap 'kill \"$server_pid\" 2>/dev/null || true; rm -f browser-review/mainline-failure.json' EXIT\nfor i in $(seq 1 20); do\n  if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then\
+        \ break; fi\n  sleep 1\ndone\ncurl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null\n: > browser-review/diagnostic-paired/status.tsv\nfor entry in 0:fresh-a 1:predecessors 0:fresh-b; do\n\
+        \  mode=\"${entry%:*}\"\n  label=\"${entry#*:}\"\n  rc=0\n  ATLAS_PREDECESSOR_DIAGNOSTIC=\"$mode\" ATLAS_MAINLINE_PEER_WITNESS=0 python3 \"$RUNNER_TEMP/atlas-619-process-witness.py\" \"browser-review/diagnostic-paired/$label-process.ndjson\"\
+        \ \"browser-review/diagnostic-paired/$label.log\" timeout --kill-after=5s 720s node scripts/check-mainline-reference-browser.mjs --published --diagnostic-replay=prefix || rc=$?\n  printf '%s\\t%s\\\
+        t%s\\n' \"$label\" \"$mode\" \"$rc\" >> browser-review/diagnostic-paired/status.tsv\n  if test -d browser-review/diagnostic-replay/prefix; then\n    mv browser-review/diagnostic-replay/prefix \"\
+        browser-review/diagnostic-paired/$label\"\n  fi\ndone\ntest \"$(wc -l < browser-review/diagnostic-paired/status.tsv)\" -eq 3\n"
     - name: Preserve diagnostic receipts only
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: atlas-mac-startup-controls-619
+        name: atlas-worldwide-wpe-allocator-619
         path: 'browser-review/diagnostic-paired
 
           mainline-output/manifest.json
 
           '
-        retention-days: '14'
+        retention-days: 14
