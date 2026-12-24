@@ -1,0 +1,119 @@
+{
+  "source": "755943bc7029241c8f6f93a5caba835a5bae7a05",
+  "oldHistorical": [
+    {
+      "name": "delayed-stock",
+      "rawSHA256": "5e8627666f888cd71529161d9251dffabe709b701094934fdb58fffd437e9546",
+      "sampleZeros": 10,
+      "afterFirst": 101,
+      "blankAfterFirst": 38
+    },
+    {
+      "name": "delayed-candidate",
+      "rawSHA256": "c6f05847215a6ca5bea1370c2b3a6bef8028a95f8c989d04979008e588c73f54",
+      "sampleZeros": 10,
+      "afterFirst": 109,
+      "blankAfterFirst": 44
+    }
+  ],
+  "new": [
+    {
+      "scene": "one-real",
+      "ready": {
+        "browser": "157.0",
+        "naturalWebGL2": false,
+        "framesAfterFirst": 171,
+        "blankFrames": 0,
+        "sampleRows": 53,
+        "zeroInkAfterFirst": 0,
+        "requests": 12,
+        "allReady": true,
+        "errors": [],
+        "rawJSONSHA256": "91289ad32fe6f8549c7dcf77c4493ea0e5dd62e8bfffebdf48f6010cbb1a2593",
+        "images": {
+          "canvas-station-1-z12.8.png": "b58065339721afe49d4ccdbd13532ca9911a9437db9faf99eb3bd9063f6b10d4",
+          "canvas-station-2-z12.15.png": "b3ecb40bf5b9f43cff6627b81b2d66672790d930b84a8817f46956e4ff7a1384",
+          "canvas-station-3-z12.01.png": "c65da22f3e07463924ccd91b372a990b2b057f8d604004a8de3003ba5e2b2298",
+          "canvas-station-4-z11.99.png": "c06646fa15d0a27e8a56a4eea01e75933e6525f4bbdc4e7037d7bb62580c9e8b",
+          "canvas-station-5-z11.85.png": "bb39c479faeb456ea59641099fc32583389f2101196e9826fd6e4f4a51a66637",
+          "canvas-station-6-z12.01.png": "c65da22f3e07463924ccd91b372a990b2b057f8d604004a8de3003ba5e2b2298",
+          "canvas-station-7-z12.8.png": "b58065339721afe49d4ccdbd13532ca9911a9437db9faf99eb3bd9063f6b10d4",
+          "canvas-station-8-z10.2.png": "1f8a614a8aeddac2629260b37263d6e1a9ae51ca1e50634ddb39214b95721f04",
+          "canvas-station-9-z12.8.png": "b58065339721afe49d4ccdbd13532ca9911a9437db9faf99eb3bd9063f6b10d4"
+        }
+      },
+      "no-delay": {
+        "browser": "157.0",
+        "naturalWebGL2": false,
+        "framesAfterFirst": 112,
+        "blankFrames": 0,
+        "sampleRows": 41,
+        "zeroInkAfterFirst": 0,
+        "requests": 12,
+        "allReady": true,
+        "errors": [],
+        "rawJSONSHA256": "7d99f17dca5208bc7ee24a4be93334248a0b942813e0fbdb0e85f543f80e47f8",
+        "images": {
+          "canvas-station-1-z12.8.png": "b58065339721afe49d4ccdbd13532ca9911a9437db9faf99eb3bd9063f6b10d4",
+          "canvas-station-2-z12.15.png": "b3ecb40bf5b9f43cff6627b81b2d66672790d930b84a8817f46956e4ff7a1384",
+          "canvas-station-3-z12.01.png": "c65da22f3e07463924ccd91b372a990b2b057f8d604004a8de3003ba5e2b2298",
+          "canvas-station-4-z11.99.png": "c06646fa15d0a27e8a56a4eea01e75933e6525f4bbdc4e7037d7bb62580c9e8b",
+          "canvas-station-5-z11.85.png": "bb39c479faeb456ea59641099fc32583389f2101196e9826fd6e4f4a51a66637",
+          "canvas-station-6-z12.01.png": "c65da22f3e07463924ccd91b372a990b2b057f8d604004a8de3003ba5e2b2298",
+          "canvas-station-7-z12.8.png": "b58065339721afe49d4ccdbd13532ca9911a9437db9faf99eb3bd9063f6b10d4",
+          "canvas-station-8-z10.2.png": "1f8a614a8aeddac2629260b37263d6e1a9ae51ca1e50634ddb39214b95721f04",
+          "canvas-station-9-z12.8.png": "b58065339721afe49d4ccdbd13532ca9911a9437db9faf99eb3bd9063f6b10d4"
+        }
+      }
+    },
+    {
+      "scene": "real",
+      "ready": {
+        "browser": "157.0",
+        "naturalWebGL2": false,
+        "framesAfterFirst": 174,
+        "blankFrames": 0,
+        "sampleRows": 49,
+        "zeroInkAfterFirst": 0,
+        "requests": 12,
+        "allReady": true,
+        "errors": [],
+        "rawJSONSHA256": "1c19eadcd76e3dd4005aec89af9297f1738f2ab22253be19887dbd6066b5223e",
+        "images": {
+          "canvas-station-1-z12.8.png": "831ac57c7c498d713fc55b5a952e896dae15eccef8ae63dd014a554bf1c4b88f",
+          "canvas-station-2-z12.15.png": "dcb4fc1b5617bd75345d9ef6405716d45605238c275c33ada8a974048161b0df",
+          "canvas-station-3-z12.01.png": "f5fc19b9bbac2083f9f863d3b3d9e833ef50f6da2859c924c1ef870cd3e0b347",
+          "canvas-station-4-z11.99.png": "37475d2b38f2ffeb909a55ead434ef8ce70929c0f51eb77613ba738d106f9848",
+          "canvas-station-5-z11.85.png": "b9d93b2c98f25a217872a68122ed3a3d4d05db01a9f3894d5d96a622dc683bcc",
+          "canvas-station-6-z12.01.png": "f5fc19b9bbac2083f9f863d3b3d9e833ef50f6da2859c924c1ef870cd3e0b347",
+          "canvas-station-7-z12.8.png": "831ac57c7c498d713fc55b5a952e896dae15eccef8ae63dd014a554bf1c4b88f",
+          "canvas-station-8-z10.2.png": "53b112bd8d66d97dc770446ca788d88f9427b3ff7ffa84fe20601b8a53c5f5d1",
+          "canvas-station-9-z12.8.png": "831ac57c7c498d713fc55b5a952e896dae15eccef8ae63dd014a554bf1c4b88f"
+        }
+      },
+      "no-delay": {
+        "browser": "157.0",
+        "naturalWebGL2": false,
+        "framesAfterFirst": 120,
+        "blankFrames": 0,
+        "sampleRows": 42,
+        "zeroInkAfterFirst": 0,
+        "requests": 12,
+        "allReady": true,
+        "errors": [],
+        "rawJSONSHA256": "7a40fb7d271be99d1a92403253db7d8dbdf7fb806356ad57be154e85949ce0aa",
+        "images": {
+          "canvas-station-1-z12.8.png": "831ac57c7c498d713fc55b5a952e896dae15eccef8ae63dd014a554bf1c4b88f",
+          "canvas-station-2-z12.15.png": "dcb4fc1b5617bd75345d9ef6405716d45605238c275c33ada8a974048161b0df",
+          "canvas-station-3-z12.01.png": "f5fc19b9bbac2083f9f863d3b3d9e833ef50f6da2859c924c1ef870cd3e0b347",
+          "canvas-station-4-z11.99.png": "37475d2b38f2ffeb909a55ead434ef8ce70929c0f51eb77613ba738d106f9848",
+          "canvas-station-5-z11.85.png": "b9d93b2c98f25a217872a68122ed3a3d4d05db01a9f3894d5d96a622dc683bcc",
+          "canvas-station-6-z12.01.png": "f5fc19b9bbac2083f9f863d3b3d9e833ef50f6da2859c924c1ef870cd3e0b347",
+          "canvas-station-7-z12.8.png": "831ac57c7c498d713fc55b5a952e896dae15eccef8ae63dd014a554bf1c4b88f",
+          "canvas-station-8-z10.2.png": "53b112bd8d66d97dc770446ca788d88f9427b3ff7ffa84fe20601b8a53c5f5d1",
+          "canvas-station-9-z12.8.png": "831ac57c7c498d713fc55b5a952e896dae15eccef8ae63dd014a554bf1c4b88f"
+        }
+      }
+    }
+  ]
+}
