@@ -12,11 +12,13 @@ import {recoveryName,stageRecoveryCapsule} from './station-recovery.mjs';
 import {verifyLegacyStation} from './station-legacy-readback.mjs';
 const oid=/^[a-f0-9]{40}$/;
 const positive=n=>Number.isSafeInteger(n)&&n>0;
-// Exact reviewed pre-feature workflow blobs only; #661 changes only the
-// explicit push-specific [hold-pages] predicate/comment.
+// Exact reviewed pre-feature workflow blobs only. #661 changes the push
+// [hold-pages] predicate; #667 adds the reviewed startup packaging step but
+// does not change station data selection, publication, or legacy readback.
 const allowedLegacyWorkflowBlobs=new Set([
  '561dcb8181efac4961beab57dde85400746ce04b',
- 'ba90cd6ab49c8e034155b1600e49ccbc5e1d93f0'
+ 'ba90cd6ab49c8e034155b1600e49ccbc5e1d93f0',
+ 'd89d780c7c08e7fa818d4b20f00bc966d1935799'
 ]);
 // Use environment deployment history rather than runs sorted by creation date:
 // rerunning an old Actions run can publish after a newer run.

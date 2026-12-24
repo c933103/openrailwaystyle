@@ -103,4 +103,3 @@ test('current setup instructions agree with the enforced package and CI runtimes
   assert.match(current,/development\.md#prerequisites/,'active acceptance commands use the same current prerequisites');
   assert.doesNotMatch(current,/with Node 22\b/,'do not recommend an unspecified older release');
 });
-

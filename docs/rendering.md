@@ -23,6 +23,48 @@ Layer metadata declares groups, view restrictions, setting requirements, backgro
 
 The migration regression manifest in `tests/fixtures/style-composition-baseline.json` records ordered layer hashes, source hashes and root rendering settings. Changes to paint, filters, zoom limits, label placement, embedded station data or ordering require deliberate review and baseline updates; `atlas:*` metadata and the project description are excluded. Browser checks complement this definition-level comparison with actual rendering. The initial refactor preserves the reviewed Infrastructure integration's cartography.
 
+## Map startup
+
+The page starts the application, style, label code, PMTiles and contours in
+parallel. The browser checks WebGL availability before requesting a renderer.
+When Canvas is selected it can download while the style is still arriving.
+The style has a 20-second deadline. A lost connection gets one fresh read
+within that deadline if the browser is online. HTTP errors and invalid JSON
+reach the map status immediately. Timers cover the response body and clear
+on completion. Opening the map does not require `AbortSignal.timeout`.
+
+If the entry module stalls for 20 seconds, the page shows a reload message
+and can still recover when the file arrives. Once the entry starts, required
+scripts and the selected renderer files each have a 20-second deadline.
+A missing or stalled WebGL library or stylesheet starts Canvas without
+changing the saved renderer preference. A stalled shared dependency or
+Canvas module reports a loading error and cannot mount a late second map.
+
+WebGL includes the empty drawing and measuring sources and their layers
+in the first style. This avoids a full style copy for each tool layer.
+Saved drawings and unfinished work populate those sources once the style
+is ready. Contour sources reload only if the selected units have changed
+since the style was prepared.
+
+The contour worker starts independently of the map. If its initialization
+request fails or times out during navigation, Atlas logs a warning and keeps
+the railway map available. Individual terrain tile failures still reach
+their callers.
+
+Canvas compiles just the layers enabled by the current settings, across
+all zoom ranges. Drawing, hit testing and platform measurements share
+each layer's geometry expressions. A style replacement builds a fresh set
+so changed filters, paint and newly enabled layers take effect together.
+The full layer list remains available to the feature inspector.
+
+The polar overlay loads on the first globe view. The 3D worker starts on
+the first mesh request. Service mode shares one timetable manifest request
+with a 15-second deadline and tries again on re-entry after a failure.
+Branch lines and axle loads share their snapshot index. Cancelling one
+tile releases its wait while other tiles can finish reading the same data.
+Pending bundles stay shared even when the decoded cache fills. A stalled
+index or bundle is released after 20 seconds so a later view can try again.
+
 ## 2D mode without WebGL
 
 The map uses Canvas 2D automatically when WebGL cannot start. Use **Settings → Disable WebGL** to choose it on a browser that supports WebGL; the preference stays on that browser. Clearing it retries WebGL where available. In 2D mode the globe and pitched terrain mesh are unavailable; flat hillshade and contours still work. The installed app can reopen its saved interface and edit local drawings without the network, but that does not cache all remote maps or data for offline use.
@@ -614,6 +656,14 @@ Closing the panel, selecting another feature, or changing language prevents a
 stale result from replacing the current details. Departure matching is cached
 by the supplied names as well as position, so an earlier unnamed lookup cannot
 mask the selected hub's later provider name.
+
+Repeated moves that leave curated locations and names unchanged reuse the
+current GeoJSON. A new source, changed language, new point, changed name or
+source error makes the next update eligible again. With MapLibre 5.24, a
+second load of the same station tile can cancel the first parse in the worker
+without replying to its caller. Atlas releases the first request only when
+the loader has assigned a different controller to that tile. This guard is
+local to the `stationMajor` source. The packaged renderer stays unchanged.
 
 `check-overview-markers-browser.mjs` uses the production station and backbone
 layers with the real MapLibre renderer and synthetic, fixture-only geometry.

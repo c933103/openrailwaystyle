@@ -97,6 +97,13 @@ patched cached bytes are accepted only after matching the patched hash. Missing
 Web Crypto, bad MIME, modified bytes or a failed patch cannot execute the saved
 script. CSS and PMTiles retain their existing verified fallback.
 
+Cache recovery inserts the original Mongolian shaping and tile demand
+function definitions into earlier renderer bytes. The startup packager
+captures their source from `styles/map-controls.mjs` before minification.
+Both the packaged and native entries must produce the same intermediate
+and final digests. The label bundle reads the shared form codes from
+`styles/mongolian-forms.mjs` and leaves the recovery code in the app.
+
 The helper lives in an already-precached app module so this recovery does not
 add a dependency that an older worker did not save. During successful activation,
 the new worker does not migrate original MapLibre JavaScript. Future requests
