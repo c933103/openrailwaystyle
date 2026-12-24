@@ -33,7 +33,7 @@ A due time that passes without a successful run (a late, skipped or failed run) 
 
 Three shared modules import a browser helper with a cache key. The scheduler ignores a change confined to that key in the leading import of `styles/bathymetry.mjs`, `styles/tile-bundles.mjs` or `styles/power-facilities.mjs`. It compares the rest of each file, including the import target and bindings. Changing the colour palette, bundle format or selection rules still triggers a rebuild.
 
-When those keys are the only changes to the watched files in a push, the scheduler can avoid a duplicate round of downloads. It checks that no builder changed since its last successful run, no calendar work is due and every planned dataset has succeeded since the latest six-hour boundary (03:23, 09:23, 15:23 or 21:23 UTC). Missing push history keeps the usual plan. Scheduled and manual runs retain their usual cadence and choices.
+When those keys are the only changes to the watched files in a push, the scheduler can avoid a duplicate round of downloads. Every planned dataset must have succeeded since the latest six-hour boundary (03:23, 09:23, 15:23 or 21:23 UTC). A weekly or monthly dataset can still need a rebuild if a previous builder change has yet to publish. The scheduler keeps those rebuilds in order with their original inputs. It can then skip the already current jobs as a group, keeping the railway download and its consumers together. An overdue schedule, a pending change to an every-run builder or missing push history keeps the full plan. Scheduled and manual runs retain their usual cadence and choices.
 
 ## Regions: one tree for every dataset
 
