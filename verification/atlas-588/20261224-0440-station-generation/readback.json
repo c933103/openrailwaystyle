@@ -1,0 +1,14 @@
+{
+  "result": {
+    "current": "500050d781265dc5bae8765e7f98b037055c273640edb8ec8e8ecc852f63496b",
+    "previous": null,
+    "verifiedPaths": 2550,
+    "exactFile": 2549,
+    "decodedTransport": 0
+  },
+  "requests": 2551,
+  "bytes": 62953203,
+  "peak": 6,
+  "elapsedMs": 5020.605834999999,
+  "scope": "exact published station input staged and verified locally; not actual Pages deployment"
+}

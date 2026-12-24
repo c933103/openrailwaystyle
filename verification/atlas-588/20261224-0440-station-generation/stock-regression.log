@@ -1,0 +1,81 @@
+✖ a genuinely unseen parent after a station generation changes uses selected A, not mutable B (74.680082ms)
+✖ valid-looking different tile cannot poison a bound generation cache (29.175441ms)
+﹣ two consumers coalesce one parent digest while concurrent abort leaves retained demand (1.108275ms) # requires generation-bound reader
+﹣ invalid staged sidecar bytes are rejected even when valid station MVT (0.259375ms) # requires staged identity qualification
+﹣ legacy per-tile A preserved through actual first bound B migration and later receipt retention (0.542997ms) # requires generation-bound deployment
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 357.260446
+
+✖ failing tests:
+
+test at tests/station-sidecar-generation.test.mjs:36:1
+✖ a genuinely unseen parent after a station generation changes uses selected A, not mutable B (74.680082ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+  + Buffer(105) [Uint8Array] [
+  - Buffer(104) [Uint8Array] [
+      26,
+  +   103,
+  -   102,
+      120,
+      2,
+      10,
+      20,
+      97,
+  ...
+      18,
+  +   20,
+  -   19,
+      8,
+  +   203,
+  +   1,
+  -   103,
+      18,
+      6,
+      0,
+      0,
+      1,
+  ...
+      45,
+  +   50,
+  -   49,
+      48,
+      51,
+      34,
+      9,
+      10,
+  
+      at TestContext.<anonymous> (file://<checkout>/main/tests/station-sidecar-generation.test.mjs:49:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: <Buffer 1a 67 78 02 0a 14 61 74 6c 61 73 5f 73 74 61 74 69 6f 6e 5f 70 6f 69 6e 74 73 28 80 20 12 14 08 cb 01 12 06 00 00 01 01 02 02 18 01 22 05 09 80 20 80 ... 55 more bytes>,
+    expected: <Buffer 1a 66 78 02 0a 14 61 74 6c 61 73 5f 73 74 61 74 69 6f 6e 5f 70 6f 69 6e 74 73 28 80 20 12 13 08 67 12 06 00 00 01 01 02 02 18 01 22 05 09 80 20 80 20 ... 54 more bytes>,
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/station-sidecar-generation.test.mjs:53:1
+✖ valid-looking different tile cannot poison a bound generation cache (29.175441ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<checkout>/main/tests/station-sidecar-generation.test.mjs:61:2)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /selected release/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

@@ -1,0 +1,167 @@
+{
+  "scope": "synthetic only",
+  "calls": [
+    "manifest",
+    "index",
+    "tiles/1111111111111111111111111111111111111111111111111111111111111111/digests/4/3.json",
+    "tiles/1111111111111111111111111111111111111111111111111111111111111111/3/4/3.pbf.gz",
+    "tiles/1111111111111111111111111111111111111111111111111111111111111111/4/8/7.pbf.gz",
+    "tiles/1111111111111111111111111111111111111111111111111111111111111111/5/17/14.pbf.gz",
+    "tiles/1111111111111111111111111111111111111111111111111111111111111111/6/34/29.pbf.gz",
+    "tiles/1111111111111111111111111111111111111111111111111111111111111111/7/69/58.pbf.gz"
+  ],
+  "results": [
+    {
+      "zoom": 3,
+      "markerCount": 8,
+      "crossingCount": 0,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 4,
+      "markerCount": 8,
+      "crossingCount": 0,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 5,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 6,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 7,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 8,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 10,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 11,
+      "markerCount": 8,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "station-world-dots",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    },
+    {
+      "zoom": 12,
+      "markerCount": 0,
+      "crossingCount": 1,
+      "topLayers": [
+        "place_label_city",
+        "infrastructure-crossing-overview"
+      ],
+      "sourceLoaded": true
+    }
+  ]
+}
