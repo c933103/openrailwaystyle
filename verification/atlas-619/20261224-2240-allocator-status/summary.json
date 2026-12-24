@@ -1,0 +1,361 @@
+{
+  "artifacts": {
+    "17802399643.zip": {
+      "size": 313967,
+      "sha256": "9c081f985a964b8511efc5b7ff32c8262ca8f6f0c34534765e41d5124998a972",
+      "CRC": 6,
+      "scope": "Synthetic renderer fixtures; no OSM completeness claim",
+      "generation": "ffffffffffffffffffffffff",
+      "timing": {
+        "medianMs": 67,
+        "p95Ms": 826
+      },
+      "assetRequests": 216,
+      "requestBytes": 81987,
+      "profiles": [
+        {
+          "name": "desktop",
+          "engine": "chromium",
+          "width": 800,
+          "height": 450,
+          "assetRequests": 72,
+          "assetBytes": 27329,
+          "decodedTileBytes": 21854,
+          "cachedTileBytes": 21854,
+          "observedLocalWorkers": {
+            "spawned": 1,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 1,
+                "elapsedMs": 43162
+              }
+            ]
+          }
+        },
+        {
+          "name": "android",
+          "engine": "chromium",
+          "width": 360,
+          "height": 450,
+          "assetRequests": 72,
+          "assetBytes": 27329,
+          "decodedTileBytes": 21854,
+          "cachedTileBytes": 21854,
+          "observedLocalWorkers": {
+            "spawned": 1,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 1,
+                "elapsedMs": 41088
+              }
+            ]
+          }
+        },
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 72,
+          "assetBytes": 27329,
+          "decodedTileBytes": 21854,
+          "cachedTileBytes": 21854,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 41926
+              },
+              {
+                "id": 4,
+                "elapsedMs": 41914
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "17802293925.zip": {
+      "size": 69804,
+      "sha256": "c438c1de199a18104d9de408816df6aadb97d8666729b313b9e051702b2c7798",
+      "CRC": 5,
+      "scope": "Synthetic renderer fixtures; no OSM completeness claim",
+      "generation": "ffffffffffffffffffffffff",
+      "timing": {
+        "medianMs": 67,
+        "p95Ms": 825
+      },
+      "assetRequests": 216,
+      "requestBytes": 81987,
+      "profiles": [
+        {
+          "name": "desktop",
+          "engine": "chromium",
+          "width": 800,
+          "height": 450,
+          "assetRequests": 72,
+          "assetBytes": 27329,
+          "decodedTileBytes": 21854,
+          "cachedTileBytes": 21854,
+          "observedLocalWorkers": {
+            "spawned": 1,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 1,
+                "elapsedMs": 58712
+              }
+            ]
+          }
+        },
+        {
+          "name": "android",
+          "engine": "chromium",
+          "width": 360,
+          "height": 450,
+          "assetRequests": 72,
+          "assetBytes": 27329,
+          "decodedTileBytes": 21854,
+          "cachedTileBytes": 21854,
+          "observedLocalWorkers": {
+            "spawned": 1,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 1,
+                "elapsedMs": 45749
+              }
+            ]
+          }
+        },
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 72,
+          "assetBytes": 27329,
+          "decodedTileBytes": 21854,
+          "cachedTileBytes": 21854,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 41771
+              },
+              {
+                "id": 4,
+                "elapsedMs": 41765
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "17803747665.zip": {
+      "size": 254431,
+      "sha256": "91ebd71bcfd8012b8e6f3f07dfe988b663439a22558be413b059f6ef677d99bb",
+      "CRC": 7,
+      "scope": "Actual OSM generation; exact chain identities",
+      "generation": "b0bbe9ea2e5243c366465d72",
+      "timing": {
+        "medianMs": 350,
+        "p95Ms": 897
+      },
+      "assetRequests": 1556,
+      "requestBytes": 388160452,
+      "profiles": [
+        {
+          "name": "desktop",
+          "engine": "chromium",
+          "width": 800,
+          "height": 450,
+          "assetRequests": 640,
+          "assetBytes": 162230745,
+          "decodedTileBytes": 466755952,
+          "cachedTileBytes": 16304679,
+          "observedLocalWorkers": {
+            "spawned": 1,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 1,
+                "elapsedMs": 112410
+              }
+            ]
+          }
+        },
+        {
+          "name": "android",
+          "engine": "chromium",
+          "width": 360,
+          "height": 450,
+          "assetRequests": 451,
+          "assetBytes": 111739691,
+          "decodedTileBytes": 317721366,
+          "cachedTileBytes": 16353513,
+          "observedLocalWorkers": {
+            "spawned": 1,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 1,
+                "elapsedMs": 94374
+              }
+            ]
+          }
+        },
+        {
+          "name": "safari",
+          "engine": "webkit",
+          "width": 390,
+          "height": 450,
+          "assetRequests": 465,
+          "assetBytes": 114190016,
+          "decodedTileBytes": 324836714,
+          "cachedTileBytes": 16415313,
+          "workerRoutes": {
+            "started": 2,
+            "settled": 2,
+            "failed": 0,
+            "dropped": 0,
+            "pending": []
+          },
+          "observedLocalWorkers": {
+            "spawned": 2,
+            "closed": 0,
+            "dropped": 0,
+            "live": [
+              {
+                "id": 3,
+                "elapsedMs": 89833
+              },
+              {
+                "id": 4,
+                "elapsedMs": 89832
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "17800666627.zip": {
+      "size": 89936,
+      "sha256": "0c332db6cc82ec9aca3461a72c12f8ec50b356d76755632e6a5fe8f0aaa84bb9",
+      "CRC": 19
+    }
+  },
+  "provenance": {
+    "same": {
+      "generation": "b0bbe9ea2e5243c366465d72",
+      "dataInputSha256": "0f0cabddcc3e2d5886a052b5eb12dc77d47b73499c1f31ad0d4cec489d53541e",
+      "indexSha256": "4b49aeb763808b100cbafa3e08584ab1475b2a0332f82a527eff9d64353f97d4",
+      "normalizedWaysSha256": "49cec32e01534ac7b46a17dff964bba671768a8ef9faee4caec2afd69259becc",
+      "membershipSha256": "43b0c671549a4b2d31fe387ed7d54c2781552440f55fd30241893796babd0ba8",
+      "coverageAuditSha256": "de191e1baebd01e9a8d5e3913ec4e1488ced84e7d9b116b88ae2b5d82bb1f015"
+    },
+    "inputSha256": [
+      "25dc1928c1406a65ad405314fa2a4e97e63dc940904a06a93bfa8510de66d3ac",
+      "4853ccb43254eab90a5d66988222aa9a980c61f20f0ddcbea74726e34b35b7ee"
+    ],
+    "acceptanceSha256": [
+      "b86ff00b1e26deab9a22d871b2335fe5c1d1c7b4c73d50bf0dd3b2498300e91f",
+      "2552d5d6726a9bbb4d4ce3fb48781fadaba356f96a19fe00396fef700a355828"
+    ]
+  },
+  "comparison": {
+    "prefixCount": 221,
+    "exactCounts": {
+      "ids": 221,
+      "painted": 221,
+      "cameraZoom": 221
+    },
+    "formerFailureNow": {
+      "profile": "safari",
+      "projection": "globe",
+      "name": "Spain\u2013Madrid",
+      "zoom": 4,
+      "cameraZoom": 4,
+      "latencyMs": 445,
+      "ids": [
+        "chain-3a59d1cbecc20",
+        "chain-38bcb135124cc",
+        "chain-f7342c391c0c1",
+        "chain-95f0fd913bfaa",
+        "chain-f7a2d1304d0b5",
+        "chain-9082aeca4e2fe",
+        "chain-3082452cc4ea1",
+        "chain-551c0f463043c",
+        "chain-af51131512bbe",
+        "chain-2e3fe85944e49",
+        "chain-3e51f812b2fe0",
+        "chain-64c54a5417689",
+        "chain-6891ee929412b",
+        "chain-4e0c42f65c791",
+        "chain-6806af216f860",
+        "chain-c1274cc70abee"
+      ],
+      "painted": 21
+    },
+    "previousFailure": "source readiness deadline exceeded 35000ms"
+  },
+  "arm": {
+    "id": 159726480213,
+    "run_id": 51672024069,
+    "workflow_name": "Mac ARM WebKit WebGL startup isolation",
+    "head_branch": "diagnose-mainline-worker-route-liveness",
+    "run_url": "https://api.github.com/repos/c933103/openrailwaystyle/actions/runs/51672024069",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOUj3h3c8AAAAlMHCrVQ",
+    "head_sha": "48261c601e83441a67925c5e58f7d60eea74838f",
+    "url": "https://api.github.com/repos/c933103/openrailwaystyle/actions/jobs/159726480213",
+    "html_url": "https://github.com/c933103/openrailwaystyle/actions/runs/51672024069/job/159726480213",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "created_at": "2026-12-24T21:42:04Z",
+    "started_at": "2026-12-24T21:42:04Z",
+    "completed_at": "2026-12-24T21:57:04Z",
+    "name": "replay",
+    "steps": [],
+    "check_run_url": "https://api.github.com/repos/c933103/openrailwaystyle/check-runs/159726480213",
+    "labels": [
+      "macos-15"
+    ],
+    "runner_id": 0,
+    "runner_name": "",
+    "runner_group_id": 0,
+    "runner_group_name": ""
+  },
+  "live": {
+    "indexSha256": "d7d8a721053147500fc2c2354a7763234d0e54a9ee4227203b3a88fa63af2721",
+    "main": "398542a1ad5ee3f26a356b8a3563b8ae944202c8"
+  }
+}
