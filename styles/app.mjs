@@ -1,44 +1,45 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261224-provider-cluster-identity';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261224-provider-cluster-identity';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261224-provider-cluster-identity';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261224-provider-cluster-identity';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261224-provider-cluster-identity';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261224-provider-cluster-identity';
-import {renderLegendUI} from './legend-ui.mjs?v=20261224-provider-cluster-identity';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261224-provider-cluster-identity';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {renderLegendUI} from './legend-ui.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261224-provider-cluster-identity-reconciled';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261224-provider-cluster-identity';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261224-provider-cluster-identity';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261224-provider-cluster-identity';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261224-provider-cluster-identity';
-import {createWorldFonts} from './world-font.mjs?v=20261224-provider-cluster-identity';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261224-provider-cluster-identity';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createWorldFonts} from './world-font.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261224-provider-cluster-identity-reconciled';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261224-provider-cluster-identity';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261224-provider-cluster-identity';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261224-provider-cluster-identity-reconciled';
 
-import {Drawing, Measure, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261224-provider-cluster-identity';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261224-provider-cluster-identity';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261224-provider-cluster-identity';
-import {departureItem} from './departures-ui.mjs?v=20261224-provider-cluster-identity';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261224-provider-cluster-identity';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261224-provider-cluster-identity';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261224-provider-cluster-identity';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261224-provider-cluster-identity';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261224-provider-cluster-identity';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261224-provider-cluster-identity';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261224-provider-cluster-identity';
-import {installWatchGesture} from './watch-map.mjs?v=20261224-provider-cluster-identity';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261224-provider-cluster-identity';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261224-provider-cluster-identity';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261224-provider-cluster-identity';
-import {createBundleReader} from './tile-bundles.mjs?v=20261224-provider-cluster-identity';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261224-provider-cluster-identity';
-import {addStationFallbackLayers, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261224-provider-cluster-identity';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261224-provider-cluster-identity';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261224-provider-cluster-identity';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261224-provider-cluster-identity';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261224-provider-cluster-identity';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {departureItem} from './departures-ui.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {installWatchGesture} from './watch-map.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createBundleReader} from './tile-bundles.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {withAssetDeadline} from './asset-request.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261224-provider-cluster-identity-reconciled';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -105,8 +106,8 @@ let railRecovery, stationFailures, railReferenceFailures, wakeRailRecovery = () 
 let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
-let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261224-provider-cluster-identity';
+let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261224-provider-cluster-identity-reconciled';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -149,22 +150,42 @@ async function cachedLegacyLibrary(name) {
   } catch {}
   return null;
 }
-const appendLibraryScript = src => new Promise((resolve, reject) => {
+const startupFile = read => withAssetDeadline(20000, read,
+  'A map file took too long to load. Check your connection and reload.');
+async function appendLibraryScript(src, signal) {
   const script = document.createElement('script');
-  script.src = src; script.onload = resolve;
-  script.onerror = () => {script.remove(); reject(new Error('Map libraries could not load. Check your connection and reload.'));};
-  document.head.append(script);
-});
+  let cancel;
+  try {
+    await new Promise((resolve, reject) => {
+      cancel = () => reject(signal.reason);
+      if (signal.aborted) return cancel();
+      signal.addEventListener('abort', cancel, {once:true});
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error('Map libraries could not load. Check your connection and reload.'));
+      document.head.append(script);
+    });
+  } catch (error) {
+    script.remove();
+    throw error;
+  } finally {
+    signal.removeEventListener('abort', cancel);
+    script.onload = script.onerror = null;
+  }
+}
 async function loadScript(src, global, legacy) {
   if (window[global]) return;
-  try { await appendLibraryScript(src); }
-  catch (error) {
-    const saved = await cachedLegacyLibrary(legacy);
-    if (!saved) throw error;
-    const blob = URL.createObjectURL(new Blob([await saved.blob()], {type: 'text/javascript'}));
-    try { await appendLibraryScript(blob); }
-    finally { URL.revokeObjectURL(blob); }
-  }
+  return startupFile(async signal => {
+    try { await appendLibraryScript(src, signal); }
+    catch (error) {
+      if (signal.aborted) throw error;
+      const saved = await cachedLegacyLibrary(legacy);
+      if (!saved || signal.aborted) throw error;
+      const blob = URL.createObjectURL(new Blob([await saved.blob()], {type: 'text/javascript'}));
+      try { await appendLibraryScript(blob, signal); }
+      finally { URL.revokeObjectURL(blob); }
+    }
+  });
 }
 let legacyStyle;
 const mapStyleReady = link => {
@@ -172,16 +193,16 @@ const mapStyleReady = link => {
   // inaccessible. Only readable rules establish that this local CSS loaded.
   try { return Boolean(link?.sheet?.cssRules.length); } catch { return false; }
 };
-function restoreCachedMapStyle() {
+function restoreCachedMapStyle(signal) {
   return legacyStyle ||= (async () => {
     const link = $('maplibre-css');
     if (!link || mapStyleReady(link)) return;
     const saved = await cachedLegacyLibrary('maplibre-css');
-    if (!saved || mapStyleReady(link)) return;
+    if (!saved || signal?.aborted || mapStyleReady(link)) return;
     const style = document.createElement('style');
     style.dataset.cachedMaplibre='';
     style.textContent = await saved.text();
-    link.after(style);
+    if (!signal?.aborted) link.after(style);
   })();
 }
 // The entry document enables renderer selection. Removing the marker is a
@@ -247,15 +268,15 @@ if (stagedFlatEntry) {
     location.reload();
   });
 }
-function loadStagedWebGLStyle() {
+function loadStagedWebGLStyle(signal) {
   const link=$('maplibre-css');
   if(!link?.dataset.href)return Promise.reject(new Error('WebGL stylesheet unavailable'));
   return new Promise((resolve,reject)=>{
-    link.addEventListener('load',resolve,{once:true});
-    link.addEventListener('error',reject,{once:true});
+    link.addEventListener('load',resolve,{once:true,signal});
+    link.addEventListener('error',reject,{once:true,signal});
     link.href=link.dataset.href;
   }).catch(async error=>{
-    await restoreCachedMapStyle();
+    await restoreCachedMapStyle(signal);
     if(!mapStyleReady(link)&&!link.nextElementSibling?.matches('style[data-cached-maplibre]'))throw error;
   });
 }
@@ -265,7 +286,7 @@ if (!useFlat) {
   if(stagedFlatEntry){
     // This failure is specific to the renderer pair. Do not catch failures
     // of PMTiles, the common style or any map-data request as WebGL errors.
-    webglLibraries=Promise.allSettled([renderer,loadStagedWebGLStyle()]).then(results=>{
+    webglLibraries=Promise.allSettled([renderer,startupFile(loadStagedWebGLStyle)]).then(results=>{
       if(results.every(result=>result.status==='fulfilled')&&window.maplibregl)return;
       $('maplibre-css')?.removeAttribute('href');
       document.querySelector('style[data-cached-maplibre]')?.remove();
@@ -281,11 +302,20 @@ if (!useFlat) {
   }
 }
 const pmtilesLibrary=loadScript(new URL('vendor/pmtiles-4.2.1.js', import.meta.url).href, 'pmtiles', 'pmtiles-js');
+// Resolve these URLs at runtime so a packaged entry still loads each
+// optional renderer only when selected. Canvas can start downloading as
+// soon as the probe decides, while the common style and libraries load.
+const loadModule = name => import(new URL(`vendor/${name}.js?v=${assetVersion}`, import.meta.url).href);
+const loadCanvas = () => startupFile(() => loadModule('flat-browser'));
+const canvasModule = useFlat ? loadCanvas() : undefined;
+// Await Canvas only at mount. An existing imagery session can restore its
+// source and theme while the renderer downloads, before the first tile.
+canvasModule?.catch(() => {});
 const libraries = Promise.all([
   webglLibraries, pmtilesLibrary,
   loadScript(new URL(`vendor/maplibre-contour.js?v=${assetVersion}`, import.meta.url).href, 'mlcontour'),
 ]);
-const labels = import(`./vendor/tile-labels.js?v=${assetVersion}`);
+const labels = startupFile(() => loadModule('tile-labels'));
 libraries.catch(() => {}); labels.catch(() => {});
 // Han characters are drawn with local fonts. One font per label language keeps
 // glyph styles consistent: with a generic family, browsers mix fonts, e.g.
@@ -302,7 +332,7 @@ const bundledCjkFamily=script=>`Atlas CJK ${script==='zh-Hant'?'TC':'SC'}`;
 // Frequency periods that some applied source covers (frequency-manifest.json);
 // a period no source covers is not offered. Unknown until the manifest loads,
 // or for a snapshot without the list: every period stays available.
-let coveredProfiles=null,serviceDataStatus={state:'loading'};
+let coveredProfiles=null,serviceDataStatus={state:'idle'};
 const profileCovered=profile=>!coveredProfiles||coveredProfiles.has(profile);
 const periodCovered=period=>period==='peak'?profileCovered('am')||profileCovered('pm'):period==='hour'?HOURLY_PROFILES.some(profileCovered):profileCovered(period);
 // Rare Han glyph slices, loaded for the labels of each tile before it is drawn;
@@ -341,7 +371,10 @@ function cjkMeasure(){
   })().catch(()=>null);
   return probeMeasure;
 }
-function refreshCjkFont(){updateDetailGlyphs();refreshFlatLabels?.();if(ready)reloadLanguage();else if(map)cjkFontRefresh=true;}
+function refreshCjkFont(){
+  window.performance?.mark?.('atlas-cjk-refresh');
+  updateDetailGlyphs();refreshFlatLabels?.();if(ready)reloadLanguage();else if(map)cjkFontRefresh=true;
+}
 function ensureCjkChoice(script){
   if(cjkChoices.has(script))return;
   cjkChoices.set(script,null);
@@ -352,6 +385,8 @@ function ensureCjkChoice(script){
     if(measure)await Promise.all(candidates.map(f=>document.fonts.load?.(`32px "${f}"`,Object.values(PROBE_SETS).join('')).catch(()=>{})));
     const choice=measure?chooseCjkFont(candidates,measure):null;
     cjkChoices.set(script,choice);
+    // One local timing mark per script. Keep installed font names private.
+    window.performance?.mark?.('atlas-cjk-choice-'+script);
     // A Canvas repaint can start the bundled fallback when a Chinese probe
     // finds no named family. Japanese and Korean have no bundled fallback.
     if((choice?.family||(useFlat&&['zh-Hant','zh-Hans'].includes(script)))&&cjkScript(settings.language)===script)refreshCjkFont();
@@ -737,11 +772,39 @@ async function majorStationName(feature,language){
  }
  return null;
 }
+// In MapLibre 5.24 a second GeoJSON load can replace the tile's controller
+// while the worker cancels its first parse. That parse never replies. Retire
+// its actor callback only after this same tile has a different owner.
+const guardedStationSources=new WeakSet();
+function guardStationTileLoads(source){
+ if(guardedStationSources.has(source)||typeof source.loadTile!=='function')return;
+ const load=source.loadTile;
+ source.loadTile=function(tile,...args){
+  const previous=tile.abortController;
+  const result=load.call(this,tile,...args);
+  if(previous && tile.abortController && previous!==tile.abortController)previous.abort();
+  return result;
+ };
+ guardedStationSources.add(source);
+}
+// setData invalidates all the source's tiles. Keep an unchanged collection
+// through camera moves, including the two phases of deferred name lookup.
+let populatedMajorSource;
+function publishMajorStations(source,language,features){
+ const prior=majorStationSearchData;
+ if(source===populatedMajorSource && prior?.language===language &&
+    prior.features.length===features.length && features.every((f,i)=>f===prior.features[i]))return;
+ majorStationSearchData={type:'FeatureCollection',language,features};
+ populatedMajorSource=source;
+ try{source.setData({type:'FeatureCollection',features});}
+ catch(error){populatedMajorSource=null;throw error;}
+}
 function updateMajorStations(){
  if(!shouldRefreshCuratedStationSource({ready,stationsEnabled:settings.stations,background:settings.background,zoom:map.getZoom()}))return;
  const source=map.getSource('stationMajor'),language=settings.language;
  stationTileURL ||= map.getSource('stations')?.tiles?.[0]?.replace(/^atlasstation:\/\/[^/]+\//,'');
  if(!source)return;
+ guardStationTileLoads(source);
  const generation=++majorStationGeneration,zoom=map.getZoom(),bounds=map.getBounds();
  majorStationsPromise ||= majorStationData?Promise.resolve(majorStationData):fetch(new URL(`major-stations.geojson?v=${assetVersion}`,import.meta.url)).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json();}).catch(error=>{majorStationsPromise=undefined;throw error;});
  majorStationsPromise.then(async data=>{
@@ -758,8 +821,7 @@ function updateMajorStations(){
   // settle. Only already-renderable names from this language may be reused.
   const existing=new Map((majorStationSearchData?.language===language?majorStationSearchData.features:[]).map(f=>[f.id,f]));
   const points=data.features.map(f=>existing.get(f.id)||(visibleIDs.has(f.id)?{...f,properties:{...f.properties,name:'',atlas_name:''}}:null)).filter(Boolean);
-  majorStationSearchData={type:'FeatureCollection',language,features:points};
-  source.setData({type:'FeatureCollection',features:points});
+  publishMajorStations(source,language,points);
   // Provider metadata and the name adapter are optional for local geometry.
   if(zoom>=7||!stationTileFor||!stationTileURL)return;
   const named=await Promise.all(wanted.map(f=>majorStationName(f,language).catch(()=>null)));
@@ -767,20 +829,19 @@ function updateMajorStations(){
   const names=new Map(wanted.map((f,i)=>[f.id,named[i]]));
   // Hubs named earlier for this language keep their names off-view, so
   // panning back does not blank them while their tiles are read again.
-  const previous=new Map((majorStationSearchData?.language===language?majorStationSearchData.features:[]).map(f=>[f.id,f]));
-  const features=data.features.map(f=>{
+  const features=points.map(f=>{
    const p=names.get(f.id);
-   if(p)return {...f,properties:{...f.properties,name:p.name,localized_name:p.localized_name,atlas_name:p.atlas_name,atlas_language:language,atlas_name_source:'provider'}};
-   // A location is always present when in view, independently of whether
-   // its translated name has been fetched or has label priority yet.
-   return previous.get(f.id)||(visibleIDs.has(f.id)?{...f,properties:{...f.properties,name:'',atlas_name:''}}:null);
-  }).filter(Boolean);
+   if(!p)return f;
+   const old=f.properties;
+   if(old.atlas_name_source==='provider' && old.atlas_language===language &&
+      old.name===p.name && old.localized_name===p.localized_name && old.atlas_name===p.atlas_name)return f;
+   return {...f,properties:{...old,name:p.name,localized_name:p.localized_name,atlas_name:p.atlas_name,atlas_language:language,atlas_name_source:'provider'}};
+  });
   // These names reach the map as GeoJSON, not through a tile protocol, so
   // their rare Han slices load here (the layers draw atlas_name, else name).
   const glyphs=new Set();for(const f of features)rareHanBlocks(f.properties.atlas_name||f.properties.name,glyphs);
   if(glyphs.size){await rareHanFonts.ensure(glyphs);if(generation!==majorStationGeneration||!ready||language!==settings.language||source!==map.getSource('stationMajor'))return;}
-  majorStationSearchData={type:'FeatureCollection',language,features};
-  source.setData({type:'FeatureCollection',features});
+  publishMajorStations(source,language,features);
  }).catch(error=>console.warn('Major station names unavailable:',error.message));
 }
 // Selecting an unnamed curated dot resolves only that hub. The same guarded
@@ -807,6 +868,11 @@ let previousTileMode;
 let beforeGoogleView = null, adminController, appliedGoogleTileUrl = '';
 const isGoogleJsFallbackActive = () => !useFlat && settings.mapSource === 'google' && settings.googleMode === 'js-fallback' && ['map', 'satellite', 'hybrid'].includes(settings.background);
 function applySettings() {
+  if (settings.mode === 'service') {
+    if (serviceDataStatus.state === 'idle') void loadServiceMetadata();
+  } else if (serviceDataStatus.state === 'failed') {
+    serviceDataStatus = {state:'idle'}; // Retry on the next visit, not on every redraw.
+  }
   settings.mapSource = adminController?.mapSource || 'standard';
   settings.googleTheme = adminController?.googleTheme || 'roadmap';
   settings.googleMode = adminController?.googleMode || null;
@@ -848,7 +914,8 @@ function applySettings() {
     }
     terrain3DSelected = previous.terrain3D;
   }
-  if (ready && map?.getStyle?.().sources?.[GOOGLE_TILE_SOURCE_ID] && map.getSource(GOOGLE_TILE_SOURCE_ID)) {
+  const style = ready ? map.getStyle() : null;
+  if (style?.sources?.[GOOGLE_TILE_SOURCE_ID] && map.getSource(GOOGLE_TILE_SOURCE_ID)) {
     const nextGoogleTileUrl = googleTileProtocolUrl(googleVariantForSettings(settings), settings.language);
     if (appliedGoogleTileUrl !== nextGoogleTileUrl) {
       appliedGoogleTileUrl = nextGoogleTileUrl;
@@ -864,7 +931,7 @@ function applySettings() {
   readout.hidden = !settings.readout; updateReadout();
   if (ready) clickable = [];
   const frequencyPaint=serviceFrequencyPaint(settings);
-  if (ready) for (const layer of map.getStyle().layers) {
+  if (ready) for (const layer of style.layers) {
     const stationPaint = stationViewPaint(layer, settings.mode, map.getZoom(),webglStationFactor);
     if (stationPaint) for (const [property, value] of Object.entries(stationPaint)) map.setPaintProperty(layer.id, property, value);
     // Shown unless a setting hides it (a layer hidden under the imagery comes
@@ -1186,15 +1253,19 @@ function showDepartures(panel, feature) {
     const identifiedStops = match && entry.at - match.at < STOP_MATCH_TTL ? match.stops : undefined;
     if (!identifiedStops) departureStopMatches.delete(key);
     let namedStops;
+    // Cancel only the outstanding stop requests at the deadline. The
+    // board can still display rows from stops that finished in time.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(new DOMException('Departures timed out', 'TimeoutError')), 15000);
     entry.promise = stationDepartures({lat, lon, names}, {
       identifiedStops, onNamedStops: stops => {namedStops=stops;},
-      signal: AbortSignal.timeout(15000), onProgress: progress => {
+      signal: controller.signal, onProgress: progress => {
         entry.progress = progress;
         for (const listener of entry.listeners) {
           try {listener(progress);} catch (error) {console.error('Could not render provisional departures', error);}
         }
       },
-    });
+    }).finally(() => clearTimeout(timer));
     board = entry;
     departureBoards.set(key, entry);
     entry.promise.then(({stopResults}) => {
@@ -1361,18 +1432,20 @@ function unitStyle(style) {
 function applyUnits() {
   scale?.setView(settings.units, settings.detail);
   updateFlatScale();
-  if (!ready) return;
+  // localizeStyle already set the units. setTiles would abort and restart
+  // three contour sources, even when their URLs haven't changed.
+  if (!ready || styleUnits === settings.units) return;
   const style = {layers: map.getStyle().layers, sources: {contours: {}, seabedContours: {}, seabedContoursClose: {}}};
   unitStyle(style);
   for (const layer of style.layers) {
     if (/^speed-(branch-overview|metro-overview|overview|tracks)$/.test(layer.id) || (/^inactive-(regional|railways)-/.test(layer.id) && !layer.id.includes('bridge'))) map.setPaintProperty(layer.id, 'line-color', layer.paint['line-color']);
     if (layer.id === 'speed-labels' || layer.id === 'axle-labels' || ['platform-lengths','platform-numbers'].includes(layer.id) || /^terrain-(seabed-)?contour-labels/.test(layer.id)) map.setLayoutProperty(layer.id, 'text-field', layer.layout['text-field']);
-    if (layer.id === 'speed-labels' || layer.id === 'axle-labels' || layer.id === 'platform-lengths' || /^terrain-(seabed-)?contour-labels/.test(layer.id)) map.setLayoutProperty(layer.id, 'text-field', layer.layout['text-field']);
     if (/^terrain-seabed-contours(?:-close)?$/.test(layer.id)) map.setPaintProperty(layer.id, 'line-opacity', layer.paint['line-opacity']);
   }
   map.getSource('contours')?.setTiles(style.sources.contours.tiles);
   map.getSource('seabedContours')?.setTiles(style.sources.seabedContours.tiles);
   map.getSource('seabedContoursClose')?.setTiles(style.sources.seabedContoursClose.tiles);
+  styleUnits = settings.units;
 }
 function applyRailReferenceState() {
   if (!ready || !map) return;
@@ -1387,7 +1460,7 @@ function applyStationFallbackState() {
     failedSources:new Set(area?[map.getZoom()>=8?'stations':'stationMed']:[])};
   const showMarkers=!stationWorldActive && stationFallbackMarkersEnabled(options);
   const showNames=stationFallbackNamesEnabled(options);
-  for (const id of ['station-basemap-fallback-dots','station-curated-fallback-dots','station-basemap-fallback-names']) {
+  for (const id of STATION_FALLBACK_IDS) {
     const filter=stationFallbackFilter(id,area);
     if (JSON.stringify(map.getFilter(id))!==JSON.stringify(filter)) map.setFilter(id,filter);
     const visible=((id.endsWith('-names')?showNames:showMarkers) ? 'visible' : 'none');
@@ -1448,6 +1521,7 @@ function localizeStyle(style) {
   }
   unitStyle(style);
   styleLanguage = settings.language;
+  styleUnits = settings.units;
 }
 // More detail: draw the map at twice (four times) the size, scaled to half
 // (a quarter), one (two) zoom levels further in. The same area shows more
@@ -1847,8 +1921,15 @@ addEventListener('keydown', event => {
   if (event.key === 'Escape') drawing.cancel();
 });
 // A drawing-layer failure must not stop the map from loading.
-function installDrawing() {
-  try { drawing.install(); measuring.install(); } catch (error) { console.error('Drawing tools unavailable:', error?.message || String(error)); }
+function installDrawing(initial = false) {
+  try {
+    drawing.install();
+    measuring.install();
+    // The initial style contains empty sources. A saved drawing, a handed
+    // off draft or input during startup may already need to be displayed.
+    if (initial && (drawing.features.length || drawing.active)) drawing.refresh();
+    if (initial && measuring.active) measuring.refresh();
+  } catch (error) { console.error('Drawing tools unavailable:', error?.message || String(error)); }
   installPolar();
 }
 // The polar caps beyond 85.05°, which Web Mercator tiles do not reach, drawn
@@ -1877,9 +1958,9 @@ function showPolarPlaces(places) {
 }
 const POLAR_PLACE_ORDER = ['continent', 'country', 'state', 'region', 'province', 'city', 'town', 'village', 'hamlet', 'locality', 'isolated_dwelling', 'island', 'islet'];
 function installPolar() {
-  if (!map) return;
+  if (!map || !onGlobe()) return;
   if (polarLayer) { if (!map.getLayer(polarLayer.id)) map.addLayer(polarLayer, map.getLayer('waterway-tunnel') ? 'waterway-tunnel' : undefined); return; }
-  polarLoading ||= import(`./vendor/polar-layer.js?v=${assetVersion}`).then(({PolarLayer}) => {
+  polarLoading ||= loadModule('polar-layer').then(({PolarLayer}) => {
     polarLayer = new PolarLayer({data: new URL('./data/polar/', import.meta.url), units: () => settings.units, relief: () => settings.relief, places: showPolarPlaces, overlayVisibility: layer => layerVisibility(layer,{...settings,background:'map'}), imagery: () => ['satellite','hybrid'].includes(settings.background), palette: () => settings.background});
     installPolar();
   }).catch(error => console.warn('Polar caps unavailable:', error?.message || error));
@@ -1888,16 +1969,42 @@ function installPolar() {
 function whenMap(action) { if (drawing) action(); else pendingDraw = action; }
 let pendingDraw;
 let locate = () => ({});
+// A connection can drop while streaming the preloaded file. A single fresh
+// read shares the original deadline. HTTP decisions, invalid JSON and an
+// offline browser should reach the startup error handler immediately.
+function readMapStyle(url) {
+  return withAssetDeadline(20000, async deadline => {
+    const early = $('startup-style')?.takeStyle?.(url.href, deadline);
+    const signal = early?.signal ?? deadline;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const response = await (attempt ? fetch(url, {signal, cache:'reload'})
+          : early?.request ?? fetch(url, {signal}));
+        if (!response.ok) {
+          response.body?.cancel().catch(() => {});
+          throw new Error(`The map style could not load (HTTP ${response.status}). Reload to try again.`);
+        }
+        const style = await response.json();
+        if (!style?.sources || !Array.isArray(style.layers)) throw new SyntaxError('Incomplete map style');
+        return style;
+      } catch (error) {
+        if (signal.aborted) throw error;
+        if (error?.name === 'SyntaxError') throw new Error('The map style is invalid. Reload to try again.', {cause:error});
+        if (error?.name !== 'TypeError') throw error;
+        if (attempt || navigator.onLine === false) {
+          throw new Error('The map style download failed. Check your connection and reload.', {cause:error});
+        }
+      }
+    }
+  }, 'The map style timed out. Reload to try again.');
+}
 async function initialize() {
   // First-party inputs do not depend on the rendering libraries. Fetch them
   // while those scripts and the label bundle load. Only dependencies needed
   // by both normal map renderers gate creation; optional imagery and admin
   // each consume their configuration when they need it.
   const styleURL = new URL(`world.style.json?v=${encodeURIComponent(assetVersion)}`, import.meta.url);
-  const styleResponse = fetch(styleURL).then(async response => {
-    if (!response.ok) throw new Error('The map style could not load. Reload to try again.');
-    return response.json();
-  });
+  const styleResponse = readMapStyle(styleURL);
   // Esri imagery only when the deployment configures a key; EOX otherwise.
   const imageryConfig=loadImageryConfig(new URL('./imagery-config.json',import.meta.url),{fetcher:fetch});
   const prepareBasemap = Promise.all([pmtilesLibrary, labels, styleResponse]).then(([, code, style])=>{
@@ -1964,36 +2071,37 @@ async function initialize() {
   // (dem-worker.mjs); relief shading reads its tiles through it too.
   mlcontour.workerUrl = new URL(`vendor/dem-worker.js?v=${assetVersion}`, import.meta.url).href;
   dem = new mlcontour.DemSource({url:DEM_URL,encoding:'terrarium',maxzoom:15,worker:true,cacheSize:200,timeoutMs:20000,id:'atlas'});
+  // The contour library sends a separate initialization request, even with
+  // relief off. A navigation can interrupt its reply. Observe that failure
+  // without blocking the map or changing the handling of actual tile errors.
+  dem.manager?.loaded?.catch(error => console.warn('Terrain worker initialization failed:', error?.message ?? error));
   dem.setupMaplibre(tileProtocols);
   // Level crossings, branch lines, service routes and signals are served as
   // stored (names not localized); the rare Han in their text still loads.
+  // Both branch-line protocols use the same snapshot. Fetch and retain just
+  // one index per folder, while each renderer still gets transferable bytes.
+  const snapshots = new Map();
   for (const [scheme,folder,names = true] of [['railtiles','lifecycle'],['streettiles','street-running'],['crossingtiles','level-crossings',false],['branchtiles','branch-lines',false],['axlebranch','branch-lines',false],['servicetiles','service-routes',false],['signaltiles','traction/signals',false],['conveyingtiles','conveying',false],['aerialwaytiles','aerialways']]) {
-  const lifecycleRoot = new URL(`./data/${folder}/`, import.meta.url);
-  let tileIndex;
-  tileProtocols.addProtocol(scheme, async (params, controller) => {
-    const [key,query] = params.url.slice((scheme+'://').length).split('?');
-    const lang = new URLSearchParams(query).get('lang') || 'local';
-    if (!/^\d+\/\d+\/\d+$/.test(key)) throw new Error('Invalid lifecycle tile');
-    tileIndex ||= fetch(new URL('index.json', lifecycleRoot)).then(async response => {
-      if (!response.ok) throw new Error('The railway tile index could not load');
-      return new Set((await response.json()).tiles);
-    }).catch(error => { tileIndex = undefined; throw error; });
-    if (!(await tileIndex).has(key)) return {data: new ArrayBuffer(0)};
-    const response = await fetch(new URL(`${key}.pbf.gz`, lifecycleRoot), {signal: controller.signal});
-    if (!response.ok) throw new Error(`Railway tile returned ${response.status}`);
-    const [z,x,y] = key.split('/').map(Number);
-    const data = await decodeLifecycleTile(await response.arrayBuffer());
-    if (!names) {
-      const stored = scheme==='axlebranch' ? await labelProtocols.axleTile(data) : data, found = tileTextBlocks(stored);
+    if (!snapshots.has(folder)) snapshots.set(folder, createBundleReader({root:new URL(`./data/${folder}/`, import.meta.url)}));
+    const snapshot = snapshots.get(folder);
+    tileProtocols.addProtocol(scheme, async (params, controller) => {
+      const [key,query] = params.url.slice((scheme+'://').length).split('?');
+      const lang = new URLSearchParams(query).get('lang') || 'local';
+      if (!/^\d+\/\d+\/\d+$/.test(key)) throw new Error('Invalid lifecycle tile');
+      const [z,x,y] = key.split('/').map(Number);
+      const data = await snapshot.tile(z,x,y,controller.signal);
+      if (!data) return {data: new ArrayBuffer(0)};
+      if (!names) {
+        const stored = scheme==='axlebranch' ? await labelProtocols.axleTile(data) : data, found = tileTextBlocks(stored);
+        if (found.size) await waitForTileGlyphs(rareHanFonts.ensure, found, controller.signal);
+        controller.signal.throwIfAborted();
+        return {data: markStoredMongolianLines(stored)};
+      }
+      const found = new Set(), localized = localizeTile(data,lang,{z,x,y},found);
       if (found.size) await waitForTileGlyphs(rareHanFonts.ensure, found, controller.signal);
       controller.signal.throwIfAborted();
-      return {data: markStoredMongolianLines(stored)};
-    }
-    const found = new Set(), localized = localizeTile(data,lang,{z,x,y},found);
-    if (found.size) await waitForTileGlyphs(rareHanFonts.ensure, found, controller.signal);
-    controller.signal.throwIfAborted();
-    return {data: localized};
-  });
+      return {data: localized};
+    });
   }
   // Historic areas come in bundles of tiles (tile-bundles.mjs); a snapshot in
   // the earlier one-file-per-tile layout, or none yet, still reads.
@@ -2052,13 +2160,9 @@ async function initialize() {
     waterTile: readWaterTile, readTile: readWater,
     createWorker: () => new Worker(new URL(`vendor/terrain-3d-worker.js?v=${assetVersion}`, import.meta.url)),
   });
-  const flatTemplate=stagedFlatEntry?structuredClone(style):null;
-  // Apply language before constructing the map, avoiding an initial duplicate
-  // station-tile download in the wrong language.
-  // This also sets the contour sources (unitStyle). Relief and all contours
-  // share one elevation loader and tile cache.
-  localizeStyle(style);
-  style.sources.relief.tiles = [dem.sharedDemProtocolUrl];
+  // Canvas composes its localized style at mount. Only a WebGL constructor
+  // that might fall back needs a spare, unmodified template.
+  let flatTemplate = useFlat ? style : stagedFlatEntry ? structuredClone(style) : null;
   // Resolve the same initial visibility policy for both renderers. Canvas
   // can recompute it from source when a setting changes without remounting.
   const applyInitialVisibility=(style,canvas=false)=>{
@@ -2066,7 +2170,8 @@ async function initialize() {
       const visible=isNeutralRailReference(layer)&&!canvas ? false : layerVisibility(layer, settings);
       // Station fallback names are used only after the ORM station source fails.
       // Avoid flashing fallback names during the first frame of a healthy load.
-      const independent=['station-basemap-fallback-dots','station-basemap-fallback-names','station-curated-fallback-dots'].includes(layer.id);
+      const independent=STATION_FALLBACK_IDS.includes(layer.id);
+      if (independent && !canvas) layer.filter = stationFallbackFilter(layer.id, null);
       const superseded=canvas&&stationWorldActive&&WORLD_STATION_SUPERSEDED_DOTS.includes(layer.id);
       const enabled=superseded ? false : layer.id.startsWith('station-') && layer.id.includes('-fallback-')
         ?canvas&&independent&&settings.stations&&settings.background!=='satellite':visible;
@@ -2074,7 +2179,6 @@ async function initialize() {
       if (isLowZoomStationLayer(layer.id)) (layer.paint ||= {})['text-color'] = lowZoomStationTextColor();
     }
   };
-  applyInitialVisibility(style);
   // Reopen where the last visit ended, unless the link gives a position; start
   // on the globe (or as last left) so the first frame is not the flat map.
   const linkedView = parseViewHash(captureViewHash()), linked = Boolean(linkedView);
@@ -2093,18 +2197,21 @@ async function initialize() {
     ? manualProjectionThisSession === 'globe'
     : typeof rememberedView.g === 'boolean' ? rememberedView.g : settings.autoGlobe && startZoom - settings.detail < 4;
   const startGlobe = Math.abs(startLat) > 85.051129 || preferGlobe;
-  style.projection = {type: startGlobe ? 'globe' : 'mercator'};
-  // Restore the selected rendering mode even for a directly overhead view.
-  // Fresh 2D visits still avoid terrain mesh requests.
-  if (terrain3DEnabled(settings.relief, terrain3DSelected)) style.terrain = {source:'terrain3d', exaggeration:terrainExaggeration(settings.terrainExaggeration)};
   const validCenter = Array.isArray(start.c) && start.c.length === 2 && start.c.every(Number.isFinite);
-  // Use the constructor's actual zoom before its first frame. Linked camera
-  // restoration and every later zoom refresh the same scalar width below.
-  for(const layer of style.layers){
-    const paint=stationViewPaint(layer,settings.mode,Number.isFinite(start.z)?start.z:1.8);
-    if(paint)Object.assign(layer.paint,paint);
-  }
   if (!useFlat) {
+    // Localize before MapLibre starts tile reads. Relief and contours share
+    // the same elevation loader and tile cache.
+    localizeStyle(style);
+    style.sources.relief.tiles = [dem.sharedDemProtocolUrl];
+    applyInitialVisibility(style);
+    prepareDrawingStyle(style);
+    style.projection = {type: startGlobe ? 'globe' : 'mercator'};
+    if (terrain3DEnabled(settings.relief, terrain3DSelected)) style.terrain = {source:'terrain3d', exaggeration:terrainExaggeration(settings.terrainExaggeration)};
+    // Use the constructor's actual zoom before its first frame.
+    for(const layer of style.layers){
+      const paint=stationViewPaint(layer,settings.mode,Number.isFinite(start.z)?start.z:1.8);
+      if(paint)Object.assign(layer.paint,paint);
+    }
     // MapLibre adds DOM and a scroll handler before its actual context
     // request. Keep a failed staged attempt off the shared map element.
     const container = stagedFlatEntry ? document.createElement('div') : 'map';
@@ -2134,6 +2241,7 @@ async function initialize() {
     // The probe and library checks do not guarantee the real map obtains
     // a context. Keep the shared URL until construction actually succeeds.
     if (!useFlat) {
+      flatTemplate = null;
       webglConfirmedForURL = true;
       normalizeSettingsURL({ confirmStartup: true });
     }
@@ -2143,7 +2251,8 @@ async function initialize() {
     if(note)note.hidden=false;
     // Include asynchronous WebGL asset and constructor fallbacks in the reset.
     applyDetail();
-    const {FLAT_MIN_ZOOM,FLAT_MAX_ZOOM,mountFlatMap,connectFlatLocation,appendFlatCredits,canvasMapStatus}=await import(`./vendor/flat-browser.js?v=${assetVersion}`);
+    const {FLAT_MIN_ZOOM,FLAT_MAX_ZOOM,mountFlatMap,connectFlatLocation,appendFlatCredits,canvasMapStatus} =
+      await (canvasModule || loadCanvas());
     const requestedView={
       center:linked?linkedView.center:validCenter?start.c:[15,23],
       zoom:linked ? startZoom-settings.detail : logicalSavedZoom??startZoom,
@@ -2223,7 +2332,7 @@ async function initialize() {
       })});
     };
     const loadCuratedTemplate=()=>curatedTemplate??=(async()=>{
-      const source=style.sources.stations;
+      const source=initialStationSource;
       const meta=source.tiles?.length?source:(await tileProtocols.read(
         {url:source.url,type:'json'},stationsLifetime)).data;
       const template=meta?.tiles?.[0]?.replace(/^atlasstation:\/\/[^/]+\//,'');
@@ -2312,6 +2421,7 @@ async function initialize() {
     // Config/session restoration can finish while the Canvas bundle imports.
     // Apply the current settings at mount, and track the same rendered state.
     const initialFlatStyle=composeFlatStyle(requestedView.zoom);
+    const initialStationSource=initialFlatStyle.sources.stations;
     let applied=JSON.stringify(settings);
     const flat=mountFlatMap({
       mount:$('map'),style:initialFlatStyle,styleURL,protocols:tileProtocols,requestedView,initialDetail:settings.detail,
@@ -2506,7 +2616,7 @@ async function initialize() {
       frequencyExpiry?.update();
     };
     void prepareWorldStationOverlay({root:new URL('./data/station-points/',import.meta.url),
-      signal:stationsLifetime.signal}).then(overlay=>{
+      signal:stationsLifetime.signal,createStationTileReader:labelCode.createStationTileReader}).then(overlay=>{
       if(!overlay||stationsLifetime.signal.aborted)return;
       overlay.register(tileProtocols);
       flatStationOverlay=overlay;
@@ -2716,12 +2826,15 @@ async function initialize() {
     status: text => { $('measure-status').textContent = text; },
     changed: updateDrawing, geometryChanged: () => { if (profileFromMeasure) closeDetails(); },
     heights: (points, options) => surfaceElevation.heights(points, options)});
-  map.on('style.load', installDrawing);
+  // A Mercator start needs no polar code. A later projection change may
+  // happen without another style load, including via the globe button.
+  map.on('projectiontransition', () => { if (ready) installPolar(); });
   // Do not install or request the optional point tiles until the complete
   // release manifest and bundle index are verified against each other. A
   // partial/unpublished OSM crawl leaves the existing dot layers untouched.
   stationWorldLifecycle=installWorldStationLifecycle({map,maplibregl:tileProtocols,
     root:new URL('./data/station-points/',import.meta.url),fetcher:fetch,
+    createStationTileReader:labelCode.createStationTileReader,
     onChange:(active,styleReady)=>{
       stationWorldActive=active;
       // This source is installed asynchronously after style.load. MapLibre
@@ -2770,6 +2883,7 @@ async function initialize() {
 
   map.on('remove', () => {requestRefresh.dispose();recoveryRemoved=true;document.removeEventListener('visibilitychange',wakeRailRecovery);window.removeEventListener('online',wakeRailRecovery);railRecovery.dispose();otherMetadataRetries.dispose();labelProtocols.dispose?.();});
   map.on('error', e => {
+    if(e.sourceId==='stationMajor')populatedMajorSource=null; // Retry even an identical view.
     // Any failed complete-snapshot tile returns to the original station dots,
     // rather than making its geographic region blank or misreporting coverage.
     if(e.sourceId===WORLD_STATION_SOURCE) {
@@ -2841,9 +2955,10 @@ async function initialize() {
   // loads at all, which left view changes unapplied.
   const styleReady = () => {
     ready = true;
+    installDrawing(true);
+    map.on('style.load', () => installDrawing());
     // Settings changed while the map was loading take effect now.
     if (styleLanguage !== settings.language||cjkFontRefresh) {cjkFontRefresh=false;reloadLanguage(); return; }
-    installDrawing();
     // A saved camera can seed the first frame, but only sessionStorage can
     // suspend automatic projection. Evaluate the choice on initial style load.
     applySettings(); applyUnits(); updateStatus(); updatePolar();
@@ -2931,11 +3046,25 @@ function applyCoveredPeriods(){
   for(const option of $('frequency-period').options)option.hidden=option.disabled=!periodCovered(option.value);
   if(!periodCovered(settings.frequencyPeriod)){const fallback=['offpeak','peak'].find(periodCovered);if(fallback){settings.frequencyPeriod=fallback;applySettings();}}
 }
-fetch(new URL('./data/service-routes/frequency-manifest.json',import.meta.url)).then(r=>{if(!r.ok)throw new Error('Service metadata unavailable');return r.json();}).then(manifest=>{
-  serviceDataStatus={state:'loaded',manifest};
-  if(manifest?.schema===3&&Array.isArray(manifest.profiles)){coveredProfiles=new Set(manifest.profiles);applyCoveredPeriods();}
-  renderLegend();
-}).catch(()=>{serviceDataStatus={state:'failed'};renderLegend();});
+async function loadServiceMetadata() {
+  serviceDataStatus = {state:'loading'};
+  try {
+    const url = new URL('./data/service-routes/frequency-manifest.json', import.meta.url);
+    const manifest = await withAssetDeadline(15000, async signal => {
+      const response = await fetch(url, {signal});
+      if (!response.ok) throw new Error('Service metadata unavailable');
+      return response.json();
+    });
+    serviceDataStatus = {state:'loaded', manifest};
+    if (manifest?.schema === 3 && Array.isArray(manifest.profiles)) {
+      coveredProfiles = new Set(manifest.profiles);
+      applyCoveredPeriods();
+    }
+  } catch {
+    serviceDataStatus = {state:settings.mode === 'service' ? 'failed' : 'idle'};
+  }
+  if (settings.mode === 'service') renderLegend();
+}
 for(const [id,key] of [['service-width','serviceWidth'],['frequency-period','frequencyPeriod'],['peak-phase','peakPhase'],['frequency-hour','frequencyHour']])$(id).addEventListener('change',()=>{settings[key]=key==='frequencyHour'?Number($(id).value):$(id).value;applySettings();saveSettings();if(currentFeature?.layer?.id==='service-routes')showServiceDetails(currentFeature);});
 document.querySelectorAll('[data-background]').forEach(button => button.addEventListener('click', () => {
   if (button.hidden || button.disabled) return;
@@ -3438,8 +3567,9 @@ frequencyExpiry=installFrequencyExpiry({
       return;
     }
     const p=serviceFrequencyPaint(settings);
-    if(map.getStyle().layers.some(l=>l.id==='service-routes'))for(const [key,value] of [['line-width',p.width],['line-offset',p.offset],['line-opacity',p.opacity]])map.setPaintProperty('service-routes',key,value);
-    for(const layer of map.getStyle().layers) if(isMongolianLineLabelOf(layer,'service-names'))map.setLayoutProperty(layer.id,'text-offset',p.labelOffset);
+    const {layers} = map.getStyle();
+    if(layers.some(l=>l.id==='service-routes'))for(const [key,value] of [['line-width',p.width],['line-offset',p.offset],['line-opacity',p.opacity]])map.setPaintProperty('service-routes',key,value);
+    for(const layer of layers) if(isMongolianLineLabelOf(layer,'service-names'))map.setLayoutProperty(layer.id,'text-offset',p.labelOffset);
     if(currentFeature?.layer?.id==='service-routes')showServiceDetails(currentFeature);
   }
 });
@@ -3518,6 +3648,10 @@ initialize().catch(error => {
   status.textContent = /WebGL|webglcontext/i.test(error.message)
     ? 'This browser could not start WebGL. Enable graphics acceleration in your browser settings, then reload the map.'
     : error.message;
+  // Keep Help and installation reachable if startup stopped before the
+  // renderer installed its control layout.
+  controlLayout ??= installControlLayout({frame: $('map-frame'), mapElement: $('map'),
+    panel: document.querySelector('.panel'), status: document.querySelector('.map-status')});
 });
 
 // Named export lets integration tests inspect rendered features without

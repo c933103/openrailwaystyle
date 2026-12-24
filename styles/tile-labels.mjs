@@ -3,6 +3,7 @@ export {createBasemapSourceFactory, warmInitialBasemapArchive} from './basemap-r
 export {createGlyphFallback, emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {waitForViewport} from './viewport-settle.mjs';
 import {createRequestPool} from './request-pool.mjs';
+export {createStationTileReader} from './station-tiles.mjs';
 import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs';
 export {createMetadataRetries} from './provider-retry.mjs';
 import {railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';

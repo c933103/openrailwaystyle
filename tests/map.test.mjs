@@ -1011,6 +1011,25 @@ test('dragging the globe keeps the direction and the heading; over a pole it car
   assert.ok(near(zoomForLatitude(2, 60, 0), 3));
 });
 
+test('globe dragging leaves each cap at its outward crossing in either direction', async () => {
+  const {stepView} = await import('../styles/globe-drag.mjs');
+  const degree = Math.PI / 180;
+  for (const pole of [1,-1]) {
+    const initial = {center:[0, pole * 86], bearing:0};
+    const drag = degrees => stepView(initial, 0, pole * degrees, degree);
+    const away = drag(-4);
+    assert.ok(Math.abs(away.center[1] - pole * 82) < 1e-6);
+    assert.ok(Math.abs(away.center[0]) < 1e-6 && Math.abs(away.bearing) < 1e-6);
+    const over = drag(11);
+    assert.ok(Math.abs(over.center[1] - pole * 83) < 1e-6);
+    assert.ok(Math.abs(Math.abs(over.center[0]) - 180) < 1e-6);
+    assert.ok(Math.abs(Math.abs(over.bearing) - 180) < 1e-6);
+    const both = drag(200);
+    assert.ok(Math.abs(both.center[1] + pole * 74) < 1e-6);
+    assert.ok(Math.abs(both.center[0]) < 1e-6 && Math.abs(both.bearing) < 1e-6);
+  }
+});
+
 test('zooming around a point near a pole moves along the great circle towards it', async () => {
   const {startFrame, frameView, zoomTowards} = await import('../styles/globe-drag.mjs');
   // One level in towards a point 4° away across the pole: the centre covers
