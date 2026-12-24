@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {createFontSlices} from './font-slices.mjs?v=20261224-continuous-station-tiers';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the
