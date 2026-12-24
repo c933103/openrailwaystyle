@@ -1,5 +1,7 @@
 // This reader accepts only a verified Atlas generation. An absent index,
 // unavailable tile or corrupt payload is an ERROR, never an empty railway.
+import {withAssetDeadline} from './asset-request.mjs?v=20261224-map-startup';
+
 const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;
 const generationRE=/^[a-f0-9]{24}$/;
 const hashRE=/^[a-f0-9]{64}$/;
@@ -67,8 +69,8 @@ export async function decompressReference(data,maxBytes=MAX_DECODED){
 export function createReferenceReader({root,fetcher=fetch,decompress=decompressReference,timeout=15000,maxCacheBytes=16*1024**2}){
  if(typeof decompress!=='function')throw Error('Missing bounded reference decompressor');
  const base=new URL(root),cache=new Map(),pending=new Map();let metadata,cachedBytes=0,assetRequests=0,assetBytes=0,decodedTileBytes=0;
- async function read(path,maxBytes){
-  const url=new URL(path,base),signal=AbortSignal.timeout(timeout);
+ const read=(path,maxBytes)=>withAssetDeadline(timeout,signal=>readBytes(new URL(path,base),maxBytes,signal));
+ async function readBytes(url,maxBytes,signal){
   const attempt=()=>{
    signal.throwIfAborted();
    assetRequests++;
@@ -96,6 +98,7 @@ export function createReferenceReader({root,fetcher=fetch,decompress=decompressR
   }}finally{reader.releaseLock()}}
   else{const bytes=new Uint8Array(await response.arrayBuffer());size=bytes.byteLength;chunks.push(bytes)}
   if(size>maxBytes)throw Error('Oversized OSM reference response');
+  signal.throwIfAborted();
   assetBytes+=size;
   const result=new Uint8Array(size);let offset=0;for(const c of chunks){result.set(c,offset);offset+=c.byteLength}return result;
  }

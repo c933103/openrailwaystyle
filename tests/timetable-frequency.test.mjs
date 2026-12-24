@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createTimetableMatcher,bindTimetableSections,summarizeBoundTimetableSections} from '../scripts/timetable-frequency.mjs';
@@ -390,4 +391,13 @@ test('conflicting matches and stale bindings remain unknown in published service
  assert.equal(stale.staleSections,3);
  assert.equal(stale.sections.size,0);
  assertUnknown(changed,stale);
+});
+
+test('streamed OSM digest preserves the full array encoding, Unicode and insertion order', () => {
+  const reversed = table();
+  reversed.ways = new Map([...reversed.ways].reverse());
+  for (const t of [table(), reversed, {routes: new Map(), ways: new Map()}]) {
+    const bytes = JSON.stringify([...t.routes.values(), ...t.ways.values()]);
+    assert.equal(apply(t, []).osm_sha256, createHash('sha256').update(bytes).digest('hex'));
+  }
 });

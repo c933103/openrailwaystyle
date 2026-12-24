@@ -12,7 +12,7 @@
 // Their filenames pin the library version, so cached old/new app versions
 // cannot overwrite one another's dependency bytes. Map tiles and data files
 // are not handled here.
-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}138`, KEEP_VERSIONS = 2;
+const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}139`, KEEP_VERSIONS = 2;
 const FONT_CACHE='atlas-label-fonts-v1';
 // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
 // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
@@ -59,16 +59,60 @@ const legacyMapLibre = url => LEGACY_MAPLIBRE.has(url.origin + url.pathname);
 const SHELL = /\/(app\.css|[\w-]+\.mjs|vendor\/[\w.-]+\.(?:js|css)|world\.style\.json|major-stations\.geojson|manifest\.webmanifest|atlas-icon[\w-]*\.(?:png|svg))$/;
 // Saved at installation, so an app installed on the first visit (before this
 // worker controlled the page) also opens offline.
-const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
+const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'asset-request.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'font-slices.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'mongolian-forms.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
 
 // Only the staged entry can open without WebGL. The released entry and
 // older pages still require the complete WebGL shell.
 const GL_SHELL = new Set(LIBRARIES.filter(path => path.startsWith('vendor/maplibre-gl-')));
 const hasCanvasEntry = html => /<html\b[^>]*\bdata-flat-entry="staged"/i.test(html);
 
+// The packaged page ships all static imports inside the same app.mjs URL.
+// Older pages, source previews and unknown formats keep the full list. The
+// optional regional outlines remain a native import in the bundled entry.
+function shellFiles(html) {
+  const canvas = hasCanvasEntry(html);
+  const bundled = /<script type="module" src="app\.mjs\?v=[\w.-]+" data-atlas-bundle="1">/.test(html);
+  return PRECACHE.filter(path => path !== './' && !(canvas && GL_SHELL.has(path)) &&
+    (!bundled || !path.endsWith('.mjs') || path === 'app.mjs' || path === 'imagery-regions.mjs'));
+}
+
 // The version the page asks for, read from its module script.
 const pageVersion = html => html.match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1] ?? null;
 const versioned = (key, version) => `${key}?v=${encodeURIComponent(version)}`;
+// A stalled update must not hold every later navigation behind it. The
+// page and its required files share one budget. A first install or optional
+// background warmup can take longer without delaying a saved page.
+const NAVIGATION_MS = 20_000, BACKGROUND_MS = 60_000;
+async function readShellBefore(deadline, read, parent) {
+  const remaining = deadline - Date.now();
+  if (remaining <= 0) throw new Error('Shell read timed out');
+  if (parent?.aborted) throw parent.reason || new Error('Navigation cancelled');
+  const controller = new AbortController();
+  let timer, cancel;
+  try {
+    const stopped = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Shell read timed out')), remaining);
+      cancel = () => reject(parent.reason || new Error('Navigation cancelled'));
+      parent?.addEventListener('abort', cancel, {once:true});
+    });
+    // Readers only collect responses. Even a transport that ignores abort
+    // cannot publish a late result or keep the save queue blocked.
+    return await Promise.race([read(controller.signal), stopped]);
+  } catch (error) {
+    controller.abort();
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    parent?.removeEventListener('abort', cancel);
+  }
+}
+function readShellPage(input, deadline) {
+  return readShellBefore(deadline, async signal => {
+    const response = await fetch(input, input.mode === 'navigate' ? {signal} : {signal, cache:'no-cache'});
+    const html = response.ok ? await response.clone().text() : null;
+    return {response, html};
+  }, input.signal);
+}
 // One cached response publishes the navigation and its retention list together.
 const SHELL_VERSIONS = 'x-atlas-shell-versions';
 const shellKey = () => new URL('./', self.registration.scope).href;
@@ -106,7 +150,7 @@ async function verifiedLegacyLibrary(cache, url, expected = LEGACY_LIBRARIES[url
 // files of other versions. Throws if any file fails, keeping what was there.
 let shellSavePending = Promise.resolve();
 let navigationSequence = 0, lastCommittedNavigation = 0;
-function saveVersion(cache, version, page, canvasEntry = false, navigation = 0) {
+function saveVersion(cache, version, page, needed, navigation, options) {
   // A concurrent navigation can otherwise prune an entry between reusing
   // it and committing its HTML. Serialize reads through pruning; failed
   // saves still reject to their caller without poisoning the next one.
@@ -118,19 +162,19 @@ function saveVersion(cache, version, page, canvasEntry = false, navigation = 0) 
     if (navigation && navigation < lastCommittedNavigation) {
       return await cache.match(new URL('./', self.registration.scope).href);
     }
-    await writeShellVersion(cache, version, page, canvasEntry);
+    await writeShellVersion(cache, version, page, needed, options);
     if (navigation) lastCommittedNavigation = navigation;
   });
   shellSavePending = save.catch(() => {});
   return save;
 }
-async function writeShellVersion(cache, version, page, canvasEntry, install = false) {
+async function writeShellVersion(cache, version, page, needed, {deadline, signal:parent, install = false}) {
   const current = (await keptVersions(cache))[0] === version;
-  const readAsset = async path => {
+  const readAsset = async (path, signal) => {
     const url = new URL(path, self.registration.scope), key = url.origin + url.pathname;
     const saved = await cache.match(versioned(key, version));
     if (saved) return [key, saved, true];
-    const response = await fetch(versioned(key, version), {cache: 'no-cache'});
+    const response = await fetch(versioned(key, version), {cache: 'no-cache', signal});
     if (!response.ok) throw new Error(`${path} returned ${response.status}`);
     // A fetch resolves at headers. Installing workers throttle outstanding
     // requests; consume this body now rather than leaving every slot occupied
@@ -140,8 +184,7 @@ async function writeShellVersion(cache, version, page, canvasEntry, install = fa
     await response.clone().arrayBuffer();
     return [key, response, false];
   };
-  const needed = PRECACHE.filter(path => path !== './' && !(canvasEntry && GL_SHELL.has(path)));
-  const files = await Promise.all(needed.map(readAsset));
+  const files = await readShellBefore(deadline, signal => Promise.all(needed.map(path => readAsset(path, signal))), parent);
   for (const [key, response, alreadyVersioned] of files) {
     const pinned = versioned(key, version);
     // A repeat visit should not copy identical shell bytes to storage. Only
@@ -227,11 +270,12 @@ async function migrate(cache, version) {
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
   // If a required file fails, keep the existing worker and its complete shell.
-  const response = await fetch(new URL('./', self.registration.scope), {cache: 'no-cache'});
+  const deadline = Date.now() + BACKGROUND_MS;
+  const {response, html} = await readShellPage(new URL('./', self.registration.scope), deadline);
   if (!response.ok) throw new Error(`page returned ${response.status}`);
-  const html = await response.clone().text(), version = pageVersion(html);
+  const version = pageVersion(html);
   if (!version) throw new Error('page names no version');
-  await writeShellVersion(cache, version, response, hasCanvasEntry(html), true);
+  await writeShellVersion(cache, version, response, shellFiles(html), {deadline, install:true});
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
@@ -247,15 +291,17 @@ self.addEventListener('message', event => {
   if (event.data !== 'atlas:cache-webgl' || !event.source?.url?.startsWith(self.registration.scope)) return;
   if (!webglWarmup) webglWarmup = (async () => {
     const cache = await caches.open(CACHE);
-    const files = await Promise.all([...GL_SHELL].map(async path => {
+    const warm = async (path, signal) => {
       const key = new URL(path, self.registration.scope).href;
       const saved = await cache.match(key);
       if (saved?.ok) return null;
-      const response = await fetch(key, {cache: 'force-cache'});
+      const response = await fetch(key, {cache: 'force-cache', signal});
       if (!response.ok) throw new Error('WebGL asset unavailable');
       await response.clone().arrayBuffer();
       return [key, response];
-    }));
+    };
+    const files = await readShellBefore(Date.now() + BACKGROUND_MS,
+      signal => Promise.all([...GL_SHELL].map(path => warm(path, signal))));
     for (const item of files) if (item) await cache.put(...item);
   })().catch(() => {}).finally(() => { webglWarmup = null; });
   event.waitUntil(webglWarmup);
@@ -319,7 +365,10 @@ self.addEventListener('fetch', event => {
       if (saved) return saved;
     }
     try {
-      const response = await fetch(request);
+      const deadline = Date.now() + NAVIGATION_MS;
+      const {response, html} = navigation
+        ? await readShellPage(request, deadline)
+        : {response: await fetch(request)};
       if (request.mode === 'navigate' && [500, 502, 503, 504].includes(response.status)) {
         // fetch resolves for HTTP failures. A temporary origin outage must
         // not replace a working installed shell with the error document.
@@ -333,10 +382,11 @@ self.addEventListener('fetch', event => {
         // always finds its own files even if the connection then drops. If
         // they cannot all be had, the saved page, complete with its files,
         // is shown instead.
-        const html = await response.clone().text(), next = pageVersion(html);
+        const next = pageVersion(html);
         if (next) {
           try {
-            const superseding = await saveVersion(cache, next, response.clone(), hasCanvasEntry(html), navigation);
+            const superseding = await saveVersion(cache, next, response.clone(), shellFiles(html), navigation,
+              {deadline, signal:request.signal});
             if (superseding) return superseding;
           } catch { const saved = await cache.match(plain); if (saved) return saved; }
         }
@@ -360,7 +410,7 @@ self.addEventListener('fetch', event => {
     } catch (error) {
       // A versioned file only from the same version; anything else from its
       // one saved copy.
-      const saved = await cache.match(version === null ? plain : versioned(plain, version));
+      const saved = await cache.match(navigation || version === null ? plain : versioned(plain, version));
       if (saved) return saved;
       throw error;
     }

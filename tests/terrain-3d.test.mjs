@@ -273,6 +273,40 @@ test('Terrarium output represents signed heights without changing their units',a
 const nativeGrid = (size, height) => ({width:size,height:size,
   data:Float32Array.from({length:size*size},(_,i)=>height((i%size+.5)/size,(Math.floor(i/size)+.5)/size))});
 
+test('3D worker starts on the first live tile and receives native grids without an extra copy',async t=>{
+  const oldWorker=globalThis.Worker,oldCanvas=globalThis.OffscreenCanvas;
+  t.after(()=>{
+    if(oldWorker===undefined)delete globalThis.Worker;else globalThis.Worker=oldWorker;
+    if(oldCanvas===undefined)delete globalThis.OffscreenCanvas;else globalThis.OffscreenCanvas=oldCanvas;
+  });
+  globalThis.Worker=class {};globalThis.OffscreenCanvas=class {};
+  const direct=nativeGrid(512,()=>250), subview=nativeGrid(256,()=>350);
+  const storage=new Float32Array(subview.data.length+2);
+  storage.set(subview.data,1);
+  subview.data=storage.subarray(1,-1);
+  let protocol,started=0;
+  const sent=[];
+  const worker={postMessage(message){
+    sent.push(message.fine.data);
+    queueMicrotask(()=>this.onmessage({data:{id:message.id,data:new ArrayBuffer(1)}}));
+  }};
+  installTerrain3D({addProtocol:(_,handler)=>{protocol=handler;}},
+    {getDemTile:async(z,x)=>x===42?direct:subview},
+    {createWorker:()=>{started++;return worker;}});
+  assert.equal(started,0,'registration in a flat view cannot allocate a 3D worker');
+  const cancelled=new AbortController();
+  cancelled.abort();
+  await assert.rejects(protocol({url:'atlas-terrain://12/42/12'},cancelled),{name:'AbortError'});
+  await assert.rejects(protocol({url:'atlas-terrain://12/5000/0'},new AbortController()),/outside/);
+  assert.equal(started,0);
+  await Promise.all([42,43].map(x=>protocol({url:'atlas-terrain://12/'+x+'/12'},new AbortController())));
+  assert.equal(started,1);
+  assert.equal(sent[0],direct.data);
+  assert.notEqual(sent[1].buffer,storage.buffer);
+  assert.equal(sent[1].byteLength,sent[1].buffer.byteLength);
+  assert.deepEqual(sent[1],subview.data);
+});
+
 test('native 256 and 512 pixel-centred ramps compose onto the same physical mesh',()=>{
   const ramp=(u,v)=>-435+128*u+64*v;
   const expected=composeTerrainHeights(nativeGrid(256,ramp));
@@ -400,10 +434,11 @@ test('a terrain worker tile error leaves other requests and the worker alive',as
   }
 });
 
-test('worker-specific encoder failure still uses the CPU-backed page fallback',async()=>{
+for(const failure of ['encoder','postMessage'])test('worker-specific '+failure+' failure still uses the CPU-backed page fallback',async()=>{
   const oldWorker=globalThis.Worker,oldCanvas=globalThis.OffscreenCanvas;
   let retired=0,requests=0,protocol,encoded=0;
-  const worker={postMessage({id}){requests++;queueMicrotask(()=>this.onmessage({data:{
+  const worker={postMessage({id}){requests++;if(failure==='postMessage')throw new Error('Cannot send to worker');
+    queueMicrotask(()=>this.onmessage({data:{
     id,error:'Cannot encode 3D elevation',tileDataError:false,
   }}));},terminate(){retired++;}};
   try{

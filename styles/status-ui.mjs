@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261223-canvas-station-continuity';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261223-canvas-station-continuity';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261224-map-startup';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261224-map-startup';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261223-canvas-station-continuity';
+import {layerVisibility} from './layer-semantics.mjs?v=20261224-map-startup';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

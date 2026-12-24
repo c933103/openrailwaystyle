@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {extractReadiness,targetedRefresh} from '../scripts/extract-rollout.mjs';
 import {currentFilter} from '../scripts/extract-release.mjs';
@@ -51,7 +51,7 @@ test('automatic assembly emits only the validated index from the triggering run'
   const script=new URL('../scripts/extract-rollout.mjs',import.meta.url);
   const run=(id,index)=>{
    writeFileSync(input,JSON.stringify(index));writeFileSync(output,'');
-   const r=spawnSync(process.execPath,[script.pathname,'assemble',input],{encoding:'utf8',env:{...process.env,EXTRACT_RUN_ID:id,GITHUB_OUTPUT:output}});
+   const r=spawnSync(process.execPath,[fileURLToPath(script),'assemble',input],{encoding:'utf8',env:{...process.env,EXTRACT_RUN_ID:id,GITHUB_OUTPUT:output}});
    assert.equal(r.status,0,r.stderr);
    return readFileSync(output,'utf8');
   };
@@ -162,7 +162,7 @@ test('a run started by another workflow starts the rollout itself, once, for its
  try{
   const index={schema:1,generation:'20261129T192320Z-46284488497',missing:[],regions:{a:{region:'a',filter:currentFilter('a')}}};
   const input=join(home,'index.json'),output=join(home,'out');writeFileSync(input,JSON.stringify(index));writeFileSync(output,'');
-  const run=id=>spawnSync(process.execPath,[new URL('../scripts/extract-rollout.mjs',import.meta.url).pathname,'assemble',input],{encoding:'utf8',env:{...process.env,EXTRACT_RUN_ID:id,GITHUB_OUTPUT:output}});
+  const run=id=>spawnSync(process.execPath,[fileURLToPath(new URL('../scripts/extract-rollout.mjs',import.meta.url)),'assemble',input],{encoding:'utf8',env:{...process.env,EXTRACT_RUN_ID:id,GITHUB_OUTPUT:output}});
   assert.equal(run('46284488497').status,0);
   assert.match(readFileSync(output,'utf8'),/required=true\nindex_asset=index-20261129T192320Z-46284488497\.json\n/);
   writeFileSync(output,'');assert.equal(run('46284488498').status,0);
