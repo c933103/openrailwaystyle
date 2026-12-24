@@ -271,9 +271,10 @@ await writeFile('browser-review/station-world-app-reloads.json',JSON.stringify({
 console.log('PASS: actual Atlas language, serialized/fresh style reloads and abort preserve all eight station identities');
 // Exercise the new paths in the actual application, keeping all old-layout
 // checks above, including style replacement and the service drawing order.
-const direct=stationTileFixture(index,parent),individual=[];
+const direct=stationTileFixture(index,parent,manifest),individual=[];
 const priorBundles=calls.filter(name=>name==='bundle').length;
-await page.route(new URL('index.json',root).href,route=>route.fulfill({json:direct.index}));
+await page.route(new URL('manifest.json',root).href,route=>route.fulfill({json:direct.manifest}));
+await page.route(new URL(direct.indexPath,root).href,route=>route.fulfill({contentType:'application/json',body:direct.indexBytes}));
 await page.route(root.href+'tiles/**',route=>{
  const key=route.request().url().slice(root.href.length);
  individual.push(key);
@@ -284,7 +285,8 @@ await page.goto(base+'?mode=infrastructure&language=en&stations=1&autoGlobe=0&re
 await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
 await page.evaluate(async()=>{window.stationAppMap=(await import(document.querySelector('script[type="module"]').src)).map;});
 await appReady();
-assert.deepEqual(individual,[...direct.tiles.keys()].filter(path=>path.includes('/7/')),'one visible z7 tile');
+assert.equal(individual.filter(path=>path.includes('/digests/')).length,1,'one parent digest');
+assert.deepEqual(individual.filter(path=>path.endsWith('.pbf.gz')),[...direct.tiles.keys()].filter(path=>path.includes('/7/')&&path.endsWith('.pbf.gz')),'one visible z7 tile');
 for(const zoom of [6,5,4,3,7,10]){
  await page.evaluate(zoom=>stationAppMap.jumpTo({center:[15,15],zoom}),zoom);
  await appReady();

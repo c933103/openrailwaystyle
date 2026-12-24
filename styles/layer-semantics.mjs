@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261224-style-request';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261224-station-generation-tiles';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;

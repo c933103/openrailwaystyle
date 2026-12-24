@@ -39,7 +39,7 @@ const stationTiles=new Map([
   ['3/4/3',bytes(layer,[46101,world,[centre/2,2048+centre/2]])],
 ]);
 const bundle=gzipSync(encodeBundle(stationTiles));
-const direct=stationTileFixture(index,stationTiles);
+const direct=stationTileFixture(index,stationTiles,manifest);
 const fallbackLayer='standard_railway_text_stations_low';
 const establishedPoint=[46102,established,[centre+768,centre]];
 const fallback=bytes(fallbackLayer,establishedPoint);
@@ -60,8 +60,9 @@ const server=createServer((req,res)=>{
   if(path==='/major-stations.geojson')return write('application/json','{"type":"FeatureCollection","features":[]}');
   if(path.startsWith('/data/station-points/')){
     seen.push(path);
-    if(path.endsWith('/manifest.json'))return write('application/json',JSON.stringify(['incomplete','selected-only'].includes(mode)?{...manifest,complete:false}:manifest));
-    if(path.endsWith('/index.json'))return write('application/json',JSON.stringify(mode==='individual'?direct.index:index));
+    if(path.endsWith('/manifest.json'))return write('application/json',JSON.stringify(['incomplete','selected-only'].includes(mode)?{...manifest,complete:false}:mode==='individual'?direct.manifest:manifest));
+    if(path.endsWith('/index.json'))return write('application/json',JSON.stringify(index));
+    if(mode==='individual'&&path.endsWith('/'+direct.indexPath))return write('application/json',direct.indexBytes);
     const tile=direct.tiles.get(path.slice('/data/station-points/'.length));
     if(mode==='individual'&&tile)return write('application/gzip',tile);
     if(path.endsWith('/3/4/3.bundle.gz')&&mode==='complete')return write('application/gzip',bundle);
@@ -275,7 +276,8 @@ try{
           await p.mouse.click(px,py);
           await p.getByRole('heading',{name,exact:true}).waitFor({timeout:5000});
         }
-        assert.equal(seen.filter(path=>path.endsWith('/index.json')).length,1);
+        assert.equal(seen.filter(path=>individual?path.endsWith('/'+direct.indexPath):path.endsWith('/index.json')).length,1);
+        if(individual)assert.equal(seen.filter(path=>path.includes('/digests/')).length,1);
         if(individual){
           const expected=[...direct.tiles.keys()].find(name=>name.endsWith('/4/8/7.pbf.gz'));
           assert.deepEqual(seen.filter(path=>path.endsWith('.gz')),['/data/station-points/'+expected]);
