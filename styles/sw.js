@@ -12,7 +12,7 @@
 // Their filenames pin the library version, so cached old/new app versions
 // cannot overwrite one another's dependency bytes. Map tiles and data files
 // are not handled here.
-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}142`, KEEP_VERSIONS = 2;
+const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}143`, KEEP_VERSIONS = 2;
 const FONT_CACHE='atlas-label-fonts-v1';
 // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
 // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
@@ -59,11 +59,14 @@ const legacyMapLibre = url => LEGACY_MAPLIBRE.has(url.origin + url.pathname);
 const SHELL = /\/(app\.css|[\w-]+\.mjs|vendor\/[\w.-]+\.(?:js|css)|world\.style\.json|major-stations\.geojson|manifest\.webmanifest|atlas-icon[\w-]*\.(?:png|svg))$/;
 // Saved at installation, so an app installed on the first visit (before this
 // worker controlled the page) also opens offline.
-const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'asset-request.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'font-slices.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'mongolian-forms.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
+const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'asset-request.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'reference-decode-pool.mjs', 'reference-decode.mjs', 'reference-decode-worker.mjs', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'font-slices.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'mongolian-forms.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
 
 // Only the staged entry can open without WebGL. The released entry and
 // older pages still require the complete WebGL shell.
 const GL_SHELL = new Set(LIBRARIES.filter(path => path.startsWith('vendor/maplibre-gl-')));
+const REFERENCE_WORKER_FILES = new Set(['reference-decode-pool.mjs','reference-decode.mjs','reference-decode-worker.mjs']);
+const NATIVE_REFERENCE_WORKER_FILES = new Set(['reference-decode.mjs','reference-decode-worker.mjs']);
+const hasReferenceWorker = html => /<html\b[^>]*\bdata-atlas-reference-worker="1"/i.test(html);
 const hasCanvasEntry = html => /<html\b[^>]*\bdata-flat-entry="staged"/i.test(html);
 
 // The packaged page ships all static imports inside the same app.mjs URL.
@@ -73,7 +76,8 @@ function shellFiles(html) {
   const canvas = hasCanvasEntry(html);
   const bundled = /<script type="module" src="app\.mjs\?v=[\w.-]+" data-atlas-bundle="1">/.test(html);
   return PRECACHE.filter(path => path !== './' && !(canvas && GL_SHELL.has(path)) &&
-    (!bundled || !path.endsWith('.mjs') || path === 'app.mjs' || path === 'imagery-regions.mjs'));
+    (!REFERENCE_WORKER_FILES.has(path) || hasReferenceWorker(html)) &&
+    (!bundled || !path.endsWith('.mjs') || path === 'app.mjs' || path === 'imagery-regions.mjs' || NATIVE_REFERENCE_WORKER_FILES.has(path)));
 }
 
 // The version the page asks for, read from its module script.

@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {extname} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {launchBrowser} from './browser.mjs';
+import {flatEntryFixture} from './flat-entry-fixture.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 
 // Serve the real packaged page, modules and style. In the control remove only
@@ -23,7 +24,7 @@ const control = pageHtml.replace(hintLine,'').replace(rendererHint,'').replace(s
 assert.equal([...pageHtml.matchAll(styleHint)].length,1,'one early style request');
 assert.equal([...pageHtml.matchAll(hintLine), ...pageHtml.matchAll(styleHint)].length,5,'keep the application and four common inputs discoverable');
 assert.equal([...pageHtml.matchAll(rendererHint)].length,1,'keep the conditional renderer hint');
-const canvasEntry=/<html\b[^>]* data-flat-entry="staged">/.test(pageHtml);
+const canvasEntry=flatEntryFixture(pageHtml).staged;
 const samples = {};
 let heldStyle, releaseStyle;
 const server = createServer(async (req,res) => {

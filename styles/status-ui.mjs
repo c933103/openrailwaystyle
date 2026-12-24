@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261224-station-generation-tiles';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261224-station-generation-tiles';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261224-reference-decoder';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261224-reference-decoder';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261224-station-generation-tiles';
+import {layerVisibility} from './layer-semantics.mjs?v=20261224-reference-decoder';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

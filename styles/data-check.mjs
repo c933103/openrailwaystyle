@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261224-station-generation-tiles';
+import {SEARCH_API} from './map-model.mjs?v=20261224-reference-decoder';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
