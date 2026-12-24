@@ -412,3 +412,59 @@ test('mixed-script station text preserves native Mongolian joining controls and 
   }
  }
 });
+
+test('provider station style resolution is reused only for the same decoded feature, canonical tile and two zooms',()=>{
+  const spec=layer('station-stations-rail-names',{
+    'text-size':['interpolate',['linear'],['zoom'],0,8,8,24],
+  });
+  spec.filter=['all',['==',['get','name'],'Local'],['>=',['zoom'],3]];
+  spec.paint={'text-opacity':['case',['boolean',['feature-state','hidden'],false],0,1]};
+  const compiled=compileFlatTextLabel(spec);
+  const tile={x:1,y:2,z:3}, zoom={zoom:4}, feature=features[0];
+  const first=compiled.resolve(zoom,feature,tile,{},zoom);
+  assert.equal(first.label,'Local');
+  assert.equal(first.size,16);
+  // Neutral repeated resolution reuses the value but still observes fresh state.
+  assert.strictEqual(compiled.resolve({zoom:4},feature,{...tile},{},{zoom:4}),first);
+  assert.equal(compiled.resolve(zoom,feature,tile,{hidden:true}),null);
+  assert.strictEqual(compiled.resolve(zoom,feature,tile),first);
+  assert.equal(compiled.resolve(zoom,feature,tile,{}, {zoom:2}),null);
+  const afterFilter=compiled.resolve(zoom,feature,tile,{}, {zoom:4});
+  assert.notStrictEqual(afterFilter,first);
+  assert.equal(afterFilter.label,'Local');
+  const moved=compiled.resolve(zoom,feature,{x:2,y:2,z:3});
+  assert.notStrictEqual(moved,afterFilter);
+  assert.deepEqual(moved,afterFilter);
+  assert.equal(compiled.resolve({zoom:5},feature,tile).size,18);
+  const replacement={...feature,properties:{name:'Other'}};
+  assert.equal(compiled.resolve(zoom,replacement,tile),null);
+  const sameNameReplacement={...feature,properties:{...feature.properties}};
+  assert.notStrictEqual(compiled.resolve(zoom,sameNameReplacement,tile),
+    compiled.resolve(zoom,feature,tile));
+  // Additional global inputs bypass the memo even if the zoom is the same.
+  const stable=compiled.resolve(zoom,feature,tile);
+  assert.notStrictEqual(compiled.resolve({zoom:4,now:123},feature,tile),stable);
+  assert.strictEqual(compiled.resolve(zoom,feature,tile),stable);
+});
+
+test('reused provider style resolution does not reuse projected position or font measurement',()=>{
+  const spec=layer('station-stations-rail-names');
+  const draw=compileFlatFrame([spec]);
+  const one={vector:{layer:()=>[features[0]]},tile:{x:0,y:0,z:0}},
+    sources=new Map([['demo',[one]]]);
+  const ctx=context();
+  let measure=0;
+  ctx.measureText=text=>{measure++; return {width:text.length*5};};
+  const left=draw(ctx,camera,sources);
+  const firstTranslation=ctx.draws.find(d=>d[0]==='fill');
+  assert.ok(left.layerDraws.get(spec.id));
+  const previous=measure;
+  ctx.draws.length=0;
+  const nextCamera={...camera,tileTransform:()=>[256,0,0,256,24,0]};
+  const right=draw(ctx,nextCamera,sources);
+  assert.ok(right.layerDraws.get(spec.id));
+  assert.ok(measure>previous);
+  const secondTranslation=ctx.draws.find(d=>d[0]==='fill');
+  assert.ok(firstTranslation&&secondTranslation);
+  assert.equal(secondTranslation[2]-firstTranslation[2],24);
+});
