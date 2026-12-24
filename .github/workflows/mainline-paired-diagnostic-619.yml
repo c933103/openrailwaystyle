@@ -1,5 +1,5 @@
 # Temporary diagnostic only: preserve complete real predecessor profile lifecycles.
-name: London globe WebKit camera entry and stage contrast
+name: Worldwide WebKit anonymous mapping attribution contrast
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -84,14 +84,14 @@ jobs:
           dpkg-query -W -f='${Package}\t${Version}\n' | sort > browser-review/diagnostic-paired/installed-packages.tsv
           echo 'BOOTSTRAP_OK'
 
-      - name: Exact London globe Safari prefix with camera-stage witness
+      - name: Full Safari lifecycle with bounded process mapping attribution
         shell: bash
         run: |
           set -euo pipefail
           test -f styles/data/mainline-reference/manifest.json
           mkdir -p browser-review/diagnostic-paired
-          printf '%s\n' '{"profile":"safari","projection":"globe","name":"United Kingdom–London","zoom":6}' > browser-review/mainline-failure.json
-          cp browser-review/mainline-failure.json browser-review/diagnostic-paired/london-selector.json
+          printf '%s\n' '{"profile":"safari","projection":"globe","name":"Sparse Australia–Kalgoorlie","zoom":7}' > browser-review/mainline-failure.json
+          cp browser-review/mainline-failure.json browser-review/diagnostic-paired/full-safari-selector.json
           cat > "$RUNNER_TEMP/generate-lifecycle.py" <<'PY'
           """Temporary diagnostic: keep every original browser check and compare precursor lifecycles."""
           import hashlib,os,sys,subprocess
@@ -154,9 +154,78 @@ jobs:
           PY
           cat > "$RUNNER_TEMP/atlas-619-process-witness.py" <<'PY'
           """Disposable Linux runner, observe only the launched diagnostic process tree."""
-          import collections,json,os,signal,subprocess,sys,time
+          import collections,hashlib,json,os,re,signal,subprocess,sys,time
           from pathlib import Path
           HZ=os.sysconf('SC_CLK_TCK')
+          MAPPING_THRESHOLDS=(600*1024,1500*1024,3000*1024,6000*1024,9000*1024)
+          mapping_seen={}
+          HEADER=re.compile(r'^([0-9a-f]+)-([0-9a-f]+) ([rwxps-]{4}) [0-9a-f]+ [0-9a-f]+:[0-9a-f]+ +[0-9]+(?: +(.*))?$')
+          FIELDS=('Size','Rss','Pss','Anonymous','Private_Dirty','Private_Clean','Shared_Dirty','Shared_Clean','AnonHugePages','Swap')
+          def classify(path):
+              if not path:return 'unnamed-anonymous'
+              if path.startswith('[anon:') or path.startswith('[anon_shmem:'):
+                  low=path.lower()
+                  for token in ('gigacage','bmalloc','javascriptcore','jsc','webassembly','webkit','malloc','heap','stack','jit'):
+                      if token in low:return 'labeled-anon:'+token
+                  return 'other-labeled-anonymous'
+              if path in ('[heap]','[stack]','[vdso]','[vvar]','[vsyscall]'):return path
+              low=path.lower()
+              if 'memfd:' in low:return 'memfd'
+              if path.startswith('/dev/dri/'):return 'graphics-device'
+              if path.startswith('/dev/shm/'):return 'shared-memory'
+              if '.so' in low:return 'shared-library'
+              if path.startswith('['):return 'other-kernel'
+              return 'other-file'
+          def summarize_smaps(raw):
+              aggregate=collections.defaultdict(lambda:collections.Counter());maps=[];cur=None
+              def finish():
+                  if not cur:return
+                  key=(cur['kind'],cur['perms'])
+                  a=aggregate[key];a['maps']+=1
+                  for k,v in cur['metrics'].items():a[k]+=v
+                  maps.append(cur)
+              for line in raw.splitlines():
+                  m=HEADER.match(line)
+                  if m:
+                      finish()
+                      # Never store raw address ranges or filenames; within-process
+                      # opaque region ID lets subsequent samples detect retention.
+                      begin,end,perms,path=m.groups();kind=classify(path)
+                      rid=hashlib.sha256((begin+'/'+end+'/'+kind).encode()).hexdigest()[:16]
+                      cur={'region':rid,'kind':kind,'perms':perms,'metrics':{}}
+                      continue
+                  if cur:
+                      k,sep,v=line.partition(':')
+                      parts=v.strip().split()
+                      if k in FIELDS and len(parts)==2 and parts[0].isdigit() and parts[1]=='kB':cur['metrics'][k]=int(parts[0])
+              finish()
+              if not maps or not any('Rss' in x['metrics'] for x in maps):raise ValueError('missing smaps metrics')
+              return {'mappingCount':len(maps),'groups':[{'kind':k,'perms':p,**dict(v)} for (k,p),v in sorted(aggregate.items())],
+                       'largestByRss':sorted(maps,key=lambda x:x['metrics'].get('Rss',0),reverse=True)[:16]}
+          def mapping_sample(p,pid,start,rss):
+              key=(pid,start);done=mapping_seen.setdefault(key,set())
+              crossed=[level for level in MAPPING_THRESHOLDS if rss>=level and level not in done]
+              if not crossed:return None
+              done.update(crossed)
+              # procfs metadata only. Same launched browser descendant; no
+              # memory contents, no ptrace, no credentials, no elevated access.
+              def alarm(_sig,_frame):raise TimeoutError('bounded smaps metadata snapshot')
+              prior=signal.signal(signal.SIGALRM,alarm);signal.alarm(3)
+              try:
+                  with (p/'smaps').open('r',errors='replace') as f:raw=f.read(16*1024*1024+1)
+                  if len(raw)>16*1024*1024:raise ValueError('smaps size limit')
+                  return {'crossedKiB':crossed,'observedRssKiB':rss,'mappingSummary':summarize_smaps(raw)}
+              except (OSError,TimeoutError,ValueError) as e:
+                  return {'crossedKiB':crossed,'observedRssKiB':rss,'unavailable':type(e).__name__}
+              finally:
+                  signal.alarm(0);signal.signal(signal.SIGALRM,prior)
+          def selftest_smaps():
+              raw='1000-2000 rw-p 00000000 00:00 0 [anon:JSC-heap]\nSize: 4 kB\nRss: 3 kB\nAnonymous: 3 kB\n2000-3000 rw-p 00000000 00:00 0\nSize: 4 kB\nRss: 2 kB\nAnonymous: 2 kB\n3000-4000 r--p 00000000 00:00 0 /private/sensitive-path.so\nSize: 4 kB\nRss: 1 kB\n'
+              q=summarize_smaps(raw);assert q['mappingCount']==3 and sum(g.get('Rss',0) for g in q['groups'])==6
+              assert q['largestByRss'][0]['kind']=='labeled-anon:jsc' and 'sensitive-path' not in json.dumps(q)
+              assert len({x['region'] for x in q['largestByRss']})==3
+              assert classify('/dev/dri/renderD128')=='graphics-device' and classify('/dev/shm/example')=='shared-memory'
+              print('bounded mapping attribution controls passed')
           def read(path):
               try:return path.read_text()
               except (FileNotFoundError,ProcessLookupError,PermissionError,OSError):return None
@@ -216,6 +285,9 @@ jobs:
                           parts=value.split()
                           if len(parts)==2 and parts[0].isdigit() and parts[1]=='kB':status[field]=int(parts[0])
                   head['memory_kib']=status
+                  if 'WPEWebProcess' in head['comm']:
+                      mapping=mapping_sample(p,pid,head['start_ticks'],status.get('VmRSS',0))
+                      if mapping:head['rss_mapping_attribution']=mapping
                   rows.append(head)
               mem={}
               for line in (read(Path('/proc/meminfo')) or '').splitlines():
@@ -248,8 +320,11 @@ jobs:
                           except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait()
                       f.write(json.dumps({'exit':child.returncode,'epoch_ns':time.time_ns(),'elapsed_sec':time.monotonic()-start},separators=(',',':'))+'\n')
                   return child.returncode
-          if __name__=='__main__':sys.exit(run(sys.argv[1:]))
+          if __name__=='__main__':
+              if sys.argv[1:]==['--self-test']:selftest_smaps()
+              else:sys.exit(run(sys.argv[1:]))
           PY
+          python3 "$RUNNER_TEMP/atlas-619-process-witness.py" --self-test
           # Product reader/decoder bytes stay unchanged in every arm.
           test "$(git hash-object styles/reference-decode.mjs)" = 32dcfe140aa143c4c5df9f06c941c7693fc673c5
           test "$(git hash-object styles/reference-decode-worker.mjs)" = 33d4fbdb53c3283e307aae33de1b2d14e2c00a96
@@ -284,7 +359,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: atlas-london-globe-camera-stages-619
+          name: atlas-worldwide-wpe-mapping-attribution-619
           path: |
             browser-review/diagnostic-paired
             mainline-output/manifest.json
