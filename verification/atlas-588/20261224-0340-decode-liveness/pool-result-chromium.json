@@ -1,0 +1,253 @@
+{
+  "kind": "chromium",
+  "version": "159.0.8154.112",
+  "raw": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36",
+    "iterations": 30,
+    "durations": {
+      "stock": [
+        18.299999997019768,
+        42.399999998509884,
+        39.70000000298023,
+        40.100000001490116,
+        36.20000000298023,
+        12.300000004470348,
+        12.5,
+        12.899999998509884,
+        12.600000001490116,
+        13.299999997019768,
+        12,
+        12.800000004470348,
+        12.700000002980232,
+        18.799999997019768,
+        38.899999998509884,
+        35,
+        45.600000001490116,
+        11.5,
+        11.600000001490116,
+        13.699999995529652,
+        11.899999998509884,
+        17.400000005960464,
+        13.800000004470348,
+        16.700000002980232,
+        14.100000001490116,
+        13.700000002980232,
+        13.699999995529652,
+        14.900000005960464,
+        13.699999995529652,
+        12.899999998509884
+      ],
+      "isolated": [
+        74.79999999701977,
+        48.600000001490116,
+        49.5,
+        64.70000000298023,
+        45.79999999701977,
+        31.100000001490116,
+        41.899999998509884,
+        48.100000001490116,
+        30.80000000447035,
+        30.899999998509884,
+        26.700000002980232,
+        37.29999999701977,
+        55.80000000447035,
+        30.19999999552965,
+        64.29999999701977,
+        56,
+        35.900000005960464,
+        31.900000005960464,
+        29.100000001490116,
+        23.700000002980232,
+        31.600000001490116,
+        26.799999997019768,
+        31.100000001490116,
+        39.70000000298023,
+        47.399999998509884,
+        30.5,
+        28.299999997019768,
+        35.30000000447035,
+        35.5,
+        32
+      ],
+      "pool": [
+        42.30000000447035,
+        14.700000002980232,
+        41.80000000447035,
+        36.5,
+        19.700000002980232,
+        17.80000000447035,
+        28.600000001490116,
+        25.599999994039536,
+        25.299999997019768,
+        10.700000002980232,
+        30.69999999552965,
+        23.700000002980232,
+        22.5,
+        12.600000001490116,
+        28.5,
+        42.5,
+        21.30000000447035,
+        16.200000002980232,
+        7.600000001490116,
+        10,
+        8.299999997019768,
+        7.5,
+        8.600000001490116,
+        10.299999997019768,
+        7.899999998509884,
+        10.100000001490116,
+        8.599999994039536,
+        10,
+        7.899999998509884,
+        8.299999997019768
+      ]
+    },
+    "byteEqual": 180,
+    "negatives": [
+      {
+        "kind": "stock",
+        "type": "cap",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "stock",
+        "type": "crc",
+        "rejected": true,
+        "name": "TypeError"
+      },
+      {
+        "kind": "stock",
+        "type": "truncated",
+        "rejected": true,
+        "name": "TypeError"
+      },
+      {
+        "kind": "isolated",
+        "type": "cap",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "isolated",
+        "type": "crc",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "isolated",
+        "type": "truncated",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "pool",
+        "type": "cap",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "pool",
+        "type": "crc",
+        "rejected": true,
+        "name": "Error"
+      },
+      {
+        "kind": "pool",
+        "type": "truncated",
+        "rejected": true,
+        "name": "Error"
+      }
+    ],
+    "hang": {
+      "rejected": true,
+      "elapsed": 252.39999999850988,
+      "heartbeats": 26
+    },
+    "pooled": {
+      "stalled": "TimeoutError",
+      "peer": true,
+      "elapsed": 278.5,
+      "before": {
+        "created": 4,
+        "terminated": 3,
+        "completed": 60,
+        "peakActive": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "after": {
+        "created": 5,
+        "terminated": 4,
+        "completed": 61,
+        "peakActive": 2,
+        "active": 0,
+        "queued": 0
+      },
+      "returnExact": true,
+      "recovered": {
+        "created": 6,
+        "terminated": 4,
+        "completed": 62,
+        "peakActive": 2,
+        "active": 0,
+        "queued": 0
+      }
+    },
+    "cancellation": {
+      "full": "Reference decode queue full",
+      "queuedResult": "AbortError",
+      "stuckResult": "TimeoutError",
+      "statistics": {
+        "created": 1,
+        "terminated": 1,
+        "completed": 0,
+        "peakActive": 1,
+        "active": 0,
+        "queued": 0
+      }
+    },
+    "results": [
+      {
+        "kind": "stock",
+        "first": "unsettled",
+        "retry": "unsettled",
+        "calls": 1,
+        "requests": 3,
+        "statistics": {
+          "assetRequests": 3,
+          "assetBytes": 1036416,
+          "decodedTileBytes": 0,
+          "cachedTileBytes": 0
+        }
+      },
+      {
+        "kind": "bounded",
+        "first": "TimeoutError",
+        "retry": "exact",
+        "calls": 2,
+        "requests": 4,
+        "statistics": {
+          "assetRequests": 4,
+          "assetBytes": 1886948,
+          "decodedTileBytes": 2919388,
+          "cachedTileBytes": 2919388
+        }
+      }
+    ],
+    "heartbeat": {
+      "beat": 536,
+      "maxGap": 136.09999999403954
+    },
+    "pool": {
+      "created": 6,
+      "terminated": 4,
+      "completed": 63,
+      "peakActive": 2,
+      "active": 0,
+      "queued": 0
+    }
+  },
+  "requests": 229,
+  "blocked": []
+}
