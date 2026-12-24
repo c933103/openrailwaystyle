@@ -1,4 +1,4 @@
-import {decompressReference} from './reference-decode.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {decompressReference} from './reference-decode.mjs?v=20261224-continuous-station-tiers';
 self.onmessage=async ({data})=>{
  try{
   if(!Number.isSafeInteger(data?.id)||!(data.bytes instanceof ArrayBuffer)||data.bytes.byteLength>2*1024**2||

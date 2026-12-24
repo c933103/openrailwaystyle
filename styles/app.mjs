@@ -1,45 +1,46 @@
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {renderLegendUI} from './legend-ui.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261224-continuous-station-tiers';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261224-continuous-station-tiers';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261224-continuous-station-tiers';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261224-continuous-station-tiers';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261224-continuous-station-tiers';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261224-continuous-station-tiers';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261224-continuous-station-tiers';
+import {renderLegendUI} from './legend-ui.mjs?v=20261224-continuous-station-tiers';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261224-continuous-station-tiers';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createWorldFonts} from './world-font.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261224-continuous-station-tiers';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261224-continuous-station-tiers';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261224-continuous-station-tiers';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261224-continuous-station-tiers';
+import {createWorldFonts} from './world-font.mjs?v=20261224-continuous-station-tiers';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261224-continuous-station-tiers';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261224-continuous-station-tiers';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261224-continuous-station-tiers';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {departureItem} from './departures-ui.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {installWatchGesture} from './watch-map.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createBundleReader} from './tile-bundles.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {withAssetDeadline} from './asset-request.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261224-provider-cluster-identity-reconciled';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261224-provider-cluster-identity-reconciled';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261224-continuous-station-tiers';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261224-continuous-station-tiers';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261224-continuous-station-tiers';
+import {departureItem} from './departures-ui.mjs?v=20261224-continuous-station-tiers';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261224-continuous-station-tiers';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261224-continuous-station-tiers';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261224-continuous-station-tiers';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261224-continuous-station-tiers';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261224-continuous-station-tiers';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261224-continuous-station-tiers';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261224-continuous-station-tiers';
+import {installWatchGesture} from './watch-map.mjs?v=20261224-continuous-station-tiers';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261224-continuous-station-tiers';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261224-continuous-station-tiers';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261224-continuous-station-tiers';
+import {createBundleReader} from './tile-bundles.mjs?v=20261224-continuous-station-tiers';
+import {withAssetDeadline} from './asset-request.mjs?v=20261224-continuous-station-tiers';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261224-continuous-station-tiers';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261224-continuous-station-tiers';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261224-continuous-station-tiers';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261224-continuous-station-tiers';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261224-continuous-station-tiers';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261224-continuous-station-tiers';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -107,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261224-provider-cluster-identity-reconciled';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261224-continuous-station-tiers';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -726,7 +727,7 @@ saveSettings();
 const CHECKBOXES = ['stations', 'stationImportanceColors', 'trackCounts', 'labels', 'inactive', 'relief', 'names', 'autoGlobe', 'readout', 'transport', 'destinations', 'constraints'];
 const DEFAULT_STATION_TEXT_COLOR = ['match', ['get','station_size'], 'large', '#123e52', '#0865c0'];
 const LOW_ZOOM_STATION_TEXT_COLOR = '#123e52';
-const isLowZoomStationLayer = id => id.endsWith('-names') && (id.startsWith('station-major-') || id.startsWith('station-stationLow-') || id.startsWith('station-stationMed-'));
+const isLowZoomStationLayer = id => id.endsWith('-names') && (id.startsWith('station-major-') || id.startsWith('station-stationLow-') || id.startsWith('station-stationMed-') || !useFlat&&isUnifiedStationName(id));
 const lowZoomStationTextColor = () => settings.stationImportanceColors
   ? DEFAULT_STATION_TEXT_COLOR
   : ['step', ['zoom'], LOW_ZOOM_STATION_TEXT_COLOR, 7, DEFAULT_STATION_TEXT_COLOR];
@@ -1478,6 +1479,7 @@ function updateStatus() {
 }
 const unwrap = url => url.replace(/^atlas(?:base|station):\/\/[^/]+\//,'').replace(/^atlas(?:rail|lg|owner|axle|text):\/\//,'');
 function localizeStyle(style) {
+  if(!useFlat)unifyWebglStationNames(style);
   // MapLibre draws Han glyphs with each layer's own font stack, so the Han
   // font (packaged or chosen installed) joins every explicit stack.
   const script=cjkScript(settings.language),family=loadedCjkFonts.has(script)?bundledCjkFamily(script):cjkChoices.get(script)?.family||null;
@@ -2855,7 +2857,7 @@ async function initialize() {
   });
   const action = pendingDraw; pendingDraw = undefined; action?.();
   let recoveryRemoved = false, recoveryStatusPending = false;
-  stationFailures = createStationFallbackState(map);
+  stationFailures = createStationFallbackState(map,{sourceAtZoom:zoom=>zoom>=7?'stations':null,sourceIds:['stations']});
   railReferenceFailures = createRailReferenceState(map,settings,{sourcePaused:source=>Boolean(source.url && labelProtocols.originPaused(unwrap(source.url)))});
   railRecovery = createRailProviderRecovery(map, {provider: ORM, onChange: () => {
     // Timer-driven retirement also changes status. Defer/coalesce notifications
@@ -3014,6 +3016,21 @@ async function initialize() {
     const features = map.queryRenderedFeatures([[p.x - 7, p.y - 7], [p.x + 7, p.y + 7]], {layers: clickable})
       .sort((a,b) => featurePickRank(a)-featurePickRank(b) || stationRank(a.properties)-stationRank(b.properties));
     if (!features[0]) return;
+    // A station's label can extend across a neighboring station's marker.
+    // At a real marker hit, prefer that station to a different label box;
+    // label-only clicks retain the existing ranking. Choose the closest
+    // actual marker when multiple same-priority circles overlap.
+    if(featurePickRank(features[0])===0){
+      const markers=clickable.filter(id=>id.startsWith('station-')&&map.getLayer(id)?.type==='circle');
+      const exact=markers.length?map.queryRenderedFeatures([p.x,p.y],{layers:markers}).filter(f=>featurePickRank(f)===0&&f.geometry?.type==='Point'):[];
+      const distance=f=>{
+        const [lng,lat]=f.geometry.coordinates, near=lng+360*Math.round((event.lngLat.lng-lng)/360);
+        const point=map.project([near,lat]);
+        return (p.x-point.x)**2+(p.y-point.y)**2;
+      };
+      exact.sort((a,b)=>distance(a)-distance(b)||stationRank(a.properties)-stationRank(b.properties));
+      if(exact.length)features.unshift(exact[0]);
+    }
     // Services sharing a track are drawn side by side a few pixels apart:
     // the one whose drawn line is nearest the click.
     if (features[0].layer.id === 'service-routes') features.unshift(nearestService(features.filter(f => f.layer.id === 'service-routes'), p));
