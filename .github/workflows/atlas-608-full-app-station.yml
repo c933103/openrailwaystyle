@@ -1,0 +1,210 @@
+name: Atlas 608 full application precise station diagnostic
+on:
+  push:
+    branches: [evidence/atlas-591-served-track-anchor-20261223]
+    paths: ['.github/workflows/atlas-608-full-app-station.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d666907ba7ba966cf843efec2121d4131f5486c2
+          persist-credentials: false
+      - name: Check out reviewed test network guard (not product modules)
+        uses: actions/checkout@v4
+        with:
+          ref: c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+          path: guard-source
+          sparse-checkout: scripts/checks/browser-network-guard.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Build exact product renderer modules
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = d666907ba7ba966cf843efec2121d4131f5486c2
+          node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          test "$(git -C guard-source rev-parse HEAD)" = c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+          cp guard-source/scripts/checks/browser-network-guard.mjs scripts/checks/browser-network-guard.mjs
+      - name: Restore world font slices (same key as Pages)
+        id: world-fonts
+        uses: actions/cache@v4
+        with:
+          path: styles/fonts/world-v1
+          key: world-fonts-${{ hashFiles('scripts/build-world-fonts.py') }}
+      - name: Build world font slices exactly as Pages when cache unavailable
+        if: steps.world-fonts.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y fonts-noto-core fonts-noto-extra
+          pip install fonttools==4.66.1 brotli==1.2.0
+          python scripts/build-world-fonts.py
+      - name: Verify exact real-station consumer receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p renderer-review
+          gh api repos/c933103/openrailwaystyle/actions/artifacts/17842399983/zip >"$RUNNER_TEMP/consumer.zip"
+          test "$(wc -c <"$RUNNER_TEMP/consumer.zip")" = 13189
+          echo "5ea63f18027d58e517a19016ed9ee5e41847582b6c979d6ea6dd863e7d332f8a  $RUNNER_TEMP/consumer.zip" | sha256sum -c
+          python3 - "$RUNNER_TEMP/consumer.zip" <<'PY'
+          import zipfile,sys,json,hashlib
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert len(z.infolist())==6 and z.testzip() is None
+              assert sum(x.file_size for x in z.infolist())<400000
+              r=json.loads(z.read('consumer-precision.json'))
+              raw=z.read('consumer-input.json')
+          assert len(raw)==r['consumerBytes'] and hashlib.sha256(raw).hexdigest()==r['consumerSha256']
+          d=json.loads(raw)
+          assert d['candidate']=='d666907ba7ba966cf843efec2121d4131f5486c2'
+          assert d['sourceSha256']=='0a4ba078bfb06525a613a4790427d7dcfcc1f1051e1d0bd281284df8c1675c6c'
+          assert d['canonicalSha256']=='50d6f5bbe537142777aa349c099ab78f75338e3a1119b33c9dfd049ba4cc36f8'
+          assert len(d['original']['features'])==len(d['display']['features'])==122 and len(d['changed'])==10
+          with open('renderer-review/input.json','wb') as f: f.write(raw)
+          PY
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - name: Observe the real Atlas app and normal station source contract
+        run: |
+          set -euo pipefail
+          sha256sum styles/fonts/world-v1/index.json styles/fonts/world-v1/mongolian-400-018.woff2 >renderer-review/font-sha256.txt
+          cat >scripts/anchor-full-app-608.mjs <<'MODULE'
+          import assert from 'node:assert/strict';
+          import {createServer} from 'node:http';
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {createPreviewServer} from './serve.mjs';
+          import {installEmptyMapProviders,emptyReferenceFixture} from './browser-renderer-fixture.mjs';
+          import {ormVectorFixture} from './orm-vector-fixture.mjs';
+          import {launchBrowser} from './browser.mjs';
+          import geojsonvt from 'geojson-vt';
+          const input=JSON.parse(await readFile('renderer-review/input.json','utf8'));
+          const sourceGroups=['standard_railway_text_stations','standard_railway_text_stations_low','standard_railway_text_stations_med'];
+          const app=await readFile('styles/app.mjs','utf8');
+          assert.equal(app.match(/export \{map\};/g)?.length,1);
+          // This one read-only export is test instrumentation; no production behavior changes.
+          const probeApp=app+'\nexport {flatSourceContext};\n';
+          const preview=createPreviewServer({root:'styles'});
+          const server=createServer((req,res)=>{
+           const p=new URL(req.url,'http://localhost').pathname;
+           if(p==='/app.mjs')return res.writeHead(200,{'content-type':'text/javascript'}).end(probeApp);
+           const reference=emptyReferenceFixture(p);
+           if(reference)return res.writeHead(200,{'content-type':reference.contentType||'application/json'}).end(reference.body||JSON.stringify(reference.json));
+           preview.emit('request',req,res);
+          });
+          await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+          const origin='http://127.0.0.1:'+server.address().port;
+          const reports=[],failures=[];
+          const dist=(a,b)=>6371008.8*Math.PI/180*Math.hypot((a[0]-b[0])*Math.cos((a[1]+b[1])*Math.PI/360),a[1]-b[1]);
+          const rows=input.changed;
+          try{
+           for(const mode of ['chromium','webkit','firefox']){
+            let browser;
+            try{
+             browser=await launchBrowser(mode==='firefox'?{engine:mode,firefoxUserPrefs:{'webgl.disabled':true}}:{engine:mode});
+             for(const variant of ['canonical','precise']){
+              let context;
+              const report={mode,variant,browser:browser.version(),requests:[],errors:[],obs:[]};
+              reports.push(report);
+              try{
+               const collection=variant==='canonical'?input.original:input.display;
+               const numeric={...collection,features:collection.features.map((f,i)=>({...f,id:i+1}))};
+               const index=geojsonvt(numeric,{extent:4096,indexMaxZoom:3,maxZoom:16,indexMaxPoints:0,tolerance:0,buffer:128});
+               const indexes=Object.fromEntries(sourceGroups.map(g=>[g,index]));
+               context=await browser.newContext({viewport:{width:1000,height:680},deviceScaleFactor:1});
+               if(mode==='firefox')await context.addInitScript(()=>localStorage.setItem('atlas_disable_webgl','1'));
+               await installEmptyMapProviders(context,origin+'/',{firstParty:'network'});
+               await context.route(u=>u.hostname==='openrailwaymap.app'&&sourceGroups.some(g=>u.pathname.slice(1).split('/')[0].split(',').includes(g)),async route=>{
+                const u=new URL(route.request().url()),p=u.pathname;
+                const group=p.slice(1);
+                if(sourceGroups.includes(group)){
+                 const minzoom=group.endsWith('_low')?4:group.endsWith('_med')?6:8,maxzoom=group.endsWith('_low')?6:group.endsWith('_med')?7:16;
+                 return route.fulfill({json:{tilejson:'3.0.0',tiles:['https://openrailwaymap.app/'+group+'/{z}/{x}/{y}'],minzoom,maxzoom,vector_layers:[{id:group,fields:{id:'String',name:'String'}}]}});
+                }
+                const tile=ormVectorFixture(p,indexes,t=>report.requests.push(t));
+                if(!tile)return route.fallback();
+                return route.fulfill({contentType:tile.contentType,body:tile.body});
+               });
+               const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
+               const center=rows[0].anchor;
+               await page.goto(origin+'/?mode=infrastructure&background=plain&relief=0&names=1&stations=1&transport=0&destinations=0&constraints=0#16/'+center[1]+'/'+center[0]);
+               await page.evaluate(async()=>{window.probe=await import(document.querySelector('script[type="module"]').src);});
+               await page.waitForFunction(mode=>mode==='firefox'?!!window.probe?.flatSourceContext:!!window.probe?.map?.getStyle(),mode,{timeout:45000});
+               if(await page.locator('#collapse').isVisible())await page.locator('#collapse').click();
+               const results=await page.evaluate(async({rows,mode,variant})=>{
+                const native=mode==='firefox', m=native?window.probe.flatSourceContext:window.probe.map;
+                const wait=ms=>new Promise(r=>setTimeout(r,ms)),marker='station-stations-dots';
+                const layers=()=>native?null:m.getStyle().layers.filter(l=>l.source==='stations'&&(l.id===marker||/^station-detail-.+-names$/.test(l.id))).map(l=>l.id);
+                const project=ll=>native?m.platformProjection.project(ll):m.project(ll);
+                const hits=p=>{if(!native)return m.queryRenderedFeatures([p.x,p.y],{layers:layers()});const q=m.platformProjection.unproject([p.x,p.y]);return m.inspectionAt([q.lng,q.lat]);};
+                const rendered=()=>native?null:m.queryRenderedFeatures({layers:layers()});
+                const normalize=f=>({id:f.properties.id,layer:f.layer.id,name:f.properties.name,localized:f.properties.atlas_name,geometry:f.geometry});
+                const go=(ll,z)=>native?m.moveTo({center:ll,zoom:z,bearing:0,reason:'link'}):m.jumpTo({center:ll,zoom:z,bearing:0,pitch:0});
+                const out=[];
+                for(const row of rows){
+                 const ll=variant==='canonical'?row.source:row.anchor;go(ll,16);
+                 let found,all=[],label=null;
+                 for(let j=0;j<100;j++){
+                  const p=project(ll);found=hits(p).find(f=>f.layer.id===marker&&f.properties.id===row.id);
+                  if(found){
+                    if(!native){all=rendered().filter(f=>f.properties.id===row.id);label=all.find(f=>/^station-detail-.+-names$/.test(f.layer.id));}
+                    else {
+                      for(let dy=-120;dy<=120&&!label;dy+=10)for(let dx=-160;dx<=160;dx+=10){
+                       const h=hits({x:p.x+dx,y:p.y+dy});
+                       label=h.find(f=>/^station-detail-.+-names$/.test(f.layer.id)&&f.properties.id===row.id);
+                       if(label)break;
+                      }
+                    }
+                    if(label)break;
+                  }
+                  await wait(120);
+                 }
+                 const p=project(ll);
+                 let oldHit=null;const other=variant==='canonical'?row.anchor:row.source,op=project(other);
+                 const sep=Math.hypot(p.x-op.x,p.y-op.y);
+                 if(sep>16)oldHit=hits(op).some(f=>f.layer.id===marker&&f.properties.id===row.id);
+                 out.push({id:row.id,marker:found?normalize(found):null,label:label?normalize(label):null,otherPointSeparation:sep,otherHit:oldHit,zoom:m.getZoom()});
+                }
+                // Real viewport with both variants' complete regional inventory; do not force a label or change style.
+                const center=[107.0143647,47.9031295];go(center,12.6);await wait(1300);
+                let density=null;
+                if(!native){const all=rendered();density={markers:[...new Set(all.filter(f=>f.layer.id===marker).map(f=>f.properties.id))].sort(),labels:[...new Set(all.filter(f=>/^station-detail-.+-names$/.test(f.layer.id)).map(f=>f.properties.id))].sort()};}
+                return {out,density,renderer:native?'native Canvas':'WebGL'};
+               },{rows,mode,variant});
+               report.obs=results.out;report.density=results.density;report.renderer=results.renderer;
+               for(const x of report.obs){
+                const r=rows.find(y=>y.id===x.id),expected=variant==='canonical'?r.source:r.anchor;
+                if(x.marker&&x.marker.geometry?.type==='Point')x.markerErrorM=dist(x.marker.geometry.coordinates,expected);
+                if(x.label&&x.label.geometry?.type==='Point')x.labelSourceErrorM=dist(x.label.geometry.coordinates,expected);
+                if(!x.marker||!Number.isFinite(x.markerErrorM)||x.markerErrorM>1||x.marker.name!==r.name||x.otherHit===true)failures.push({mode,variant,id:x.id,stage:'marker',observed:x.markerErrorM,otherHit:x.otherHit});
+                if(!x.label||x.label.name!==r.name||!Number.isFinite(x.labelSourceErrorM)||x.labelSourceErrorM>1)failures.push({mode,variant,id:x.id,stage:'label',observed:x.labelSourceErrorM});
+               }
+               if(!report.requests.length||report.errors.length)failures.push({mode,variant,stage:'app',errors:report.errors,requests:report.requests.length});
+               console.log(mode,variant,JSON.stringify({obs:report.obs,density:report.density,requests:report.requests.length,errors:report.errors}));
+              }catch(e){failures.push({mode,variant,error:String(e.stack??e)});console.error(mode,variant,e);}
+              finally{try{await context?.close();}catch(e){failures.push({mode,variant,error:String(e)});}}
+             }
+            }catch(e){failures.push({mode,error:String(e.stack??e)});}
+            finally{try{await browser?.close();}catch(e){failures.push({mode,error:String(e)});}}
+           }
+          }finally{server.closeAllConnections();server.close();}
+          await writeFile('renderer-review/full-app-result.json',JSON.stringify({scope:'Exact candidate full app; read-only Canvas inspection export, regional canonical and corrected MVT provider-shaped fixtures; not actual provider data, world snapshot activation or publisher/live acceptance.',candidate:input.candidate,sourceSha256:input.sourceSha256,reports,failures},null,2)+'\n');
+          assert.equal(failures.length,0);
+          MODULE
+          node --check scripts/anchor-full-app-608.mjs
+          node scripts/anchor-full-app-608.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-608-full-app-station
+          path: renderer-review/
+          if-no-files-found: error
+          retention-days: 14
