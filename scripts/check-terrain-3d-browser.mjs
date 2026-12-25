@@ -1,6 +1,7 @@
 // Deterministic native MapLibre terrain check. No external provider traffic:
 // every DEM, water polygon and contour is synthetic, but the production
 // atlas-terrain protocol, Terrarium encode and renderer are real.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchBrowser} from './browser.mjs';
@@ -13,6 +14,7 @@ const evidenceDir=nativeSize===512?'browser-review/terrain-native512':'browser-r
 const MASK_MVT = Buffer.from(terrain3DWaterFixture()).toString('base64');
 
 const base=(process.env.ATLAS_FIXTURE_BASE_URL||process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
+const {script:mapLibreScript}=await readPackagedMapLibreAssets();
 const browser=await launchBrowser({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 const context=await browser.newContext({viewport:{width:fixture.width,height:fixture.height},serviceWorkers:'block'});
 const page=await context.newPage(), failures=[];
@@ -29,7 +31,7 @@ try {
     body:`<!doctype html><html><head><meta charset="utf-8"><style>
     html,body,#map{margin:0;width:100%;height:100%}
     </style></head><body><div id="map"></div>
-    <script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script>
+    <script src="${mapLibreScript}"></script>
     <script type="module">
       import {installTerrain3D,syncTerrain3D,syncHighPitchTileBudget} from './terrain-3d.mjs';
       import {readTile} from './vendor/tile-labels.js';

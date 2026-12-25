@@ -1,5 +1,6 @@
 // Exercise the real MapLibre cache, Atlas protocol and production worker.
 // All reads are from a local fixture; this check never contacts OpenRailwayMap.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile, mkdir, writeFile} from 'node:fs/promises';
@@ -18,7 +19,7 @@ const stations=packed({
   standard_railway_text_stations:[{type:1,tags:{id:'node-1',name:'Alpha',feature:'station',station:'train'},geometry:[[2048,2000]]}],
   standard_railway_grouped_station_areas:[{type:3,tags:{id:'relation-1'},geometry:[[[1600,1900],[2600,1900],[2600,2100],[1600,2100],[1600,1900]]]}],
 });
-const vendor=await readFile('styles/vendor/maplibre-gl-5.24.0-atlas.5.js');
+const vendor=await readFile(new URL('../styles/'+(await readPackagedMapLibreAssets()).script,import.meta.url));
 const labelBundle=process.env.ATLAS_TRACK_TEST_LABEL_BUNDLE||'styles/vendor/tile-labels.js';
 const labels=await readFile(labelBundle);
 const worker=await readFile('styles/vendor/track-worker.js');

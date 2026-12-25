@@ -92,3 +92,20 @@ export function railTileNeedsGlyphs(address) {
   if (endpoint.endsWith('_railway_line_low') && Object.hasOwn(RAIL_TILE_RANGES, endpoint)) return false;
   return endpoint !== 'railway_line_high' || Number(zoom) >= 9;
 }
+
+// These provider tiles supply the route geometry itself, including thematic
+// low-zoom overviews. Supplemental geometry can use every idle slot, but an
+// older platform/POI queue must not win a newly available slot over the line.
+export function visibleRailTilePriority(address, provider = 'https://openrailwaymap.app') {
+  const original = new URL(address), root = new URL(provider);
+  if (original.origin !== root.origin || original.username || original.password || original.hash) return 0;
+  const normalized = new URL(railProviderTileURL(address, provider));
+  const match = /^\/([a-z_,]+)\/(\d+)\/(\d+)\/(\d+)(?:\.pbf)?$/.exec(normalized.pathname);
+  if (!match) return 0;
+  const [, dataset, z, x, y] = match, layer = dataset.split(',')[0];
+  if (dataset.includes(',') && RAIL_COMPOSITE_PATHS[layer] !== dataset) return 0;
+  const range = Object.hasOwn(RAIL_TILE_RANGES, layer) && RAIL_TILE_RANGES[layer];
+  if (!range || Number(z) < range[0] || Number(z) > range[1]
+      || Number(x) >= 2 ** Number(z) || Number(y) >= 2 ** Number(z)) return 0;
+  return layer === 'railway_line_high' || layer.endsWith('_railway_line_low') ? -1 : 0;
+}

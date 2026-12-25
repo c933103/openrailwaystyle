@@ -31,6 +31,10 @@ The reason is that a dataset stays due in `osm-updates.yml` until a run succeeds
 
 A due time that passes without a successful run (a late, skipped or failed run) is caught up by the next one. A dataset also runs when one of its builder files changed since the commit its last successful run used; such a push to `main` starts the scheduler at once. The dataset workflows have no schedule or push trigger of their own, so they never run in parallel with it. Two kinds of change are left out on purpose and need a manual run: a dataset's own workflow file, and widely shared files such as `styles/map-model.mjs`, which every asset-version bump touches. A failed dataset does not stop the others. A manual run of the scheduler can update one dataset, or all; each dataset workflow can also still be run on its own. The traction run (energy supplies, means of power delivery and signals) keeps completed region responses and brings each up to date with its changes once a week, so most runs make a few small change requests; it republishes `traction-data` and redeploys the site only when something other than the manifests' build times changed.
 
+Three shared modules import a browser helper with a cache key. The scheduler ignores a change confined to that key in the leading import of `styles/bathymetry.mjs`, `styles/tile-bundles.mjs` or `styles/power-facilities.mjs`. It compares the rest of each file, including the import target and bindings. Changing the colour palette, bundle format or selection rules still triggers a rebuild.
+
+When those keys are the only changes to the watched files in a push, the scheduler can avoid a duplicate round of downloads. Every planned dataset must have succeeded since the latest six-hour boundary (03:23, 09:23, 15:23 or 21:23 UTC). A weekly or monthly dataset can still need a rebuild if a previous builder change has yet to publish. The scheduler keeps those rebuilds in order with their original inputs. It can then skip the already current jobs as a group, keeping the railway download and its consumers together. An overdue schedule, a pending change to an every-run builder or missing push history keeps the full plan. Scheduled and manual runs retain their usual cadence and choices.
+
 ## Regions: one tree for every dataset
 
 Every worldwide Overpass dataset is fetched by the same region tree (`scripts/world-regions.mjs`): the eight 90-degree quadrants of the world, each split into quarters (south-west, south-east, north-west, north-east) as far as a dataset needs. A dataset only chooses how coarse to start in each quadrant (`worldRegions(size)`, the size the same everywhere or chosen per quadrant): power methods, electricity signals and energy supplies start with whole quadrants; level crossings, signals, historic areas and station points with 45-degree quarters; the lifecycle snapshot with whole quadrants in the south and quarters in the north. A region the server cannot answer is split into its quarters, and each dataset remembers its splits, so a small dataset makes few requests and a dense one as many as it needs. The coverage checks (`tilesWorld`, `regionDepth`) are shared too. Railway ways, branch lines and service routes use country stages instead (below), whose rest-of-the-world remainder is again eight quadrants of this tree.
@@ -270,7 +274,13 @@ for the cap asset. The separate Web Mercator fallback uses NASA at runtime.
 
 These are the existing caps **beyond 85.05°**, not replacement tiles for the entire Arctic or Antarctic. Restoring isoline density does not increase DEM resolution: ETOPO's **surface** product is still sampled on a 1.5 km polar grid. This includes the ice surface in ice-covered terrain and seabed at negative elevations; it must not be described as subglacial bedrock or a detailed local survey. Each index records the source/product/grid metadata. Separate ice/bedrock terrain products require the terrain-source work described elsewhere.
 
-The lifecycle workflow prepares these assets with `scripts/build-polar.mjs`, both on its regular schedule and when maintenance source changes reach `main`. OpenStreetMap cap queries are renewed every four weeks; detail acquisition is split into four cached longitude sectors per cap. HTTP-200 timeout/partial responses are rejected before caching. If a source is unavailable a validated cached copy is used. Builds are staged and replace both caps only when complete; the workflow restores the previous published assets first and retains them after a failed rebuild. On a first run without cached data the optional caps are omitted rather than publishing a partial build. A maintenance operator can run `node scripts/build-polar.mjs` separately without rebuilding the railway archive; visitors never issue Overpass queries.
+The lifecycle workflow still prepares these assets on its regular schedule and on maintenance changes to `main`. Its manual fallback remains available. The independent [polar pilot](../.github/workflows/polar-caps.yml) runs only through an explicit `polar` selection in the serialized OSM scheduler. Keep the existing lifecycle path until a fresh independent publication, fallback and deployed OSM bytes for both poles have been verified.
+
+Both use `scripts/build-polar.mjs`. Each of two cap responses and eight Carto sectors must have a valid UTC `osm3s.timestamp_osm_base` less than `POLAR_OSM_MAX_AGE_DAYS` old (default 28 days). Cache file dates never establish OSM freshness. The independent pilot also checks each response against the matching source date in the pinned data commit's `Polar-OSM-Inputs` trailer. The original seed has unknown source dates. Invalid, partial, future, expired or regressing cache entries require a validated replacement. A download that predates its published sector also fails, even if the overall oldest timestamp would advance. Failure retains the prior complete pair. Elevation and imagery keep their separate cache policies.
+
+For a staged collector release, include `[hold-pages]` in the merge commit message on `main`. GitHub still runs validation and browser checks. Only that push's Pages deployment is held. Use the scheduler's explicit `polar` selection after the merge. A validated change on `polar-data` starts its own Pages run with the exact generation. The hold does not affect scheduled maintenance, later pushes or manual runs.
+
+The pilot pins and checks the current `polar-data` pair first. If both the Actions cache and legacy archive are unavailable, the metered clean build uses up to ten Overpass queries and two NOAA reads, at most four attempts each, with both images taken from the pinned pair. Valid raw inputs can be reused after an interrupted run. The pilot artifact includes `polar-osm.json` with the oldest base, each input's UTC timestamp, cache/download disposition, and candidate hashes. A null west longitude identifies a cap query. Other values start a 90° sector. A cache hit is no evidence of a new acquisition. Identical output retains the previous commit and skips Pages, even when every input was downloaded. Check the pilot locally with `node --test tests/*polar* tests/osm-update-plan.test.mjs tests/overpass-meter.test.mjs`.
 
 ## Street-running snapshot
 
@@ -686,6 +696,17 @@ most one Overpass region per run. Only a complete generation is published to
 `station-points-data`; in-progress records stay on `station-points-work`. The
 [rendering contract](rendering.md#completed-worldwide-osm-station-marker-source)
 describes the complete-only runtime integration and remaining coverage limits.
+
+During site assembly, `node scripts/stage-station-tiles.mjs styles/data/station-points`
+runs once on the fresh, verified release copy. It preserves the manifest and
+z3 bundles for installed clients. It checks tile coordinates, layer and count,
+then reads back every gzip file and compares the decoded bytes to the source.
+Only then does it add `tilesV1` to the staged `index.json`. Its generation
+identifies the source bundles and its coverage mask has one bit for each
+of 21,824 possible tiles, in ascending zoom, row, then column order (low
+bit first). The website reads `tiles/<generation>/<z>/<x>/<y>.pbf.gz`.
+This adds a second compressed copy to the Pages size check. The data branch,
+station selection, attribution, search sidecar and acquisition stay unchanged.
 
 A complete generation is then kept current with changes instead of a new
 cycle: each run makes one worldwide request for the changes since the

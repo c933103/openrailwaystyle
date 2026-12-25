@@ -17,7 +17,7 @@ style.layers=[...style.layers.map(layer=>({...layer,metadata:{...layer.metadata,
   {id:'offline-fixture-background',type:'background',paint:{'background-color':'#102a35'}}];
 const certDir=await mkdtemp(join(tmpdir(),'atlas-local-tls-'));
 const key=join(certDir,'key.pem'),cert=join(certDir,'cert.pem');
-const assetPattern=/\/vendor\/maplibre-gl-5\.24\.0(?:-atlas\.4\.js|\.css)$/;
+const assetPattern=/\/vendor\/maplibre-gl-[\w.-]+\.(?:js|css)$/;
 const preview=createPreviewServer().listeners('request')[0];
 const requests=[], failures=[], pageErrors=[];
 let browser,server;

@@ -10,7 +10,7 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
   if (![concurrency, perOrigin].every(n => Number.isInteger(n) && n > 0)) throw new RangeError('Invalid request concurrency');
   const entries = new Map(), origins = new Map(), blocked = new Map();
   const stats = {started: 0, coalesced: 0, cacheHits: 0, cancelled: 0, retried: 0, peak: 0};
-  let running = 0, sequence = 0, wakeTimer, disposed = false;
+  let running = 0, wakeTimer, wakeAt = Infinity, disposed = false;
   const abortError = () => new DOMException('Aborted', 'AbortError');
   const keyFor = (url, json) => `${json ? 'json' : 'bytes'}:${url}`;
   const detach = entry => { if (entries.get(entry.key) === entry) entries.delete(entry.key); };
@@ -22,26 +22,40 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
     }
     entry.readers.clear();
   };
+  const full = origin => (origins.get(origin) || 0) >= perOrigin;
+  const readyAt = entry => Math.max(entry.ready, blocked.get(entry.origin) || 0);
+  function wake(at) {
+    if (at === wakeAt) return;
+    clearTimeout(wakeTimer);
+    wakeAt = at;
+    if (at < Infinity) wakeTimer = setTimeout(() => {
+      wakeAt = Infinity;
+      drain();
+    }, Math.max(1, Math.min(2 ** 31 - 1, at - now())));
+  }
   function drain() {
-    clearTimeout(wakeTimer); wakeTimer = undefined;
     if (disposed) return;
     const time = now();
-    const queued = [...entries.values()].filter(e => !e.running && e.readers.size);
-    // Aging prevents optional derived data from starving during long sessions.
-    const rank = e => e.priority - Math.floor((time - e.created) / 5000);
-    queued.sort((a, b) => rank(a) - rank(b) || a.order - b.order);
-    let next = Infinity;
-    for (const entry of queued) {
-      const ready = Math.max(entry.ready, blocked.get(entry.origin) || 0);
-      if (ready > time) { next = Math.min(next, ready); continue; }
-      if (running >= concurrency || (origins.get(entry.origin) || 0) >= perOrigin) continue;
-      entry.running = true; running++;
-      origins.set(entry.origin, (origins.get(entry.origin) || 0) + 1);
+    // Usually only one slot just opened. Pick its best eligible reader in
+    // place. Map insertion order breaks ties, including after a retry.
+    while (running < concurrency) {
+      let best, bestRank = Infinity, next = Infinity;
+      for (const entry of entries.values()) {
+        if (entry.running || full(entry.origin)) continue;
+        const ready = readyAt(entry);
+        if (ready > time) { next = Math.min(next, ready); continue; }
+        // Age derived work so continuing foreground traffic cannot starve it.
+        const rank = entry.priority - Math.floor((time - entry.created) / 5000);
+        if (!best || rank < bestRank) { best = entry; bestRank = rank; }
+      }
+      if (!best) { wake(next); break; }
+      best.running = true; running++;
+      origins.set(best.origin, (origins.get(best.origin) || 0) + 1);
       stats.peak = Math.max(stats.peak, running);
-      void send(entry);
+      void send(best);
     }
+    if (running === concurrency) wake(Infinity); // Completion will drain again.
     onChange();
-    if (next < Infinity) wakeTimer = setTimeout(drain, Math.max(1, Math.min(2 ** 31 - 1, next - now())));
   }
   async function send(entry) {
     const controller = new AbortController(); entry.controller = controller;
@@ -97,7 +111,9 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
       } else finish(entry, error);
     } finally {
       clearTimeout(timer); removeAbort();
-      running--; origins.set(entry.origin, (origins.get(entry.origin) || 1) - 1);
+      running--;
+      const remaining = origins.get(entry.origin) - 1;
+      if (remaining) origins.set(entry.origin, remaining); else origins.delete(entry.origin);
       entry.running = false; entry.controller = null;
       drain();
     }
@@ -109,7 +125,7 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
     if (cache.has(key)) { stats.cacheHits++; return Promise.resolve(cache.get(key)); }
     let entry = entries.get(key);
     if (!entry) {
-      entry = {key, url, json, validate, origin: new URL(url).origin, priority, order: sequence++, created: now(), ready: 0,
+      entry = {key, url, json, validate, origin: new URL(url).origin, priority, created: now(), ready: 0,
         attempt: 0, running: false, readers: new Set(), controller: null};
       entries.set(key, entry);
     } else {
@@ -124,7 +140,13 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
         if (!entry.readers.delete(reader)) return;
         signal?.removeEventListener('abort', reader.abort);
         reject(signal?.reason || abortError());
-        if (!entry.readers.size) { stats.cancelled++; detach(entry); entry.controller?.abort(abortError()); drain(); }
+        if (!entry.readers.size) {
+          stats.cancelled++; detach(entry); entry.controller?.abort(abortError());
+          // Removing a queued reader opens no slot. An aborted transport
+          // releases its slot in send's finally, just like a completed one.
+          if (!entries.size) wake(Infinity);
+          onChange();
+        }
         else if (reader.priority === entry.priority) {
           // Readers sharing bytes can have different purposes. An obsolete
           // visible reader must not keep the surviving derived request at
@@ -138,12 +160,25 @@ export function createRequestPool({fetcher = fetch, concurrency = 6, perOrigin =
       signal?.addEventListener('abort', reader.abort, {once: true});
       if (signal?.aborted) reader.abort();
     });
-    drain();
+    // Panning can enqueue or join hundreds of reads while the same origin
+    // is full. Only a free slot or an earlier deadline needs scheduling.
+    if (entry.running || running >= concurrency || full(entry.origin)) onChange();
+    else if (readyAt(entry) > now()) { wake(Math.min(wakeAt, readyAt(entry))); onChange(); }
+    else drain();
     return result;
+  }
+  // Pin an already running transport while an equivalent visible reader
+  // enters asynchronously. Announcing work must never start a fetch.
+  function retainActive(url) {
+    const entry = entries.get(keyFor(url, false));
+    if (!entry?.running || !entry.controller || entry.controller.signal.aborted) return;
+    const control = new AbortController();
+    void get(url, control.signal).catch(() => {});
+    return () => control.abort();
   }
   function dispose() {
     disposed = true; clearTimeout(wakeTimer);
     for (const entry of [...entries.values()]) { entry.controller?.abort(abortError()); finish(entry, abortError()); }
   }
-  return {get, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
+  return {get, retainActive, dispose, originPaused: address => !disposed && (blocked.get(new URL(address).origin) || 0) > now(), stats: () => ({...stats, active: running, queued: [...entries.values()].filter(e => !e.running).length})};
 }

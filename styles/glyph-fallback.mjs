@@ -17,7 +17,7 @@
 import Pbf from 'pbf';
 import TinySDF from '@mapbox/tiny-sdf';
 import {WORLD_FONT_FAMILIES} from './world-font.mjs';
-import {decodeMongolianForm, isMongolianFormCode, MONGOLIAN_FVS_CODEPOINTS} from './mongolian-shaping.mjs';
+import {decodeMongolianForm, isMongolianFormCode, MONGOLIAN_FVS_CODEPOINTS} from './mongolian-forms.mjs';
 
 // The glyph PBF geometry of the remote source (fontnik): 24 px font,
 // 3 px border, signed distances over an 8 px radius.

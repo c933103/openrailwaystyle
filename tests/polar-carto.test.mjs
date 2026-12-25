@@ -94,31 +94,35 @@ test('Map, Carto and Hybrid use visible fine assets; Satellite cancels them', ()
   r.zoom(13);r.render(); assert.deepEqual(r.calls.splice(0), ['south-metric-2-1-1','south-carto-1-1']);
   r.terrain(false);r.render(); assert.deepEqual(r.calls.splice(0), ['south-carto-1-1'], 'OSM detail is independent of relief');
   r.background('map');r.render();assert.deepEqual(r.calls.splice(0), ['south-carto-1-1']);
-  assert.ok(r.layer.detailPending, 'Map keeps its visible detail budget');
+  assert.deepEqual([...r.layer.visibleKeys], ['south-carto-1-1'], 'Map owns only the visible detail cell');
   r.background('hybrid');r.render();assert.deepEqual(r.calls.splice(0), ['south-carto-1-1']);
-  assert.ok(r.layer.detailPending);
+  assert.deepEqual([...r.layer.visibleKeys], ['south-carto-1-1']);
   for (const background of ['satellite']) {
     r.background(background);r.render();assert.deepEqual(r.calls.splice(0), []);
-    assert.equal(r.layer.detailPending, null);
+    assert.equal(r.layer.visibleKeys.size, 0);
   }
-  r.background('map');r.view({});r.render();assert.deepEqual(r.calls.splice(0), []);assert.equal(r.layer.detailPending,null);
+  r.background('map');r.view({});r.render();assert.deepEqual(r.calls.splice(0), []);assert.equal(r.layer.visibleKeys.size,0);
 });
 
 test('switching away from Carto cancels fine requests and discards late replies and GPU meshes', async () => {
-  const layer = new PolarLayer({data:'https://example.org/',units:()=> 'metric'});
+  const r=renderingLayer(), {layer}=r;
   const deleted = [], replies = []; let uploads = 0;
-  layer.onAdd({triggerRepaint(){}},{deleteBuffer:b=>deleted.push(b),deleteTexture(){},deleteProgram(){}});
+  layer.gl.deleteBuffer=b=>deleted.push(b);
   layer.upload=()=>{uploads++;return {};};
   layer.json=(name,signal)=>new Promise(resolve=>{replies.push({name,signal,resolve});});
-  layer.syncDetail(true);
-  layer.tiles.set('loaded', {detailed:true,parts:[{buffers:['detail-buffer']}]});
-  layer.tiles.set('coarse', {buffers:['coarse-buffer']});
-  layer.loadTile('south-metric-2-0-0');layer.loadDetailTile('south-carto-0-0');
-  layer.syncDetail(false);
-  assert.ok(replies.every(r=>r.signal.aborted));assert.deepEqual(deleted, ['detail-buffer']);
-  assert.deepEqual([...layer.tiles.keys()], ['coarse']);
-  for (const r of replies) r.resolve(r.name.includes('carto') ? {quantum:0.001} : {lines:[]});
-  await Promise.resolve();await Promise.resolve();assert.equal(uploads, 0);
+  layer.loadTile=PolarLayer.prototype.loadTile;
+  layer.loadDetailTile=PolarLayer.prototype.loadDetailTile;
+  layer.tiles.set('loaded', {ready:true,detailed:true,parts:[{buffers:['detail-buffer']}]});
+  layer.tiles.set('south-metric-0-0-0', {ready:true,buffers:['coarse-buffer']});
+  r.background('carto');r.render();
+  assert.deepEqual(replies.map(x=>x.name), ['south-metric-2-1-1.json','south-carto-1-1.json']);
+  assert.ok(replies.every(x=>!x.signal.aborted));
+  r.background('satellite');r.render();
+  assert.ok(replies.every(x=>x.signal.aborted));assert.deepEqual(deleted, ['detail-buffer']);
+  assert.deepEqual([...layer.tiles.keys()], ['south-metric-0-0-0']);
+  for (const x of replies) x.resolve(x.name.includes('carto') ? {quantum:0.001} : {lines:[]});
+  await new Promise(setImmediate);assert.equal(uploads, 0);
+  assert.deepEqual([...layer.tiles.keys()], ['south-metric-0-0-0']);
   layer.onRemove();assert.deepEqual(deleted,['detail-buffer','coarse-buffer']);
 });
 
@@ -191,6 +195,6 @@ test('viewer groups classified lines and leaves older or misaligned tiles unclas
   r.layer.line=(mesh,_shader,_projection,colour,width)=>lines.push({mesh,colour,width});
   r.render();assert.deepEqual(r.calls,['south-metric-0-0-0']);
   assert.deepEqual(lines.map(l=>l.mesh),['sea-minor','sea-major','surface-minor','surface-major']);
-  assert.ok(lines.every(l=>l.colour[3]===0.25));assert.deepEqual(r.labels.at(-1),[]);assert.equal(r.layer.detailPending,null);
+  assert.ok(lines.every(l=>l.colour[3]===0.25));assert.deepEqual(r.labels.at(-1),[]);assert.deepEqual([...r.layer.visibleKeys],['south-metric-0-0-0']);
   r.terrain(false);r.calls.length=0;lines.length=0;r.render();assert.deepEqual(r.calls,[]);assert.deepEqual(lines,[]);
 });

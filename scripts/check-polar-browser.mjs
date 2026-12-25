@@ -1,12 +1,23 @@
 // Deterministic WebGL coverage: both caps, live Atlas paint changes,
 // Map/Carto detail, imagery gating, units and older snapshots. No public
 // providers are needed; fixtures exercise the production bundled custom layer.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {launchBrowser} from './browser.mjs';
 import assert from 'node:assert/strict';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {expression as styleExpression} from '@maplibre/maplibre-gl-style-spec';
 import {CAP_RADIUS, encodeLine, fromPolar} from '../styles/polar.mjs';
 import {detailTiles} from './polar-features.mjs';
+import {png,POLAR_DEPTH_FORMAT,POLAR_DEPTH_MAX} from './polar-depth.mjs';
+
+// A deliberately unnatural flat colour, absent from the vector base.
+const satelliteSize=1024;
+const satellitePng=png(satelliteSize,satelliteSize,Buffer.alloc(satelliteSize*satelliteSize*3,Buffer.from([255,0,255])));
+// Paint 200 m depth on one side, with the other half explicitly no-data.
+const polarDepthSize=4, polarDepthGrid={x0:-0.12,step:0.08,size:polarDepthSize};
+const polarDepthPng=png(polarDepthSize,polarDepthSize,Buffer.from(
+  Array.from({length:polarDepthSize},()=>[0,200,255,0,200,255,0,0,0,0,0,0]).flat()
+));
 import {depthFixturePng} from './bathymetry-browser-fixture.mjs';
 
 const world=JSON.parse(await readFile(new URL('../styles/world.style.json',import.meta.url),'utf8'));
@@ -14,6 +25,7 @@ const contourLayers=world.layers.filter(layer=>['terrain-contours','terrain-seab
   .map(({id,type,paint,minzoom,maxzoom,layout,filter})=>({id,type,source:'empty',paint,minzoom,maxzoom,layout,filter}));
 
 const demPng=depthFixturePng(10,0).toString('base64');
+const {script:mapLibreScript}=await readPackagedMapLibreAssets();
 const browser = await launchBrowser({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 try {
   for (const cap of ['south','north']) {
@@ -28,26 +40,52 @@ try {
       {type:'node',id:3,...geometry([[0.6,y+0.1]])[0],tags:{man_made:'research_station',name:'Fixture research station'}},
     ]);
     const data = new Map(), bands = [1,2,4].map((n,i)=>({from:[0,9,11][i],n,tiles:i===0?['0-0']:[`1-${cap==='south'?1:0}`, ...(i===2?[`2-${cap==='south'?2:1}`]:[])]}));
-    const index={cap,radius:CAP_RADIUS,units:{metric:bands,imperial:bands},carto:{from:10,n:4,tiles:[...detail.keys()]}};
+    const satelliteName=`${cap}-satellite.jpg`,satelliteStatuses=[],depthName=`${cap}-depth.png`,depthStatuses=[];
+    const index={relief:polarDepthGrid,depth:{...polarDepthGrid,format:POLAR_DEPTH_FORMAT,maxDepth:POLAR_DEPTH_MAX},satellite:{format:'gibs-blue-marble-polar-v1',size:satelliteSize,extent:1048576,projection:cap==='north'?'EPSG:3413':'EPSG:3031'},cap,radius:CAP_RADIUS,units:{metric:bands,imperial:bands},carto:{from:10,n:4,tiles:[...detail.keys()]}};
     data.set(`${cap}-index.json`,index);
     data.set(`${cap}-features.json`,{water:[],iceShelves:[],runways:[],places:[]});
     for(const units of ['metric','imperial'])for(const [i,band]of bands.entries())for(const key of band.tiles)
       data.set(`${cap}-${units}-${i}-${key}.json`,{lines:[[50,1],[-100,0],[-100,1],[-3000,0]].map(([ele,level],j)=>[ele*(units==='metric'?1:3.28084),level,...encodeLine([[-4,y+0.3+j*0.1],[0,y+0.6+j*0.1],[4,y+0.3+j*0.1]])])});
     for(const [key,tile]of detail)data.set(`${cap}-carto-${key}.json`,tile);
+    const initialTileStatuses=new Map();
+    let failInitialTiles=true;
     await page.route('**/polar-fixture/**',async route=>{
       const name=new URL(route.request().url()).pathname.split('/').at(-1);requests.push(name);
+      if(name===depthName){
+        const status=depthStatuses.length===0?503:200;
+        depthStatuses.push(status);
+        await route.fulfill(status===503?{status,headers:{'Retry-After':'1'},body:'temporary'}:
+          {status,contentType:'image/png',body:polarDepthPng});
+        return;
+      }
+      if(name===satelliteName){
+        const status=satelliteStatuses.length===0?503:200;
+        satelliteStatuses.push(status);
+        await route.fulfill(status===503?{status,headers:{'Retry-After':'1'},body:'temporary'}:
+          {status,contentType:'image/png',body:satellitePng});
+        return;
+      }
       const value=data.get(name);
+      if(failInitialTiles && value && (name.includes('-metric-2-') || name.includes('-carto-'))){
+        const history=initialTileStatuses.get(name)??[];
+        const status=history.length===0?503:200;
+        initialTileStatuses.set(name,[...history,status]);
+        if(status===503){
+          await route.fulfill({status,headers:{'Retry-After':'1'},body:'temporary'});
+          return;
+        }
+      }
       await route.fulfill({status:value?200:404,contentType:'application/json',body:JSON.stringify(value||{})});
     });
     await page.route('**/polar-check.html',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html><body style="margin:0"><div id="map" style="width:100vw;height:100vh"></div>
-      <script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script>
+      <script src="${mapLibreScript}"></script>
       <script type="module">
       import {PolarLayer} from './vendor/polar-layer.js';
       import {allowPolarCentres} from './globe-drag.mjs';
       import {syncHighPitchTileBudget,syncTerrain3D} from './terrain-3d.mjs';
       const dem=Uint8Array.from(atob('${demPng}'),c=>c.charCodeAt(0)).buffer;
       maplibregl.addProtocol('atlas-terrain',async()=>({data:dem.slice(0)}));
-      window.background='map';window.units='metric';window.labels=[];
+      window.background='map';window.terrainOverlay=false;window.units='metric';window.labels=[];
       const map=window.map=new maplibregl.Map({container:'map',center:[0,0],zoom:2,maxPitch:85,maxTileCacheSize:96,projection:{type:'globe'},style:{version:8,projection:{type:'globe'},
         sources:{empty:{type:'geojson',data:{type:'FeatureCollection',features:[]}},terrain3d:{type:'raster-dem',tiles:['atlas-terrain://{z}/{x}/{y}'],tileSize:256,encoding:'terrarium',maxzoom:14}},
         layers:[{id:'background',type:'background',paint:{'background-color':'#f2efe9'}},
@@ -58,17 +96,38 @@ try {
       map.on('pitch',()=>{syncHighPitchTileBudget(map);syncTerrain3D(map,true,3);});
       map.on('style.load',()=>syncHighPitchTileBudget(map));
       window.contourSamples={};window.contourDraws=[];
-      map.on('load',()=>{window.layer=new PolarLayer({data:new URL('./polar-fixture/',location.href),units:()=>window.units,imagery:()=>['satellite','hybrid'].includes(window.background),palette:()=>window.background,places:p=>window.labels=p});
+      map.on('load',()=>{window.layer=new PolarLayer({data:new URL('./polar-fixture/',location.href),units:()=>window.units,imagery:()=>['satellite','hybrid'].includes(window.background),palette:()=>window.background,relief:()=>window.terrainOverlay,places:p=>window.labels=p});
       const line=window.layer.line.bind(window.layer);window.layer.line=(mesh,...args)=>{if(mesh?.properties){const sample={properties:mesh.properties,opacity:args[2][3],zoom:map.getZoom()};window.contourSamples[JSON.stringify(mesh.properties)]=sample;window.contourDraws.push(sample);}return line(mesh,...args);};
       map.addLayer(window.layer);map.jumpTo({center:[0,${lat}],zoom:15+Math.log2(Math.cos(${lat}*Math.PI/180))});window.loaded=true;});
       </script></body></html>`}));
     await page.goto('http://127.0.0.1:4173/polar-check.html');
     await page.waitForFunction(()=>window.loaded&&window.layer?.caps?.[window.map.getCenter().lat>0?'north':'south']?.index,null,{timeout:60000});
+    const reliefName=`${cap}-relief.png`;
+    await page.waitForFunction(cap=>Boolean(window.layer.caps[cap]?.assetWork?.get('features')?.ready),cap);
+    assert.ok(!requests.includes(reliefName), `${cap}: initial hidden relief does not start a texture request`);
+    await page.evaluate(()=>{window.background='carto';window.terrainOverlay=true;window.map.triggerRepaint();});
+    // This fixture intentionally has no relief file. The 404 exercises the
+    // same immutable fallback used by the remaining browser controls.
+    await page.waitForFunction(cap=>window.layer.caps[cap]?.assetWork?.get('relief')?.exhausted,cap);
+    assert.equal(requests.filter(name=>name===reliefName).length,1);
+    await page.evaluate(()=>{window.background='map';window.map.triggerRepaint();});
     await page.waitForFunction(()=>[...window.layer.tiles.values()].some(t=>!t.loading&&!t.failed));
     await page.waitForFunction(()=>[...window.layer.tiles.entries()].some(([key,t])=>key.includes('carto')&&!t.loading&&!t.failed));
     assert.ok(requests.some(n=>/-metric-2-/.test(n)), 'Map requests its fine contour band');
     assert.ok(requests.some(n=>n.includes('carto')), 'Map reuses the static OSM detail asset');
     await page.waitForFunction(()=>Object.keys(window.contourSamples).length===4);
+    const visible=await page.evaluate(()=>[...window.layer.visibleKeys].map(key=>key+'.json'));
+    const initial=visible.filter(key=>initialTileStatuses.has(key));
+    assert.ok(initial.some(key=>key.includes('-metric-2-')));
+    assert.ok(initial.some(key=>key.includes('-carto-')));
+    await page.waitForFunction(keys=>keys.every(key=>window.layer.tiles.get(key)?.ready),
+      initial.map(key=>key.slice(0,-5)));
+    for(const key of initial)assert.deepEqual(initialTileStatuses.get(key),[503,200],
+      `${cap}: ${key} recovers once before any camera changes`);
+    assert.ok([...initialTileStatuses.values()].every(steps=>steps.length<=2),
+      'No attempts beyond the single retry while stationary');
+    console.log(`PASS ${cap} stationary contour/Carto retries: ${JSON.stringify(initial.map(key=>[key,initialTileStatuses.get(key)]))}`);
+    failInitialTiles=false;
     const verifyContours=async expression=>{
       const samples=await page.evaluate(()=>Object.values(window.contourSamples));
       for(const sample of samples.filter(s=>s.properties.ele<0)){
@@ -131,16 +190,42 @@ try {
     await page.evaluate(()=>{window.units='imperial';window.map.triggerRepaint();});
     await page.waitForFunction(()=>[...window.layer.tiles.entries()].some(([k,t])=>k.includes('-imperial-2-')&&!t.loading&&!t.failed));
     await page.evaluate(()=>{window.background='map';window.map.triggerRepaint();});
-    await page.waitForFunction(()=>window.layer.detailPending&&window.labels.some(p=>p.contour&&p.name.endsWith(' ft')));
+    await page.waitForFunction(()=>[...window.layer.visibleKeys].some(k=>k.includes('-carto-')&&window.layer.tiles.get(k)?.ready)&&window.labels.some(p=>p.contour&&p.name.endsWith(' ft')));
     assert.ok(await page.evaluate(()=>window.labels.filter(p=>p.contour).every(p=>p.name.endsWith(' ft'))),'polar contour labels use selected units');
+    assert.deepEqual(satelliteStatuses,[],'Map and Carto never request satellite imagery');
+    assert.deepEqual(depthStatuses,[],'Map without bathymetry and Carto do not request depth');
     for(const background of ['satellite']) {
       const before=requests.length;
       await page.evaluate(background=>{window.background=background;window.map.triggerRepaint();},background);
-      await page.waitForFunction(()=>!window.layer.detailPending&&![...window.layer.tiles.values()].some(t=>t.detailed)&&window.labels.length===0);
+      await page.waitForFunction(()=>![...window.layer.visibleKeys].some(k=>window.layer.tiles.get(k)?.detailed)&&
+        ![...window.layer.tiles.values()].some(t=>t.detailed&&(t.ready||t.loading))&&window.labels.length===0);
+      // Do not pan, change mode or trigger another repaint: the cap must
+      // recover by itself, and a texture handle alone does not prove it drew.
+      await page.waitForFunction(cap=>Boolean(window.layer.caps[cap].satellite),cap,{timeout:15000});
+      await page.waitForFunction(()=>{
+        const gl=window.map.getCanvas().getContext('webgl2');
+        const pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+        gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+        let count=0;
+        for(let i=0;i<pixels.length;i+=4)if(pixels[i]>245&&pixels[i+1]<10&&pixels[i+2]>245&&++count>10)return true;
+        return false;
+      },null,{timeout:10000});
+      assert.deepEqual(satelliteStatuses,[503,200],`${cap}: exactly one automatic retry after 503`);
+      await page.waitForFunction(cap=>Boolean(window.layer.caps[cap].depth),cap,{timeout:15000});
+      assert.deepEqual(depthStatuses,[503,200],`${cap}: exactly one automatic depth retry after 503`);
+      await page.waitForFunction(()=>{
+        const gl=window.map.getCanvas().getContext('webgl2');
+        const pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+        gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+        let count=0;
+        for(let i=0;i<pixels.length;i+=4)
+          if(Math.abs(pixels[i]-25)<3&&Math.abs(pixels[i+1]-74)<3&&Math.abs(pixels[i+2]-122)<3&&++count>10)return true;
+        return false;
+      },null,{timeout:10000});
       assert.ok(!requests.slice(before).some(n=>n.includes('carto')||/-(metric|imperial)-[12]-/.test(n)),`${background} must not fetch detail`);
     }
     await page.evaluate(()=>{window.background='hybrid';window.map.triggerRepaint();});
-    await page.waitForFunction(()=>window.layer.detailPending&&[...window.layer.tiles.values()].some(t=>t.detailed&&!t.loading&&!t.failed));
+    await page.waitForFunction(()=>[...window.layer.visibleKeys].some(k=>k.includes('-carto-')&&window.layer.tiles.get(k)?.ready));
     assert.equal(await page.evaluate(()=>Boolean(window.layer.broken)),false,'Hybrid draws its vector overlays');
     // Existing deployed snapshots may predate Carto/Map detail.
     await page.evaluate(()=>{const cap=window.map.getCenter().lat>0?'north':'south',state=window.layer.caps[cap];delete state.index.carto;for(const units of ['metric','imperial'])state.index.units[units]=state.index.units[units].slice(0,1);window.background='map';window.map.triggerRepaint();});
@@ -226,3 +311,4 @@ try {
     await page.close();
   }
 } finally {await browser.close();}
+

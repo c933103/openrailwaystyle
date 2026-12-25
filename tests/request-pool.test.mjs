@@ -73,6 +73,52 @@ test('foreground tiles go ahead of queued derived work; same-URL demand is promo
   } finally {pool.dispose();}
 });
 
+test('saturated queues keep age, FIFO ties and live reader priority across a pan', async () => {
+  const calls = [], active = deferred();
+  let now = 0;
+  const pool = createRequestPool({concurrency: 2, perOrigin: 1, now: () => now, fetcher: url => {
+    calls.push(new URL(url).pathname);
+    return calls.length === 1 ? active.promise : Promise.resolve(ok(1));
+  }});
+  const url = name => 'https://rail.example/' + name;
+  try {
+    const requests = [pool.get(url('active')), pool.get(url('old'), undefined, {priority: 2})];
+    now = 10000;
+    requests.push(pool.get(url('derived'), undefined, {priority: 2}));
+    const left = new AbortController();
+    const cancelled = assert.rejects(pool.get(url('derived'), left.signal), {name:'AbortError'});
+    requests.push(pool.get(url('visible-1')), pool.get(url('visible-2')));
+    left.abort();
+    await cancelled;
+    await pool.get('https://glyph.example/free');
+    assert.deepEqual(calls, ['/active','/free']);
+    active.resolve(ok(0));
+    await Promise.all(requests);
+    assert.deepEqual(calls, ['/active','/free','/old','/visible-1','/visible-2','/derived']);
+    assert.equal(pool.stats().queued, 0);
+    assert.equal(pool.stats().peak, 2);
+  } finally { pool.dispose(); }
+});
+
+test('cancelling an active read and queued burst leaves a replacement for the same URL live', async () => {
+  const sent = [];
+  const pool = createRequestPool({concurrency: 1, retries: [], fetcher: (url, {signal}) => {
+    sent.push({url,signal});
+    return sent.length === 1 ? new Promise(() => {}) : Promise.resolve(ok(8));
+  }});
+  try {
+    const address = i => 'https://rail.example/' + i;
+    const controllers = Array.from({length: 100}, () => new AbortController());
+    const gone = controllers.map((c,i) => assert.rejects(pool.get(address(i), c.signal), {name:'AbortError'}));
+    for (const c of controllers) c.abort();
+    const replacement = pool.get(address(0));
+    await Promise.all(gone);
+    assert.deepEqual(await replacement, bytes(8));
+    assert.deepEqual(sent.map(c=>[c.url,c.signal.aborted]), [[address(0),true],[address(0),false]]);
+    assert.equal(pool.stats().cancelled, controllers.length);
+  } finally { pool.dispose(); }
+});
+
 for (const status of [408, 429, 503, 520]) test(`HTTP ${status} is retried once; only recovered bytes are cached`, async () => {
   let count = 0;
   const pool = createRequestPool({retries: [0], fetcher: async () => ++count === 1 ? bad(status) : ok(9)});
@@ -148,4 +194,38 @@ test('JSON and binary reads cannot collide; invalid JSON and disposal remain fai
   assert.deepEqual(await pool.get('https://rail.example/x'), bytes(4));
   await assert.rejects(pool.get('https://rail.example/bad', undefined, {json: true}), SyntaxError);
   pool.dispose(); await assert.rejects(pool.get('https://rail.example/x'), {name: 'AbortError'});
+});
+
+test('canonical handoff pins only an active transport; aborts when last owner departs',async()=>{
+  const gate={};
+  let starts=0,aborts=0;
+  const pool=createRequestPool({retries:[],fetcher:(url,{signal})=>{
+    starts++;
+    return new Promise((resolve,reject)=>{
+      gate.respond=()=>resolve(new Response(new Uint8Array([42])));
+      signal.addEventListener('abort',()=>{aborts++;reject(signal.reason);},{once:true});
+    });
+  }});
+  const address='https://fixture.test/track/9/1/2';
+  assert.equal(pool.retainActive(address),undefined);
+  assert.equal(starts,0);
+  const old=new AbortController(),oldReader=pool.get(address,old.signal);
+  const hold=pool.retainActive(address);
+  assert.equal(typeof hold,'function');
+  old.abort();
+  await assert.rejects(oldReader,{name:'AbortError'});
+  assert.equal(aborts,0);
+  const next=pool.get(address);
+  hold();
+  gate.respond();
+  assert.deepEqual([...new Uint8Array(await next)],[42]);
+  assert.equal(starts,1);
+  const current=new AbortController(),awayAddress=address+'?away';
+  const interrupted=pool.get(awayAddress,current.signal),drop=pool.retainActive(awayAddress);
+  current.abort();
+  await assert.rejects(interrupted,{name:'AbortError'});
+  assert.equal(aborts,0);
+  drop();drop();
+  assert.equal(aborts,1,'abandon the transport if the replacement leaves before joining');
+  pool.dispose();
 });

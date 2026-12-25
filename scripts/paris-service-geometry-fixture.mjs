@@ -205,7 +205,7 @@ export async function buildParisAcceptanceVariants({compiledInput, variantClocks
     const variants = [];
     for (const id of ['absent', 'present', 'expired']) {
       const clock = variantClocks[id];
-      const clockArgs = clock ? ['--import', fileURLToPath(clockPreload)] : [];
+      const clockArgs = clock ? ['--import', clockPreload.href] : [];
       const commandOptions = {env: {...process.env, ...(clock && {ATLAS_GEOMETRY_TEST_TIME: clock})}};
       const directory = join(workspace, id), service = join(directory, 'styles/data/service-routes');
       const frequency = join(directory, 'styles/data/service-frequency');

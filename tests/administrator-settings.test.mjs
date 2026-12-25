@@ -38,11 +38,12 @@ test('Settings keeps the frontend-only administrator panel locked for every inte
 test('Configured administrator backend wires the supplied provider into the real app, without a live API key', async () => {
   const backend='https://auth.10671435.xyz', requests=[];
   const tile=new Uint8Array([137,80,78,71,13,10,26,10]);
-  let tileServiceAvailable=false;
+  let tileServiceAvailable=false, releaseConfig;
+  const config=new Promise(resolve=>{releaseConfig=resolve;});
   const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}});
   const fetcher=async(input,options={})=>{
     const url=String(input);
-    if(url.includes('/imagery-config.json'))return json({authBackendOrigin:backend,adminRepo:'c933103/openrailwaystyle'});
+    if(url.includes('/imagery-config.json'))return json(await config);
     if(url.startsWith(backend)){
       requests.push({url,options});
       if(url.endsWith('/api/gmaps/session'))return tileServiceAvailable?json({unlocked:true,mode:'tiles',variant:'roadmap'}):json({error:'Google Maps API key is not configured'},503);
@@ -58,6 +59,12 @@ test('Configured administrator backend wires the supplied provider into the real
   const element=id=>window.document.getElementById(id);
   const map=maps[0];
   try{
+    assert.ok(map,'the existing map starts without the admin configuration');
+    assert.equal(element('admin-settings').hidden,true);
+    assert.equal(requests.length,0,'an unresolved configuration never contacts the backend');
+    releaseConfig({authBackendOrigin:backend,adminRepo:'c933103/openrailwaystyle'});
+    for(let i=0;i<10;i++)await tick();
+    assert.equal(maps.length,1,'late admin uses the existing renderer');
     assert.equal(element('admin-login').hidden,true);
     assert.equal(element('admin-settings').hidden,false);
     assert.ok(map.getStyle().sources.googleTiles);
@@ -86,6 +93,7 @@ test('Configured administrator backend wires the supplied provider into the real
     choose('standard');
     assert.equal(map.visibility['google-tiles'],'none');
   }finally{
+    releaseConfig({});
     element('admin-signout')?.click();
     map?.handlers.remove?.();
     dom.window.close();

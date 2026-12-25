@@ -50,10 +50,33 @@ test('composition preserves every source contract, including embedded station da
   }
 });
 
-test('composition preserves every layer definition and its rendering order', () => {
-  assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.map(layer => layer.id), 'layer order controls drawing and symbol priority');
-  for (const [index, expected] of baseline.layers.entries()) {
-    assert.equal(digest(style.layers.find(layer=>layer.id===expected.id)), expected.sha256, `layer ${expected.id} differs from the reviewed migration baseline`);
+// A single stable provider symbol layer per tier replaces the regional/detail
+// handoff at z12. Preserve the original digest and order of every other layer;
+// for the seven surviving tiers, reverse exactly the two reviewed changes
+// before comparison with the unchanged historical baseline.
+const providerStationTiers = ['mover','light-rail','metro','halt','small','normal','large'];
+const retiredStationLabels = new Set(providerStationTiers.map(tier => `station-stations-${tier}-names`));
+const stableStationLabels = new Set(providerStationTiers.map(tier => `station-detail-${tier}-names`));
+test('composition preserves every retained layer definition and its rendering order', () => {
+  assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
+  assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
+  for (const expected of baseline.layers) {
+    const actual = style.layers.find(layer => layer.id === expected.id);
+    if (retiredStationLabels.has(expected.id)) {
+      assert.equal(actual, undefined, `retired label ${expected.id} must not reappear`);
+      continue;
+    }
+    assert.ok(actual, `missing retained layer ${expected.id}`);
+    if (stableStationLabels.has(expected.id)) {
+      assert.equal(actual.minzoom, 8, `minzoom of stable label ${expected.id}`);
+      assert.equal(actual.layout['text-optional'], false, `stable label ${expected.id} must retain its text`);
+      const prior = structuredClone(actual);
+      prior.minzoom = 12;
+      delete prior.layout['text-optional'];
+      assert.equal(digest(prior), expected.sha256, `unapproved change to stable label ${expected.id}`);
+    } else {
+      assert.equal(digest(actual), expected.sha256, `layer ${expected.id} differs from the reviewed migration baseline`);
+    }
   }
 });
 

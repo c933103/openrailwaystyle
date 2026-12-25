@@ -1,3 +1,4 @@
+import {STATION_GROWTH_LAYERS,GROWTH_HALO,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs';
 import {latest, normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
 import {drawFlatRasterLayer} from './flat-raster.mjs';
 import {flatReliefPaint} from './flat-relief.mjs';
@@ -14,7 +15,7 @@ function paintExpression(layer, name) {
 // loading, permissions, style mutations and the lifetime of decoded tiles.
 // Recompile after style changes. Unsupported visible layers are surfaced,
 // rather than treated as successfully rendered.
-export function compileFlatFrame(layers) {
+export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryStyle} = {}) {
   const ordered = layers.map(layer => {
     const {id, type, source, minzoom = -Infinity, maxzoom = Infinity} = layer;
     const visible = layer.layout?.visibility !== 'none';
@@ -31,12 +32,13 @@ export function compileFlatFrame(layers) {
       if (layer['source-layer'] == null) return {...compiled, type:'unsupported'};
       if (layer.paint?.['fill-pattern'] != null || layer.paint?.['line-pattern'] != null)
         return {...compiled, type:'unsupported'};
-      compiled.geometry = compileFlatGeometryStyle(layer);
+      compiled.geometry = compileGeometry(layer);
     }
     if (type==='symbol') compiled.label=compileFlatTextLabel(layer);
     return compiled;
   });
-  return function draw(context, camera, sources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,stationPaint,styleZoom=camera.zoom} = {}) {
+  let priorDensity;
+  return function draw(context, camera, exactSources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,prepareSources,onDecodedFrame,stationPaint,stationCoverage,stationLayerSelected,stationGrowthFrame,styleZoom=camera.zoom} = {}) {
     const unsupported = [];
     // Keep paint and layout sizes on the ground camera. A style filter
     // determines feature membership at the same zoom as its layer.
@@ -45,6 +47,56 @@ export function compileFlatFrame(layers) {
     // Shared within one frame so repeated layers reuse the MVT decoding
     // for each canonical source layer and all its wrapped copies.
     const decoded = new Map();
+    // One token per real draw; vector loaders use it for bounded admission.
+    // Wrap copies and repeated style layers still share one frame-local result.
+    const frame=Symbol();
+    const decodedLayer=(vector,name)=>{
+      if(!decoded.has(vector))decoded.set(vector,new Map());
+      const cache=decoded.get(vector);
+      if(!cache.has(name))cache.set(name,vector.layer(name,frame));
+      return cache.get(name);
+    };
+    const sources=prepareSources?.(exactSources,decodedLayer)??exactSources;
+    let stationGrowth=1;
+    if(stationCoverage){
+      const expected=ordered.filter(l=>l.geometry&&l.visibleAt(styleZoom)
+        &&STATION_GROWTH_LAYERS.has(l.id)&&(!stationLayerSelected||stationLayerSelected(l.id)));
+      const complete=expected.length&&expected.every(l=>stationCoverage(l.source));
+      if(complete){
+        // The target depends on the camera, style and actual selected decoded
+        // tiles, not the animation frame. Do not walk all station points again
+        // for each paint of the same settled growth transition.
+        const cacheable=!expected.some(l=>l.id.includes('-fallback-'));
+        const signature=cacheable?expected.flatMap(l=>(sources.get(l.source)??[]).flatMap(({tile,vector})=>
+          [l.id,vector,tile.z,tile.x,tile.y,tile.worldX])):null;
+        const old=priorDensity;
+        if(cacheable&&old?.camera===camera&&old.styleZoom===styleZoom&&old.signature.length===signature.length
+          && signature.every((value,i)=>value===old.signature[i]))stationGrowth=old.stationGrowth;
+        else {
+          const points=[];
+          scan: for(const l of expected)for(const {tile,vector} of sources.get(l.source)??[]){
+            if(!vector)continue;
+            const canonical={z:tile.z,x:tile.x,y:tile.y};
+            const [a,b,c,d,tx,ty]=camera.tileTransform(tile);
+            const candidates=decodedLayer(vector,l.geometry.sourceLayer);
+            for(const f of candidates){
+              if(f.type!==1||allowFeature&&!allowFeature(l.id,f,tile))continue;
+              if(!l.geometry.includes(filterGlobal,f,canonical))continue;
+              for(const path of f.paths)for(const p of path){
+                const u=p.x/f.extent,v=p.y/f.extent;
+                const x=a*u+c*v+tx,y=b*u+d*v+ty;
+                if(x < -GROWTH_HALO||x>camera.width+GROWTH_HALO||y < -GROWTH_HALO||y>camera.height+GROWTH_HALO)continue;
+                points.push({id:stationGrowthIdentity({...f,source:l.source},x,y),x,y});
+                if(points.length>4096)break scan;
+              }
+            }
+          }
+          stationGrowth=viewportStationGrowth(points,camera.width,camera.height);
+          priorDensity=cacheable?{camera,styleZoom,signature,stationGrowth}:undefined;
+        }
+      } else priorDensity=undefined;
+    }
+    if(stationGrowthFrame)stationGrowth=stationGrowthFrame(stationGrowth);
     context.save();
     try {
       context.clearRect(0,0,camera.width,camera.height);
@@ -67,17 +119,15 @@ export function compileFlatFrame(layers) {
           const candidates=[];
           for (const {tile,vector} of tiles){
             if(!vector)continue;
-            if(!decoded.has(vector))decoded.set(vector,new Map());
-            const cached=decoded.get(vector),name=layer.label.sourceLayer;
-            if(!cached.has(name))cached.set(name,vector.layer(name));
-            const features=allowFeature?cached.get(name).filter(feature=>allowFeature(id,feature,tile)):cached.get(name);
+            const name=layer.label.sourceLayer, decodedFeatures=decodedLayer(vector,name);
+            const features=allowFeature?decodedFeatures.filter(feature=>allowFeature(id,feature,tile)):decodedFeatures;
             for(const candidate of flatLabelCandidates(layer.label,features,tile,camera,global,
               featureId=>featureState(source,name,featureId),filterGlobal)) candidates.push(candidate);
           }
           labels.push({id,candidates,source,sourceLayer:layer.label.sourceLayer});
           continue;
         } else if (geometry) {
-          const currentStationPaint=type==='circle'&&id.startsWith('station-')?stationPaint?.(layer,camera.zoom):null;
+          const currentStationPaint=type==='circle'&&id.startsWith('station-')?stationPaint?.(layer,camera.zoom,stationGrowth):null;
           const observe=type==='line'&&legendLayers?.has(id)&&onLegendFeature;
           const clip=layerClip?.(id);
           if(clip===false)continue;
@@ -88,12 +138,9 @@ export function compileFlatFrame(layers) {
               if (!vector) continue;
               const {z,x,y}=tile;
               const canonical={z,x,y};
-              if (!decoded.has(vector)) decoded.set(vector,new Map());
-              const cached = decoded.get(vector);
-              const name = geometry.sourceLayer;
-              if (!cached.has(name)) cached.set(name,vector.layer(name));
+              const name = geometry.sourceLayer,features=decodedLayer(vector,name);
               drawFlatVectorTile(context,camera,tile,drawFeature=>{
-                for (const feature of flatGeometryOrder(geometry,cached.get(name),global,canonical)) {
+                for (const feature of flatGeometryOrder(geometry,features,global,canonical)) {
                   if(allowFeature&&!allowFeature(id,feature,tile))continue;
                   const paint = geometry.resolve(global,feature,featureState(source,name,feature.id) ?? {},canonical,filterGlobal);
                   if (!paint)continue;
@@ -117,14 +164,16 @@ export function compileFlatFrame(layers) {
         }
         layerDraws.set(id,draws);
       }
-      // Accepted curated stations claim their identities before provider
-      // overview labels. Other railway labels still place before basemap text.
+      // Current-language curated stations place first. In the overlapping
+      // provider zoom bands, try the finer source before the coarser source.
+      // Only actual placement claims a name; other rail labels still precede basemap text.
       labels.sort((a,b)=>flatLabelPriority(b.id)-flatLabelPriority(a.id));
       const groups=new Map(labels.map(group=>[group.id,group]));
       if(labels.length)for(const [id,count] of drawFlatTextLabels(context,camera,labels,{getIcon,getMongolianFont,getCjkFont,overviewLanguage,
         onSymbol:(id,label,bounds)=>onSymbol?.(groups.get(id),label,bounds),
       }))layerDraws.set(id,count);
     } finally { context.restore(); }
+    onDecodedFrame?.((vector,name)=>decoded.get(vector)?.get(name));
     return {layerDraws,unsupported};
   };
 }
