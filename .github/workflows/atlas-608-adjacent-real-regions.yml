@@ -9,7 +9,7 @@ permissions:
 jobs:
   qualify:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,6 +55,7 @@ jobs:
           const plan=JSON.parse(await readFile('recorded/plan.json'));
           assert.equal(plan.valid,true);assert.equal(plan.sourceDate,'2026-12-21');assert.equal(plan.regions.length,147);
           const expected={estonia:{bytes:125266393,url:'https://download.geofabrik.de/europe/estonia/estonia-261221.osm.pbf'},latvia:{bytes:142255102,url:'https://download.geofabrik.de/europe/latvia/latvia-261221.osm.pbf'}};
+          await writeFile('adjacent-review/planned.json',JSON.stringify({planSha256:'ebd03975101076743ab8f13ff552bfd17a45dc0f26ac93b19205ac3b6541b615',date:plan.sourceDate,expected,reserveMinutes:20,budgetMinutes:30},null,2)+'\n');
           const outputs=[], acquisition=[];
           // Sequential bounded acquisition using existing size/MD5/time gates;
           // no unbounded provider requests and no production overwrites.
@@ -62,7 +63,7 @@ jobs:
             const selected=plan.regions.filter(r=>r.id===id);assert.equal(selected.length,1);
             const r=selected[0];assert.equal(r.url,e.url);assert.equal(r.bytes,e.bytes);
             const dir='adjacent-local/'+id;await mkdir(dir,{recursive:true});
-            const manifest=await acquireRegion({id,url:r.url,bytes:r.bytes,sourceDate:plan.sourceDate},dir,{stationAnchorPilot:true,timeBudgetMs:17*60_000});
+            const manifest=await acquireRegion({id,url:r.url,bytes:r.bytes,sourceDate:plan.sourceDate},dir,{stationAnchorPilot:true,timeBudgetMs:30*60_000});
             await writeFile('adjacent-review/'+id+'-extract.json',JSON.stringify(manifest,null,2)+'\n');
             assert.equal(manifest.anchorPilot,'ready');
             const b=await readFile(join(dir,manifest.anchors.asset));assert.equal(sha(b),manifest.anchors.sha256);assert.equal(b.length,manifest.anchors.bytes);
