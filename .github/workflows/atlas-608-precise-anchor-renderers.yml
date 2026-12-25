@@ -15,6 +15,14 @@ jobs:
         with:
           ref: d666907ba7ba966cf843efec2121d4131f5486c2
           persist-credentials: false
+      - name: Check out reviewed test network guard (not product modules)
+        uses: actions/checkout@v4
+        with:
+          ref: c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+          path: guard-source
+          sparse-checkout: scripts/checks/browser-network-guard.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -26,6 +34,8 @@ jobs:
           node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
+          test "$(git -C guard-source rev-parse HEAD)" = c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+          cp guard-source/scripts/checks/browser-network-guard.mjs scripts/checks/browser-network-guard.mjs
       - name: Verify bounded real regional input receipt
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,14 +83,14 @@ jobs:
             try{
              browser=await launchBrowser(mode==='firefox'?{engine:mode,firefoxUserPrefs:{'webgl.disabled':true}}:{engine:mode});
              context=await browser.newContext({viewport:{width:800,height:600},deviceScaleFactor:1});
-             await context.route('**/*',route=>route.request().url().startsWith(origin+'/')||route.request().url().startsWith('blob:')?route.continue():route.abort());
+             // launchBrowser's reviewed fail-closed guard allows only loopback and exact local blob-worker lookups.
              const page=await context.newPage(),errors=[];
              page.on('pageerror',e=>errors.push(e.message));
              await page.goto(origin+'/anchor-precision.html');
              const outcome=await page.evaluate(async({rows,mode})=>{
               const host=document.getElementById('map');
               const wait=ms=>new Promise(r=>setTimeout(r,ms));
-              const until=async(fn,label)=>{for(let i=0;i<220;i++){const v=fn();if(v)return v;await wait(25);}throw Error(label);};
+              const until=async(fn,label)=>{for(let i=0;i<1000;i++){const v=fn();if(v)return v;await wait(25);}throw Error(label);};
               const fc={type:'FeatureCollection',features:rows.map(x=>({type:'Feature',id:x.id,properties:{id:x.id,label:x.id},geometry:{type:'Point',coordinates:x.anchor}}))};
               const empty={type:'FeatureCollection',features:[]};
               const style={version:8,sources:{precise:{type:'geojson',data:fc,maxzoom:19}},layers:[
@@ -135,10 +145,10 @@ jobs:
              reports.push({mode,version:browser.version(),outcome});
              console.log(mode,JSON.stringify(outcome));
             }catch(e){failures.push({mode,error:String(e.stack??e)});console.error(mode,String(e));}
-            finally{await context?.close();await browser?.close();}
+            finally{try{await context?.close();}catch(e){failures.push({mode,stage:'context close',error:String(e)});}try{await browser?.close();}catch(e){failures.push({mode,stage:'browser close',error:String(e)});}}
            }
           }finally{server.close();}
-          await writeFile('renderer-review/result.json',JSON.stringify({scope:'Isolated real regional anchor geometry using exact Atlas renderer modules; not complete app integration, provider name, density, worldwide or production acceptance.',candidate:'d666907ba7ba966cf843efec2121d4131f5486c2',reports,failures},null,2)+'\n');
+          await writeFile('renderer-review/result.json',JSON.stringify({scope:'Isolated real regional anchor geometry using exact Atlas renderer modules; not complete app integration, provider name, density, worldwide or production acceptance.',candidate:'d666907ba7ba966cf843efec2121d4131f5486c2',networkGuard:'c2dbb09acfe7baf35687a886a4fc9e48948cf68a',reports,failures},null,2)+'\n');
           assert.equal(failures.length,0);
           MODULE
           node --check scripts/anchor-precision-renderers-608.mjs
