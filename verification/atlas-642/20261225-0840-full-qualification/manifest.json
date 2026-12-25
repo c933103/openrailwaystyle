@@ -1,0 +1,112 @@
+{
+  "candidate": "30aeece1db5276843753ba1d25905b062987a18d",
+  "base": "ffc4af4b5e5d71764791dff64da6e6cd85eaaf4c",
+  "workflowRun": 51756566878,
+  "archives": [
+    {
+      "file": "17837436193.zip",
+      "size": 316622,
+      "sha256": "b4ccc73228a5a9ee835876c26037f2eba367da5f68e9f593cbbc1cf5712adcf5",
+      "parts": [
+        {
+          "name": "17837436193.zip.part01",
+          "size": 49152,
+          "sha256": "183c45ddfacff4453b15de19abf740aa7512c6e6c2ac390ada5dca6f8acc4e72"
+        },
+        {
+          "name": "17837436193.zip.part02",
+          "size": 49152,
+          "sha256": "505df100d62d20e95cac883161531770831db0bf472436a8f1ed73ff0017870e"
+        },
+        {
+          "name": "17837436193.zip.part03",
+          "size": 49152,
+          "sha256": "6240d38e32f85defbe34dc7239aa79d7c5968f2aa9df73b3f7ca5847f1adec35"
+        },
+        {
+          "name": "17837436193.zip.part04",
+          "size": 49152,
+          "sha256": "8242f34d3c9414700fa3b76859034d76757c94c363d26bd03856714b67c93e66"
+        },
+        {
+          "name": "17837436193.zip.part05",
+          "size": 49152,
+          "sha256": "bbfb429cdfe15f3d9b36155008959fb76164d9104e4dd5263430d2d6b86ae85d"
+        },
+        {
+          "name": "17837436193.zip.part06",
+          "size": 49152,
+          "sha256": "a0707841dfed66551e607f28ee1849b3dbdd71110ef7f7a1e2e59a3fef743b93"
+        },
+        {
+          "name": "17837436193.zip.part07",
+          "size": 21710,
+          "sha256": "0692acf458901c0b26cb2a073070206c205a829e8c3fdc9f11f209d5155b0fc9"
+        }
+      ]
+    },
+    {
+      "file": "17836164256.zip",
+      "size": 153911,
+      "sha256": "ee5e19d45396a62048159e0f9e72cb67350e17f3dc4a3ab93eb67a0d0464fe58",
+      "parts": [
+        {
+          "name": "17836164256.zip.part01",
+          "size": 49152,
+          "sha256": "77952955e4d78a4f2a11b42fd7de062452a8bf958b6a527edc5fa3e6805a3939"
+        },
+        {
+          "name": "17836164256.zip.part02",
+          "size": 49152,
+          "sha256": "828c77918a54dc23fc055a8d3872d3dbfbc38cff08db72045dd4f9ef01325f4c"
+        },
+        {
+          "name": "17836164256.zip.part03",
+          "size": 49152,
+          "sha256": "cb13534c4cbaab2e9a74009fbe84c7a936c190454a25bf76198f6d79d965c837"
+        },
+        {
+          "name": "17836164256.zip.part04",
+          "size": 6455,
+          "sha256": "0bcce1e71982e1233c54b52aa08778ae0b42b7991123cd80d34ba598f65bb89d"
+        }
+      ]
+    },
+    {
+      "file": "native-lowzoom-repro.zip",
+      "size": 9000,
+      "sha256": "fd6024d145cce83bfc98c39c88dd3e62578980b1b0f5dc82adc773148b3b230a",
+      "parts": [
+        {
+          "name": "native-lowzoom-repro.zip.part01",
+          "size": 9000,
+          "sha256": "fd6024d145cce83bfc98c39c88dd3e62578980b1b0f5dc82adc773148b3b230a"
+        }
+      ]
+    }
+  ],
+  "hostedUnit": {
+    "passed": 5190,
+    "failed": 0,
+    "skipped": 21,
+    "total": 5211
+  },
+  "hostedRenderer": {
+    "acknowledgedCases": 12,
+    "appFallbackCases": 62,
+    "growthViews": 3
+  },
+  "nativeLowZoom": {
+    "browser": "Chromium159.0.8154.112",
+    "oldFailedExpected": 2,
+    "candidatePassed": 2,
+    "widths": [
+      960,
+      412
+    ],
+    "providerAlias": "node-11329319854",
+    "curatedId": "node-2149761647",
+    "motionLegs": 7
+  },
+  "nativeShellScriptOnly": "pending results not claimed"
+}
