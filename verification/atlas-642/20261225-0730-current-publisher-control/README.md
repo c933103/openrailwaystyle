@@ -1,0 +1,4 @@
+# Current-main #642 acknowledgement control, 2026-12-25
+Exact main as of 07:30: 398542a1ad5ee3f26a356b8a3563b8ae944202c8.
+Run: node current-publisher-control.cjs <exact checkout>/styles/app.mjs
+Extracts actual publishMajorStations function unmodified. Simulated WorkerSource's setData marks pending; emits source-level dataabort then repeat same feature objects/language/current source. Current optimistic cache sets populatedMajorSource immediately, suppressing the later identical demand despite zero accepted completions. Healthy source/repeat avoids the redundant write. This tests the precise JavaScript state transition, not real MapLibre event ordering or production rendering. Keep older draft #642 open: reconcile against current main only after #673 dependency settles, validate actual MapLibre source-level content/error/abort and retained data/language changes in Chromium and WebKit, installed upgrade/rollback; exact review/CI/merge and deployment required.
