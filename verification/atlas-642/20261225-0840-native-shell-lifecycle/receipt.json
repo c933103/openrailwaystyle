@@ -1,0 +1,20 @@
+{
+  "base": "ffc4af4b5e5d71764791dff64da6e6cd85eaaf4c",
+  "candidate": "30aeece1db5276843753ba1d25905b062987a18d",
+  "browser": "159.0.8154.112",
+  "scope": "native Chromium headless same-origin HTTPS actual service worker, real packaged shell and map readiness, synthetic blocked/no external provider traffic; not OS-installed PWA or physical device",
+  "results": {
+    "webgl": 6,
+    "canvas": 6,
+    "zero_page_errors": true,
+    "external_proxy_denials": 0,
+    "verified_current_and_prior": [
+      "app.mjs",
+      "reference-decode.mjs",
+      "reference-decode-worker.mjs",
+      "vendor/reference-gzip.js",
+      "imagery-regions.mjs"
+    ]
+  },
+  "initial_canvas_harness_failure": "body[data-map-ready] is WebGL-only; fixed fixture to use actual 2D map status and canvas. No application change. Initial WebGL 6 valid stages retained."
+}
