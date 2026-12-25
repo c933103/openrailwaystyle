@@ -1,0 +1,113 @@
+{
+  "artifact": 17830081773,
+  "caseIndexZeroBased": 207,
+  "sample": {
+    "profile": "safari",
+    "projection": "globe",
+    "name": "United Kingdom\u2013London",
+    "zoom": 5,
+    "cameraZoom": 5,
+    "latencyMs": 15389,
+    "ids": [
+      "chain-9f6e4694b8b4c",
+      "chain-928adc3656893",
+      "chain-43076937d21e6",
+      "chain-5b0d2973ab5b7",
+      "chain-155af1e0f99fd",
+      "chain-0a47580bf662e",
+      "chain-64107ae7bca4c",
+      "chain-cd1eda4fc3a6e",
+      "chain-54d511c2316cd",
+      "chain-ed10d0bb74a72",
+      "chain-dd012f3b6f5dc",
+      "chain-56de4f3853df1",
+      "chain-a640ad1b8e9bd",
+      "chain-4698b3d19336f",
+      "chain-8ec62f4a7dc3b",
+      "chain-1fb53b43354b7"
+    ],
+    "painted": 26
+  },
+  "failures": [
+    "decode-timeout"
+  ],
+  "reader": {
+    "assetRequests": 316,
+    "assetBytes": 67947132,
+    "decodedTileBytes": 190037541,
+    "cachedTileBytes": 16712937
+  },
+  "events": [
+    {
+      "kind": "tile-start",
+      "seq": 3182,
+      "ms": 69260,
+      "at": 1798179338962,
+      "id": 832,
+      "key": "5/16/10"
+    },
+    {
+      "kind": "tile-start",
+      "seq": 3183,
+      "ms": 69260,
+      "at": 1798179338962,
+      "id": 833,
+      "key": "5/16/11"
+    },
+    {
+      "kind": "decode-start",
+      "seq": 3190,
+      "ms": 69319,
+      "at": 1798179339021,
+      "id": 838,
+      "bytes": 737563
+    },
+    {
+      "kind": "decode-end",
+      "seq": 3193,
+      "ms": 69343,
+      "at": 1798179339043,
+      "id": 838,
+      "bytes": 2114239
+    },
+    {
+      "kind": "tile-end",
+      "seq": 3194,
+      "ms": 69344,
+      "at": 1798179339043,
+      "id": 833,
+      "bytes": 2114239
+    },
+    {
+      "kind": "decode-start",
+      "seq": 3195,
+      "ms": 69349,
+      "at": 1798179339050,
+      "id": 839,
+      "bytes": 799705
+    },
+    {
+      "kind": "decode-error",
+      "seq": 3211,
+      "ms": 84350,
+      "at": 1798179354051,
+      "id": 839
+    },
+    {
+      "kind": "tile-error",
+      "seq": 3212,
+      "ms": 84351,
+      "at": 1798179354051,
+      "id": 832
+    }
+  ],
+  "stalledAsset": {
+    "path": "generations/b0bbe9ea2e5243c366465d72/5/16/10.pbf.gz",
+    "fixtureCommit": "9de119182dfdb8131f93fa9e7c6da71347066fbb",
+    "compressedBytes": 799705,
+    "sha256": "6bf4036a554a7c38f5892c2a38c7dfe3967315bb4b28c7d644c8b1522916fb12",
+    "decodedBytes": 2306346,
+    "decodedSha256": "f0208f2c9fb729dfb8caf38f9711c542de0ae3fae838125cb2edb545a616de42",
+    "candidateEqualsNodeZlib": true
+  }
+}
