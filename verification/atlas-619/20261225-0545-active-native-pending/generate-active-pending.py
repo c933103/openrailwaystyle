@@ -30,7 +30,7 @@ decoder_dst.write_text(d)
 w=worker_src.read_text()
 w=replace_exact(w,"'./reference-decode.mjs?v=20261224-continuous-station-tiers'","'./reference-decode-pending-619.mjs'")
 w=replace_exact(w,'  const value=await decompressReference(data.bytes,data.maxBytes);','''  let diagnostic=null;
-  if(data.bytes.byteLength===737563){
+  if(data.atlasPause===true&&data.bytes.byteLength===737563){
    const sha=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data.bytes)),b=>b.toString(16).padStart(2,'0')).join('');
    if(sha==='d1b0d89e398b1ce596f67d86bd9fe9753085f6bad87bccad70b95ce894f8e67d'){
     diagnostic=event=>self.postMessage({atlasPendingWitness:{...event,job:data.id,workerAt:Date.now()}});
@@ -42,7 +42,19 @@ w=replace_exact(w,'  const value=await decompressReference(data.bytes,data.maxBy
 worker_dst.write_text(w)
 t=trace_src.read_text()
 t=replace_exact(t,'reference-decode-worker.mjs','reference-decode-worker-pending-619.mjs',2)
-t=replace_exact(t,'    const terminate=worker.terminate;','''    worker.addEventListener('message',event=>{
+# Claim just one intervention across every worker and replacement in this map.
+# Keeping this flag in a worker would re-inject on reader retry or slot replacement.
+t=replace_exact(t,'let decoderWorkerSequence=0;','let decoderWorkerSequence=0, activePauseClaimed=false;')
+t=replace_exact(t,'    const terminate=worker.terminate;','''    const post=worker.postMessage;
+    worker.postMessage=function(...args){
+     const data=args[0];
+     if(!activePauseClaimed&&data?.bytes instanceof ArrayBuffer&&data.bytes.byteLength===737563){
+      activePauseClaimed=true;
+      args[0]={...data,atlasPause:true};
+     }
+     return Reflect.apply(post,this,args);
+    };
+    worker.addEventListener('message',event=>{
      if(!event.data?.atlasPendingWitness)return;
      // The real pool would ignore this message (no job ID / no result);
      // only the diagnostic observer consumes and records its provenance.

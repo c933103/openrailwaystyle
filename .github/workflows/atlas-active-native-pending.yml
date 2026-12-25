@@ -1,4 +1,5 @@
-name: 'Worldwide native reference decoder: active partial stream termination contrast'
+name: 'Worldwide native reference decoder: one-shot active partial stream termination
+  contrast'
 'on':
   push:
     branches:
@@ -131,8 +132,9 @@ jobs:
         \ scripts/check-mainline-reference-browser-trace-619.mjs styles/reference-decode.mjs\
         \ styles/reference-decode-worker.mjs styles/reference-decode-pending-619.mjs\
         \ styles/reference-decode-worker-pending-619.mjs\n    node --check styles/reference-decode-pending-619.mjs\n\
-        \    node --check styles/reference-decode-worker-pending-619.mjs\n    sha256sum\
-        \ styles/reference-decode-pending-619.mjs styles/reference-decode-worker-pending-619.mjs\
+        \    node --check styles/reference-decode-worker-pending-619.mjs\n    node\
+        \ \"$M/test-single-pause.cjs\" scripts/check-mainline-reference-browser-trace-619.mjs\n\
+        \    sha256sum styles/reference-decode-pending-619.mjs styles/reference-decode-worker-pending-619.mjs\
         \ > renderer-contrast/pending-module-digests.txt\n  else\n    mv scripts/trace-module-619.mjs\
         \ scripts/check-mainline-reference-browser-trace-619.mjs\n  fi\n  rm -f scripts/trace-base-619.mjs\
         \ scripts/trace-module-619.mjs\n  node --check scripts/check-mainline-reference-browser-trace-619.mjs\n\
