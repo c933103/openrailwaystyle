@@ -1,0 +1,908 @@
+diff --git a/.github/workflows/site.yml b/.github/workflows/site.yml
+index 188d9cb..1949395 100644
+--- a/.github/workflows/site.yml
++++ b/.github/workflows/site.yml
+@@ -693,7 +693,7 @@ jobs:
+       - name: Install test browser
+         run: npx playwright install --with-deps chromium
+       - name: Install WebKit for Safari installation and timetable checks
+-        if: contains(matrix.checks, 'check-pwa-install-browser.mjs') || contains(matrix.checks, 'check-departures-browser.mjs') || contains(matrix.checks, 'check-timetable-frequency-browser.mjs') || contains(matrix.checks, 'check-mainline-reference-browser.mjs') || contains(matrix.checks, 'check-startup-preloads-browser.mjs')
++        if: contains(matrix.checks, 'check-curated-station-publisher-browser.mjs') || contains(matrix.checks, 'check-pwa-install-browser.mjs') || contains(matrix.checks, 'check-departures-browser.mjs') || contains(matrix.checks, 'check-timetable-frequency-browser.mjs') || contains(matrix.checks, 'check-mainline-reference-browser.mjs') || contains(matrix.checks, 'check-startup-preloads-browser.mjs')
+         run: npx playwright install --with-deps webkit
+       - name: Install Firefox for the no-WebGL browser check
+         if: contains(matrix.checks, 'check-published-no-webgl-browser.mjs') || contains(matrix.checks, 'check-flat-basemaps-firefox-browser.mjs') || contains(matrix.checks, 'check-station-search-index-browser.mjs') || contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
+diff --git a/scripts/check-curated-station-publisher-browser.mjs b/scripts/check-curated-station-publisher-browser.mjs
+new file mode 100644
+index 0000000..64c0007
+--- /dev/null
++++ b/scripts/check-curated-station-publisher-browser.mjs
+@@ -0,0 +1,97 @@
++import assert from 'node:assert/strict';
++import {mkdir,writeFile} from 'node:fs/promises';
++import {launchBrowser} from './browser.mjs';
++import {MAPLIBRE_BACKPORT} from '../styles/map-controls.mjs';
++
++const base=(process.env.MAP_BASE_URL||'http://127.0.0.1:4173/').replace(/\/?$/,'/');
++const fixture=new URL('curated-publisher-regression.html',base).href;
++const vendor=new URL(MAPLIBRE_BACKPORT.target,base).href;
++const results=[];
++for(const engine of process.argv.includes('--chromium-only')?['chromium']:['chromium','webkit']){
++ const browser=await launchBrowser({engine,...(engine==='chromium'&&process.env.ATLAS_TEST_CHROME_EXE?{executablePath:process.env.ATLAS_TEST_CHROME_EXE}:{})});
++ try{
++  for(const [width,height] of [[640,480],[412,740]]){
++   const context=await browser.newContext({viewport:{width,height}});
++   try{
++    // A real MapLibre worker and rendered features, with no external source.
++    await context.route(fixture,route=>route.fulfill({contentType:'text/html',body:`<!doctype html><style>html,body,#map{width:100%;height:100%;margin:0}</style><script src="${vendor}"></script><div id="map"></div>`}));
++    const page=await context.newPage(),pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
++    await page.goto(fixture);
++    const rows=await page.evaluate(async()=>{
++      const {createCuratedStationPublisher}=await import('./station-fallback.mjs');
++      const wait=ms=>new Promise(r=>setTimeout(r,ms));
++      const until=async(fn,desc)=>{for(let i=0;i<600;i++){if(fn())return;await wait(20)}throw Error(desc)};
++      const marker=(id,name)=>({id,type:'Feature',properties:{name},geometry:{type:'Point',coordinates:[0,0]}});
++      const rows=[];
++      for(const fault of ['abandoned','rejected','overlap']){
++       const map=new maplibregl.Map({container:'map',center:[0,0],zoom:4,attributionControl:false,
++        style:{version:8,sources:{stationMajor:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
++         layers:[{id:'dots',type:'circle',source:'stationMajor',paint:{'circle-radius':9,'circle-color':'#d00000'}}]}});
++       try{
++        await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('initial map idle timeout')),12000);map.once('idle',()=>{clearTimeout(timer);resolve()});});
++        const source=map.getSource('stationMajor'),original=source.actor.sendAsync.bind(source.actor);
++        const count={load:0,setData:0,actual:0,abort:0,error:0,content:0};
++        const originalSet=source.setData.bind(source);
++        source.setData=(...args)=>{count.setData++;return originalSet(...args);};
++        source.on('data',e=>{if(e.sourceDataType==='content'&&!e.tile)count.content++;});
++        source.on('dataabort',e=>{if(!e.tile)count.abort++;});
++        source.on('error',e=>{if(!e.tile)count.error++;});
++        let release;const hold=new Promise(r=>release=r);
++        // Pin the actor's GeoJSON load message to this reviewed vendor;
++        // inject its genuine abandon/reject completion, not a synthetic event.
++        source.actor.sendAsync=(message,...args)=>{
++         if(message.type!=='LD')return original(message,...args);
++         count.load++;
++         if(count.load===1){
++          if(fault==='abandoned')return Promise.resolve({abandoned:true});
++          if(fault==='rejected')return Promise.reject(Error('controlled worker load failure'));
++          return hold.then(()=>{count.actual++;return original(message,...args);});
++         }
++         count.actual++;return original(message,...args);
++        };
++        const publish=createCuratedStationPublisher(s=>s===map.getSource('stationMajor'));
++        const first=[marker(1,'first')],last=[marker(3,'最終')];
++        const rendered=()=>map.queryRenderedFeatures({layers:['dots']}).map(f=>({id:f.id,name:f.properties.name}));
++        publish(source,first);
++        await until(()=>count.load===1,'first worker load must dispatch');
++        if(fault==='overlap'){
++         publish(source,[marker(2,'obsolete')],()=>false);
++         publish(source,last,()=>true);
++         await wait(20);release();
++         await until(()=>source.loaded()&&rendered().some(f=>f.id===3),'latest current-language demand must paint');
++        }else{
++         await until(()=>count.abort+count.error===1&&source.loaded(),'fault must settle');
++         publish(source,first);
++         await until(()=>source.loaded()&&rendered().some(f=>f.id===1),'same-key demand after failure must retry and paint');
++        }
++        const before={...count},firstDraw=rendered();
++        const keep=fault==='overlap'?last:first;
++        const moves=[];
++        for(const [lon,zoom] of [[0.2,4],[0,4],[0.1,4.4],[0,4],[0,5],[0,4]]){
++         map.jumpTo({center:[lon,0],zoom});publish(source,keep);await wait(30);moves.push({lon,zoom,load:count.load});
++        }
++        await until(()=>source.loaded()&&rendered().some(f=>f.id===keep[0].id),'final camera must paint accepted demand');
++        rows.push({fault,before,after:{...count},firstDraw,finalDraw:rendered(),moves});
++       }finally{map.remove();}
++      }
++      return rows;
++    });
++    assert.deepEqual(pageErrors,[]);
++    for(const row of rows){
++     assert.equal(row.before.load,2,`${engine} ${row.fault}: exactly one retry or latest replacement`);
++     assert.equal(row.before.setData,2,`${engine} ${row.fault}: no obsolete publication`);
++     assert.equal(row.after.load,row.before.load,'unchanged settled demand must not re-publish across camera motion');
++     assert.ok(row.moves.every(x=>x.load===2));
++     const expected=row.fault==='overlap'?{id:3,name:'最終'}:{id:1,name:'first'};
++     assert.deepEqual(row.firstDraw,[expected]);assert.deepEqual(row.finalDraw,[expected]);
++     if(row.fault==='abandoned')assert.equal(row.before.abort,1);
++     if(row.fault==='rejected')assert.equal(row.before.error,1);
++    }
++    results.push({engine,width,height,version:browser.version(),rows});
++   }finally{await context.close();}
++  }
++ }finally{await browser.close();}
++}
++await mkdir('browser-review',{recursive:true});
++await writeFile('browser-review/curated-station-publisher.json',JSON.stringify(results,null,2)+'\n');
++console.log('PASS: acknowledged curated station worker publication',results.map(x=>({engine:x.engine,width:x.width,checks:x.rows.length})));
+diff --git a/scripts/ci-plan.mjs b/scripts/ci-plan.mjs
+index 04846ca..8abef7b 100644
+--- a/scripts/ci-plan.mjs
++++ b/scripts/ci-plan.mjs
+@@ -36,7 +36,7 @@ export const LOCAL_ORM_CHECKS = [
+ // The world-frequency check replaces service data with fixtures, so it still
+ // runs alone after `prepare`. Every check uses synthetic external providers.
+ export const GROUPS = [
+-  {group: 'rail-fixture', checks: ['check-deployed-fixture-browser.mjs', 'check-orm-fixture-browser.mjs', 'check-rail-overview-browser.mjs', 'check-overview-markers-browser.mjs', 'check-mainline-reference-browser.mjs', 'check-rail-reference-browser.mjs', 'check-station-fallback-browser.mjs', 'check-flat-station-ownership-browser.mjs', 'check-flat-station-continuity-browser.mjs', 'check-station-world-browser.mjs', 'check-station-viewport-growth-browser.mjs', 'check-maplibre-vector-demand-browser.mjs', 'check-maplibre-worker-unicode-browser.mjs', 'check-ivs-preview-off-browser.mjs', 'check-maplibre-geojson-readback-browser.mjs', 'check-maplibre-globe-angle-browser.mjs', 'check-maplibre-touch-pan-browser.mjs', 'check-atlas-mixed-overlap-browser.mjs', 'check-track-count-view-return-browser.mjs', 'check-canvas-track-count-retained-browser.mjs', 'check-canvas-track-motion-browser.mjs', 'check-canvas-cjk-probe-browser.mjs']},
++  {group: 'rail-fixture', checks: ['check-curated-station-publisher-browser.mjs', 'check-deployed-fixture-browser.mjs', 'check-orm-fixture-browser.mjs', 'check-rail-overview-browser.mjs', 'check-overview-markers-browser.mjs', 'check-mainline-reference-browser.mjs', 'check-rail-reference-browser.mjs', 'check-station-fallback-browser.mjs', 'check-flat-station-ownership-browser.mjs', 'check-flat-station-continuity-browser.mjs', 'check-station-world-browser.mjs', 'check-station-viewport-growth-browser.mjs', 'check-maplibre-vector-demand-browser.mjs', 'check-maplibre-worker-unicode-browser.mjs', 'check-ivs-preview-off-browser.mjs', 'check-maplibre-geojson-readback-browser.mjs', 'check-maplibre-globe-angle-browser.mjs', 'check-maplibre-touch-pan-browser.mjs', 'check-atlas-mixed-overlap-browser.mjs', 'check-track-count-view-return-browser.mjs', 'check-canvas-track-count-retained-browser.mjs', 'check-canvas-track-motion-browser.mjs', 'check-canvas-cjk-probe-browser.mjs']},
+   {group: 'context', checks: ['check-bathymetry-browser.mjs', 'check-terrain-deadlines-browser.mjs', 'check-terrain-3d-browser.mjs', 'check-terrain-native-browser.mjs', 'check-globe-browser.mjs', 'check-polar-browser.mjs', 'check-polar-parity-browser.mjs', 'check-polar-depth-browser.mjs', 'check-imagery-browser.mjs', 'check-public-soviet-browser.mjs']},
+   {group: 'controls', checks: ['check-network-guard-browser.mjs', 'check-provider-retries-browser.mjs', 'check-map-controls-browser.mjs', 'check-build-browser.mjs', 'check-watch-browser.mjs', 'check-service-frequency-browser.mjs', 'check-service-provenance-browser.mjs', 'check-first-party-assets-browser.mjs', 'check-startup-preloads-browser.mjs','check-basemap-startup-browser.mjs', 'check-webgl-mongolian-lines-browser.mjs', 'check-pwa-install-browser.mjs', 'check-departures-browser.mjs', 'check-published-no-webgl-browser.mjs', 'check-flat-basemaps-firefox-browser.mjs', 'check-station-search-index-browser.mjs']},
+   {group: 'infrastructure', checks: ['check-energy-viewport-browser.mjs', 'check-signal-power-browser.mjs', 'check-canvas-detail-visibility-browser.mjs', 'check-platform-browser.mjs', 'check-infrastructure-browser.mjs']},
+diff --git a/styles/app.mjs b/styles/app.mjs
+index 27e1950..e7b9994 100644
+--- a/styles/app.mjs
++++ b/styles/app.mjs
+@@ -1,46 +1,46 @@
+-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261225-reference-worker-gzip';
+-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261225-reference-worker-gzip';
+-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261225-reference-worker-gzip';
+-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261225-reference-worker-gzip';
+-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261225-reference-worker-gzip';
+-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261225-reference-worker-gzip';
+-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261225-reference-worker-gzip';
+-import {renderLegendUI} from './legend-ui.mjs?v=20261225-reference-worker-gzip';
+-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261225-reference-worker-gzip';
++import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261225-curated-station-ack';
++import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261225-curated-station-ack';
++import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261225-curated-station-ack';
++import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261225-curated-station-ack';
++import {bindTerrainViewport} from './viewport-settle.mjs?v=20261225-curated-station-ack';
++import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261225-curated-station-ack';
++import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261225-curated-station-ack';
++import {renderLegendUI} from './legend-ui.mjs?v=20261225-curated-station-ack';
++import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261225-curated-station-ack';
+ 
+-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261225-reference-worker-gzip';
+-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261225-reference-worker-gzip';
+-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261225-reference-worker-gzip';
+-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261225-reference-worker-gzip';
+-import {createWorldFonts} from './world-font.mjs?v=20261225-reference-worker-gzip';
+-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261225-reference-worker-gzip';
++import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261225-curated-station-ack';
++import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261225-curated-station-ack';
++import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261225-curated-station-ack';
++import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261225-curated-station-ack';
++import {createWorldFonts} from './world-font.mjs?v=20261225-curated-station-ack';
++import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261225-curated-station-ack';
+ 
+-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261225-reference-worker-gzip';
+-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261225-reference-worker-gzip';
++import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261225-curated-station-ack';
++import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261225-curated-station-ack';
+ 
+-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261225-reference-worker-gzip';
+-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261225-reference-worker-gzip';
+-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261225-reference-worker-gzip';
+-import {departureItem} from './departures-ui.mjs?v=20261225-reference-worker-gzip';
+-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261225-reference-worker-gzip';
+-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261225-reference-worker-gzip';
+-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261225-reference-worker-gzip';
+-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261225-reference-worker-gzip';
+-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261225-reference-worker-gzip';
+-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261225-reference-worker-gzip';
+-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261225-reference-worker-gzip';
+-import {installWatchGesture} from './watch-map.mjs?v=20261225-reference-worker-gzip';
+-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261225-reference-worker-gzip';
+-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261225-reference-worker-gzip';
+-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261225-reference-worker-gzip';
+-import {createBundleReader} from './tile-bundles.mjs?v=20261225-reference-worker-gzip';
+-import {withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
+-import {createReferenceReader} from './mainline-reference.mjs?v=20261225-reference-worker-gzip';
+-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261225-reference-worker-gzip';
+-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261225-reference-worker-gzip';
+-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261225-reference-worker-gzip';
+-import {createStationSearchReader} from './station-search-reader.mjs?v=20261225-reference-worker-gzip';
+-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261225-reference-worker-gzip';
++import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261225-curated-station-ack';
++import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261225-curated-station-ack';
++import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261225-curated-station-ack';
++import {departureItem} from './departures-ui.mjs?v=20261225-curated-station-ack';
++import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261225-curated-station-ack';
++import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261225-curated-station-ack';
++import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261225-curated-station-ack';
++import {installKeyboardPan} from './keyboard-pan.mjs?v=20261225-curated-station-ack';
++import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261225-curated-station-ack';
++import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261225-curated-station-ack';
++import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261225-curated-station-ack';
++import {installWatchGesture} from './watch-map.mjs?v=20261225-curated-station-ack';
++import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261225-curated-station-ack';
++import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261225-curated-station-ack';
++import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261225-curated-station-ack';
++import {createBundleReader} from './tile-bundles.mjs?v=20261225-curated-station-ack';
++import {withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
++import {createReferenceReader} from './mainline-reference.mjs?v=20261225-curated-station-ack';
++import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261225-curated-station-ack';
++import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261225-curated-station-ack';
++import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261225-curated-station-ack';
++import {createStationSearchReader} from './station-search-reader.mjs?v=20261225-curated-station-ack';
++import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261225-curated-station-ack';
+ 
+ const $ = id => document.getElementById(id);
+ $('help-power').textContent = POWER_FACILITY_EXPLANATION;
+@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
+ const stationViewPaint = createStationViewPaint();
+ let webglStationFactor=1;
+ let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
+-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261225-reference-worker-gzip';
++const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261225-curated-station-ack';
+ // An old active worker can save this new page before its replacement has
+ // installed. If that update is interrupted, only old first-party/CDN copies
+ // may be available offline. Read exact saved responses without contacting the
+@@ -790,15 +790,23 @@ function guardStationTileLoads(source){
+ }
+ // setData invalidates all the source's tiles. Keep an unchanged collection
+ // through camera moves, including the two phases of deferred name lookup.
+-let populatedMajorSource;
+-function publishMajorStations(source,language,features){
++let populatedFlatMajorSource;
++const publishCuratedWebglStations=createCuratedStationPublisher(source=>!useFlat&&ready&&map.getSource('stationMajor')===source);
++function publishMajorStations(source,language,features,generation){
+  const prior=majorStationSearchData;
+- if(source===populatedMajorSource && prior?.language===language &&
+-    prior.features.length===features.length && features.every((f,i)=>f===prior.features[i]))return;
++ // Search/inspector follows desired current-language names; worker acceptance
++ // is tracked separately. Preserve the existing synchronous Canvas path.
++ if(useFlat&&source===populatedFlatMajorSource&&prior?.language===language&&
++    prior.features.length===features.length&&features.every((f,i)=>f===prior.features[i]))return;
+  majorStationSearchData={type:'FeatureCollection',language,features};
+- populatedMajorSource=source;
++ if(!useFlat){
++  publishCuratedWebglStations(source,features,()=>generation===majorStationGeneration&&language===settings.language&&
++    shouldRefreshCuratedStationSource({ready,stationsEnabled:settings.stations,background:settings.background,zoom:map.getZoom()}));
++  return;
++ }
++ populatedFlatMajorSource=source;
+  try{source.setData({type:'FeatureCollection',features});}
+- catch(error){populatedMajorSource=null;throw error;}
++ catch(error){populatedFlatMajorSource=null;throw error;}
+ }
+ function updateMajorStations(){
+  if(!shouldRefreshCuratedStationSource({ready,stationsEnabled:settings.stations,background:settings.background,zoom:map.getZoom()}))return;
+@@ -822,7 +830,7 @@ function updateMajorStations(){
+   // settle. Only already-renderable names from this language may be reused.
+   const existing=new Map((majorStationSearchData?.language===language?majorStationSearchData.features:[]).map(f=>[f.id,f]));
+   const points=data.features.map(f=>existing.get(f.id)||(visibleIDs.has(f.id)?{...f,properties:{...f.properties,name:'',atlas_name:''}}:null)).filter(Boolean);
+-  publishMajorStations(source,language,points);
++  publishMajorStations(source,language,points,generation);
+   // Provider metadata and the name adapter are optional for local geometry.
+   if(zoom>=7||!stationTileFor||!stationTileURL)return;
+   const named=await Promise.all(wanted.map(f=>majorStationName(f,language).catch(()=>null)));
+@@ -842,7 +850,7 @@ function updateMajorStations(){
+   // their rare Han slices load here (the layers draw atlas_name, else name).
+   const glyphs=new Set();for(const f of features)rareHanBlocks(f.properties.atlas_name||f.properties.name,glyphs);
+   if(glyphs.size){await rareHanFonts.ensure(glyphs);if(generation!==majorStationGeneration||!ready||language!==settings.language||source!==map.getSource('stationMajor'))return;}
+-  publishMajorStations(source,language,features);
++  publishMajorStations(source,language,features,generation);
+  }).catch(error=>console.warn('Major station names unavailable:',error.message));
+ }
+ // Selecting an unnamed curated dot resolves only that hub. The same guarded
+@@ -2885,7 +2893,7 @@ async function initialize() {
+ 
+   map.on('remove', () => {requestRefresh.dispose();recoveryRemoved=true;document.removeEventListener('visibilitychange',wakeRailRecovery);window.removeEventListener('online',wakeRailRecovery);railRecovery.dispose();otherMetadataRetries.dispose();labelProtocols.dispose?.();});
+   map.on('error', e => {
+-    if(e.sourceId==='stationMajor')populatedMajorSource=null; // Retry even an identical view.
++    if(useFlat&&e.sourceId==='stationMajor')populatedFlatMajorSource=null; // Canvas can retry an identical view.
+     // Any failed complete-snapshot tile returns to the original station dots,
+     // rather than making its geographic region blank or misreporting coverage.
+     if(e.sourceId===WORLD_STATION_SOURCE) {
+diff --git a/styles/bathymetry.mjs b/styles/bathymetry.mjs
+index 26fca81..ae768e1 100644
+--- a/styles/bathymetry.mjs
++++ b/styles/bathymetry.mjs
+@@ -1,4 +1,4 @@
+-import {waitForViewport} from './viewport-settle.mjs?v=20261225-reference-worker-gzip';
++import {waitForViewport} from './viewport-settle.mjs?v=20261225-curated-station-ack';
+ // Colour sea elevations from the existing, repaired terrain cache. ETOPO1
+ // bathymetry disappears from the provider's finer tiles, so depth requests
+ // stop at zoom 10. Coastlines still use the basemap's detailed water polygons.
+diff --git a/styles/cjk-font.mjs b/styles/cjk-font.mjs
+index f8960ef..714f5b1 100644
+--- a/styles/cjk-font.mjs
++++ b/styles/cjk-font.mjs
+@@ -1,4 +1,4 @@
+-import {RARE_HAN_FAMILY} from './rare-han.mjs?v=20261225-reference-worker-gzip';
++import {RARE_HAN_FAMILY} from './rare-han.mjs?v=20261225-curated-station-ack';
+ // Which local font draws Han labels. Names mix scripts (a Simplified name in
+ // the Traditional view, Hong Kong or Macao characters, Japanese kanji, rare
+ // extension characters), and a font missing some of them makes the browser
+diff --git a/styles/data-check.html b/styles/data-check.html
+index 05fc671..9970df2 100644
+--- a/styles/data-check.html
++++ b/styles/data-check.html
+@@ -1,2 +1,2 @@
+ <!doctype html>
+-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Railway Atlas · Data connection check</title><link rel="icon" href="atlas-icon-192.png?rev=1b3a87900a12" type="image/png" sizes="192x192"><link rel="icon" href="atlas-icon.svg?rev=69d552ce10e7" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="atlas-icon-touch-180.png?rev=3d88aa125da7" sizes="180x180"><meta name="application-name" content="Railway Atlas"><link rel="stylesheet" href="app.css"><style>body{padding:24px;max-width:1000px;margin:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #ccd5cc;overflow-wrap:anywhere}.pass{color:#247046}.fail{color:#a02b22}button{margin:12px 0}</style></head><body><h1>Data connection check</h1><p>Checks the map’s metadata, font and search connections from this browser. It does not download railway tiles. This developer check works without WebGL.</p><button id="check">Check data connections</button><p id="summary" role="status">Ready.</p><table><thead><tr><th>Service</th><th>Result</th></tr></thead><tbody id="results"></tbody></table><p><a href="./">Return to Railway Atlas</a></p><script type="module" src="data-check.mjs?v=20261225-reference-worker-gzip"></script></body></html>
++<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Railway Atlas · Data connection check</title><link rel="icon" href="atlas-icon-192.png?rev=1b3a87900a12" type="image/png" sizes="192x192"><link rel="icon" href="atlas-icon.svg?rev=69d552ce10e7" type="image/svg+xml" sizes="any"><link rel="apple-touch-icon" href="atlas-icon-touch-180.png?rev=3d88aa125da7" sizes="180x180"><meta name="application-name" content="Railway Atlas"><link rel="stylesheet" href="app.css"><style>body{padding:24px;max-width:1000px;margin:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #ccd5cc;overflow-wrap:anywhere}.pass{color:#247046}.fail{color:#a02b22}button{margin:12px 0}</style></head><body><h1>Data connection check</h1><p>Checks the map’s metadata, font and search connections from this browser. It does not download railway tiles. This developer check works without WebGL.</p><button id="check">Check data connections</button><p id="summary" role="status">Ready.</p><table><thead><tr><th>Service</th><th>Result</th></tr></thead><tbody id="results"></tbody></table><p><a href="./">Return to Railway Atlas</a></p><script type="module" src="data-check.mjs?v=20261225-curated-station-ack"></script></body></html>
+diff --git a/styles/data-check.mjs b/styles/data-check.mjs
+index 802106c..c3ce8dd 100644
+--- a/styles/data-check.mjs
++++ b/styles/data-check.mjs
+@@ -1,4 +1,4 @@
+-import {SEARCH_API} from './map-model.mjs?v=20261225-reference-worker-gzip';
++import {SEARCH_API} from './map-model.mjs?v=20261225-curated-station-ack';
+ const button = document.getElementById('check');
+ button.addEventListener('click', async () => {
+   button.disabled = true;
+diff --git a/styles/departures-ui.mjs b/styles/departures-ui.mjs
+index 0d328fd..1ad6907 100644
+--- a/styles/departures-ui.mjs
++++ b/styles/departures-ui.mjs
+@@ -1,5 +1,5 @@
+-import {clock, trainSchedule} from './departures.mjs?v=20261225-reference-worker-gzip';
+-import {withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
++import {clock, trainSchedule} from './departures.mjs?v=20261225-curated-station-ack';
++import {withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
+ 
+ const node = (document, tag, text = '', className = '') => {
+   const element = document.createElement(tag);
+diff --git a/styles/elevation.mjs b/styles/elevation.mjs
+index 7eccbc9..d4a9cde 100644
+--- a/styles/elevation.mjs
++++ b/styles/elevation.mjs
+@@ -4,9 +4,9 @@
+ // (about 9.5 m a pixel at the equator) are finer than most of the source data.
+ // Their bad pixels are repaired as for the map (dem-repair.mjs), the finer
+ // zoom included.
+-import {REFERENCE_FROM, REPAIR_FROM, referenceTile, repairPixels, witnessTiles, repairFromWitness} from './dem-repair.mjs?v=20261225-reference-worker-gzip';
+-import {TERRAIN_TIMEOUT_MS, REPAIR_TIMEOUT_MS, terrainAbort, terrainTask, sharedTerrainTiles, terrainBlob, decodeTerrain} from './terrain-requests.mjs?v=20261225-reference-worker-gzip';
+-import {DEPTH_ZOOM, WATER_ZOOM, oceanPolygons} from './bathymetry.mjs?v=20261225-reference-worker-gzip';
++import {REFERENCE_FROM, REPAIR_FROM, referenceTile, repairPixels, witnessTiles, repairFromWitness} from './dem-repair.mjs?v=20261225-curated-station-ack';
++import {TERRAIN_TIMEOUT_MS, REPAIR_TIMEOUT_MS, terrainAbort, terrainTask, sharedTerrainTiles, terrainBlob, decodeTerrain} from './terrain-requests.mjs?v=20261225-curated-station-ack';
++import {DEPTH_ZOOM, WATER_ZOOM, oceanPolygons} from './bathymetry.mjs?v=20261225-curated-station-ack';
+ export const ELEVATION_ZOOM = 14;
+ const TILE = 256, CACHE = 64;
+ 
+diff --git a/styles/energy-network.mjs b/styles/energy-network.mjs
+index 6d8416a..6475173 100644
+--- a/styles/energy-network.mjs
++++ b/styles/energy-network.mjs
+@@ -1,5 +1,5 @@
+-import {createBundleReader} from './tile-bundles.mjs?v=20261225-reference-worker-gzip';
+-import {ENERGY_TIERS} from './energy-network-schema.mjs?v=20261225-reference-worker-gzip';
++import {createBundleReader} from './tile-bundles.mjs?v=20261225-curated-station-ack';
++import {ENERGY_TIERS} from './energy-network-schema.mjs?v=20261225-curated-station-ack';
+ export {ENERGY_TIERS};
+ export const ENERGY_DOMAINS=Object.freeze({electricity:{color:'#99000d',mark:'E',label:'Civil electricity'},fuel:{color:'#b35806',mark:'F',label:'Fuel supply chain'},coal:{color:'#8c510a',mark:'C',label:'Coal supply chain'},water:{color:'#41b6c4',mark:'W',label:'Water and steam supply'},battery:{color:'#008a83',mark:'B',label:'Battery storage'},hydrogen:{color:'#00acc1',mark:'H',label:'Hydrogen supply'},servicing:{color:'#6f7b82',mark:'S',label:'Rail servicing'}});
+ export const ENERGY_NETWORK_LINES=Object.freeze([
+diff --git a/styles/feature-inspector.mjs b/styles/feature-inspector.mjs
+index 49244c1..ddab34c 100644
+--- a/styles/feature-inspector.mjs
++++ b/styles/feature-inspector.mjs
+@@ -1,8 +1,8 @@
+-import {displayName, aerialwayKind, formatSpeed} from './map-model.mjs?v=20261225-reference-worker-gzip';
+-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261225-reference-worker-gzip';
+-import {contextDescription} from './context.mjs?v=20261225-reference-worker-gzip';
+-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261225-reference-worker-gzip';
+-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261225-reference-worker-gzip';
++import {displayName, aerialwayKind, formatSpeed} from './map-model.mjs?v=20261225-curated-station-ack';
++import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261225-curated-station-ack';
++import {contextDescription} from './context.mjs?v=20261225-curated-station-ack';
++import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261225-curated-station-ack';
++import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261225-curated-station-ack';
+ 
+ // DOM helpers shared by the feature inspector and train-protection legend.
+ export function createInspectorRows(textNode) {
+diff --git a/styles/imagery.mjs b/styles/imagery.mjs
+index 5f7e42d..34c6d87 100644
+--- a/styles/imagery.mjs
++++ b/styles/imagery.mjs
+@@ -6,7 +6,7 @@
+ // authorization failure (the free tier ends with the service privilege
+ // removed) switches the whole device to EOX for a while instead of
+ // re-requesting every tile from Esri.
+-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
++import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
+ 
+ export const EOX_TILES = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg';
+ export const EOX_MAX_ZOOM = 14;
+@@ -48,7 +48,7 @@ function interior(point,polygons) {
+ let regionData;
+ export async function regionalImagery(z,x,y) {
+   if(z<15 || z>IMAGERY_MAX_ZOOM)return null;
+-  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261225-reference-worker-gzip'));
++  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261225-curated-station-ack'));
+   const w=x/2**z*360-180,e=(x+1)/2**z*360-180,n=tileLatitude(z,y),s=tileLatitude(z,y+1);
+   for(const provider of REGIONAL) {
+     const [west,south,east,north]=provider.bounds;
+diff --git a/styles/index.html b/styles/index.html
+index e98af40..9f2b55c 100644
+--- a/styles/index.html
++++ b/styles/index.html
+@@ -34,8 +34,8 @@
+   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
+   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
+        Keep fetch mode and URLs identical to the requests in app.mjs. -->
+-  <link rel="modulepreload" href="app.mjs?v=20261225-reference-worker-gzip">
+-  <script id="startup-style" data-style-url="world.style.json?v=20261225-reference-worker-gzip">
++  <link rel="modulepreload" href="app.mjs?v=20261225-curated-station-ack">
++  <script id="startup-style" data-style-url="world.style.json?v=20261225-curated-station-ack">
+     // WebKit can fetch a preload again when the entry calls fetch. Give
+     // the entry this exact response, including a failure it may need to retry.
+     (() => {
+@@ -60,7 +60,7 @@
+     })();
+   </script>
+   <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
+-  <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261225-reference-worker-gzip">
++  <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261225-curated-station-ack">
+   <script id="startup-renderer-preload">
+     // Only preload MapLibre for the legacy entry. The normal entry waits for
+     // renderer selection so WebGL-disabled browsers never download it.
+@@ -70,7 +70,7 @@
+       }));
+     }
+   </script>
+-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261225-reference-worker-gzip">
++  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261225-curated-station-ack">
+   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
+        TLS/connection setup overlaps the library and style downloads instead
+        of starting only when MapLibre first requests TileJSON or glyphs.
+@@ -78,9 +78,9 @@
+   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
+   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
+   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
+-  <link href="vendor/flat-controls.css?v=20261225-reference-worker-gzip" rel="stylesheet">
++  <link href="vendor/flat-controls.css?v=20261225-curated-station-ack" rel="stylesheet">
+   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
+-  <link href="app.css?v=20261225-reference-worker-gzip" rel="stylesheet">
++  <link href="app.css?v=20261225-curated-station-ack" rel="stylesheet">
+ </head>
+ <body>
+   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
+@@ -352,6 +352,6 @@
+     }
+   </script>
+   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
+-  <script type="module" src="app.mjs?v=20261225-reference-worker-gzip"></script>
++  <script type="module" src="app.mjs?v=20261225-curated-station-ack"></script>
+ </body>
+ </html>
+diff --git a/styles/layer-semantics.mjs b/styles/layer-semantics.mjs
+index 635b9ff..8d66258 100644
+--- a/styles/layer-semantics.mjs
++++ b/styles/layer-semantics.mjs
+@@ -1,4 +1,4 @@
+-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261225-reference-worker-gzip';
++import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261225-curated-station-ack';
+ 
+ const VERSION = 1;
+ const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
+diff --git a/styles/legend-ui.mjs b/styles/legend-ui.mjs
+index c5dafff..42a28a4 100644
+--- a/styles/legend-ui.mjs
++++ b/styles/legend-ui.mjs
+@@ -1,8 +1,8 @@
+-import {ENERGY_DOMAINS,ENERGY_NETWORK_LINES} from './energy-network.mjs?v=20261225-reference-worker-gzip';
+-import {speedBands, INFRASTRUCTURE, currentKey, NOT_ELECTRIFIED, NO_PROTECTION, UNKNOWN_COLOR, AERIALWAY_KINDS, AERIALWAY_CABLE, AERIALWAY_TICK, CONVEYING_COLOUR, INACTIVE_STATES, LIFECYCLE_PATTERNS} from './map-model.mjs?v=20261225-reference-worker-gzip';
+-import {POWER_FACILITY_SYMBOL, POWER_METHOD_STROKES, POWER_FACILITY_LEGEND, ELECTRICITY_SIGNAL_STYLE, ELECTRICITY_SIGNAL_NOTE, POWER_FACILITY_LIMITS} from './power-facilities.mjs?v=20261225-reference-worker-gzip';
+-import {FREQUENCY_LABELS, selectedFrequencyProfile, frequencyWidth} from './service-frequency.mjs?v=20261225-reference-worker-gzip';
+-import {serviceCoverageMessages} from './service-status.mjs?v=20261225-reference-worker-gzip';
++import {ENERGY_DOMAINS,ENERGY_NETWORK_LINES} from './energy-network.mjs?v=20261225-curated-station-ack';
++import {speedBands, INFRASTRUCTURE, currentKey, NOT_ELECTRIFIED, NO_PROTECTION, UNKNOWN_COLOR, AERIALWAY_KINDS, AERIALWAY_CABLE, AERIALWAY_TICK, CONVEYING_COLOUR, INACTIVE_STATES, LIFECYCLE_PATTERNS} from './map-model.mjs?v=20261225-curated-station-ack';
++import {POWER_FACILITY_SYMBOL, POWER_METHOD_STROKES, POWER_FACILITY_LEGEND, ELECTRICITY_SIGNAL_STYLE, ELECTRICITY_SIGNAL_NOTE, POWER_FACILITY_LIMITS} from './power-facilities.mjs?v=20261225-curated-station-ack';
++import {FREQUENCY_LABELS, selectedFrequencyProfile, frequencyWidth} from './service-frequency.mjs?v=20261225-curated-station-ack';
++import {serviceCoverageMessages} from './service-status.mjs?v=20261225-curated-station-ack';
+ 
+ // State is retained by the application; each render reads current settings and coverage.
+ export function renderLegendUI({document, $, textNode, settings, inView, legendState,
+diff --git a/styles/mainline-reference.mjs b/styles/mainline-reference.mjs
+index efeb0ed..7f67213 100644
+--- a/styles/mainline-reference.mjs
++++ b/styles/mainline-reference.mjs
+@@ -1,9 +1,9 @@
+ // This reader accepts only a verified Atlas generation. An absent index,
+ // unavailable tile or corrupt payload is an ERROR, never an empty railway.
+-import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261225-reference-worker-gzip';
++import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261225-curated-station-ack';
+ 
+-import {decompressReference} from './reference-decode.mjs?v=20261225-reference-worker-gzip';
+-import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261225-reference-worker-gzip';
++import {decompressReference} from './reference-decode.mjs?v=20261225-curated-station-ack';
++import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261225-curated-station-ack';
+ export {decompressReference};
+ 
+ const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;
+diff --git a/styles/map-model.mjs b/styles/map-model.mjs
+index 0b51f17..43c4030 100644
+--- a/styles/map-model.mjs
++++ b/styles/map-model.mjs
+@@ -1,8 +1,8 @@
+-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261225-reference-worker-gzip';
+-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261225-reference-worker-gzip';
++export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261225-curated-station-ack';
++export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261225-curated-station-ack';
+ 
+-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261225-reference-worker-gzip';
+-import {standardServiceWidth} from './service-frequency.mjs?v=20261225-reference-worker-gzip';
++export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261225-curated-station-ack';
++import {standardServiceWidth} from './service-frequency.mjs?v=20261225-curated-station-ack';
+ // The provider normalizes maxspeed to km/h; speed_label retains source units
+ // and both directional values. Never infer a limit from railway class.
+ export const SPEED_BANDS = [
+@@ -606,7 +606,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
+ // made from its name, so it is the same wherever and whenever it is drawn.
+ // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
+ // without an owner, the unknown colour.
+-export {ownerColor} from './owner-color.mjs?v=20261225-reference-worker-gzip';
++export {ownerColor} from './owner-color.mjs?v=20261225-curated-station-ack';
+ export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
+ // Aerialways and escalators are drawn in every view. Infrastructure and Power
+ // show their type (thin line, ticks or arrows); every other view colours the
+diff --git a/styles/platform-length.mjs b/styles/platform-length.mjs
+index ed8b8a3..c2beca5 100644
+--- a/styles/platform-length.mjs
++++ b/styles/platform-length.mjs
+@@ -1,6 +1,6 @@
+ // Length of the complete mapped boarding edge, from the provider's feature
+ // API. Tile geometry is clipped and cannot supply that length reliably.
+-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
++import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
+ 
+ export const PLATFORM_SOURCE='standard_railway_platform_edges';
+ // OpenRailwayMap now groups these layer detail endpoints under the
+diff --git a/styles/power-facilities.mjs b/styles/power-facilities.mjs
+index 19fea34..d359ffc 100644
+--- a/styles/power-facilities.mjs
++++ b/styles/power-facilities.mjs
+@@ -1,7 +1,7 @@
+ // Railway energy supplies. Tag-based selection keeps roadside fuel stations,
+ // municipal water tanks and ordinary utility substations out of the Power view.
+ // The maintenance builder uses these same rules for the worldwide snapshot.
+-import {withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
++import {withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
+ 
+ const SERVICING_LABELS = Object.freeze({fuel:'Train refuelling point', coal:'Steam engine coaling', water:'Steam engine water'});
+ export const POWER_FACILITY_KINDS = Object.freeze({
+diff --git a/styles/rare-han.mjs b/styles/rare-han.mjs
+index 47dc901..170aaef 100644
+--- a/styles/rare-han.mjs
++++ b/styles/rare-han.mjs
+@@ -1,4 +1,4 @@
+-import {createFontSlices} from './font-slices.mjs?v=20261225-reference-worker-gzip';
++import {createFontSlices} from './font-slices.mjs?v=20261225-curated-station-ack';
+ 
+ // Rare Han characters (CJK Extensions B to J, U+20000-U+3FFFF) that the
+ // packaged or installed Chinese font lacks come from Jigmo slices of 256 code
+diff --git a/styles/reference-decode-pool.mjs b/styles/reference-decode-pool.mjs
+index 814a1ef..02626f1 100644
+--- a/styles/reference-decode-pool.mjs
++++ b/styles/reference-decode-pool.mjs
+@@ -1,7 +1,7 @@
+ // One lazy reusable decoder pool per reference reader. Admission is bounded
+ // first by the reader (compressed buffers), then here (decode workers).
+ // A failed or timed-out worker cannot publish a late result or occupy a slot.
+-export function createReferenceDecodePool({size=2,maxQueued=6,createWorker=()=>new Worker(new URL('./reference-decode-worker.mjs?v=20261225-reference-worker-gzip',import.meta.url),{type:'module'})}={}){
++export function createReferenceDecodePool({size=2,maxQueued=6,createWorker=()=>new Worker(new URL('./reference-decode-worker.mjs?v=20261225-curated-station-ack',import.meta.url),{type:'module'})}={}){
+  if(!Number.isSafeInteger(size)||size<1||size>4||!Number.isSafeInteger(maxQueued)||maxQueued<0||maxQueued>16)throw Error('Invalid reference decoder bounds');
+  const slots=Array.from({length:size},()=>({worker:null,job:null})),queue=[];let serial=0;
+  function discard(slot){if(slot.worker){slot.worker.terminate();slot.worker=null;}}
+diff --git a/styles/reference-decode-worker.mjs b/styles/reference-decode-worker.mjs
+index daeb5df..9d6399d 100644
+--- a/styles/reference-decode-worker.mjs
++++ b/styles/reference-decode-worker.mjs
+@@ -1,4 +1,4 @@
+-import {decompressReference} from './vendor/reference-gzip.js?v=20261225-reference-worker-gzip';
++import {decompressReference} from './vendor/reference-gzip.js?v=20261225-curated-station-ack';
+ self.onmessage=async ({data})=>{
+  try{
+   if(!Number.isSafeInteger(data?.id)||!(data.bytes instanceof ArrayBuffer)||data.bytes.byteLength>2*1024**2||
+diff --git a/styles/soviet-topo.mjs b/styles/soviet-topo.mjs
+index 970ea25..5aff67f 100644
+--- a/styles/soviet-topo.mjs
++++ b/styles/soviet-topo.mjs
+@@ -1,4 +1,4 @@
+-import {gridSize, series} from './soviet-coverage.mjs?v=20261225-reference-worker-gzip';
++import {gridSize, series} from './soviet-coverage.mjs?v=20261225-curated-station-ack';
+ 
+ const empty = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg=='), c => c.charCodeAt(0));
+ const transparent = () => ({data: empty.slice().buffer});
+diff --git a/styles/station-fallback.mjs b/styles/station-fallback.mjs
+index 5cba8ea..00c48f9 100644
+--- a/styles/station-fallback.mjs
++++ b/styles/station-fallback.mjs
+@@ -309,6 +309,68 @@ export function stationFallbackNamesEnabled(options) {
+   return options.zoom>=8 && stationFallbackMarkersEnabled(options);
+ }
+ 
++// Only the curated WebGL GeoJSON source uses this queue.
++// A content event is a worker receipt, not proof of a painted frame.
++export function createCuratedStationPublisher(isCurrent) {
++  const sources = new WeakMap();
++  return (source, features, isDemandCurrent = () => true) => {
++    let state = sources.get(source);
++    if (!state) {
++      let queued = false;
++      state = {desired: null, sent: null, confirmed: null, kick};
++      const dispose = () => {
++        for (const [name, listener] of events) source.off(name, listener);
++        sources.delete(source);
++      };
++      function kick() {
++        if (queued) return;
++        queued = true;
++        queueMicrotask(() => {
++          queued = false;
++          if (!isCurrent(source)) { dispose(); return; }
++          if (!state.desired || !state.desired.isDemandCurrent() || state.sent || state.desired.key === state.confirmed || !source.loaded()) return;
++          state.sent = state.desired;
++          try { source.setData(state.sent.data); } catch (e) {
++            finish(false);
++            console.warn('Curated station source publication failed:', e);
++          }
++        });
++      }
++      function finish(ok) {
++        if (!isCurrent(source)) { dispose(); return; }
++        const completed = state.sent;
++        if (completed) {
++          state.sent = null;
++          state.confirmed = ok ? completed.key : null;
++          // A failed unchanged publish must wait for app demand, not spin.
++          if (!ok && state.desired === completed) return;
++        }
++        kick();
++      }
++      const events = [
++        ['data', e => { if (e.dataType === 'source' && e.sourceDataType === 'content' && !e.tile) finish(true); }],
++        ['dataabort', e => { if (e.dataType === 'source' && !e.tile) finish(false); }],
++        ['error', e => { if (!e.tile && (state.sent || !source.loaded())) finish(false);
++                         else if (!e.tile && state.desired && state.confirmed === null) kick(); }],
++      ];
++      for (const [name, listener] of events) source.on(name, listener);
++      sources.set(source, state);
++    }
++    // Existing curated feature objects are stable across many camera moves.
++    // Only serialize when their ordered references change; semantic equality
++    // still deduplicates an equivalent newly allocated collection.
++    const prior=state.desired?.data.features;
++    if(prior && prior.length===features.length && features.every((f,i)=>f===prior[i])) {
++      state.desired.isDemandCurrent=isDemandCurrent;
++    } else {
++      const data={type:'FeatureCollection',features},key=JSON.stringify(data);
++      if(state.desired?.key!==key)state.desired={key,data,isDemandCurrent};
++      else { state.desired.data=data;state.desired.isDemandCurrent=isDemandCurrent; }
++    }
++    state.kick();
++  };
++}
++
+ export function shouldRefreshCuratedStationSource({ready,stationsEnabled,background,zoom}) {
+   // The camera's raw maximum zoom depends on the More detail setting.
+   // Curated geometry remains reusable at every zoom once activated at z3.
+diff --git a/styles/station-search-reader.mjs b/styles/station-search-reader.mjs
+index 83eb72b..c9e1b4b 100644
+--- a/styles/station-search-reader.mjs
++++ b/styles/station-search-reader.mjs
+@@ -1,5 +1,5 @@
+-import {readAssetBytes as bytes} from './asset-request.mjs?v=20261225-reference-worker-gzip';
+-import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261225-reference-worker-gzip';
++import {readAssetBytes as bytes} from './asset-request.mjs?v=20261225-curated-station-ack';
++import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261225-curated-station-ack';
+ 
+ const MANIFEST_MAX = 4096, DIRECTORY_MAX = 192 * 1024, RAW_MAX = 768 * 1024, ROW_MAX = 4096;
+ const HEX = /^[0-9a-f]{64}$/;
+diff --git a/styles/station-world.mjs b/styles/station-world.mjs
+index df28e1a..ff9ef3c 100644
+--- a/styles/station-world.mjs
++++ b/styles/station-world.mjs
+@@ -2,11 +2,11 @@
+ // snapshot. Incomplete or missing acquisition never changes live station layers.
+ // Built by station-overview.mjs from the selected OSM source and published only
+ // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
+-import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
+-import {createBundleReader} from './tile-bundles.mjs?v=20261225-reference-worker-gzip';
+-import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261225-reference-worker-gzip';
+-import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261225-reference-worker-gzip';
+-export {nextStationGrowth} from './map-model.mjs?v=20261225-reference-worker-gzip';
++import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
++import {createBundleReader} from './tile-bundles.mjs?v=20261225-curated-station-ack';
++import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261225-curated-station-ack';
++import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261225-curated-station-ack';
++export {nextStationGrowth} from './map-model.mjs?v=20261225-curated-station-ack';
+ 
+ export const WORLD_STATION_SOURCE = 'stationWorld';
+ export const WORLD_STATION_DOTS = 'station-world-dots';
+diff --git a/styles/status-ui.mjs b/styles/status-ui.mjs
+index 8b7eacb..0fc2e2f 100644
+--- a/styles/status-ui.mjs
++++ b/styles/status-ui.mjs
+@@ -1,7 +1,7 @@
+-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261225-reference-worker-gzip';
+-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261225-reference-worker-gzip';
++import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261225-curated-station-ack';
++import {terrain3DEnabled} from './terrain-3d.mjs?v=20261225-curated-station-ack';
+ 
+-import {layerVisibility} from './layer-semantics.mjs?v=20261225-reference-worker-gzip';
++import {layerVisibility} from './layer-semantics.mjs?v=20261225-curated-station-ack';
+ 
+ // Snapshot only the ordered IDs, then read the actual live matching layers.
+ // getStyle serializes every paint, filter and source; a timer or stale
+diff --git a/styles/sw.js b/styles/sw.js
+index 46021cf..5a20685 100644
+--- a/styles/sw.js
++++ b/styles/sw.js
+@@ -12,7 +12,7 @@
+ // Their filenames pin the library version, so cached old/new app versions
+ // cannot overwrite one another's dependency bytes. Map tiles and data files
+ // are not handled here.
+-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}146`, KEEP_VERSIONS = 2;
++const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}147`, KEEP_VERSIONS = 2;
+ const FONT_CACHE='atlas-label-fonts-v1';
+ // Shell 94 removes the restricted backgrounds and retains bathymetry status reporting.
+ // The previous shell adds ownership schema to the Mongolian failure fix (the atlas.4 MapLibre repair:
+diff --git a/styles/terrain-3d.mjs b/styles/terrain-3d.mjs
+index b5848cd..58b2561 100644
+--- a/styles/terrain-3d.mjs
++++ b/styles/terrain-3d.mjs
+@@ -2,10 +2,10 @@
+ // the provider has no seabed elevations beyond z10. Restore only genuine sea
+ // cells from the coarse, bathymetry-bearing DEM; never alter inland depressions.
+ // All elevations remain metres, regardless of the contour-label unit setting.
+-import {depthTile, oceanPolygons, maskOcean, encodePng, heightGrid} from './bathymetry.mjs?v=20261225-reference-worker-gzip';
+-import {encodeTerrarium} from './dem-repair.mjs?v=20261225-reference-worker-gzip';
+-import {sharedTerrainTiles, terrainAbort} from './terrain-requests.mjs?v=20261225-reference-worker-gzip';
+-import {globeGroundZoom, zoomForLatitude} from './globe-drag.mjs?v=20261225-reference-worker-gzip';
++import {depthTile, oceanPolygons, maskOcean, encodePng, heightGrid} from './bathymetry.mjs?v=20261225-curated-station-ack';
++import {encodeTerrarium} from './dem-repair.mjs?v=20261225-curated-station-ack';
++import {sharedTerrainTiles, terrainAbort} from './terrain-requests.mjs?v=20261225-curated-station-ack';
++import {globeGroundZoom, zoomForLatitude} from './globe-drag.mjs?v=20261225-curated-station-ack';
+ 
+ // MapLibre renders its terrain DEM one zoom below the camera tile level.
+ // At globe/continent scales even mountains several kilometres high cover
+diff --git a/styles/tile-bundles.mjs b/styles/tile-bundles.mjs
+index f7dfbd8..1832726 100644
+--- a/styles/tile-bundles.mjs
++++ b/styles/tile-bundles.mjs
+@@ -9,7 +9,7 @@
+ // Container, gzip-compressed as a file: "ATB1", the header's byte length
+ // (uint32, little-endian), a JSON header {"tiles": [[z, x, y, offset, length],
+ // ...]} and the tile bytes. Identical tiles share their bytes.
+-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
++import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
+ 
+ export const BUNDLE_FORMAT = 'atlas-tile-bundle-1';
+ const MAGIC = [0x41, 0x54, 0x42, 0x31];
+diff --git a/styles/world-font.mjs b/styles/world-font.mjs
+index dc1e5eb..11c0c02 100644
+--- a/styles/world-font.mjs
++++ b/styles/world-font.mjs
+@@ -1,4 +1,4 @@
+-import {createFontSlices} from './font-slices.mjs?v=20261225-reference-worker-gzip';
++import {createFontSlices} from './font-slices.mjs?v=20261225-curated-station-ack';
+ 
+ // Packaged fonts for the local scripts of common languages
+ // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the
+diff --git a/tests/curated-station-publisher.test.mjs b/tests/curated-station-publisher.test.mjs
+new file mode 100644
+index 0000000..057296c
+--- /dev/null
++++ b/tests/curated-station-publisher.test.mjs
+@@ -0,0 +1,96 @@
++import assert from 'node:assert/strict';
++import {EventEmitter} from 'node:events';
++import {test} from 'node:test';
++import {createCuratedStationPublisher} from '../styles/station-fallback.mjs';
++const marker = (id, name = '') => ({id, type: 'Feature', properties: {name}, geometry: {type: 'Point', coordinates: [0, 0]}});
++const v = (id, name) => [marker(id, name)];
++const wake = () => new Promise(resolve => queueMicrotask(resolve));
++class Source extends EventEmitter {
++  constructor(initializing) {super();this.writes=[];this.busy=initializing;}
++  loaded() { return !this.busy; }
++  setData(data) { assert.equal(this.busy,false,'overlapped a real worker update');this.busy=true;this.writes.push(data.features.map(f=>[f.id,f.properties.name])); }
++  event(which='content') {
++    this.busy=false;
++    if(which==='metadata'||which==='content') this.emit('data',{dataType:'source',sourceDataType:which});
++    else this.emit(which==='abort'?'dataabort':'error',{dataType:'source',error:Error('fixture worker failure')});
++  }
++}
++test('cold initial load and four keep-alive reversals submit one equivalent payload',async()=>{
++ const s = new Source(true), publish=createCuratedStationPublisher(x=>x===s);
++ publish(s,v(1));await wake();assert.deepEqual(s.writes,[]);
++ s.event('metadata');await wake();assert.deepEqual(s.writes,[]);
++ s.event();await wake();assert.deepEqual(s.writes,[[[1,'']]]);
++ for(let i=0;i<4;i++){publish(s,v(1));await wake();}
++ s.event();await wake();publish(s,v(1));await wake();assert.deepEqual(s.writes,[[[1,'']]]);
++});
++test('pending source keeps latest distinct station name and waits for content not metadata',async()=>{
++ const s=new Source(false),publish=createCuratedStationPublisher(()=>true);
++ publish(s,v(1));await wake();publish(s,v(1,'English'));await wake();publish(s,v(1,'Français'));await wake();
++ assert.equal(s.writes.length,1);s.event('metadata');await wake();assert.equal(s.writes.length,1);
++ s.event();await wake();assert.deepEqual(s.writes,[[[1,'']],[[1,'Français']]]);
++});
++for(const which of ['abort','error'])test(which+' retries identical payload only on new demand',async()=>{
++ const s=new Source(false),publish=createCuratedStationPublisher(()=>true);
++ publish(s,v(1));await wake();publish(s,v(1));await wake();s.event(which);await wake();await wake();assert.equal(s.writes.length,1);
++ publish(s,v(1));await wake();assert.equal(s.writes.length,2);s.event();await wake();publish(s,v(1));await wake();assert.equal(s.writes.length,2);
++});
++test('deliberately returning to acknowledged data after a different in-flight request must publish again',async()=>{
++ const s=new Source(false),publish=createCuratedStationPublisher(()=>true);publish(s,v(1));await wake();s.event();await wake();
++ publish(s,v(2));await wake();publish(s,v(1));await wake();s.event();await wake();
++ assert.deepEqual(s.writes,[[[1,'']],[[2,'']],[[1,'']]]);
++});
++test('an old replaced source cannot publish again or suppress the new source',async()=>{
++ const old=new Source(false),fresh=new Source(false);let current=old;const publish=createCuratedStationPublisher(x=>x===current);
++ publish(old,v(1));await wake();publish(old,v(2));await wake();
++ current=fresh;publish(fresh,v(1));await wake();old.event('abort');await wake();assert.deepEqual(old.writes,[[[1,'']]]);assert.deepEqual(fresh.writes,[[[1,'']]]);
++});
++test('a tile error or early tile data is not a worker load receipt',async()=>{
++ const s=new Source(false),publish=createCuratedStationPublisher(()=>true);publish(s,v(1));await wake();publish(s,v(2));await wake();
++ s.emit('error',{tile:{},error:Error('unrelated tile')});s.emit('data',{dataType:'source',sourceDataType:'content',tile:{}});await wake();assert.equal(s.writes.length,1);
++ s.event();await wake();assert.deepEqual(s.writes,[[[1,'']],[[2,'']]]);
++});
++
++test('the newest demand validator wins and a stale queued language never starts',async()=>{
++ const s=new Source(false),publish=createCuratedStationPublisher(()=>true);
++ let language='en';
++ publish(s,v(1),()=>language==='en');await wake();
++ publish(s,v(1,'Earlier language'),()=>language==='en');await wake();
++ language='fr';s.event();await wake();assert.deepEqual(s.writes,[[[1,'']]]);
++ let generation=1;
++ publish(s,v(1,'Courant'),()=>generation===1);generation=2;
++ publish(s,v(1,'Courant'),()=>generation===2);
++ await wake();assert.deepEqual(s.writes,[[[1,'']],[[1,'Courant']]]);
++});
++
++
++test('equivalent newly allocated data and stable references do not re-publish',async()=>{
++ const source=new Source(false),publish=createCuratedStationPublisher(()=>true);
++ const features=v(1,'station');
++ publish(source,features);await wake();source.event();await wake();
++ publish(source,structuredClone(features));await wake();
++ publish(source,features);await wake();
++ assert.equal(source.writes.length,1);
++});
++
++test('actual app integration uses source acknowledgement only for WebGL and preserves Canvas ingress',async()=>{
++ const {readFile}=await import('node:fs/promises');
++ const {runInNewContext}=await import('node:vm');
++ const src=await readFile(new URL('../styles/app.mjs',import.meta.url),'utf8');
++ const start=src.indexOf('let populatedFlatMajorSource;');
++ const end=src.indexOf('function updateMajorStations()',start);
++ assert.ok(start>=0&&end>start,'application binding exists');
++ const map={active:null,getSource:()=>map.active,getZoom:()=>4};
++ const context={map,useFlat:false,ready:true,majorStationGeneration:1,
++   settings:{language:'en',stations:true,background:'map'},createCuratedStationPublisher,
++   shouldRefreshCuratedStationSource:()=>true,queueMicrotask,console};
++ runInNewContext('let majorStationSearchData;\n'+src.slice(start,end)+'\nthis.publish=publishMajorStations;',context);
++ const gl=new Source(false);map.active=gl;const features=v(1,'A');
++ context.publish(gl,'en',features,1);await wake();assert.equal(gl.writes.length,1);
++ gl.event('abort');await wake();context.publish(gl,'en',features,1);await wake();
++ assert.equal(gl.writes.length,2,'actual app binding retries unchanged data after abandoned update');
++ gl.event();await wake();context.publish(gl,'en',features,1);await wake();assert.equal(gl.writes.length,2);
++ // No loaded/on/off contract is required from the Canvas source.
++ let canvasWrites=0;const canvas={setData(){canvasWrites++;}};map.active=canvas;context.useFlat=true;
++ context.publish(canvas,'en',features,1);context.publish(canvas,'en',features,1);
++ assert.equal(canvasWrites,1);
++});
+diff --git a/tests/startup-harness.mjs b/tests/startup-harness.mjs
+index 676f415..9bf370b 100644
+--- a/tests/startup-harness.mjs
++++ b/tests/startup-harness.mjs
+@@ -153,7 +153,27 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries =
+     }
+     getStyle() { return this.options.style; }
+     getLayersOrder() { return this.options.style.layers.map(layer=>layer.id); }
+-    getSource(id) { return (this.sources ||= {})[id] ||= {setData:data=>{(this.sourceData ||= {})[id]=data;},setUrl:url=>{this.options.style.sources[id].url=url;},setTiles:tiles=>{this.options.style.sources[id].tiles=tiles;}}; }
++    getSource(id) {
++      const sources=this.sources ||= {};
++      if(sources[id])return sources[id];
++      const write=data=>{(this.sourceData ||= {})[id]=data;};
++      const source={setData:write,setUrl:url=>{this.options.style.sources[id].url=url;},
++        setTiles:tiles=>{this.options.style.sources[id].tiles=tiles;}};
++      if(id==='stationMajor'){
++        // Same public asynchronous source-level content contract as MapLibre.
++        let pending=false;const handlers=new globalThis.Map();
++        const fire=(name,event)=>{for(const f of [...(handlers.get(name)??[])])f(event);};
++        source.loaded=()=>!pending;
++        source.on=(name,fn)=>{if(!handlers.has(name))handlers.set(name,new Set());handlers.get(name).add(fn);};
++        source.off=(name,fn)=>handlers.get(name)?.delete(fn);
++        source.setData=data=>{
++          write(data);pending=true;
++          queueMicrotask(()=>{pending=false;fire('data',{dataType:'source',sourceDataType:'metadata'});
++            fire('data',{dataType:'source',sourceDataType:'content'});});
++        };
++      }
++      return sources[id]=source;
++    }
+     setLayoutProperty(id, property, value) { if (property === 'visibility') { this.visibility[id] = value; const layer=this.options.style.layers.find(l=>l.id===id); if(layer)(layer.layout ||= {}).visibility=value; } else (this.layout ||= {})[id] = value; }
+     getLayoutProperty(id, property) { return this.options.style.layers.find(layer=>layer.id===id)?.layout?.[property]; }
+     getFilter(id) { return this.options.style.layers.find(layer=>layer.id===id)?.filter; }
