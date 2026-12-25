@@ -7,6 +7,7 @@
 // ways through them, deletions included; the crossings that may have changed
 // are read again by id.
 import {mkdir, readFile, writeFile, rm} from 'node:fs/promises';
+import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {inBox, applyChanges, crossingFiles, parseCsv, quarters, readTable, regionQuery, replaceRegion, crossingChangesQuery, crossingChanges, crossingRowsQuery, crossingExtraction, currentCrossingExtraction, startRegions, updateRegionChanges} from './crossing-data.mjs';
 import {CHANGE_FOLLOW_UP} from './overpass-purpose.mjs';
@@ -14,7 +15,7 @@ import {openCrossingCheckpoint} from './crossing-checkpoint.mjs';
 import {crossingResponseText, crossingFailureAction, crossingRetryDelay} from './crossing-request.mjs';
 
 const api = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
-const previous = process.env.PREVIOUS_DATA ? new URL(`file://${process.env.PREVIOUS_DATA.replace(/\/?$/, '/')}`) : null;
+const previous = process.env.PREVIOUS_DATA;
 const out = new URL('../crossing-data/', import.meta.url);
 const usage = {bytes: 0};
 let requests = 0, retryNotBefore = 0, providerWaitExceeded = false;
@@ -158,13 +159,13 @@ const VERSION = 3, extraction = crossingExtraction();
 let table = new Map(), regions = startRegions(), since, changes, changesFrom, deferred = [];
 if (previous) {
   try {
-    const saved = JSON.parse(await readFile(new URL('regions.json', previous), 'utf8'));
+    const saved = JSON.parse(await readFile(join(previous, 'regions.json'), 'utf8'));
     // A table without a recorded extraction was kept by the earlier change
     // query, which missed deletions that only a rolling full refresh then
     // repaired: it is rebuilt once, so the exact changes start from an exact
     // table.
     if (saved.version === VERSION && currentCrossingExtraction(saved.extraction)) {
-      table = readTable(gunzipSync(await readFile(new URL('crossings.tsv.gz', previous))).toString());
+      table = readTable(gunzipSync(await readFile(join(previous, 'crossings.tsv.gz'))).toString());
       ({regions, since, changes} = saved);
     } else console.log('Previous table has an older format or was made by other code: fetching everything');
   } catch (error) { console.log('No usable previous data:', error.message); table = new Map(); regions = startRegions(); since = undefined; changes = undefined; }

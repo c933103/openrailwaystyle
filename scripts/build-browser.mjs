@@ -77,7 +77,11 @@ await copyFile('node_modules/maplibre-gl/LICENSE.txt','styles/vendor/maplibre-gl
 await copyFile('scripts/licenses/pmtiles-4.2.1-LICENSE.txt','styles/vendor/pmtiles-4.2.1-LICENSE.txt');
 await copyFile('scripts/licenses/fflate-0.8.2-LICENSE.txt','styles/vendor/fflate-0.8.2-LICENSE.txt');
 await build({entryPoints:['styles/track-worker.mjs'],outfile:'styles/vendor/track-worker.js',bundle:true,format:'iife',platform:'browser',target:'es2022',minify:true,legalComments:'eof'});
-await build({entryPoints:['styles/tile-labels.mjs'],outfile:'styles/vendor/tile-labels.js',define:{__ATLAS_BUILD_INFO__:JSON.stringify(buildInfo)},bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,legalComments:'eof'});
+const labelBundle=await build({entryPoints:['styles/tile-labels.mjs'],outfile:'styles/vendor/tile-labels.js',define:{__ATLAS_BUILD_INFO__:JSON.stringify(buildInfo)},bundle:true,metafile:true,format:'esm',platform:'browser',target:'es2022',minify:true,legalComments:'eof'});
+assert.ok(Object.keys(labelBundle.metafile.inputs).every(path=>!path.startsWith('scripts/atlas-637-ivs/')),
+  'Preview font experiments must stay out of the public label bundle');
+assert.ok(!labelBundle.metafile.outputs['styles/vendor/tile-labels.js'].inputs['styles/map-controls.mjs']?.bytesInOutput,
+  'The label bundle must not duplicate the app’s controls and renderer recovery code');
 await build({entryPoints:['styles/depth-worker.mjs'],outfile:'styles/vendor/depth-worker.js',bundle:true,format:'iife',platform:'browser',target:'es2022',minify:true,legalComments:'eof'});
 await build({entryPoints:['styles/terrain-3d-worker.mjs'],outfile:'styles/vendor/terrain-3d-worker.js',bundle:true,format:'iife',platform:'browser',target:'es2022',minify:true,legalComments:'eof'});
 await build({entryPoints:['styles/dem-worker.mjs'],outfile:'styles/vendor/dem-worker.js',bundle:true,format:'iife',platform:'browser',target:'es2022',minify:true,legalComments:'eof'});
@@ -115,3 +119,13 @@ await rm('styles/vendor/maplibre-gl-5.24.0-atlas.2.js', {force:true});
 await rm('styles/vendor/maplibre-gl-5.24.0-atlas.3.js', {force:true});
 
 await rm('styles/vendor/maplibre-gl-5.24.0-atlas.4.js', {force:true});
+
+await rm('styles/vendor/maplibre-gl-5.24.0-atlas.5.js', {force:true});
+
+await rm('styles/vendor/maplibre-gl-5.24.0-atlas.6.js', {force:true});
+await rm('styles/vendor/maplibre-gl-5.24.0-atlas.7.js', {force:true});
+await rm('styles/vendor/maplibre-gl-5.24.0-atlas.9.js', {force:true});
+await rm('styles/vendor/maplibre-gl-5.24.0-atlas.10.js', {force:true});
+await rm('styles/vendor/maplibre-gl-5.24.0-atlas.11.js', {force:true});
+await rm('styles/vendor/maplibre-gl-5.24.0-atlas.12.js', {force:true});
+await rm('styles/vendor/maplibre-gl-5.24.0-atlas.13.js', {force:true});

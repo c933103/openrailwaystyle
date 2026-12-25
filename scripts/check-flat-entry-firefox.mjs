@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {firefox} from 'playwright';
+import {flatEntryFixture} from './flat-entry-fixture.mjs';
 import {launchBrowser} from './browser.mjs';
+import {packagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {waitUntil} from './wait-until.mjs';
 import {gzipSync} from 'node:zlib';
 import {electricitySignalsGeoJSON} from './electricity-signal-data.mjs';
@@ -17,8 +19,7 @@ import {oceanFixtureArchive,terrariumFixturePng} from './bathymetry-browser-fixt
 const preview=createPreviewServer().listeners('request')[0];
 const root=new URL('../styles/',import.meta.url);
 const standardPage=await readFile(new URL('index.html',root),'utf8');
-assert.match(standardPage,/<html\b[^>]* data-flat-entry="staged">/,'the packaged entry must enable fallback');
-const rollbackPage=standardPage.replace(' data-flat-entry="staged"','');
+const rollbackPage=flatEntryFixture(standardPage).rollback();
 const chromiumSwitch=process.argv.includes('--chromium-switch');
 const serviceOverlap=process.argv.includes('--service-overlap');
 const watchFocus=process.argv.includes('--watch-focus');
@@ -483,7 +484,8 @@ try {
     assert.ok(await current.page.evaluate(()=>JSON.parse(localStorage.getItem('atlas_view')).c[0]>10));
     await current.context.close();
 
-    for(const missing of ['/vendor/maplibre-gl-5.24.0-atlas.5.js','/vendor/maplibre-gl-5.24.0.css']){
+    const {script,css}=packagedMapLibreAssets(standardPage);
+    for(const missing of [script,css].map(asset=>'/'+asset)){
       missingWebGLAsset=missing;
       current=await fresh(false,false,true);
       const start=paths.length;
@@ -500,7 +502,7 @@ try {
     failStyle=true;
     current=await fresh(false,false,true);
     await current.page.goto(origin);
-    await current.page.getByText('The map style could not load. Reload to try again.').waitFor();
+    await current.page.getByText('The map style could not load (HTTP 503). Reload to try again.', {exact:true}).waitFor();
     assert.deepEqual(await current.page.evaluate(()=>window.webglAttempts),['webgl2'],'broken shared style never attempts the painter');
     assert.equal(await current.page.locator('canvas.atlas-flat-preview').count(),0);
     await current.context.close();

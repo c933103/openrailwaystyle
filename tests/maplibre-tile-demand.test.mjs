@@ -32,3 +32,24 @@ for(const fallback of [false,true])test('read cancellation remains separate with
     assert.equal(demand.current(tile,lease),false);
   }finally{if(fallback)Object.defineProperty(AbortSignal,'any',desc);}
 });
+
+test('each handoff reservation releases only with its own renderer invocation',()=>{
+  const demand=createMapLibreTileDemand(),tile={};
+  let active=0;
+  const keep=()=>{active++;return ()=>active--;};
+  const first=demand.enter(tile,keep,'atlasrail://fixture/16/1/2');
+  const second=demand.enter(tile,keep,'atlasrail://fixture/16/1/2');
+  assert.equal(active,1);
+  assert.equal(demand.entryCurrent(tile,first),false);
+  const reader=demand.begin(tile,second);
+  const third=demand.enter(tile,keep,'atlasrail://fixture/16/1/2');
+  assert.equal(active,2);
+  demand.finish(tile,reader);
+  assert.equal(demand.entryCurrent(tile,third),true,'older finish must not release the next generation');
+  assert.equal(active,1);
+  demand.retire(tile);
+  assert.equal(active,0);
+  assert.equal(demand.entryCurrent(tile,third),false);
+  demand.release(tile,third);
+  assert.equal(active,0);
+});

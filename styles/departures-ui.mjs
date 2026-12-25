@@ -1,4 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261207-live-tile-demand-1';
+import {clock, trainSchedule} from './departures.mjs?v=20261224-continuous-station-tiers';
+import {withAssetDeadline} from './asset-request.mjs?v=20261224-continuous-station-tiers';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
@@ -15,7 +16,7 @@ export function scheduleLoader({load = trainSchedule, now = Date.now} = {}) {
     const found = cache.get(tripId);
     if (found && now() - found.at < 60_000) return found.promise;
     const entry = {at: now()};
-    entry.promise = Promise.resolve().then(() => load(tripId, {signal: AbortSignal.timeout(15000)}));
+    entry.promise = Promise.resolve().then(() => withAssetDeadline(15000, signal => load(tripId, {signal})));
     cache.delete(tripId);
     cache.set(tripId, entry);
     while (cache.size > 64) cache.delete(cache.keys().next().value);

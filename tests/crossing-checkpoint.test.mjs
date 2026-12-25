@@ -57,6 +57,7 @@ async function run(directory, reply, extraEnv = {}) {
     },
   });
   const dependencies = {
+    'node:path': {join},
     'node:fs/promises': {...fs, ...Object.fromEntries(['rm', 'mkdir', 'writeFile'].map(name => [name, async (...args) => {
       writes.push({name, args}); throw new Error(`Unexpected published output ${name}`);
     }]))},

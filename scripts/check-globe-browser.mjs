@@ -1,10 +1,12 @@
 // Exercise the production drag/constrain code with the same MapLibre version
 // as the app, independently of remote tiles and fonts.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import {launchBrowser} from './browser.mjs';
 import assert from 'node:assert/strict';
 import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 
+const {script:mapLibreScript}=await readPackagedMapLibreAssets();
 const browser = await launchBrowser({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 try {
   const page = await browser.newPage({viewport:{width:1000,height:900},hasTouch:true}), errors=[];
@@ -12,7 +14,7 @@ try {
   page.on('requestfailed',r=>console.log('Failed request',r.url(),r.failure()));
   page.on('console',m=>{if(m.type()==='error')console.log(m.text());});
   await page.route('**/globe-check.html',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><html><body style="margin:0"><div id="map" style="width:100vw;height:100vh;touch-action:none"></div>
-    <script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script>
+    <script src="${mapLibreScript}"></script>
     <script type="module">
     import {allowPolarCentres,installGlobeDrag,zoomForLatitude,globeGroundZoom} from './globe-drag.mjs';
     window.zoomForLatitude=zoomForLatitude;window.globeGroundZoom=globeGroundZoom;
@@ -151,9 +153,9 @@ try {
     };
     return {context,page,button,expectProjection,go,errors};
   };
-  const same = await open();
-  await same.expectProjection(true);
-  const sampleMatrix = await same.page.evaluate(async () => {
+  const probe = await open();
+  await probe.expectProjection(true);
+  const sampleMatrix = await probe.page.evaluate(async () => {
     const {map} = await import(document.querySelector('script[type="module"]').src);
     const sample = map.unproject;
     const cases = [
@@ -166,27 +168,42 @@ try {
     return cases.map(view => {
       map.jumpTo(view);
       const {clientWidth:w, clientHeight:h}=map.getContainer();
-      const oldPolar = Array.from({length:121}, (_, i) => {
-        const point = [w*Math.floor(i/11)/10,h*(i%11)/10];
-        return Math.abs(sample.call(map,point).lat)>60;
-      });
+      const grid = Array.from({length:121}, (_, i) => [w*Math.floor(i/11)/10,h*(i%11)/10]);
+      const oldPolar = grid.map(point => Math.abs(sample.call(map,point).lat)>60);
+      const polar = oldPolar.filter(Boolean).length;
       const prior=map.getProjection().type;
-      const want=view.zoom < 4 ? 'globe' : oldPolar.filter(Boolean).length>60 ? prior : 'mercator';
-      let samples=0;
+      const want=view.zoom < 4 ? 'globe' : polar>60 ? prior : 'mercator';
+      // Count every read during moveend and check the exact prefix of the
+      // full grid through the 61st winning vote. Minified function names
+      // and stack formatting have no bearing on the number of GPU reads.
+      const points=[];
       map.unproject=function(point) {
-        if (new Error().stack?.includes('autoProjectionForViewport')) samples++;
+        points.push(point);
         return sample.call(this,point);
       };
       try {map.fire('moveend');}
       finally {map.unproject=sample;}
-      return {actual:map.getProjection().type,want,samples,polar:oldPolar.filter(Boolean).length};
+      let votes=0;
+      const count=view.zoom<4?0:1+oldPolar.findIndex(p=>p===(polar>60) && ++votes===61);
+      const exact=points.length===count && points.every(([x,y],i)=>x===grid[i][0] && y===grid[i][1]);
+      return {actual:map.getProjection().type,want,samples:points.length,polar,count,exact};
     });
   });
-  for (const row of sampleMatrix) assert.equal(row.actual,row.want,JSON.stringify(sampleMatrix));
+  for (const row of sampleMatrix) {
+    assert.equal(row.actual,row.want,JSON.stringify(sampleMatrix));
+    assert.ok(row.exact,JSON.stringify(row));
+  }
   assert.equal(sampleMatrix[0].samples,61,'ordinary 3D camera stops after 61 of 121 possible samples');
   assert.equal(sampleMatrix.at(-1).samples,0,'world zoom does not sample the viewport');
   for (const row of sampleMatrix.slice(1,-1)) assert.ok(row.samples>=61&&row.samples<=121,JSON.stringify(row));
   console.log('PASS: viewport sample parity and call counts',JSON.stringify(sampleMatrix));
+  // The viewport probes jump through pitched and polar cameras and enqueue
+  // terrain/provider work. Don't keep that renderer (or its persisted camera)
+  // in the separate test of a new browsing session's manual choice.
+  assert.deepEqual(probe.errors,[]);
+  await probe.context.close();
+  const same = await open();
+  await same.expectProjection(true);
   await same.go(6);
   await same.expectProjection(false);
   await same.go(2);
@@ -200,12 +217,24 @@ try {
   // The shared saved camera can be overwritten by a different tab. That
   // tab may not inherit the first tab's manual selection, or replace it.
   const other = await same.context.newPage();
+  const polarRequests = [];
+  other.on('request', request => {
+    if (new URL(request.url()).pathname.endsWith('/vendor/polar-layer.js')) polarRequests.push(request.url());
+  });
   await other.goto(appUrl+'#6/0/0');
   await other.waitForFunction(()=>document.body.dataset.mapReady === 'true');
   await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'false');
+  assert.deepEqual(polarRequests, [], 'a Mercator start defers the polar renderer');
   await other.evaluate(()=>{location.hash='2/0/0';}); // B still auto-switches
   await other.waitForFunction(()=>document.querySelector('#globe-toggle').getAttribute('aria-pressed') === 'true' &&
     JSON.parse(localStorage.getItem('atlas_view')||'{}').g === true);
+  // Poll a Boolean. An asynchronous predicate can resolve to false
+  // after Playwright has already accepted the Promise as truthy.
+  const entry = await other.evaluateHandle(() => import(document.querySelector('script[type="module"]').src));
+  try {
+    await other.waitForFunction(({map}) => Boolean(map.getLayer('polar-caps')), entry);
+  } finally { await entry.dispose(); }
+  assert.equal(polarRequests.length, 1, 'the transition loads and attaches the renderer once');
   await other.close();
 
   await same.page.reload();

@@ -1,9 +1,12 @@
 // Runtime-only installation of a completed Atlas-owned worldwide OSM station
 // snapshot. Incomplete or missing acquisition never changes live station layers.
-// Source: station-points-data, built by station-overview.mjs and published only
+// Built by station-overview.mjs from the selected OSM source and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {createBundleReader} from './tile-bundles.mjs?v=20261207-live-tile-demand-1';
-import {stationMarkerDiameter} from './map-model.mjs?v=20261207-live-tile-demand-1';
+import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261224-continuous-station-tiers';
+import {createBundleReader} from './tile-bundles.mjs?v=20261224-continuous-station-tiers';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261224-continuous-station-tiers';
+import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261224-continuous-station-tiers';
+export {nextStationGrowth} from './map-model.mjs?v=20261224-continuous-station-tiers';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';
@@ -17,9 +20,10 @@ export const WORLD_STATION_SUPERSEDED_DOTS = Object.freeze([
 // stroke) to one standard railway line, without inflating service bundles.
 // Numeric zoom updates preserve the line's discontinuous overview/detail handoff.
 export function createStationViewPaint() {
-  return (layer, mode, zoom=7) => {
+  return (layer, mode, zoom=7, growth=1) => {
     if (layer.type !== 'circle' || !layer.id.startsWith('station-')) return null;
-    const diameter=stationMarkerDiameter(mode,zoom);
+    const factor=STATION_GROWTH_LAYERS.has(layer.id)&&Number.isFinite(growth)?Math.min(GROWTH_MAX,Math.max(1,growth)):1;
+    const diameter=stationMarkerDiameter(mode,zoom)*factor;
     const former=layer.id==='station-former-dots';
     // At regional zooms the previous outline was about 0.17 CSS px.
     // Spend more of the *same* diameter on the rim, retaining its open
@@ -32,6 +36,35 @@ export function createStationViewPaint() {
       'circle-radius-transition':{duration:0,delay:0},
       'circle-stroke-width-transition':{duration:0,delay:0}};
   };
+}
+export function measureWebglStationGrowth(map, layers, zoom) {
+  const present=Array.from(layers).filter(l=>l.type==='circle'&&STATION_GROWTH_LAYERS.has(l.id)
+    && map.getLayoutProperty(l.id,'visibility')!=='none'
+    && (l.minzoom??-Infinity)<=zoom&&zoom<(l.maxzoom??Infinity));
+  if(!present.length)return 1;
+  for(const source of new Set(present.map(l=>l.source))){
+    if(!map.isSourceLoaded(source))return 1;
+    // MapLibre's public loaded flag means there are no outstanding requests;
+    // a terminal tile error also counts as loaded. Never infer low density
+    // from missing coverage or substitute/retained detail.
+    const inventory=activeWebglSourceTiles(map,source);
+    if(!inventory?.length||inventory.some(tile=>!tile
+      ||!tile.holdingForSymbolFade?.()&&(tile.aborted||tile.state!=='loaded')))return 1;
+  }
+  const canvas=map.getCanvas(), rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height||!canvas.clientWidth||!canvas.clientHeight)return 1;
+  const sx=rect.width/canvas.clientWidth,sy=rect.height/canvas.clientHeight;
+  const haloX=GROWTH_HALO/sx,haloY=GROWTH_HALO/sy;
+  const bounds=[[-haloX,-haloY],[canvas.clientWidth+haloX,canvas.clientHeight+haloY]];
+  const hits=map.queryRenderedFeatures(bounds,{layers:present.map(l=>l.id)});
+  if(hits.length>4096)return 1;
+  const points=[];
+  for(const hit of hits){
+    if(hit.geometry?.type!=='Point')continue;
+    const center=map.project(hit.geometry.coordinates),x=center.x*sx,y=center.y*sy;
+    points.push({id:stationGrowthIdentity(hit,x,y),x,y});
+  }
+  return viewportStationGrowth(points,rect.width,rect.height);
 }
 const ATTRIBUTION = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>';
 const TILE_KEY = /^(3|4|5|6|7)\/(\d{1,3})\/(\d{1,3})$/;
@@ -46,7 +79,7 @@ const indexValid = (i, m) => i && i.zoom === 3 && Array.isArray(i.bundles) &&
   i.bundles.length === m.bundles &&
   new Set(i.bundles).size === i.bundles.length &&
   i.bundles.every(key => {
-    if (!/^[0-7]\/[0-7]$/.test(key)) return false;
+    if (typeof key !== 'string' || !/^[0-7]\/[0-7]$/.test(key)) return false;
     const [x,y] = key.split('/').map(Number);
     return x >= 0 && x < 8 && y >= 0 && y < 8;
   });
@@ -96,36 +129,63 @@ function validKey(value) {
 // runs do not send any vector tile requests. A snapshot failure is optional,
 // not an excuse to hide the curated/ORM/basemap fallback dots.
 export async function prepareWorldStationOverlay({
-  root,fetcher=fetch,logger=console,signal,
+  root,fetcher=fetch,logger=console,signal,createStationTileReader,
 }={}) {
   if (!(root instanceof URL) || root.protocol !== 'https:' && root.protocol !== 'http:')
     throw new Error('World station root must be a local absolute HTTP(S) URL');
-  const json = async name => {
-    const response=await fetcher(new URL(name,root),{signal,redirect:'error'});
-    if(!response.ok)return null;
-    // First-party generated assets only; keep the metadata bounded.
+  const hex64 = /^[a-f0-9]{64}$/;
+  const digest = async bytes=>Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),
+    x=>x.toString(16).padStart(2,'0')).join('');
+  const json = (name,expected) => withAssetDeadline(20000, async child => {
+    const response=await fetcher(new URL(name,root),{signal:child,redirect:'error'});
     const declared=Number(response.headers?.get?.('content-length'));
-    if(Number.isFinite(declared)&&declared>65536)throw new Error('Station metadata oversized');
-    const value=await response.text();
-    if(value.length>65536)throw new Error('Station metadata oversized');
-    return JSON.parse(value);
-  };
-  let manifest,index;
+    if(response.status!==200||declared>65536){
+      void response.body?.cancel().catch(()=>{});
+      if(response.status!==200)return null;
+      throw new Error('Station metadata oversized');
+    }
+    const bytes=await readAssetBytes(response.body,65536);
+    if(expected && await digest(bytes)!==expected)
+      throw new Error('Station index does not belong to the selected release');
+    child.throwIfAborted();
+    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+  },'Station metadata timed out',signal);
+  let manifest,index,bundleIdentity;
   try {
     manifest=await json('manifest.json');
     if(!manifestValid(manifest))return null;
-    index=await json('index.json');
+    const id=manifest.memberIdentity;
+    // Keep the established member-map version while extending the index path.
+    // A present but malformed extension must not fall back to mutable URLs.
+    const immutable=id?.version===2 || (id?.version===1 && Object.hasOwn(id,'sha256Index'));
+    if(Object.hasOwn(manifest,'memberIdentity') && (
+      (id?.version!==1 && !immutable) || !globalThis.crypto?.subtle
+      || (immutable && (typeof id.sha256Index!=='string' || !hex64.test(id.sha256Index)))))
+      throw new Error('Invalid station metadata identity');
+    index=immutable ? await json(`indexes/${id.sha256Index}.json`,id.sha256Index)
+      : await json('index.json');
     if(!validWorldStationSnapshot(manifest,index)) {
       logger.warn?.('Station snapshot has no valid complete tile index; retaining existing markers');
       return null;
+    }
+    if (Object.hasOwn(manifest,'memberIdentity')) {
+      const digests=id.sha256Atb1;
+      if (!digests || typeof digests!=='object' || Array.isArray(digests)
+        || Object.keys(digests).length!==index.bundles.length
+        || !index.bundles.every(key=>Object.hasOwn(digests,key)
+          && typeof digests[key]==='string' && /^[a-f0-9]{64}$/.test(digests[key])))
+        throw new Error('Invalid station bundle identity');
+      bundleIdentity=new Map(index.bundles.map(key=>['3/'+key,{expected:digests[key],digest,immutable}]));
     }
   } catch(error) {
     if(error?.name!=='AbortError')logger.warn?.('Worldwide station snapshot not usable:',error.message);
     return null;
   }
-  const reader=createBundleReader({root,fetcher,keep:16,validatedBundleIndex:index});
+  const fallback=createBundleReader({root,fetcher,keep:16,validatedBundleIndex:index,bundleIdentity});
+  const reader=createStationTileReader?.({root,fetcher,manifest,index,fallback,logger}) ?? fallback;
   return {
     manifest,
+    memberIdentityVerifiedOnRead:Boolean(bundleIdentity),
     // Only the station snapshots that passed the complete index check can
     // register a protocol. Never translate a network error into fake data.
     register(maplibregl) {
@@ -133,7 +193,11 @@ export async function prepareWorldStationOverlay({
         const key=String(params.url).slice((WORLD_STATION_PROTOCOL+'://').length);
         if(!validKey(key))throw new Error('Invalid station-world tile coordinate');
         const [z,x,y]=key.split('/').map(Number);
-        const bytes=await reader.tile(z,x,y,controller?.signal);
+        // The per-tile queue and a retired generation's bundle fallback
+        // share a single budget, including time spent waiting for a slot.
+        const bytes=reader===fallback ? await fallback.tile(z,x,y,controller?.signal)
+          : await withAssetDeadline(20000, child=>reader.tile(z,x,y,child),
+            'Station tile timed out',controller?.signal);
         return {data:bytes || new ArrayBuffer(0)};
       });
     },
@@ -167,6 +231,7 @@ export async function prepareWorldStationOverlay({
 // Preparation belongs to the map session, installation to each loaded style.
 // In-flight preparation must never add layers to a superseded/loading style.
 export function installWorldStationLifecycle({map,maplibregl,onChange=()=>{},logger=console,...options}) {
+  const lifetime=new AbortController();
   let task,active=false,disabled=false,removed=false,styleReady=false,revision=0;
   const change=(value,force=false)=>{if(force||active!==value){active=value;onChange(value,styleReady);}};
   const loading=()=>{styleReady=false;revision++;change(false);};
@@ -174,8 +239,8 @@ export function installWorldStationLifecycle({map,maplibregl,onChange=()=>{},log
     const current=++revision;
     styleReady=true;change(false,true);
     if(disabled||removed)return;
-    task ||= prepareWorldStationOverlay({...options,logger}).then(overlay=>{
-      if(overlay&&!removed)overlay.register(maplibregl);
+    task ||= prepareWorldStationOverlay({signal:lifetime.signal,...options,logger}).then(overlay=>{
+      if(overlay&&!removed&&!disabled)overlay.register(maplibregl);
       return overlay;
     });
     try {
@@ -187,9 +252,9 @@ export function installWorldStationLifecycle({map,maplibregl,onChange=()=>{},log
       logger.warn?.('World station snapshot not activated:',error.message);
     }
   };
-  const remove=()=>{removed=true;revision++;};
+  const remove=()=>{removed=true;revision++;lifetime.abort();};
   map.on('styledataloading',loading);
   map.on('style.load',loaded);
   map.on('remove',remove);
-  return {disable(){disabled=true;revision++;change(false);}};
+  return {disable(){disabled=true;revision++;lifetime.abort();change(false);}};
 }

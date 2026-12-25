@@ -3,9 +3,10 @@ export {createBasemapSourceFactory, warmInitialBasemapArchive} from './basemap-r
 export {createGlyphFallback, emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {waitForViewport} from './viewport-settle.mjs';
 import {createRequestPool} from './request-pool.mjs';
+export {createStationTileReader} from './station-tiles.mjs';
 import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs';
 export {createMetadataRetries} from './provider-retry.mjs';
-import {railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL} from './rail-source-catalog.mjs';
+import {railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
 import {createTrackCounter} from './track-work.mjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
@@ -16,7 +17,7 @@ import {hanRegion, chineseArea} from './han-region.mjs';
 import {axleLoad} from './axle-load.mjs';
 import {isLocalFamily} from './cjk-font.mjs';
 import {emptyGlyphRangePbf} from './glyph-fallback.mjs';
-import {rareHanBlocks} from './rare-han.mjs';
+import {rareHanBlocks,waitForTileGlyphs} from './rare-han.mjs';
 import {decodeLoadingGauges, wayId} from './loading-gauge-list.mjs';
 import {validProviderVectorTile} from './vector-tile-validation.mjs';
 export {hanRegion, chineseArea};
@@ -196,9 +197,16 @@ export function tileTextBlocks(data, found = new Set()) {
 }
 export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fetch, {dataRoot, timeout = 12000, basemapRetries = [500, 2000], basemapArchive, tileRetries = [1000], rareGlyphs, glyphFallback, onRequestChange, isMoving} = {}) {
   // Rare-Han glyph slices for a tile's labels load before the tile is drawn.
-  const withGlyphs = async (data, found) => { if (found.size && rareGlyphs) await rareGlyphs(found); return data; };
+  const withGlyphs = async (data, found, signal) => {
+    signal.throwIfAborted();
+    if (found.size && rareGlyphs) await waitForTileGlyphs(rareGlyphs, found, signal);
+    return data;
+  };
   // A tile drawn as stored: the rare Han of its text values.
-  const storedGlyphs = (data, url) => url && !railTileNeedsGlyphs(url) ? data : withGlyphs(data, tileTextBlocks(data));
+  const storedGlyphs = (data, url, signal) => {
+    signal.throwIfAborted();
+    return url && !railTileNeedsGlyphs(url) ? data : withGlyphs(data, tileTextBlocks(data), signal);
+  };
   const pool = createRequestPool({fetcher, timeout, retries: tileRetries, onChange:onRequestChange});
   function get(url, signal, json = false, priority = 0) {
     if (signal?.aborted) return Promise.reject(signal.reason);
@@ -304,8 +312,8 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     }
     // MapLibre transfers this buffer to its worker, detaching it. Keep the
     // cache's original for language changes, return visits and track counts.
-    const data = (await get(url, controller.signal)).slice(0);
-    return {data: markStoredMongolianLines(await storedGlyphs(data,url))};
+    const data = (await get(url, controller.signal, false, visibleRailTilePriority(url, ORM))).slice(0);
+    return {data: markStoredMongolianLines(await storedGlyphs(data,url,controller.signal))};
   });
   // Overview tiles (zoom 0–6) carry way IDs but no loading gauge: add it
   // from the published way ID list (data/loading-gauge.json, about 250 kB
@@ -326,14 +334,14 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       return {data:{...data,tiles:data.tiles.map(t=>`atlaslg://${t}`)}};
     }
     const [data, list] = await Promise.all([get(url,controller.signal).then(data=>data.slice(0)), loadingGaugeList()]);
-    if (!data.byteLength || !list.size) return {data: await storedGlyphs(data,url)};
+    if (!data.byteLength || !list.size) return {data: await storedGlyphs(data,url,controller.signal)};
     const tile = readTile(data);
     for (const f of features(tile)) {
       const value = list.get(wayId(f.properties.id));
       if (value) f.properties.loading_gauge = value;
     }
     const result = encode(tile);
-    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url)};
+    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal)};
   });
   // The snapshot is fetched only when an Axle load tile is requested.
   let axleList;
@@ -364,7 +372,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       const data=await get(url,controller.signal,true);
       return {data:{...data,tiles:data.tiles.map(t=>`atlasaxle://${t}`)}};
     }
-    return {data:await storedGlyphs(await axleTile((await get(url,controller.signal)).slice(0)),url)};
+    return {data:await storedGlyphs(await axleTile((await get(url,controller.signal)).slice(0)),url,controller.signal)};
   });
   // Owner view: the railway tiles with each line's owner colour added
   // (owner_color, from the name; ownerColor).
@@ -382,7 +390,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       if (color) f.properties.owner_color = color;
     }
     const result = encode(tile);
-    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url)};
+    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal)};
   });
   maplibregl.addProtocol('atlasbase',async (params,controller)=>{
     const [,lang,url] = /^atlasbase:\/\/([^/]+)\/(.+)$/.exec(params.url) || [];
@@ -410,7 +418,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     }
     if (params.type === 'json') return {...result,data:withMongolianVectorLayers({...result.data,tiles:result.data.tiles.map(t=>t.replace('pmtiles://',`atlasbase://${lang}/`))})};
     const found = new Set();
-    return {...result,data:await withGlyphs(localizeTile(result.data,lang,tileCoordinates(url),found),found)};
+    return {...result,data:await withGlyphs(localizeTile(result.data,lang,tileCoordinates(url),found),found,controller.signal)};
   });
   // A tile below the provider's first zoom, made from its children at that
   // zoom: points only (station tiles), duplicates across child buffers
@@ -446,8 +454,18 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   // A station tile with its names in `lang`: the provider's tile in its
   // own names, merged with the translations any station still lacks.
   async function stationTile(url, lang, signal = new AbortController().signal, found) {
-    const [address, fragment = ''] = url.split('#');
-    const coordinates = tileCoordinates(address), target = Number(new URLSearchParams(fragment).get('underzoom'));
+    let [address, fragment = ''] = url.split('#');
+    const tiered = new URLSearchParams(fragment).get('stationtiers')==='1';
+    const coordinates = tileCoordinates(address);
+    const medium = tiered && coordinates && coordinates.z<8;
+    if(medium){
+      const physical=new URL(address);
+      if(physical.origin!==new URL(ORM).origin || !/^\/standard_railway_text_stations\/\d+\/\d+\/\d+(?:\.pbf)?$/.test(physical.pathname) || coordinates.z<6)
+        throw new Error('Invalid tiered station tile');
+      physical.pathname=physical.pathname.replace('/standard_railway_text_stations/','/standard_railway_text_stations_med/');
+      address=physical.href;
+    }
+    const target = medium ? 7 : Number(new URLSearchParams(fragment).get('underzoom'));
     const underzoom = coordinates && Number.isInteger(target) && target > coordinates.z ? target : 0;
     url = address;
     // The public station XYZ response is now composite. Only the logical
@@ -487,10 +505,21 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       const byId=new Map(stationFeatures(translated).map(f=>[String(f.properties.id ?? f.id),f.properties]));
       for(const f of stationFeatures(primary)) mergeStationTranslation(f.properties,byId.get(String(f.properties.id ?? f.id)),candidate);
     }
-    try { return writeLabels(primary,lang,found,sourceLayer); }
+    // Rename ONLY the normalized medium station layer, after localization and
+    // geometry processing against its real physical source. Other layers never
+    // become station labels. Keep full typed ID, extent and geometry unchanged.
+    const normalize = tile => {
+      if(!medium)return tile;
+      const layer=tile.layers.standard_railway_text_stations_med;
+      const name='standard_railway_text_stations';
+      return {layers:layer?{[name]:{...layer,name}}:{}};
+    };
+    try { return writeLabels(normalize(primary),lang,found,medium?'standard_railway_text_stations':sourceLayer); }
     catch (error) {
       console.error('Station labels unavailable:', error?.message || String(error));
-      return primaryData.slice(0);
+      if(!medium)return primaryData.slice(0);
+      const result=encode(normalize(readTile(primaryData,[sourceLayer])));
+      return result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength);
     }
   }
   maplibregl.addProtocol('atlasstation',async (params,controller)=>{
@@ -503,10 +532,17 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       // their zoom-N children, for providers that return nothing there.
       const [address, fragment = ''] = url.split('#');
       const data = await get(address,signal,true), {underzoom, ...ranges} = zoomOverrides(fragment);
-      return {data:{...data,...ranges,tiles:data.tiles.map(t=>`atlasstation://${lang}/${t}${underzoom ? `#underzoom=${underzoom}` : ''}`)}};
+      const tiered = new URLSearchParams(fragment).get('stationtiers')==='1';
+      const suffix = tiered ? '#stationtiers=1' : underzoom ? `#underzoom=${underzoom}` : '';
+      return {data:{...data,...ranges,tiles:data.tiles.map(t=>`atlasstation://${lang}/${t}${suffix}`)}};
     }
     const found = new Set();
-    return {data:await withGlyphs(await stationTile(url,lang,controller.signal,found),found)};
+    return {data:await withGlyphs(await stationTile(url,lang,controller.signal,found),found,controller.signal)};
   });
-  return {axleTile, stationTile, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
+  function retainTileRead(protocolURL) {
+    const [,url] = /^(?:atlasrail|atlastext):\/\/(https?:\/\/.+)$/i.exec(protocolURL) || [];
+    if (!url || !tileCoordinates(url)) return;
+    return pool.retainActive(railProviderTileURL(url, ORM));
+  }
+  return {axleTile, stationTile, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
 }

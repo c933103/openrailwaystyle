@@ -1,5 +1,6 @@
 // Render actual generated service tiles with the production line layer.
 // This is synthetic regression coverage, not a live OSM coverage audit.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import assert from 'node:assert/strict';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -22,6 +23,7 @@ export async function checkServiceGeometryBrowser({root = process.env.ATLAS_TEST
     ...[...fixture.unknownTiles].map(([key, bytes]) => [`${fixture.id}-unknown/${key}`, Buffer.from(bytes)]),
   ]));
   const renderer = await rendererFixture(root.replace(/\/?$/, '/'));
+  const {script:mapLibreScript,css:mapLibreCss}=await readPackagedMapLibreAssets();
   const browser = await launchBrowser();
   const results = [], errors = [];
   let browserVersion;
@@ -40,11 +42,11 @@ export async function checkServiceGeometryBrowser({root = process.env.ATLAS_TEST
     });
     await page.route('**/service-geometry-check.html', route => route.fulfill({contentType: 'text/html', body: `<!doctype html>
       <meta charset="utf-8"><title>Service geometry rendering audit</title>
-      <link rel="stylesheet" href="vendor/maplibre-gl-5.24.0.css">
+      <link rel="stylesheet" href="${mapLibreCss}">
       <style>body{margin:0;background:#eef2f6;color:#172d43;font:14px system-ui}header{padding:16px 22px}h1{font-size:21px;margin:0 0 8px}#maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}.panel{background:white;border:1px solid #ccd5df;border-radius:5px;overflow:hidden}h2{font-size:13px;margin:0;padding:8px 12px}.map{height:160px}footer{padding:12px 22px;font-size:12px}</style>
       <header><h1>Service geometry: actual generated vector tiles</h1><div id="profile"></div></header><main id="maps"></main>
       <footer>Two shared synthetic services. Production MapLibre service layer. White gaps are intentional withheld geometry. No live OSM or real timetable validation is claimed.</footer>
-      <script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script>`}));
+      <script src="${mapLibreScript}"></script>`}));
     await page.goto(`${root}/service-geometry-check.html`);
     await page.evaluate(async ({fixtures, layer, root}) => {
       const frequency = await import('./service-frequency.mjs');
