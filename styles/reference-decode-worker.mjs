@@ -1,4 +1,4 @@
-import {decompressReference} from './reference-decode.mjs?v=20261224-continuous-station-tiers';
+import {decompressReference} from './vendor/reference-gzip.js?v=20261225-reference-worker-gzip';
 self.onmessage=async ({data})=>{
  try{
   if(!Number.isSafeInteger(data?.id)||!(data.bytes instanceof ArrayBuffer)||data.bytes.byteLength>2*1024**2||
