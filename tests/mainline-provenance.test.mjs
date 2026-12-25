@@ -13,8 +13,8 @@ test('every native browser bundle entry and its imports affect accepted referenc
   await cp('tests/fixtures/browser-glyphs',join(root,'tests/fixtures/browser-glyphs'),{recursive:true});
   const build=await readFile('scripts/build-browser.mjs','utf8');
   const entries=[...build.matchAll(/entryPoints:\s*\[\s*['"]([^'"]+)['"]\s*\]/g)].map(match=>match[1]);
-  assert.equal(entries.length,8,'cover every current esbuild entry, including both renderer paths');
-  for(const entry of ['styles/terrain-3d-worker.mjs','styles/flat-browser.mjs','scripts/google-maps-loader-entry.mjs']) assert.ok(entries.includes(entry),entry);
+  assert.equal(entries.length,9,'cover every current esbuild entry, including both renderer paths');
+  for(const entry of ['styles/terrain-3d-worker.mjs','styles/flat-browser.mjs','scripts/google-maps-loader-entry.mjs','scripts/reference-gzip.mjs']) assert.ok(entries.includes(entry),entry);
   entries.sort((a,b)=>Number(b.endsWith('/tile-labels.mjs'))-Number(a.endsWith('/tile-labels.mjs')));
   assert.ok(REFERENCE_INPUTS.includes('package-lock.json'));
   const dem=await readFile(join(root,'styles/dem-worker.mjs'),'utf8');
