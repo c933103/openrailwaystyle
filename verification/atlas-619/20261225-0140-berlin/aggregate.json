@@ -1,0 +1,519 @@
+{
+  "generation": "b0bbe9ea2e5243c366465d72",
+  "full": {
+    "rows": 840,
+    "app": 18,
+    "timing": {
+      "medianMs": 367,
+      "p95Ms": 1339
+    },
+    "safariP95Ms": 905,
+    "berlinMs": 557,
+    "berlinIds": 16,
+    "painted": 20
+  },
+  "arms": {
+    "fresh-a": {
+      "totalCases": 228,
+      "matchedSafariCases": 228,
+      "safariP95Ms": 855,
+      "berlinMs": 712,
+      "idleSeconds": 30.001,
+      "rssPeakKiB": 872228,
+      "rssIdleStartKiB": 855224,
+      "rssIdleEndKiB": 785868,
+      "anonStartKiB": 648056,
+      "anonEndKiB": 578700,
+      "lastMappingSampleSeconds": 28.371,
+      "lastAllocatorRssKiB": {
+        "unknown-malloc-label": 302920
+      },
+      "mappingSampleCount": 8,
+      "workerRoutes": {
+        "started": 2,
+        "settled": 2,
+        "failed": 0,
+        "dropped": 0,
+        "pending": []
+      }
+    },
+    "predecessors": {
+      "totalCases": 788,
+      "matchedSafariCases": 228,
+      "safariP95Ms": 891,
+      "berlinMs": 611,
+      "idleSeconds": 30.0,
+      "rssPeakKiB": 867608,
+      "rssIdleStartKiB": 772596,
+      "rssIdleEndKiB": 763488,
+      "anonStartKiB": 565740,
+      "anonEndKiB": 556632,
+      "lastMappingSampleSeconds": 18.562,
+      "lastAllocatorRssKiB": {
+        "unknown-malloc-label": 297348
+      },
+      "mappingSampleCount": 7,
+      "workerRoutes": {
+        "started": 2,
+        "settled": 2,
+        "failed": 0,
+        "dropped": 0,
+        "pending": []
+      }
+    },
+    "fresh-b": {
+      "totalCases": 228,
+      "matchedSafariCases": 228,
+      "safariP95Ms": 844,
+      "berlinMs": 703,
+      "idleSeconds": 30.001,
+      "rssPeakKiB": 857624,
+      "rssIdleStartKiB": 805256,
+      "rssIdleEndKiB": 776708,
+      "anonStartKiB": 600448,
+      "anonEndKiB": 569668,
+      "lastMappingSampleSeconds": 29.024,
+      "lastAllocatorRssKiB": {
+        "unknown-malloc-label": 316232
+      },
+      "mappingSampleCount": 8,
+      "workerRoutes": {
+        "started": 2,
+        "settled": 2,
+        "failed": 0,
+        "dropped": 0,
+        "pending": []
+      }
+    }
+  },
+  "native": {
+    "kernel": "7.0.0-1024-azure",
+    "libc": "glibc 2.43",
+    "runs": {
+      "0": [
+        {
+          "baseline": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 0,
+              "uordblks": 0,
+              "fordblks": 0
+            },
+            "allocatorRssKiB": {}
+          },
+          "large-live": {
+            "mallinfo2": {
+              "hblks": 1,
+              "hblkhd": 33558528,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {}
+          },
+          "large-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {}
+          },
+          "arena-live": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 8536064,
+              "uordblks": 8401952,
+              "fordblks": 134112
+            },
+            "allocatorRssKiB": {}
+          },
+          "arena-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {}
+          },
+          "arena-exit": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {}
+          }
+        },
+        {
+          "baseline": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 0,
+              "uordblks": 0,
+              "fordblks": 0
+            },
+            "allocatorRssKiB": {}
+          },
+          "large-live": {
+            "mallinfo2": {
+              "hblks": 1,
+              "hblkhd": 33558528,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {}
+          },
+          "large-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {}
+          },
+          "arena-live": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 8536064,
+              "uordblks": 8401952,
+              "fordblks": 134112
+            },
+            "allocatorRssKiB": {}
+          },
+          "arena-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {}
+          },
+          "arena-exit": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {}
+          }
+        },
+        {
+          "baseline": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 0,
+              "uordblks": 0,
+              "fordblks": 0
+            },
+            "allocatorRssKiB": {}
+          },
+          "large-live": {
+            "mallinfo2": {
+              "hblks": 1,
+              "hblkhd": 33558528,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {}
+          },
+          "large-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {}
+          },
+          "arena-live": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 8536064,
+              "uordblks": 8401952,
+              "fordblks": 134112
+            },
+            "allocatorRssKiB": {}
+          },
+          "arena-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {}
+          },
+          "arena-exit": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {}
+          }
+        }
+      ],
+      "1": [
+        {
+          "baseline": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 0,
+              "uordblks": 0,
+              "fordblks": 0
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12
+            }
+          },
+          "large-live": {
+            "mallinfo2": {
+              "hblks": 1,
+              "hblkhd": 33558528,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-mmap-or-fallback": 32768
+            }
+          },
+          "large-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12
+            }
+          },
+          "arena-live": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 8536064,
+              "uordblks": 8401952,
+              "fordblks": 134112
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-thread-arena": 392
+            }
+          },
+          "arena-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-thread-arena": 264
+            }
+          },
+          "arena-exit": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-thread-arena": 264
+            }
+          }
+        },
+        {
+          "baseline": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 0,
+              "uordblks": 0,
+              "fordblks": 0
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12
+            }
+          },
+          "large-live": {
+            "mallinfo2": {
+              "hblks": 1,
+              "hblkhd": 33558528,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-mmap-or-fallback": 32768
+            }
+          },
+          "large-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12
+            }
+          },
+          "arena-live": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 8536064,
+              "uordblks": 8401952,
+              "fordblks": 134112
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-thread-arena": 392
+            }
+          },
+          "arena-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-thread-arena": 264
+            }
+          },
+          "arena-exit": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-thread-arena": 264
+            }
+          }
+        },
+        {
+          "baseline": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 0,
+              "uordblks": 0,
+              "fordblks": 0
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12
+            }
+          },
+          "large-live": {
+            "mallinfo2": {
+              "hblks": 1,
+              "hblkhd": 33558528,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-mmap-or-fallback": 32768
+            }
+          },
+          "large-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 139264,
+              "uordblks": 6400,
+              "fordblks": 132864
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12
+            }
+          },
+          "arena-live": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 8536064,
+              "uordblks": 8401952,
+              "fordblks": 134112
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-thread-arena": 392
+            }
+          },
+          "arena-free": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-thread-arena": 264
+            }
+          },
+          "arena-exit": {
+            "mallinfo2": {
+              "hblks": 0,
+              "hblkhd": 0,
+              "arena": 409600,
+              "uordblks": 11296,
+              "fordblks": 398304
+            },
+            "allocatorRssKiB": {
+              "glibc-loader": 12,
+              "glibc-thread-arena": 264
+            }
+          }
+        }
+      ]
+    }
+  }
+}
