@@ -1,0 +1,83 @@
+name: Atlas 608 receipt compatibility diagnostic
+on:
+  push:
+    branches: [evidence/atlas-591-served-track-anchor-20261223]
+    paths: ['.github/workflows/atlas-608-receipt-compatibility.yml']
+permissions:
+  contents: read
+jobs:
+  receipts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: reviewed-608
+            ref: d666907ba7ba966cf843efec2121d4131f5486c2
+          - label: merged-642
+            ref: c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - name: Check out exact prior public projection evidence, not production
+        uses: actions/checkout@v4
+        with:
+          ref: f5022f2911be7428e62472cb878dfefe5b8f3cb5
+          path: historical
+          sparse-checkout: verification/atlas-591/20261223-projection-receipt-precision
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Reconcile only the inspected archived prototype and fixtures
+        env:
+          EXPECTED: ${{ matrix.ref }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git -C historical rev-parse HEAD)" = f5022f2911be7428e62472cb878dfefe5b8f3cb5
+          node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+          npm ci --ignore-scripts --no-audit --no-fund
+          old=historical/verification/atlas-591/20261223-projection-receipt-precision
+          dst=receipt-diagnostic
+          mkdir -p "$dst"/{candidate/scripts,candidate/styles,tests,fixtures}
+          for f in candidate/scripts/station-projection-stage.mjs candidate/styles/station-projection-loader.mjs candidate/styles/old-projection-loader.mjs candidate/styles/station-virtual-tiles.mjs candidate/styles/station-visual-anchor.mjs candidate/styles/pbf-utf8.mjs tests/release.test.mjs; do
+            test -f "$old/$f" && test ! -L "$old/$f"
+            cp "$old/$f" "$dst/$f"
+          done
+          for dir in genA genB; do
+            test -d "$old/fixtures/$dir"
+            test -z "$(find "$old/fixtures/$dir" ! -type d ! -type f -print -quit)"
+            test "$(du -sb "$old/fixtures/$dir" | cut -f1)" -lt 20000000
+            cp -R "$old/fixtures/$dir" "$dst/fixtures/"
+          done
+          # Use the actual production modules and dependencies on each exact
+          # checkout. No product file edits, no historical pr662 module shims.
+          sed -i "s|../../pr662/scripts/|../../../scripts/|g" "$dst/candidate/scripts/station-projection-stage.mjs"
+          sed -i "s|../pr662/styles/tile-bundles.mjs|../../styles/tile-bundles.mjs|g" "$dst/tests/release.test.mjs"
+          printf '%s\n' "export * from '../../../styles/tile-bundles.mjs';" >"$dst/candidate/styles/tile-bundles.mjs"
+          git diff --exit-code
+          (
+            cd "$dst"
+            node --test --test-reporter=spec tests/release.test.mjs | tee tests.txt
+          )
+          git diff --exit-code
+          test -s "$dst/release-results.json"
+          mkdir -p receipt-review
+          cp "$dst"/{tests.txt,release-results.json} receipt-review/
+          git rev-parse HEAD >receipt-review/source-head.txt
+          git -C historical rev-parse HEAD >receipt-review/archive-head.txt
+          sha256sum scripts/station-stage.mjs scripts/station-generation.mjs scripts/station-deployment-binding.mjs styles/tile-bundles.mjs >receipt-review/production-modules.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: receipt-compatibility-${{ matrix.label }}
+          path: |
+            receipt-review/
+            receipt-diagnostic/tests.txt
+          if-no-files-found: error
+          retention-days: 14
