@@ -1,0 +1,140 @@
+name: Atlas 642 exact served publisher and station fixture readback
+on:
+  push:
+    branches: [diagnostic/atlas-642-publisher-profile-20261225]
+    paths: [.github/workflows/atlas-642-served-verification.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'c933103/openrailwaystyle' && github.ref == 'refs/heads/diagnostic/atlas-642-publisher-profile-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+          persist-credentials: false
+      - name: Pin main source
+        run: |
+          test "$(git rev-parse HEAD)" = c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+          mkdir -p live-review
+          git rev-parse HEAD 'HEAD^{tree}' >live-review/source.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Require patched Node
+        run: node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Rebuild the exact reviewed product and startup bundle
+        run: |
+          set -euo pipefail
+          GITHUB_SHA=c2dbb09acfe7baf35687a886a4fc9e48948cf68a npm run build 2>&1 | tee live-review/build.log
+          node scripts/package-startup.mjs "$RUNNER_TEMP/atlas-startup"
+          cp "$RUNNER_TEMP/atlas-startup/"{app.mjs,index.html,world.style.json} styles/
+          node --check styles/app.mjs
+      - name: Wait for the normal Pages deployment and its worker byte verification
+        timeout-minutes: 48
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 94); do
+            gh api repos/c933103/openrailwaystyle/actions/runs/51767243583 >"$RUNNER_TEMP/deploy-run.json"
+            gh api "repos/c933103/openrailwaystyle/actions/runs/51767243583/jobs?per_page=100" >"$RUNNER_TEMP/deploy-jobs.json"
+            result=$(python3 - "$RUNNER_TEMP/deploy-run.json" "$RUNNER_TEMP/deploy-jobs.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1]));j=json.load(open(sys.argv[2]))
+          assert r['head_sha']=='c2dbb09acfe7baf35687a886a4fc9e48948cf68a' and r['event']=='push' and r['head_branch']=='main'
+          deps=[x for x in j['jobs'] if x['name']=='deploy']
+          assert len(deps)<=1
+          if deps:
+              steps=deps[0].get('steps') or []
+              names=['Deploy to GitHub Pages','Verify deployed worker matches the uploaded Pages artifact']
+              ok=all(any(s['name']==n and s['conclusion']=='success' for s in steps) for n in names)
+              if ok: print('ready')
+              elif deps[0]['status']=='completed': print('failed')
+              else: print('waiting')
+          else: print('failed' if r['status']=='completed' else 'waiting')
+          PY
+            )
+            if [ "$result" = ready ]; then echo "Deployment and worker check passed in run 51767243583"; exit 0; fi
+            if [ "$result" = failed ]; then echo "Normal workflow ended without verified deployment"; exit 1; fi
+            sleep 30
+          done
+          exit 1
+      - name: Verify exact served shell and decoder bytes
+        env:
+          VERIFIED_SHA: c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+        run: |
+          set -euo pipefail
+          cat >scripts/readback-642-assets.mjs <<'READBACK'
+          import assert from 'node:assert/strict';
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import {JSDOM} from 'jsdom';
+          import {boundedBody} from './verify-deployed-reference.mjs';
+          const origin='https://10671435.xyz/';
+          const files=['app.mjs','sw.js','reference-decode-worker.mjs','vendor/reference-gzip.js','station-fallback.mjs','vendor/maplibre-gl-5.24.0-atlas.14.js'];
+          const hash=b=>createHash('sha256').update(b).digest('hex');
+          const rows=[];
+          const get=async(rel,bound)=>{
+           const signal=AbortSignal.timeout(20000);
+           const response=await fetch(new URL(rel,origin),{redirect:'error',headers:{'Cache-Control':'no-cache'},signal});
+           if(response.status!==200){await response.body?.cancel();throw Error(rel+' HTTP '+response.status);}
+           const type=(response.headers.get('content-type')||'').split(';')[0];
+           assert(rel==='index.html'?type==='text/html':/^(?:application|text)\/(?:x-)?(?:java|ecma)script$/i.test(type),rel+' MIME '+type);
+           return boundedBody(response,bound,signal);
+          };
+          const expectedHtml=await readFile('styles/index.html','utf8');
+          const version=expectedHtml.match(/src="app\.mjs\?v=([\w.-]+)" data-atlas-bundle="1"/)?.[1];
+          assert.equal(version,'20261225-curated-station-ack');
+          assert.match(await readFile('styles/sw.js','utf8'), /CACHE = `\$\{PREFIX\}147`/);
+          let failure;
+          for(let attempt=1;attempt<=6;attempt++){
+           try{
+            rows.length=0;
+            const liveHtml=await get('index.html',2*1024*1024);
+            const d=new JSDOM(liveHtml).window.document;
+            const s=d.querySelector('script[type="module"][data-atlas-bundle="1"]');
+            assert.equal(s?.getAttribute('src'),'app.mjs?v='+version);
+            assert.equal(d.documentElement.getAttribute('data-atlas-worker-gzip'),'1');
+            assert.equal(d.querySelectorAll('script[type="module"][data-atlas-bundle="1"]').length,1);
+            for(const f of files){
+             const expected=await readFile('styles/'+f),actual=await get(f,expected.length);
+             assert(actual.equals(expected),f+' hash mismatch expected '+hash(expected)+' got '+hash(actual));
+             rows.push({path:f,bytes:actual.length,sha256:hash(actual)});
+            }
+            // Replay fixture against the actual fetched shell + byte-verified app/assets.
+            await writeFile('styles/index.html',liveHtml);
+            await writeFile('live-review/asset-receipt.json',JSON.stringify({origin,commit:process.env.VERIFIED_SHA,version,htmlSha256:hash(liveHtml),attempt,rows},null,2)+'\n');
+            console.log(JSON.stringify({version,attempt,rows}));failure=null;break;
+           }catch(e){failure=e;console.warn('Readback attempt '+attempt+': '+String(e.message));if(attempt<6)await new Promise(r=>setTimeout(r,5000));}
+          }
+          if(failure)throw failure;
+          
+          READBACK
+          node --check scripts/readback-642-assets.mjs
+          node scripts/readback-642-assets.mjs 2>&1 | tee live-review/readback.log
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Replay original station continuity and inspector cases with the served shell
+        run: |
+          set -euo pipefail
+          node scripts/check-station-fallback-browser.mjs 2>&1 | tee live-review/stations.log
+      - name: Exercise acknowledged curated station publication in both real renderers
+        env:
+          MAP_BASE_URL: https://10671435.xyz/
+        run: |
+          set -euo pipefail
+          node scripts/check-curated-station-publisher-browser.mjs 2>&1 | tee live-review/curated-publisher.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-642-served-verification
+          path: |
+            live-review
+            browser-review
+          if-no-files-found: error
+          retention-days: 7
