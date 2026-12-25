@@ -1,0 +1,6327 @@
+{
+  "failure": {
+    "events": 3175,
+    "observed_tile_starts": 531,
+    "observed_tile_errors": [
+      {
+        "key": "6/32/22",
+        "timestamp": 1798167530360
+      }
+    ],
+    "rows": [
+      {
+        "i": 0,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          -0.1
+        ],
+        "completed": 6,
+        "returned_bytes": 5057741,
+        "latest_heartbeat": {
+          "renderCount": 24,
+          "sourceCount": 10,
+          "ms": 1159
+        }
+      },
+      {
+        "i": 1,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          0
+        ],
+        "completed": 6,
+        "returned_bytes": 5057741,
+        "latest_heartbeat": {
+          "renderCount": 24,
+          "sourceCount": 10,
+          "ms": 1159
+        }
+      },
+      {
+        "i": 2,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          3
+        ],
+        "completed": 8,
+        "returned_bytes": 6092841,
+        "latest_heartbeat": {
+          "renderCount": 24,
+          "sourceCount": 10,
+          "ms": 1159
+        }
+      },
+      {
+        "i": 3,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          4
+        ],
+        "completed": 12,
+        "returned_bytes": 7402856,
+        "latest_heartbeat": {
+          "renderCount": 77,
+          "sourceCount": 29,
+          "ms": 2160
+        }
+      },
+      {
+        "i": 4,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          5
+        ],
+        "completed": 16,
+        "returned_bytes": 8052014,
+        "latest_heartbeat": {
+          "renderCount": 77,
+          "sourceCount": 29,
+          "ms": 2160
+        }
+      },
+      {
+        "i": 5,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          6
+        ],
+        "completed": 20,
+        "returned_bytes": 8946935,
+        "latest_heartbeat": {
+          "renderCount": 77,
+          "sourceCount": 29,
+          "ms": 2160
+        }
+      },
+      {
+        "i": 6,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          7
+        ],
+        "completed": 21,
+        "returned_bytes": 9418804,
+        "latest_heartbeat": {
+          "renderCount": 77,
+          "sourceCount": 29,
+          "ms": 2160
+        }
+      },
+      {
+        "i": 7,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          -0.1
+        ],
+        "completed": 23,
+        "returned_bytes": 12627662,
+        "latest_heartbeat": {
+          "renderCount": 134,
+          "sourceCount": 52,
+          "ms": 3160
+        }
+      },
+      {
+        "i": 8,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          0
+        ],
+        "completed": 23,
+        "returned_bytes": 12627662,
+        "latest_heartbeat": {
+          "renderCount": 134,
+          "sourceCount": 52,
+          "ms": 3160
+        }
+      },
+      {
+        "i": 9,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          3
+        ],
+        "completed": 25,
+        "returned_bytes": 13662762,
+        "latest_heartbeat": {
+          "renderCount": 134,
+          "sourceCount": 52,
+          "ms": 3160
+        }
+      },
+      {
+        "i": 10,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          4
+        ],
+        "completed": 29,
+        "returned_bytes": 14831227,
+        "latest_heartbeat": {
+          "renderCount": 189,
+          "sourceCount": 70,
+          "ms": 4160
+        }
+      },
+      {
+        "i": 11,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          5
+        ],
+        "completed": 33,
+        "returned_bytes": 15873750,
+        "latest_heartbeat": {
+          "renderCount": 189,
+          "sourceCount": 70,
+          "ms": 4160
+        }
+      },
+      {
+        "i": 12,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          6
+        ],
+        "completed": 37,
+        "returned_bytes": 17103835,
+        "latest_heartbeat": {
+          "renderCount": 189,
+          "sourceCount": 70,
+          "ms": 4160
+        }
+      },
+      {
+        "i": 13,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          7
+        ],
+        "completed": 38,
+        "returned_bytes": 17411510,
+        "latest_heartbeat": {
+          "renderCount": 189,
+          "sourceCount": 70,
+          "ms": 4160
+        }
+      },
+      {
+        "i": 14,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          -0.1
+        ],
+        "completed": 40,
+        "returned_bytes": 20620368,
+        "latest_heartbeat": {
+          "renderCount": 243,
+          "sourceCount": 93,
+          "ms": 5162
+        }
+      },
+      {
+        "i": 15,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          0
+        ],
+        "completed": 40,
+        "returned_bytes": 20620368,
+        "latest_heartbeat": {
+          "renderCount": 243,
+          "sourceCount": 93,
+          "ms": 5162
+        }
+      },
+      {
+        "i": 16,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          3
+        ],
+        "completed": 44,
+        "returned_bytes": 21839690,
+        "latest_heartbeat": {
+          "renderCount": 243,
+          "sourceCount": 93,
+          "ms": 5162
+        }
+      },
+      {
+        "i": 17,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          4
+        ],
+        "completed": 48,
+        "returned_bytes": 22983590,
+        "latest_heartbeat": {
+          "renderCount": 298,
+          "sourceCount": 118,
+          "ms": 6162
+        }
+      },
+      {
+        "i": 18,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          5
+        ],
+        "completed": 50,
+        "returned_bytes": 23301908,
+        "latest_heartbeat": {
+          "renderCount": 298,
+          "sourceCount": 118,
+          "ms": 6162
+        }
+      },
+      {
+        "i": 19,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          6
+        ],
+        "completed": 54,
+        "returned_bytes": 25150791,
+        "latest_heartbeat": {
+          "renderCount": 298,
+          "sourceCount": 118,
+          "ms": 6162
+        }
+      },
+      {
+        "i": 20,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          7
+        ],
+        "completed": 58,
+        "returned_bytes": 26999674,
+        "latest_heartbeat": {
+          "renderCount": 298,
+          "sourceCount": 118,
+          "ms": 6162
+        }
+      },
+      {
+        "i": 21,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          -0.1
+        ],
+        "completed": 60,
+        "returned_bytes": 30208532,
+        "latest_heartbeat": {
+          "renderCount": 352,
+          "sourceCount": 136,
+          "ms": 7166
+        }
+      },
+      {
+        "i": 22,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          0
+        ],
+        "completed": 60,
+        "returned_bytes": 30208532,
+        "latest_heartbeat": {
+          "renderCount": 352,
+          "sourceCount": 136,
+          "ms": 7166
+        }
+      },
+      {
+        "i": 23,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          3
+        ],
+        "completed": 64,
+        "returned_bytes": 31427854,
+        "latest_heartbeat": {
+          "renderCount": 352,
+          "sourceCount": 136,
+          "ms": 7166
+        }
+      },
+      {
+        "i": 24,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          4
+        ],
+        "completed": 68,
+        "returned_bytes": 32571754,
+        "latest_heartbeat": {
+          "renderCount": 352,
+          "sourceCount": 136,
+          "ms": 7166
+        }
+      },
+      {
+        "i": 25,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          5
+        ],
+        "completed": 72,
+        "returned_bytes": 33403194,
+        "latest_heartbeat": {
+          "renderCount": 403,
+          "sourceCount": 154,
+          "ms": 8171
+        }
+      },
+      {
+        "i": 26,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          6
+        ],
+        "completed": 74,
+        "returned_bytes": 33882537,
+        "latest_heartbeat": {
+          "renderCount": 403,
+          "sourceCount": 154,
+          "ms": 8171
+        }
+      },
+      {
+        "i": 27,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          7
+        ],
+        "completed": 76,
+        "returned_bytes": 34361880,
+        "latest_heartbeat": {
+          "renderCount": 403,
+          "sourceCount": 154,
+          "ms": 8171
+        }
+      },
+      {
+        "i": 28,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          -0.1
+        ],
+        "completed": 78,
+        "returned_bytes": 37570738,
+        "latest_heartbeat": {
+          "renderCount": 463,
+          "sourceCount": 174,
+          "ms": 9174
+        }
+      },
+      {
+        "i": 29,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          0
+        ],
+        "completed": 78,
+        "returned_bytes": 37570738,
+        "latest_heartbeat": {
+          "renderCount": 463,
+          "sourceCount": 174,
+          "ms": 9174
+        }
+      },
+      {
+        "i": 30,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          3
+        ],
+        "completed": 82,
+        "returned_bytes": 38790060,
+        "latest_heartbeat": {
+          "renderCount": 463,
+          "sourceCount": 174,
+          "ms": 9174
+        }
+      },
+      {
+        "i": 31,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          4
+        ],
+        "completed": 84,
+        "returned_bytes": 39520297,
+        "latest_heartbeat": {
+          "renderCount": 463,
+          "sourceCount": 174,
+          "ms": 9174
+        }
+      },
+      {
+        "i": 32,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          5
+        ],
+        "completed": 88,
+        "returned_bytes": 39791014,
+        "latest_heartbeat": {
+          "renderCount": 518,
+          "sourceCount": 198,
+          "ms": 10180
+        }
+      },
+      {
+        "i": 33,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          6
+        ],
+        "completed": 90,
+        "returned_bytes": 40133999,
+        "latest_heartbeat": {
+          "renderCount": 518,
+          "sourceCount": 198,
+          "ms": 10180
+        }
+      },
+      {
+        "i": 34,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          7
+        ],
+        "completed": 91,
+        "returned_bytes": 40258162,
+        "latest_heartbeat": {
+          "renderCount": 518,
+          "sourceCount": 198,
+          "ms": 10180
+        }
+      },
+      {
+        "i": 35,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          -0.1
+        ],
+        "completed": 93,
+        "returned_bytes": 43467020,
+        "latest_heartbeat": {
+          "renderCount": 518,
+          "sourceCount": 198,
+          "ms": 10180
+        }
+      },
+      {
+        "i": 36,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          0
+        ],
+        "completed": 93,
+        "returned_bytes": 43467020,
+        "latest_heartbeat": {
+          "renderCount": 578,
+          "sourceCount": 208,
+          "ms": 11202
+        }
+      },
+      {
+        "i": 37,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          3
+        ],
+        "completed": 97,
+        "returned_bytes": 44745554,
+        "latest_heartbeat": {
+          "renderCount": 578,
+          "sourceCount": 208,
+          "ms": 11202
+        }
+      },
+      {
+        "i": 38,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          4
+        ],
+        "completed": 101,
+        "returned_bytes": 45283509,
+        "latest_heartbeat": {
+          "renderCount": 578,
+          "sourceCount": 208,
+          "ms": 11202
+        }
+      },
+      {
+        "i": 39,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          5
+        ],
+        "completed": 103,
+        "returned_bytes": 45547560,
+        "latest_heartbeat": {
+          "renderCount": 636,
+          "sourceCount": 232,
+          "ms": 12202
+        }
+      },
+      {
+        "i": 40,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          6
+        ],
+        "completed": 105,
+        "returned_bytes": 45836023,
+        "latest_heartbeat": {
+          "renderCount": 636,
+          "sourceCount": 232,
+          "ms": 12202
+        }
+      },
+      {
+        "i": 41,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          7
+        ],
+        "completed": 107,
+        "returned_bytes": 46124486,
+        "latest_heartbeat": {
+          "renderCount": 636,
+          "sourceCount": 232,
+          "ms": 12202
+        }
+      },
+      {
+        "i": 42,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          -0.1
+        ],
+        "completed": 109,
+        "returned_bytes": 49333344,
+        "latest_heartbeat": {
+          "renderCount": 636,
+          "sourceCount": 232,
+          "ms": 12202
+        }
+      },
+      {
+        "i": 43,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          0
+        ],
+        "completed": 109,
+        "returned_bytes": 49333344,
+        "latest_heartbeat": {
+          "renderCount": 636,
+          "sourceCount": 232,
+          "ms": 12202
+        }
+      },
+      {
+        "i": 44,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          3
+        ],
+        "completed": 111,
+        "returned_bytes": 53439539,
+        "latest_heartbeat": {
+          "renderCount": 692,
+          "sourceCount": 243,
+          "ms": 13207
+        }
+      },
+      {
+        "i": 45,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          4
+        ],
+        "completed": 115,
+        "returned_bytes": 54755655,
+        "latest_heartbeat": {
+          "renderCount": 692,
+          "sourceCount": 243,
+          "ms": 13207
+        }
+      },
+      {
+        "i": 46,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          5
+        ],
+        "completed": 119,
+        "returned_bytes": 55635571,
+        "latest_heartbeat": {
+          "renderCount": 744,
+          "sourceCount": 268,
+          "ms": 14210
+        }
+      },
+      {
+        "i": 47,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          6
+        ],
+        "completed": 123,
+        "returned_bytes": 56390948,
+        "latest_heartbeat": {
+          "renderCount": 744,
+          "sourceCount": 268,
+          "ms": 14210
+        }
+      },
+      {
+        "i": 48,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          7
+        ],
+        "completed": 125,
+        "returned_bytes": 56950339,
+        "latest_heartbeat": {
+          "renderCount": 744,
+          "sourceCount": 268,
+          "ms": 14210
+        }
+      },
+      {
+        "i": 49,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          -0.1
+        ],
+        "completed": 127,
+        "returned_bytes": 60159197,
+        "latest_heartbeat": {
+          "renderCount": 744,
+          "sourceCount": 268,
+          "ms": 14210
+        }
+      },
+      {
+        "i": 50,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          0
+        ],
+        "completed": 127,
+        "returned_bytes": 60159197,
+        "latest_heartbeat": {
+          "renderCount": 744,
+          "sourceCount": 268,
+          "ms": 14210
+        }
+      },
+      {
+        "i": 51,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          3
+        ],
+        "completed": 131,
+        "returned_bytes": 62008251,
+        "latest_heartbeat": {
+          "renderCount": 802,
+          "sourceCount": 284,
+          "ms": 15216
+        }
+      },
+      {
+        "i": 52,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          4
+        ],
+        "completed": 135,
+        "returned_bytes": 63935156,
+        "latest_heartbeat": {
+          "renderCount": 802,
+          "sourceCount": 284,
+          "ms": 15216
+        }
+      },
+      {
+        "i": 53,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          5
+        ],
+        "completed": 139,
+        "returned_bytes": 65210768,
+        "latest_heartbeat": {
+          "renderCount": 858,
+          "sourceCount": 317,
+          "ms": 16218
+        }
+      },
+      {
+        "i": 54,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          6
+        ],
+        "completed": 141,
+        "returned_bytes": 66167173,
+        "latest_heartbeat": {
+          "renderCount": 858,
+          "sourceCount": 317,
+          "ms": 16218
+        }
+      },
+      {
+        "i": 55,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          7
+        ],
+        "completed": 143,
+        "returned_bytes": 67123578,
+        "latest_heartbeat": {
+          "renderCount": 858,
+          "sourceCount": 317,
+          "ms": 16218
+        }
+      },
+      {
+        "i": 56,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          -0.1
+        ],
+        "completed": 145,
+        "returned_bytes": 70332436,
+        "latest_heartbeat": {
+          "renderCount": 858,
+          "sourceCount": 317,
+          "ms": 16218
+        }
+      },
+      {
+        "i": 57,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          0
+        ],
+        "completed": 145,
+        "returned_bytes": 70332436,
+        "latest_heartbeat": {
+          "renderCount": 858,
+          "sourceCount": 317,
+          "ms": 16218
+        }
+      },
+      {
+        "i": 58,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          3
+        ],
+        "completed": 149,
+        "returned_bytes": 72181490,
+        "latest_heartbeat": {
+          "renderCount": 913,
+          "sourceCount": 329,
+          "ms": 17223
+        }
+      },
+      {
+        "i": 59,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          4
+        ],
+        "completed": 151,
+        "returned_bytes": 73518116,
+        "latest_heartbeat": {
+          "renderCount": 913,
+          "sourceCount": 329,
+          "ms": 17223
+        }
+      },
+      {
+        "i": 60,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          5
+        ],
+        "completed": 155,
+        "returned_bytes": 75034749,
+        "latest_heartbeat": {
+          "renderCount": 968,
+          "sourceCount": 354,
+          "ms": 18226
+        }
+      },
+      {
+        "i": 61,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          6
+        ],
+        "completed": 159,
+        "returned_bytes": 76132887,
+        "latest_heartbeat": {
+          "renderCount": 968,
+          "sourceCount": 354,
+          "ms": 18226
+        }
+      },
+      {
+        "i": 62,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          7
+        ],
+        "completed": 161,
+        "returned_bytes": 77024300,
+        "latest_heartbeat": {
+          "renderCount": 968,
+          "sourceCount": 354,
+          "ms": 18226
+        }
+      },
+      {
+        "i": 63,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          -0.1
+        ],
+        "completed": 162,
+        "returned_bytes": 78628729,
+        "latest_heartbeat": {
+          "renderCount": 968,
+          "sourceCount": 354,
+          "ms": 18226
+        }
+      },
+      {
+        "i": 64,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          0
+        ],
+        "completed": 162,
+        "returned_bytes": 78628729,
+        "latest_heartbeat": {
+          "renderCount": 968,
+          "sourceCount": 354,
+          "ms": 18226
+        }
+      },
+      {
+        "i": 65,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          3
+        ],
+        "completed": 166,
+        "returned_bytes": 83530954,
+        "latest_heartbeat": {
+          "renderCount": 1022,
+          "sourceCount": 368,
+          "ms": 19233
+        }
+      },
+      {
+        "i": 66,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          4
+        ],
+        "completed": 170,
+        "returned_bytes": 89904496,
+        "latest_heartbeat": {
+          "renderCount": 1062,
+          "sourceCount": 387,
+          "ms": 20234
+        }
+      },
+      {
+        "i": 67,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          5
+        ],
+        "completed": 174,
+        "returned_bytes": 95604923,
+        "latest_heartbeat": {
+          "renderCount": 1062,
+          "sourceCount": 387,
+          "ms": 20234
+        }
+      },
+      {
+        "i": 68,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          6
+        ],
+        "completed": 178,
+        "returned_bytes": 101298857,
+        "latest_heartbeat": {
+          "renderCount": 1105,
+          "sourceCount": 407,
+          "ms": 21305
+        }
+      },
+      {
+        "i": 69,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          7
+        ],
+        "completed": 180,
+        "returned_bytes": 105474373,
+        "latest_heartbeat": {
+          "renderCount": 1105,
+          "sourceCount": 407,
+          "ms": 21305
+        }
+      },
+      {
+        "i": 70,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          -0.1
+        ],
+        "completed": 181,
+        "returned_bytes": 107078802,
+        "latest_heartbeat": {
+          "renderCount": 1105,
+          "sourceCount": 407,
+          "ms": 21305
+        }
+      },
+      {
+        "i": 71,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          0
+        ],
+        "completed": 181,
+        "returned_bytes": 107078802,
+        "latest_heartbeat": {
+          "renderCount": 1105,
+          "sourceCount": 407,
+          "ms": 21305
+        }
+      },
+      {
+        "i": 72,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          3
+        ],
+        "completed": 185,
+        "returned_bytes": 111981027,
+        "latest_heartbeat": {
+          "renderCount": 1151,
+          "sourceCount": 419,
+          "ms": 22306
+        }
+      },
+      {
+        "i": 73,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          4
+        ],
+        "completed": 187,
+        "returned_bytes": 117744790,
+        "latest_heartbeat": {
+          "renderCount": 1151,
+          "sourceCount": 419,
+          "ms": 22306
+        }
+      },
+      {
+        "i": 74,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          5
+        ],
+        "completed": 191,
+        "returned_bytes": 123445217,
+        "latest_heartbeat": {
+          "renderCount": 1186,
+          "sourceCount": 429,
+          "ms": 23313
+        }
+      },
+      {
+        "i": 75,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          6
+        ],
+        "completed": 192,
+        "returned_bytes": 126364605,
+        "latest_heartbeat": {
+          "renderCount": 1216,
+          "sourceCount": 440,
+          "ms": 38370
+        }
+      },
+      {
+        "i": 76,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          7
+        ],
+        "completed": 194,
+        "returned_bytes": 131963838,
+        "latest_heartbeat": {
+          "renderCount": 1216,
+          "sourceCount": 440,
+          "ms": 38370
+        }
+      },
+      {
+        "i": 77,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          -0.1
+        ],
+        "completed": 195,
+        "returned_bytes": 133568267,
+        "latest_heartbeat": {
+          "renderCount": 1226,
+          "sourceCount": 442,
+          "ms": 39384
+        }
+      },
+      {
+        "i": 78,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          0
+        ],
+        "completed": 195,
+        "returned_bytes": 133568267,
+        "latest_heartbeat": {
+          "renderCount": 1226,
+          "sourceCount": 442,
+          "ms": 39384
+        }
+      },
+      {
+        "i": 79,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          3
+        ],
+        "completed": 199,
+        "returned_bytes": 138470492,
+        "latest_heartbeat": {
+          "renderCount": 1226,
+          "sourceCount": 442,
+          "ms": 39384
+        }
+      },
+      {
+        "i": 80,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          4
+        ],
+        "completed": 203,
+        "returned_bytes": 144600071,
+        "latest_heartbeat": {
+          "renderCount": 1269,
+          "sourceCount": 456,
+          "ms": 40396
+        }
+      },
+      {
+        "i": 81,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          5
+        ],
+        "completed": 207,
+        "returned_bytes": 147313121,
+        "latest_heartbeat": {
+          "renderCount": 1269,
+          "sourceCount": 456,
+          "ms": 40396
+        }
+      },
+      {
+        "i": 82,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          6
+        ],
+        "completed": 211,
+        "returned_bytes": 148552069,
+        "latest_heartbeat": {
+          "renderCount": 1306,
+          "sourceCount": 477,
+          "ms": 41406
+        }
+      },
+      {
+        "i": 83,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          7
+        ],
+        "completed": 213,
+        "returned_bytes": 149333538,
+        "latest_heartbeat": {
+          "renderCount": 1306,
+          "sourceCount": 477,
+          "ms": 41406
+        }
+      },
+      {
+        "i": 84,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          -0.1
+        ],
+        "completed": 214,
+        "returned_bytes": 150937967,
+        "latest_heartbeat": {
+          "renderCount": 1306,
+          "sourceCount": 477,
+          "ms": 41406
+        }
+      },
+      {
+        "i": 85,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          0
+        ],
+        "completed": 214,
+        "returned_bytes": 150937967,
+        "latest_heartbeat": {
+          "renderCount": 1306,
+          "sourceCount": 477,
+          "ms": 41406
+        }
+      },
+      {
+        "i": 86,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          3
+        ],
+        "completed": 218,
+        "returned_bytes": 155840192,
+        "latest_heartbeat": {
+          "renderCount": 1358,
+          "sourceCount": 496,
+          "ms": 42406
+        }
+      },
+      {
+        "i": 87,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          4
+        ],
+        "completed": 220,
+        "returned_bytes": 161188067,
+        "latest_heartbeat": {
+          "renderCount": 1358,
+          "sourceCount": 496,
+          "ms": 42406
+        }
+      },
+      {
+        "i": 88,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          5
+        ],
+        "completed": 222,
+        "returned_bytes": 165208709,
+        "latest_heartbeat": {
+          "renderCount": 1394,
+          "sourceCount": 505,
+          "ms": 43410
+        }
+      },
+      {
+        "i": 89,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          6
+        ],
+        "completed": 224,
+        "returned_bytes": 168424140,
+        "latest_heartbeat": {
+          "renderCount": 1394,
+          "sourceCount": 505,
+          "ms": 43410
+        }
+      },
+      {
+        "i": 90,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          7
+        ],
+        "completed": 226,
+        "returned_bytes": 171639571,
+        "latest_heartbeat": {
+          "renderCount": 1394,
+          "sourceCount": 505,
+          "ms": 43410
+        }
+      },
+      {
+        "i": 91,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          -0.1
+        ],
+        "completed": 227,
+        "returned_bytes": 173244000,
+        "latest_heartbeat": {
+          "renderCount": 1425,
+          "sourceCount": 513,
+          "ms": 44500
+        }
+      },
+      {
+        "i": 92,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          0
+        ],
+        "completed": 227,
+        "returned_bytes": 173244000,
+        "latest_heartbeat": {
+          "renderCount": 1425,
+          "sourceCount": 513,
+          "ms": 44500
+        }
+      },
+      {
+        "i": 93,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          3
+        ],
+        "completed": 231,
+        "returned_bytes": 178146225,
+        "latest_heartbeat": {
+          "renderCount": 1425,
+          "sourceCount": 513,
+          "ms": 44500
+        }
+      },
+      {
+        "i": 94,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          4
+        ],
+        "completed": 233,
+        "returned_bytes": 183193749,
+        "latest_heartbeat": {
+          "renderCount": 1468,
+          "sourceCount": 528,
+          "ms": 45654
+        }
+      },
+      {
+        "i": 95,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          5
+        ],
+        "completed": 235,
+        "returned_bytes": 186700492,
+        "latest_heartbeat": {
+          "renderCount": 1468,
+          "sourceCount": 528,
+          "ms": 45654
+        }
+      },
+      {
+        "i": 96,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          6
+        ],
+        "completed": 239,
+        "returned_bytes": 194349548,
+        "latest_heartbeat": {
+          "renderCount": 1508,
+          "sourceCount": 542,
+          "ms": 46661
+        }
+      },
+      {
+        "i": 97,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          7
+        ],
+        "completed": 241,
+        "returned_bytes": 198135507,
+        "latest_heartbeat": {
+          "renderCount": 1508,
+          "sourceCount": 542,
+          "ms": 46661
+        }
+      },
+      {
+        "i": 98,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          -0.1
+        ],
+        "completed": 242,
+        "returned_bytes": 199739936,
+        "latest_heartbeat": {
+          "renderCount": 1508,
+          "sourceCount": 542,
+          "ms": 46661
+        }
+      },
+      {
+        "i": 99,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          0
+        ],
+        "completed": 242,
+        "returned_bytes": 199739936,
+        "latest_heartbeat": {
+          "renderCount": 1508,
+          "sourceCount": 542,
+          "ms": 46661
+        }
+      },
+      {
+        "i": 100,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          3
+        ],
+        "completed": 244,
+        "returned_bytes": 203876960,
+        "latest_heartbeat": {
+          "renderCount": 1543,
+          "sourceCount": 550,
+          "ms": 47684
+        }
+      },
+      {
+        "i": 101,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          4
+        ],
+        "completed": 248,
+        "returned_bytes": 210344401,
+        "latest_heartbeat": {
+          "renderCount": 1580,
+          "sourceCount": 561,
+          "ms": 48770
+        }
+      },
+      {
+        "i": 102,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          5
+        ],
+        "completed": 250,
+        "returned_bytes": 212363484,
+        "latest_heartbeat": {
+          "renderCount": 1580,
+          "sourceCount": 561,
+          "ms": 48770
+        }
+      },
+      {
+        "i": 103,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          6
+        ],
+        "completed": 254,
+        "returned_bytes": 215063030,
+        "latest_heartbeat": {
+          "renderCount": 1580,
+          "sourceCount": 561,
+          "ms": 48770
+        }
+      },
+      {
+        "i": 104,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          7
+        ],
+        "completed": 256,
+        "returned_bytes": 217250739,
+        "latest_heartbeat": {
+          "renderCount": 1624,
+          "sourceCount": 577,
+          "ms": 49770
+        }
+      },
+      {
+        "i": 105,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          -0.1
+        ],
+        "completed": 257,
+        "returned_bytes": 218855168,
+        "latest_heartbeat": {
+          "renderCount": 1624,
+          "sourceCount": 577,
+          "ms": 49770
+        }
+      },
+      {
+        "i": 106,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          0
+        ],
+        "completed": 257,
+        "returned_bytes": 218855168,
+        "latest_heartbeat": {
+          "renderCount": 1624,
+          "sourceCount": 577,
+          "ms": 49770
+        }
+      },
+      {
+        "i": 107,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          3
+        ],
+        "completed": 261,
+        "returned_bytes": 223757393,
+        "latest_heartbeat": {
+          "renderCount": 1671,
+          "sourceCount": 590,
+          "ms": 50781
+        }
+      },
+      {
+        "i": 108,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          4
+        ],
+        "completed": 263,
+        "returned_bytes": 228804917,
+        "latest_heartbeat": {
+          "renderCount": 1671,
+          "sourceCount": 590,
+          "ms": 50781
+        }
+      },
+      {
+        "i": 109,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          5
+        ],
+        "completed": 267,
+        "returned_bytes": 236332302,
+        "latest_heartbeat": {
+          "renderCount": 1715,
+          "sourceCount": 603,
+          "ms": 51783
+        }
+      },
+      {
+        "i": 110,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          6
+        ],
+        "completed": 269,
+        "returned_bytes": 240118261,
+        "latest_heartbeat": {
+          "renderCount": 1715,
+          "sourceCount": 603,
+          "ms": 51783
+        }
+      },
+      {
+        "i": 111,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          7
+        ],
+        "completed": 270,
+        "returned_bytes": 243355012,
+        "latest_heartbeat": {
+          "renderCount": 1715,
+          "sourceCount": 603,
+          "ms": 51783
+        }
+      },
+      {
+        "i": 112,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          -0.1
+        ],
+        "completed": 271,
+        "returned_bytes": 244959441,
+        "latest_heartbeat": {
+          "renderCount": 1740,
+          "sourceCount": 611,
+          "ms": 52788
+        }
+      },
+      {
+        "i": 113,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          0
+        ],
+        "completed": 271,
+        "returned_bytes": 244959441,
+        "latest_heartbeat": {
+          "renderCount": 1740,
+          "sourceCount": 611,
+          "ms": 52788
+        }
+      },
+      {
+        "i": 114,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          3
+        ],
+        "completed": 273,
+        "returned_bytes": 245075585,
+        "latest_heartbeat": {
+          "renderCount": 1740,
+          "sourceCount": 611,
+          "ms": 52788
+        }
+      },
+      {
+        "i": 115,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          4
+        ],
+        "completed": 277,
+        "returned_bytes": 245207735,
+        "latest_heartbeat": {
+          "renderCount": 1794,
+          "sourceCount": 628,
+          "ms": 53790
+        }
+      },
+      {
+        "i": 116,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          5
+        ],
+        "completed": 281,
+        "returned_bytes": 245386945,
+        "latest_heartbeat": {
+          "renderCount": 1794,
+          "sourceCount": 628,
+          "ms": 53790
+        }
+      },
+      {
+        "i": 117,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          6
+        ],
+        "completed": 285,
+        "returned_bytes": 245556463,
+        "latest_heartbeat": {
+          "renderCount": 1794,
+          "sourceCount": 628,
+          "ms": 53790
+        }
+      },
+      {
+        "i": 118,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          7
+        ],
+        "completed": 286,
+        "returned_bytes": 245697418,
+        "latest_heartbeat": {
+          "renderCount": 1794,
+          "sourceCount": 628,
+          "ms": 53790
+        }
+      },
+      {
+        "i": 119,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          -0.1
+        ],
+        "completed": 288,
+        "returned_bytes": 248906276,
+        "latest_heartbeat": {
+          "renderCount": 1854,
+          "sourceCount": 653,
+          "ms": 54794
+        }
+      },
+      {
+        "i": 120,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          0
+        ],
+        "completed": 288,
+        "returned_bytes": 248906276,
+        "latest_heartbeat": {
+          "renderCount": 1854,
+          "sourceCount": 653,
+          "ms": 54794
+        }
+      },
+      {
+        "i": 121,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          3
+        ],
+        "completed": 292,
+        "returned_bytes": 249134967,
+        "latest_heartbeat": {
+          "renderCount": 1854,
+          "sourceCount": 653,
+          "ms": 54794
+        }
+      },
+      {
+        "i": 122,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          4
+        ],
+        "completed": 296,
+        "returned_bytes": 249360353,
+        "latest_heartbeat": {
+          "renderCount": 1854,
+          "sourceCount": 653,
+          "ms": 54794
+        }
+      },
+      {
+        "i": 123,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          5
+        ],
+        "completed": 298,
+        "returned_bytes": 249582962,
+        "latest_heartbeat": {
+          "renderCount": 1912,
+          "sourceCount": 673,
+          "ms": 55799
+        }
+      },
+      {
+        "i": 124,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          6
+        ],
+        "completed": 302,
+        "returned_bytes": 250167971,
+        "latest_heartbeat": {
+          "renderCount": 1912,
+          "sourceCount": 673,
+          "ms": 55799
+        }
+      },
+      {
+        "i": 125,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          7
+        ],
+        "completed": 304,
+        "returned_bytes": 250540370,
+        "latest_heartbeat": {
+          "renderCount": 1912,
+          "sourceCount": 673,
+          "ms": 55799
+        }
+      },
+      {
+        "i": 126,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          -0.1
+        ],
+        "completed": 306,
+        "returned_bytes": 253749228,
+        "latest_heartbeat": {
+          "renderCount": 1973,
+          "sourceCount": 693,
+          "ms": 56802
+        }
+      },
+      {
+        "i": 127,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          0
+        ],
+        "completed": 306,
+        "returned_bytes": 253749228,
+        "latest_heartbeat": {
+          "renderCount": 1973,
+          "sourceCount": 693,
+          "ms": 56802
+        }
+      },
+      {
+        "i": 128,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          3
+        ],
+        "completed": 308,
+        "returned_bytes": 253887651,
+        "latest_heartbeat": {
+          "renderCount": 1973,
+          "sourceCount": 693,
+          "ms": 56802
+        }
+      },
+      {
+        "i": 129,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          4
+        ],
+        "completed": 312,
+        "returned_bytes": 254056312,
+        "latest_heartbeat": {
+          "renderCount": 1973,
+          "sourceCount": 693,
+          "ms": 56802
+        }
+      },
+      {
+        "i": 130,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          5
+        ],
+        "completed": 316,
+        "returned_bytes": 254137183,
+        "latest_heartbeat": {
+          "renderCount": 2032,
+          "sourceCount": 720,
+          "ms": 57807
+        }
+      },
+      {
+        "i": 131,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          6
+        ],
+        "completed": 320,
+        "returned_bytes": 254579193,
+        "latest_heartbeat": {
+          "renderCount": 2032,
+          "sourceCount": 720,
+          "ms": 57807
+        }
+      },
+      {
+        "i": 132,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          7
+        ],
+        "completed": 321,
+        "returned_bytes": 254749048,
+        "latest_heartbeat": {
+          "renderCount": 2032,
+          "sourceCount": 720,
+          "ms": 57807
+        }
+      },
+      {
+        "i": 133,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          -0.1
+        ],
+        "completed": 323,
+        "returned_bytes": 257957906,
+        "latest_heartbeat": {
+          "renderCount": 2032,
+          "sourceCount": 720,
+          "ms": 57807
+        }
+      },
+      {
+        "i": 134,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          0
+        ],
+        "completed": 323,
+        "returned_bytes": 257957906,
+        "latest_heartbeat": {
+          "renderCount": 2032,
+          "sourceCount": 720,
+          "ms": 57807
+        }
+      },
+      {
+        "i": 135,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          3
+        ],
+        "completed": 327,
+        "returned_bytes": 258186597,
+        "latest_heartbeat": {
+          "renderCount": 2089,
+          "sourceCount": 737,
+          "ms": 58811
+        }
+      },
+      {
+        "i": 136,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          4
+        ],
+        "completed": 329,
+        "returned_bytes": 258225760,
+        "latest_heartbeat": {
+          "renderCount": 2089,
+          "sourceCount": 737,
+          "ms": 58811
+        }
+      },
+      {
+        "i": 137,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          5
+        ],
+        "completed": 333,
+        "returned_bytes": 258270530,
+        "latest_heartbeat": {
+          "renderCount": 2089,
+          "sourceCount": 737,
+          "ms": 58811
+        }
+      },
+      {
+        "i": 138,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          6
+        ],
+        "completed": 335,
+        "returned_bytes": 258283706,
+        "latest_heartbeat": {
+          "renderCount": 2149,
+          "sourceCount": 761,
+          "ms": 59814
+        }
+      },
+      {
+        "i": 139,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          7
+        ],
+        "completed": 336,
+        "returned_bytes": 258292102,
+        "latest_heartbeat": {
+          "renderCount": 2149,
+          "sourceCount": 761,
+          "ms": 59814
+        }
+      },
+      {
+        "i": 140,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          -0.1
+        ],
+        "completed": 337,
+        "returned_bytes": 259896531,
+        "latest_heartbeat": {
+          "renderCount": 2149,
+          "sourceCount": 761,
+          "ms": 59814
+        }
+      },
+      {
+        "i": 141,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          0
+        ],
+        "completed": 337,
+        "returned_bytes": 259896531,
+        "latest_heartbeat": {
+          "renderCount": 2204,
+          "sourceCount": 763,
+          "ms": 60857
+        }
+      },
+      {
+        "i": 142,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          3
+        ],
+        "completed": 343,
+        "returned_bytes": 261360049,
+        "latest_heartbeat": {
+          "renderCount": 2204,
+          "sourceCount": 763,
+          "ms": 60857
+        }
+      },
+      {
+        "i": 143,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          4
+        ],
+        "completed": 347,
+        "returned_bytes": 262670064,
+        "latest_heartbeat": {
+          "renderCount": 2204,
+          "sourceCount": 763,
+          "ms": 60857
+        }
+      },
+      {
+        "i": 144,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          5
+        ],
+        "completed": 351,
+        "returned_bytes": 263319222,
+        "latest_heartbeat": {
+          "renderCount": 2253,
+          "sourceCount": 790,
+          "ms": 61858
+        }
+      },
+      {
+        "i": 145,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          6
+        ],
+        "completed": 355,
+        "returned_bytes": 264214143,
+        "latest_heartbeat": {
+          "renderCount": 2253,
+          "sourceCount": 790,
+          "ms": 61858
+        }
+      },
+      {
+        "i": 146,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          7
+        ],
+        "completed": 356,
+        "returned_bytes": 264686012,
+        "latest_heartbeat": {
+          "renderCount": 2253,
+          "sourceCount": 790,
+          "ms": 61858
+        }
+      },
+      {
+        "i": 147,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          -0.1
+        ],
+        "completed": 357,
+        "returned_bytes": 266290441,
+        "latest_heartbeat": {
+          "renderCount": 2309,
+          "sourceCount": 811,
+          "ms": 62862
+        }
+      },
+      {
+        "i": 148,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          0
+        ],
+        "completed": 357,
+        "returned_bytes": 266290441,
+        "latest_heartbeat": {
+          "renderCount": 2309,
+          "sourceCount": 811,
+          "ms": 62862
+        }
+      },
+      {
+        "i": 149,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          3
+        ],
+        "completed": 362,
+        "returned_bytes": 267742972,
+        "latest_heartbeat": {
+          "renderCount": 2358,
+          "sourceCount": 816,
+          "ms": 63867
+        }
+      },
+      {
+        "i": 150,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          4
+        ],
+        "completed": 366,
+        "returned_bytes": 268911437,
+        "latest_heartbeat": {
+          "renderCount": 2358,
+          "sourceCount": 816,
+          "ms": 63867
+        }
+      },
+      {
+        "i": 151,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          5
+        ],
+        "completed": 370,
+        "returned_bytes": 269953960,
+        "latest_heartbeat": {
+          "renderCount": 2416,
+          "sourceCount": 841,
+          "ms": 64875
+        }
+      },
+      {
+        "i": 152,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          6
+        ],
+        "completed": 374,
+        "returned_bytes": 271184045,
+        "latest_heartbeat": {
+          "renderCount": 2416,
+          "sourceCount": 841,
+          "ms": 64875
+        }
+      },
+      {
+        "i": 153,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          7
+        ],
+        "completed": 375,
+        "returned_bytes": 271491720,
+        "latest_heartbeat": {
+          "renderCount": 2416,
+          "sourceCount": 841,
+          "ms": 64875
+        }
+      },
+      {
+        "i": 154,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          -0.1
+        ],
+        "completed": 376,
+        "returned_bytes": 273096149,
+        "latest_heartbeat": {
+          "renderCount": 2476,
+          "sourceCount": 856,
+          "ms": 65883
+        }
+      },
+      {
+        "i": 155,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          0
+        ],
+        "completed": 376,
+        "returned_bytes": 273096149,
+        "latest_heartbeat": {
+          "renderCount": 2476,
+          "sourceCount": 856,
+          "ms": 65883
+        }
+      },
+      {
+        "i": 156,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          3
+        ],
+        "completed": 382,
+        "returned_bytes": 274559667,
+        "latest_heartbeat": {
+          "renderCount": 2476,
+          "sourceCount": 856,
+          "ms": 65883
+        }
+      },
+      {
+        "i": 157,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          4
+        ],
+        "completed": 387,
+        "returned_bytes": 275706308,
+        "latest_heartbeat": {
+          "renderCount": 2528,
+          "sourceCount": 876,
+          "ms": 66893
+        }
+      },
+      {
+        "i": 158,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          5
+        ],
+        "completed": 389,
+        "returned_bytes": 276024626,
+        "latest_heartbeat": {
+          "renderCount": 2528,
+          "sourceCount": 876,
+          "ms": 66893
+        }
+      },
+      {
+        "i": 159,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          6
+        ],
+        "completed": 393,
+        "returned_bytes": 277873509,
+        "latest_heartbeat": {
+          "renderCount": 2585,
+          "sourceCount": 898,
+          "ms": 67894
+        }
+      },
+      {
+        "i": 160,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          7
+        ],
+        "completed": 395,
+        "returned_bytes": 279372875,
+        "latest_heartbeat": {
+          "renderCount": 2585,
+          "sourceCount": 898,
+          "ms": 67894
+        }
+      },
+      {
+        "i": 161,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          -0.1
+        ],
+        "completed": 396,
+        "returned_bytes": 280977304,
+        "latest_heartbeat": {
+          "renderCount": 2643,
+          "sourceCount": 902,
+          "ms": 68906
+        }
+      },
+      {
+        "i": 162,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          0
+        ],
+        "completed": 396,
+        "returned_bytes": 280977304,
+        "latest_heartbeat": {
+          "renderCount": 2643,
+          "sourceCount": 902,
+          "ms": 68906
+        }
+      },
+      {
+        "i": 163,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          3
+        ],
+        "completed": 402,
+        "returned_bytes": 282440822,
+        "latest_heartbeat": {
+          "renderCount": 2643,
+          "sourceCount": 902,
+          "ms": 68906
+        }
+      },
+      {
+        "i": 164,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          4
+        ],
+        "completed": 406,
+        "returned_bytes": 283584722,
+        "latest_heartbeat": {
+          "renderCount": 2643,
+          "sourceCount": 902,
+          "ms": 68906
+        }
+      },
+      {
+        "i": 165,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          5
+        ],
+        "completed": 408,
+        "returned_bytes": 284219031,
+        "latest_heartbeat": {
+          "renderCount": 2691,
+          "sourceCount": 925,
+          "ms": 69910
+        }
+      },
+      {
+        "i": 166,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          6
+        ],
+        "completed": 410,
+        "returned_bytes": 284698374,
+        "latest_heartbeat": {
+          "renderCount": 2691,
+          "sourceCount": 925,
+          "ms": 69910
+        }
+      },
+      {
+        "i": 167,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          7
+        ],
+        "completed": 411,
+        "returned_bytes": 285024019,
+        "latest_heartbeat": {
+          "renderCount": 2691,
+          "sourceCount": 925,
+          "ms": 69910
+        }
+      },
+      {
+        "i": 168,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          -0.1
+        ],
+        "completed": 412,
+        "returned_bytes": 286628448,
+        "latest_heartbeat": {
+          "renderCount": 2742,
+          "sourceCount": 933,
+          "ms": 70923
+        }
+      },
+      {
+        "i": 169,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          0
+        ],
+        "completed": 412,
+        "returned_bytes": 286628448,
+        "latest_heartbeat": {
+          "renderCount": 2742,
+          "sourceCount": 933,
+          "ms": 70923
+        }
+      },
+      {
+        "i": 170,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          3
+        ],
+        "completed": 419,
+        "returned_bytes": 288296967,
+        "latest_heartbeat": {
+          "renderCount": 2793,
+          "sourceCount": 944,
+          "ms": 71935
+        }
+      },
+      {
+        "i": 171,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          4
+        ],
+        "completed": 423,
+        "returned_bytes": 289465432,
+        "latest_heartbeat": {
+          "renderCount": 2793,
+          "sourceCount": 944,
+          "ms": 71935
+        }
+      },
+      {
+        "i": 172,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          5
+        ],
+        "completed": 427,
+        "returned_bytes": 289736149,
+        "latest_heartbeat": {
+          "renderCount": 2844,
+          "sourceCount": 967,
+          "ms": 72965
+        }
+      },
+      {
+        "i": 173,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          6
+        ],
+        "completed": 429,
+        "returned_bytes": 290079134,
+        "latest_heartbeat": {
+          "renderCount": 2844,
+          "sourceCount": 967,
+          "ms": 72965
+        }
+      },
+      {
+        "i": 174,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          7
+        ],
+        "completed": 430,
+        "returned_bytes": 290203297,
+        "latest_heartbeat": {
+          "renderCount": 2844,
+          "sourceCount": 967,
+          "ms": 72965
+        }
+      },
+      {
+        "i": 175,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          -0.1
+        ],
+        "completed": 431,
+        "returned_bytes": 291807726,
+        "latest_heartbeat": {
+          "renderCount": 2903,
+          "sourceCount": 977,
+          "ms": 73966
+        }
+      },
+      {
+        "i": 176,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          0
+        ],
+        "completed": 431,
+        "returned_bytes": 291807726,
+        "latest_heartbeat": {
+          "renderCount": 2903,
+          "sourceCount": 977,
+          "ms": 73966
+        }
+      },
+      {
+        "i": 177,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          3
+        ],
+        "completed": 440,
+        "returned_bytes": 297756412,
+        "latest_heartbeat": {
+          "renderCount": 2954,
+          "sourceCount": 995,
+          "ms": 75124
+        }
+      },
+      {
+        "i": 178,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          4
+        ],
+        "completed": 444,
+        "returned_bytes": 298294367,
+        "latest_heartbeat": {
+          "renderCount": 2954,
+          "sourceCount": 995,
+          "ms": 75124
+        }
+      },
+      {
+        "i": 179,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          5
+        ],
+        "completed": 446,
+        "returned_bytes": 298558418,
+        "latest_heartbeat": {
+          "renderCount": 2996,
+          "sourceCount": 1012,
+          "ms": 76126
+        }
+      },
+      {
+        "i": 180,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          6
+        ],
+        "completed": 450,
+        "returned_bytes": 299065978,
+        "latest_heartbeat": {
+          "renderCount": 2996,
+          "sourceCount": 1012,
+          "ms": 76126
+        }
+      },
+      {
+        "i": 181,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          7
+        ],
+        "completed": 452,
+        "returned_bytes": 299354441,
+        "latest_heartbeat": {
+          "renderCount": 2996,
+          "sourceCount": 1012,
+          "ms": 76126
+        }
+      },
+      {
+        "i": 182,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          -0.1
+        ],
+        "completed": 453,
+        "returned_bytes": 300958870,
+        "latest_heartbeat": {
+          "renderCount": 3053,
+          "sourceCount": 1025,
+          "ms": 77143
+        }
+      },
+      {
+        "i": 183,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          0
+        ],
+        "completed": 453,
+        "returned_bytes": 300958870,
+        "latest_heartbeat": {
+          "renderCount": 3053,
+          "sourceCount": 1025,
+          "ms": 77143
+        }
+      },
+      {
+        "i": 184,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          3
+        ],
+        "completed": 459,
+        "returned_bytes": 305710367,
+        "latest_heartbeat": {
+          "renderCount": 3100,
+          "sourceCount": 1035,
+          "ms": 78153
+        }
+      },
+      {
+        "i": 185,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          4
+        ],
+        "completed": 463,
+        "returned_bytes": 307026483,
+        "latest_heartbeat": {
+          "renderCount": 3100,
+          "sourceCount": 1035,
+          "ms": 78153
+        }
+      },
+      {
+        "i": 186,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          5
+        ],
+        "completed": 467,
+        "returned_bytes": 307906399,
+        "latest_heartbeat": {
+          "renderCount": 3136,
+          "sourceCount": 1058,
+          "ms": 79156
+        }
+      },
+      {
+        "i": 187,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          6
+        ],
+        "completed": 471,
+        "returned_bytes": 308661776,
+        "latest_heartbeat": {
+          "renderCount": 3136,
+          "sourceCount": 1058,
+          "ms": 79156
+        }
+      },
+      {
+        "i": 188,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          7
+        ],
+        "completed": 473,
+        "returned_bytes": 309221167,
+        "latest_heartbeat": {
+          "renderCount": 3136,
+          "sourceCount": 1058,
+          "ms": 79156
+        }
+      },
+      {
+        "i": 189,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          -0.1
+        ],
+        "completed": 474,
+        "returned_bytes": 310825596,
+        "latest_heartbeat": {
+          "renderCount": 3189,
+          "sourceCount": 1072,
+          "ms": 80159
+        }
+      },
+      {
+        "i": 190,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          0
+        ],
+        "completed": 474,
+        "returned_bytes": 310825596,
+        "latest_heartbeat": {
+          "renderCount": 3189,
+          "sourceCount": 1072,
+          "ms": 80159
+        }
+      },
+      {
+        "i": 191,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          3
+        ],
+        "completed": 480,
+        "returned_bytes": 313315590,
+        "latest_heartbeat": {
+          "renderCount": 3245,
+          "sourceCount": 1077,
+          "ms": 81165
+        }
+      },
+      {
+        "i": 192,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          4
+        ],
+        "completed": 484,
+        "returned_bytes": 315242495,
+        "latest_heartbeat": {
+          "renderCount": 3245,
+          "sourceCount": 1077,
+          "ms": 81165
+        }
+      },
+      {
+        "i": 193,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          5
+        ],
+        "completed": 488,
+        "returned_bytes": 316518107,
+        "latest_heartbeat": {
+          "renderCount": 3291,
+          "sourceCount": 1106,
+          "ms": 82169
+        }
+      },
+      {
+        "i": 194,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          6
+        ],
+        "completed": 490,
+        "returned_bytes": 317474512,
+        "latest_heartbeat": {
+          "renderCount": 3291,
+          "sourceCount": 1106,
+          "ms": 82169
+        }
+      },
+      {
+        "i": 195,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          7
+        ],
+        "completed": 491,
+        "returned_bytes": 318021019,
+        "latest_heartbeat": {
+          "renderCount": 3291,
+          "sourceCount": 1106,
+          "ms": 82169
+        }
+      },
+      {
+        "i": 196,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          -0.1
+        ],
+        "completed": 492,
+        "returned_bytes": 319625448,
+        "latest_heartbeat": {
+          "renderCount": 3341,
+          "sourceCount": 1119,
+          "ms": 83180
+        }
+      },
+      {
+        "i": 197,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          0
+        ],
+        "completed": 492,
+        "returned_bytes": 319625448,
+        "latest_heartbeat": {
+          "renderCount": 3341,
+          "sourceCount": 1119,
+          "ms": 83180
+        }
+      },
+      {
+        "i": 198,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          3
+        ],
+        "completed": 497,
+        "returned_bytes": 322104455,
+        "latest_heartbeat": {
+          "renderCount": 3386,
+          "sourceCount": 1130,
+          "ms": 84182
+        }
+      },
+      {
+        "i": 199,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          4
+        ],
+        "completed": 501,
+        "returned_bytes": 323705605,
+        "latest_heartbeat": {
+          "renderCount": 3386,
+          "sourceCount": 1130,
+          "ms": 84182
+        }
+      },
+      {
+        "i": 200,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          5
+        ],
+        "completed": 505,
+        "returned_bytes": 325222238,
+        "latest_heartbeat": {
+          "renderCount": 3433,
+          "sourceCount": 1151,
+          "ms": 85196
+        }
+      },
+      {
+        "i": 201,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          6
+        ],
+        "completed": 509,
+        "returned_bytes": 326320376,
+        "latest_heartbeat": {
+          "renderCount": 3433,
+          "sourceCount": 1151,
+          "ms": 85196
+        }
+      },
+      {
+        "i": 202,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          7
+        ],
+        "completed": 511,
+        "returned_bytes": 327211789,
+        "latest_heartbeat": {
+          "renderCount": 3433,
+          "sourceCount": 1151,
+          "ms": 85196
+        }
+      },
+      {
+        "i": 203,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          -0.1
+        ],
+        "completed": 512,
+        "returned_bytes": 328816218,
+        "latest_heartbeat": {
+          "renderCount": 3490,
+          "sourceCount": 1166,
+          "ms": 86198
+        }
+      },
+      {
+        "i": 204,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          0
+        ],
+        "completed": 512,
+        "returned_bytes": 328816218,
+        "latest_heartbeat": {
+          "renderCount": 3490,
+          "sourceCount": 1166,
+          "ms": 86198
+        }
+      },
+      {
+        "i": 205,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          3
+        ],
+        "completed": 516,
+        "returned_bytes": 333718443,
+        "latest_heartbeat": {
+          "renderCount": 3490,
+          "sourceCount": 1166,
+          "ms": 86198
+        }
+      },
+      {
+        "i": 206,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          4
+        ],
+        "completed": 520,
+        "returned_bytes": 340091985,
+        "latest_heartbeat": {
+          "renderCount": 3534,
+          "sourceCount": 1175,
+          "ms": 87203
+        }
+      },
+      {
+        "i": 207,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          5
+        ],
+        "completed": 524,
+        "returned_bytes": 345792412,
+        "latest_heartbeat": {
+          "renderCount": 3564,
+          "sourceCount": 1187,
+          "ms": 88213
+        }
+      },
+      {
+        "i": 208,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          6
+        ],
+        "completed": 528,
+        "returned_bytes": 351486346,
+        "latest_heartbeat": {
+          "renderCount": 3597,
+          "sourceCount": 1205,
+          "ms": 89282
+        }
+      },
+      {
+        "i": 209,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          7
+        ],
+        "completed": 530,
+        "returned_bytes": 355661862,
+        "latest_heartbeat": {
+          "renderCount": 3597,
+          "sourceCount": 1205,
+          "ms": 89282
+        }
+      }
+    ]
+  },
+  "healthy": {
+    "events": 3487,
+    "observed_tile_starts": 582,
+    "observed_tile_errors": [],
+    "rows": [
+      {
+        "i": 0,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          -0.1
+        ],
+        "completed": 6,
+        "returned_bytes": 5057741,
+        "latest_heartbeat": {
+          "renderCount": 33,
+          "sourceCount": 11,
+          "ms": 1142
+        }
+      },
+      {
+        "i": 1,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          0
+        ],
+        "completed": 6,
+        "returned_bytes": 5057741,
+        "latest_heartbeat": {
+          "renderCount": 33,
+          "sourceCount": 11,
+          "ms": 1142
+        }
+      },
+      {
+        "i": 2,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          3
+        ],
+        "completed": 8,
+        "returned_bytes": 6092841,
+        "latest_heartbeat": {
+          "renderCount": 33,
+          "sourceCount": 11,
+          "ms": 1142
+        }
+      },
+      {
+        "i": 3,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          4
+        ],
+        "completed": 12,
+        "returned_bytes": 7402856,
+        "latest_heartbeat": {
+          "renderCount": 86,
+          "sourceCount": 29,
+          "ms": 2142
+        }
+      },
+      {
+        "i": 4,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          5
+        ],
+        "completed": 16,
+        "returned_bytes": 8052014,
+        "latest_heartbeat": {
+          "renderCount": 86,
+          "sourceCount": 29,
+          "ms": 2142
+        }
+      },
+      {
+        "i": 5,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          6
+        ],
+        "completed": 20,
+        "returned_bytes": 8946935,
+        "latest_heartbeat": {
+          "renderCount": 86,
+          "sourceCount": 29,
+          "ms": 2142
+        }
+      },
+      {
+        "i": 6,
+        "case": [
+          "mercator",
+          "China\u2013Beijing",
+          7
+        ],
+        "completed": 21,
+        "returned_bytes": 9418804,
+        "latest_heartbeat": {
+          "renderCount": 86,
+          "sourceCount": 29,
+          "ms": 2142
+        }
+      },
+      {
+        "i": 7,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          -0.1
+        ],
+        "completed": 23,
+        "returned_bytes": 12627662,
+        "latest_heartbeat": {
+          "renderCount": 146,
+          "sourceCount": 56,
+          "ms": 3142
+        }
+      },
+      {
+        "i": 8,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          0
+        ],
+        "completed": 23,
+        "returned_bytes": 12627662,
+        "latest_heartbeat": {
+          "renderCount": 146,
+          "sourceCount": 56,
+          "ms": 3142
+        }
+      },
+      {
+        "i": 9,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          3
+        ],
+        "completed": 25,
+        "returned_bytes": 13662762,
+        "latest_heartbeat": {
+          "renderCount": 146,
+          "sourceCount": 56,
+          "ms": 3142
+        }
+      },
+      {
+        "i": 10,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          4
+        ],
+        "completed": 29,
+        "returned_bytes": 14831227,
+        "latest_heartbeat": {
+          "renderCount": 146,
+          "sourceCount": 56,
+          "ms": 3142
+        }
+      },
+      {
+        "i": 11,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          5
+        ],
+        "completed": 33,
+        "returned_bytes": 15873750,
+        "latest_heartbeat": {
+          "renderCount": 201,
+          "sourceCount": 75,
+          "ms": 4142
+        }
+      },
+      {
+        "i": 12,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          6
+        ],
+        "completed": 37,
+        "returned_bytes": 17103835,
+        "latest_heartbeat": {
+          "renderCount": 201,
+          "sourceCount": 75,
+          "ms": 4142
+        }
+      },
+      {
+        "i": 13,
+        "case": [
+          "mercator",
+          "China\u2013Wuhan",
+          7
+        ],
+        "completed": 38,
+        "returned_bytes": 17411510,
+        "latest_heartbeat": {
+          "renderCount": 201,
+          "sourceCount": 75,
+          "ms": 4142
+        }
+      },
+      {
+        "i": 14,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          -0.1
+        ],
+        "completed": 40,
+        "returned_bytes": 20620368,
+        "latest_heartbeat": {
+          "renderCount": 262,
+          "sourceCount": 97,
+          "ms": 5159
+        }
+      },
+      {
+        "i": 15,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          0
+        ],
+        "completed": 40,
+        "returned_bytes": 20620368,
+        "latest_heartbeat": {
+          "renderCount": 262,
+          "sourceCount": 97,
+          "ms": 5159
+        }
+      },
+      {
+        "i": 16,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          3
+        ],
+        "completed": 44,
+        "returned_bytes": 21839690,
+        "latest_heartbeat": {
+          "renderCount": 262,
+          "sourceCount": 97,
+          "ms": 5159
+        }
+      },
+      {
+        "i": 17,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          4
+        ],
+        "completed": 48,
+        "returned_bytes": 22983590,
+        "latest_heartbeat": {
+          "renderCount": 262,
+          "sourceCount": 97,
+          "ms": 5159
+        }
+      },
+      {
+        "i": 18,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          5
+        ],
+        "completed": 50,
+        "returned_bytes": 23301908,
+        "latest_heartbeat": {
+          "renderCount": 319,
+          "sourceCount": 123,
+          "ms": 6162
+        }
+      },
+      {
+        "i": 19,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          6
+        ],
+        "completed": 54,
+        "returned_bytes": 25150791,
+        "latest_heartbeat": {
+          "renderCount": 319,
+          "sourceCount": 123,
+          "ms": 6162
+        }
+      },
+      {
+        "i": 20,
+        "case": [
+          "mercator",
+          "Japan\u2013Tokyo",
+          7
+        ],
+        "completed": 58,
+        "returned_bytes": 26999674,
+        "latest_heartbeat": {
+          "renderCount": 319,
+          "sourceCount": 123,
+          "ms": 6162
+        }
+      },
+      {
+        "i": 21,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          -0.1
+        ],
+        "completed": 60,
+        "returned_bytes": 30208532,
+        "latest_heartbeat": {
+          "renderCount": 319,
+          "sourceCount": 123,
+          "ms": 6162
+        }
+      },
+      {
+        "i": 22,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          0
+        ],
+        "completed": 60,
+        "returned_bytes": 30208532,
+        "latest_heartbeat": {
+          "renderCount": 319,
+          "sourceCount": 123,
+          "ms": 6162
+        }
+      },
+      {
+        "i": 23,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          3
+        ],
+        "completed": 64,
+        "returned_bytes": 31427854,
+        "latest_heartbeat": {
+          "renderCount": 377,
+          "sourceCount": 140,
+          "ms": 7177
+        }
+      },
+      {
+        "i": 24,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          4
+        ],
+        "completed": 68,
+        "returned_bytes": 32571754,
+        "latest_heartbeat": {
+          "renderCount": 377,
+          "sourceCount": 140,
+          "ms": 7177
+        }
+      },
+      {
+        "i": 25,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          5
+        ],
+        "completed": 72,
+        "returned_bytes": 33403194,
+        "latest_heartbeat": {
+          "renderCount": 377,
+          "sourceCount": 140,
+          "ms": 7177
+        }
+      },
+      {
+        "i": 26,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          6
+        ],
+        "completed": 74,
+        "returned_bytes": 33882537,
+        "latest_heartbeat": {
+          "renderCount": 435,
+          "sourceCount": 168,
+          "ms": 8178
+        }
+      },
+      {
+        "i": 27,
+        "case": [
+          "mercator",
+          "South Korea\u2013Seoul",
+          7
+        ],
+        "completed": 76,
+        "returned_bytes": 34361880,
+        "latest_heartbeat": {
+          "renderCount": 435,
+          "sourceCount": 168,
+          "ms": 8178
+        }
+      },
+      {
+        "i": 28,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          -0.1
+        ],
+        "completed": 78,
+        "returned_bytes": 37570738,
+        "latest_heartbeat": {
+          "renderCount": 435,
+          "sourceCount": 168,
+          "ms": 8178
+        }
+      },
+      {
+        "i": 29,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          0
+        ],
+        "completed": 78,
+        "returned_bytes": 37570738,
+        "latest_heartbeat": {
+          "renderCount": 435,
+          "sourceCount": 168,
+          "ms": 8178
+        }
+      },
+      {
+        "i": 30,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          3
+        ],
+        "completed": 82,
+        "returned_bytes": 38790060,
+        "latest_heartbeat": {
+          "renderCount": 435,
+          "sourceCount": 168,
+          "ms": 8178
+        }
+      },
+      {
+        "i": 31,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          4
+        ],
+        "completed": 84,
+        "returned_bytes": 39520297,
+        "latest_heartbeat": {
+          "renderCount": 493,
+          "sourceCount": 185,
+          "ms": 9182
+        }
+      },
+      {
+        "i": 32,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          5
+        ],
+        "completed": 88,
+        "returned_bytes": 39791014,
+        "latest_heartbeat": {
+          "renderCount": 493,
+          "sourceCount": 185,
+          "ms": 9182
+        }
+      },
+      {
+        "i": 33,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          6
+        ],
+        "completed": 90,
+        "returned_bytes": 40133999,
+        "latest_heartbeat": {
+          "renderCount": 493,
+          "sourceCount": 185,
+          "ms": 9182
+        }
+      },
+      {
+        "i": 34,
+        "case": [
+          "mercator",
+          "Taiwan\u2013Taipei",
+          7
+        ],
+        "completed": 91,
+        "returned_bytes": 40258162,
+        "latest_heartbeat": {
+          "renderCount": 555,
+          "sourceCount": 204,
+          "ms": 10186
+        }
+      },
+      {
+        "i": 35,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          -0.1
+        ],
+        "completed": 93,
+        "returned_bytes": 43467020,
+        "latest_heartbeat": {
+          "renderCount": 555,
+          "sourceCount": 204,
+          "ms": 10186
+        }
+      },
+      {
+        "i": 36,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          0
+        ],
+        "completed": 93,
+        "returned_bytes": 43467020,
+        "latest_heartbeat": {
+          "renderCount": 555,
+          "sourceCount": 204,
+          "ms": 10186
+        }
+      },
+      {
+        "i": 37,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          3
+        ],
+        "completed": 97,
+        "returned_bytes": 44745554,
+        "latest_heartbeat": {
+          "renderCount": 555,
+          "sourceCount": 204,
+          "ms": 10186
+        }
+      },
+      {
+        "i": 38,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          4
+        ],
+        "completed": 101,
+        "returned_bytes": 45283509,
+        "latest_heartbeat": {
+          "renderCount": 610,
+          "sourceCount": 226,
+          "ms": 11190
+        }
+      },
+      {
+        "i": 39,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          5
+        ],
+        "completed": 103,
+        "returned_bytes": 45547560,
+        "latest_heartbeat": {
+          "renderCount": 610,
+          "sourceCount": 226,
+          "ms": 11190
+        }
+      },
+      {
+        "i": 40,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          6
+        ],
+        "completed": 105,
+        "returned_bytes": 45836023,
+        "latest_heartbeat": {
+          "renderCount": 610,
+          "sourceCount": 226,
+          "ms": 11190
+        }
+      },
+      {
+        "i": 41,
+        "case": [
+          "mercator",
+          "India\u2013Mumbai",
+          7
+        ],
+        "completed": 107,
+        "returned_bytes": 46124486,
+        "latest_heartbeat": {
+          "renderCount": 610,
+          "sourceCount": 226,
+          "ms": 11190
+        }
+      },
+      {
+        "i": 42,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          -0.1
+        ],
+        "completed": 109,
+        "returned_bytes": 49333344,
+        "latest_heartbeat": {
+          "renderCount": 672,
+          "sourceCount": 239,
+          "ms": 12195
+        }
+      },
+      {
+        "i": 43,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          0
+        ],
+        "completed": 109,
+        "returned_bytes": 49333344,
+        "latest_heartbeat": {
+          "renderCount": 672,
+          "sourceCount": 239,
+          "ms": 12195
+        }
+      },
+      {
+        "i": 44,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          3
+        ],
+        "completed": 111,
+        "returned_bytes": 53439539,
+        "latest_heartbeat": {
+          "renderCount": 672,
+          "sourceCount": 239,
+          "ms": 12195
+        }
+      },
+      {
+        "i": 45,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          4
+        ],
+        "completed": 115,
+        "returned_bytes": 54755655,
+        "latest_heartbeat": {
+          "renderCount": 725,
+          "sourceCount": 258,
+          "ms": 13198
+        }
+      },
+      {
+        "i": 46,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          5
+        ],
+        "completed": 119,
+        "returned_bytes": 55635571,
+        "latest_heartbeat": {
+          "renderCount": 725,
+          "sourceCount": 258,
+          "ms": 13198
+        }
+      },
+      {
+        "i": 47,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          6
+        ],
+        "completed": 123,
+        "returned_bytes": 56390948,
+        "latest_heartbeat": {
+          "renderCount": 725,
+          "sourceCount": 258,
+          "ms": 13198
+        }
+      },
+      {
+        "i": 48,
+        "case": [
+          "mercator",
+          "Russia\u2013Moscow",
+          7
+        ],
+        "completed": 125,
+        "returned_bytes": 56950339,
+        "latest_heartbeat": {
+          "renderCount": 725,
+          "sourceCount": 258,
+          "ms": 13198
+        }
+      },
+      {
+        "i": 49,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          -0.1
+        ],
+        "completed": 127,
+        "returned_bytes": 60159197,
+        "latest_heartbeat": {
+          "renderCount": 785,
+          "sourceCount": 284,
+          "ms": 14202
+        }
+      },
+      {
+        "i": 50,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          0
+        ],
+        "completed": 127,
+        "returned_bytes": 60159197,
+        "latest_heartbeat": {
+          "renderCount": 785,
+          "sourceCount": 284,
+          "ms": 14202
+        }
+      },
+      {
+        "i": 51,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          3
+        ],
+        "completed": 131,
+        "returned_bytes": 62008251,
+        "latest_heartbeat": {
+          "renderCount": 785,
+          "sourceCount": 284,
+          "ms": 14202
+        }
+      },
+      {
+        "i": 52,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          4
+        ],
+        "completed": 135,
+        "returned_bytes": 63935156,
+        "latest_heartbeat": {
+          "renderCount": 785,
+          "sourceCount": 284,
+          "ms": 14202
+        }
+      },
+      {
+        "i": 53,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          5
+        ],
+        "completed": 139,
+        "returned_bytes": 65210768,
+        "latest_heartbeat": {
+          "renderCount": 842,
+          "sourceCount": 305,
+          "ms": 15225
+        }
+      },
+      {
+        "i": 54,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          6
+        ],
+        "completed": 141,
+        "returned_bytes": 66167173,
+        "latest_heartbeat": {
+          "renderCount": 842,
+          "sourceCount": 305,
+          "ms": 15225
+        }
+      },
+      {
+        "i": 55,
+        "case": [
+          "mercator",
+          "United States\u2013Chicago",
+          7
+        ],
+        "completed": 143,
+        "returned_bytes": 67123578,
+        "latest_heartbeat": {
+          "renderCount": 842,
+          "sourceCount": 305,
+          "ms": 15225
+        }
+      },
+      {
+        "i": 56,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          -0.1
+        ],
+        "completed": 145,
+        "returned_bytes": 70332436,
+        "latest_heartbeat": {
+          "renderCount": 902,
+          "sourceCount": 329,
+          "ms": 16226
+        }
+      },
+      {
+        "i": 57,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          0
+        ],
+        "completed": 145,
+        "returned_bytes": 70332436,
+        "latest_heartbeat": {
+          "renderCount": 902,
+          "sourceCount": 329,
+          "ms": 16226
+        }
+      },
+      {
+        "i": 58,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          3
+        ],
+        "completed": 149,
+        "returned_bytes": 72181490,
+        "latest_heartbeat": {
+          "renderCount": 902,
+          "sourceCount": 329,
+          "ms": 16226
+        }
+      },
+      {
+        "i": 59,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          4
+        ],
+        "completed": 151,
+        "returned_bytes": 73518116,
+        "latest_heartbeat": {
+          "renderCount": 902,
+          "sourceCount": 329,
+          "ms": 16226
+        }
+      },
+      {
+        "i": 60,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          5
+        ],
+        "completed": 155,
+        "returned_bytes": 75034749,
+        "latest_heartbeat": {
+          "renderCount": 959,
+          "sourceCount": 349,
+          "ms": 17243
+        }
+      },
+      {
+        "i": 61,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          6
+        ],
+        "completed": 159,
+        "returned_bytes": 76132887,
+        "latest_heartbeat": {
+          "renderCount": 959,
+          "sourceCount": 349,
+          "ms": 17243
+        }
+      },
+      {
+        "i": 62,
+        "case": [
+          "mercator",
+          "Canada\u2013Toronto",
+          7
+        ],
+        "completed": 161,
+        "returned_bytes": 77024300,
+        "latest_heartbeat": {
+          "renderCount": 959,
+          "sourceCount": 349,
+          "ms": 17243
+        }
+      },
+      {
+        "i": 63,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          -0.1
+        ],
+        "completed": 162,
+        "returned_bytes": 78628729,
+        "latest_heartbeat": {
+          "renderCount": 1019,
+          "sourceCount": 368,
+          "ms": 18249
+        }
+      },
+      {
+        "i": 64,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          0
+        ],
+        "completed": 162,
+        "returned_bytes": 78628729,
+        "latest_heartbeat": {
+          "renderCount": 1019,
+          "sourceCount": 368,
+          "ms": 18249
+        }
+      },
+      {
+        "i": 65,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          3
+        ],
+        "completed": 166,
+        "returned_bytes": 83530954,
+        "latest_heartbeat": {
+          "renderCount": 1019,
+          "sourceCount": 368,
+          "ms": 18249
+        }
+      },
+      {
+        "i": 66,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          4
+        ],
+        "completed": 170,
+        "returned_bytes": 89904496,
+        "latest_heartbeat": {
+          "renderCount": 1062,
+          "sourceCount": 387,
+          "ms": 19290
+        }
+      },
+      {
+        "i": 67,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          5
+        ],
+        "completed": 174,
+        "returned_bytes": 95604923,
+        "latest_heartbeat": {
+          "renderCount": 1062,
+          "sourceCount": 387,
+          "ms": 19290
+        }
+      },
+      {
+        "i": 68,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          6
+        ],
+        "completed": 178,
+        "returned_bytes": 101298857,
+        "latest_heartbeat": {
+          "renderCount": 1062,
+          "sourceCount": 387,
+          "ms": 19290
+        }
+      },
+      {
+        "i": 69,
+        "case": [
+          "mercator",
+          "United Kingdom\u2013London",
+          7
+        ],
+        "completed": 180,
+        "returned_bytes": 105474373,
+        "latest_heartbeat": {
+          "renderCount": 1107,
+          "sourceCount": 407,
+          "ms": 20345
+        }
+      },
+      {
+        "i": 70,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          -0.1
+        ],
+        "completed": 181,
+        "returned_bytes": 107078802,
+        "latest_heartbeat": {
+          "renderCount": 1107,
+          "sourceCount": 407,
+          "ms": 20345
+        }
+      },
+      {
+        "i": 71,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          0
+        ],
+        "completed": 181,
+        "returned_bytes": 107078802,
+        "latest_heartbeat": {
+          "renderCount": 1107,
+          "sourceCount": 407,
+          "ms": 20345
+        }
+      },
+      {
+        "i": 72,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          3
+        ],
+        "completed": 185,
+        "returned_bytes": 111981027,
+        "latest_heartbeat": {
+          "renderCount": 1107,
+          "sourceCount": 407,
+          "ms": 20345
+        }
+      },
+      {
+        "i": 73,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          4
+        ],
+        "completed": 187,
+        "returned_bytes": 117744790,
+        "latest_heartbeat": {
+          "renderCount": 1155,
+          "sourceCount": 420,
+          "ms": 21386
+        }
+      },
+      {
+        "i": 74,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          5
+        ],
+        "completed": 191,
+        "returned_bytes": 123445217,
+        "latest_heartbeat": {
+          "renderCount": 1155,
+          "sourceCount": 420,
+          "ms": 21386
+        }
+      },
+      {
+        "i": 75,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          6
+        ],
+        "completed": 193,
+        "returned_bytes": 129044450,
+        "latest_heartbeat": {
+          "renderCount": 1199,
+          "sourceCount": 436,
+          "ms": 22407
+        }
+      },
+      {
+        "i": 76,
+        "case": [
+          "mercator",
+          "France\u2013Paris",
+          7
+        ],
+        "completed": 195,
+        "returned_bytes": 134643683,
+        "latest_heartbeat": {
+          "renderCount": 1199,
+          "sourceCount": 436,
+          "ms": 22407
+        }
+      },
+      {
+        "i": 77,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          -0.1
+        ],
+        "completed": 196,
+        "returned_bytes": 136248112,
+        "latest_heartbeat": {
+          "renderCount": 1199,
+          "sourceCount": 436,
+          "ms": 22407
+        }
+      },
+      {
+        "i": 78,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          0
+        ],
+        "completed": 196,
+        "returned_bytes": 136248112,
+        "latest_heartbeat": {
+          "renderCount": 1245,
+          "sourceCount": 446,
+          "ms": 23410
+        }
+      },
+      {
+        "i": 79,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          3
+        ],
+        "completed": 200,
+        "returned_bytes": 141150337,
+        "latest_heartbeat": {
+          "renderCount": 1245,
+          "sourceCount": 446,
+          "ms": 23410
+        }
+      },
+      {
+        "i": 80,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          4
+        ],
+        "completed": 204,
+        "returned_bytes": 147279916,
+        "latest_heartbeat": {
+          "renderCount": 1245,
+          "sourceCount": 446,
+          "ms": 23410
+        }
+      },
+      {
+        "i": 81,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          5
+        ],
+        "completed": 208,
+        "returned_bytes": 149992966,
+        "latest_heartbeat": {
+          "renderCount": 1288,
+          "sourceCount": 467,
+          "ms": 24414
+        }
+      },
+      {
+        "i": 82,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          6
+        ],
+        "completed": 212,
+        "returned_bytes": 151231914,
+        "latest_heartbeat": {
+          "renderCount": 1288,
+          "sourceCount": 467,
+          "ms": 24414
+        }
+      },
+      {
+        "i": 83,
+        "case": [
+          "mercator",
+          "Spain\u2013Madrid",
+          7
+        ],
+        "completed": 214,
+        "returned_bytes": 152013383,
+        "latest_heartbeat": {
+          "renderCount": 1288,
+          "sourceCount": 467,
+          "ms": 24414
+        }
+      },
+      {
+        "i": 84,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          -0.1
+        ],
+        "completed": 215,
+        "returned_bytes": 153617812,
+        "latest_heartbeat": {
+          "renderCount": 1345,
+          "sourceCount": 493,
+          "ms": 25418
+        }
+      },
+      {
+        "i": 85,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          0
+        ],
+        "completed": 215,
+        "returned_bytes": 153617812,
+        "latest_heartbeat": {
+          "renderCount": 1345,
+          "sourceCount": 493,
+          "ms": 25418
+        }
+      },
+      {
+        "i": 86,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          3
+        ],
+        "completed": 219,
+        "returned_bytes": 158520037,
+        "latest_heartbeat": {
+          "renderCount": 1345,
+          "sourceCount": 493,
+          "ms": 25418
+        }
+      },
+      {
+        "i": 87,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          4
+        ],
+        "completed": 221,
+        "returned_bytes": 163867912,
+        "latest_heartbeat": {
+          "renderCount": 1397,
+          "sourceCount": 507,
+          "ms": 26457
+        }
+      },
+      {
+        "i": 88,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          5
+        ],
+        "completed": 223,
+        "returned_bytes": 167888554,
+        "latest_heartbeat": {
+          "renderCount": 1397,
+          "sourceCount": 507,
+          "ms": 26457
+        }
+      },
+      {
+        "i": 89,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          6
+        ],
+        "completed": 225,
+        "returned_bytes": 171103985,
+        "latest_heartbeat": {
+          "renderCount": 1397,
+          "sourceCount": 507,
+          "ms": 26457
+        }
+      },
+      {
+        "i": 90,
+        "case": [
+          "mercator",
+          "Germany\u2013Berlin",
+          7
+        ],
+        "completed": 227,
+        "returned_bytes": 174319416,
+        "latest_heartbeat": {
+          "renderCount": 1397,
+          "sourceCount": 507,
+          "ms": 26457
+        }
+      },
+      {
+        "i": 91,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          -0.1
+        ],
+        "completed": 228,
+        "returned_bytes": 175923845,
+        "latest_heartbeat": {
+          "renderCount": 1397,
+          "sourceCount": 507,
+          "ms": 26457
+        }
+      },
+      {
+        "i": 92,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          0
+        ],
+        "completed": 228,
+        "returned_bytes": 175923845,
+        "latest_heartbeat": {
+          "renderCount": 1431,
+          "sourceCount": 515,
+          "ms": 27472
+        }
+      },
+      {
+        "i": 93,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          3
+        ],
+        "completed": 232,
+        "returned_bytes": 180826070,
+        "latest_heartbeat": {
+          "renderCount": 1431,
+          "sourceCount": 515,
+          "ms": 27472
+        }
+      },
+      {
+        "i": 94,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          4
+        ],
+        "completed": 234,
+        "returned_bytes": 185873594,
+        "latest_heartbeat": {
+          "renderCount": 1431,
+          "sourceCount": 515,
+          "ms": 27472
+        }
+      },
+      {
+        "i": 95,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          5
+        ],
+        "completed": 236,
+        "returned_bytes": 189380337,
+        "latest_heartbeat": {
+          "renderCount": 1475,
+          "sourceCount": 530,
+          "ms": 28496
+        }
+      },
+      {
+        "i": 96,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          6
+        ],
+        "completed": 240,
+        "returned_bytes": 197029393,
+        "latest_heartbeat": {
+          "renderCount": 1475,
+          "sourceCount": 530,
+          "ms": 28496
+        }
+      },
+      {
+        "i": 97,
+        "case": [
+          "mercator",
+          "Italy\u2013Milan",
+          7
+        ],
+        "completed": 242,
+        "returned_bytes": 200815352,
+        "latest_heartbeat": {
+          "renderCount": 1475,
+          "sourceCount": 530,
+          "ms": 28496
+        }
+      },
+      {
+        "i": 98,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          -0.1
+        ],
+        "completed": 243,
+        "returned_bytes": 202419781,
+        "latest_heartbeat": {
+          "renderCount": 1521,
+          "sourceCount": 547,
+          "ms": 29518
+        }
+      },
+      {
+        "i": 99,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          0
+        ],
+        "completed": 243,
+        "returned_bytes": 202419781,
+        "latest_heartbeat": {
+          "renderCount": 1521,
+          "sourceCount": 547,
+          "ms": 29518
+        }
+      },
+      {
+        "i": 100,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          3
+        ],
+        "completed": 245,
+        "returned_bytes": 206556805,
+        "latest_heartbeat": {
+          "renderCount": 1521,
+          "sourceCount": 547,
+          "ms": 29518
+        }
+      },
+      {
+        "i": 101,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          4
+        ],
+        "completed": 249,
+        "returned_bytes": 213024246,
+        "latest_heartbeat": {
+          "renderCount": 1575,
+          "sourceCount": 561,
+          "ms": 30522
+        }
+      },
+      {
+        "i": 102,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          5
+        ],
+        "completed": 251,
+        "returned_bytes": 215043329,
+        "latest_heartbeat": {
+          "renderCount": 1575,
+          "sourceCount": 561,
+          "ms": 30522
+        }
+      },
+      {
+        "i": 103,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          6
+        ],
+        "completed": 255,
+        "returned_bytes": 217742875,
+        "latest_heartbeat": {
+          "renderCount": 1622,
+          "sourceCount": 579,
+          "ms": 31526
+        }
+      },
+      {
+        "i": 104,
+        "case": [
+          "mercator",
+          "Poland\u2013Warsaw",
+          7
+        ],
+        "completed": 257,
+        "returned_bytes": 219930584,
+        "latest_heartbeat": {
+          "renderCount": 1622,
+          "sourceCount": 579,
+          "ms": 31526
+        }
+      },
+      {
+        "i": 105,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          -0.1
+        ],
+        "completed": 258,
+        "returned_bytes": 221535013,
+        "latest_heartbeat": {
+          "renderCount": 1622,
+          "sourceCount": 579,
+          "ms": 31526
+        }
+      },
+      {
+        "i": 106,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          0
+        ],
+        "completed": 258,
+        "returned_bytes": 221535013,
+        "latest_heartbeat": {
+          "renderCount": 1622,
+          "sourceCount": 579,
+          "ms": 31526
+        }
+      },
+      {
+        "i": 107,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          3
+        ],
+        "completed": 262,
+        "returned_bytes": 226437238,
+        "latest_heartbeat": {
+          "renderCount": 1675,
+          "sourceCount": 592,
+          "ms": 32568
+        }
+      },
+      {
+        "i": 108,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          4
+        ],
+        "completed": 264,
+        "returned_bytes": 231484762,
+        "latest_heartbeat": {
+          "renderCount": 1675,
+          "sourceCount": 592,
+          "ms": 32568
+        }
+      },
+      {
+        "i": 109,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          5
+        ],
+        "completed": 268,
+        "returned_bytes": 239012147,
+        "latest_heartbeat": {
+          "renderCount": 1675,
+          "sourceCount": 592,
+          "ms": 32568
+        }
+      },
+      {
+        "i": 110,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          6
+        ],
+        "completed": 270,
+        "returned_bytes": 242798106,
+        "latest_heartbeat": {
+          "renderCount": 1718,
+          "sourceCount": 607,
+          "ms": 33607
+        }
+      },
+      {
+        "i": 111,
+        "case": [
+          "mercator",
+          "Alpine crossing",
+          7
+        ],
+        "completed": 271,
+        "returned_bytes": 246034857,
+        "latest_heartbeat": {
+          "renderCount": 1718,
+          "sourceCount": 607,
+          "ms": 33607
+        }
+      },
+      {
+        "i": 112,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          -0.1
+        ],
+        "completed": 272,
+        "returned_bytes": 247639286,
+        "latest_heartbeat": {
+          "renderCount": 1718,
+          "sourceCount": 607,
+          "ms": 33607
+        }
+      },
+      {
+        "i": 113,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          0
+        ],
+        "completed": 272,
+        "returned_bytes": 247639286,
+        "latest_heartbeat": {
+          "renderCount": 1718,
+          "sourceCount": 607,
+          "ms": 33607
+        }
+      },
+      {
+        "i": 114,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          3
+        ],
+        "completed": 274,
+        "returned_bytes": 247755430,
+        "latest_heartbeat": {
+          "renderCount": 1767,
+          "sourceCount": 617,
+          "ms": 34610
+        }
+      },
+      {
+        "i": 115,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          4
+        ],
+        "completed": 278,
+        "returned_bytes": 247887580,
+        "latest_heartbeat": {
+          "renderCount": 1767,
+          "sourceCount": 617,
+          "ms": 34610
+        }
+      },
+      {
+        "i": 116,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          5
+        ],
+        "completed": 282,
+        "returned_bytes": 248066790,
+        "latest_heartbeat": {
+          "renderCount": 1767,
+          "sourceCount": 617,
+          "ms": 34610
+        }
+      },
+      {
+        "i": 117,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          6
+        ],
+        "completed": 286,
+        "returned_bytes": 248236308,
+        "latest_heartbeat": {
+          "renderCount": 1829,
+          "sourceCount": 646,
+          "ms": 35614
+        }
+      },
+      {
+        "i": 118,
+        "case": [
+          "mercator",
+          "Africa\u2013Cape Town",
+          7
+        ],
+        "completed": 287,
+        "returned_bytes": 248377263,
+        "latest_heartbeat": {
+          "renderCount": 1829,
+          "sourceCount": 646,
+          "ms": 35614
+        }
+      },
+      {
+        "i": 119,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          -0.1
+        ],
+        "completed": 289,
+        "returned_bytes": 251586121,
+        "latest_heartbeat": {
+          "renderCount": 1829,
+          "sourceCount": 646,
+          "ms": 35614
+        }
+      },
+      {
+        "i": 120,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          0
+        ],
+        "completed": 289,
+        "returned_bytes": 251586121,
+        "latest_heartbeat": {
+          "renderCount": 1829,
+          "sourceCount": 646,
+          "ms": 35614
+        }
+      },
+      {
+        "i": 121,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          3
+        ],
+        "completed": 293,
+        "returned_bytes": 251814812,
+        "latest_heartbeat": {
+          "renderCount": 1889,
+          "sourceCount": 664,
+          "ms": 36618
+        }
+      },
+      {
+        "i": 122,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          4
+        ],
+        "completed": 297,
+        "returned_bytes": 252040198,
+        "latest_heartbeat": {
+          "renderCount": 1889,
+          "sourceCount": 664,
+          "ms": 36618
+        }
+      },
+      {
+        "i": 123,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          5
+        ],
+        "completed": 299,
+        "returned_bytes": 252262807,
+        "latest_heartbeat": {
+          "renderCount": 1889,
+          "sourceCount": 664,
+          "ms": 36618
+        }
+      },
+      {
+        "i": 124,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          6
+        ],
+        "completed": 303,
+        "returned_bytes": 252847816,
+        "latest_heartbeat": {
+          "renderCount": 1951,
+          "sourceCount": 689,
+          "ms": 37622
+        }
+      },
+      {
+        "i": 125,
+        "case": [
+          "mercator",
+          "Oceania\u2013Sydney",
+          7
+        ],
+        "completed": 305,
+        "returned_bytes": 253220215,
+        "latest_heartbeat": {
+          "renderCount": 1951,
+          "sourceCount": 689,
+          "ms": 37622
+        }
+      },
+      {
+        "i": 126,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          -0.1
+        ],
+        "completed": 307,
+        "returned_bytes": 256429073,
+        "latest_heartbeat": {
+          "renderCount": 1951,
+          "sourceCount": 689,
+          "ms": 37622
+        }
+      },
+      {
+        "i": 127,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          0
+        ],
+        "completed": 307,
+        "returned_bytes": 256429073,
+        "latest_heartbeat": {
+          "renderCount": 1951,
+          "sourceCount": 689,
+          "ms": 37622
+        }
+      },
+      {
+        "i": 128,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          3
+        ],
+        "completed": 309,
+        "returned_bytes": 256567496,
+        "latest_heartbeat": {
+          "renderCount": 1951,
+          "sourceCount": 689,
+          "ms": 37622
+        }
+      },
+      {
+        "i": 129,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          4
+        ],
+        "completed": 313,
+        "returned_bytes": 256736157,
+        "latest_heartbeat": {
+          "renderCount": 2009,
+          "sourceCount": 702,
+          "ms": 38627
+        }
+      },
+      {
+        "i": 130,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          5
+        ],
+        "completed": 317,
+        "returned_bytes": 256817028,
+        "latest_heartbeat": {
+          "renderCount": 2009,
+          "sourceCount": 702,
+          "ms": 38627
+        }
+      },
+      {
+        "i": 131,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          6
+        ],
+        "completed": 321,
+        "returned_bytes": 257259038,
+        "latest_heartbeat": {
+          "renderCount": 2009,
+          "sourceCount": 702,
+          "ms": 38627
+        }
+      },
+      {
+        "i": 132,
+        "case": [
+          "mercator",
+          "South America\u2013S\u00e3o Paulo",
+          7
+        ],
+        "completed": 322,
+        "returned_bytes": 257428893,
+        "latest_heartbeat": {
+          "renderCount": 2071,
+          "sourceCount": 735,
+          "ms": 39630
+        }
+      },
+      {
+        "i": 133,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          -0.1
+        ],
+        "completed": 324,
+        "returned_bytes": 260637751,
+        "latest_heartbeat": {
+          "renderCount": 2071,
+          "sourceCount": 735,
+          "ms": 39630
+        }
+      },
+      {
+        "i": 134,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          0
+        ],
+        "completed": 324,
+        "returned_bytes": 260637751,
+        "latest_heartbeat": {
+          "renderCount": 2071,
+          "sourceCount": 735,
+          "ms": 39630
+        }
+      },
+      {
+        "i": 135,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          3
+        ],
+        "completed": 328,
+        "returned_bytes": 260866442,
+        "latest_heartbeat": {
+          "renderCount": 2071,
+          "sourceCount": 735,
+          "ms": 39630
+        }
+      },
+      {
+        "i": 136,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          4
+        ],
+        "completed": 330,
+        "returned_bytes": 260905605,
+        "latest_heartbeat": {
+          "renderCount": 2129,
+          "sourceCount": 753,
+          "ms": 40634
+        }
+      },
+      {
+        "i": 137,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          5
+        ],
+        "completed": 334,
+        "returned_bytes": 260950375,
+        "latest_heartbeat": {
+          "renderCount": 2129,
+          "sourceCount": 753,
+          "ms": 40634
+        }
+      },
+      {
+        "i": 138,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          6
+        ],
+        "completed": 336,
+        "returned_bytes": 260963551,
+        "latest_heartbeat": {
+          "renderCount": 2129,
+          "sourceCount": 753,
+          "ms": 40634
+        }
+      },
+      {
+        "i": 139,
+        "case": [
+          "mercator",
+          "Sparse Australia\u2013Kalgoorlie",
+          7
+        ],
+        "completed": 337,
+        "returned_bytes": 260971947,
+        "latest_heartbeat": {
+          "renderCount": 2129,
+          "sourceCount": 753,
+          "ms": 40634
+        }
+      },
+      {
+        "i": 140,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          -0.1
+        ],
+        "completed": 338,
+        "returned_bytes": 262576376,
+        "latest_heartbeat": {
+          "renderCount": 2188,
+          "sourceCount": 765,
+          "ms": 41645
+        }
+      },
+      {
+        "i": 141,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          0
+        ],
+        "completed": 338,
+        "returned_bytes": 262576376,
+        "latest_heartbeat": {
+          "renderCount": 2188,
+          "sourceCount": 765,
+          "ms": 41645
+        }
+      },
+      {
+        "i": 142,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          3
+        ],
+        "completed": 344,
+        "returned_bytes": 264039894,
+        "latest_heartbeat": {
+          "renderCount": 2188,
+          "sourceCount": 765,
+          "ms": 41645
+        }
+      },
+      {
+        "i": 143,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          4
+        ],
+        "completed": 348,
+        "returned_bytes": 265349909,
+        "latest_heartbeat": {
+          "renderCount": 2242,
+          "sourceCount": 778,
+          "ms": 42650
+        }
+      },
+      {
+        "i": 144,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          5
+        ],
+        "completed": 352,
+        "returned_bytes": 265999067,
+        "latest_heartbeat": {
+          "renderCount": 2242,
+          "sourceCount": 778,
+          "ms": 42650
+        }
+      },
+      {
+        "i": 145,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          6
+        ],
+        "completed": 356,
+        "returned_bytes": 266893988,
+        "latest_heartbeat": {
+          "renderCount": 2303,
+          "sourceCount": 810,
+          "ms": 43654
+        }
+      },
+      {
+        "i": 146,
+        "case": [
+          "globe",
+          "China\u2013Beijing",
+          7
+        ],
+        "completed": 357,
+        "returned_bytes": 267365857,
+        "latest_heartbeat": {
+          "renderCount": 2303,
+          "sourceCount": 810,
+          "ms": 43654
+        }
+      },
+      {
+        "i": 147,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          -0.1
+        ],
+        "completed": 358,
+        "returned_bytes": 268970286,
+        "latest_heartbeat": {
+          "renderCount": 2303,
+          "sourceCount": 810,
+          "ms": 43654
+        }
+      },
+      {
+        "i": 148,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          0
+        ],
+        "completed": 358,
+        "returned_bytes": 268970286,
+        "latest_heartbeat": {
+          "renderCount": 2364,
+          "sourceCount": 813,
+          "ms": 44680
+        }
+      },
+      {
+        "i": 149,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          3
+        ],
+        "completed": 363,
+        "returned_bytes": 270422817,
+        "latest_heartbeat": {
+          "renderCount": 2364,
+          "sourceCount": 813,
+          "ms": 44680
+        }
+      },
+      {
+        "i": 150,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          4
+        ],
+        "completed": 367,
+        "returned_bytes": 271591282,
+        "latest_heartbeat": {
+          "renderCount": 2364,
+          "sourceCount": 813,
+          "ms": 44680
+        }
+      },
+      {
+        "i": 151,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          5
+        ],
+        "completed": 371,
+        "returned_bytes": 272633805,
+        "latest_heartbeat": {
+          "renderCount": 2421,
+          "sourceCount": 843,
+          "ms": 45682
+        }
+      },
+      {
+        "i": 152,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          6
+        ],
+        "completed": 375,
+        "returned_bytes": 273863890,
+        "latest_heartbeat": {
+          "renderCount": 2421,
+          "sourceCount": 843,
+          "ms": 45682
+        }
+      },
+      {
+        "i": 153,
+        "case": [
+          "globe",
+          "China\u2013Wuhan",
+          7
+        ],
+        "completed": 376,
+        "returned_bytes": 274171565,
+        "latest_heartbeat": {
+          "renderCount": 2421,
+          "sourceCount": 843,
+          "ms": 45682
+        }
+      },
+      {
+        "i": 154,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          -0.1
+        ],
+        "completed": 377,
+        "returned_bytes": 275775994,
+        "latest_heartbeat": {
+          "renderCount": 2483,
+          "sourceCount": 858,
+          "ms": 46688
+        }
+      },
+      {
+        "i": 155,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          0
+        ],
+        "completed": 377,
+        "returned_bytes": 275775994,
+        "latest_heartbeat": {
+          "renderCount": 2483,
+          "sourceCount": 858,
+          "ms": 46688
+        }
+      },
+      {
+        "i": 156,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          3
+        ],
+        "completed": 383,
+        "returned_bytes": 277239512,
+        "latest_heartbeat": {
+          "renderCount": 2540,
+          "sourceCount": 871,
+          "ms": 47690
+        }
+      },
+      {
+        "i": 157,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          4
+        ],
+        "completed": 388,
+        "returned_bytes": 278386153,
+        "latest_heartbeat": {
+          "renderCount": 2540,
+          "sourceCount": 871,
+          "ms": 47690
+        }
+      },
+      {
+        "i": 158,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          5
+        ],
+        "completed": 390,
+        "returned_bytes": 278704471,
+        "latest_heartbeat": {
+          "renderCount": 2540,
+          "sourceCount": 871,
+          "ms": 47690
+        }
+      },
+      {
+        "i": 159,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          6
+        ],
+        "completed": 394,
+        "returned_bytes": 280553354,
+        "latest_heartbeat": {
+          "renderCount": 2599,
+          "sourceCount": 900,
+          "ms": 48694
+        }
+      },
+      {
+        "i": 160,
+        "case": [
+          "globe",
+          "Japan\u2013Tokyo",
+          7
+        ],
+        "completed": 396,
+        "returned_bytes": 282052720,
+        "latest_heartbeat": {
+          "renderCount": 2599,
+          "sourceCount": 900,
+          "ms": 48694
+        }
+      },
+      {
+        "i": 161,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          -0.1
+        ],
+        "completed": 397,
+        "returned_bytes": 283657149,
+        "latest_heartbeat": {
+          "renderCount": 2661,
+          "sourceCount": 904,
+          "ms": 49705
+        }
+      },
+      {
+        "i": 162,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          0
+        ],
+        "completed": 397,
+        "returned_bytes": 283657149,
+        "latest_heartbeat": {
+          "renderCount": 2661,
+          "sourceCount": 904,
+          "ms": 49705
+        }
+      },
+      {
+        "i": 163,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          3
+        ],
+        "completed": 403,
+        "returned_bytes": 285120667,
+        "latest_heartbeat": {
+          "renderCount": 2661,
+          "sourceCount": 904,
+          "ms": 49705
+        }
+      },
+      {
+        "i": 164,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          4
+        ],
+        "completed": 407,
+        "returned_bytes": 286264567,
+        "latest_heartbeat": {
+          "renderCount": 2661,
+          "sourceCount": 904,
+          "ms": 49705
+        }
+      },
+      {
+        "i": 165,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          5
+        ],
+        "completed": 409,
+        "returned_bytes": 286898876,
+        "latest_heartbeat": {
+          "renderCount": 2715,
+          "sourceCount": 927,
+          "ms": 50706
+        }
+      },
+      {
+        "i": 166,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          6
+        ],
+        "completed": 411,
+        "returned_bytes": 287378219,
+        "latest_heartbeat": {
+          "renderCount": 2715,
+          "sourceCount": 927,
+          "ms": 50706
+        }
+      },
+      {
+        "i": 167,
+        "case": [
+          "globe",
+          "South Korea\u2013Seoul",
+          7
+        ],
+        "completed": 412,
+        "returned_bytes": 287703864,
+        "latest_heartbeat": {
+          "renderCount": 2715,
+          "sourceCount": 927,
+          "ms": 50706
+        }
+      },
+      {
+        "i": 168,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          -0.1
+        ],
+        "completed": 413,
+        "returned_bytes": 289308293,
+        "latest_heartbeat": {
+          "renderCount": 2776,
+          "sourceCount": 935,
+          "ms": 51711
+        }
+      },
+      {
+        "i": 169,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          0
+        ],
+        "completed": 413,
+        "returned_bytes": 289308293,
+        "latest_heartbeat": {
+          "renderCount": 2776,
+          "sourceCount": 935,
+          "ms": 51711
+        }
+      },
+      {
+        "i": 170,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          3
+        ],
+        "completed": 420,
+        "returned_bytes": 290976812,
+        "latest_heartbeat": {
+          "renderCount": 2776,
+          "sourceCount": 935,
+          "ms": 51711
+        }
+      },
+      {
+        "i": 171,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          4
+        ],
+        "completed": 424,
+        "returned_bytes": 292145277,
+        "latest_heartbeat": {
+          "renderCount": 2831,
+          "sourceCount": 950,
+          "ms": 52714
+        }
+      },
+      {
+        "i": 172,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          5
+        ],
+        "completed": 428,
+        "returned_bytes": 292415994,
+        "latest_heartbeat": {
+          "renderCount": 2831,
+          "sourceCount": 950,
+          "ms": 52714
+        }
+      },
+      {
+        "i": 173,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          6
+        ],
+        "completed": 430,
+        "returned_bytes": 292758979,
+        "latest_heartbeat": {
+          "renderCount": 2893,
+          "sourceCount": 976,
+          "ms": 53722
+        }
+      },
+      {
+        "i": 174,
+        "case": [
+          "globe",
+          "Taiwan\u2013Taipei",
+          7
+        ],
+        "completed": 431,
+        "returned_bytes": 292883142,
+        "latest_heartbeat": {
+          "renderCount": 2893,
+          "sourceCount": 976,
+          "ms": 53722
+        }
+      },
+      {
+        "i": 175,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          -0.1
+        ],
+        "completed": 432,
+        "returned_bytes": 294487571,
+        "latest_heartbeat": {
+          "renderCount": 2893,
+          "sourceCount": 976,
+          "ms": 53722
+        }
+      },
+      {
+        "i": 176,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          0
+        ],
+        "completed": 432,
+        "returned_bytes": 294487571,
+        "latest_heartbeat": {
+          "renderCount": 2954,
+          "sourceCount": 979,
+          "ms": 54735
+        }
+      },
+      {
+        "i": 177,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          3
+        ],
+        "completed": 441,
+        "returned_bytes": 300436257,
+        "latest_heartbeat": {
+          "renderCount": 2954,
+          "sourceCount": 979,
+          "ms": 54735
+        }
+      },
+      {
+        "i": 178,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          4
+        ],
+        "completed": 445,
+        "returned_bytes": 300974212,
+        "latest_heartbeat": {
+          "renderCount": 2954,
+          "sourceCount": 979,
+          "ms": 54735
+        }
+      },
+      {
+        "i": 179,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          5
+        ],
+        "completed": 447,
+        "returned_bytes": 301238263,
+        "latest_heartbeat": {
+          "renderCount": 3001,
+          "sourceCount": 1007,
+          "ms": 55742
+        }
+      },
+      {
+        "i": 180,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          6
+        ],
+        "completed": 451,
+        "returned_bytes": 301745823,
+        "latest_heartbeat": {
+          "renderCount": 3001,
+          "sourceCount": 1007,
+          "ms": 55742
+        }
+      },
+      {
+        "i": 181,
+        "case": [
+          "globe",
+          "India\u2013Mumbai",
+          7
+        ],
+        "completed": 453,
+        "returned_bytes": 302034286,
+        "latest_heartbeat": {
+          "renderCount": 3001,
+          "sourceCount": 1007,
+          "ms": 55742
+        }
+      },
+      {
+        "i": 182,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          -0.1
+        ],
+        "completed": 454,
+        "returned_bytes": 303638715,
+        "latest_heartbeat": {
+          "renderCount": 3062,
+          "sourceCount": 1027,
+          "ms": 56742
+        }
+      },
+      {
+        "i": 183,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          0
+        ],
+        "completed": 454,
+        "returned_bytes": 303638715,
+        "latest_heartbeat": {
+          "renderCount": 3062,
+          "sourceCount": 1027,
+          "ms": 56742
+        }
+      },
+      {
+        "i": 184,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          3
+        ],
+        "completed": 460,
+        "returned_bytes": 308390212,
+        "latest_heartbeat": {
+          "renderCount": 3120,
+          "sourceCount": 1037,
+          "ms": 57746
+        }
+      },
+      {
+        "i": 185,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          4
+        ],
+        "completed": 464,
+        "returned_bytes": 309706328,
+        "latest_heartbeat": {
+          "renderCount": 3120,
+          "sourceCount": 1037,
+          "ms": 57746
+        }
+      },
+      {
+        "i": 186,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          5
+        ],
+        "completed": 468,
+        "returned_bytes": 310586244,
+        "latest_heartbeat": {
+          "renderCount": 3120,
+          "sourceCount": 1037,
+          "ms": 57746
+        }
+      },
+      {
+        "i": 187,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          6
+        ],
+        "completed": 472,
+        "returned_bytes": 311341621,
+        "latest_heartbeat": {
+          "renderCount": 3173,
+          "sourceCount": 1060,
+          "ms": 58751
+        }
+      },
+      {
+        "i": 188,
+        "case": [
+          "globe",
+          "Russia\u2013Moscow",
+          7
+        ],
+        "completed": 474,
+        "returned_bytes": 311901012,
+        "latest_heartbeat": {
+          "renderCount": 3173,
+          "sourceCount": 1060,
+          "ms": 58751
+        }
+      },
+      {
+        "i": 189,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          -0.1
+        ],
+        "completed": 475,
+        "returned_bytes": 313505441,
+        "latest_heartbeat": {
+          "renderCount": 3235,
+          "sourceCount": 1074,
+          "ms": 59755
+        }
+      },
+      {
+        "i": 190,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          0
+        ],
+        "completed": 475,
+        "returned_bytes": 313505441,
+        "latest_heartbeat": {
+          "renderCount": 3235,
+          "sourceCount": 1074,
+          "ms": 59755
+        }
+      },
+      {
+        "i": 191,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          3
+        ],
+        "completed": 481,
+        "returned_bytes": 315995435,
+        "latest_heartbeat": {
+          "renderCount": 3235,
+          "sourceCount": 1074,
+          "ms": 59755
+        }
+      },
+      {
+        "i": 192,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          4
+        ],
+        "completed": 485,
+        "returned_bytes": 317922340,
+        "latest_heartbeat": {
+          "renderCount": 3288,
+          "sourceCount": 1095,
+          "ms": 60764
+        }
+      },
+      {
+        "i": 193,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          5
+        ],
+        "completed": 489,
+        "returned_bytes": 319197952,
+        "latest_heartbeat": {
+          "renderCount": 3288,
+          "sourceCount": 1095,
+          "ms": 60764
+        }
+      },
+      {
+        "i": 194,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          6
+        ],
+        "completed": 491,
+        "returned_bytes": 320154357,
+        "latest_heartbeat": {
+          "renderCount": 3288,
+          "sourceCount": 1095,
+          "ms": 60764
+        }
+      },
+      {
+        "i": 195,
+        "case": [
+          "globe",
+          "United States\u2013Chicago",
+          7
+        ],
+        "completed": 492,
+        "returned_bytes": 320700864,
+        "latest_heartbeat": {
+          "renderCount": 3345,
+          "sourceCount": 1119,
+          "ms": 61766
+        }
+      },
+      {
+        "i": 196,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          -0.1
+        ],
+        "completed": 493,
+        "returned_bytes": 322305293,
+        "latest_heartbeat": {
+          "renderCount": 3345,
+          "sourceCount": 1119,
+          "ms": 61766
+        }
+      },
+      {
+        "i": 197,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          0
+        ],
+        "completed": 493,
+        "returned_bytes": 322305293,
+        "latest_heartbeat": {
+          "renderCount": 3405,
+          "sourceCount": 1121,
+          "ms": 62776
+        }
+      },
+      {
+        "i": 198,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          3
+        ],
+        "completed": 498,
+        "returned_bytes": 324784300,
+        "latest_heartbeat": {
+          "renderCount": 3405,
+          "sourceCount": 1121,
+          "ms": 62776
+        }
+      },
+      {
+        "i": 199,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          4
+        ],
+        "completed": 502,
+        "returned_bytes": 326385450,
+        "latest_heartbeat": {
+          "renderCount": 3405,
+          "sourceCount": 1121,
+          "ms": 62776
+        }
+      },
+      {
+        "i": 200,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          5
+        ],
+        "completed": 506,
+        "returned_bytes": 327902083,
+        "latest_heartbeat": {
+          "renderCount": 3460,
+          "sourceCount": 1153,
+          "ms": 63778
+        }
+      },
+      {
+        "i": 201,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          6
+        ],
+        "completed": 510,
+        "returned_bytes": 329000221,
+        "latest_heartbeat": {
+          "renderCount": 3460,
+          "sourceCount": 1153,
+          "ms": 63778
+        }
+      },
+      {
+        "i": 202,
+        "case": [
+          "globe",
+          "Canada\u2013Toronto",
+          7
+        ],
+        "completed": 512,
+        "returned_bytes": 329891634,
+        "latest_heartbeat": {
+          "renderCount": 3460,
+          "sourceCount": 1153,
+          "ms": 63778
+        }
+      },
+      {
+        "i": 203,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          -0.1
+        ],
+        "completed": 513,
+        "returned_bytes": 331496063,
+        "latest_heartbeat": {
+          "renderCount": 3521,
+          "sourceCount": 1168,
+          "ms": 64790
+        }
+      },
+      {
+        "i": 204,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          0
+        ],
+        "completed": 513,
+        "returned_bytes": 331496063,
+        "latest_heartbeat": {
+          "renderCount": 3521,
+          "sourceCount": 1168,
+          "ms": 64790
+        }
+      },
+      {
+        "i": 205,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          3
+        ],
+        "completed": 517,
+        "returned_bytes": 336398288,
+        "latest_heartbeat": {
+          "renderCount": 3578,
+          "sourceCount": 1176,
+          "ms": 65794
+        }
+      },
+      {
+        "i": 206,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          4
+        ],
+        "completed": 521,
+        "returned_bytes": 342771830,
+        "latest_heartbeat": {
+          "renderCount": 3578,
+          "sourceCount": 1176,
+          "ms": 65794
+        }
+      },
+      {
+        "i": 207,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          5
+        ],
+        "completed": 525,
+        "returned_bytes": 348472257,
+        "latest_heartbeat": {
+          "renderCount": 3614,
+          "sourceCount": 1192,
+          "ms": 66803
+        }
+      },
+      {
+        "i": 208,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          6
+        ],
+        "completed": 529,
+        "returned_bytes": 354166191,
+        "latest_heartbeat": {
+          "renderCount": 3614,
+          "sourceCount": 1192,
+          "ms": 66803
+        }
+      },
+      {
+        "i": 209,
+        "case": [
+          "globe",
+          "United Kingdom\u2013London",
+          7
+        ],
+        "completed": 531,
+        "returned_bytes": 358341707,
+        "latest_heartbeat": {
+          "renderCount": 3614,
+          "sourceCount": 1192,
+          "ms": 66803
+        }
+      }
+    ]
+  },
+  "paired": {
+    "case_count": 210,
+    "after_timeout": 134,
+    "per_case_returned_byte_difference": 2679845,
+    "per_case_return_count_difference": 1
+  }
+}
