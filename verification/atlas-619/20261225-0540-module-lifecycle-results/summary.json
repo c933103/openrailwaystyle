@@ -1,0 +1,378 @@
+{
+  "17826748148.zip": {
+    "sha256": "41582b9d93e90e06af24d7d8e8bb5bc4218e428a60c81dfe3509ec713ab2a832",
+    "bytes": 589381,
+    "order": "induced-natural",
+    "arms": {
+      "natural": {
+        "coverage": {
+          "generation": "b0bbe9ea2e5243c366465d72",
+          "cases": 228,
+          "complete": 228,
+          "failures": []
+        },
+        "runtimeSec": 103.02726311400002,
+        "peakWpeRssKiB": 875812,
+        "lastReader": {
+          "assetRequests": 366,
+          "assetBytes": 86108287,
+          "decodedTileBytes": 244617539,
+          "cachedTileBytes": 16737916
+        },
+        "lastFailures": [],
+        "idle": {
+          "zoom": 4,
+          "loaded": true,
+          "sourceLoaded": true
+        },
+        "workerEvents": [
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 1,
+            "at": 1798175863575
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 1,
+            "at": 1798175863585
+          },
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 2,
+            "at": 1798175863586
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 2,
+            "at": 1798175863592
+          }
+        ],
+        "orderedCaseKeySha256": "7c08c32bfddbb901d917c11ff9aed018e8d0e5c206efc6373d7fbb44152e8d2e"
+      },
+      "induced": {
+        "coverage": {
+          "generation": "b0bbe9ea2e5243c366465d72",
+          "cases": 228,
+          "complete": 228,
+          "failures": []
+        },
+        "runtimeSec": 115.019520995,
+        "peakWpeRssKiB": 902292,
+        "lastReader": {
+          "assetRequests": 365,
+          "assetBytes": 86175937,
+          "decodedTileBytes": 242733967,
+          "cachedTileBytes": 16681419
+        },
+        "lastFailures": [
+          "decode-timeout"
+        ],
+        "idle": {
+          "zoom": 4,
+          "loaded": true,
+          "sourceLoaded": true
+        },
+        "workerEvents": [
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 1,
+            "at": 1798175743924
+          },
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 2,
+            "at": 1798175743926
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 1,
+            "at": 1798175743937
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 2,
+            "at": 1798175743938
+          },
+          {
+            "source": "ATLAS_DELAYED_NATIVE_RESULT",
+            "kind": "identified-compressed-tile",
+            "id": 1,
+            "job": 96,
+            "key": "5/16/11",
+            "sha256": "d1b0d89e398b1ce596f67d86bd9fe9753085f6bad87bccad70b95ce894f8e67d",
+            "at": 1798175761530
+          },
+          {
+            "source": "ATLAS_DELAYED_NATIVE_RESULT",
+            "kind": "suppressed-native-result",
+            "id": 1,
+            "job": 96,
+            "decodedBytes": 2114239,
+            "at": 1798175761541
+          },
+          {
+            "source": "ATLAS_DELAYED_NATIVE_RESULT",
+            "kind": "decoded-sha256",
+            "id": 1,
+            "job": 96,
+            "sha256": "03978b73e70cdccd471840d98bebdd34a6b907ee7ee8f2d82136d5a66686d055",
+            "at": 1798175761545
+          },
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "terminate-requested",
+            "id": 1,
+            "at": 1798175776530
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-closed",
+            "id": 1,
+            "at": 1798175776532
+          },
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 3,
+            "at": 1798175776703
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 3,
+            "at": 1798175776751
+          }
+        ],
+        "orderedCaseKeySha256": "fc87daa4ce25c36046c73d0129c5a4cfe5309743deb6553872e0ecd587cde435",
+        "manipulation": {
+          "identified": {
+            "kind": "identified-compressed-tile",
+            "id": 1,
+            "job": 96,
+            "key": "5/16/11",
+            "sha256": "d1b0d89e398b1ce596f67d86bd9fe9753085f6bad87bccad70b95ce894f8e67d",
+            "at": 1798175761530
+          },
+          "actualNativeResult": {
+            "kind": "suppressed-native-result",
+            "id": 1,
+            "job": 96,
+            "decodedBytes": 2114239,
+            "at": 1798175761541
+          },
+          "decodedDigest": {
+            "kind": "decoded-sha256",
+            "id": 1,
+            "job": 96,
+            "sha256": "03978b73e70cdccd471840d98bebdd34a6b907ee7ee8f2d82136d5a66686d055",
+            "at": 1798175761545
+          },
+          "terminationRequested": {
+            "kind": "terminate-requested",
+            "id": 1,
+            "at": 1798175776530
+          },
+          "note": "Native result returned before pool deadline. Terminate request is not proof of native close."
+        },
+        "closeLatencyMs": 2,
+        "replacementObservedMs": 221
+      }
+    }
+  },
+  "17827071755.zip": {
+    "sha256": "852a75b4d23fb4130b9a9d6655c268082bb9cdcdbc11859f49a0a63d9fb9a2a6",
+    "bytes": 622373,
+    "order": "natural-induced",
+    "arms": {
+      "natural": {
+        "coverage": {
+          "generation": "b0bbe9ea2e5243c366465d72",
+          "cases": 228,
+          "complete": 228,
+          "failures": []
+        },
+        "runtimeSec": 112.022239928,
+        "peakWpeRssKiB": 891412,
+        "lastReader": {
+          "assetRequests": 366,
+          "assetBytes": 86230832,
+          "decodedTileBytes": 245014283,
+          "cachedTileBytes": 16737916
+        },
+        "lastFailures": [],
+        "idle": {
+          "zoom": 4,
+          "loaded": true,
+          "sourceLoaded": true
+        },
+        "workerEvents": [
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 1,
+            "at": 1798175755053
+          },
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 2,
+            "at": 1798175755054
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 1,
+            "at": 1798175755077
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 2,
+            "at": 1798175755081
+          }
+        ],
+        "orderedCaseKeySha256": "7c08c32bfddbb901d917c11ff9aed018e8d0e5c206efc6373d7fbb44152e8d2e"
+      },
+      "induced": {
+        "coverage": {
+          "generation": "b0bbe9ea2e5243c366465d72",
+          "cases": 228,
+          "complete": 228,
+          "failures": []
+        },
+        "runtimeSec": 127.02798393799998,
+        "peakWpeRssKiB": 863692,
+        "lastReader": {
+          "assetRequests": 365,
+          "assetBytes": 86127710,
+          "decodedTileBytes": 242636006,
+          "cachedTileBytes": 16737916
+        },
+        "lastFailures": [
+          "decode-timeout"
+        ],
+        "idle": {
+          "zoom": 4,
+          "loaded": true,
+          "sourceLoaded": true
+        },
+        "workerEvents": [
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 1,
+            "at": 1798175871663
+          },
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 2,
+            "at": 1798175871663
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 1,
+            "at": 1798175871680
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 2,
+            "at": 1798175871688
+          },
+          {
+            "source": "ATLAS_DELAYED_NATIVE_RESULT",
+            "kind": "identified-compressed-tile",
+            "id": 2,
+            "job": 97,
+            "key": "5/16/11",
+            "sha256": "d1b0d89e398b1ce596f67d86bd9fe9753085f6bad87bccad70b95ce894f8e67d",
+            "at": 1798175891535
+          },
+          {
+            "source": "ATLAS_DELAYED_NATIVE_RESULT",
+            "kind": "suppressed-native-result",
+            "id": 2,
+            "job": 97,
+            "decodedBytes": 2114239,
+            "at": 1798175891551
+          },
+          {
+            "source": "ATLAS_DELAYED_NATIVE_RESULT",
+            "kind": "decoded-sha256",
+            "id": 2,
+            "job": 97,
+            "sha256": "03978b73e70cdccd471840d98bebdd34a6b907ee7ee8f2d82136d5a66686d055",
+            "at": 1798175891555
+          },
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "terminate-requested",
+            "id": 2,
+            "at": 1798175906533
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-closed",
+            "id": 2,
+            "at": 1798175906536
+          },
+          {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "create-returned",
+            "id": 3,
+            "at": 1798175906942
+          },
+          {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 3,
+            "at": 1798175906969
+          }
+        ],
+        "orderedCaseKeySha256": "fc87daa4ce25c36046c73d0129c5a4cfe5309743deb6553872e0ecd587cde435",
+        "manipulation": {
+          "identified": {
+            "kind": "identified-compressed-tile",
+            "id": 2,
+            "job": 97,
+            "key": "5/16/11",
+            "sha256": "d1b0d89e398b1ce596f67d86bd9fe9753085f6bad87bccad70b95ce894f8e67d",
+            "at": 1798175891535
+          },
+          "actualNativeResult": {
+            "kind": "suppressed-native-result",
+            "id": 2,
+            "job": 97,
+            "decodedBytes": 2114239,
+            "at": 1798175891551
+          },
+          "decodedDigest": {
+            "kind": "decoded-sha256",
+            "id": 2,
+            "job": 97,
+            "sha256": "03978b73e70cdccd471840d98bebdd34a6b907ee7ee8f2d82136d5a66686d055",
+            "at": 1798175891555
+          },
+          "terminationRequested": {
+            "kind": "terminate-requested",
+            "id": 2,
+            "at": 1798175906533
+          },
+          "note": "Native result returned before pool deadline. Terminate request is not proof of native close."
+        },
+        "closeLatencyMs": 3,
+        "replacementObservedMs": 436
+      }
+    }
+  }
+}
