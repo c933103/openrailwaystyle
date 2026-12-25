@@ -1,0 +1,103 @@
+{
+  "zip_bytes": 53686,
+  "zip_sha256": "cae401e9aedf855e20ab6f8633e81f868613bb47787c59c8bd61fbfc06cf8ade",
+  "parts": [
+    {
+      "file": "generation-evidence.zip.part00",
+      "bytes": 30000,
+      "sha256": "cbeb83469154c25cabd793b5d8d4e6deba1016f41ca96be128d30337e1cf6d3c"
+    },
+    {
+      "file": "generation-evidence.zip.part01",
+      "bytes": 23686,
+      "sha256": "764a000d30c65d5b093adbbca0b97d5ef665bff5b4b956fdfbb79f429b4bc982"
+    }
+  ],
+  "members": [
+    {
+      "name": "README.md",
+      "bytes": 3860,
+      "sha256": "5f4451dbd5b0c21740e794baa6ea4615cfab2e4a5fa8a2254d8c6e6a84bbbf28"
+    },
+    {
+      "name": "placement-lib-generation.mjs",
+      "bytes": 10963,
+      "sha256": "be10c402bd5e7842669d6b005c7232e7217e7bc1774c1990f5cd21e7a95de692"
+    },
+    {
+      "name": "placement-lib-original.mjs",
+      "bytes": 9993,
+      "sha256": "486475ea57d5d32a0f0aec3391af7e4a62e1a23bf16b1f4326ffca8bb340e902"
+    },
+    {
+      "name": "placement-lib.mjs",
+      "bytes": 14957,
+      "sha256": "20cbe4872d9d18530f6daac5f8b8d8c4768018601aa4a9d6d6c8a9213ff4d1b5"
+    },
+    {
+      "name": "summary.json",
+      "bytes": 3837,
+      "sha256": "02705e11dd923d8919fec6abe110c70afcbc9bbd40bbcbfd1ad0913126630cdd"
+    },
+    {
+      "name": "tokyo-curated.json",
+      "bytes": 753,
+      "sha256": "d99342381eee1133a1af51106aef5150a2143457e7e9dc92c802bd339bb7c5b9"
+    },
+    {
+      "name": "tokyo-facility-result.json",
+      "bytes": 3852,
+      "sha256": "d254096eb064db16b6eaee2c644f640a93c1836d4460b59756d5ecd1ebd75e48"
+    },
+    {
+      "name": "webgl-generation-generation-initial-ready-repeat2.json",
+      "bytes": 102206,
+      "sha256": "d9792d1bc9964acdb1644e3b23e67a2802e4c53bc0545dcb5e01d03ca5b5bf51"
+    },
+    {
+      "name": "webgl-generation-generation-initial-ready.json",
+      "bytes": 101608,
+      "sha256": "2e814e435f1663747055c929389cc13cea6625104be8258b3ead447c9ab64a38"
+    },
+    {
+      "name": "webgl-generation-generation.json",
+      "bytes": 108944,
+      "sha256": "1517ec34bba5a07af9531224522a74c7ed32d637e8e3ac3e58350a4d72145d09"
+    },
+    {
+      "name": "webgl-generation-guard.json",
+      "bytes": 111926,
+      "sha256": "3c068c54757fee06329e3f5c561c41cf49bfebf986fd15f21803c8f845e94cb9"
+    },
+    {
+      "name": "webgl-generation-rebind-initial-ready-geometry.json",
+      "bytes": 102240,
+      "sha256": "8021642445208ee301316eb476e342d57fb30e93dfa1ed0817f0f122b0135254"
+    },
+    {
+      "name": "webgl-generation-rebind-initial-ready-label.json",
+      "bytes": 103967,
+      "sha256": "12781fdabe109529199de5aa4eb5db8c5e22340bea6ee41ac5592c41b0f7e9ac"
+    },
+    {
+      "name": "webgl-generation-rebind-initial-ready-repeat2.json",
+      "bytes": 102670,
+      "sha256": "99bb294bbb73c3b3576923f7e967843bb5b8884f55878545892bd6d61732382a"
+    },
+    {
+      "name": "webgl-generation-rebind-initial-ready.json",
+      "bytes": 101228,
+      "sha256": "b31fd8471830b8246b075352b2971d5eaaa1cc0d25d03723b77092f51dad4f2b"
+    },
+    {
+      "name": "webgl-generation-rebind.json",
+      "bytes": 113804,
+      "sha256": "e1abf166e379557e3ac2328fe9f17cc750d469a411b89d0a7510e0d2ffc568fa"
+    },
+    {
+      "name": "webgl-generation.mjs",
+      "bytes": 14631,
+      "sha256": "7b892fdb63775dc77d5d7f3c22af0147bbc0c2b990ed9464529a4f842215ca67"
+    }
+  ]
+}
