@@ -1,0 +1,14 @@
+✔ each Atlas Node setup tracks the latest patched Node 26 release (19.064383ms)
+✔ Node 26 security guard accepts future fixes without accepting unpatched or other majors (9.202398ms)
+✔ all CI Node commands run after setup and security-baseline verification (12.260823ms)
+✔ deployed tile integrity fetch and Brotli decoding use the validated Node runtime (1.519547ms)
+✔ package engine floors match supported patched releases without lockfile drift (1.596882ms)
+✔ current setup instructions agree with the enforced package and CI runtimes (1.578761ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.783857

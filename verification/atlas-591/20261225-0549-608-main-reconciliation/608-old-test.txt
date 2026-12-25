@@ -1,0 +1,33 @@
+✖ each Atlas Node setup tracks the latest patched Node 26 release (24.043295ms)
+✔ Node 26 security guard accepts future fixes without accepting unpatched or other majors (11.455295ms)
+✔ all CI Node commands run after setup and security-baseline verification (9.642242ms)
+✔ deployed tile integrity fetch and Brotli decoding use the validated Node runtime (1.915074ms)
+✔ package engine floors match supported patched releases without lockfile drift (1.617572ms)
+✔ current setup instructions agree with the enforced package and CI runtimes (1.348192ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 209.241401
+
+✖ failing tests:
+
+test at tests/ci-node-runtime-security.test.mjs:11:1
+✖ each Atlas Node setup tracks the latest patched Node 26 release (24.043295ms)
+  AssertionError [ERR_ASSERTION]: all 49 runtime setup steps must track current fixes
+  
+  50 !== 49
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/bbca2890f602/atlas-0540/608-merged-fixture/tests/ci-node-runtime-security.test.mjs:30:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 50,
+    expected: 49,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
