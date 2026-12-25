@@ -1,0 +1,176 @@
+{
+  "source_runs": [
+    51759711498,
+    51759478053,
+    51759711439
+  ],
+  "main": "0fc88ef849c46883247835ec281985be8462d15d",
+  "candidate": "b35245e38d191d91bc12fc8f0a00853c46643975",
+  "note": "Three public hosted qualification bundles. Two reports: 840/840 actual chain identities match across both, 18/18 app samples no unstable drops, retained November25 generation, no actual extract. Station capsule synthetic one-station fixture only, actual live read-only metadata is not Pages deployment. Reconstruct each ZIP by concatenating numbered parts. Source attribution retained in source manifest.",
+  "artifacts": [
+    {
+      "file": "github-actions-artifact-17838437839.zip",
+      "bytes": 2704,
+      "sha256": "aee9f5851f79b45ca8725f370de30986959fe070cf2bf805f0cdd50cba72b5d8",
+      "parts": [
+        {
+          "path": "github-actions-artifact-17838437839.part00",
+          "bytes": 2704,
+          "sha256": "aee9f5851f79b45ca8725f370de30986959fe070cf2bf805f0cdd50cba72b5d8"
+        }
+      ],
+      "members": [
+        {
+          "path": "capsule.json",
+          "sha256": "c929062ed77a3aee8e279c79b9848634c51e03959c304dc2fdbe4260546f5c5d"
+        },
+        {
+          "path": "station/indexes/6f8c7d9e09938ed6091cc69b632cd6fab6418f7e45374c507a6e2a08ecaaa8e0.json",
+          "sha256": "6f8c7d9e09938ed6091cc69b632cd6fab6418f7e45374c507a6e2a08ecaaa8e0"
+        },
+        {
+          "path": "station/manifest.json",
+          "sha256": "4b35ba426dfde8b05923f60dee7cab2f64d6314551fd96b666134cb8b45424cf"
+        },
+        {
+          "path": "station/members/b61d8b8feb8831ea0894a85edad4835b5d095b18be1066ad73e5c75576f426e5/3/0/0.bundle.gz",
+          "sha256": "cf1494e84033428ae1c97fe440dece5820dd104600a02ba4dcb5a6270f923754"
+        }
+      ]
+    },
+    {
+      "file": "github-actions-artifact-17839345351.zip",
+      "bytes": 254631,
+      "sha256": "b4aad4ed47d9cefec2e04a84a8d8e45d39389a8a220ed5db78cc3aabdd9a44ee",
+      "parts": [
+        {
+          "path": "github-actions-artifact-17839345351.part00",
+          "bytes": 49152,
+          "sha256": "96c99a5423472bf657f83aa86a4d833bda396aa1f675f719a9dfeb035ab3300a"
+        },
+        {
+          "path": "github-actions-artifact-17839345351.part01",
+          "bytes": 49152,
+          "sha256": "a9e3292af6d25c6b1db5ab3b15d5db9c4292be5d79755197c5a372e8ec77adfc"
+        },
+        {
+          "path": "github-actions-artifact-17839345351.part02",
+          "bytes": 49152,
+          "sha256": "7d11795f9f27dce36ef377c2d2d0c862b05229e98e774cf3cfccd513f21d6816"
+        },
+        {
+          "path": "github-actions-artifact-17839345351.part03",
+          "bytes": 49152,
+          "sha256": "7ac5bd606b6f518148e8eda5b33d7807a570c350369664f569c96d3838c83feb"
+        },
+        {
+          "path": "github-actions-artifact-17839345351.part04",
+          "bytes": 49152,
+          "sha256": "300b2dc87ae248ea363ed238a63c18cb53a3dc32b9690250ba5c9c536e7889e4"
+        },
+        {
+          "path": "github-actions-artifact-17839345351.part05",
+          "bytes": 8871,
+          "sha256": "158df0fa006702ae9c7b944e3ee291d282afb524ec394838546fc1d6af0ebff6"
+        }
+      ],
+      "members": [
+        {
+          "path": "browser-review/mainline-actual-atlas-outage.png",
+          "sha256": "5644353fcf1b9ed16595b3848517a6e55a6057a15ca28fd42ea7dd7d0ed40613"
+        },
+        {
+          "path": "browser-review/mainline-android.png",
+          "sha256": "1a3a6eb4c0219b9a968fc60f5fc89cb75e3e1668048e8aa2b73c03a6554fdc49"
+        },
+        {
+          "path": "browser-review/mainline-desktop.png",
+          "sha256": "f70b043e8125d6ecfb7c11c7e0fb4219f06620c34513e5ae8fb72ddb07e8e636"
+        },
+        {
+          "path": "browser-review/mainline-preview-http.json",
+          "sha256": "1c9f9e6c0867dbfb1aba43058ae18a93f8896173f1267cc0bd4f69719214f85b"
+        },
+        {
+          "path": "browser-review/mainline-reference.json",
+          "sha256": "dec3e803ef27b7999eac9a2052646e8572c9847e464d019659819e605484514e"
+        },
+        {
+          "path": "browser-review/mainline-safari.png",
+          "sha256": "5c06ea507ff2acfadfb6c98d26a811a1ad7f23c8e550d9d39f3ac87caaf33312"
+        },
+        {
+          "path": "mainline-output/manifest.json",
+          "sha256": "2903adb8d06ca22f8a781b86ed7c002665319f1d6f41f5d4831462860cef13ee"
+        }
+      ]
+    },
+    {
+      "file": "github-actions-artifact-17838916295.zip",
+      "bytes": 254300,
+      "sha256": "b7709f3150f853823277033d73d7f83165fb7f40c0226fef7946453865987846",
+      "parts": [
+        {
+          "path": "github-actions-artifact-17838916295.part00",
+          "bytes": 49152,
+          "sha256": "6a1c0f39af03f6b7a41dee8ccfb8a7c247756da6fdecb2a1cf001efe3fbcdc45"
+        },
+        {
+          "path": "github-actions-artifact-17838916295.part01",
+          "bytes": 49152,
+          "sha256": "a9e3292af6d25c6b1db5ab3b15d5db9c4292be5d79755197c5a372e8ec77adfc"
+        },
+        {
+          "path": "github-actions-artifact-17838916295.part02",
+          "bytes": 49152,
+          "sha256": "a22b9833cddca54025d0b6b89a5cd9e75c14a3f219a54be205c0dce291529a6c"
+        },
+        {
+          "path": "github-actions-artifact-17838916295.part03",
+          "bytes": 49152,
+          "sha256": "2f9762443f3a3cd86b4b6d72d0a1380c7c119fc72dc1e4a7c488a8484c99c933"
+        },
+        {
+          "path": "github-actions-artifact-17838916295.part04",
+          "bytes": 49152,
+          "sha256": "5510ccd905c3141d7249ca5af429335a1db62a75877c3a70d68b63a42c754f61"
+        },
+        {
+          "path": "github-actions-artifact-17838916295.part05",
+          "bytes": 8540,
+          "sha256": "ec429d0aa4ce018171e46cd13b5937fe71a5e4586760432679e840e06e274253"
+        }
+      ],
+      "members": [
+        {
+          "path": "browser-review/mainline-actual-atlas-outage.png",
+          "sha256": "5644353fcf1b9ed16595b3848517a6e55a6057a15ca28fd42ea7dd7d0ed40613"
+        },
+        {
+          "path": "browser-review/mainline-desktop.png",
+          "sha256": "f70b043e8125d6ecfb7c11c7e0fb4219f06620c34513e5ae8fb72ddb07e8e636"
+        },
+        {
+          "path": "browser-review/mainline-preview-http.json",
+          "sha256": "a119de4a11c14d853efa0a2c30f7db1e10914a5c8b9d79de00185e6bc9369f8c"
+        },
+        {
+          "path": "browser-review/mainline-android.png",
+          "sha256": "1a3a6eb4c0219b9a968fc60f5fc89cb75e3e1668048e8aa2b73c03a6554fdc49"
+        },
+        {
+          "path": "browser-review/mainline-reference.json",
+          "sha256": "54c6e7d6c8c65bc17c9c431e863f14292d2ed3334e0f9ca727a611d8d3f8ca6d"
+        },
+        {
+          "path": "browser-review/mainline-safari.png",
+          "sha256": "5c06ea507ff2acfadfb6c98d26a811a1ad7f23c8e550d9d39f3ac87caaf33312"
+        },
+        {
+          "path": "mainline-output/manifest.json",
+          "sha256": "e844ce100506cfd337306ccbe0ff6062405e8c1cb403e8d05a1aac29c9117614"
+        }
+      ]
+    }
+  ]
+}
