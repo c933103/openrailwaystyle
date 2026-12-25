@@ -27,7 +27,8 @@ test('each Atlas Node setup tracks the latest patched Node 26 release',async()=>
     }
   }
   // Includes the standalone axle source plan, the manual polar pilot, the three read-only station recovery qualification jobs, and the split mainline browser environment.
-  assert.equal(installations,49,'all 49 runtime setup steps must track current fixes');
+  // Temporary, read-only Tokyo process-witness job is the 50th runtime setup.
+  assert.equal(installations,50,'all 50 runtime setup steps must track current fixes');
 });
 
 test('Node 26 security guard accepts future fixes without accepting unpatched or other majors',()=>{

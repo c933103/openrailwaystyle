@@ -1,0 +1,288 @@
+name: Worldwide WebKit full acceptance and exact source coverage trace
+'on':
+  pull_request:
+    types:
+    - opened
+    - synchronize
+    - reopened
+    paths:
+    - .github/workflows/mainline-paired-diagnostic-619.yml
+permissions:
+  contents: read
+concurrency:
+  group: atlas-paired-webkit-619-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    if: github.event.pull_request.number == 619 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 70
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: ${{ github.event.pull_request.head.sha }}
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '26'
+        check-latest: true
+    - name: Verify Node 26 security baseline
+      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+    - run: npm ci --ignore-scripts --no-audit --no-fund
+    - name: Restore immutable already accepted fixture only
+      env:
+        FIXTURE_SHA: 9de119182dfdb8131f93fa9e7c6da71347066fbb
+      run: 'set -eu
+
+        git fetch --no-tags --depth=1 origin "$FIXTURE_SHA"
+
+        test "$(git rev-parse FETCH_HEAD)" = "$FIXTURE_SHA"
+
+        mkdir mainline-output
+
+        git archive FETCH_HEAD | tar -x -C mainline-output
+
+        node scripts/verify-mainline-snapshot.mjs mainline-output --require-browser-acceptance
+
+        node -e ''const m=require("./mainline-output/manifest.json"); if(m.generation!=="b0bbe9ea2e5243c366465d72" || m.inputSha256!=="4853ccb43254eab90a5d66988222aa9a980c61f20f0ddcbea74726e34b35b7ee"
+        || m.rendererAcceptance.sha256!=="1d18e3b47480cfa93007ea6257c15c2dd411cd70a30a28c7ef1a3f908da84998") throw Error("Fixture provenance
+        changed")''
+
+        npm run build
+
+        mkdir -p styles/data/mainline-reference
+
+        cp -r mainline-output/. styles/data/mainline-reference/
+
+        '
+    - name: Bound and verify Chromium and WebKit bootstrap independently of fixture replay
+      shell: bash
+      timeout-minutes: 16
+      run: "set -euo pipefail\n. /etc/os-release\ntest \"$VERSION_ID\" = 26.04\nmkdir -p browser-review/diagnostic-paired\nreceipt=browser-review/diagnostic-paired/bootstrap.log\n\
+        exec > >(tee -a \"$receipt\") 2>&1\necho \"Runner release $VERSION_ID\"\nnode --version\nnpx playwright --version\n# Browser\
+        \ bits and OS dependency transport are separate. Do not\n# reinterpret a canceled package download as a renderer failure.\n\
+        timeout --kill-after=15s 180s npx playwright install chromium webkit\nsmoke() {\n  timeout --kill-after=5s 30s node --input-type=module\
+        \ -e 'import {webkit} from \"playwright\";const b=await webkit.launch();try {const p=await b.newPage(); await p.setContent(\"\
+        <p>webkit-bootstrap</p>\"); if(await p.locator(\"p\").textContent()!==\"webkit-bootstrap\")throw Error(\"smoke\"); console.log(\"\
+        WebKit version\",b.version());}finally{await b.close()}'\n}\nchromium_smoke() {\n  timeout --kill-after=5s 30s node --input-type=module\
+        \ -e 'import {chromium} from \"playwright\";const b=await chromium.launch({args:[\"--no-sandbox\"]});try {const p=await b.newPage();await\
+        \ p.setContent(\"<p>chromium-bootstrap</p>\");if(await p.locator(\"p\").textContent()!==\"chromium-bootstrap\")throw Error(\"\
+        smoke\")}finally{await b.close()}'\n}\nif ! smoke || ! chromium_smoke; then\n  # The previously canceled job spent its whole\
+        \ time fetching\n  # packages from azure.archive.ubuntu.com through this mirrorlist.\n  # Use the standard official Ubuntu archive\
+        \ on the same release,\n  # with normal apt signature validation. Hosted runner only.\n  mirrors=/etc/apt/apt-mirrors.txt\n\
+        \  # Runner variants do not necessarily use the Azure mirror list. The\n  # previous job fell through this guard before attempting\
+        \ dependency install.\n  # Switch only a positively identified Azure list; otherwise use configured\n  # signed Ubuntu sources\
+        \ without rewriting them.\n  if test -f \"$mirrors\" && grep -q 'azure.archive.ubuntu.com/ubuntu' \"$mirrors\"; then\n    mirror_backup=\"\
+        $RUNNER_TEMP/atlas-619-apt-mirrors.original\"\n    cp \"$mirrors\" \"$mirror_backup\"\n    restore_mirror() { sudo cp \"$mirror_backup\"\
+        \ \"$mirrors\"; }\n    trap restore_mirror EXIT\n    printf '%s\\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee \"$mirrors\"\
+        \ >/dev/null\n    echo 'Using official Ubuntu upstream archive for bounded dependency install'\n  else\n    echo 'Azure mirror-list\
+        \ signature absent; use runner configured signed Ubuntu sources'\n  fi\n  timeout --kill-after=20s 600s npx playwright install-deps\
+        \ chromium webkit\n  smoke\n  chromium_smoke\nfi\ndpkg-query -W -f='${Package}\\t${Version}\\n' | sort > browser-review/diagnostic-paired/installed-packages.tsv\n\
+        echo 'BOOTSTRAP_OK'\n"
+    - name: Unmodified full acceptance then independent exact coverage and traced source lifecycle
+      shell: bash
+      run: "set -euo pipefail\ntest -f styles/data/mainline-reference/manifest.json\nmkdir -p browser-review/diagnostic-paired\ncat\
+        \ > \"$RUNNER_TEMP/atlas-619-process-witness.py\" <<'PY'\n\"\"\"Disposable Linux runner, observe only the launched diagnostic\
+        \ process tree.\"\"\"\nimport collections,hashlib,json,os,re,signal,subprocess,sys,time\nfrom pathlib import Path\nHZ=os.sysconf('SC_CLK_TCK')\n\
+        MAPPING_THRESHOLDS=(600*1024,1500*1024,3000*1024,6000*1024,9000*1024)\nmapping_seen={}\nMAPPING_PERIOD_S=15\nMAPPING_LIMIT=48\n\
+        HEADER=re.compile(r'^([0-9a-f]+)-([0-9a-f]+) ([rwxps-]{4}) [0-9a-f]+ [0-9a-f]+:[0-9a-f]+ +[0-9]+(?: +(.*))?$')\nFIELDS=('Size','Rss','Pss','Anonymous','Private_Dirty','Private_Clean','Shared_Dirty','Shared_Clean','AnonHugePages','Swap')\n\
+        def classify(path):\n    if not path:return 'unnamed-anonymous'\n    if path.startswith('[anon:') or path.startswith('[anon_shmem:'):\n\
+        \        low=path.lower()\n        for token in ('gigacage','bmalloc','javascriptcore','jsc','webassembly','webkit','malloc','heap','stack','jit'):\n\
+        \            if token in low:return 'labeled-anon:'+token\n        return 'other-labeled-anonymous'\n    if path in ('[heap]','[stack]','[vdso]','[vvar]','[vsyscall]'):return\
+        \ path\n    low=path.lower()\n    if 'memfd:' in low:return 'memfd'\n    if path.startswith('/dev/dri/'):return 'graphics-device'\n\
+        \    if path.startswith('/dev/shm/'):return 'shared-memory'\n    if '.so' in low:return 'shared-library'\n    if path.startswith('['):return\
+        \ 'other-kernel'\n    return 'other-file'\n# The old broad \"malloc\" group intentionally conflates several labels.\n# Only\
+        \ established, exact allocator labels are disclosed; unknown names,\n# raw paths and addresses are never included in the serialized\
+        \ evidence.\ndef allocator_tag(path,coarse):\n    if coarse!='labeled-anon:malloc':return None\n    if not path or not path.startswith('[anon:')\
+        \ or not path.endswith(']'):\n        return 'unknown-malloc-label'\n    v=path[6:-1].strip().casefold()\n    return {'glibc:\
+        \ malloc':'glibc-mmap-or-fallback',\n            'glibc: malloc arena':'glibc-thread-arena',\n            'glibc: loader malloc':'glibc-loader',\n\
+        \            'malloc':'generic-malloc', 'wkfastmalloc':'webkit-fastmalloc'}.get(v,'unknown-malloc-label')\n\ndef mapping_reason(state,rss,now):\n\
+        \    if state['count']>=MAPPING_LIMIT:return None\n    crossed=[level for level in MAPPING_THRESHOLDS if rss>=level and level\
+        \ not in state['crossed']]\n    previous=state.get('last_rss')\n    periodic=(rss>=MAPPING_THRESHOLDS[0] or (previous is not\
+        \ None and previous>=MAPPING_THRESHOLDS[0])) and now-state.get('last',now)>=MAPPING_PERIOD_S\n    decrease=previous is not None\
+        \ and previous>=MAPPING_THRESHOLDS[0] and rss<=previous*0.5\n    if not (crossed or periodic or decrease):return None\n    state['crossed'].update(crossed);state['last']=now;state['last_rss']=rss;state['count']+=1\n\
+        \    return {'crossedKiB':crossed,'periodic':periodic,'largeDecrease':decrease,'sampleOrdinal':state['count']}\n\ndef summarize_smaps(raw):\n\
+        \    aggregate=collections.defaultdict(lambda:collections.Counter());alloc=collections.defaultdict(lambda:collections.Counter());maps=[];cur=None\n\
+        \    def finish():\n        if not cur:return\n        key=(cur['kind'],cur['perms'])\n        a=aggregate[key];a['maps']+=1\n\
+        \        for k,v in cur['metrics'].items():a[k]+=v\n        tag=cur.get('allocatorTag')\n        if tag:\n            b=alloc[(tag,cur['perms'])];b['maps']+=1\n\
+        \            for k,v in cur['metrics'].items():b[k]+=v\n        maps.append(cur)\n    for line in raw.splitlines():\n      \
+        \  m=HEADER.match(line)\n        if m:\n            finish()\n            # Never store raw address ranges or filenames; within-process\n\
+        \            # opaque region ID lets subsequent samples detect retention.\n            begin,end,perms,path=m.groups();kind=classify(path)\n\
+        \            rid=hashlib.sha256((begin+'/'+end+'/'+kind).encode()).hexdigest()[:16]\n            cur={'region':rid,'kind':kind,'perms':perms,'metrics':{}}\n\
+        \            tag=allocator_tag(path,kind)\n            if tag:cur['allocatorTag']=tag\n            continue\n        if cur:\n\
+        \            k,sep,v=line.partition(':')\n            parts=v.strip().split()\n            if k in FIELDS and len(parts)==2\
+        \ and parts[0].isdigit() and parts[1]=='kB':cur['metrics'][k]=int(parts[0])\n    finish()\n    if not maps or not any('Rss'\
+        \ in x['metrics'] for x in maps):raise ValueError('missing smaps metrics')\n    return {'mappingCount':len(maps),'groups':[{'kind':k,'perms':p,**dict(v)}\
+        \ for (k,p),v in sorted(aggregate.items())],\n             'allocatorGroups':[{'tag':tag,'perms':perms,**dict(v)} for (tag,perms),v\
+        \ in sorted(alloc.items())],\n             'largestByRss':sorted(maps,key=lambda x:x['metrics'].get('Rss',0),reverse=True)[:16]}\n\
+        def mapping_sample(p,pid,start,rss):\n    key=(pid,start);state=mapping_seen.setdefault(key,{'crossed':set(),'count':0})\n \
+        \   reason=mapping_reason(state,rss,time.monotonic())\n    if reason is None:return None\n    # procfs metadata only. Same launched\
+        \ browser descendant; no\n    # memory contents, no ptrace, no credentials, no elevated access.\n    def alarm(_sig,_frame):raise\
+        \ TimeoutError('bounded smaps metadata snapshot')\n    prior=signal.signal(signal.SIGALRM,alarm);signal.alarm(3)\n    try:\n\
+        \        with (p/'smaps').open('r',errors='replace') as f:raw=f.read(16*1024*1024+1)\n        if len(raw)>16*1024*1024:raise\
+        \ ValueError('smaps size limit')\n        after=stat(p/'stat')\n        if not after or after['id']!=pid or after['start_ticks']!=start:raise\
+        \ ValueError('process identity changed during smaps')\n        return {**reason,'observedRssKiB':rss,'mappingSummary':summarize_smaps(raw)}\n\
+        \    except (OSError,TimeoutError,ValueError) as e:\n        return {**reason,'observedRssKiB':rss,'unavailable':type(e).__name__}\n\
+        \    finally:\n        signal.alarm(0);signal.signal(signal.SIGALRM,prior)\ndef selftest_smaps():\n    raw='1000-2000 rw-p 00000000\
+        \ 00:00 0 [anon:JSC-heap]\\nSize: 4 kB\\nRss: 3 kB\\nAnonymous: 3 kB\\n2000-3000 rw-p 00000000 00:00 0\\nSize: 4 kB\\nRss: 2\
+        \ kB\\nAnonymous: 2 kB\\n3000-4000 r--p 00000000 00:00 0 /private/sensitive-path.so\\nSize: 4 kB\\nRss: 1 kB\\n'\n    q=summarize_smaps(raw);assert\
+        \ q['mappingCount']==3 and sum(g.get('Rss',0) for g in q['groups'])==6\n    assert q['largestByRss'][0]['kind']=='labeled-anon:jsc'\
+        \ and 'sensitive-path' not in json.dumps(q)\n    assert len({x['region'] for x in q['largestByRss']})==3\n    assert classify('/dev/dri/renderD128')=='graphics-device'\
+        \ and classify('/dev/shm/example')=='shared-memory'\n    labels=[' glibc: malloc',' glibc: malloc arena',' glibc: loader malloc','malloc','secret-unknown-malloc-label']\n\
+        \    fixture=''.join(f'{(i+1)*4096:x}-{(i+2)*4096:x} rw-p 00000000 00:00 0 [anon:{label}]\\nSize: 4 kB\\nRss: {i+1} kB\\nPrivate_Dirty:\
+        \ {i+1} kB\\n' for i,label in enumerate(labels))\n    q=summarize_smaps(fixture)\n    assert q['mappingCount']==5 and len(q['allocatorGroups'])==5\n\
+        \    totals={x['tag']:x['Rss'] for x in q['allocatorGroups']}\n    assert totals=={'glibc-mmap-or-fallback':1,'glibc-thread-arena':2,'glibc-loader':3,'generic-malloc':4,'unknown-malloc-label':5}\n\
+        \    coarse=next(x for x in q['groups'] if x['kind']=='labeled-anon:malloc')\n    assert coarse['Rss']==sum(totals.values())==15\n\
+        \    assert 'secret-unknown' not in json.dumps(q) and '1000-2000' not in json.dumps(q)\n    state={'crossed':set(),'count':0}\n\
+        \    assert mapping_reason(state,300*1024,0) is None\n    assert mapping_reason(state,700*1024,1)['crossedKiB']==[600*1024]\n\
+        \    assert mapping_reason(state,701*1024,2) is None\n    assert mapping_reason(state,710*1024,16)['periodic']\n    assert mapping_reason(state,300*1024,17)['largeDecrease']\n\
+        \    assert mapping_reason(state,1700*1024,18)['crossedKiB']==[1500*1024]\n    state['count']=MAPPING_LIMIT;assert mapping_reason(state,10000*1024,100)\
+        \ is None\n    # Playwright v1.64.1 WebKit r2370 is based on upstream 56453fdfe0b0ca6258c23e6453b34f70b885d13f.\n    # pas_page_malloc.c\
+        \ sets PR_SET_VMA_ANON_NAME to WKFastMalloc on Linux.\n    wk='1000-2000 rw-p 00000000 00:00 0 [anon:WKFastMalloc]\\nRss: 3\
+        \ kB\\n2000-3000 rw-p 00000000 00:00 0 [anon:private-WKFastMalloc-suffix]\\nRss: 7 kB\\n'\n    q=summarize_smaps(wk)\n    assert\
+        \ {g['tag']:g['Rss'] for g in q['allocatorGroups']}=={'webkit-fastmalloc':3,'unknown-malloc-label':7}\n    assert 'private-WKFastMalloc'\
+        \ not in json.dumps(q)\n    print('bounded mapping attribution, exact-label reconciliation, periodic/shrink sampling and confidentiality\
+        \ controls passed')\ndef read(path):\n    try:return path.read_text()\n    except (FileNotFoundError,ProcessLookupError,PermissionError,OSError):return\
+        \ None\ndef stat(path):\n    s=read(path)\n    if not s:return None\n    try:\n        left=s.index('(');right=s.rindex(')');r=s[right+2:].split()\n\
+        \        return {'id':int(s[:left].strip()),'comm':s[left+1:right], 'state':r[0],\n                'parent':int(r[1]),'user':int(r[11]),'system':int(r[12]),'start_ticks':int(r[19]),\n\
+        \                'rss_pages':int(r[21])}\n    except (ValueError,IndexError):return None\ndef sample(root_pid,previous):\n \
+        \   queue=[root_pid];seen=set();rows=[];current={}\n    # Some procfs configurations omit task/children. Enumerate only PID\
+        \ and\n    # PPID to recover the ancestry, then sample only our child's descendants.\n    children=collections.defaultdict(list)\n\
+        \    proc=subprocess.run(['ps','-e','-o','pid=,ppid='],capture_output=True,text=True,timeout=3,check=True)\n    for line in\
+        \ proc.stdout.splitlines():\n        child,parent=map(int,line.split());children[parent].append(child)\n    while queue and\
+        \ len(seen)<256:\n        pid=queue.pop(0)\n        if pid in seen:continue\n        seen.add(pid);queue.extend(children.get(pid,()))\n\
+        \        p=Path('/proc')/str(pid);head=stat(p/'stat')\n        if not head:continue\n        threads=[];waits=collections.Counter()\n\
+        \        try:tasks=list((p/'task').iterdir())\n        except OSError:continue\n        for task in tasks[:512]:\n         \
+        \   info=stat(task/'stat')\n            if not info:continue\n            child=read(task/'children')\n            if child:queue.extend(int(x)\
+        \ for x in child.split() if x.isdigit())\n            wait=(read(task/'wchan') or '').strip()[:80]\n            waits[(info['comm'],info['state'],wait)]+=1\n\
+        \            key=(pid,head['start_ticks'],info['id'],info['start_ticks'])\n            cpu=info['user']+info['system'];current[key]=cpu\n\
+        \            old=previous.get(key)\n            if old is not None and cpu>=old:info['delta_cpu_ticks']=cpu-old\n          \
+        \  else:info['delta_cpu_ticks']=None\n            info['wchan']=wait\n            sched=(read(task/'schedstat') or '').strip().split()\n\
+        \            if len(sched)==3 and all(t.isdigit() for t in sched):info['schedstat_ns']=[int(t) for t in sched]\n           \
+        \ threads.append(info)\n        # Keep the process main thread plus busiest thread samples. Aggregate\n        # *all* captured\
+        \ wait states so quiet/deadlocked threads aren't hidden.\n        top=sorted(threads,key=lambda x:x['delta_cpu_ticks'] if x['delta_cpu_ticks']\
+        \ is not None else -1,reverse=True)[:12]\n        if not any(t['id']==pid for t in top):\n            top.extend(t for t in\
+        \ threads if t['id']==pid)\n        head.update(threads_seen=len(threads),threads_listed=len(tasks),top_threads=top,\n     \
+        \               wait_counts=[{'comm':c,'state':s,'wchan':w,'count':n} for (c,s,w),n in sorted(waits.items())])\n        status={}\n\
+        \        for line in (read(p/'status') or '').splitlines():\n            field,_,value=line.partition(':')\n            if field\
+        \ in ('VmSize','VmRSS','RssAnon','RssFile','RssShmem','VmSwap','VmData'):\n                parts=value.split()\n           \
+        \     if len(parts)==2 and parts[0].isdigit() and parts[1]=='kB':status[field]=int(parts[0])\n        head['memory_kib']=status\n\
+        \        if 'WPEWebProcess' in head['comm']:\n            mapping=mapping_sample(p,pid,head['start_ticks'],status.get('VmRSS',0))\n\
+        \            if mapping:head['rss_mapping_attribution']=mapping\n        rows.append(head)\n    mem={}\n    for line in (read(Path('/proc/meminfo'))\
+        \ or '').splitlines():\n        if line.split(':')[0] in ('MemAvailable','SwapFree'):\n            mem[line.split(':')[0]]=line.split(':',1)[1].strip()\n\
+        \    pressure={k:read(Path('/proc/pressure')/k) for k in ('cpu','memory','io')}\n    return {'epoch_ns':time.time_ns(),'monotonic_ns':time.monotonic_ns(),'clk_tck':HZ,'pagesize':os.sysconf('SC_PAGE_SIZE'),\n\
+        \            'scope':'descendants of diagnostic child only','root_pid':root_pid,\n            'processes':rows,'process_tree_truncated':bool(queue),'meminfo':mem,'pressure':pressure},current\n\
+        def run(args):\n    out,log,*cmd=args\n    if not cmd:raise ValueError('no command')\n    with open(out,'w',buffering=1) as\
+        \ f,open(log,'w') as l:\n        child=subprocess.Popen(cmd,stdout=l,stderr=subprocess.STDOUT,start_new_session=True)\n    \
+        \    previous={};start=time.monotonic()\n        try:\n            while child.poll() is None:\n                t=time.monotonic()\n\
+        \                try:\n                    row,previous=sample(child.pid,previous)\n                    row['elapsed_sec']=t-start\n\
+        \                except Exception as error:\n                    row={'monitor_error':type(error).__name__,'epoch_ns':time.time_ns(),'elapsed_sec':t-start}\n\
+        \                f.write(json.dumps(row,separators=(',',':'))+'\\n')\n                time.sleep(max(0,1-(time.monotonic()-t)))\n\
+        \        finally:\n            if child.poll() is None:\n                os.killpg(child.pid,signal.SIGTERM)\n             \
+        \   try:child.wait(timeout=5)\n                except subprocess.TimeoutExpired:os.killpg(child.pid,signal.SIGKILL);child.wait()\n\
+        \            f.write(json.dumps({'exit':child.returncode,'epoch_ns':time.time_ns(),'elapsed_sec':time.monotonic()-start},separators=(',',':'))+'\\\
+        n')\n        return child.returncode\nif __name__=='__main__':\n    if sys.argv[1:]==['--self-test']:selftest_smaps()\n    else:sys.exit(run(sys.argv[1:]))\n\
+        PY\npython3 \"$RUNNER_TEMP/atlas-619-process-witness.py\" --self-test\n# Native allocator positive control, same runner, not\
+        \ a browser configuration change.\ncat > \"$RUNNER_TEMP/atlas-619-allocator-control.c\" <<'NATIVE_C'\n#define _GNU_SOURCE\n\
+        #include <pthread.h>\n#include <malloc.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <string.h>\n\
+        #include <assert.h>\nstatic pthread_barrier_t barrier;\nstatic void touch(void *p,size_t n) { volatile unsigned char *q=p;for(size_t\
+        \ i=0;i<n;i+=4096)q[i]=7; }\nstatic void *worker(void *unused) {\n  (void)unused;\n  void *parts[64];for(int i=0;i<64;i++){parts[i]=malloc(65536);assert(parts[i]);touch(parts[i],65536);}\n\
+        \  pthread_barrier_wait(&barrier);pthread_barrier_wait(&barrier);\n  for(int i=0;i<64;i++)free(parts[i]);\n  pthread_barrier_wait(&barrier);pthread_barrier_wait(&barrier);return\
+        \ NULL;\n}\nstatic void snap(const char *name){\n  struct mallinfo2 m=mallinfo2();\n  printf(\"PHASE %s %zu %zu %zu %zu %zu\\\
+        n\",name,m.hblks,m.hblkhd,m.arena,m.uordblks,m.fordblks);FILE *f=fopen(\"/proc/self/smaps\",\"r\");assert(f);char buf[4096];while(fgets(buf,sizeof\
+        \ buf,f))fputs(buf,stdout);fclose(f);puts(\"ENDPHASE\");fflush(stdout);\n}\nint main(void){\n  assert(mallopt(M_MMAP_THRESHOLD,131072));\n\
+        \  snap(\"baseline\");void *p=malloc(32*1024*1024);assert(p);touch(p,32*1024*1024);snap(\"large-live\");free(p);snap(\"large-free\"\
+        );\n  pthread_barrier_init(&barrier,NULL,3);pthread_t th[2];for(int i=0;i<2;i++)assert(!pthread_create(&th[i],NULL,worker,NULL));\n\
+        \  pthread_barrier_wait(&barrier);snap(\"arena-live\");pthread_barrier_wait(&barrier);pthread_barrier_wait(&barrier);snap(\"\
+        arena-free\");pthread_barrier_wait(&barrier);\n  for(int i=0;i<2;i++)pthread_join(th[i],NULL);\n  snap(\"arena-exit\");return\
+        \ 0;\n}\nNATIVE_C\ncat > \"$RUNNER_TEMP/atlas-619-allocator-control.py\" <<'NATIVE_PY'\nimport subprocess,json,re,os,sys,importlib.util\n\
+        spec=importlib.util.spec_from_file_location(\"monitor\",sys.argv[1]);monitor=importlib.util.module_from_spec(spec);spec.loader.exec_module(monitor)\n\
+        def run(decorate):\n    data=subprocess.check_output([sys.argv[2]],text=True,env={**os.environ,'MALLOC_ARENA_MAX':'4','GLIBC_TUNABLES':'glibc.mem.decorate_maps='+str(decorate)})\n\
+        \    out={}\n    for m in re.finditer(r'^PHASE ([\\w-]+) (\\d+) (\\d+) (\\d+) (\\d+) (\\d+)\\n(.*?)^ENDPHASE$',data,flags=re.M|re.S):\n\
+        \        phase,*vals,raw=m.groups()\n        q=monitor.summarize_smaps(raw)\n        out[phase]={'mallinfo2':dict(zip(('hblks','hblkhd','arena','uordblks','fordblks'),map(int,vals))),'allocatorGroups':q['allocatorGroups'],'unnamed':[g\
+        \ for g in q['groups'] if g['kind'] in ['unnamed-anonymous','[heap]']]}\n    assert len(out)==6\n    b,l,f,a,af,e=[out[x]['mallinfo2']\
+        \ for x in ['baseline','large-live','large-free','arena-live','arena-free','arena-exit']]\n    assert l['hblkhd']-b['hblkhd']>=32*1024**2\
+        \ and f['hblkhd']==b['hblkhd']\n    assert a['arena']-f['arena']>=8*1024**2 and a['uordblks']-f['uordblks']>=8*1024**2 and af['uordblks']<a['uordblks']-8*1024**2\n\
+        \    return out\nresults={str(decorate):[run(decorate) for _ in range(3)] for decorate in (0,1)}\nsummary={'kernel':os.uname().release,'libc':os.confstr('CS_GNU_LIBC_VERSION'),'runs':results}\n\
+        with open(sys.argv[3],'w') as f:json.dump(summary,f,indent=2)\n# Known malloc totals are independently verified by mallinfo2.\
+        \ Unknown labels\n# remain unknown; no unapproved VMA names or addresses are serialized.\nNATIVE_PY\ncc -Werror -Wall -Wextra\
+        \ -O2 -pthread \"$RUNNER_TEMP/atlas-619-allocator-control.c\" -o \"$RUNNER_TEMP/atlas-619-allocator-control\"\ntimeout --kill-after=3s\
+        \ 30s python3 \"$RUNNER_TEMP/atlas-619-allocator-control.py\" \"$RUNNER_TEMP/atlas-619-process-witness.py\" \"$RUNNER_TEMP/atlas-619-allocator-control\"\
+        \ browser-review/diagnostic-paired/native-allocator-control.json\n# Product reader/decoder bytes stay unchanged in every arm.\n\
+        test \"$(git hash-object styles/reference-decode.mjs)\" = 32dcfe140aa143c4c5df9f06c941c7693fc673c5\ntest \"$(git hash-object\
+        \ styles/reference-decode-worker.mjs)\" = 33d4fbdb53c3283e307aae33de1b2d14e2c00a96\ntest \"$(git hash-object styles/reference-decode-pool.mjs)\"\
+        \ = a4cd1a0445ffc00cac4115c3b51b2166d83e684b\n# Full original acceptance, including all application samples and its\n# standard\
+        \ supervisor/replays. Do not change peer probe or page timing.\ntest \"$(git hash-object scripts/check-mainline-reference-browser.mjs)\"\
+        \ = 01fed9a9878a00dc2764dc7f5b103d48958645b0\ntest \"$(git hash-object scripts/mainline-runner-witness.mjs)\" = 3da9064c39f31f0a19da85981c9328029154c25f\n\
+        sha256sum styles/reference-decode*.mjs scripts/check-mainline-reference-browser.mjs scripts/mainline-runner-witness.mjs > browser-review/diagnostic-paired/source-digests.txt\n\
+        git diff --name-only > browser-review/diagnostic-paired/local-diff.txt\ntest ! -s browser-review/diagnostic-paired/local-diff.txt\n\
+        node scripts/serve.mjs > browser-review/diagnostic-paired/server.log 2>&1 &\nserver_pid=$!\ntrap 'kill \"$server_pid\" 2>/dev/null\
+        \ || true' EXIT\nfor i in $(seq 1 20); do\n  if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi\n\
+        \  sleep 1\ndone\ncurl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null\nrc=0\npython3 \"$RUNNER_TEMP/atlas-619-process-witness.py\"\
+        \ \"browser-review/diagnostic-paired/full-process.ndjson\" \"browser-review/diagnostic-paired/full.log\" timeout --kill-after=5s\
+        \ 1800s node scripts/check-mainline-reference-browser.mjs --published || rc=$?\nprintf '%s\\n' \"$rc\" > browser-review/diagnostic-paired/full-exit.txt\n\
+        \n# The original acceptance value is preserved, even when the independent\n# completeness checker or traced diagnostic reaches\
+        \ a different result.\ncat > \"$RUNNER_TEMP/atlas-coverage.py\" <<'COVERAGE_PY'\n\"\"\"Independent coverage qualification for\
+        \ the retained worldwide fixture.\nThe primary browser acceptance still runs byte-exact and keeps its exit code.\n\"\"\"\nimport\
+        \ argparse,json,math\nfrom pathlib import Path\nparser=argparse.ArgumentParser()\nparser.add_argument(\"manifest\",type=Path);parser.add_argument(\"\
+        report\",type=Path)\nparser.add_argument(\"receipt\",type=Path);parser.add_argument(\"--safari-prefix\",type=int)\na=parser.parse_args()\n\
+        m=json.loads(a.manifest.read_text())\nr=json.loads(a.report.read_text())\nassert m[\"generation\"]==r[\"generation\"]==\"b0bbe9ea2e5243c366465d72\"\
+        \nassert m[\"complete\"] is True and len(m[\"controls\"])==20\ncontrols={c[\"name\"]:c for c in m[\"controls\"]}\nassert len(controls)==20\n\
+        profiles=[\"desktop\",\"android\",\"safari\"] if a.safari_prefix is None else [\"safari\"]\nplan=[(p,projection,c,z) for p in\
+        \ profiles for projection in (\"mercator\",\"globe\") for c in controls for z in (-.1,0,3,4,5,6,7)]\nif a.safari_prefix is not\
+        \ None:\n    assert 0<a.safari_prefix<=len(plan)\n    plan=plan[:a.safari_prefix]\nactual=[tuple(row[k] for k in (\"profile\"\
+        ,\"projection\",\"name\",\"zoom\")) for row in r[\"samples\"]]\nassert actual==plan, \"incomplete or changed case plan\"\nassert\
+        \ a.safari_prefix is not None or len(r[\"appSamples\"])==18\nbad=[]\nfor i,row in enumerate(r[\"samples\"]):\n    expected=controls[row[\"\
+        name\"]][\"chainIdsByZoom\"][str(min(6,max(0,math.floor(row[\"zoom\"]))))]\n    assert len(expected)==len(set(expected))>0\n\
+        \    ids=row[\"ids\"]\n    missing=sorted(set(expected)-set(ids));unexpected=sorted(set(ids)-set(expected))\n    if missing\
+        \ or unexpected or len(ids)!=len(set(ids)) or row[\"painted\"]<=0 or abs(row[\"cameraZoom\"]-row[\"zoom\"])>=.001:\n       \
+        \ bad.append({\"index\":i,\"case\":actual[i],\"missing\":missing,\"unexpected\":unexpected,\"expected\":len(expected),\"observed\"\
+        :len(ids),\"duplicateIds\":len(ids)-len(set(ids)),\"latencyMs\":row[\"latencyMs\"],\"painted\":row[\"painted\"]})\na.receipt.write_text(json.dumps({\"\
+        generation\":m[\"generation\"],\"cases\":len(plan),\"complete\":len(plan)-len(bad),\"failures\":bad},indent=2)+\"\\n\")\nprint(f\"\
+        {len(plan)-len(bad)}/{len(plan)} exact reference-chain sets; {len(bad)} failures\")\nraise SystemExit(bool(bad))\nCOVERAGE_PY\n\
+        coverage_rc=0\nif test \"$rc\" -eq 0; then\n  python3 \"$RUNNER_TEMP/atlas-coverage.py\" mainline-output/manifest.json browser-review/mainline-reference.json\
+        \ browser-review/diagnostic-paired/full-completeness.json || coverage_rc=$?\nelse\n  coverage_rc=125\nfi\nprintf '%s\\n' \"\
+        $coverage_rc\" > browser-review/diagnostic-paired/full-coverage-exit.txt\n# Separate trace on the same retained fixture and\
+        \ original case ordering.\n# Never rewrite the original driver, original supervisor results or product code.\ncat > \"$RUNNER_TEMP/atlas-generate-trace.py\"\
+        \ <<'TRACE_PY'\n\"\"\"Generate a separate diagnostic trace, preserving the original driver itself.\"\"\"\nimport hashlib,sys\n\
+        from pathlib import Path\nsrc,dst=map(Path,sys.argv[1:])\nraw=src.read_bytes()\nassert hashlib.sha1(b\"blob \"+str(len(raw)).encode()+b\"\
+        \\0\"+raw).hexdigest()==\"01fed9a9878a00dc2764dc7f5b103d48958645b0\"\ns=raw.decode()\nchanges=[\n(\"  await screenshot(page,{path:reportPath(`mainline-${profile.name}.png`)});\"\
+        ,\"  await screenshot(page,{path:reportPath(`mainline-${profile.name}.png`)});\\n  console.log('DIAGNOSTIC_IDLE_PLATEAU_BEGIN',JSON.stringify({profile:profile.name,at:new\
+        \ Date().toISOString(),failed:false}));\\n  await new Promise(resolve=>setTimeout(resolve,30000));\\n  console.log('DIAGNOSTIC_IDLE_PLATEAU_END',JSON.stringify({profile:profile.name,at:new\
+        \ Date().toISOString(),failed:false}));\\n  const idle=await evaluate(page,()=>({zoom:testMap.getZoom(),loaded:testMap.loaded(),sourceLoaded:testMap.isSourceLoaded('railReference')}));\\\
+        n  await writeFile(reportPath('idle-witness.json'),JSON.stringify({idle,runner:witness.snapshot()},null,2)+String.fromCharCode(10));\\\
+        n  assert.equal(idle.zoom,samples.at(-1).cameraZoom,'Same live browser page must survive the idle observation');\"),\n(\"readFile('browser-review/mainline-failure.json')\"\
+        ,\"readFile('browser-review/diagnostic-paired/trace-selector.json')\"),\n(\"join('browser-review','diagnostic-replay',replay.mode)\"\
+        ,\"join('browser-review','diagnostic-paired','traced-prefix')\"),\n(\"   try{await withinDeadline(()=>page.waitForFunction(expected=>testMap.loaded()\"\
+        , \"   const readyStart=Date.now();\\n   try{await withinDeadline(()=>page.waitForFunction(expected=>testMap.loaded()\"),\n\
+        (\"   checkpoint={...checkpoint,phase:'render and pixel evidence'};\", \"   const readyEnd=Date.now();\\n   checkpoint={...checkpoint,phase:'render\
+        \ and pixel evidence'};\"),\n(\"return {ids:[...new Set(found.map(f=>f.properties.id))],painted,zoom:testMap.getZoom(),errors:sourceErrors.length};\"\
+        ,\"return {ids:[...new Set(found.map(f=>f.properties.id))],painted,zoom:testMap.getZoom(),errors:sourceErrors.length,reader:referenceReader.statistics(),demand:referenceReader.demandStatistics(),failures:sourceErrors.filter(e=>e.source!=='missingLive').map(e=>e.message?.includes('Reference\
+        \ decode timed out')?'decode-timeout':e.message?.includes('Reference integrity check timed out')?'digest-timeout':e.message?.includes('Map\
+        \ asset timed out')?'asset-timeout':'other').slice(-32),mapLoaded:testMap.loaded(),sourceLoaded:testMap.isSourceLoaded('railReference')};\"\
+        ),\n(\"    samples.push(sample);\",\"    const traceEnd=Date.now();\\n    await appendFile(reportPath('case-witness.ndjson'),JSON.stringify({sample,expected,timing:{started,readyStart,readyEnd,traceEnd},reader:result.reader,demand:result.demand,failures:result.failures,mapLoaded:result.mapLoaded,sourceLoaded:result.sourceLoaded,errors:result.errors,runner:witness.snapshot()})+'\\\
+        \\n');\\n    samples.push(sample);\"),\n]\nfor old,new in changes:\n    assert s.count(old)==1,old\n    s=s.replace(old,new,1)\n\
+        restored=s\nfor old,new in changes[::-1]:\n    assert restored.count(new)==1\n    restored=restored.replace(new,old,1)\nassert\
+        \ restored.encode()==raw\ndst.write_text(s)\nTRACE_PY\npython3 \"$RUNNER_TEMP/atlas-generate-trace.py\" scripts/check-mainline-reference-browser.mjs\
+        \ scripts/check-mainline-reference-browser-trace-619.mjs\nnode --check scripts/check-mainline-reference-browser-trace-619.mjs\n\
+        printf '%s\\n' '{\"profile\":\"safari\",\"projection\":\"globe\",\"name\":\"Germany\u2013Berlin\",\"zoom\":4}' > browser-review/diagnostic-paired/trace-selector.json\n\
+        trace_rc=0\nATLAS_MAINLINE_PEER_WITNESS=0 python3 \"$RUNNER_TEMP/atlas-619-process-witness.py\" browser-review/diagnostic-paired/trace-process.ndjson\
+        \ browser-review/diagnostic-paired/trace.log timeout --kill-after=5s 720s node scripts/check-mainline-reference-browser-trace-619.mjs\
+        \ --published --diagnostic-replay=prefix || trace_rc=$?\nprintf '%s\\n' \"$trace_rc\" > browser-review/diagnostic-paired/trace-exit.txt\n\
+        trace_coverage_rc=125\nif test \"$trace_rc\" -eq 0; then\n  trace_coverage_rc=0\n  python3 \"$RUNNER_TEMP/atlas-coverage.py\"\
+        \ mainline-output/manifest.json browser-review/diagnostic-paired/traced-prefix/diagnostic-result.json browser-review/diagnostic-paired/trace-completeness.json\
+        \ --safari-prefix 228 || trace_coverage_rc=$?\nfi\nprintf '%s\\n' \"$trace_coverage_rc\" > browser-review/diagnostic-paired/trace-coverage-exit.txt\n\
+        test \"$(git hash-object scripts/check-mainline-reference-browser.mjs)\" = 01fed9a9878a00dc2764dc7f5b103d48958645b0\nrm scripts/check-mainline-reference-browser-trace-619.mjs\n\
+        if test \"$rc\" -ne 0; then exit \"$rc\"; fi\nif test \"$coverage_rc\" -ne 0; then exit \"$coverage_rc\"; fi\nif test \"$trace_rc\"\
+        \ -ne 0; then exit \"$trace_rc\"; fi\nexit \"$trace_coverage_rc\"\n"
+    - name: Preserve diagnostic receipts only
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: atlas-worldwide-full-coverage-trace-619
+        path: 'browser-review
+
+          mainline-output/manifest.json
+
+          '
+        retention-days: 14
