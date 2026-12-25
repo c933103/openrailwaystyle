@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -22,7 +23,7 @@ const step = (source, name) => {
 };
 
 test('--source prints the pinned archive without needing fontTools', async () => {
-  const result = spawnSync('python3', ['-I', script.pathname, '--source'], {encoding: 'utf8'});
+  const result = spawnSync('python3', ['-I', fileURLToPath(script), '--source'], {encoding: 'utf8'});
   assert.equal(result.status, 0, result.stderr);
   const [name, url, sha] = result.stdout.trim().split(' ');
   const source = await readFile(script, 'utf8');

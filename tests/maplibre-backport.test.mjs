@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
 import {createHash,webcrypto} from 'node:crypto';
 import {JSDOM} from 'jsdom';
 import {build} from 'esbuild';
@@ -90,8 +91,8 @@ test('MapLibre backport has only the reviewed attribution, GeoJSON, Mongolian an
   assert.ok(atlas6.equals(Buffer.concat(chunks)),'bytes outside the reviewed vector edits must match atlas.4');
   assert.match(expected,/MapLibre/);
   assert.ok(!patched.includes('sourceMappingURL='));
-  const source=await verifyMapLibreBackportSource(new URL(root).pathname);
-  const compiled=await build({stdin:{contents:source,loader:'ts',resolveDir:new URL('src/util/',root).pathname},
+  const source=await verifyMapLibreBackportSource(fileURLToPath(root));
+  const compiled=await build({stdin:{contents:source,loader:'ts',resolveDir:fileURLToPath(new URL('src/util/',root))},
     bundle:true,write:false,format:'iife',globalName:'sourceDOM',platform:'browser'});
   const dom=new JSDOM('',{runScripts:'outside-only'});
   try {

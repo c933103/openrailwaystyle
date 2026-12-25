@@ -314,8 +314,6 @@ export function stationFallbackNamesEnabled(options) {
 export function createCuratedStationPublisher(isCurrent) {
   const sources = new WeakMap();
   return (source, features, isDemandCurrent = () => true) => {
-    const data = {type: 'FeatureCollection', features};
-    const key = JSON.stringify(data);
     let state = sources.get(source);
     if (!state) {
       let queued = false;
@@ -358,8 +356,17 @@ export function createCuratedStationPublisher(isCurrent) {
       for (const [name, listener] of events) source.on(name, listener);
       sources.set(source, state);
     }
-    if (state.desired?.key !== key) state.desired = {key, data, isDemandCurrent};
-    else state.desired.isDemandCurrent = isDemandCurrent;
+    // Existing curated feature objects are stable across many camera moves.
+    // Only serialize when their ordered references change; semantic equality
+    // still deduplicates an equivalent newly allocated collection.
+    const prior=state.desired?.data.features;
+    if(prior && prior.length===features.length && features.every((f,i)=>f===prior[i])) {
+      state.desired.isDemandCurrent=isDemandCurrent;
+    } else {
+      const data={type:'FeatureCollection',features},key=JSON.stringify(data);
+      if(state.desired?.key!==key)state.desired={key,data,isDemandCurrent};
+      else { state.desired.data=data;state.desired.isDemandCurrent=isDemandCurrent; }
+    }
     state.kick();
   };
 }

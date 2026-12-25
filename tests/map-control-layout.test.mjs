@@ -50,6 +50,21 @@ for(const [width,height] of [[1365,900],[800,400],[412,915],[320,568]])
       }finally{f.layout.destroy();assert.equal(f.details.style.maxHeight,'','cleanup restores the original detail height');f.dom.window.close();}
     });
 
+test('a startup error leaves the phone menu accessible even if no renderer controls mounted', () => {
+  const f = fixture(320,568,0,true,false);
+  try {
+    f.corner.remove();
+    const root = f.dom.window.document.documentElement;
+    root.style.removeProperty('--map-panel-height');
+    f.layout.update();
+    assert.ok(f.panel.getBoundingClientRect().bottom < f.status.getBoundingClientRect().top);
+    const capped = f.panel.getBoundingClientRect().height;
+    f.status.hidden = true;
+    f.layout.update();
+    assert.ok(f.panel.getBoundingClientRect().height > capped);
+  } finally { f.layout.destroy(); f.dom.window.close(); }
+});
+
 test('desktop controls stay in the bottom-left corner below a shortened menu',()=>{
  const f=fixture(1365,900,42,true,false);
  try{

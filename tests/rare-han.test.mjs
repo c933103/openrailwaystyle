@@ -123,7 +123,8 @@ test('a slice that loads after its tile was released redraws labels; one loaded 
   assert.equal(notified.length, 1, 'a loaded slice does not redraw again');
 });
 
-test('a failed slice or index is retried for a waiting label without another tile, backing off', async () => {
+test('a failed slice or index is retried for a waiting label without another tile, backing off', async t => {
+  t.mock.timers.enable({apis:['setTimeout','Date']});
   let indexOk = false, sliceOk = false;
   const notified = [], loads = [];
   class FontFace {
@@ -131,22 +132,33 @@ test('a failed slice or index is retried for a waiting label without another til
     load() { loads.push(this.source); return sliceOk ? Promise.resolve(this) : Promise.reject(new Error('offline')); }
   }
   const fonts = {add() {}, delete() {}};
-  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), started = Date.now(), until = ms => sleep(ms - (Date.now() - started));
+  // Advance the retry clock and let every scheduled promise settle
+  // before the next check, even when the host CPU is busy.
+  const advance = async ms => {
+    t.mock.timers.tick(ms);
+    await new Promise(resolve => setImmediate(resolve));
+  };
   const loader = createRareHanFonts({root: 'https://atlas.example/f/', FontFace, fonts, wait: 30, retryDelay: 200, notifyDelay: 5, onLoad: blocks => notified.push([...blocks]),
     fetcher: async () => indexOk ? {ok: true, json: async () => ({blocks: [0x2a7]})} : {ok: false, status: 503}});
   await loader.ensure(new Set([0x2a7]));
   indexOk = true;
-  // Index retry at ~250 ms loads the slice, which fails; retries follow at
-  // ~500 ms and, the delay doubled, at ~950 ms.
-  await until(375);
+  // Each retry includes the scheduler's 50 ms wake-up margin.
+  await advance(249);
+  assert.equal(loads.length, 0);
+  await advance(1);
   assert.equal(loads.length, 1, 'the index retry loads the waiting slice');
-  await until(725);
+  await advance(249);
+  assert.equal(loads.length, 1);
+  await advance(1);
   assert.equal(loads.length, 2);
   sliceOk = true;
-  await until(825);
+  await advance(449);
   assert.equal(loads.length, 2, 'the third attempt waits for the doubled delay');
-  await until(1150);
+  await advance(1);
   assert.equal(loads.length, 3);
+  await advance(4);
+  assert.deepEqual(notified, []);
+  await advance(1);
   assert.deepEqual(notified, [[0x2a7]], 'the label is redrawn once the retry succeeds');
 });
 

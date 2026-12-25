@@ -46,10 +46,13 @@ try {
       release();
       await page.waitForSelector('body[data-map-ready=true]',{state:'attached',timeout:30000});
       if(background==='map'){
-        await page.waitForFunction(async()=>{
-          const {map}=await import(document.querySelector('script[type=module]').src);
-          return Boolean(map.style?.tileManagers?.openmaptiles?.getSource()?.loaded());
-        },null,{timeout:15000});
+        // Await the import once. Playwright polls the predicate's truthiness
+        // and can accept a Promise that eventually resolves to false.
+        const entry=await page.evaluateHandle(()=>import(document.querySelector('script[type=module]').src));
+        try {
+          await page.waitForFunction(({map})=>Boolean(map.style?.tileManagers?.openmaptiles?.getSource()?.loaded()),
+            entry,{timeout:15000});
+        } finally {await entry.dispose();}
         assert.equal(headerRequests.length,1,'the actual protocol must reuse the initial header request');
       }
       assert.deepEqual(errors,[]);

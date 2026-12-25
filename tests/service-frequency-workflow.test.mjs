@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+import {mkdtemp, readFile, rm, symlink} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
 
 const workflow=await readFile(new URL('../.github/workflows/service-frequency.yml',import.meta.url),'utf8');
@@ -230,4 +234,22 @@ test('artifact handoffs preserve separate shards and cannot upload failed produc
     assert.ok(workflow.split('  pull_request:')[1].split('permissions:')[0].includes(file));
   }
   assert.match(job('validate-pr'),/tests\/frequency-artifact-staging.test.mjs/);
+});
+
+test('frequency CLIs run validation in checkout paths containing spaces and URL delimiters', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'atlas frequency #'));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  const scripts = join(dir, 'scripts'), missing = join(dir, 'missing-input.gz');
+  await symlink(fileURLToPath(new URL('../scripts', import.meta.url)), scripts, 'dir');
+  // Keep the temporary entry path so Node exposes its encoded file URL.
+  // Both CLIs must actually run and reject their missing inputs.
+  const run = name => spawnSync(process.execPath, [
+    '--preserve-symlinks-main', join(scripts, name + '.mjs'), missing, missing,
+  ], {encoding: 'utf8', cwd: dir});
+  const assembly = run('assemble-global-frequency');
+  assert.equal(assembly.status, 1, assembly.stderr);
+  assert.match(assembly.stderr, /ENOENT.*missing-input[.]gz/);
+  const stage = run('stage-applied-frequency');
+  assert.equal(stage.status, 1, stage.stderr);
+  assert.match(stage.stderr, /Invalid applied timetable artifact/);
 });

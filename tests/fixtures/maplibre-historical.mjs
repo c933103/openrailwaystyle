@@ -35,8 +35,46 @@ function pin(bytes, expected) {
   assert.equal(createHash('sha256').update(bytes).digest('hex'), expected);
   return bytes;
 }
+// Ordered UTF-16 spans in the pinned .13 distribution, reversed one at a time.
+const ivsReversals = [
+  [514851, 51, "const s=e[r].draw(String.fromCodePoint(o)),n="],
+  [514634, 36, "_drawGlyph(e,i,o){const a=i===w"],
+  [513113, 356, "_getAndCacheGlyphsPromise(e,i){return t._("],
+  [565322, 86, "loadVectorData(e,i,o){if(!0!=="],
+  [484661, 272, "glyphAtlasImage:k.image,imageAtlas:x"],
+  [483401, 665, "k=new i(w),x=new e.cN(b,I)"],
+  [482239, 148, "const g=e.bY(d.glyphDependencies,(e=>Object.keys(e).map(Number)))"],
+  [326674, 24, "p+=S.advance*a.scale+u,w++;}"],
+  [326281, 72, "let x;if(\"fontStack\"in a){if(x=cp(a,d,y,b,e,n)"],
+  [326063, 58, "for(const s of o.text){const a=o.getSection(w)"],
+  [311982, 881, "determineLineBreaks(t,e,n,r,i){const s=[],o=this.determineAverageLineWidth(t,e,n,r,i),a=this.hasZeroWidthSpaces();let l=0,u=0;const c=this.text[Symbol.iterator]();let h=c.next();const p=this.text[Symbol.iterator]();p.next();let f=p.next();const d=this.text[Symbol.iterator]();d.next(),d.next();let y=d.next();for(;!h.done;){const e=this.getSection(u),m=h.value.codePointAt(0);if(Ss(m)||(l+=Ph(m,e,n,r,t,i)),!f.done){const t=ws(m),n=f.value.codePointAt(0);(Th[m]||t||\"imageName\"in e||!y.done&&Fh[n])&&s.push(Bh(u+1,l,o,s,zh(m,n,t&&a),!1));}u++,h=c.next(),f=p.next(),y=d.next();}return Ch(Bh(this.length(),l,o,s,0,!0))}determineAverageLineWidth(t,e,n,r,i){let s=0,o=0;for(const e of this.text){const a=this.getSection(o);s+=Ph(e.codePointAt(0),a,n,r,t,i),o++;}return s/Math.max(1,Math.ceil(s/e))}}"],
+  [309411, 405, "n.addTextSection(r,e);return n}length()"],
+  [334198, 60, "for(const s of t)if(e[s.codePointAt(0)]=!0,(n||r)&&i)"],
+  [335798, 67, "for(const t of v.sections)if(t.image)f[t.image.name]"],
+  [307631, 1611, "class Vh{constructor(t=\"\",e=[],n=[])"]
+];
+export function restoreAtlas13(current) {
+  let text = pin(Buffer.from(current), '3b84f89a64435154945a11d90ec4b227fd86f4aeec6be5fa49749e41b32ec186').toString('utf8');
+  const at = text.indexOf('_shouldBePrevented(e){return e<(this._map.cooperativeGestures.isEnabled()?2:1)}');
+  assert.ok(at > 0);
+  const start = text.lastIndexOf('class ',at), end = text.indexOf('class ',at);
+  const reversals = [
+   ['this._active=!1,this._touches={}','this._atlasSingleAccepted=!1,this._atlasPureSingle=!0,this._active=!1,this._touches={}'],
+   ['_calculateTransform(e,i,o){o.length>0&&(this._active=!0);','_calculateTransform(e,i,o){o.length>0&&(this._active=!0);o.length>1&&(this._atlasPureSingle=!1,this._atlasSingleAccepted=!1);'],
+   ['this._sum._add(l),this._sum.mag()<this._clickTolerance?void 0:{around:r.div(n),panDelta:l}','this._sum._add(l),this._sum.mag()<this._clickTolerance&&!(this._atlasPureSingle&&this._atlasSingleAccepted)?void 0:(()=>{const d=this._atlasPureSingle&&!this._atlasSingleAccepted?new t.P(this._sum.x,this._sum.y):l;this._atlasPureSingle&&(this._atlasSingleAccepted=!0);return {around:r.div(n),panDelta:d}})()']
+  ];
+  const handler = reversals.reduce((s,[prior,now])=>replaceOnce(s,now,prior), text.slice(start,end));
+  text=text.slice(0,start)+handler+text.slice(end);
+  return pin(Buffer.from(text),'eb719501406470a9ecc2c89b2bf6154696a7751307d7a778ef8d6d37e60e24a8');
+}
+export function restoreAtlas12(current) {
+  let text = restoreAtlas13(current).toString('utf8');
+  for (const [offset,length,prior] of ivsReversals)
+    text = text.slice(0,offset) + prior + text.slice(offset+length);
+  return pin(Buffer.from(text),'2c31b14c4accedfdc629ca6b0dd3cf0139cf8c6167cd6fec79beef27369a781c');
+}
 export function restoreOwnershipOnly(current) {
-  const text = geoJsonRawReversals.reduce((bytes,[from,to])=>replaceOnce(bytes,from,to),Buffer.from(current).toString('utf8'));
+  const text = geoJsonRawReversals.reduce((bytes,[from,to])=>replaceOnce(bytes,from,to),restoreAtlas12(current).toString('utf8'));
   return pin(Buffer.from(text), '753b7709977e238e5ed110fa990914dda719a901c713a15dc0269241d867e14d');
 }
 export function restoreAtlas11(current) {
