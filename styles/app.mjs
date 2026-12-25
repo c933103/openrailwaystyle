@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261225-reference-worker-gzip';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261225-reference-worker-gzip';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261225-reference-worker-gzip';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261225-reference-worker-gzip';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261225-reference-worker-gzip';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261225-reference-worker-gzip';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261225-reference-worker-gzip';
-import {renderLegendUI} from './legend-ui.mjs?v=20261225-reference-worker-gzip';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261225-reference-worker-gzip';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261225-curated-station-ack';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261225-curated-station-ack';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261225-curated-station-ack';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261225-curated-station-ack';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261225-curated-station-ack';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261225-curated-station-ack';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261225-curated-station-ack';
+import {renderLegendUI} from './legend-ui.mjs?v=20261225-curated-station-ack';
+import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261225-curated-station-ack';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261225-reference-worker-gzip';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261225-reference-worker-gzip';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261225-reference-worker-gzip';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261225-reference-worker-gzip';
-import {createWorldFonts} from './world-font.mjs?v=20261225-reference-worker-gzip';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261225-reference-worker-gzip';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261225-curated-station-ack';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261225-curated-station-ack';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261225-curated-station-ack';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261225-curated-station-ack';
+import {createWorldFonts} from './world-font.mjs?v=20261225-curated-station-ack';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261225-curated-station-ack';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261225-reference-worker-gzip';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261225-reference-worker-gzip';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261225-curated-station-ack';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261225-curated-station-ack';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261225-reference-worker-gzip';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261225-reference-worker-gzip';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261225-reference-worker-gzip';
-import {departureItem} from './departures-ui.mjs?v=20261225-reference-worker-gzip';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261225-reference-worker-gzip';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261225-reference-worker-gzip';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261225-reference-worker-gzip';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261225-reference-worker-gzip';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261225-reference-worker-gzip';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261225-reference-worker-gzip';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261225-reference-worker-gzip';
-import {installWatchGesture} from './watch-map.mjs?v=20261225-reference-worker-gzip';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261225-reference-worker-gzip';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261225-reference-worker-gzip';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261225-reference-worker-gzip';
-import {createBundleReader} from './tile-bundles.mjs?v=20261225-reference-worker-gzip';
-import {withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261225-reference-worker-gzip';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource} from './station-fallback.mjs?v=20261225-reference-worker-gzip';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261225-reference-worker-gzip';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261225-reference-worker-gzip';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261225-reference-worker-gzip';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261225-reference-worker-gzip';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261225-curated-station-ack';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261225-curated-station-ack';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261225-curated-station-ack';
+import {departureItem} from './departures-ui.mjs?v=20261225-curated-station-ack';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261225-curated-station-ack';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261225-curated-station-ack';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261225-curated-station-ack';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261225-curated-station-ack';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261225-curated-station-ack';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261225-curated-station-ack';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261225-curated-station-ack';
+import {installWatchGesture} from './watch-map.mjs?v=20261225-curated-station-ack';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261225-curated-station-ack';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261225-curated-station-ack';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261225-curated-station-ack';
+import {createBundleReader} from './tile-bundles.mjs?v=20261225-curated-station-ack';
+import {withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261225-curated-station-ack';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261225-curated-station-ack';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261225-curated-station-ack';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261225-curated-station-ack';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261225-curated-station-ack';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261225-curated-station-ack';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261225-reference-worker-gzip';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261225-curated-station-ack';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -790,15 +790,23 @@ function guardStationTileLoads(source){
 }
 // setData invalidates all the source's tiles. Keep an unchanged collection
 // through camera moves, including the two phases of deferred name lookup.
-let populatedMajorSource;
-function publishMajorStations(source,language,features){
+let populatedFlatMajorSource;
+const publishCuratedWebglStations=createCuratedStationPublisher(source=>!useFlat&&ready&&map.getSource('stationMajor')===source);
+function publishMajorStations(source,language,features,generation){
  const prior=majorStationSearchData;
- if(source===populatedMajorSource && prior?.language===language &&
-    prior.features.length===features.length && features.every((f,i)=>f===prior.features[i]))return;
+ // Search/inspector follows desired current-language names; worker acceptance
+ // is tracked separately. Preserve the existing synchronous Canvas path.
+ if(useFlat&&source===populatedFlatMajorSource&&prior?.language===language&&
+    prior.features.length===features.length&&features.every((f,i)=>f===prior.features[i]))return;
  majorStationSearchData={type:'FeatureCollection',language,features};
- populatedMajorSource=source;
+ if(!useFlat){
+  publishCuratedWebglStations(source,features,()=>generation===majorStationGeneration&&language===settings.language&&
+    shouldRefreshCuratedStationSource({ready,stationsEnabled:settings.stations,background:settings.background,zoom:map.getZoom()}));
+  return;
+ }
+ populatedFlatMajorSource=source;
  try{source.setData({type:'FeatureCollection',features});}
- catch(error){populatedMajorSource=null;throw error;}
+ catch(error){populatedFlatMajorSource=null;throw error;}
 }
 function updateMajorStations(){
  if(!shouldRefreshCuratedStationSource({ready,stationsEnabled:settings.stations,background:settings.background,zoom:map.getZoom()}))return;
@@ -822,7 +830,7 @@ function updateMajorStations(){
   // settle. Only already-renderable names from this language may be reused.
   const existing=new Map((majorStationSearchData?.language===language?majorStationSearchData.features:[]).map(f=>[f.id,f]));
   const points=data.features.map(f=>existing.get(f.id)||(visibleIDs.has(f.id)?{...f,properties:{...f.properties,name:'',atlas_name:''}}:null)).filter(Boolean);
-  publishMajorStations(source,language,points);
+  publishMajorStations(source,language,points,generation);
   // Provider metadata and the name adapter are optional for local geometry.
   if(zoom>=7||!stationTileFor||!stationTileURL)return;
   const named=await Promise.all(wanted.map(f=>majorStationName(f,language).catch(()=>null)));
@@ -842,7 +850,7 @@ function updateMajorStations(){
   // their rare Han slices load here (the layers draw atlas_name, else name).
   const glyphs=new Set();for(const f of features)rareHanBlocks(f.properties.atlas_name||f.properties.name,glyphs);
   if(glyphs.size){await rareHanFonts.ensure(glyphs);if(generation!==majorStationGeneration||!ready||language!==settings.language||source!==map.getSource('stationMajor'))return;}
-  publishMajorStations(source,language,features);
+  publishMajorStations(source,language,features,generation);
  }).catch(error=>console.warn('Major station names unavailable:',error.message));
 }
 // Selecting an unnamed curated dot resolves only that hub. The same guarded
@@ -2885,7 +2893,7 @@ async function initialize() {
 
   map.on('remove', () => {requestRefresh.dispose();recoveryRemoved=true;document.removeEventListener('visibilitychange',wakeRailRecovery);window.removeEventListener('online',wakeRailRecovery);railRecovery.dispose();otherMetadataRetries.dispose();labelProtocols.dispose?.();});
   map.on('error', e => {
-    if(e.sourceId==='stationMajor')populatedMajorSource=null; // Retry even an identical view.
+    if(useFlat&&e.sourceId==='stationMajor')populatedFlatMajorSource=null; // Canvas can retry an identical view.
     // Any failed complete-snapshot tile returns to the original station dots,
     // rather than making its geographic region blank or misreporting coverage.
     if(e.sourceId===WORLD_STATION_SOURCE) {

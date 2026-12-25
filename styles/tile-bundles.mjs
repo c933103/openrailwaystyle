@@ -9,7 +9,7 @@
 // Container, gzip-compressed as a file: "ATB1", the header's byte length
 // (uint32, little-endian), a JSON header {"tiles": [[z, x, y, offset, length],
 // ...]} and the tile bytes. Identical tiles share their bytes.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
 
 export const BUNDLE_FORMAT = 'atlas-tile-bundle-1';
 const MAGIC = [0x41, 0x54, 0x42, 0x31];

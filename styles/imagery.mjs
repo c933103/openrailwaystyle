@@ -6,7 +6,7 @@
 // authorization failure (the free tier ends with the service privilege
 // removed) switches the whole device to EOX for a while instead of
 // re-requesting every tile from Esri.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
 
 export const EOX_TILES = 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg';
 export const EOX_MAX_ZOOM = 14;
@@ -48,7 +48,7 @@ function interior(point,polygons) {
 let regionData;
 export async function regionalImagery(z,x,y) {
   if(z<15 || z>IMAGERY_MAX_ZOOM)return null;
-  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261225-reference-worker-gzip'));
+  const {IMAGERY_REGIONS}=await (regionData ||= import('./imagery-regions.mjs?v=20261225-curated-station-ack'));
   const w=x/2**z*360-180,e=(x+1)/2**z*360-180,n=tileLatitude(z,y),s=tileLatitude(z,y+1);
   for(const provider of REGIONAL) {
     const [west,south,east,north]=provider.bounds;
