@@ -153,7 +153,27 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     }
     getStyle() { return this.options.style; }
     getLayersOrder() { return this.options.style.layers.map(layer=>layer.id); }
-    getSource(id) { return (this.sources ||= {})[id] ||= {setData:data=>{(this.sourceData ||= {})[id]=data;},setUrl:url=>{this.options.style.sources[id].url=url;},setTiles:tiles=>{this.options.style.sources[id].tiles=tiles;}}; }
+    getSource(id) {
+      const sources=this.sources ||= {};
+      if(sources[id])return sources[id];
+      const write=data=>{(this.sourceData ||= {})[id]=data;};
+      const source={setData:write,setUrl:url=>{this.options.style.sources[id].url=url;},
+        setTiles:tiles=>{this.options.style.sources[id].tiles=tiles;}};
+      if(id==='stationMajor'){
+        // Same public asynchronous source-level content contract as MapLibre.
+        let pending=false;const handlers=new globalThis.Map();
+        const fire=(name,event)=>{for(const f of [...(handlers.get(name)??[])])f(event);};
+        source.loaded=()=>!pending;
+        source.on=(name,fn)=>{if(!handlers.has(name))handlers.set(name,new Set());handlers.get(name).add(fn);};
+        source.off=(name,fn)=>handlers.get(name)?.delete(fn);
+        source.setData=data=>{
+          write(data);pending=true;
+          queueMicrotask(()=>{pending=false;fire('data',{dataType:'source',sourceDataType:'metadata'});
+            fire('data',{dataType:'source',sourceDataType:'content'});});
+        };
+      }
+      return sources[id]=source;
+    }
     setLayoutProperty(id, property, value) { if (property === 'visibility') { this.visibility[id] = value; const layer=this.options.style.layers.find(l=>l.id===id); if(layer)(layer.layout ||= {}).visibility=value; } else (this.layout ||= {})[id] = value; }
     getLayoutProperty(id, property) { return this.options.style.layers.find(layer=>layer.id===id)?.layout?.[property]; }
     getFilter(id) { return this.options.style.layers.find(layer=>layer.id===id)?.filter; }

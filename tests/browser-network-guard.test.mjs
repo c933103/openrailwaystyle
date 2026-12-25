@@ -128,3 +128,22 @@ test('URL-rewriting fallback is blocked before a later route can see it',async()
     assert.deepEqual(request.calls.abort,['blockedbyclient']);assert.deepEqual(blocked,['https://provider.invalid/fallback']);
   }
 });
+
+
+test('only an unmodified loopback object URL continues within the browser, never through HTTP',async()=>{
+ const local='blob:http://127.0.0.1:4173/e9e77926-f0b3-423d-8d8a-c57eee180c67';
+ const {context,blocked}=await harness(),request=route(local);
+ assert.equal(browserNetworkAllowed(local),false,'blob is not permitted for network fetch');
+ await context.routes[0].handler(request.value);
+ assert.equal(request.calls.continue,1);assert.equal(request.calls.fetch.length,0);assert.deepEqual(blocked,[]);
+ for(const url of ['blob:https://provider.invalid/e9e77926-f0b3-423d-8d8a-c57eee180c67','blob:http://127.0.0.1:4173/not-an-object-id','blob:http://127.0.0.1:4173/e9e77926-f0b3-423d-8d8a-c57eee180c67?x=1']){
+  const h=await harness(),r=route(url);await h.context.routes[0].handler(r.value);
+  assert.equal(r.calls.continue,0);assert.equal(r.calls.fetch.length,0);assert.equal(h.blocked.length,1);
+ }
+ for(const method of ['fetch','continue']){
+  const h=await harness(),r=route(local);await h.page.route('**/*',route=>route[method]({url:'https://provider.invalid/worker'}));
+  const p=h.page.routes[0].handler(r.value);
+  if(method==='fetch')await assert.rejects(p,/non-fixture provider/);else await p;
+  assert.equal(r.calls.continue,0);assert.equal(r.calls.fetch.length,0);assert.equal(h.blocked.length,1);
+ }
+});
