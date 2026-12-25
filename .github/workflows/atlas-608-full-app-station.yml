@@ -10,6 +10,10 @@ jobs:
   fixture:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit, firefox]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -74,6 +78,8 @@ jobs:
           PY
       - run: npx playwright install --with-deps chromium webkit firefox
       - name: Observe the real Atlas app and normal station source contract
+        env:
+          TEST_ENGINE: ${{ matrix.engine }}
         run: |
           set -euo pipefail
           sha256sum styles/fonts/world-v1/index.json styles/fonts/world-v1/mongolian-400-018.woff2 >renderer-review/font-sha256.txt
@@ -106,7 +112,7 @@ jobs:
           const dist=(a,b)=>6371008.8*Math.PI/180*Math.hypot((a[0]-b[0])*Math.cos((a[1]+b[1])*Math.PI/360),a[1]-b[1]);
           const rows=input.changed;
           try{
-           for(const mode of ['chromium','webkit','firefox']){
+           for(const mode of (process.env.TEST_ENGINE?[process.env.TEST_ENGINE]:['chromium','webkit','firefox'])){
             let browser;
             try{
              browser=await launchBrowser(mode==='firefox'?{engine:mode,firefoxUserPrefs:{'webgl.disabled':true}}:{engine:mode});
@@ -122,6 +128,13 @@ jobs:
                context=await browser.newContext({viewport:{width:1000,height:680},deviceScaleFactor:1});
                if(mode==='firefox')await context.addInitScript(()=>localStorage.setItem('atlas_disable_webgl','1'));
                await installEmptyMapProviders(context,origin+'/',{firstParty:'network'});
+               // The generic empty-provider fixture would otherwise fulfill a browser-local
+               // WebKit blob worker URL with TileJSON, which is not a worker script.
+               // Keep the exact reviewed no-redirect transport in charge of continuation.
+               report.localBlobLookups=0;
+               await context.route(u=>u.protocol==='blob:'&&u.origin===origin&&
+                 /^\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(new URL(u.pathname).pathname)&&!u.search&&!u.hash,
+                 route=>{report.localBlobLookups++;return route.continue();});
                await context.route(u=>u.hostname==='openrailwaymap.app'&&sourceGroups.some(g=>u.pathname.slice(1).split('/')[0].split(',').includes(g)),async route=>{
                 const u=new URL(route.request().url()),p=u.pathname;
                 const group=p.slice(1);
@@ -133,16 +146,16 @@ jobs:
                 if(!tile)return route.fallback();
                 return route.fulfill({contentType:tile.contentType,body:tile.body});
                });
-               const page=await context.newPage();page.on('pageerror',e=>report.errors.push(e.message));
+               const page=await context.newPage();page.on('pageerror',e=>report.errors.push(String(e.stack??e.message)));
                const center=rows[0].anchor;
                await page.goto(origin+'/?mode=infrastructure&background=plain&relief=0&names=1&stations=1&transport=0&destinations=0&constraints=0#16/'+center[1]+'/'+center[0]);
                await page.evaluate(async()=>{window.probe=await import(document.querySelector('script[type="module"]').src);});
                await page.waitForFunction(mode=>mode==='firefox'?!!window.probe?.flatSourceContext:!!window.probe?.map?.getStyle(),mode,{timeout:45000});
                if(await page.locator('#collapse').isVisible())await page.locator('#collapse').click();
-               const results=await page.evaluate(async({rows,mode,variant})=>{
+               const results=await page.evaluate(async({rows,mode,variant,collection})=>{
                 const native=mode==='firefox', m=native?window.probe.flatSourceContext:window.probe.map;
                 const wait=ms=>new Promise(r=>setTimeout(r,ms)),marker='station-stations-dots';
-                const layers=()=>native?null:m.getStyle().layers.filter(l=>l.source==='stations'&&(l.id===marker||/^station-detail-.+-names$/.test(l.id))).map(l=>l.id);
+                const layers=()=>native?null:m.getStyle().layers.filter(l=>l.source==='stations'&&(l.id===marker||l.id==='station-provider-dots'||/^station-detail-.+-names$/.test(l.id))).map(l=>l.id);
                 const project=ll=>native?m.platformProjection.project(ll):m.project(ll);
                 const hits=p=>{if(!native)return m.queryRenderedFeatures([p.x,p.y],{layers:layers()});const q=m.platformProjection.unproject([p.x,p.y]);return m.inspectionAt([q.lng,q.lat]);};
                 const rendered=()=>native?null:m.queryRenderedFeatures({layers:layers()});
@@ -174,11 +187,26 @@ jobs:
                  out.push({id:row.id,marker:found?normalize(found):null,label:label?normalize(label):null,otherPointSeparation:sep,otherHit:oldHit,zoom:m.getZoom()});
                 }
                 // Real viewport with both variants' complete regional inventory; do not force a label or change style.
-                const center=[107.0143647,47.9031295];go(center,12.6);await wait(1300);
-                let density=null;
-                if(!native){const all=rendered();density={markers:[...new Set(all.filter(f=>f.layer.id===marker).map(f=>f.properties.id))].sort(),labels:[...new Set(all.filter(f=>/^station-detail-.+-names$/.test(f.layer.id)).map(f=>f.properties.id))].sort()};}
+                const center=[107.0143647,47.9031295],density=[];
+                for(const zoom of [10,12.6]){
+                 go(center,zoom);await wait(1700);
+                 const visible=collection.features.filter(f=>{const p=project(f.geometry.coordinates);return p.x>=70&&p.x<=930&&p.y>=70&&p.y<=610;});
+                 const counts=[];
+                 for(const f of visible){
+                  const p=project(f.geometry.coordinates);
+                  let dots=hits(p).filter(x=>[marker,'station-provider-dots'].includes(x.layer.id)&&x.properties.id===f.id);
+                  let label=null;
+                  if(!native)label=rendered().find(x=>/^station-detail-.+-names$/.test(x.layer.id)&&x.properties.id===f.id);
+                  else for(let dy=-100;dy<=100&&!label;dy+=10)for(let dx=-140;dx<=140;dx+=10){
+                   label=hits({x:p.x+dx,y:p.y+dy}).find(x=>/^station-detail-.+-names$/.test(x.layer.id)&&x.properties.id===f.id);
+                   if(label)break;
+                  }
+                  counts.push({id:f.id,markerCopies:dots.length,markerNameOk:dots.every(x=>x.properties.name===f.properties.name),label:!!label,labelNameOK:!label||label.properties.name===f.properties.name});
+                 }
+                 density.push({zoom,visible:visible.length,uniqueMarkers:counts.filter(x=>x.markerCopies>0).length,labels:counts.filter(x=>x.label).length,counts});
+                }
                 return {out,density,renderer:native?'native Canvas':'WebGL'};
-               },{rows,mode,variant});
+               },{rows,mode,variant,collection});
                report.obs=results.out;report.density=results.density;report.renderer=results.renderer;
                for(const x of report.obs){
                 const r=rows.find(y=>y.id===x.id),expected=variant==='canonical'?r.source:r.anchor;
@@ -187,6 +215,7 @@ jobs:
                 if(!x.marker||!Number.isFinite(x.markerErrorM)||x.markerErrorM>1||x.marker.name!==r.name||x.otherHit===true)failures.push({mode,variant,id:x.id,stage:'marker',observed:x.markerErrorM,otherHit:x.otherHit});
                 if(!x.label||x.label.name!==r.name||!Number.isFinite(x.labelSourceErrorM)||x.labelSourceErrorM>1)failures.push({mode,variant,id:x.id,stage:'label',observed:x.labelSourceErrorM});
                }
+               if(report.density.some(v=>v.counts.some(x=>!x.markerNameOk||!x.labelNameOK)))failures.push({mode,variant,stage:'density name identity'});
                if(!report.requests.length||report.errors.length)failures.push({mode,variant,stage:'app',errors:report.errors,requests:report.requests.length});
                console.log(mode,variant,JSON.stringify({obs:report.obs,density:report.density,requests:report.requests.length,errors:report.errors}));
               }catch(e){failures.push({mode,variant,error:String(e.stack??e)});console.error(mode,variant,e);}
@@ -204,7 +233,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: atlas-608-full-app-station
+          name: atlas-608-full-app-station-${{ matrix.engine }}
           path: renderer-review/
           if-no-files-found: error
           retention-days: 14
