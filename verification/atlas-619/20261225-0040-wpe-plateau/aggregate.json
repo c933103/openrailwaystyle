@@ -1,0 +1,128 @@
+{
+  "paired": {
+    "fresh-a": {
+      "cases": 280,
+      "allCases": 280,
+      "p95Ms": 897,
+      "lastMs": 63,
+      "lastPainted": 33,
+      "rssPeakMiB": 871.8,
+      "rssIdleStartMiB": 685.57,
+      "rssIdleEndMiB": 616.79,
+      "anonIdleStartMiB": 482.17,
+      "anonIdleEndMiB": 412.88,
+      "mapSnapshots": 9,
+      "unknownMallocPeakMiB": 360.1,
+      "unknownMallocEndMiB": 178.05,
+      "workerRoutes": {
+        "started": 2,
+        "settled": 2,
+        "failed": 0,
+        "dropped": 0,
+        "pending": []
+      }
+    },
+    "predecessors": {
+      "cases": 280,
+      "allCases": 840,
+      "p95Ms": 904,
+      "lastMs": 65,
+      "lastPainted": 33,
+      "rssPeakMiB": 867.91,
+      "rssIdleStartMiB": 652.1,
+      "rssIdleEndMiB": 600.68,
+      "anonIdleStartMiB": 449.87,
+      "anonIdleEndMiB": 398.45,
+      "mapSnapshots": 9,
+      "unknownMallocPeakMiB": 384.13,
+      "unknownMallocEndMiB": 167.61,
+      "workerRoutes": {
+        "started": 2,
+        "settled": 2,
+        "failed": 0,
+        "dropped": 0,
+        "pending": []
+      },
+      "identityMatchCount": 280,
+      "paintedCountMatch": 280
+    },
+    "fresh-b": {
+      "cases": 280,
+      "allCases": 280,
+      "p95Ms": 910,
+      "lastMs": 64,
+      "lastPainted": 33,
+      "rssPeakMiB": 906.54,
+      "rssIdleStartMiB": 680.28,
+      "rssIdleEndMiB": 604.7,
+      "anonIdleStartMiB": 477.71,
+      "anonIdleEndMiB": 402.13,
+      "mapSnapshots": 9,
+      "unknownMallocPeakMiB": 397.02,
+      "unknownMallocEndMiB": 167.39,
+      "workerRoutes": {
+        "started": 2,
+        "settled": 2,
+        "failed": 0,
+        "dropped": 0,
+        "pending": []
+      },
+      "identityMatchCount": 280,
+      "paintedCountMatch": 280
+    }
+  },
+  "BerlinFailure": {
+    "profile": "safari",
+    "projection": "globe",
+    "zoom": 4,
+    "expectedIds": 16,
+    "diagnostics": {
+      "unavailable": "source failure diagnostics exceeded 5000 ms"
+    },
+    "settledRoutes": {
+      "started": 2,
+      "settled": 2,
+      "failed": 0,
+      "dropped": 0,
+      "pending": []
+    },
+    "assetPending": 0,
+    "pagePending": 0,
+    "lastHeartbeat": {
+      "kind": "heartbeat",
+      "seq": 3518,
+      "ms": 88586,
+      "at": 1798156179047,
+      "renderCount": 3948,
+      "sourceCount": 1306
+    },
+    "lastEvent": {
+      "kind": "tile-end",
+      "seq": 3571,
+      "ms": 89414,
+      "at": 1798156179881,
+      "id": 941,
+      "bytes": 321633
+    },
+    "controls": {
+      "cold": {
+        "cases": 1,
+        "lastMs": 992,
+        "painted": 20,
+        "ids": 16
+      },
+      "transition": {
+        "cases": 4,
+        "lastMs": 563,
+        "painted": 20,
+        "ids": 16
+      },
+      "prefix": {
+        "cases": 228,
+        "lastMs": 450,
+        "painted": 20,
+        "ids": 16
+      }
+    }
+  }
+}
