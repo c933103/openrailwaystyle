@@ -181,7 +181,7 @@ jobs:
             return {'glibc: malloc':'glibc-mmap-or-fallback',
                     'glibc: malloc arena':'glibc-thread-arena',
                     'glibc: loader malloc':'glibc-loader',
-                    'malloc':'generic-malloc'}.get(v,'unknown-malloc-label')
+                    'malloc':'generic-malloc', 'wkfastmalloc':'webkit-fastmalloc'}.get(v,'unknown-malloc-label')
         
         def mapping_reason(state,rss,now):
             if state['count']>=MAPPING_LIMIT:return None
@@ -267,6 +267,12 @@ jobs:
             assert mapping_reason(state,300*1024,17)['largeDecrease']
             assert mapping_reason(state,1700*1024,18)['crossedKiB']==[1500*1024]
             state['count']=MAPPING_LIMIT;assert mapping_reason(state,10000*1024,100) is None
+            # Playwright v1.64.1 WebKit r2370 is based on upstream 56453fdfe0b0ca6258c23e6453b34f70b885d13f.
+            # pas_page_malloc.c sets PR_SET_VMA_ANON_NAME to WKFastMalloc on Linux.
+            wk='1000-2000 rw-p 00000000 00:00 0 [anon:WKFastMalloc]\nRss: 3 kB\n2000-3000 rw-p 00000000 00:00 0 [anon:private-WKFastMalloc-suffix]\nRss: 7 kB\n'
+            q=summarize_smaps(wk)
+            assert {g['tag']:g['Rss'] for g in q['allocatorGroups']}=={'webkit-fastmalloc':3,'unknown-malloc-label':7}
+            assert 'private-WKFastMalloc' not in json.dumps(q)
             print('bounded mapping attribution, exact-label reconciliation, periodic/shrink sampling and confidentiality controls passed')
         def read(path):
             try:return path.read_text()
