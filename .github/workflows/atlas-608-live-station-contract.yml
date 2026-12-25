@@ -6,6 +6,9 @@ on:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: atlas-608-live-station-contract-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   contract:
     runs-on: ubuntu-latest
