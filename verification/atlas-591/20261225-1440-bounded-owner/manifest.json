@@ -1,0 +1,199 @@
+{
+  "archive": "bounded-owner-evidence.zip",
+  "size": 76163,
+  "sha256": "2b5dbd903aae2a6ffa315de115eda37677d510c7427f730ed64b0168af7ccbe0",
+  "parts": [
+    {
+      "path": "bounded-owner-evidence.zip.part00",
+      "bytes": 30000,
+      "sha256": "8df2131ef9009f21857fdef8ce3e497141fc5d8c9c74a163bed5ab8d15e641ba"
+    },
+    {
+      "path": "bounded-owner-evidence.zip.part01",
+      "bytes": 30000,
+      "sha256": "313a79c307d34eff23b4f9c6a08b422e5721a300532d6f26aea4d2c7acd8ad49"
+    },
+    {
+      "path": "bounded-owner-evidence.zip.part02",
+      "bytes": 16163,
+      "sha256": "43ad510c436002148d6b4f6e445fcc1c93571a7a3d338a487e2489baa63d0723"
+    }
+  ],
+  "members": [
+    {
+      "path": "README.md",
+      "bytes": 4675,
+      "sha256": "ecd78c2ce3d7aec5fbb4e49bbba8c1f0c119a2aee9719d0a2e162ed1f1626b1e"
+    },
+    {
+      "path": "firefox-webgl-capability.json",
+      "bytes": 130,
+      "sha256": "91e31328b9f74fb90dd0d012793230711230494bc55755df1a51388f4dab0956"
+    },
+    {
+      "path": "firefox-webgl-capability.log",
+      "bytes": 98,
+      "sha256": "3644bf74adbd0175c3f91e733ed26f4c582ab432c41c81f9560e9137b84bc759"
+    },
+    {
+      "path": "firefox-webgl-capability.mjs",
+      "bytes": 2452,
+      "sha256": "eb5899708b7f33f97861e6ea657a5397671bf823587876b3eb13796d9d148a73"
+    },
+    {
+      "path": "placement-lib-early.mjs",
+      "bytes": 7348,
+      "sha256": "1393c759654efc5ba378f28841a5b1f6666e3b49ce9d659ecc2258f58b6a0dae"
+    },
+    {
+      "path": "placement-lib.mjs",
+      "bytes": 9993,
+      "sha256": "486475ea57d5d32a0f0aec3391af7e4a62e1a23bf16b1f4326ffca8bb340e902"
+    },
+    {
+      "path": "summarize.py",
+      "bytes": 2674,
+      "sha256": "0160447b9f90ebb29507324e8f82b3c9cd2b3b12012ed3c77047625011a45544"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 183651,
+      "sha256": "78843e4dc565c2b06e79b21cae78674604c78cf7397b47c599e319b203238ac5"
+    },
+    {
+      "path": "summary.log",
+      "bytes": 2410,
+      "sha256": "e96f4ef5b9ed8b47bba2072cc3b8bc741414722da49dc4490142a202cb4137cf"
+    },
+    {
+      "path": "tokyo-curated.json",
+      "bytes": 753,
+      "sha256": "d99342381eee1133a1af51106aef5150a2143457e7e9dc92c802bd339bb7c5b9"
+    },
+    {
+      "path": "tokyo-facility-result.json",
+      "bytes": 3852,
+      "sha256": "d254096eb064db16b6eaee2c644f640a93c1836d4460b59756d5ecd1ebd75e48"
+    },
+    {
+      "path": "webgl-dense-candidate-4160-2.json",
+      "bytes": 27667,
+      "sha256": "fec78124d0f50ebb071a429185a27f300a0e85f445865066f5e9e2410332a605"
+    },
+    {
+      "path": "webgl-dense-candidate-4160-3.json",
+      "bytes": 28698,
+      "sha256": "e899d792fedc6e3d9b6490c02d8a6f1de436ae8d173d8be8af10b4cbdaa2319a"
+    },
+    {
+      "path": "webgl-dense-candidate-4160.json",
+      "bytes": 26679,
+      "sha256": "0d0628d392e0f98d525f9adc60e368ce31bf7f31364035890e7d4c9abbcc8a2c"
+    },
+    {
+      "path": "webgl-dense-partial-4160-2.json",
+      "bytes": 27237,
+      "sha256": "fdc2ab0b344f6682ae66555b62d757df4481e421d162e997b0963efc7d0f809e"
+    },
+    {
+      "path": "webgl-dense-partial-4160-3.json",
+      "bytes": 28483,
+      "sha256": "aa425774ba52a5c73461109b6b65a53273dd8e92f0d6b198b4fa33dcc62f235e"
+    },
+    {
+      "path": "webgl-dense-partial.json",
+      "bytes": 27404,
+      "sha256": "3b8c4fc3eb3a8708e72517a3919661b188c703b49ab7e6a2e19456a04762596b"
+    },
+    {
+      "path": "webgl-dense-refresh-4160-2.json",
+      "bytes": 26488,
+      "sha256": "8b9854d0e4af7118e48909222599aeef5e4618757826b6b35f801d598298800f"
+    },
+    {
+      "path": "webgl-dense-refresh-4160-3.json",
+      "bytes": 27616,
+      "sha256": "898f7376a41b548e211405e24441367025ec4528b668aba34b4f5a4ac05668c6"
+    },
+    {
+      "path": "webgl-dense-refresh-4160.json",
+      "bytes": 28417,
+      "sha256": "d8b95a0c09450d06fe0ff7496a30ea9b56c0a24cd2af8191688c61dd76b63944"
+    },
+    {
+      "path": "webgl-dense.mjs",
+      "bytes": 11331,
+      "sha256": "659b2e1d4b00aac733176a875c25cc7be787261c8c027498cb6b8c93e5b26ec6"
+    },
+    {
+      "path": "webgl-motion-guard.json",
+      "bytes": 115850,
+      "sha256": "40a9d539441b35aa863d7a1b38eece586ce9d033991310d8376182c6afffeefe"
+    },
+    {
+      "path": "webgl-motion-refresh.json",
+      "bytes": 115435,
+      "sha256": "3927f583fd1c4b17d46db7ca1c353912998e0bfacc05d4f3f94046c98ebfc1f2"
+    },
+    {
+      "path": "webgl-motion.mjs",
+      "bytes": 13046,
+      "sha256": "59f68c7cd2512717be9aae4f56314b2ee915e862cb9e304b1d69a7b0722d9c68"
+    },
+    {
+      "path": "webgl-probe-guard-above.json",
+      "bytes": 47237,
+      "sha256": "3fed2e6e97b7fca4c2d5ee960bbf7d8d20544309dc5bd5a45ab71d29fcc69078"
+    },
+    {
+      "path": "webgl-probe-guard-block-above.json",
+      "bytes": 75175,
+      "sha256": "383758d015e86d88375e7809d87d6b65161d79f22ae37aaea675959d34fb7aca"
+    },
+    {
+      "path": "webgl-probe-guard.json",
+      "bytes": 68988,
+      "sha256": "c47556b4ccdec99ba3062eda241712b7f80d81ff19845d8f29c9f320948118fb"
+    },
+    {
+      "path": "webgl-probe-original.mjs",
+      "bytes": 12246,
+      "sha256": "7ad0a1c34da934b4dab8ce20ba9caff6130703fcfe34753864c5443c071c70eb"
+    },
+    {
+      "path": "webgl-probe-partial.json",
+      "bytes": 69053,
+      "sha256": "1eee9ca6ab1547a0d3b9a24bb14331edd5aba0ba0d93fd2e76a8a897376509cd"
+    },
+    {
+      "path": "webgl-probe-query-above.json",
+      "bytes": 47021,
+      "sha256": "8b83eaf60e41f4511aa42b11fb43d796674264b9371b936551814ba3c9a559ea"
+    },
+    {
+      "path": "webgl-probe-query.json",
+      "bytes": 72168,
+      "sha256": "6f4eec4b2f00687d122f649be8b524ce2d199e8578d118f562454258afcf387c"
+    },
+    {
+      "path": "webgl-probe-refresh.json",
+      "bytes": 70382,
+      "sha256": "e67f158b193aa69588358897b678728f4ffdfff0e4577ec411a4f7dad3568a2e"
+    },
+    {
+      "path": "webgl-probe.mjs",
+      "bytes": 12396,
+      "sha256": "a6a0025b10af0d3e32a316d78797c28d009f4011fcf3924595f7f73f3b365207"
+    },
+    {
+      "path": "xvfb-receipt.log",
+      "bytes": 675,
+      "sha256": "32df758ee3a6281a1ed5e5e1e1a8f0eb4225e3440f7839ce6a0081698f5890ed"
+    },
+    {
+      "path": "xvfb-retry.log",
+      "bytes": 524,
+      "sha256": "22b1fbe22da02012703622a1289cefb24aba052a891bd32d981d9fa5a884000a"
+    }
+  ]
+}
