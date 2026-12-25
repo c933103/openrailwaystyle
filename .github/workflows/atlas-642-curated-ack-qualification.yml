@@ -1,0 +1,99 @@
+name: Qualify reconciled curated station acknowledgement candidate
+on:
+  push:
+    branches: [evidence/atlas-642-current-app-20261218-1630]
+    paths:
+      - .github/workflows/atlas-642-curated-ack-qualification.yml
+      - verification/atlas-642/20261225-0740-ack-candidate/candidate.patch
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'c933103/openrailwaystyle' && github.ref == 'refs/heads/evidence/atlas-642-current-app-20261218-1630'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [unit, browser]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ffc4af4b5e5d71764791dff64da6e6cd85eaaf4c
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: evidence
+          persist-credentials: false
+      - name: Apply exact candidate only to the pinned dependency head
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ffc4af4b5e5d71764791dff64da6e6cd85eaaf4c
+          export DIR=evidence/verification/atlas-642/20261225-0740-ack-candidate
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          root=pathlib.Path(os.environ['DIR'])
+          m=json.loads((root/'candidate-manifest.json').read_text())
+          assert m['base']=='ffc4af4b5e5d71764791dff64da6e6cd85eaaf4c'
+          assert m['patchSha256']=='b7b19eb784ca156485319eec4badcb8caa5e2cd0b5dfea531cd2145c974173fc'
+          assert hashlib.sha256((root/'candidate.patch').read_bytes()).hexdigest()==m['patchSha256']
+          assert len(m['files'])==34
+          for f in m['files']:
+              p=pathlib.Path(f['path'])
+              if f['before'] is None: assert not p.exists(),p
+              else: assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()==f['before'],p
+          PY
+          git apply --check "$DIR/candidate.patch"
+          git apply "$DIR/candidate.patch"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,subprocess
+          m=json.loads((pathlib.Path(os.environ['DIR'])/'candidate-manifest.json').read_text())
+          for f in m['files']:
+              p=pathlib.Path(f['path'])
+              assert hashlib.sha256(p.read_bytes()).hexdigest()==f['sha256'],p
+              assert subprocess.check_output(['git','hash-object',str(p)],text=True).strip()==f['after'],p
+          assert set(subprocess.check_output(['git','diff','--name-only'],text=True).splitlines())=={f['path'] for f in m['files'] if f['before']}
+          PY
+          mkdir -p candidate-review
+          cp "$DIR/candidate-manifest.json" candidate-review/
+          printf '%s\n' '0acbe0689720360a7853d4dc995fa5aae63cf6e7' >candidate-review/candidate-commit.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Require patched Node
+        run: node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check full matching-generation build
+        run: |
+          set -euo pipefail
+          GITHUB_SHA=0acbe0689720360a7853d4dc995fa5aae63cf6e7 npm run build 2>&1 | tee candidate-review/build.log
+      - name: Execute complete unit suite
+        if: matrix.gate == 'unit'
+        run: |
+          set -euo pipefail
+          npm test 2>&1 | tee candidate-review/unit.log
+      - name: Install same browser engines as normal site CI
+        if: matrix.gate == 'browser'
+        run: npx playwright install --with-deps chromium webkit
+      - name: Check real worker rejection, latest names and camera returns
+        if: matrix.gate == 'browser'
+        run: |
+          set -euo pipefail
+          node scripts/serve.mjs >candidate-review/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null
+          MAP_BASE_URL=http://127.0.0.1:4173/ node scripts/check-curated-station-publisher-browser.mjs 2>&1 | tee candidate-review/curated.log
+          MAP_BASE_URL=http://127.0.0.1:4173/ node scripts/check-station-fallback-browser.mjs 2>&1 | tee candidate-review/station-fallback.log
+          MAP_BASE_URL=http://127.0.0.1:4173/ node scripts/check-station-viewport-growth-browser.mjs --healthy-midzoom 2>&1 | tee candidate-review/station-growth.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: curated-station-ack-${{ matrix.gate }}
+          path: |
+            candidate-review
+            browser-review
+          if-no-files-found: warn
+          retention-days: 7
