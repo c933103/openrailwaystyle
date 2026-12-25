@@ -1,0 +1,152 @@
+name: Atlas 608 bounded precise anchor renderer fixture
+on:
+  push:
+    branches: [evidence/atlas-591-served-track-anchor-20261223]
+    paths: ['.github/workflows/atlas-608-precise-anchor-renderers.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d666907ba7ba966cf843efec2121d4131f5486c2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Build exact product renderer modules
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = d666907ba7ba966cf843efec2121d4131f5486c2
+          node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Verify bounded real regional input receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p renderer-review
+          gh api repos/c933103/openrailwaystyle/actions/artifacts/17842101045/zip >"$RUNNER_TEMP/precision.zip"
+          test "$(wc -c <"$RUNNER_TEMP/precision.zip")" = 5124
+          echo "aa3f107fa2d794e58165626f350a657c9be5625f8c09a00b8f641d3c30f0cd68  $RUNNER_TEMP/precision.zip" | sha256sum -c
+          python3 - "$RUNNER_TEMP/precision.zip" <<'PY'
+          import zipfile,sys,json
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert len(z.infolist())==5 and z.testzip() is None
+              assert sum(x.file_size for x in z.infolist())<100_000
+              d=json.loads(z.read('tile-precision.json'))
+          assert d['anchorCount']==10 and d['canonicalCount']==122 and d['typedInventoryChecks']==610
+          assert d['sourceSha256']=='0a4ba078bfb06525a613a4790427d7dcfcc1f1051e1d0bd281284df8c1675c6c'
+          assert d['canonicalSha256']=='50d6f5bbe537142777aa349c099ab78f75338e3a1119b33c9dfd049ba4cc36f8'
+          rows=[x for x in d['measurements'] if x['zoom']==7]
+          assert len(rows)==10 and len({x['id'] for x in rows})==10
+          with open('renderer-review/input.json','w') as f: json.dump(rows,f)
+          PY
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - name: Verify isolated precise point and label geometry in real renderers
+        run: |
+          set -euo pipefail
+          cat >scripts/anchor-precision-renderers-608.mjs <<'MODULE'
+          import assert from 'node:assert/strict';
+          import {createServer} from 'node:http';
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {createPreviewServer} from './serve.mjs';
+          import {launchBrowser} from './browser.mjs';
+          const rows=JSON.parse(await readFile('renderer-review/input.json','utf8'));
+          const preview=createPreviewServer({root:'styles'});
+          const server=createServer((req,res)=>{
+            if(req.url==='/anchor-precision.html')return res.writeHead(200,{'content-type':'text/html'}).end('<!doctype html><meta charset="utf-8"><style>html,body,#map{margin:0;width:100%;height:100%;overflow:hidden}</style><div id="map"></div><script src="/vendor/maplibre-gl-5.24.0-atlas.14.js"></script>');
+            preview.emit('request',req,res);
+          });
+          await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+          const origin='http://127.0.0.1:'+server.address().port;
+          const reports=[],failures=[];
+          try{
+           for(const mode of ['chromium','webkit','firefox']){
+            let browser,context;
+            try{
+             browser=await launchBrowser(mode==='firefox'?{engine:mode,firefoxUserPrefs:{'webgl.disabled':true}}:{engine:mode});
+             context=await browser.newContext({viewport:{width:800,height:600},deviceScaleFactor:1});
+             await context.route('**/*',route=>route.request().url().startsWith(origin+'/')||route.request().url().startsWith('blob:')?route.continue():route.abort());
+             const page=await context.newPage(),errors=[];
+             page.on('pageerror',e=>errors.push(e.message));
+             await page.goto(origin+'/anchor-precision.html');
+             const outcome=await page.evaluate(async({rows,mode})=>{
+              const host=document.getElementById('map');
+              const wait=ms=>new Promise(r=>setTimeout(r,ms));
+              const until=async(fn,label)=>{for(let i=0;i<220;i++){const v=fn();if(v)return v;await wait(25);}throw Error(label);};
+              const fc={type:'FeatureCollection',features:rows.map(x=>({type:'Feature',id:x.id,properties:{id:x.id,label:x.id},geometry:{type:'Point',coordinates:x.anchor}}))};
+              const empty={type:'FeatureCollection',features:[]};
+              const style={version:8,sources:{precise:{type:'geojson',data:fc,maxzoom:19}},layers:[
+                {id:'anchor-background',type:'background',paint:{'background-color':'#fff'}},
+                {id:'station-world-dots',type:'circle',source:'precise',paint:{'circle-radius':5,'circle-color':'#df0000'}},
+                {id:'anchor-diagnostic-label',type:'symbol',source:'precise',layout:{'text-field':['get','label'],'text-font':['Open Sans Regular'],'text-size':14,'text-anchor':'top','text-offset':[0,1.2],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#0050d0'}}]};
+              const d=(a,b)=>6371008.8*Math.PI/180*Math.hypot((a[0]-b[0])*Math.cos((a[1]+b[1])*Math.PI/360),a[1]-b[1]);
+              let map,project,unproject,hits,move,close;
+              const zoom=17;
+              if(mode==='firefox'){
+               const {mountFlatMap}=await import('/vendor/flat-browser.js');
+               map=mountFlatMap({mount:host,style,styleURL:location.href,protocols:new Map(),requestedView:{center:rows[0].anchor,zoom,bearing:0},onNavigate:()=>{},onStatus:()=>{},interactiveLayer:()=>true,curatedStationData:empty,shapeSources:['precise'],getOverviewLanguage:()=> 'en'});
+               map.getSource('precise').setData(fc);
+               project=ll=>map.platformProjection.project(ll);
+               unproject=p=>{const q=map.platformProjection.unproject(p);return [q.lng,q.lat];};
+               hits=p=>map.inspectionAt(unproject([p.x,p.y]));
+               move=ll=>map.moveTo({center:ll,zoom,bearing:0});
+               close=()=>map.close();
+              }else{
+               map=new maplibregl.Map({container:host,style,center:rows[0].anchor,zoom,attributionControl:false,fadeDuration:0,localIdeographFontFamily:'sans-serif'});
+               await until(()=>map.loaded(),'WebGL fixture load timeout');
+               project=ll=>map.project(ll);
+               unproject=p=>{const q=map.unproject(p);return [q.lng,q.lat];};
+               hits=p=>map.queryRenderedFeatures([p.x,p.y],{layers:['station-world-dots','anchor-diagnostic-label']});
+               move=ll=>map.jumpTo({center:ll,zoom,bearing:0});
+               close=()=>map.remove();
+              }
+              const obs=[];
+              try{
+               for(const row of rows){
+                move(row.anchor);
+                const dot=()=>{const p=project(row.anchor);return hits(p).find(f=>f.layer.id==='station-world-dots'&&f.properties.id===row.id);};
+                const marker=await until(dot,'Exact marker not selectable: '+row.id);
+                const coords=marker.geometry.type==='Point'?marker.geometry.coordinates:marker.geometry.coordinates[0];
+                const error=d(coords,row.anchor);
+                if(error>1)throw Error('Precise marker error >1 m '+row.id+': '+error);
+                const label=await until(()=>{
+                 const p=project(row.anchor);
+                 for(let dy=12;dy<=50;dy+=2)for(let dx=-30;dx<=30;dx+=5){
+                  const h=hits({x:p.x+dx,y:p.y+dy});
+                  if(h.some(f=>f.layer.id==='anchor-diagnostic-label'&&f.properties.id===row.id)&&!h.some(f=>f.layer.id==='station-world-dots'&&f.properties.id===row.id))return {dx,dy};
+                 }
+                },'No separate label hit '+row.id);
+                const p=project(row.anchor),old=project(row.baselineDecoded),separation=Math.hypot(p.x-old.x,p.y-old.y);
+                if(separation>16&&hits(old).some(f=>f.layer.id==='station-world-dots'&&f.properties.id===row.id))throw Error('Coarse old marker still selectable: '+row.id);
+                obs.push({id:row.id,errorM:error,label,coarseSeparationPx:separation});
+               }
+              }finally{close();}
+              return obs;
+             },{rows,mode});
+             assert.equal(outcome.length,10);assert.deepEqual(errors,[]);
+             reports.push({mode,version:browser.version(),outcome});
+             console.log(mode,JSON.stringify(outcome));
+            }catch(e){failures.push({mode,error:String(e.stack??e)});console.error(mode,String(e));}
+            finally{await context?.close();await browser?.close();}
+           }
+          }finally{server.close();}
+          await writeFile('renderer-review/result.json',JSON.stringify({scope:'Isolated real regional anchor geometry using exact Atlas renderer modules; not complete app integration, provider name, density, worldwide or production acceptance.',candidate:'d666907ba7ba966cf843efec2121d4131f5486c2',reports,failures},null,2)+'\n');
+          assert.equal(failures.length,0);
+          MODULE
+          node --check scripts/anchor-precision-renderers-608.mjs
+          node scripts/anchor-precision-renderers-608.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-608-precise-anchor-renderers
+          path: renderer-review/
+          if-no-files-found: error
+          retention-days: 14
