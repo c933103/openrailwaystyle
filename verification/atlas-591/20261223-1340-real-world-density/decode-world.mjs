@@ -1,7 +1,0 @@
-import {readFile,readdir} from 'node:fs/promises';import {gunzipSync} from 'node:zlib';import {decodeBundle} from './styles/tile-bundles.mjs';import {VectorTile} from '@mapbox/vector-tile';import Pbf from 'pbf';
-import {viewportStationGrowth,stationGrowthIdentity} from './styles/map-model.mjs';
-const all=new Map();
-for(const x of ['5','6','7'])for(const f of await readdir('styles/data/station-points/3/'+x)){const b=decodeBundle(gunzipSync(await readFile('styles/data/station-points/3/'+x+'/'+f)));for(const [key,bytes] of b){const [z,X,Y]=key.split('/').map(Number);if(z!==7)continue;const layer=new VectorTile(new Pbf(bytes)).layers.atlas_station_points;if(!layer)continue;for(let i=0;i<layer.length;i++){let v=layer.feature(i).toGeoJSON(X,Y,z);let [lon,lat]=v.geometry.coordinates;let id=stationGrowthIdentity(v,lon,lat);all.set(id,{id,lon,lat,name:v.properties.name||''});}}}
-const px=(lon,lat,z)=>[lon/360*512*2**z,-Math.asinh(Math.tan(lat*Math.PI/180))/(2*Math.PI)*512*2**z];
-const view=(center,z,w=1200,h=720)=>{const [x,y]=px(...center,z);const p=[...all.values()].map(v=>{let [a,b]=px(v.lon,v.lat,z);return {...v,x:a-x+w/2,y:b-y+h/2}}).filter(v=>v.x>=-48&&v.x<w+48&&v.y>=-48&&v.y<h+48);return {center,z,n:p.length,growth:viewportStationGrowth(p,w,h),p:p.slice(0,8)}};
-console.log('known stations',all.size);for(const z of [6.3,7,9,10.5,11.2])for(const center of [[124.5,37.9],[139.75,35.68],[106.92,48.18],[106.9,46.2],[109.2,45.2],[104.3,49.2]])console.log(JSON.stringify(view(center,z)));

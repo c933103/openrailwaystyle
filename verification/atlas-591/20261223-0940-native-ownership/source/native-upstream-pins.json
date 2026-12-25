@@ -1,7 +1,0 @@
-{
-  "src/data/bucket/circle_bucket.ts": "4b180a131b9898ae6405e8bcafea45a258fbf2a2bdfc48f69de51e2d64f14604",
-  "src/webgl/draw/draw_circle.ts": "d1ebf138b104b2ddda3385d1af8a833e23fcec4c955d5ec4e321c5be21468bcd",
-  "src/source/query_features.ts": "f97e0467a4accc55fc5a8b3a2483ffe55f06f5610d8da432395a2cb1d434905c",
-  "src/webgl/program.ts": "7aff073d1fcf077bf8cb228aefe047311b42931a5c1eda364e0813cf551d3760",
-  "src/data/segment.ts": "b190d750be90f113847cd29718344e59e5428e0589e2d4628145549975a7c461"
-}
