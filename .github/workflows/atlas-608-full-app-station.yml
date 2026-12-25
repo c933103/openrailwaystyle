@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d666907ba7ba966cf843efec2121d4131f5486c2
+          ref: a0290cd45c2e9c6cc39058d9139071ad4ff00a03
           persist-credentials: false
       - name: Check out reviewed test network guard (not product modules)
         uses: actions/checkout@v4
@@ -34,7 +34,7 @@ jobs:
       - name: Build exact product renderer modules
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = d666907ba7ba966cf843efec2121d4131f5486c2
+          test "$(git rev-parse HEAD)" = a0290cd45c2e9c6cc39058d9139071ad4ff00a03
           node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
@@ -225,7 +225,7 @@ jobs:
             finally{try{await browser?.close();}catch(e){failures.push({mode,error:String(e)});}}
            }
           }finally{server.closeAllConnections();server.close();}
-          await writeFile('renderer-review/full-app-result.json',JSON.stringify({scope:'Exact candidate full app; read-only Canvas inspection export, regional canonical and corrected MVT provider-shaped fixtures; not actual provider data, world snapshot activation or publisher/live acceptance.',candidate:input.candidate,sourceSha256:input.sourceSha256,reports,failures},null,2)+'\n');
+          await writeFile('renderer-review/full-app-result.json',JSON.stringify({scope:'Exact candidate full app; read-only Canvas inspection export, regional canonical and corrected MVT provider-shaped fixtures; not actual provider data, world snapshot activation or publisher/live acceptance.',candidate:'a0290cd45c2e9c6cc39058d9139071ad4ff00a03',fixtureCandidate:input.candidate,sourceSha256:input.sourceSha256,reports,failures},null,2)+'\n');
           assert.equal(failures.length,0);
           MODULE
           node --check scripts/anchor-full-app-608.mjs
