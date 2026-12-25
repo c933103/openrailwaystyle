@@ -202,6 +202,7 @@ test('bundled startup installs the emitted files, keeps the previous native grap
     ['app.mjs','imagery-regions.mjs','reference-decode-worker.mjs','reference-decode.mjs'].map(path=>scope+path+'?v='+version).sort());
   assert.ok(!next.requests.some(url=>url.includes('maplibre-gl-')));
   assert.ok(next.requests.includes(scope+'vendor/flat-browser.js?v='+version));
+  assert.ok(next.requests.includes(scope+'vendor/reference-gzip.js?v='+version));
   await next.request('./',true);
   next.setOffline();
   assert.equal(await (await next.request('./',true)).text(),site['index.html']);
@@ -209,6 +210,8 @@ test('bundled startup installs the emitted files, keeps the previous native grap
   assert.equal(await (await next.request('world.style.json?v='+version)).text(),site['world.style.json']);
   assert.match(await (await next.request('map-model.mjs?v='+previous)).text(),/single-touch-pan/);
   assert.match(await (await next.request('imagery-regions.mjs?v='+version)).text(),/imagery-regions/);
+  assert.match(await (await next.request('vendor/reference-gzip.js?v='+version)).text(),/reference-gzip/);
+  await assert.rejects(next.request('vendor/reference-gzip.js?v='+previous),/offline/);
   assert.match(await (await next.request('reference-decode-worker.mjs?v='+version)).text(),/reference-decode-worker/);
   assert.match(await (await next.request('reference-decode.mjs?v='+version)).text(),/reference-decode/);
   await assert.rejects(next.request('reference-decode-worker.mjs?v='+previous),/offline/);
@@ -223,7 +226,7 @@ test('bundled startup installs the emitted files, keeps the previous native grap
 test('an interrupted bundled update cannot publish without its entry, style or lazy modules',async()=>{
   const site=await packageStartup();
   const assetBodies=new Map([[new URL(scope).pathname,site['index.html']]]);
-  for(const fail of ['app.mjs','world.style.json','imagery-regions.mjs','flat-browser.js','tile-labels.js','reference-decode-worker.mjs','reference-decode.mjs']){
+  for(const fail of ['app.mjs','world.style.json','imagery-regions.mjs','flat-browser.js','tile-labels.js','reference-decode-worker.mjs','reference-decode.mjs','reference-gzip.js']){
     const worker=startWorker({fail,assetBodies});
     await assert.rejects(worker.lifecycle('install'),/truncated response/);
     assert.deepEqual(worker.writes,[]);
