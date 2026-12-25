@@ -1,0 +1,204 @@
+{
+  "base": "398542a1ad5ee3f26a356b8a3563b8ae944202c8",
+  "patchSha256": "f8818f518bcf88bb03868e36493538895a89c2bdb4ab839df961fd471b850fce",
+  "files": [
+    {
+      "path": "scripts/build-browser.mjs",
+      "before": "79240d9401805b5e3b5cae1fc6efe6f18a379b13",
+      "after": "9590da4ca5d588cb5730575b5cbbc584dd3a1e85",
+      "sha256": "da6b5e1a5b6214fb664803ff92dde1605f41ae0c96e9eda3ae6c94ea09a6ea2c"
+    },
+    {
+      "path": "scripts/build-reference-decoder.mjs",
+      "before": null,
+      "after": "6224b3ca4797ead0f11ebb61bfa61897fb740bf6",
+      "sha256": "8652c255e2ded05845d750d93e957ee19e51f04dd3b51e78ba76931a059f2f80"
+    },
+    {
+      "path": "scripts/reference-decode-implementation.mjs",
+      "before": null,
+      "after": "96485371e6a47cc3fc86a14a2151614c8450968b",
+      "sha256": "5ae2a58f98c97e10fc9b08546c6b3a27761d51afe7984382857d4ee15b01dd8a"
+    },
+    {
+      "path": "styles/app.mjs",
+      "before": "95e57116c260035d9c53497668ae19ac54fb900e",
+      "after": "4574d3c3ef24cc5e5bc4635c500626668fc7072d",
+      "sha256": "bd335aced88478e2da74a2542195d768160ce2c5e9440221aa7661f641e45010"
+    },
+    {
+      "path": "styles/bathymetry.mjs",
+      "before": "a57499da657fd45377148ed20d8bdd33aa7d147c",
+      "after": "ff2f554665ff515bcf8ea9a57b8b8d1a38ea29bc",
+      "sha256": "97d08a2bcdaeea93c53adcea2fb3fdd3e80a5e5ce59ba9adf5cd96a53db9b834"
+    },
+    {
+      "path": "styles/cjk-font.mjs",
+      "before": "b783bc81e22c7c5c14458c82c2f1c6ba18486f90",
+      "after": "159eba5c9c4a9419a8d908ebddc081dd47270e6c",
+      "sha256": "226d840581cebc4c851b41d8079a265b1722a117c88b6e8906ecbf86f92009d4"
+    },
+    {
+      "path": "styles/data-check.html",
+      "before": "ad4dc477ca7eda8bb4648588aea00fc11a4769da",
+      "after": "81a17dc56bb01879c40c87daae28dbfd8edee61d",
+      "sha256": "1fe29910f25ab4d9e148d980e6775aeda61bc829da20e918f6d657f5a34688cf"
+    },
+    {
+      "path": "styles/data-check.mjs",
+      "before": "d8437a612d8adeeba6af6297d15ffbb1f408ad48",
+      "after": "0cafa9e2a3f1f3ebf70d35bdb62426c7de5df81c",
+      "sha256": "0694df77740faa75ac286aefbb55c0b4e74d819b0870da5bb049caa7668ed0ef"
+    },
+    {
+      "path": "styles/departures-ui.mjs",
+      "before": "95db4acf7a1f20fb159cfde8fe9f88cddf3a0660",
+      "after": "d13d47873ab6870c3c8ff6e19881ef0cd92968d1",
+      "sha256": "839e83ece6d84aedcd61b594f2ef3bc3bcc2228055154a0cad97fedbf9a816d9"
+    },
+    {
+      "path": "styles/elevation.mjs",
+      "before": "978f546e162f7f49acc5644e0dbb51df355bc74d",
+      "after": "e24b6590f8971b2bce78daef7b5b1d05ed3b6560",
+      "sha256": "63fe2288526267714c05f2512bda5abc3f6f001769fef5c854c60da7d87b55b6"
+    },
+    {
+      "path": "styles/energy-network.mjs",
+      "before": "22579fe8bc7cac53c302f564083c09b65df64118",
+      "after": "c91ce1ac7f06af9b9336c07896e4cde3cd7f5891",
+      "sha256": "edcab67ebc98f4845a43f6c1d92b9ba6a9c5b40442fdebb2812cf4839ebab083"
+    },
+    {
+      "path": "styles/feature-inspector.mjs",
+      "before": "147a0cf5616cb4d3c1abae8bfdd706fe80a164ae",
+      "after": "84c036c052d91a5d00a2ebdd151f6b852550bf35",
+      "sha256": "ad21be95b42f64e3a816e850888b9dc4583f870bc93a507fa2af7020fe019d67"
+    },
+    {
+      "path": "styles/imagery.mjs",
+      "before": "41602a699e3f8d915ac60521451ecd0a9ee89bb1",
+      "after": "3ee59fd85690bdf478913b0e4bfa50d9cbfb301e",
+      "sha256": "a54517542a7ac5e6a5d42c8e83acf58bf0cd1954a3480a87269f89857cb5320e"
+    },
+    {
+      "path": "styles/index.html",
+      "before": "4a696fed432668959ed3de002f65280a4dd07482",
+      "after": "0ff8a7f960f58b82d62dcd65d9dea41159eb888f",
+      "sha256": "f088de6a99f2fb0338fb20f8c3b555b772ea127e8ac9d4d73636e5d8f41b5aab"
+    },
+    {
+      "path": "styles/layer-semantics.mjs",
+      "before": "0389ab1b0e92438e5d379eec41f8e870e479365a",
+      "after": "63a48e66c2b0f640cfd7f457d31097741e3f7ac5",
+      "sha256": "ca5f25168e9777ffad1f07838c99698efbee9b2ea077825128a07ff8734ddf9a"
+    },
+    {
+      "path": "styles/legend-ui.mjs",
+      "before": "392adff86e1130808e313fc1554eb618ec7228a7",
+      "after": "c2e6e8fca5e74ce948a8edde07d1378bffcbf24d",
+      "sha256": "c5a0be4f8a9e25eb95bb7802a65e3bca46551f1fb5ba1040ec63a0159b001902"
+    },
+    {
+      "path": "styles/mainline-reference.mjs",
+      "before": "c438e0c71efc774a74ff4684689cddd9c7f05266",
+      "after": "aa815459f360d2f28e1dc9e1d327c3db02a1c9c0",
+      "sha256": "e684a738c6f6dea86e3ac27d99d152a055bf71e912ebc25d2ebc04f9e5320d64"
+    },
+    {
+      "path": "styles/map-model.mjs",
+      "before": "580ce5b9a0e699f190de2f8adf1f20f8b534f2d5",
+      "after": "fdf9493ea3ed83564f4c022cef2da6a93cff5220",
+      "sha256": "df85625d991caf1ada3407c5c648ed4815ce0603fde99d4c9cb12c879971adce"
+    },
+    {
+      "path": "styles/platform-length.mjs",
+      "before": "a7b9c469477cca07a92e7e8f3eea60d7b32fb276",
+      "after": "830b11f5d615bab46ee643aa4bc795c8a4363142",
+      "sha256": "ae75faf775a4bfca429332ed4179a68dbea958ee5b1a5d841ec1996f0ba4536a"
+    },
+    {
+      "path": "styles/power-facilities.mjs",
+      "before": "8927055802a295a8067b478a4765c5f548d2569d",
+      "after": "6e5be4a920a1341f485f406118a0a24ca19bb2f8",
+      "sha256": "d82aac5ca6d4817e227f34acd9ab309d7cbedebdd4dc0df07adad84361dc90ef"
+    },
+    {
+      "path": "styles/rare-han.mjs",
+      "before": "ea023dfe2e7170533bef785eb6b9874a2e73025e",
+      "after": "d3d05a31a71323ee20a5ac932095586cc2ea5205",
+      "sha256": "8e2e537bcc86a1c84716c3ac3e48d7dfbbb3501b29048126d2a54a6c71e7a6e5"
+    },
+    {
+      "path": "styles/reference-decode-pool.mjs",
+      "before": "a4cd1a0445ffc00cac4115c3b51b2166d83e684b",
+      "after": "f38af797360ad69a6654360519e4787ba862224c",
+      "sha256": "fadb683e4dfe435b23a3cd76c1375e22e6fcd5bb04c8570d634db268365d0353"
+    },
+    {
+      "path": "styles/reference-decode-worker.mjs",
+      "before": "33d4fbdb53c3283e307aae33de1b2d14e2c00a96",
+      "after": "bce0d1369f7d3543bf5955d3120c07ec71c44301",
+      "sha256": "9e47f26ce7aaa236f3cfed2e261387407d9236cedaa0c8ef03bb282d5529dfbb"
+    },
+    {
+      "path": "styles/reference-decode.mjs",
+      "before": "32dcfe140aa143c4c5df9f06c941c7693fc673c5",
+      "after": "c3b159f3a5a7bdacc064dd8250cc06a8c0e0162c",
+      "sha256": "bfb8ab77e9db12c148b95cea02d073ab9ee42478f0d73025435ea05453ed3180"
+    },
+    {
+      "path": "styles/soviet-topo.mjs",
+      "before": "ee9f5cb111ecb12d92d9dd9f7e0759a6310583d5",
+      "after": "917577de2c32bae839f033f357dcac3ab278873c",
+      "sha256": "a1f3388e901d637c2695356ce6541128ee09df1b1a5d8d0bde95190c8743b4cb"
+    },
+    {
+      "path": "styles/station-search-reader.mjs",
+      "before": "12229713e30edfdf2d92a04a5b73b141f1aa11cd",
+      "after": "3a345182c10a8eff0bb78c63d231294379d0921c",
+      "sha256": "b12d869825abff7c4deb53700824577a026f843ddc1fdd9f1ebed72f57a7081a"
+    },
+    {
+      "path": "styles/station-world.mjs",
+      "before": "59c8d8df3c90b2fe52d2a86343f03b6d0b562036",
+      "after": "000812145a81708d9499be001761636bde9eec18",
+      "sha256": "a438bea14c5763ba3c52b1d3e6b6c84ea3dbdfe49ddbd2ab22c4caedff004b8c"
+    },
+    {
+      "path": "styles/status-ui.mjs",
+      "before": "eba7997f116e459899cb2187a91d2f0624362a20",
+      "after": "a8123ba2462ae2c4f6d4fa7869518ac7563bd8d2",
+      "sha256": "de3bbd8817020a1c8a8c7e2de4e847f3fa7d64f23e5671b2aa337137fb00339e"
+    },
+    {
+      "path": "styles/sw.js",
+      "before": "16f87fbf5bf1760c1c15c40fa82aa76c4949f032",
+      "after": "58e06f7404f79d4b3b91834c037a54825a1e3d81",
+      "sha256": "ed10621be060fe5c9f22a5a9ce8a6965f2e4fda1c2a1ee4d5085244f3a51632b"
+    },
+    {
+      "path": "styles/terrain-3d.mjs",
+      "before": "b3a41c361719e2350dce1ff2a08f1920220c30a8",
+      "after": "a01f64314f766c17387abc0db793fbfd3ebde77b",
+      "sha256": "489915230f6c03c9b35c1851d1b6ef79dd8057d361433b66669ade1488531004"
+    },
+    {
+      "path": "styles/tile-bundles.mjs",
+      "before": "47c27020e1cf0c2a5b41541bd3483779785799c6",
+      "after": "19d1573c12504c3212d7914175a2066d308a4ddb",
+      "sha256": "0f23446d40841fdebf92a715bf13176f5fb2c23109eff943dca8a505f9de8b4e"
+    },
+    {
+      "path": "styles/world-font.mjs",
+      "before": "ff2322671cfc8879e486520a090c9f81a43b17ec",
+      "after": "db2870679c07368a92b8a259a5fa3bfbc5bad735",
+      "sha256": "411746e86817edfa4824ffb1b8320e451f797f5fe3c3b6baa47cf03d38e603c3"
+    },
+    {
+      "path": "tests/reference-bounded-gzip.test.mjs",
+      "before": null,
+      "after": "07303292f18374fe78fea714a67934c1d53e41f8",
+      "sha256": "75f19f521600995dc92110c5ab36af126dda908bf4caba9f441bf84b0301981e"
+    }
+  ]
+}
