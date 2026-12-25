@@ -1,0 +1,109 @@
+{
+  "archive": "historic-mongolia-evidence.zip",
+  "bytes": 278121,
+  "sha256": "e51ed6c15c4e0be0796d33b6301a32b5b4f6b367281b69399d0363c3c0babdb7",
+  "parts": [
+    {
+      "path": "historic-mongolia-evidence.zip.part01",
+      "bytes": 49152,
+      "sha256": "be48711b3c2aded2da59a7cf7534fd2be5b0577daf743ad23c99668e0d9585f3"
+    },
+    {
+      "path": "historic-mongolia-evidence.zip.part02",
+      "bytes": 49152,
+      "sha256": "45976beeb2923aa9989bef5235299e459a095237cf225e464fb5b87890746c23"
+    },
+    {
+      "path": "historic-mongolia-evidence.zip.part03",
+      "bytes": 49152,
+      "sha256": "125dd2b110ca0065aa2d6a106eaf9402482d920a103b8ba8a7652171150e9934"
+    },
+    {
+      "path": "historic-mongolia-evidence.zip.part04",
+      "bytes": 49152,
+      "sha256": "c9f85b8193a3b59fec016efc244d96a2b7a738b0a8ea5548804e2ed18111f9c1"
+    },
+    {
+      "path": "historic-mongolia-evidence.zip.part05",
+      "bytes": 49152,
+      "sha256": "293af2420b18eadb6671251f3b4760efbdda229afd43536ec7aabfc43aecaae2"
+    },
+    {
+      "path": "historic-mongolia-evidence.zip.part06",
+      "bytes": 32361,
+      "sha256": "ca30e78e368064d9d43eabda6213b0256269a8940ba064dfb7f80bb5bb0859b0"
+    }
+  ],
+  "members": [
+    {
+      "path": "README.md",
+      "bytes": 2992,
+      "sha256": "7ab99e9b778ad17b5b6a4a78ac532fad955afd038646d50cecd182e73143b9e3"
+    },
+    {
+      "path": "scan-stop-area.cpp",
+      "bytes": 5601,
+      "sha256": "e56c3a54c3d12abffa5e8d0b7a938d136f7ab5688b5716d0b42dcaf6764b0c6f"
+    },
+    {
+      "path": "scan.cpp",
+      "bytes": 5733,
+      "sha256": "15072b824dd743e50307d9d1a0023db58295dd3433aaf23e19eed6a922c0058e"
+    },
+    {
+      "path": "extra-nodes.txt",
+      "bytes": 927,
+      "sha256": "617643c36c798cace2098d5e62cb32e87d2bde445f93ea81dbcbb4daaa97ac95"
+    },
+    {
+      "path": "actual-complete.tsv",
+      "bytes": 915802,
+      "sha256": "19602cd00d331afefc7500eb3a4d3cb5b9cc012a57600c420a2d00347086355b"
+    },
+    {
+      "path": "actual-with-routes.tsv",
+      "bytes": 953741,
+      "sha256": "530da61b070cecc4d842a699c844ef8c5ac2cae109be30fb797e257c1e3612e9"
+    },
+    {
+      "path": "historic-region.mjs",
+      "bytes": 4839,
+      "sha256": "74c2434639424012900edc2126dc0a7ff0157dd07f5c7e41532e6327f79ad794"
+    },
+    {
+      "path": "historic-result.json",
+      "bytes": 47781,
+      "sha256": "04728479601f7286c48a09cda86b895366238bbff5420b0704abd2a150426204"
+    },
+    {
+      "path": "route-analysis.py",
+      "bytes": 1231,
+      "sha256": "473cb697c8c9af01e7bae7c8ef1855e3975f4829ec6ab0c437830f958987e862"
+    },
+    {
+      "path": "route-membership.json",
+      "bytes": 2086,
+      "sha256": "e6def10451de8068e59c1bd512a235c8cedd0e1de4c0a137c61141d4aebf5ae0"
+    },
+    {
+      "path": "scripts/station-point.mjs",
+      "bytes": 2505,
+      "sha256": "f510f6e6872e601dda7a8d96c25a926511454efa9ba71801b5c2c3c85d23df91"
+    },
+    {
+      "path": "scripts/extract/osm-centre.mjs",
+      "bytes": 1327,
+      "sha256": "b10fbe1a3304fb6c0569a60cec63f11dec01b8e8aeac60870acc0455ffcb9772"
+    },
+    {
+      "path": "scripts/station-anchors/served-track.mjs",
+      "bytes": 5554,
+      "sha256": "77692de95ab606da6815604a190cb778b993a1549f0b5c6f2006c2eb5c617218"
+    },
+    {
+      "path": "scripts/station-anchors/select-stop-area.mjs",
+      "bytes": 836,
+      "sha256": "165a6fcceb7098bb1988a64fbe7bd4900444347b09a0e83515b4836dc4790720"
+    }
+  ]
+}
