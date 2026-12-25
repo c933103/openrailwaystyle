@@ -24,9 +24,18 @@ export function inputIdentity(index, builder, polar, stationAnchors = null) {
 
 // A new release generation with identical station data and anchoring does
 // not require a new Pages deployment. Added, removed or changed proof does.
-export function stationAnchorIdentity(bytes) {
-  const {schema,stationSha256,stations}=JSON.parse(gunzipSync(bytes,{maxOutputLength:96*1024*1024}));
+export function stationAnchorIdentity(bytes, binding) {
+  const {schema,assembly,stationSha256,stations}=JSON.parse(gunzipSync(bytes,{maxOutputLength:96*1024*1024}));
   if(schema!==1||!sha256.test(stationSha256)||!Array.isArray(stations))throw Error('Invalid station anchor output');
+  // A digest of the sidecar alone cannot prove that it belongs to this
+  // staged snapshot. Check the binding before excluding the release label
+  // from the stable identity used to avoid unnecessary Pages rebuilds.
+  if(binding){
+    if(typeof assembly!=='string'||!assembly||assembly!==binding.generation)
+      throw Error('Station anchor assembly mismatch');
+    if(stationSha256!==createHash('sha256').update(binding.snapshot).digest('hex'))
+      throw Error('Station anchor snapshot mismatch');
+  }
   return hash({schema,stationSha256,stations});
 }
 
@@ -121,7 +130,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
         if(error.code==='ENOENT')return null;
         throw error;
       });
-      if(artifact)stationAnchors=stationAnchorIdentity(artifact);
+      if(artifact)stationAnchors=stationAnchorIdentity(artifact,{
+        generation:index.generation,snapshot:await readFile('stations.json.gz')
+      });
     }
     marker.inputSha256 = inputIdentity(index, builder, polar, stationAnchors);
     await writeFile('source.json', JSON.stringify(marker, null, 2) + '\n');

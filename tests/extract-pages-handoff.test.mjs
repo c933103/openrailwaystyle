@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {execFileSync,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
 import {inputIdentity, selectedGeneration, lastVerifiedGeneration, verifyStagedCommits} from '../scripts/extract-pages-handoff.mjs';
 
 const hash = char => char.repeat(64), oid = char => char.repeat(40);
@@ -83,4 +89,49 @@ test('workflows bind a verified delivery and can retry without acquisition', () 
   const positions=['extract-pages-handoff.mjs pin','Choose each dataset','extract-pages-handoff.mjs check','Save reviewable site',
     'Verify published map with local railway fixture','Retain verified extract generation'].map(x=>site.indexOf(x));
   assert.ok(positions.every((n,i)=>n>=0 && (i===0 || n>positions[i-1])));
+});
+
+test('station stamp checks the exact snapshot and assembly before accepting optional anchors',t=>{
+  const cwd=mkdtempSync(join(tmpdir(),'station-stamp-'));
+  t.after(()=>rmSync(cwd,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync('git',args,{cwd});
+  const write=(name,data)=>writeFileSync(join(cwd,name),data);
+  const json=(name,data)=>write(name,JSON.stringify(data));
+  const runner=fileURLToPath(new URL('../scripts/extract-pages-handoff.mjs',import.meta.url));
+  const stamp=()=>spawnSync(process.execPath,[runner,'stamp','index.json'],{
+    cwd,encoding:'utf8',env:{...process.env,GITHUB_WORKSPACE:cwd,GITHUB_REF:'refs/heads/main'}
+  });
+  const marker=()=>JSON.parse(readFileSync(join(cwd,'source.json'),'utf8'));
+  const snapshot=gzipSync('[{"id":"node-44"}]');
+  const anchors={schema:1,assembly:old.generation,
+    stationSha256:createHash('sha256').update(snapshot).digest('hex'),
+    stations:[{id:'node-44',coordinates:[5,5.0001],stop:'node-55',ways:['way-66']}]};
+  const stage=data=>{
+    json('source.json',{dataset:'station-points'});
+    if(data)write('station-track-anchors.json.gz',gzipSync(JSON.stringify(data)));
+    git('add','.');
+  };
+  git('init','-q');
+  git('-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false','commit','-qm','Fixture','--allow-empty');
+  write('stations.json.gz',snapshot);
+  json('index.json',old);
+  stage(null);
+  assert.equal(stamp().status,0);
+  const plain=marker().inputSha256;
+  stage(anchors);
+  assert.equal(stamp().status,0);
+  const bound=marker().inputSha256;
+  assert.notEqual(bound,plain);
+  for(const change of [{assembly:'other'},{assembly:null},{stationSha256:hash('0')}]){
+    stage({...anchors,...change});
+    const result=stamp();
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/Station anchor (assembly|snapshot) mismatch/);
+    assert.equal(marker().inputSha256,undefined);
+  }
+  // A fresh, properly bound reissue alone must not churn production.
+  json('index.json',{...old,generation:'reissued'});
+  stage({...anchors,assembly:'reissued'});
+  assert.equal(stamp().status,0);
+  assert.equal(marker().inputSha256,bound);
 });
