@@ -1,0 +1,89 @@
+{
+  "tiles": 170,
+  "compressed_bytes": 24402054,
+  "arms": [
+    {
+      "artifact": "17823047102.zip",
+      "workload": "failure",
+      "arm": "direct",
+      "jobs": 321,
+      "original_terminal": {
+        "decode-end": 320,
+        "decode-error": 1
+      },
+      "p50_ms": 4,
+      "p95_ms": 16,
+      "max_ms": 28,
+      "peak_overlap": 6,
+      "drift_p95_ms": 4,
+      "drift_max_ms": 15,
+      "wpe_peak_rss_kib": 372900,
+      "wpe_peak_anon_kib": 186960,
+      "suspect_tile_ms": [
+        18,
+        12
+      ],
+      "suspect_original_ms": [
+        15002,
+        42
+      ],
+      "observed_span_ms": 88516,
+      "recorded_span_ms": 88496
+    },
+    {
+      "artifact": "17822772182.zip",
+      "workload": "failure",
+      "arm": "pooled",
+      "jobs": 321,
+      "original_terminal": {
+        "decode-end": 320,
+        "decode-error": 1
+      },
+      "p50_ms": 6,
+      "p95_ms": 22,
+      "max_ms": 28,
+      "peak_overlap": 6,
+      "drift_p95_ms": 6,
+      "drift_max_ms": 7,
+      "wpe_peak_rss_kib": 411660,
+      "wpe_peak_anon_kib": 210500,
+      "suspect_tile_ms": [
+        21,
+        19
+      ],
+      "suspect_original_ms": [
+        15002,
+        42
+      ],
+      "observed_span_ms": 88520,
+      "recorded_span_ms": 88496
+    },
+    {
+      "artifact": "17822801916.zip",
+      "workload": "healthy",
+      "arm": "pooled",
+      "jobs": 363,
+      "original_terminal": {
+        "decode-end": 363
+      },
+      "p50_ms": 5,
+      "p95_ms": 18,
+      "max_ms": 23,
+      "peak_overlap": 4,
+      "drift_p95_ms": 5,
+      "drift_max_ms": 7,
+      "wpe_peak_rss_kib": 404528,
+      "wpe_peak_anon_kib": 207196,
+      "suspect_tile_ms": [
+        14,
+        14
+      ],
+      "suspect_original_ms": [
+        26,
+        27
+      ],
+      "observed_span_ms": 75057,
+      "recorded_span_ms": 75048
+    }
+  ]
+}
