@@ -27,7 +27,7 @@ export async function getActiveStopGraph(pbf,stopIds,wayIds) {
    if(seen.has(id)){duplicates.add(id);continue;}
    seen.add(id);
    if(e.type==='node'&&stopIds.has(id))stops.set(id,e);
-   else if(e.type==='way'&&wayIds.has(id)&&activeTrack(e))ways.set(id,new Set(e.nodes.map(n=>'node-'+n)));
+   else if(e.type==='way'&&wayIds.has(id)&&activeTrack(e))ways.set(id,{kind:e.tags.railway,nodes:new Set(e.nodes.map(n=>'node-'+n))});
   }
   const code=await closed;
   if(code!==0&&code!==1)throw Error('Unable to check final assembled stop graph: '+code);
