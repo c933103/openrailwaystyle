@@ -1,0 +1,133 @@
+name: 'Atlas #619 paired real map rendering: worker vs direct decoder'
+'on':
+  push:
+    branches:
+    - evidence/atlas-619-worker-lifecycle-20261223
+    paths:
+    - .github/workflows/atlas-renderer-decoder-contrast.yml
+    - verification/atlas-619/20261225-0443-renderer-decoder-contrast/**
+permissions:
+  contents: read
+jobs:
+  replay:
+    if: github.repository == 'c933103/openrailwaystyle' && github.ref == 'refs/heads/evidence/atlas-619-worker-lifecycle-20261223'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 55
+    steps:
+    - if: runner.environment != 'github-hosted'
+      run: exit 2
+    - uses: actions/checkout@v4
+      with:
+        ref: b1d6f3618c630eeae0bcd3118eab79fdcb5b2f5f
+        persist-credentials: false
+    - uses: actions/checkout@v4
+      with:
+        path: evidence
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '26'
+        check-latest: true
+    - name: Verify Node 26 security baseline
+      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12
+        || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+    - run: npm ci --ignore-scripts --no-audit --no-fund
+    - name: Restore immutable already accepted fixture only
+      env:
+        FIXTURE_SHA: 9de119182dfdb8131f93fa9e7c6da71347066fbb
+      run: 'set -eu
+
+        git fetch --no-tags --depth=1 origin "$FIXTURE_SHA"
+
+        test "$(git rev-parse FETCH_HEAD)" = "$FIXTURE_SHA"
+
+        mkdir mainline-output
+
+        git archive FETCH_HEAD | tar -x -C mainline-output
+
+        node scripts/verify-mainline-snapshot.mjs mainline-output --require-browser-acceptance
+
+        node -e ''const m=require("./mainline-output/manifest.json"); if(m.generation!=="b0bbe9ea2e5243c366465d72" || m.inputSha256!=="4853ccb43254eab90a5d66988222aa9a980c61f20f0ddcbea74726e34b35b7ee"
+        || m.rendererAcceptance.sha256!=="1d18e3b47480cfa93007ea6257c15c2dd411cd70a30a28c7ef1a3f908da84998") throw Error("Fixture
+        provenance changed")''
+
+        npm run build
+
+        mkdir -p styles/data/mainline-reference
+
+        cp -r mainline-output/. styles/data/mainline-reference/
+
+        '
+    - name: Bound and verify Chromium and WebKit bootstrap independently of fixture replay
+      shell: bash
+      timeout-minutes: 16
+      run: "set -euo pipefail\n. /etc/os-release\ntest \"$VERSION_ID\" = 26.04\nmkdir -p browser-review/diagnostic-paired\n\
+        receipt=browser-review/diagnostic-paired/bootstrap.log\nexec > >(tee -a \"$receipt\") 2>&1\necho \"Runner release\
+        \ $VERSION_ID\"\nnode --version\nnpx playwright --version\n# Browser bits and OS dependency transport are separate.\
+        \ Do not\n# reinterpret a canceled package download as a renderer failure.\ntimeout --kill-after=15s 180s npx playwright\
+        \ install chromium webkit\nsmoke() {\n  timeout --kill-after=5s 30s node --input-type=module -e 'import {webkit} from\
+        \ \"playwright\";const b=await webkit.launch();try {const p=await b.newPage(); await p.setContent(\"<p>webkit-bootstrap</p>\"\
+        ); if(await p.locator(\"p\").textContent()!==\"webkit-bootstrap\")throw Error(\"smoke\"); console.log(\"WebKit version\"\
+        ,b.version());}finally{await b.close()}'\n}\nchromium_smoke() {\n  timeout --kill-after=5s 30s node --input-type=module\
+        \ -e 'import {chromium} from \"playwright\";const b=await chromium.launch({args:[\"--no-sandbox\"]});try {const p=await\
+        \ b.newPage();await p.setContent(\"<p>chromium-bootstrap</p>\");if(await p.locator(\"p\").textContent()!==\"chromium-bootstrap\"\
+        )throw Error(\"smoke\")}finally{await b.close()}'\n}\nif ! smoke || ! chromium_smoke; then\n  # The previously canceled\
+        \ job spent its whole time fetching\n  # packages from azure.archive.ubuntu.com through this mirrorlist.\n  # Use\
+        \ the standard official Ubuntu archive on the same release,\n  # with normal apt signature validation. Hosted runner\
+        \ only.\n  mirrors=/etc/apt/apt-mirrors.txt\n  # Runner variants do not necessarily use the Azure mirror list. The\n\
+        \  # previous job fell through this guard before attempting dependency install.\n  # Switch only a positively identified\
+        \ Azure list; otherwise use configured\n  # signed Ubuntu sources without rewriting them.\n  if test -f \"$mirrors\"\
+        \ && grep -q 'azure.archive.ubuntu.com/ubuntu' \"$mirrors\"; then\n    mirror_backup=\"$RUNNER_TEMP/atlas-619-apt-mirrors.original\"\
+        \n    cp \"$mirrors\" \"$mirror_backup\"\n    restore_mirror() { sudo cp \"$mirror_backup\" \"$mirrors\"; }\n    trap\
+        \ restore_mirror EXIT\n    printf '%s\\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee \"$mirrors\" >/dev/null\n\
+        \    echo 'Using official Ubuntu upstream archive for bounded dependency install'\n  else\n    echo 'Azure mirror-list\
+        \ signature absent; use runner configured signed Ubuntu sources'\n  fi\n  timeout --kill-after=20s 600s npx playwright\
+        \ install-deps chromium webkit\n  smoke\n  chromium_smoke\nfi\ndpkg-query -W -f='${Package}\\t${Version}\\n' | sort\
+        \ > browser-review/diagnostic-paired/installed-packages.tsv\necho 'BOOTSTRAP_OK'\n"
+    - name: Paired exact renderer prefix, opposite decoder orders
+      env:
+        ORDER: ${{ matrix.order }}
+      shell: bash
+      run: "set -euo pipefail\n# Product reader/decoder bytes stay unchanged in every arm.\ntest \"$(git hash-object styles/reference-decode.mjs)\"\
+        \ = 32dcfe140aa143c4c5df9f06c941c7693fc673c5\ntest \"$(git hash-object styles/reference-decode-worker.mjs)\" = 33d4fbdb53c3283e307aae33de1b2d14e2c00a96\n\
+        test \"$(git hash-object styles/reference-decode-pool.mjs)\" = a4cd1a0445ffc00cac4115c3b51b2166d83e684b\n# Leave original\
+        \ application and acceptance source unchanged.\ntest \"$(git hash-object scripts/check-mainline-reference-browser.mjs)\"\
+        \ = 01fed9a9878a00dc2764dc7f5b103d48958645b0\ntest \"$(git hash-object scripts/mainline-runner-witness.mjs)\" = 3da9064c39f31f0a19da85981c9328029154c25f\n\
+        sha256sum styles/reference-decode*.mjs scripts/check-mainline-reference-browser.mjs scripts/mainline-runner-witness.mjs\
+        \ > browser-review/diagnostic-paired/source-digests.txt\ngit diff --name-only > browser-review/diagnostic-paired/local-diff.txt\n\
+        test ! -s browser-review/diagnostic-paired/local-diff.txt\nnode scripts/serve.mjs > browser-review/diagnostic-paired/server.log\
+        \ 2>&1 &\nserver_pid=$!\ntrap 'kill \"$server_pid\" 2>/dev/null || true' EXIT\nfor i in $(seq 1 20); do\n  if curl\
+        \ -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi\n  sleep 1\ndone\ncurl -fsS http://127.0.0.1:4173/world.style.json\
+        \ -o /dev/null\nset -euo pipefail\nP=\"$PWD/evidence/verification/atlas-619/20261225-0443-renderer-decoder-contrast\"\
+        \nexport MAP_BASE_URL=http://127.0.0.1:4173/\nmkdir -p renderer-contrast\nprintf '%s\\n' \"$ORDER\" > renderer-contrast/order.txt\n\
+        sha256sum \"$P/\"*.py > renderer-contrast/harness-digests.txt\noverall=0\nfor arm in ${ORDER//-/ }; do\n  python3\
+        \ \"$P/generate-trace.py\" scripts/check-mainline-reference-browser.mjs scripts/check-mainline-reference-browser-trace-619.mjs\
+        \ \"$arm\"\n  node --check scripts/check-mainline-reference-browser-trace-619.mjs\n  sha256sum scripts/check-mainline-reference-browser-trace-619.mjs\
+        \ > \"renderer-contrast/$arm-driver.txt\"\n  mkdir -p browser-review/diagnostic-paired\n  printf '%s\\n' '{\"profile\"\
+        :\"safari\",\"projection\":\"globe\",\"name\":\"Germany\u2013Berlin\",\"zoom\":4}' > browser-review/diagnostic-paired/trace-selector.json\n\
+        \  rc=0\n  ATLAS_MAINLINE_PEER_WITNESS=0 python3 \"$P/witness.py\" \"renderer-contrast/$arm-process.ndjson\" \"renderer-contrast/$arm.log\"\
+        \ timeout --kill-after=5s 720s node scripts/check-mainline-reference-browser-trace-619.mjs --published --diagnostic-replay=prefix\
+        \ || rc=$?\n  printf '%s\\n' \"$rc\" > \"renderer-contrast/$arm-exit.txt\"\n  coverage=125\n  if test \"$rc\" -eq\
+        \ 0; then\n    coverage=0\n    python3 \"$P/coverage.py\" mainline-output/manifest.json browser-review/diagnostic-paired/traced-prefix/diagnostic-result.json\
+        \ \"renderer-contrast/$arm-coverage.json\" --safari-prefix 228 || coverage=$?\n  fi\n  printf '%s\\n' \"$coverage\"\
+        \ > \"renderer-contrast/$arm-coverage-exit.txt\"\n  if test -d browser-review/diagnostic-paired/traced-prefix; then\n\
+        \    mv browser-review/diagnostic-paired/traced-prefix \"renderer-contrast/$arm\"\n  fi\n  rm -f scripts/check-mainline-reference-browser-trace-619.mjs\n\
+        \  if test \"$rc\" -ne 0 || test \"$coverage\" -ne 0; then overall=1; fi\n  test \"$(git hash-object scripts/check-mainline-reference-browser.mjs)\"\
+        \ = 01fed9a9878a00dc2764dc7f5b103d48958645b0\n  sleep 5\ndone\ngit diff --exit-code -- scripts styles\nexit \"$overall\"\
+        \n"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: renderer-decoder-${{ matrix.order }}
+        path: 'renderer-contrast
+
+          browser-review/diagnostic-paired
+
+          mainline-output/manifest.json'
+        retention-days: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        order:
+        - pooled-direct
+        - direct-pooled
