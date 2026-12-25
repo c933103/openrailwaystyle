@@ -55,7 +55,8 @@ export async function buildStationAnchorOutput({index,plan,report,directory,stat
  }
  const staged=assembleAnchorIndex(index,plan,report,assets,records);
  if(!staged.anchors.size)return {data:null,count:0,skipped,reason:staged.reason??'no-bound-anchors'};
- const verified=await proveFinalTracks(staged,assembledPbf);
+ const stationModes=new Map(records.filter(r=>staged.anchors.has(r.id)).map(r=>[r.id,r.station]));
+ const verified=await proveFinalTracks(staged,assembledPbf,{stationModes});
  const stations=[];
  for(const [id,a] of [...verified.anchors].sort(([a],[b])=>cmp(a,b))){
   const source=staged.anchors.get(id);

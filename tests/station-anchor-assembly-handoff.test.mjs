@@ -24,7 +24,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const dir=await mkdtemp(join(tmpdir(),'station-source-to-graph-'));
 const region='fixture',sourceDate='2026-01-01',generation='20260101T000000Z-1';
 const plan={valid:true,sourceDate,regions:[{id:region,polygon:[[[[4,4],[6,4],[6,6],[4,6],[4,4]]]]}]};
-const stationSnapshot=gzipSync(JSON.stringify([{id:'node-44',osm_version:3,lon:5,lat:5.0002}]));
+const stationSnapshot=gzipSync(JSON.stringify([{id:'node-44',osm_version:3,lon:5,lat:5.0002,station:'train'}]));
 async function specimen(mode) {
  const w=join(dir,mode),raw=join(w,'raw.osm.pbf'),reduced=join(w,'filtered.osm.pbf'),filter=join(w,'filter.txt'),fixture=join(w,'fixture.osm');
  await mkdir(w,{recursive:true});

@@ -13,6 +13,15 @@ const modesForWay = new Map([
 export const activeTrack = e => e.type==='way' && modesForWay.has(e.tags?.railway) && active(e);
 const compatibleMode = (a,b) => a===b || ['tram','light_rail'].includes(a) && ['tram','light_rail'].includes(b);
 const taggedRailModes = tags => railModes.filter(k => tags?.[k]==='yes');
+export function stopAllowsRailMode(stop,stationMode,stopModes=taggedRailModes(stop.tags)) {
+ if(!railModes.includes(stationMode))return false;
+ if(stopModes.length)return stopModes.some(mode=>compatibleMode(mode,stationMode));
+ return !['bus','trolleybus','ferry','aerialway'].some(k=>stop.tags?.[k]==='yes');
+}
+export function trackAllowsRailMode(kind,stop,stationMode,stopModes=taggedRailModes(stop.tags)) {
+ const modes=modesForWay.get(kind);
+ return Boolean(modes?.includes(stationMode)&&(!stopModes.length||stopModes.some(mode=>modes.includes(mode))));
+}
 const coordinate = e => Number.isFinite(e.lat) && Math.abs(e.lat)<=90 && Number.isFinite(e.lon) && Math.abs(e.lon)<=180;
 export async function buildServedTrack(stations, rawAreas, readStopNodes, readWays) {
  const inventory = new Map();
@@ -62,10 +71,9 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
     const stop=nodes.get(s.ref);
     if(!stop || conflicting.has(s.ref)){f.incomplete=true;continue;}
     const stopModes=taggedRailModes(stop.tags);
-    if(stopModes.length&&!stopModes.some(mode=>compatibleMode(mode,stationMode)))continue;
-    if(!stopModes.length && ['bus','trolleybus','ferry','aerialway'].some(k=>stop.tags?.[k]==='yes'))continue;
+    if(!stopAllowsRailMode(stop,stationMode,stopModes))continue;
     if(!active(stop))continue;
-    const paths=[...(waysByStop.get(s.ref)??[])].filter(([,kind]) => modesForWay.get(kind).includes(stationMode) && (!stopModes.length||stopModes.some(mode=>modesForWay.get(kind).includes(mode))));
+    const paths=[...(waysByStop.get(s.ref)??[])].filter(([,kind]) => trackAllowsRailMode(kind,stop,stationMode,stopModes));
     if(stop.tags?.public_transport==='stop_position' && coordinate(stop) && paths.length) {
      f.stops.set(s.ref,{stopId:'node-'+s.ref,coordinates:[stop.lon,stop.lat],
        railWayIds:paths.map(([id])=>id).sort((a,b)=>a-b).map(id=>'way-'+id)});
