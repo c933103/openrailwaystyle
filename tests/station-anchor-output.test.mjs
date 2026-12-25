@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {gzipSync,gunzipSync} from 'node:zlib';
+import {parseLine} from '../scripts/extract-elements.mjs';
+import {requireFinalTrackMembership} from '../scripts/station-anchors/assembled-stop-ways.mjs';
 import {sealRegional} from '../scripts/station-anchors/anchor-binding.mjs';
 import {anchorCoverageDigest} from '../scripts/station-anchors/coverage.mjs';
 import {buildStationAnchorOutput} from '../scripts/station-anchors/station-anchor-output.mjs';
@@ -42,4 +44,32 @@ test('wrong generation or changed final graph cannot be published',async()=>{
  const bad=structuredClone(f.index);
  bad.regions[region].anchors.asset='../../station-anchors.json';
  assert.equal((await buildStationAnchorOutput({...f,index:bad,loader:()=>{assert.fail('Must not read outside the assets directory');}})).data,null);
+});
+
+test('the final assembled stop must still be active and a stop position',async t=>{
+ const f=mk();
+ // Keep the same coordinate and confirmed track membership in every arm.
+ // The newer winning node alone withdraws the regional sidecar's stop proof.
+ for(const [name,tags,expected] of [
+  ['active control','public_transport=stop_position,train=yes',true],
+  ['newer node marks the stop disused','public_transport=stop_position,train=yes,disused=yes',false],
+  ['newer node removes the stop position tag','train=yes',false],
+ ])await t.test(name,async()=>{
+  const node=parseLine('n55 v4 dV T'+tags+' x5.0001 y5',undefined,{geometry:false});
+  assert.equal(node.type,'node');
+  assert.equal(node.id,55);
+  assert.equal(node.version,4);
+  assert.deepEqual([node.lon,node.lat],coordinates);
+  const proveFinalTracks=(result,pbf)=>requireFinalTrackMembership(result,pbf,{
+   readGraph:async(file,stops,ways)=>{
+    assert.equal(file,f.assembledPbf);
+    assert.deepEqual([...stops],[stopId]);
+    assert.deepEqual([...ways],['way-66']);
+    return {stops:new Map([[stopId,node]]),ways:new Map([['way-66',new Set([stopId])]])};
+   },
+  });
+  const output=await buildStationAnchorOutput({...f,proveFinalTracks});
+  if(expected)assert.equal(output.count,1);
+  else assert.equal(output.reason,'no-final-track-proof');
+ });
 });
