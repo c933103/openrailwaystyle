@@ -1,0 +1,37 @@
+name: Atlas station publication CPU and frame probe
+on:
+  push:
+    branches: [evidence/atlas-station-checks-20261225]
+    paths: ['.github/workflows/atlas-station-cost.yml','verification/profile-642.mjs']
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - run: |
+          set -euo pipefail
+          git diff --exit-code b35245e38d191d91bc12fc8f0a00853c46643975 HEAD -- styles scripts package.json package-lock.json
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          npx playwright install --with-deps chromium
+          cp verification/profile-642.mjs scripts/profile-642.mjs
+          node scripts/serve.mjs > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4173/ >/dev/null
+          node scripts/profile-642.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: station-publication-profile
+          path: profile.json
+          if-no-files-found: error
