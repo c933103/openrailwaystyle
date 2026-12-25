@@ -1,0 +1,128 @@
+{
+  "archive": "historic-track-geometry.zip",
+  "size": 591706,
+  "sha256": "b7f34715b215f90dbdc61b2bb6f48e63f6071a1628f42fe361a3e65b321ce133",
+  "parts": [
+    {
+      "path": "historic-track-geometry.zip.part00",
+      "size": 49152,
+      "sha256": "85ea4987fc6ddb5eb48af10dbb779b1e3c31b48fb786ff015e1562cd5c0fbfac",
+      "gitblob": "35441bf776d23050382d218345e904dd642b14de"
+    },
+    {
+      "path": "historic-track-geometry.zip.part01",
+      "size": 49152,
+      "sha256": "e8f16f42b80d405f608e3867b21e8ee942a08d0e9cfae4e13f5ea0cb7d186ffd",
+      "gitblob": "b60a8f450c4091dfcafb8848cc13d452f42a8769"
+    },
+    {
+      "path": "historic-track-geometry.zip.part02",
+      "size": 49152,
+      "sha256": "9992f18cfc20915956cffaed2f48fd380185fa0270f0e7ce4eb2c7727227c15f",
+      "gitblob": "ddb6baa79b59ce6ad88169b83a3cd75edc93ed55"
+    },
+    {
+      "path": "historic-track-geometry.zip.part03",
+      "size": 49152,
+      "sha256": "729355b415318f03b511dae6aa3f40958c9f47fa2446b147830dc33e39ee9ed1",
+      "gitblob": "74af265d362d8e383dfee9f49c8600e7a1b1223a"
+    },
+    {
+      "path": "historic-track-geometry.zip.part04",
+      "size": 49152,
+      "sha256": "d6b1969ce0e26aa7b96df55c4ceb67f6fdc0238775b78ee00714d9237d9a1a62",
+      "gitblob": "27c47d9e7208879f92bfab14fe92a7ed9d365547"
+    },
+    {
+      "path": "historic-track-geometry.zip.part05",
+      "size": 49152,
+      "sha256": "bc40adcfb111617c06937466d73cb2815a836e5bfe6108c0c25c78dd12ce82a2",
+      "gitblob": "2a020fd866c758ad8f67f40c27023cb4e8cf99ab"
+    },
+    {
+      "path": "historic-track-geometry.zip.part06",
+      "size": 49152,
+      "sha256": "fd6d55756eaaefabc74d323305059e39156e2bad13e491ead38c5644e3486bae",
+      "gitblob": "f37bbd745f29dc69780bb1566cf7920f8ea1b307"
+    },
+    {
+      "path": "historic-track-geometry.zip.part07",
+      "size": 49152,
+      "sha256": "7f4cc099256f8cbb1fa2df3bc10260c9160d5c7c8a774d1388307a383832750c",
+      "gitblob": "e2043c7a88177465ca10c8dd7b3dc0c1c22e4ea5"
+    },
+    {
+      "path": "historic-track-geometry.zip.part08",
+      "size": 49152,
+      "sha256": "d3373c7ab8887a5e13f1849fafc36467cc3c9217e44adfab607d853d8312cf50",
+      "gitblob": "cc2564584e06ccc824bb1551665a4dc9616033b8"
+    },
+    {
+      "path": "historic-track-geometry.zip.part09",
+      "size": 49152,
+      "sha256": "a1733f4c808f648be0c1b624bb1adb78dfb0531cd1e56fa5d031e30268d719f5",
+      "gitblob": "267df9d88fc823911b32e587e4ee371bbc5b90f8"
+    },
+    {
+      "path": "historic-track-geometry.zip.part10",
+      "size": 49152,
+      "sha256": "b62e010f10783811525bea9f3d9a24bf0584b7e2428a3f0028a878a223a0cb4b",
+      "gitblob": "a979fa0ae145bc1ed1c96838086e9c1a03ae5d8f"
+    },
+    {
+      "path": "historic-track-geometry.zip.part11",
+      "size": 49152,
+      "sha256": "4256fdd99acd4ecd75f803924cb761483b088a40ea9a2860d4f28506a0e9a6e9",
+      "gitblob": "e80fbc18acf274705ea5b9650211253e69e0ba8c"
+    },
+    {
+      "path": "historic-track-geometry.zip.part12",
+      "size": 1882,
+      "sha256": "132d3f6ae0794a649b3ea47dcf74e3b6aa461c4b62dc0664515de39bd2c506a9",
+      "gitblob": "97d9081532a048cb787fecb7b54d05baeae5cc07"
+    }
+  ],
+  "members": {
+    "atlas-1040/README.md": {
+      "size": 3143,
+      "sha256": "f32512020919dd160e8fafac7a0faf4a4fd40197b1ddd6267f7d22c48be818c3"
+    },
+    "atlas-1040/geometry.tsv": {
+      "size": 2270909,
+      "sha256": "34f275c6c0125defca40d972d9a405fb8d5f6451e4d4f49d5a1b47eead27f658"
+    },
+    "atlas-1040/geometry-audit.mjs": {
+      "size": 8524,
+      "sha256": "85eb4c564a7aa0c5a83efebe81649aca1e032584c40746eadf7ba8fe35f3e78e"
+    },
+    "atlas-1040/geometry-audit.json": {
+      "size": 36548,
+      "sha256": "ca1ec1851e1d519c649a8714793e1b4b17ec00f8e210a4d73c625adea59245c1"
+    },
+    "atlas-1040/rail-way-nodes.txt": {
+      "size": 363906,
+      "sha256": "32b2fb525b631ba2b4ad809f0ca690e74515b25ac0daf086b650b6549b902a30"
+    },
+    "atlas-0940/real-region/historic-result.json": {
+      "size": 47781,
+      "sha256": "04728479601f7286c48a09cda86b895366238bbff5420b0704abd2a150426204"
+    },
+    "atlas-0940/real-region/scripts/station-point.mjs": {
+      "size": 2505,
+      "sha256": "f510f6e6872e601dda7a8d96c25a926511454efa9ba71801b5c2c3c85d23df91"
+    },
+    "atlas-0940/real-region/scripts/extract/osm-centre.mjs": {
+      "size": 1327,
+      "sha256": "b10fbe1a3304fb6c0569a60cec63f11dec01b8e8aeac60870acc0455ffcb9772"
+    },
+    "atlas-0940/real-region/scripts/station-anchors/served-track.mjs": {
+      "size": 5554,
+      "sha256": "77692de95ab606da6815604a190cb778b993a1549f0b5c6f2006c2eb5c617218"
+    },
+    "atlas-0940/real-region/scripts/station-anchors/select-stop-area.mjs": {
+      "size": 836,
+      "sha256": "165a6fcceb7098bb1988a64fbe7bd4900444347b09a0e83515b4836dc4790720"
+    }
+  },
+  "scope": "offline actual historic OSM graph diagnostic, no product changes, no network"
+}
