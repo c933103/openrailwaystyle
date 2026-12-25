@@ -27,8 +27,7 @@ jobs:
         node-version: '26'
         check-latest: true
     - name: Verify Node 26 security baseline
-      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor
-        === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
     - run: npm ci --ignore-scripts --no-audit --no-fund
     - name: Restore immutable already accepted fixture only
       env:
@@ -71,11 +70,14 @@ jobs:
         smoke\")}finally{await b.close()}'\n}\nif ! smoke || ! chromium_smoke; then\n  # The previously canceled job spent its whole\
         \ time fetching\n  # packages from azure.archive.ubuntu.com through this mirrorlist.\n  # Use the standard official Ubuntu archive\
         \ on the same release,\n  # with normal apt signature validation. Hosted runner only.\n  mirrors=/etc/apt/apt-mirrors.txt\n\
-        \  test -f \"$mirrors\"\n  grep -q 'azure.archive.ubuntu.com/ubuntu' \"$mirrors\"\n  mirror_backup=\"$RUNNER_TEMP/atlas-619-apt-mirrors.original\"\
-        \n  cp \"$mirrors\" \"$mirror_backup\"\n  restore_mirror() { sudo cp \"$mirror_backup\" \"$mirrors\"; }\n  trap restore_mirror\
-        \ EXIT\n  printf '%s\\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee \"$mirrors\" >/dev/null\n  echo 'Using official Ubuntu\
-        \ upstream archive for bounded dependency install'\n  timeout --kill-after=20s 600s npx playwright install-deps chromium webkit\n\
-        \  smoke\n  chromium_smoke\nfi\ndpkg-query -W -f='${Package}\\t${Version}\\n' | sort > browser-review/diagnostic-paired/installed-packages.tsv\n\
+        \  # Runner variants do not necessarily use the Azure mirror list. The\n  # previous job fell through this guard before attempting\
+        \ dependency install.\n  # Switch only a positively identified Azure list; otherwise use configured\n  # signed Ubuntu sources\
+        \ without rewriting them.\n  if test -f \"$mirrors\" && grep -q 'azure.archive.ubuntu.com/ubuntu' \"$mirrors\"; then\n    mirror_backup=\"\
+        $RUNNER_TEMP/atlas-619-apt-mirrors.original\"\n    cp \"$mirrors\" \"$mirror_backup\"\n    restore_mirror() { sudo cp \"$mirror_backup\"\
+        \ \"$mirrors\"; }\n    trap restore_mirror EXIT\n    printf '%s\\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee \"$mirrors\"\
+        \ >/dev/null\n    echo 'Using official Ubuntu upstream archive for bounded dependency install'\n  else\n    echo 'Azure mirror-list\
+        \ signature absent; use runner configured signed Ubuntu sources'\n  fi\n  timeout --kill-after=20s 600s npx playwright install-deps\
+        \ chromium webkit\n  smoke\n  chromium_smoke\nfi\ndpkg-query -W -f='${Package}\\t${Version}\\n' | sort > browser-review/diagnostic-paired/installed-packages.tsv\n\
         echo 'BOOTSTRAP_OK'\n"
     - name: Unmodified full acceptance then independent exact coverage and traced source lifecycle
       shell: bash
