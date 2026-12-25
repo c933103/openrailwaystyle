@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e5a999c7dabb85273d77753409988aade6e36acc
+          ref: d666907ba7ba966cf843efec2121d4131f5486c2
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -21,7 +21,7 @@ jobs:
           check-latest: true
       - run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = e5a999c7dabb85273d77753409988aade6e36acc
+          test "$(git rev-parse HEAD)" = d666907ba7ba966cf843efec2121d4131f5486c2
           npm ci --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@v4
         with:
@@ -72,6 +72,7 @@ jobs:
           node scripts/assemble-extracts.mjs pilot.json regions assembled.osm.pbf
           node scripts/build-extract-station-points.mjs assembled.osm.pbf assembled.osm.pbf.json standard
           node scripts/build-extract-station-points.mjs assembled.osm.pbf assembled.osm.pbf.json pilot --station-track-anchors pilot.json staged/coverage.json staged
+          test -s pilot/station-track-anchors.json.gz
           cmp standard/stations.json.gz pilot/stations.json.gz
           test ! -e standard/station-track-anchors.json.gz
           python - <<'PY'
