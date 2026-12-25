@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261224-continuous-station-tiers';
+import {SEARCH_API} from './map-model.mjs?v=20261225-reference-worker-gzip';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

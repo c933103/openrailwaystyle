@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261224-continuous-station-tiers';
-import {withAssetDeadline} from './asset-request.mjs?v=20261224-continuous-station-tiers';
+import {clock, trainSchedule} from './departures.mjs?v=20261225-reference-worker-gzip';
+import {withAssetDeadline} from './asset-request.mjs?v=20261225-reference-worker-gzip';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
