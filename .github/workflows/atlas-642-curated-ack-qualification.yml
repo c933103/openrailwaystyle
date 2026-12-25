@@ -5,6 +5,7 @@ on:
     paths:
       - .github/workflows/atlas-642-curated-ack-qualification.yml
       - verification/atlas-642/20261225-0740-ack-candidate/candidate.patch
+      - verification/atlas-642/20261225-0830-qualifier-followup/followup.patch
 permissions:
   contents: read
 jobs:
@@ -57,6 +58,33 @@ jobs:
           mkdir -p candidate-review
           cp "$DIR/candidate-manifest.json" candidate-review/
           printf '%s\n' '0acbe0689720360a7853d4dc995fa5aae63cf6e7' >candidate-review/candidate-commit.txt
+      - name: Verify and apply the three-file qualification correction
+        env:
+          FOLLOWUP: evidence/verification/atlas-642/20261225-0830-qualifier-followup
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          import hashlib,json,os,pathlib,subprocess
+          root=pathlib.Path(os.environ['FOLLOWUP'])
+          m=json.loads((root/'followup-manifest.json').read_text())
+          assert m['parent']=='0acbe0689720360a7853d4dc995fa5aae63cf6e7'
+          assert m['candidate']=='30aeece1db5276843753ba1d25905b062987a18d'
+          assert hashlib.sha256((root/'followup.patch').read_bytes()).hexdigest()==m['patchSha256']
+          assert len(m['files'])==3
+          for f in m['files']:
+              assert subprocess.check_output(['git','hash-object',f['path']],text=True).strip()==f['before'],f
+          PYCODE
+          git apply --check "$FOLLOWUP/followup.patch"
+          git apply "$FOLLOWUP/followup.patch"
+          python3 - <<'PYCODE'
+          import json,os,pathlib,subprocess
+          root=pathlib.Path(os.environ['FOLLOWUP'])
+          m=json.loads((root/'followup-manifest.json').read_text())
+          for f in m['files']:
+              assert subprocess.check_output(['git','hash-object',f['path']],text=True).strip()==f['after'],f
+          PYCODE
+          cp "$FOLLOWUP/followup-manifest.json" candidate-review/
+          printf '%s\n' '30aeece1db5276843753ba1d25905b062987a18d' >candidate-review/candidate-commit.txt
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -67,11 +95,19 @@ jobs:
       - name: Check full matching-generation build
         run: |
           set -euo pipefail
-          GITHUB_SHA=0acbe0689720360a7853d4dc995fa5aae63cf6e7 npm run build 2>&1 | tee candidate-review/build.log
-      - name: Execute complete unit suite
+          GITHUB_SHA=30aeece1db5276843753ba1d25905b062987a18d npm run build 2>&1 | tee candidate-review/build.log
+      - name: Install pinned Python timezone test data
         if: matrix.gate == 'unit'
         run: |
+          python3 -m pip install --only-binary=:all: --no-deps --target "$RUNNER_TEMP/atlas-test-python" tzdata==2026.4
+      - name: Execute complete unit suite
+        if: matrix.gate == 'unit'
+        env:
+          PYTHONPATH: ${{ runner.temp }}/atlas-test-python
+          PYTHONTZPATH: ''
+        run: |
           set -euo pipefail
+          python3 -c 'import tzdata; assert tzdata.__version__ == "2026.4" and tzdata.IANA_VERSION == "2026d"'
           npm test 2>&1 | tee candidate-review/unit.log
       - name: Install same browser engines as normal site CI
         if: matrix.gate == 'browser'
