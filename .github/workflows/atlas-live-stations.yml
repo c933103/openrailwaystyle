@@ -1,0 +1,110 @@
+name: Atlas HTTPS station interaction verification
+on:
+  push:
+    branches: [evidence/atlas-station-checks-20261225]
+    paths: ['.github/workflows/atlas-live-stations.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      EXPECTED: '0fc88ef849c46883247835ec281985be8462d15d'
+      VERSION: '20261225-reference-worker-gzip'
+      GENERATION: '146'
+      ASSETS: '["app.mjs","bathymetry.mjs","cjk-font.mjs","data-check.html","data-check.mjs","departures-ui.mjs","elevation.mjs","energy-network.mjs","feature-inspector.mjs","imagery.mjs","layer-semantics.mjs","legend-ui.mjs","mainline-reference.mjs","map-model.mjs","platform-length.mjs","power-facilities.mjs","rare-han.mjs","reference-decode-pool.mjs","reference-decode-worker.mjs","soviet-topo.mjs","station-search-reader.mjs","station-world.mjs","status-ui.mjs","sw.js","terrain-3d.mjs","tile-bundles.mjs","world-font.mjs","vendor/tile-labels.js","vendor/reference-gzip.js","station-fallback.mjs","webgl-station-tiers.mjs"]'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0fc88ef849c46883247835ec281985be8462d15d
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Rebuild exact production startup
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          npm ci --ignore-scripts --no-audit --no-fund
+          GITHUB_SHA="$EXPECTED" npm run build
+          node scripts/package-startup.mjs "$RUNNER_TEMP/atlas-startup"
+          cp "$RUNNER_TEMP/atlas-startup/"{app.mjs,index.html,world.style.json} styles/
+      - name: Compare served release to rebuilt files
+        shell: python
+        run: |
+          import hashlib, json, os, pathlib, time, urllib.request
+          from concurrent.futures import ThreadPoolExecutor
+          sha, version = os.environ['EXPECTED'], os.environ['VERSION']
+          root = 'https://10671435.xyz/'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args): raise ValueError('Unexpected redirect')
+          def get(s):
+              url=root+s
+              req=urllib.request.Request(url,headers={'Cache-Control':'no-cache','Accept-Encoding':'identity'})
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=20) as r:
+                  assert r.status==200 and r.url==url
+                  return r.read(12000000)
+          def digest(b): return hashlib.sha256(b).hexdigest()
+          paths=json.loads(os.environ['ASSETS'])
+          def check(p):
+              expected=pathlib.Path('styles',p).read_bytes()
+              actual=get(p if p in ('sw.js','data-check.html') else p+'?v='+version)
+              if actual!=expected: raise ValueError((p,len(expected),len(actual),digest(expected),digest(actual)))
+              if p=='vendor/tile-labels.js': assert sha.encode() in actual
+              if p=='sw.js': assert ('${PREFIX}'+os.environ['GENERATION']).encode() in actual
+              return p,digest(actual)
+          for i in range(45):
+              try:
+                  html=get('')
+                  if ('src="app.mjs?v='+version+'" data-atlas-bundle="1"').encode() not in html:
+                      raise ValueError('root still on previous generation')
+                  with ThreadPoolExecutor(max_workers=3) as pool: results=dict(pool.map(check,paths))
+                  assert get('')==html
+                  receipt=dict(sha=sha,version=version,origin=root,utc=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),html=digest(html),verified=results)
+                  print(json.dumps(receipt,indent=2),flush=True)
+                  pathlib.Path('served.json').write_text(json.dumps(receipt,indent=2))
+                  break
+              except Exception as e:
+                  print('Readback attempt',i+1,str(e),flush=True)
+                  if i==44: raise
+                  time.sleep(45)
+      - name: Exercise byte-verified bundle with synthetic stations
+        run: |
+          set -euo pipefail
+          npx playwright install --with-deps chromium
+          python - <<'PY'
+          from pathlib import Path
+          src=Path("scripts/check-station-fallback-browser.mjs").read_text()
+          changes=[
+           ("base=server.origin+'/'","base='https://10671435.xyz/'"),
+           ("await installEmptyMapProviders(context,base);","await installEmptyMapProviders(context,base,{rendererAssets:new Map()});"),
+           ("page=await context.newPage();", """page=await context.newPage();
+           const received=new Set();
+           page.on('response',res=>{
+             const url=new URL(res.url());
+             if(url.origin===new URL(base).origin && res.status()===200) {
+               if(url.pathname==='/app.mjs' && url.searchParams.get('v')===process.env.VERSION) received.add('app');
+               if(url.pathname==='/vendor/maplibre-gl-5.24.0-atlas.14.js') received.add('renderer');
+             }
+           });"""),
+           ("assert.deepEqual(errors,[]);console.log(", """assert.deepEqual([...received].sort(),['app','renderer']);
+           assert.ok(reports.length>=62);
+           console.log('Published application and renderer served over HTTPS',base,process.env.VERSION,physicalRequests.length);
+           assert.deepEqual(errors,[]);console.log(""")
+          ]
+          for old,new in changes:
+              assert src.count(old)==1
+              src=src.replace(old,new)
+          Path('scripts/live-station-replay.mjs').write_text(src)
+          PY
+          MAP_BASE_URL=https://10671435.xyz/ node scripts/live-station-replay.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: https-stations
+          path: |
+            served.json
+            browser-review/paris-station-fallback*.json
+          if-no-files-found: error
