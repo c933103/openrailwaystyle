@@ -1,0 +1,34 @@
+{
+  "generation": "b0bbe9ea2e5243c366465d72",
+  "cases": 228,
+  "complete": 227,
+  "failures": [
+    {
+      "index": 101,
+      "case": [
+        "safari",
+        "mercator",
+        "Poland\u2013Warsaw",
+        4
+      ],
+      "missing": [
+        "chain-11dc9b2a30c16",
+        "chain-3cf19f9d9d2e4",
+        "chain-4c4b4c2569227",
+        "chain-544aec13405a0",
+        "chain-81cd99ca72418",
+        "chain-ba7810f5e4cc3",
+        "chain-d000fa0f09863",
+        "chain-dd0ae14b7b50f",
+        "chain-e8381943079a4",
+        "chain-f34defe3b3919"
+      ],
+      "unexpected": [],
+      "expected": 16,
+      "observed": 6,
+      "duplicateIds": 0,
+      "latencyMs": 15233,
+      "painted": 13
+    }
+  ]
+}
