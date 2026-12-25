@@ -1,0 +1,89 @@
+name: Atlas 608 actual extract anchor coverage inventory
+on:
+  push:
+    branches: [evidence/atlas-591-served-track-anchor-20261223]
+    paths: ['.github/workflows/atlas-608-extract-anchor-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d666907ba7ba966cf843efec2121d4131f5486c2
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Inventory only the existing own release assets using the candidate's actual load and stage paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = d666907ba7ba966cf843efec2121d4131f5486c2
+          node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p anchor-inventory
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile,writeFile,lstat,readdir} from 'node:fs/promises';
+          import {join} from 'node:path';
+          import {createHash} from 'node:crypto';
+          import {load} from './scripts/extract-release.mjs';
+          import {stageAssemblyInputs} from './scripts/station-anchors/stage-assembly-inputs.mjs';
+          import {verifiedRegion} from './scripts/station-anchors/anchor-binding.mjs';
+          import {anchorCoverageDigest} from './scripts/station-anchors/coverage.mjs';
+          import {extractReadiness} from './scripts/extract-rollout.mjs';
+          const sha=b=>createHash('sha256').update(b).digest('hex');
+          const found=load('anchor-inventory/index.json');
+          assert(found?.index?.regions);
+          const index=found.index, orig=await readFile('anchor-inventory/index.json');
+          assert.equal(found.name,'index-'+index.generation+'.json');
+          const regions=Object.entries(index.regions);
+          const stage=await stageAssemblyInputs(index,'anchor-inventory/staged');
+          const rows=[];
+          for(const [id,e] of regions){
+            const result={region:id,sourceTimestamp:e.sourceTimestamp,railAsset:e.asset,railSha256:e.sha256,status:'no-sidecar'};
+            const a=e.anchors;
+            if(a){
+              result.sidecar={asset:a.asset,bytes:a.bytes,sha256:a.sha256};
+              result.status='unavailable-or-not-staged';
+              if(typeof a.asset==='string'&&/^station-anchors-[a-z0-9-]+-[a-f0-9]{12}\.json$/.test(a.asset)){
+                try{
+                  const p=join('anchor-inventory/staged',a.asset),st=await lstat(p);
+                  assert(st.isFile()&&!st.isSymbolicLink()&&st.size===a.bytes&&st.size<=32*1024*1024);
+                  const b=await readFile(p),v=verifiedRegion(e,b);assert.equal(sha(b),a.sha256);
+                  const states={};for(const r of v)states[r.state]=(states[r.state]??0)+1;
+                  result.status='verified-regional-artifact';
+                  result.stations=v.length;result.states=states;
+                }catch(err){result.error=err.code==='ENOENT'?'missing staged artifact':String(err.message).slice(0,300);}
+              }
+            }
+            rows.push(result);
+          }
+          const report={scope:'Read-only inventory of actual repository-owned retained extract release. Does not fetch raw provider PBF, does not claim source coverage, does not run final assembled graph proof, does not publish.',
+            candidate:'d666907ba7ba966cf843efec2121d4131f5486c2',index:found.name,normalizedIndexSha256:sha(orig),generation:index.generation,planSourceDate:index.planSourceDate,
+            readiness:extractReadiness(index),coveragePlanPresent:Boolean(index.stationAnchorCoveragePlan),declaredCoverageDigest:index.stationAnchorCoverageSha256??null,
+            computedCoverageDigest:anchorCoverageDigest(index.stationAnchorCoveragePlan),regionCount:regions.length,missing:index.missing??[],stage,
+            declaredSidecars:rows.filter(r=>r.sidecar).length,verifiedSidecars:rows.filter(r=>r.status==='verified-regional-artifact').length,
+            verifiedExplicitRows:rows.reduce((n,r)=>n+(r.states?.explicit??0),0),regionInventory:rows};
+          await writeFile('anchor-inventory/coverage-audit.json',JSON.stringify(report,null,2)+'\n');
+          console.log(JSON.stringify({...report,regionInventory:undefined},null,2));
+          // Recheck the release after the bounded staging call, avoid claiming
+          // the observed index is current if a concurrent refresh changed it.
+          const latest=load('anchor-inventory/latest-index.json');
+          const final=await readFile('anchor-inventory/latest-index.json');
+          await writeFile('anchor-inventory/observed-current.json',JSON.stringify({initial:found.name,final:latest?.name,initialSha256:sha(orig),finalSha256:sha(final),unchanged:found.name===latest?.name&&sha(orig)===sha(final)})+'\n');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-608-actual-extract-anchor-inventory
+          path: |
+            anchor-inventory/coverage-audit.json
+            anchor-inventory/observed-current.json
+          if-no-files-found: error
+          retention-days: 14
