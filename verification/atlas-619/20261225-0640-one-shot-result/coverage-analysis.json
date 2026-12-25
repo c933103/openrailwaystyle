@@ -1,0 +1,457 @@
+{
+  "17830081773": {
+    "members": 36,
+    "natural": {
+      "coverage": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "cases": 228,
+        "complete": 228,
+        "failures": []
+      },
+      "runtimeSeconds": 126.02915553100001,
+      "p95LatencyMs": 906.95,
+      "peak": {
+        "epochMs": 1798179363976,
+        "rssKiB": 4544920,
+        "anonKiB": 4337016,
+        "nearestCase": "Germany\u2013Berlin",
+        "projection": "globe",
+        "zoom": 4
+      },
+      "lastReader": {
+        "assetRequests": 364,
+        "assetBytes": 85954972,
+        "decodedTileBytes": 241942736,
+        "cachedTileBytes": 16681419
+      },
+      "terminations": [
+        {
+          "when": {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "terminate-requested",
+            "id": 1,
+            "at": 1798179354048
+          },
+          "close": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-closed",
+            "id": 1,
+            "at": 1798179354051
+          },
+          "replacement": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 3,
+            "at": 1798179354469
+          },
+          "before": [
+            1798179353963,
+            840028,
+            632316
+          ],
+          "firstAfter": [
+            1798179354969,
+            1189400,
+            981688
+          ],
+          "samplesFirst15s": [
+            [
+              1798179354969,
+              1189400,
+              981688
+            ],
+            [
+              1798179355969,
+              1260016,
+              1052304
+            ],
+            [
+              1798179357093,
+              1864716,
+              1657004
+            ],
+            [
+              1798179357983,
+              2494360,
+              2286648
+            ],
+            [
+              1798179358972,
+              2823744,
+              2616032
+            ],
+            [
+              1798179359990,
+              2912568,
+              2704664
+            ],
+            [
+              1798179361201,
+              3490336,
+              3282432
+            ],
+            [
+              1798179361979,
+              3870124,
+              3662220
+            ],
+            [
+              1798179363005,
+              3905552,
+              3697648
+            ],
+            [
+              1798179363976,
+              4544920,
+              4337016
+            ],
+            [
+              1798179364975,
+              4522020,
+              4313524
+            ],
+            [
+              1798179365976,
+              4494808,
+              4286312
+            ],
+            [
+              1798179366975,
+              4494808,
+              4286312
+            ],
+            [
+              1798179367975,
+              4494808,
+              4286312
+            ],
+            [
+              1798179368974,
+              4494808,
+              4286312
+            ]
+          ]
+        }
+      ]
+    },
+    "pending": {
+      "coverage": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "cases": 228,
+        "complete": 228,
+        "failures": []
+      },
+      "runtimeSeconds": 125.026505913,
+      "p95LatencyMs": 905.65,
+      "peak": {
+        "epochMs": 1798179484280,
+        "rssKiB": 875428,
+        "anonKiB": 670628,
+        "nearestCase": "United Kingdom\u2013London",
+        "projection": "globe",
+        "zoom": 4
+      },
+      "lastReader": {
+        "assetRequests": 365,
+        "assetBytes": 86055743,
+        "decodedTileBytes": 242368052,
+        "cachedTileBytes": 16737916
+      },
+      "terminations": [
+        {
+          "when": {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "terminate-requested",
+            "id": 1,
+            "at": 1798179435973
+          },
+          "close": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-closed",
+            "id": 1,
+            "at": 1798179435976
+          },
+          "replacement": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 3,
+            "at": 1798179436377
+          },
+          "before": [
+            1798179435266,
+            784572,
+            580152
+          ],
+          "firstAfter": [
+            1798179436278,
+            791416,
+            586996
+          ],
+          "samplesFirst15s": [
+            [
+              1798179436278,
+              791416,
+              586996
+            ],
+            [
+              1798179437273,
+              709948,
+              505528
+            ],
+            [
+              1798179438278,
+              743504,
+              539084
+            ],
+            [
+              1798179439272,
+              855656,
+              651236
+            ],
+            [
+              1798179440274,
+              783908,
+              579488
+            ],
+            [
+              1798179441293,
+              841708,
+              637288
+            ],
+            [
+              1798179442271,
+              762468,
+              558048
+            ],
+            [
+              1798179443271,
+              792184,
+              587764
+            ],
+            [
+              1798179444270,
+              828064,
+              623644
+            ],
+            [
+              1798179445271,
+              845860,
+              641440
+            ],
+            [
+              1798179446273,
+              799440,
+              595020
+            ],
+            [
+              1798179447276,
+              807072,
+              602652
+            ],
+            [
+              1798179448382,
+              858576,
+              654156
+            ],
+            [
+              1798179449277,
+              784112,
+              579692
+            ],
+            [
+              1798179450295,
+              794980,
+              590560
+            ]
+          ]
+        }
+      ]
+    },
+    "paintCountDiffs": [
+      {
+        "case": 67,
+        "name": "United Kingdom\u2013London",
+        "zoom": 5,
+        "natural": 14,
+        "pending": 26
+      },
+      {
+        "case": 207,
+        "name": "United Kingdom\u2013London",
+        "zoom": 5,
+        "natural": 26,
+        "pending": 14
+      }
+    ]
+  },
+  "17828999271": {
+    "members": 36,
+    "natural": {
+      "coverage": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "cases": 228,
+        "complete": 228,
+        "failures": []
+      },
+      "runtimeSeconds": 104.01593889699996,
+      "p95LatencyMs": 848.8,
+      "peak": {
+        "epochMs": 1798179433319,
+        "rssKiB": 871020,
+        "anonKiB": 666292,
+        "nearestCase": "France\u2013Paris",
+        "projection": "globe",
+        "zoom": 5
+      },
+      "lastReader": {
+        "assetRequests": 363,
+        "assetBytes": 85900077,
+        "decodedTileBytes": 244083005,
+        "cachedTileBytes": 16681419
+      },
+      "terminations": []
+    },
+    "pending": {
+      "coverage": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "cases": 228,
+        "complete": 228,
+        "failures": []
+      },
+      "runtimeSeconds": 119.02129250099995,
+      "p95LatencyMs": 892.3,
+      "peak": {
+        "epochMs": 1798179324130,
+        "rssKiB": 891224,
+        "anonKiB": 683344,
+        "nearestCase": "France\u2013Paris",
+        "projection": "globe",
+        "zoom": 5
+      },
+      "lastReader": {
+        "assetRequests": 362,
+        "assetBytes": 85799306,
+        "decodedTileBytes": 241735557,
+        "cachedTileBytes": 16681419
+      },
+      "terminations": [
+        {
+          "when": {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "terminate-requested",
+            "id": 2,
+            "at": 1798179275515
+          },
+          "close": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-closed",
+            "id": 2,
+            "at": 1798179275517
+          },
+          "replacement": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 3,
+            "at": 1798179275808
+          },
+          "before": [
+            1798179275119,
+            786352,
+            578752
+          ],
+          "firstAfter": [
+            1798179276121,
+            773612,
+            566012
+          ],
+          "samplesFirst15s": [
+            [
+              1798179276121,
+              773612,
+              566012
+            ],
+            [
+              1798179277129,
+              767204,
+              559604
+            ],
+            [
+              1798179278122,
+              848320,
+              640720
+            ],
+            [
+              1798179279123,
+              771960,
+              564360
+            ],
+            [
+              1798179280123,
+              849464,
+              641864
+            ],
+            [
+              1798179281126,
+              779824,
+              572224
+            ],
+            [
+              1798179282124,
+              814276,
+              606676
+            ],
+            [
+              1798179283123,
+              830356,
+              622756
+            ],
+            [
+              1798179284135,
+              853880,
+              646280
+            ],
+            [
+              1798179285127,
+              832456,
+              624856
+            ],
+            [
+              1798179286124,
+              867360,
+              659760
+            ],
+            [
+              1798179287126,
+              753696,
+              546096
+            ],
+            [
+              1798179288209,
+              842292,
+              634692
+            ],
+            [
+              1798179289125,
+              793208,
+              585544
+            ],
+            [
+              1798179290129,
+              730940,
+              523276
+            ]
+          ]
+        }
+      ]
+    },
+    "paintCountDiffs": [
+      {
+        "case": 67,
+        "name": "United Kingdom\u2013London",
+        "zoom": 5,
+        "natural": 14,
+        "pending": 26
+      }
+    ]
+  }
+}

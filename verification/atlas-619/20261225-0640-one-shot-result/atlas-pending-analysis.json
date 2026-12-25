@@ -1,0 +1,172 @@
+{
+  "17830081773": {
+    "natural": {
+      "coverage": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "cases": 228,
+        "complete": 228,
+        "failures": []
+      },
+      "peakWpeRssKiB": 4544920,
+      "runtimeSeconds": 126.02915553100001,
+      "attempts": [],
+      "expectedSingleManipulation": true
+    },
+    "pending": {
+      "coverage": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "cases": 228,
+        "complete": 228,
+        "failures": []
+      },
+      "peakWpeRssKiB": 875428,
+      "runtimeSeconds": 125.026505913,
+      "attempts": [
+        {
+          "identified": {
+            "source": "ATLAS_ACTIVE_NATIVE_PENDING",
+            "kind": "identified-compressed-tile",
+            "key": "5/16/11",
+            "sha256": "d1b0d89e398b1ce596f67d86bd9fe9753085f6bad87bccad70b95ce894f8e67d",
+            "compressedBytes": 737563,
+            "job": 94,
+            "workerAt": 1798179420976,
+            "id": 1,
+            "at": 1798179420987
+          },
+          "inputPaused": {
+            "source": "ATLAS_ACTIVE_NATIVE_PENDING",
+            "kind": "input-paused",
+            "inputOffset": 262144,
+            "totalBytes": 737563,
+            "job": 94,
+            "workerAt": 1798179420981,
+            "id": 1,
+            "at": 1798179420987
+          },
+          "nativeOutputBytes": 733681,
+          "pendingRead": {
+            "source": "ATLAS_ACTIVE_NATIVE_PENDING",
+            "kind": "native-read-start",
+            "read": 5,
+            "decodedBytes": 733681,
+            "inputOffset": 262144,
+            "job": 94,
+            "workerAt": 1798179420982,
+            "id": 1,
+            "at": 1798179420987
+          },
+          "terminationRequested": {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "terminate-requested",
+            "id": 1,
+            "at": 1798179435973
+          },
+          "playwrightClose": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-closed",
+            "id": 1,
+            "at": 1798179435976
+          },
+          "replacementObserved": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 3,
+            "at": 1798179436377
+          },
+          "note": "Controlled partial input, not spontaneous native hang.",
+          "nearestRssBeforeKiB": 784572,
+          "nearestRssAfterKiB": 791416,
+          "beforeLagMs": 707,
+          "afterLagMs": 305
+        }
+      ],
+      "expectedSingleManipulation": true
+    }
+  },
+  "17828999271": {
+    "natural": {
+      "coverage": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "cases": 228,
+        "complete": 228,
+        "failures": []
+      },
+      "peakWpeRssKiB": 871020,
+      "runtimeSeconds": 104.01593889699996,
+      "attempts": [],
+      "expectedSingleManipulation": true
+    },
+    "pending": {
+      "coverage": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "cases": 228,
+        "complete": 228,
+        "failures": []
+      },
+      "peakWpeRssKiB": 891224,
+      "runtimeSeconds": 119.02129250099995,
+      "attempts": [
+        {
+          "identified": {
+            "source": "ATLAS_ACTIVE_NATIVE_PENDING",
+            "kind": "identified-compressed-tile",
+            "key": "5/16/11",
+            "sha256": "d1b0d89e398b1ce596f67d86bd9fe9753085f6bad87bccad70b95ce894f8e67d",
+            "compressedBytes": 737563,
+            "job": 96,
+            "workerAt": 1798179260516,
+            "id": 2,
+            "at": 1798179260516
+          },
+          "inputPaused": {
+            "source": "ATLAS_ACTIVE_NATIVE_PENDING",
+            "kind": "input-paused",
+            "inputOffset": 262144,
+            "totalBytes": 737563,
+            "job": 96,
+            "workerAt": 1798179260519,
+            "id": 2,
+            "at": 1798179260519
+          },
+          "nativeOutputBytes": 733681,
+          "pendingRead": {
+            "source": "ATLAS_ACTIVE_NATIVE_PENDING",
+            "kind": "native-read-start",
+            "read": 5,
+            "decodedBytes": 733681,
+            "inputOffset": 262144,
+            "job": 96,
+            "workerAt": 1798179260520,
+            "id": 2,
+            "at": 1798179260521
+          },
+          "terminationRequested": {
+            "source": "ATLAS_NATIVE_DECODE_WORKER",
+            "kind": "terminate-requested",
+            "id": 2,
+            "at": 1798179275515
+          },
+          "playwrightClose": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-closed",
+            "id": 2,
+            "at": 1798179275517
+          },
+          "replacementObserved": {
+            "source": "ATLAS_MODULE_WORKER",
+            "kind": "playwright-created",
+            "id": 3,
+            "at": 1798179275808
+          },
+          "note": "Controlled partial input, not spontaneous native hang.",
+          "nearestRssBeforeKiB": 786352,
+          "nearestRssAfterKiB": 773612,
+          "beforeLagMs": 396,
+          "afterLagMs": 606
+        }
+      ],
+      "expectedSingleManipulation": true
+    }
+  }
+}
