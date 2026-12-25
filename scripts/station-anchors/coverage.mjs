@@ -21,11 +21,22 @@ function ringState(r,[x,y]) {
   }
   return Number(inside);
 }
+// The plan can use an explicit full-longitude rectangle (Antarctica).
+// It covers every longitude in its band. Keep all other uncut rings unknown.
+function fullLongitudeBand([outer,...holes]) {
+  if(holes.length || outer.length!==5)return false;
+  const [w,s,e,n]=bounds(outer);
+  if(w!==-180 || e!==180 || s>=n)return false;
+  const corners=new Set(outer.slice(0,4).map(([x,y])=>x+','+y));
+  return corners.size===4 && outer.every(([x,y],i)=>
+    (x===w || x===e) && (y===s || y===n) &&
+    (!i || x===outer[i-1][0] || y===outer[i-1][1]));
+}
 function prepared(parts) {
   if(!polygon(parts))return null;
   // The existing plan normalizes cuts at ±180 and stores planar geometry.
   // An uncut >180 degree edge is not safe to classify as the smaller side.
-  if(parts.some(p=>p.some(r=>r.some((v,i)=>i&&Math.abs(v[0]-r[i-1][0])>180))))return null;
+  if(parts.some(p=>!fullLongitudeBand(p)&&p.some(r=>r.some((v,i)=>i&&Math.abs(v[0]-r[i-1][0])>180))))return null;
   return parts.map(([outer,...holes])=>({outer,holes,box:bounds(outer)}));
 }
 function contains(parts,v) {
