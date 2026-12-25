@@ -1,2 +1,0 @@
-idle missing TimeoutError: page.waitForFunction: Timeout 12000ms exceeded.
-POST-PROMOTION {"initialLevels":[15,15,15,15,15],"promotedLevels":[15,15,15,15,15],"fallbackLevels":[15,16,16,16],"visual":[],"raw":[[429.73867914411755,215.11172157261106],[429.6384737968445,214.82070408794615]],"errors":["controlled destination failure","controlled destination failure"],"transitions":5}

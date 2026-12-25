@@ -1,1 +1,0 @@
-{"browserName":"firefox","renderer":"canvas","oldBefore":["node-200","node-201"],"newAfter":["node-200","node-201"],"oldFarError":0.05311296009441662,"oldReturnIdentical":true,"oldAfterDeploymentReads":1}
