@@ -1,0 +1,156 @@
+name: Replay observed native decode cadence with shared verified fixture
+'on':
+  push:
+    branches:
+    - evidence/atlas-619-worker-lifecycle-20261223
+    paths:
+    - .github/workflows/atlas-recorded-decode.yml
+    - verification/atlas-619/20261225-0349-recorded-decoder/**
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.repository == 'c933103/openrailwaystyle' && github.ref == 'refs/heads/evidence/atlas-619-worker-lifecycle-20261223'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - name: Fetch one retained repository fixture, not upstream map providers
+      shell: bash
+      run: |
+        set -euo pipefail
+        test "${{ runner.environment }}" = github-hosted
+        git fetch --no-tags --depth=1 origin 9de119182dfdb8131f93fa9e7c6da71347066fbb
+        test "$(git rev-parse FETCH_HEAD)" = 9de119182dfdb8131f93fa9e7c6da71347066fbb
+        python3 verification/atlas-619/20261225-0349-recorded-decoder/prepare-recorded.py fixture verification/atlas-619/20261225-0349-recorded-decoder
+        cd fixture
+        find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+    - uses: actions/upload-artifact@v4
+      with:
+        name: exact-recorded-decode-fixture
+        path: fixture
+        compression-level: 0
+        retention-days: 7
+  replay:
+    needs: prepare
+    runs-on: ubuntu-26.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - workload: healthy
+          arm: pooled
+        - workload: failure
+          arm: pooled
+        - workload: failure
+          arm: direct
+    steps:
+    - if: runner.environment != 'github-hosted'
+      run: exit 2
+    - uses: actions/checkout@v4
+      with:
+        path: evidence
+        persist-credentials: false
+    - uses: actions/checkout@v4
+      with:
+        ref: b1d6f3618c630eeae0bcd3118eab79fdcb5b2f5f
+        path: exact
+        persist-credentials: false
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '26'
+        check-latest: true
+    - name: Verify Node 26 security baseline
+      run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+    - name: Install existing exact browser package
+      working-directory: exact
+      run: npm ci --ignore-scripts --no-audit --no-fund
+    - name: Bound and verify Chromium and WebKit bootstrap independently of fixture replay
+      shell: bash
+      timeout-minutes: 16
+      run: |
+        set -euo pipefail
+        . /etc/os-release
+        test "$VERSION_ID" = 26.04
+        mkdir -p browser-review/diagnostic-paired
+        receipt=browser-review/diagnostic-paired/bootstrap.log
+        exec > >(tee -a "$receipt") 2>&1
+        echo "Runner release $VERSION_ID"
+        node --version
+        npx playwright --version
+        # Browser bits and OS dependency transport are separate. Do not
+        # reinterpret a canceled package download as a renderer failure.
+        timeout --kill-after=15s 180s npx playwright install chromium webkit
+        smoke() {
+          timeout --kill-after=5s 30s node --input-type=module -e 'import {webkit} from "playwright";const b=await webkit.launch();try {const p=await b.newPage(); await p.setContent("<p>webkit-bootstrap</p>"); if(await p.locator("p").textContent()!=="webkit-bootstrap")throw Error("smoke"); console.log("WebKit version",b.version());}finally{await b.close()}'
+        }
+        chromium_smoke() {
+          timeout --kill-after=5s 30s node --input-type=module -e 'import {chromium} from "playwright";const b=await chromium.launch({args:["--no-sandbox"]});try {const p=await b.newPage();await p.setContent("<p>chromium-bootstrap</p>");if(await p.locator("p").textContent()!=="chromium-bootstrap")throw Error("smoke")}finally{await b.close()}'
+        }
+        if ! smoke || ! chromium_smoke; then
+          # The previously canceled job spent its whole time fetching
+          # packages from azure.archive.ubuntu.com through this mirrorlist.
+          # Use the standard official Ubuntu archive on the same release,
+          # with normal apt signature validation. Hosted runner only.
+          mirrors=/etc/apt/apt-mirrors.txt
+          # Runner variants do not necessarily use the Azure mirror list. The
+          # previous job fell through this guard before attempting dependency install.
+          # Switch only a positively identified Azure list; otherwise use configured
+          # signed Ubuntu sources without rewriting them.
+          if test -f "$mirrors" && grep -q 'azure.archive.ubuntu.com/ubuntu' "$mirrors"; then
+            mirror_backup="$RUNNER_TEMP/atlas-619-apt-mirrors.original"
+            cp "$mirrors" "$mirror_backup"
+            restore_mirror() { sudo cp "$mirror_backup" "$mirrors"; }
+            trap restore_mirror EXIT
+            printf '%s\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee "$mirrors" >/dev/null
+            echo 'Using official Ubuntu upstream archive for bounded dependency install'
+          else
+            echo 'Azure mirror-list signature absent; use runner configured signed Ubuntu sources'
+          fi
+          timeout --kill-after=20s 600s npx playwright install-deps chromium webkit
+          smoke
+          chromium_smoke
+        fi
+        dpkg-query -W -f='${Package}\t${Version}\n' | sort > browser-review/diagnostic-paired/installed-packages.tsv
+        echo 'BOOTSTRAP_OK'
+      working-directory: exact
+    - uses: actions/download-artifact@v4
+      with:
+        name: exact-recorded-decode-fixture
+        path: exact/recorded
+    - name: Verify shared fixture and original reader sources
+      working-directory: exact
+      shell: bash
+      run: |
+        set -euo pipefail
+        test "$(git rev-parse HEAD)" = b1d6f3618c630eeae0bcd3118eab79fdcb5b2f5f
+        test "$(git hash-object styles/reference-decode.mjs)" = 32dcfe140aa143c4c5df9f06c941c7693fc673c5
+        test "$(git hash-object styles/reference-decode-worker.mjs)" = 33d4fbdb53c3283e307aae33de1b2d14e2c00a96
+        test "$(git hash-object styles/reference-decode-pool.mjs)" = a4cd1a0445ffc00cac4115c3b51b2166d83e684b
+        mkdir -p recorded/styles browser-review/recorded-decode
+        cp styles/reference-decode*.mjs recorded/styles/
+        cp "$GITHUB_WORKSPACE/evidence/verification/atlas-619/20261225-0349-recorded-decoder/"{replay-recorded.mjs,process-witness.py} recorded/
+        cd recorded
+        sha256sum -c SHA256SUMS
+        node --check replay-recorded.mjs
+        python3 process-witness.py --self-test
+    - name: Replay the exact observed delivery cadence, no map or public traffic
+      working-directory: exact
+      shell: bash
+      run: |
+        set -euo pipefail
+        out=browser-review/recorded-decode
+        rc=0
+        python3 recorded/process-witness.py "$out/process.ndjson" "$out/arm.log" timeout --kill-after=5s 240s node recorded/replay-recorded.mjs webkit '${{ matrix.arm }}' "$out/result.json" '${{ matrix.workload }}' || rc=$?
+        printf '%s\n' "$rc" > "$out/exit.txt"
+        exit "$rc"
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: atlas-recorded-decode-${{ matrix.workload }}-${{ matrix.arm }}-${{ github.sha }}
+        path: exact/browser-review/
+        if-no-files-found: warn
+        retention-days: 14
