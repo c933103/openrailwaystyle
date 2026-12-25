@@ -1,0 +1,97 @@
+name: Test Mongolia station acquisition and assembly without publishing
+on:
+  push:
+    branches: [evidence/atlas-station-checks-20261225]
+    paths: ['.github/workflows/atlas-anchor-pilot.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e5a999c7dabb85273d77753409988aade6e36acc
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = e5a999c7dabb85273d77753409988aade6e36acc
+          npm ci --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: 17653197553
+          run-id: 51311169920
+          github-token: ${{ github.token }}
+          path: recorded
+      - name: Verify recorded plan and acquire one region
+        run: |
+          set -euo pipefail
+          echo 'ebd03975101076743ab8f13ff552bfd17a45dc0f26ac93b19205ac3b6541b615  recorded/plan.json' | sha256sum -c -
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const plan=JSON.parse(fs.readFileSync('recorded/plan.json'));
+          assert.equal(plan.valid,true);
+          const {id,url,bytes}=plan.regions.find(e=>e.id==='mongolia');
+          assert.equal(url,'https://download.geofabrik.de/asia/mongolia/mongolia-261221.osm.pbf');
+          assert.equal(bytes,62709043);
+          fs.writeFileSync('region.json',JSON.stringify({id,url,bytes,sourceDate:plan.sourceDate}));
+          JS
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+          STATION_ANCHOR_PILOT=1 node --import ./scripts/overpass-meter.mjs scripts/acquire-region-extract.mjs region.json extract
+      - name: Stage locally and run final rail membership checks
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import {nextIndex} from './scripts/extract-release.mjs';
+          import {stageAssemblyInputs} from './scripts/station-anchors/stage-assembly-inputs.mjs';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const plan=JSON.parse(fs.readFileSync('recorded/plan.json')),manifest=JSON.parse(fs.readFileSync('extract/extract.json'));
+          const generation=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z-'+process.env.GITHUB_RUN_ID;
+          const {index,uploads}=nextIndex(plan,null,[{dir:'extract',manifest}],generation);
+          assert.ok(index.regions.mongolia?.anchors,JSON.stringify(manifest));
+          assert.equal(index.missing.length,plan.regions.length-1);
+          fs.mkdirSync('regions');
+          fs.copyFileSync('extract/filtered.osm.pbf','regions/'+index.regions.mongolia.asset);
+          const staged=await stageAssemblyInputs(index,'staged',{fetch:async(asset,dir)=>{
+            assert.equal(asset,index.regions.mongolia.anchors.asset);
+            fs.copyFileSync('extract/'+asset,dir+'/'+asset);
+          }});
+          assert.equal(staged.fetched,1);
+          fs.writeFileSync('pilot.json',JSON.stringify(index));
+          JS
+          node scripts/assemble-extracts.mjs pilot.json regions assembled.osm.pbf
+          node scripts/build-extract-station-points.mjs assembled.osm.pbf assembled.osm.pbf.json standard
+          node scripts/build-extract-station-points.mjs assembled.osm.pbf assembled.osm.pbf.json pilot --station-track-anchors pilot.json staged/coverage.json staged
+          cmp standard/stations.json.gz pilot/stations.json.gz
+          test ! -e standard/station-track-anchors.json.gz
+          python - <<'PY'
+          import json, pathlib, gzip, hashlib
+          def read(path): return pathlib.Path(path).read_bytes()
+          index=json.loads(read('pilot.json'))
+          raw=read('pilot/stations.json.gz')
+          stations=json.loads(gzip.decompress(raw))
+          manifest=json.loads(read('pilot/manifest.json'))
+          anchors=json.loads(gzip.decompress(read('pilot/station-track-anchors.json.gz')))
+          assert not manifest['complete']
+          assert anchors['assembly']==index['generation']
+          assert anchors['stationSha256']==hashlib.sha256(raw).hexdigest()
+          ids={s['id'] for s in stations}
+          assert anchors['stations'] and all(s['id'] in ids and s['ways'] for s in anchors['stations'])
+          receipt=dict(region='mongolia',source='OpenStreetMap contributors via Geofabrik, ODbL-1.0',sourceDate=index['planSourceDate'],regional=index['regions']['mongolia'],assembly=index['generation'],stationSha256=anchors['stationSha256'],stations=len(stations),verifiedAnchors=len(anchors['stations']),pendingRegions=len(index['missing']),worldComplete=False,publication=False)
+          print(json.dumps(receipt))
+          pathlib.Path('pilot-receipt.json').write_text(json.dumps(receipt,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bounded-pilot-summary
+          path: pilot-receipt.json
+          if-no-files-found: error
