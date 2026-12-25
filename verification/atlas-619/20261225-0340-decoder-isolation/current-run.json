@@ -1,0 +1,94 @@
+{
+  "primary": {
+    "exit": 0,
+    "processes": {
+      "6114": {
+        "samples": 101,
+        "peak": {
+          "elapsed": 355.17437536500006,
+          "rssKiB": 891800,
+          "state": "S"
+        },
+        "last": {
+          "elapsed": 382.18130143200005,
+          "rssKiB": 676096,
+          "state": "S"
+        }
+      }
+    }
+  },
+  "trace": {
+    "exit": 0,
+    "processes": {
+      "6612": {
+        "samples": 106,
+        "peak": {
+          "elapsed": 74.01583707100008,
+          "rssKiB": 872716,
+          "state": "S"
+        },
+        "last": {
+          "elapsed": 106.01972526400004,
+          "rssKiB": 816996,
+          "state": "S"
+        }
+      }
+    }
+  },
+  "completeness": [
+    {
+      "generation": "b0bbe9ea2e5243c366465d72",
+      "cases": 840,
+      "complete": 840,
+      "failures": []
+    },
+    {
+      "generation": "b0bbe9ea2e5243c366465d72",
+      "cases": 228,
+      "complete": 228,
+      "failures": []
+    }
+  ],
+  "trace_latency": {
+    "p95_ms": 859,
+    "max_ms": 995
+  },
+  "idle": {
+    "zoom": 4,
+    "loaded": true,
+    "sourceLoaded": true
+  },
+  "trace_routes": {
+    "started": 2,
+    "settled": 2,
+    "failed": 0,
+    "dropped": 0,
+    "pending": []
+  },
+  "trace_pending": [],
+  "trace_observed_workers": {
+    "spawned": 2,
+    "closed": 0,
+    "dropped": 0,
+    "live": [
+      {
+        "id": 3,
+        "elapsedMs": 105674
+      },
+      {
+        "id": 4,
+        "elapsedMs": 105668
+      }
+    ]
+  },
+  "prior_failure": {
+    "run": 51711847509,
+    "tile": "6/32/22",
+    "bytes": 830319,
+    "nativeDecodeTimeoutMs": 15000,
+    "nearbySuccessfulTile": "6/32/21",
+    "nearbySuccessfulMs": 27,
+    "peakRssKiB": 12324384
+  },
+  "note": "New healthy exact same source does not invalidate prior directly measured failures. Isolated arms compare the same six verified compressed bytes, repeated with worker reuse, fresh workers, direct native decode, and forced abort/replacement. This is diagnostic, not a repair or coverage acceptance."
+}
