@@ -6,6 +6,9 @@ on:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: atlas-608-large-region-proof-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   qualify:
     runs-on: ubuntu-latest
