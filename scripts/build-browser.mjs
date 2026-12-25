@@ -34,6 +34,11 @@ const buildInfo={version,commit:commit.toLowerCase(),sourceUrl};
 // Publish the data builder's canonical tier contract into the browser shell.
 await copyFile('scripts/energy-network-schema.mjs','styles/energy-network-schema.mjs');
 await mkdir('styles/vendor',{recursive:true});
+// Separate module for the decoder worker, never part of the UI thread bundle.
+assert.equal(JSON.parse(await readFile('node_modules/fflate/package.json','utf8')).version,'0.8.3');
+await build({entryPoints:['scripts/reference-gzip.mjs'],outfile:'styles/vendor/reference-gzip.js',
+  bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,legalComments:'eof'});
+await copyFile('node_modules/fflate/LICENSE','styles/vendor/fflate-0.8.3-LICENSE.txt');
 for (const library of BROWSER_LIBRARIES) {
   const root = `node_modules/${library.package}`;
   const installed = JSON.parse(await readFile(`${root}/package.json`, 'utf8'));
