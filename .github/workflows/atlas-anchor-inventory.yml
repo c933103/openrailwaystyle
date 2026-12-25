@@ -1,0 +1,64 @@
+name: Check current rail extract compatibility with station anchors
+on:
+  push:
+    branches: [evidence/atlas-station-checks-20261225]
+    paths: ['.github/workflows/atlas-anchor-inventory.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e5a999c7dabb85273d77753409988aade6e36acc
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = e5a999c7dabb85273d77753409988aade6e36acc
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Read the complete extract index and test staging outside the publishing pipeline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node scripts/extract-release.mjs load "$RUNNER_TEMP/index.json"
+          node --input-type=module <<'JS'
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import {stageAssemblyInputs} from './scripts/station-anchors/stage-assembly-inputs.mjs';
+          import {anchorCoverageDigest,regionCoverage} from './scripts/station-anchors/coverage.mjs';
+          import {assembleAnchorIndex} from './scripts/station-anchors/assemble-anchor-index.mjs';
+          const base=process.env.RUNNER_TEMP, contents=await readFile(base+'/index.json');
+          const index=JSON.parse(contents),plan=index.stationAnchorCoveragePlan;
+          const entries=Object.values(index.regions), eligible=entries.filter(e=>e.anchors);
+          assert.ok(index.generation && entries.length>0);
+          const digest=anchorCoverageDigest(plan);
+          const bound=Boolean(digest && digest===index.stationAnchorCoverageSha256 && regionCoverage(index,plan));
+          const staged=await stageAssemblyInputs(index,base+'/probe');
+          if (!bound) {
+            assert.equal(staged.enabled,false);
+            const result=assembleAnchorIndex(index,plan,{index:index.generation},new Map(),[]);
+            assert.equal(result.anchors.size,0);
+            assert.equal(result.reason,'unverified-coverage-plan');
+          }
+          const invalid={...index,stationAnchorCoverageSha256:null};
+          const control=await stageAssemblyInputs(invalid,base+'/negative',{fetch:async()=>{throw Error('unexpected download')}});
+          assert.deepEqual(control,{enabled:false,reason:'no-exact-coverage'});
+          const receipt={candidate:'e5a999c7dabb85273d77753409988aade6e36acc',generation:index.generation,serializedIndexSHA256:createHash('sha256').update(contents).digest('hex'),
+           planSourceDate:index.planSourceDate,regions:entries.length,missing:index.missing?.length,bound,
+           declaredSidecars:eligible.length,staged,negative:control,publication:false};
+          console.log(JSON.stringify(receipt));
+          await writeFile('anchor-inventory.json',JSON.stringify(receipt,null,2));
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: station-anchor-inventory
+          path: anchor-inventory.json
+          if-no-files-found: error
