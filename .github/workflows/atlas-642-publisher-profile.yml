@@ -1,0 +1,162 @@
+name: Atlas 642 pinned curated publisher frame and CPU profile
+on:
+  push:
+    branches: [diagnostic/atlas-642-publisher-profile-20261225]
+    paths: [.github/workflows/atlas-642-publisher-profile.yml]
+permissions:
+  contents: read
+jobs:
+  profile:
+    if: github.repository == 'c933103/openrailwaystyle' && github.ref == 'refs/heads/diagnostic/atlas-642-publisher-profile-20261225'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b35245e38d191d91bc12fc8f0a00853c46643975
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify pinned revisions
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b35245e38d191d91bc12fc8f0a00853c46643975
+          git merge-base --is-ancestor 0fc88ef849c46883247835ec281985be8462d15d HEAD
+          test "$(git rev-parse 0fc88ef849c46883247835ec281985be8462d15d:styles/app.mjs)" = 27e1950db4f4ddec693e5bb6909e627725f84719
+          test "$(git rev-parse HEAD:styles/app.mjs)" = e7b9994463811dc1648a1d88dd14f6f697dc98b2
+          test "$(git rev-parse HEAD:styles/station-fallback.mjs)" = 00c48f9c5a5f6d3c9e0ab31eeb6204b8c4d008af
+          mkdir -p candidate-review
+          git rev-parse HEAD 'HEAD^{tree}' >candidate-review/source.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Require patched Node
+        run: node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build the actual reviewed renderer
+        run: |
+          set -euo pipefail
+          GITHUB_SHA=b35245e38d191d91bc12fc8f0a00853c46643975 npm run build 2>&1 | tee candidate-review/build.log
+      - run: npx playwright install --with-deps chromium
+      - name: Paired identical and changed station demands
+        run: |
+          set -euo pipefail
+          cat >scripts/profile-curated-station-publisher.mjs <<'PROFILE'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {writeFile,mkdir,readFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          import {launchBrowser} from './browser.mjs';
+          import {MAPLIBRE_BACKPORT} from '../styles/map-controls.mjs';
+          
+          const baseRef='0fc88ef849c46883247835ec281985be8462d15d';
+          const headRef='b35245e38d191d91bc12fc8f0a00853c46643975';
+          const hash=x=>createHash('sha256').update(x).digest('hex');
+          const source=(ref)=>execFileSync('git',['show',ref+':styles/app.mjs'],{encoding:'utf8',maxBuffer:8*1024*1024});
+          const extract=(s,variant)=>{
+           const marker=variant==='base'?'let populatedMajorSource;':'let populatedFlatMajorSource;';
+           const start=s.indexOf(marker),end=s.indexOf('function updateMajorStations(){',start);
+           assert(start>=0&&end>start&&s.indexOf(marker,start+marker.length)===-1);
+           return s.slice(start,end);
+          };
+          const snippets={base:extract(source(baseRef),'base'),head:extract(source(headRef),'head')};
+          const vendorPath=MAPLIBRE_BACKPORT.target;
+          assert.equal(hash(await readFile('styles/'+vendorPath)),MAPLIBRE_BACKPORT.sha256);
+          const origin='http://127.0.0.1:4173/';
+          const fixture=origin+'curated-profile-fixture.html';
+          const vendor=new URL(vendorPath,origin).href;
+          const rows=[];
+          const browser=await launchBrowser({engine:'chromium'});
+          try{
+           for(const width of [960,412]){
+            for(let repeat=0;repeat<3;repeat++){
+             for(const variant of repeat%2===0?['base','head']:['head','base']){
+              const ctx=await browser.newContext({viewport:{width,height:640}});
+              try{
+               await ctx.route(fixture,r=>r.fulfill({contentType:'text/html',body:'<!doctype html><style>html,body,#map{width:100%;height:100%;margin:0}</style><script src="'+vendor+'"></script><div id="map"></div>'}));
+               const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+               const metric=await ctx.newCDPSession(page);await metric.send('Performance.enable');
+               await page.goto(fixture);
+               await page.evaluate(async({snippet})=>{
+                const {createCuratedStationPublisher,shouldRefreshCuratedStationSource}=await import('./station-fallback.mjs');
+                const map=new maplibregl.Map({container:'map',center:[0,0],zoom:4,attributionControl:false,
+                  style:{version:8,sources:{stationMajor:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},
+                  layers:[{id:'dots',type:'circle',source:'stationMajor',paint:{'circle-radius':2,'circle-color':'#bc0000'}}]}});
+                await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('map initial idle')),12000);map.once('idle',()=>{clearTimeout(timer);resolve()});});
+                const source=map.getSource('stationMajor'),orig=source.actor.sendAsync.bind(source.actor),set=source.setData.bind(source);
+                const count={load:0,set:0,content:0,abort:0,error:0};
+                source.actor.sendAsync=(message,...args)=>{if(message.type==='LD')count.load++;return orig(message,...args);};
+                source.setData=(...args)=>{count.set++;return set(...args);};
+                source.on('data',e=>{if(e.sourceDataType==='content'&&!e.tile)count.content++;});
+                source.on('dataabort',e=>{if(!e.tile)count.abort++;});
+                source.on('error',e=>{if(!e.tile)count.error++;});
+                const publish=new Function('createCuratedStationPublisher','shouldRefreshCuratedStationSource','map',
+                  'let majorStationSearchData,majorStationGeneration=0,ready=true,useFlat=false;const settings={language:"en",stations:true,background:"default"};\n'+snippet+
+                  '\nreturn (features)=>publishMajorStations(map.getSource("stationMajor"),settings.language,features,++majorStationGeneration);')
+                  (createCuratedStationPublisher,shouldRefreshCuratedStationSource,map);
+                // 800 deterministic, synthetic points. No service/network data.
+                const points=Array.from({length:800},(_,i)=>({type:'Feature',id:i+1,properties:{name:'Station '+i},geometry:{type:'Point',coordinates:[((i%40)-20)*.06,(Math.floor(i/40)-10)*.06]}}));
+                const ready=async(name)=>{for(let i=0;i<500;i++){if(source.loaded()&&map.queryRenderedFeatures({layers:['dots']}).some(f=>f.id===401&&f.properties.name===name))return;await new Promise(r=>setTimeout(r,20));}throw Error('source did not settle: '+name)};
+                publish(points);await ready('Station 400');
+                globalThis.profileState={map,source,count,points,publish,ready};
+               },{snippet:snippets[variant]});
+               const before=Object.fromEntries((await metric.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
+               const result=await page.evaluate(async()=>{
+                const {map,source,count,points,publish,ready}=globalThis.profileState;
+                const initial={...count},phases=[];
+                // Stable feature objects, then freshly allocated equivalent features.
+                // Separate changed-label phase records end-to-end readiness.
+                for(const phase of ['same','equivalent','changed']){
+                 const start={...count},frames=[],startTime=performance.now();
+                 let previous=performance.now(),lastLabel='Station 400';
+                 for(let i=0;i<60;i++){
+                  const t=await new Promise(requestAnimationFrame);frames.push(t-previous);previous=t;
+                  map.jumpTo({center:[.02*Math.sin(i/8),0],zoom:4+(i%10)*.01});
+                  let features=points;
+                  if(phase==='equivalent')features=points.map(f=>({...f,properties:{...f.properties}}));
+                  if(phase==='changed'){
+                   lastLabel='Station 400 '+Math.floor(i/10);
+                   features=points.map(f=>f.id===401?{...f,properties:{name:lastLabel}}:f);
+                  }
+                  publish(features);
+                 }
+                 const workMs=performance.now()-startTime;
+                 await ready(lastLabel);
+                 phases.push({phase,frames:frames.slice(1),workMs,settleMs:performance.now()-startTime-workMs,
+                    delta:Object.fromEntries(Object.keys(count).map(k=>[k,count[k]-start[k]])),
+                    visible:map.queryRenderedFeatures({layers:['dots']}).length,
+                    finalLabel:lastLabel});
+                }
+                map.remove();
+                return {phases,initial};
+               });
+               const after=Object.fromEntries((await metric.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));
+               const summaries=result.phases.map(p=>{const f=[...p.frames].sort((a,b)=>a-b);return {...p,medianFrameMs:f[Math.floor(f.length/2)],p95FrameMs:f[Math.ceil(f.length*.95)-1],over33ms:f.filter(v=>v>33.34).length};});
+               assert.equal(errors.length,0,errors.join('\n'));
+               assert(summaries.every(p=>p.visible>0&&p.frames.length===59));
+               if(variant==='head'){assert.equal(summaries[0].delta.load,0);assert.equal(summaries[1].delta.load,0);}
+               rows.push({variant,width,repeat,summaries,metrics:Object.fromEntries(['TaskDuration','ScriptDuration','LayoutDuration','RecalcStyleDuration'].filter(k=>k in after&&k in before).map(k=>[k,(after[k]-before[k])*1000])),version:browser.version()});
+               await writeFile('candidate-review/profiles.json',JSON.stringify({baseRef,headRef,vendorSha:MAPLIBRE_BACKPORT.sha256,snippetSha:{base:hash(snippets.base),head:hash(snippets.head)},rows},null,2)+'\n');
+               console.log(JSON.stringify({variant,width,repeat,phases:summaries.map(({frames,...rest})=>rest),metrics:rows.at(-1).metrics}));
+              }finally{await ctx.close();}
+             }
+            }
+           }
+          }finally{await browser.close();}
+          assert.equal(rows.length,12);console.log('Completed paired fixture publisher profile. No live provider, device, or population-level performance claim.');
+          
+          PROFILE
+          node --check scripts/profile-curated-station-publisher.mjs
+          node scripts/serve.mjs >candidate-review/server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do if curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null; then break; fi; sleep 1; done
+          curl -fsS http://127.0.0.1:4173/world.style.json -o /dev/null
+          node scripts/profile-curated-station-publisher.mjs 2>&1 | tee candidate-review/profile.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-642-publisher-profile
+          path: candidate-review
+          if-no-files-found: error
+          retention-days: 7
