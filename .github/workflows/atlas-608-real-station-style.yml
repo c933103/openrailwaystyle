@@ -1,0 +1,197 @@
+name: Atlas 608 real canonical names and station style diagnostic
+on:
+  push:
+    branches: [evidence/atlas-591-served-track-anchor-20261223]
+    paths: ['.github/workflows/atlas-608-real-station-style.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d666907ba7ba966cf843efec2121d4131f5486c2
+          persist-credentials: false
+      - name: Check out reviewed test network guard (not product modules)
+        uses: actions/checkout@v4
+        with:
+          ref: c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+          path: guard-source
+          sparse-checkout: scripts/checks/browser-network-guard.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Build exact product renderer modules
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = d666907ba7ba966cf843efec2121d4131f5486c2
+          node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          test "$(git -C guard-source rev-parse HEAD)" = c2dbb09acfe7baf35687a886a4fc9e48948cf68a
+          cp guard-source/scripts/checks/browser-network-guard.mjs scripts/checks/browser-network-guard.mjs
+      - name: Verify exact real-station consumer receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p renderer-review
+          gh api repos/c933103/openrailwaystyle/actions/artifacts/17842399983/zip >"$RUNNER_TEMP/consumer.zip"
+          test "$(wc -c <"$RUNNER_TEMP/consumer.zip")" = 13189
+          echo "5ea63f18027d58e517a19016ed9ee5e41847582b6c979d6ea6dd863e7d332f8a  $RUNNER_TEMP/consumer.zip" | sha256sum -c
+          python3 - "$RUNNER_TEMP/consumer.zip" <<'PY'
+          import zipfile,sys,json,hashlib
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert len(z.infolist())==6 and z.testzip() is None
+              assert sum(x.file_size for x in z.infolist())<400000
+              r=json.loads(z.read('consumer-precision.json'))
+              raw=z.read('consumer-input.json')
+          assert len(raw)==r['consumerBytes'] and hashlib.sha256(raw).hexdigest()==r['consumerSha256']
+          d=json.loads(raw)
+          assert d['candidate']=='d666907ba7ba966cf843efec2121d4131f5486c2'
+          assert d['sourceSha256']=='0a4ba078bfb06525a613a4790427d7dcfcc1f1051e1d0bd281284df8c1675c6c'
+          assert d['canonicalSha256']=='50d6f5bbe537142777aa349c099ab78f75338e3a1119b33c9dfd049ba4cc36f8'
+          assert len(d['original']['features'])==len(d['display']['features'])==122 and len(d['changed'])==10
+          with open('renderer-review/input.json','wb') as f: f.write(raw)
+          PY
+      - run: npx playwright install --with-deps chromium webkit firefox
+      - name: Verify isolated precise point and label geometry in real renderers
+        run: |
+          set -euo pipefail
+          cat >scripts/anchor-precision-renderers-608.mjs <<'MODULE'
+          import assert from 'node:assert/strict';
+          import {createServer} from 'node:http';
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {createPreviewServer} from './serve.mjs';
+          import {launchBrowser} from './browser.mjs';
+          const input=JSON.parse(await readFile('renderer-review/input.json','utf8')); const styleDocument=JSON.parse(await readFile('styles/world.style.json','utf8'));
+          const {worldStationLayer}=await import('../styles/station-world.mjs');
+          const worldDot=worldStationLayer();delete worldDot['source-layer'];worldDot.source='precise';worldDot.layout.visibility='visible';
+          const stationLayers=styleDocument.layers.filter(l=>l.id==='station-stations-dots'||/^station-detail-.+-names$/.test(l.id)).map(l=>{const x=structuredClone(l);delete x['source-layer'];x.source='precise';return x;});
+          assert.ok(stationLayers.length>3); stationLayers.unshift(worldDot); const rows=input.changed;
+          const preview=createPreviewServer({root:'styles'});
+          const server=createServer((req,res)=>{
+            if(req.url==='/anchor-precision.html')return res.writeHead(200,{'content-type':'text/html'}).end('<!doctype html><meta charset="utf-8"><style>html,body,#map{margin:0;width:100%;height:100%;overflow:hidden}</style><div id="map"></div><script src="/vendor/maplibre-gl-5.24.0-atlas.14.js"></script>');
+            preview.emit('request',req,res);
+          });
+          await new Promise((resolve,reject)=>server.once('error',reject).listen(0,'127.0.0.1',resolve));
+          const origin='http://127.0.0.1:'+server.address().port;
+          const reports=[],failures=[];
+          try{
+           for(const mode of ['chromium','webkit','firefox']){
+            let browser,context;
+            try{
+             browser=await launchBrowser(mode==='firefox'?{engine:mode,firefoxUserPrefs:{'webgl.disabled':true}}:{engine:mode});
+             context=await browser.newContext({viewport:{width:800,height:600},deviceScaleFactor:1});
+             // launchBrowser's reviewed fail-closed guard allows only loopback and exact local blob-worker lookups.
+             const page=await context.newPage(),errors=[];
+             page.on('pageerror',e=>errors.push(e.message));
+             await page.goto(origin+'/anchor-precision.html');
+             const outcome=await page.evaluate(async({input,stationLayers,mode})=>{
+              const rows=input.changed;
+              const host=document.getElementById('map');
+              const wait=ms=>new Promise(r=>setTimeout(r,ms));
+              const until=async(fn,label)=>{for(let i=0;i<1000;i++){const v=fn();if(v)return v;await wait(25);}throw Error(label);};
+              const fc=input.display; const original=input.original;
+              const empty={type:'FeatureCollection',features:[]};
+              const style={version:8,sources:{precise:{type:'geojson',data:fc,maxzoom:19}},layers:[
+                {id:'anchor-background',type:'background',paint:{'background-color':'#fff'}},...stationLayers]};
+              const markerLayer='station-stations-dots',worldMarkerLayer='station-world-dots',labelLayers=stationLayers.filter(l=>l.type==='symbol').map(l=>l.id);
+              const d=(a,b)=>6371008.8*Math.PI/180*Math.hypot((a[0]-b[0])*Math.cos((a[1]+b[1])*Math.PI/360),a[1]-b[1]);
+              let map,project,unproject,hits,move,close,source;
+              const zoom=17;
+              if(mode==='firefox'){
+               const {mountFlatMap}=await import('/vendor/flat-browser.js');
+               map=mountFlatMap({mount:host,style,styleURL:location.href,protocols:new Map(),requestedView:{center:rows[0].anchor,zoom,bearing:0},onNavigate:()=>{},onStatus:()=>{},interactiveLayer:()=>true,curatedStationData:empty,shapeSources:['precise'],getOverviewLanguage:()=> 'en'});
+               map.getSource('precise').setData(fc);
+               project=ll=>map.platformProjection.project(ll);
+               unproject=p=>{const q=map.platformProjection.unproject(p);return [q.lng,q.lat];};
+               hits=p=>map.inspectionAt(unproject([p.x,p.y]));
+               move=(ll,z=zoom)=>map.moveTo({center:ll,zoom:z,bearing:0});
+               close=()=>map.close();
+              }else{
+               map=new maplibregl.Map({container:host,style,center:rows[0].anchor,zoom,attributionControl:false,fadeDuration:0,localIdeographFontFamily:'sans-serif'});
+               await until(()=>map.loaded(),'WebGL fixture load timeout');
+               project=ll=>map.project(ll);
+               unproject=p=>{const q=map.unproject(p);return [q.lng,q.lat];};
+               hits=p=>map.queryRenderedFeatures([p.x,p.y],{layers:[markerLayer,worldMarkerLayer,...labelLayers]});
+               move=(ll,z=zoom)=>map.jumpTo({center:ll,zoom:z,bearing:0});
+               close=()=>map.remove();
+              }
+              source=map.getSource('precise');
+              const obs=[],density=[];
+              try{
+               for(const row of rows){
+                const feature=fc.features.find(f=>f.id===row.id);if(!feature)throw Error('Unknown real typed ID');
+                // Isolate each known point for label acceptance; full-inventory density is separately evaluated below.
+                source.setData({type:'FeatureCollection',features:[feature]});move(row.anchor);
+                const dot=()=>{const p=project(row.anchor);return hits(p).find(f=>f.layer.id===markerLayer&&f.properties.id===row.id);};
+                const marker=await until(dot,'Exact marker not selectable: '+row.id);
+                const coords=marker.geometry.type==='Point'?marker.geometry.coordinates:marker.geometry.coordinates[0];
+                const error=d(coords,row.anchor);
+                if(error>1)throw Error('Precise marker error >1 m '+row.id+': '+error);
+                const named=typeof feature.properties.name==='string'&&feature.properties.name.trim().length>0;
+                const label=named?await until(()=>{
+                 const p=project(row.anchor);
+                 for(let dy=-65;dy<=65;dy+=5)for(let dx=-85;dx<=85;dx+=5){
+                  const h=hits({x:p.x+dx,y:p.y+dy});
+                  if(h.some(f=>labelLayers.includes(f.layer.id)&&f.properties.id===row.id&&f.properties.name===feature.properties.name)&&!h.some(f=>f.layer.id===markerLayer&&f.properties.id===row.id))return {dx,dy};
+                 }
+                },'No separate actual canonical-name label hit '+row.id):null;
+                const p=project(row.anchor),old=project(row.source),separation=Math.hypot(p.x-old.x,p.y-old.y);
+                if(separation>16&&hits(old).some(f=>f.layer.id===markerLayer&&f.properties.id===row.id))throw Error('Coarse old marker still selectable: '+row.id);
+                obs.push({id:row.id,errorM:error,named,label,canonicalSeparationPx:separation});
+               }
+               // Fixed dense real viewport, actual midzoom dot and detailed name styles. No forced label overlap.
+               // Both variants use the same view and unmodified styling; this is a bounded capacity/identity check.
+               const center=[107.0143647,47.9031295],viewZoom=10;
+               for(const [variant,collection] of [['canonical',original],['precise',fc]]){
+                source.setData(collection);move(center,viewZoom);
+                const visible=collection.features.filter(f=>{const p=project(f.geometry.coordinates);return p.x>=50&&p.x<=750&&p.y>=50&&p.y<=550;});
+                if(visible.length<5)throw Error('Unexpected sparse density fixture');
+                const counts=[];
+                for(const f of visible){
+                 const point=f.geometry.coordinates;
+                 const h=await until(()=>{
+                  const p=project(point),m=hits(p).filter(a=>a.layer.id===worldMarkerLayer&&a.properties.id===f.id);
+                  if(m.length===0)return null;
+                  if(m.some(a=>a.properties.name!==f.properties.name))throw Error('Midzoom typed name changed '+f.id);
+                  return m;
+                 },'Midzoom marker missing '+f.id);
+                 const p=project(point);let label=false;
+                 for(let dy=-45;dy<=45&&!label;dy+=5)for(let dx=-70;dx<=70;dx+=5){
+                  if(hits({x:p.x+dx,y:p.y+dy}).some(a=>labelLayers.includes(a.layer.id)&&a.properties.id===f.id&&a.properties.name===f.properties.name)){label=true;break;}
+                 }
+                 counts.push({id:f.id,markerCopiesAtHit:h.length,label});
+                }
+                density.push({variant,zoom:viewZoom,center,visible:visible.length,uniqueMarkers:counts.length,labelsPicked:counts.filter(x=>x.label).length,maxMarkerCopiesAtHit:Math.max(...counts.map(x=>x.markerCopiesAtHit)),counts});
+               }
+               if(density[0].uniqueMarkers!==density[1].uniqueMarkers)throw Error('Changed number of midzoom station markers');
+              }finally{close();}
+              return {obs,density};
+             },{input,stationLayers,mode});
+             assert.equal(outcome.obs.length,10);assert.deepEqual(errors,[]);
+             reports.push({mode,version:browser.version(),outcome});
+             console.log(mode,JSON.stringify(outcome));
+            }catch(e){failures.push({mode,error:String(e.stack??e)});console.error(mode,String(e));}
+            finally{try{await context?.close();}catch(e){failures.push({mode,stage:'context close',error:String(e)});}try{await browser?.close();}catch(e){failures.push({mode,stage:'browser close',error:String(e)});}}
+           }
+          }finally{server.close();}
+          await writeFile('renderer-review/result.json',JSON.stringify({scope:'Isolated canonical real Mongolia names and actual Atlas detail station style (source adapter only), bounded real midzoom viewport; not full application, provider-localized labels or worldwide acceptance.',candidate:'d666907ba7ba966cf843efec2121d4131f5486c2',networkGuard:'c2dbb09acfe7baf35687a886a4fc9e48948cf68a',reports,failures},null,2)+'\n');
+          assert.equal(failures.length,0);
+          MODULE
+          node --check scripts/anchor-precision-renderers-608.mjs
+          node scripts/anchor-precision-renderers-608.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-608-real-station-style
+          path: renderer-review/
+          if-no-files-found: error
+          retention-days: 14
