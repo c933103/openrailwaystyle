@@ -37,3 +37,26 @@ test('the ±180 cut is shared; malformed or unmatched plan never certifies exclu
  assert.equal(regionCoverage(i,{...p,sourceDate:'2026-12-05'}),null);
  assert.equal(regionCoverage({...i,missing:[]},p),null);
 });
+
+test('full-width Antarctic rectangle covers its latitude band, not Mongolia',()=>{
+ const [i,p]=fixture();
+ const band=boundary(-180,-90,180,-60);
+ i.polygons.b=p.regions[2].polygon=band;
+ const check=regionCoverage(i,p);
+ assert.deepEqual(check([[106.89,47.92]]),[]);
+ for(const point of [[0,-75],[180,-60],[-180,-75],[0,-90],[0,-60]])
+   assert.deepEqual(check([point]),['b']);
+ assert.deepEqual(check([[106.89,47.92],[0,-60]]),['b']);
+ assert.deepEqual(check([[0,-59.99]]),[]);
+ i.polygons.b=undefined;
+ assert.deepEqual(regionCoverage(i,p)([[106.89,47.92]]),['b']);
+});
+test('uncut dateline rings and nonrectangular full-width polygons remain uncertain',()=>{
+ for(const shape of [boundary(-179,-45,179,-40),
+   [[[[-180,-90],[180,-90],[180,-60],[-180,-59],[-180,-90]]]],
+   [[ring(-180,-90,180,-60),ring(0,-80,1,-79)]]]){
+  const [i,p]=fixture();
+  i.polygons.b=p.regions[2].polygon=shape;
+  assert.deepEqual(regionCoverage(i,p)([[106.89,47.92]]),['b']);
+ }
+});
