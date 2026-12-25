@@ -1,0 +1,119 @@
+name: Atlas 608 worldwide canonical precision resource envelope
+on:
+  push:
+    branches: [evidence/atlas-591-served-track-anchor-20261223]
+    paths: ['.github/workflows/atlas-608-world-catalogue-cost.yml']
+permissions:
+  contents: read
+jobs:
+  envelope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        fraction: [1, 10, 100]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d666907ba7ba966cf843efec2121d4131f5486c2
+          persist-credentials: false
+      - name: Read exact published world station catalogue (no upstream refresh)
+        uses: actions/checkout@v4
+        with:
+          ref: 6b74db513f90b26f1b56d62eec1993070d751d81
+          path: station-world-data
+          sparse-checkout: |
+            stations.json.gz
+            manifest.json
+            source.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Test exact worldwide input and real MVT encoder without assigning anchor claims
+        env:
+          FRACTION: ${{ matrix.fraction }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = d666907ba7ba966cf843efec2121d4131f5486c2
+          test "$(git -C station-world-data rev-parse HEAD)" = 6b74db513f90b26f1b56d62eec1993070d751d81
+          node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
+          npm ci --ignore-scripts --no-audit --no-fund
+          cat >scripts/anchor-world-envelope-608.mjs <<'MODULE'
+          import assert from 'node:assert/strict';
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {gunzipSync,gzipSync} from 'node:zlib';
+          import {createHash} from 'node:crypto';
+          import {mercatorLocation,STATION_TILE_LAYER} from '../scripts/station-overview.mjs';
+          import geojsonvt from 'geojson-vt';
+          import vtpbf from 'vt-pbf';
+          import '../styles/pbf-utf8.mjs';
+          const percentage=Number(process.argv[2]);assert.ok([1,10,100].includes(percentage));
+          const hash=x=>createHash('sha256').update(x).digest('hex');
+          const manifest=JSON.parse(await readFile('station-world-data/manifest.json','utf8'));
+          const provenance=JSON.parse(await readFile('station-world-data/source.json','utf8'));
+          const bytes=await readFile('station-world-data/stations.json.gz');
+          assert.equal(manifest.stations,193469);
+          assert.equal(manifest.complete,true);assert.equal(manifest.pendingRegions,0);
+          assert.equal(manifest.license,'ODbL-1.0');assert.equal(provenance.complete,true);
+          assert.ok(bytes.length>0&&bytes.length<128*1024*1024);
+          const records=JSON.parse(gunzipSync(bytes,{maxOutputLength:256*1024*1024}));
+          assert.equal(records.length,manifest.stations);
+          assert.equal(new Set(records.map(r=>r.id)).size,records.length);
+          for(const r of records){
+           assert.match(r.id,/^(node|way|relation)-[1-9]\d*$/);assert.ok(Number.isSafeInteger(r.osm_id));
+           assert.ok(Number.isFinite(r.lon)&&Math.abs(r.lon)<=180&&Number.isFinite(r.lat)&&Math.abs(r.lat)<=85.0511287798066);
+          }
+          // An ID-hash sample of real canonical points; it does NOT assert a single anchor is qualified.
+          const chosen=records.filter(r=>percentage===100||parseInt(hash(r.id).slice(0,8),16)%100<percentage);
+          const f={type:'FeatureCollection',features:chosen.map((s,i)=>({type:'Feature',id:i+1,properties:{
+           id:s.id,osm_type:s.osm_type,osm_id:String(s.osm_id),feature:s.feature,station:s.station,name:s.name,state:'present'
+          },geometry:{type:'Point',coordinates:[s.lon,s.lat]}}))};
+          const ms=()=>performance.now(),mem=()=>Math.round(process.memoryUsage().rss/1048576);
+          const initial=mem(),started=ms();
+          const index=geojsonvt(f,{maxZoom:16,indexMaxZoom:3,indexMaxPoints:0,tolerance:0,extent:4096,buffer:64});
+          const indexed=ms(),postIndex=mem(),levels=[];
+          for(const z of [13,16]){
+           const t=ms(),occupied=new Set(),n=2**z;
+           for(const s of chosen){
+            const [fx,fy]=mercatorLocation(s.lon,s.lat,z),x=Math.floor(fx),y=Math.floor(fy);
+            for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+             if(Math.abs(fx-(x+dx+.5))>.5+64/4096||Math.abs(fy-(y+dy+.5))>.5+64/4096)continue;
+             const ty=y+dy;if(ty<0||ty>=n)continue;
+             occupied.add(z+'/'+((x+dx+n)%n)+'/'+ty);
+            }
+           }
+           const sizes=[],counts=[];let total=0,encoded=0,peak=mem();
+           for(const k of occupied){
+            const [,x,y]=k.split('/').map(Number),tile=index.getTile(z,x,y);
+            if(!tile?.features?.length)continue;
+            const data=vtpbf.fromGeojsonVt({[STATION_TILE_LAYER]:tile},{version:2,extent:4096});
+            total+=data.byteLength;sizes.push(data.byteLength);counts.push(tile.features.length);encoded++;
+            if(encoded%8192===0)peak=Math.max(peak,mem());
+           }
+           sizes.sort((a,b)=>a-b);counts.sort((a,b)=>a-b);
+           const p95=a=>a[Math.floor((a.length-1)*.95)],max=a=>a.at(-1);
+           levels.push({z,occupied:occupied.size,encoded,rawBytes:total,p95TileBytes:p95(sizes),maxTileBytes:max(sizes),p95Features:p95(counts),maxFeatures:max(counts),elapsedMs:Math.round(ms()-t),rssPeakMiB:Math.max(peak,mem())});
+          }
+          const lookupStart=ms();
+          const lookup=new Map(chosen.map(r=>[r.id,[r.lon,r.lat]]));
+          let found=0;
+          for(const r of records)if(lookup.has(r.id))found++;
+          assert.equal(found,chosen.length);
+          const lookupMs=Math.round(ms()-lookupStart);
+          const displayIndex=JSON.stringify(chosen.map(r=>({id:r.id,coordinates:[r.lon,r.lat]})));
+          const out={scope:'Global canonical station catalogue resource-envelope measurement only. ID-hash fractions are simulated candidate sizes, not verified served-track movements or coverage. No real anchor output fabricated, no upstream calls and no production publishing.',snapshot:'6b74db513f90b26f1b56d62eec1993070d751d81',snapshotBytes:bytes.length,snapshotSha256:hash(bytes),manifest,source:provenance,percentage,stations:records.length,selected:chosen.length,initialRSSMiB:initial,indexRSSMiB:postIndex,indexMs:Math.round(indexed-started),lookupMs,lookupRSSMiB:mem(),minimalLookupRaw:Buffer.byteLength(displayIndex),minimalLookupGzip:gzipSync(displayIndex,{level:6}).length,levels};
+          await writeFile('world-cost.json',JSON.stringify(out,null,2)+'\n');console.log(JSON.stringify(out));
+          MODULE
+          node --check scripts/anchor-world-envelope-608.mjs
+          node --max-old-space-size=6144 scripts/anchor-world-envelope-608.mjs "$FRACTION"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-608-world-envelope-${{ matrix.fraction }}
+          path: world-cost.json
+          if-no-files-found: warn
+          retention-days: 14
