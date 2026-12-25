@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261225-reference-worker-gzip';
+import {SEARCH_API} from './map-model.mjs?v=20261225-curated-station-ack';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
