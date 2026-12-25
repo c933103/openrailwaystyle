@@ -105,10 +105,17 @@ jobs:
               const markerLayer='station-stations-dots',worldMarkerLayer='station-world-dots',labelLayers=stationLayers.filter(l=>l.type==='symbol').map(l=>l.id);
               const d=(a,b)=>6371008.8*Math.PI/180*Math.hypot((a[0]-b[0])*Math.cos((a[1]+b[1])*Math.PI/360),a[1]-b[1]);
               let map,project,unproject,hits,move,close,source;
+              const {createWorldFonts}=await import('/world-font.mjs');
+              const {mongolianBlocks}=await import('/mongolian-text.mjs');
+              const worldFonts=createWorldFonts({root:new URL('/fonts/world-v1/',location.href),fetcher:fetch,FontFace:window.FontFace,fonts:document.fonts});
+              const keys=new Map();for(const f of fc.features)for(const block of mongolianBlocks(String(f.properties.name??'')))keys.set(block,{family:'mongolian',weight:400,block});
+              await worldFonts.ensure(new Set(keys.values()));
+              if([...keys.values()].some(key=>!worldFonts.isLoaded(key)))throw Error('Real bundled Mongolian font slices not all loaded');
+              const getMongolianFont=(text,size)=>[...mongolianBlocks(text)].every(block=>worldFonts.isLoaded({family:'mongolian',weight:400,block})) ? size+'px "Atlas Mongolian"' : null;
               const zoom=17;
               if(mode==='firefox'){
                const {mountFlatMap}=await import('/vendor/flat-browser.js');
-               map=mountFlatMap({mount:host,style,styleURL:location.href,protocols:new Map(),requestedView:{center:rows[0].anchor,zoom,bearing:0},onNavigate:()=>{},onStatus:()=>{},interactiveLayer:()=>true,curatedStationData:empty,shapeSources:['precise'],getOverviewLanguage:()=> 'en'});
+               map=mountFlatMap({mount:host,style,styleURL:location.href,protocols:new Map(),requestedView:{center:rows[0].anchor,zoom,bearing:0},onNavigate:()=>{},onStatus:()=>{},interactiveLayer:()=>true,curatedStationData:empty,shapeSources:['precise'],getOverviewLanguage:()=> 'en',getMongolianFont});
                map.getSource('precise').setData(fc);
                project=ll=>map.platformProjection.project(ll);
                unproject=p=>{const q=map.platformProjection.unproject(p);return [q.lng,q.lat];};
@@ -137,22 +144,25 @@ jobs:
                 const error=d(coords,row.anchor);
                 if(error>1)throw Error('Precise marker error >1 m '+row.id+': '+error);
                 const named=typeof feature.properties.name==='string'&&feature.properties.name.trim().length>0;
-                const label=named?await until(()=>{
+                let label=null;let labelError=null;
+                if(named)try{label=await until(()=>{
                  const p=project(row.anchor);
-                 for(let dy=-65;dy<=65;dy+=5)for(let dx=-85;dx<=85;dx+=5){
+                 for(let dy=-140;dy<=140;dy+=7)for(let dx=-175;dx<=175;dx+=7){
                   const h=hits({x:p.x+dx,y:p.y+dy});
                   if(h.some(f=>labelLayers.includes(f.layer.id)&&f.properties.id===row.id&&f.properties.name===feature.properties.name)&&!h.some(f=>f.layer.id===markerLayer&&f.properties.id===row.id))return {dx,dy};
                  }
-                },'No separate actual canonical-name label hit '+row.id):null;
+                },'No separate actual canonical-name label hit '+row.id);}catch(e){labelError=String(e.message??e);}
                 const p=project(row.anchor),old=project(row.source),separation=Math.hypot(p.x-old.x,p.y-old.y);
                 if(separation>16&&hits(old).some(f=>f.layer.id===markerLayer&&f.properties.id===row.id))throw Error('Coarse old marker still selectable: '+row.id);
-                obs.push({id:row.id,errorM:error,named,label,canonicalSeparationPx:separation});
+                obs.push({id:row.id,errorM:error,named,label,labelError,canonicalSeparationPx:separation});
                }
                // Fixed dense real viewport, actual midzoom dot and detailed name styles. No forced label overlap.
                // Both variants use the same view and unmodified styling; this is a bounded capacity/identity check.
                const center=[107.0143647,47.9031295],viewZoom=10;
                for(const [variant,collection] of [['canonical',original],['precise',fc]]){
                 source.setData(collection);move(center,viewZoom);
+                if(mode!=='firefox')await until(()=>map.loaded(),'Midzoom source load timeout');
+                await wait(450);
                 const visible=collection.features.filter(f=>{const p=project(f.geometry.coordinates);return p.x>=50&&p.x<=750&&p.y>=50&&p.y<=550;});
                 if(visible.length<5)throw Error('Unexpected sparse density fixture');
                 const counts=[];
@@ -165,7 +175,7 @@ jobs:
                   return m;
                  },'Midzoom marker missing '+f.id);
                  const p=project(point);let label=false;
-                 for(let dy=-45;dy<=45&&!label;dy+=5)for(let dx=-70;dx<=70;dx+=5){
+                 for(let dy=-100;dy<=100&&!label;dy+=7)for(let dx=-140;dx<=140;dx+=7){
                   if(hits({x:p.x+dx,y:p.y+dy}).some(a=>labelLayers.includes(a.layer.id)&&a.properties.id===f.id&&a.properties.name===f.properties.name)){label=true;break;}
                  }
                  counts.push({id:f.id,markerCopiesAtHit:h.length,label});
@@ -178,6 +188,7 @@ jobs:
              },{input,stationLayers,mode});
              assert.equal(outcome.obs.length,10);assert.deepEqual(errors,[]);
              reports.push({mode,version:browser.version(),outcome});
+             if(outcome.obs.some(x=>x.named&&!x.label))failures.push({mode,stage:'real canonical name selection',ids:outcome.obs.filter(x=>x.named&&!x.label).map(x=>x.id)});
              console.log(mode,JSON.stringify(outcome));
             }catch(e){failures.push({mode,error:String(e.stack??e)});console.error(mode,String(e));}
             finally{try{await context?.close();}catch(e){failures.push({mode,stage:'context close',error:String(e)});}try{await browser?.close();}catch(e){failures.push({mode,stage:'browser close',error:String(e)});}}
