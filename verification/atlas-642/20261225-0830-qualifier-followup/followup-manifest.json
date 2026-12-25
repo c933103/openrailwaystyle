@@ -1,0 +1,23 @@
+{
+  "parent": "0acbe0689720360a7853d4dc995fa5aae63cf6e7",
+  "candidate": "30aeece1db5276843753ba1d25905b062987a18d",
+  "tree": "05c60ee52158108a27365e89d54bebfba58e1218",
+  "patchSha256": "207a7ca7696259ab7673735f0979fc96e19bb1150fd3405691db63c394a8115b",
+  "files": [
+    {
+      "path": "tests/startup-details.test.mjs",
+      "before": "abc27a4bf2420f5d8cfcae06132e37df94c620f7",
+      "after": "6955cf6f47ffda128137abf9480e31f9ac7dd7ee"
+    },
+    {
+      "path": "tests/browser-network-guard.test.mjs",
+      "before": "442c7987b515232cb3f09170e5441d6086f26186",
+      "after": "374a6703d291ba42ba9d4c4aad7a62cf0e91da2f"
+    },
+    {
+      "path": "scripts/checks/browser-network-guard.mjs",
+      "before": "589be7d0aa3f97055fc883954bc2492bb9cf375e",
+      "after": "0e87f956bcd6f47507f66787b6e40a91f7a79b7c"
+    }
+  ]
+}

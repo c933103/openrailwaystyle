@@ -1,0 +1,112 @@
+--- a/tests/startup-details.test.mjs
++++ b/tests/startup-details.test.mjs
+@@ -397,28 +397,44 @@
+  try{
+   const {map}=h, applied=[];
+   const move=async()=>{map.handlers.moveend();await tick();await tick();};
+-  map.sources.stationMajor={setData:data=>applied.push(data)};
++  // A replacement WebGL source must implement the real MapLibre source-level
++  // asynchronous acknowledgement contract, not only its setData method.
++  const replacement=({throwFirst=false}={})=>{
++   const listeners=new Map();let busy=false,attempts=0;
++   const source={loaded:()=>!busy,on(name,fn){(listeners.get(name)??listeners.set(name,new Set()).get(name)).add(fn);},
++    off(name,fn){listeners.get(name)?.delete(fn);},
++    setData(data){assert.equal(busy,false);attempts++;if(throwFirst&&attempts===1)throw Error('synthetic synchronous rejection');
++      applied.push(data);busy=true;},
++    settle(ok){assert.equal(busy,true);busy=false;const name=ok?'data':'error';
++      for(const fn of listeners.get(name)??[])fn(ok?{dataType:'source',sourceDataType:'content'}:{dataType:'source',error:Error('synthetic worker rejection')});},
++    attempts:()=>attempts};
++   return map.sources.stationMajor=source;
++  };
++  const first=replacement();
+   await move();await move();
+   assert.equal(applied.length,1);
+   assert.equal(applied[0].features[0].id,h.hub.id);
+-  map.handlers.error({sourceId:'stationMajor',error:new Error('synthetic station update failure')});
++  first.settle(false);
+   await move();await move();
+-  assert.equal(applied.length,2);
+-  let attempts=0;
+-  map.sources.stationMajor={setData:()=>{if(++attempts===1)throw new Error('synthetic worker rejection');}};
++  assert.equal(applied.length,2,'same payload is retried after source-level worker rejection');
++  first.settle(true);await move();await move();
++  assert.equal(applied.length,2,'confirmed payload is not sent again');
++  const second=replacement({throwFirst:true});
+   await move();await move();await move();
+-  assert.equal(attempts,2,'a synchronous failure leaves the view eligible for retry');
++  assert.equal(second.attempts(),2,'a synchronous failure leaves the replacement eligible for retry');
++  second.settle(true);await move();
++  assert.equal(second.attempts(),2);
+  }finally{h.dom.window.close();}
+ });
+ test('curated station reload retires only a superseded tile controller',async()=>{
+  const h=await deferredHubHarness();
+  try{
+   const {map}=h, next=new AbortController(), result=Promise.resolve(), tile={}, other={abortController:new AbortController()};
+-  const source=map.sources.stationMajor={setData(){},loadTile(current,replace){
++  delete map.sources.stationMajor;const source=map.getSource('stationMajor');source.loadTile=function(current,replace){
+    assert.equal(this,source);
+    if(replace)current.abortController=next;
+    return result;
+-  }};
++  };
+   map.handlers.moveend();await tick();await tick();
+   const guarded=source.loadTile;
+   map.handlers.moveend();await tick();
+--- a/tests/browser-network-guard.test.mjs
++++ b/tests/browser-network-guard.test.mjs
+@@ -128,3 +128,22 @@
+     assert.deepEqual(request.calls.abort,['blockedbyclient']);assert.deepEqual(blocked,['https://provider.invalid/fallback']);
+   }
+ });
++
++
++test('only an unmodified loopback object URL continues within the browser, never through HTTP',async()=>{
++ const local='blob:http://127.0.0.1:4173/e9e77926-f0b3-423d-8d8a-c57eee180c67';
++ const {context,blocked}=await harness(),request=route(local);
++ assert.equal(browserNetworkAllowed(local),false,'blob is not permitted for network fetch');
++ await context.routes[0].handler(request.value);
++ assert.equal(request.calls.continue,1);assert.equal(request.calls.fetch.length,0);assert.deepEqual(blocked,[]);
++ for(const url of ['blob:https://provider.invalid/e9e77926-f0b3-423d-8d8a-c57eee180c67','blob:http://127.0.0.1:4173/not-an-object-id','blob:http://127.0.0.1:4173/e9e77926-f0b3-423d-8d8a-c57eee180c67?x=1']){
++  const h=await harness(),r=route(url);await h.context.routes[0].handler(r.value);
++  assert.equal(r.calls.continue,0);assert.equal(r.calls.fetch.length,0);assert.equal(h.blocked.length,1);
++ }
++ for(const method of ['fetch','continue']){
++  const h=await harness(),r=route(local);await h.page.route('**/*',route=>route[method]({url:'https://provider.invalid/worker'}));
++  const p=h.page.routes[0].handler(r.value);
++  if(method==='fetch')await assert.rejects(p,/non-fixture provider/);else await p;
++  assert.equal(r.calls.continue,0);assert.equal(r.calls.fetch.length,0);assert.equal(h.blocked.length,1);
++ }
++});
+--- a/scripts/checks/browser-network-guard.mjs
++++ b/scripts/checks/browser-network-guard.mjs
+@@ -18,6 +18,20 @@
+     const base = new URL(value.endsWith('/') ? value : value + '/');
+     return !base.username && !base.password && url.origin === base.origin && url.pathname.startsWith(base.pathname);
+   });
++}
++
++// WebKit routes browser-created blob worker scripts through Playwright. An
++// exact loopback-origin object URL is a local browser lookup, not an HTTP
++// request or redirect. Never allow an override or Route.fetch on this path.
++function isLocalObjectUrl(value) {
++  try {
++    const url = new URL(value);
++    if (url.protocol !== 'blob:' || url.search || url.hash) return false;
++    const inner = new URL(url.pathname);
++    return isLoopbackHttp(inner) && !inner.username && !inner.password &&
++      /^\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(inner.pathname) &&
++      !inner.search && !inner.hash;
++  } catch { return false; }
+ }
+ 
+ export function firstPartyBases(env = process.env) {
+@@ -83,6 +97,8 @@
+       return responseSafe(await fetch(original, options, target), target);
+     };
+     if (property === 'continue') return async (options = {}) => {
++      const initial = original.request().url();
++      if (isLocalObjectUrl(initial) && Object.keys(options).length === 0) return original.continue();
+       const target = options.url || original.request().url();
+       if (!browserNetworkAllowed(target, bases)) return abort(original, target);
+       try {
