@@ -1,6 +1,7 @@
 // Supplied timetable paths become Service features. No OSM relation IDs are
 // fabricated, and no line is drawn merely between station coordinates.
 import {readFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
 import {profileBundle} from '../styles/service-frequency.mjs';
 import {joinLines} from './service-routes.mjs';
@@ -8,7 +9,7 @@ const round=n=>Math.round(n*1e6)/1e6;
 const kind=type=>[12,405].includes(Number(type))?'monorail':[7,1400].includes(Number(type))?'funicular':[0,5].includes(Number(type))||(Number(type)>=900&&Number(type)<1000)?'tram':Number(type)===1||(Number(type)>=400&&Number(type)<500)?'subway':'rail';
 export async function loadTimetableServices(registryPath=new URL('../styles/data-src/service-frequency-sources.json',import.meta.url)) {
   const registry=JSON.parse(await readFile(registryPath,'utf8'));
-  const base=typeof registryPath==='string'?new URL(`file://${registryPath.startsWith('/')?registryPath:process.cwd()+'/'+registryPath}`):registryPath;
+  const base=typeof registryPath==='string'?pathToFileURL(registryPath):registryPath;
   const feeds=[];
   for(const entry of registry.feeds)feeds.push(JSON.parse(gunzipSync(await readFile(new URL(entry.output,base))).toString()));
   return {registry,feeds};

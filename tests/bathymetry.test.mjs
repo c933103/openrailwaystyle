@@ -124,6 +124,7 @@ test('with a worker, depth tiles are drawn there: land needs no terrain, a cance
   const fallback = await protocol({url: 'atlas-depth://5/1/3'}, new AbortController());
   assert.equal(new Uint8Array(fallback.data)[0], 137, 'returned bytes cannot mutate the cached tile');
   assert.equal(demRequests, 0, 'no terrain tile for land');
+  assert.equal(posted.length, 0, 'an empty water tile needs no worker message');
   const sea = await protocol({url: 'atlas-depth://5/2/3'}, new AbortController());
   assert.match(new TextDecoder().decode(sea.data), /^atlas-depth:\/\/5\/2\/3#\d+$/);
   assert.equal(demRequests, 1);
@@ -169,24 +170,47 @@ test('a depth worker that fails is not used again: its tiles and later ones are 
   assert.equal(created, 1);
 });
 
-test('a depth worker that reports a processing error hands its tiles to the page and is not used again', async t => {
+for (const failure of ['processing', 'postMessage', 'messageerror'])
+test('depth worker '+failure+' failure hands tiles to the page and retires the worker', async t => {
   const had = [globalThis.OffscreenCanvas, globalThis.Worker, globalThis.ImageData];
   globalThis.OffscreenCanvas = class { getContext() { return {putImageData() {}, drawImage() {}, getImageData() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}}; } convertToBlob() { return Promise.resolve(new Blob([new Uint8Array([9])])); } };
   globalThis.Worker ??= class {};
   globalThis.ImageData ??= class { constructor(data, width, height) { Object.assign(this, {data, width, height}); } };
   t.after(() => { [globalThis.OffscreenCanvas, globalThis.Worker, globalThis.ImageData] = had; });
-  // The worker starts, but its canvas cannot draw: it answers with an error.
-  let worker, decoded = 0;
-  class NoCanvasWorker { constructor() { worker = this; this.posted = 0; } postMessage(message) { this.posted++; if (!message.drop) queueMicrotask(() => this.onmessage({data: {id: message.id, error: 'getContext is not a function'}})); } terminate() { this.terminated = true; } }
+  let worker, decoded = 0, reads = 0;
+  const grid = new Float32Array([-10, -20, -30, -40]);
+  class NoCanvasWorker {
+    constructor() { worker = this; this.posted = 0; }
+    postMessage(message) {
+      this.posted++;
+      if (message.drop) return;
+      const id = message.id;
+      if (failure === 'processing') {
+        queueMicrotask(() => this.onmessage({data:{id, error:'getContext is not a function'}}));
+      } else if (message.water) {
+        queueMicrotask(() => this.onmessage({data:{id, ocean:true}}));
+      } else {
+        this.grid = message.heights.data;
+        if (failure === 'postMessage') throw new Error('Worker stopped');
+        queueMicrotask(() => this.onmessageerror({message:'Could not deserialize the reply'}));
+      }
+    }
+    terminate() { this.terminated = true; }
+  }
   let protocol;
   const ocean = {layers: {water: {length: 1, extent: 4096, feature: () => ({type: 3, properties: {class: 'ocean'}, loadGeometry: () => [[{x: 0, y: 0}, {x: 4096, y: 0}, {x: 4096, y: 4096}]]})}}};
-  installBathymetry({addProtocol: (_, handler) => { protocol = handler; }}, {getDemTile: async () => ({width: 2, height: 2, data: new Float32Array([-10, -20, -30, -40])})}, {
+  installBathymetry({addProtocol: (_, handler) => { protocol = handler; }}, {getDemTile: async () => {
+    reads++;
+    return {width:2, height:2, data:grid};
+  }}, {
     waterTile: async () => ({data: new Uint8Array([1]).buffer}),
     readTile: () => { decoded++; return ocean; },
     createWorker: () => new NoCanvasWorker(),
   });
   assert.deepEqual([...new Uint8Array((await protocol({url: 'atlas-depth://5/2/3'}, new AbortController())).data)], [9], 'the tile is drawn on the page');
   assert.ok(worker.terminated);
+  assert.equal(reads, 1, 'the fallback reuses the same DEM');
+  if (failure !== 'processing') assert.equal(worker.grid, grid, 'no extra pre-send copy');
   const posted = worker.posted;
   await protocol({url: 'atlas-depth://5/3/3'}, new AbortController());
   assert.equal(worker.posted, posted, 'later tiles are not sent to the worker');

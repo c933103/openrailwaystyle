@@ -416,6 +416,7 @@ jobs:
           assert.ok(bytes>0&&bytes<=300*1024*1024,'Station snapshot exceeds hosting budget');
           console.log('Verified station snapshot',manifest.stations,'points',index.bundles.length,'bundles',bytes,'bytes');
           JS
+            node scripts/stage-station-tiles.mjs styles/data/station-points
           elif [ "$status" = 2 ]; then
             echo '{"complete":false,"schema":1,"reason":"Worldwide OSM acquisition still in progress"}' > styles/data/station-points/manifest.json
             echo '{"tiles":[]}' > styles/data/station-points/index.json
@@ -613,6 +614,8 @@ jobs:
               rm "styles/data/traction/power/$name.geojson"
             fi
           done
+      - name: Stage immutable station-generation aliases
+        run: node scripts/station-pages-runner.mjs qualify styles
       # The code tree and a digest of the assembled data: a pull request
       # records it when its checks pass, and main skips the browser checks
       # only for the same key (snapshots move on their own).
@@ -633,6 +636,13 @@ jobs:
       # a failure (#330, B7).
       - name: Record the data dates
         run: node scripts/data-ages.mjs styles
+      # Package only after checking the readable sources and staging the
+      # station search descriptor. Browser jobs and Pages use the same files.
+      - name: Bundle Atlas startup for the reviewed site
+        run: |
+          node scripts/package-startup.mjs "$RUNNER_TEMP/atlas-startup"
+          cp "$RUNNER_TEMP/atlas-startup/"{app.mjs,index.html,world.style.json} styles/
+          node --check styles/app.mjs
       # GitHub Pages publishes at most 1 GB: fail before that, with a
       # breakdown by dataset in the step summary.
       - name: Check the site size
@@ -683,7 +693,7 @@ jobs:
       - name: Install test browser
         run: npx playwright install --with-deps chromium
       - name: Install WebKit for Safari installation and timetable checks
-        if: contains(matrix.checks, 'check-pwa-install-browser.mjs') || contains(matrix.checks, 'check-departures-browser.mjs') || contains(matrix.checks, 'check-timetable-frequency-browser.mjs') || contains(matrix.checks, 'check-mainline-reference-browser.mjs')
+        if: contains(matrix.checks, 'check-curated-station-publisher-browser.mjs') || contains(matrix.checks, 'check-pwa-install-browser.mjs') || contains(matrix.checks, 'check-departures-browser.mjs') || contains(matrix.checks, 'check-timetable-frequency-browser.mjs') || contains(matrix.checks, 'check-mainline-reference-browser.mjs') || contains(matrix.checks, 'check-startup-preloads-browser.mjs')
         run: npx playwright install --with-deps webkit
       - name: Install Firefox for the no-WebGL browser check
         if: contains(matrix.checks, 'check-published-no-webgl-browser.mjs') || contains(matrix.checks, 'check-flat-basemaps-firefox-browser.mjs') || contains(matrix.checks, 'check-station-search-index-browser.mjs') || contains(matrix.checks, 'check-station-viewport-growth-browser.mjs')
@@ -756,8 +766,10 @@ jobs:
         run: |
           curl -fsS -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' "$URL" \
             -d "{\"state\":\"success\",\"context\":\"site/browser-checks\",\"description\":\"$KEY\",\"target_url\":\"$RUN\"}"
+  # A maintainer can land a collector before its first manual production run.
+  # Keep all checks. Only hold Pages for that explicitly marked push.
   deploy:
-    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.validate.result == 'success' && needs.browser-checks.result == 'success'
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.validate.result == 'success' && needs.browser-checks.result == 'success' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[hold-pages]'))
     needs: [validate, browser-checks]
     environment:
       name: github-pages
@@ -766,6 +778,7 @@ jobs:
       contents: read
       actions: read
       pages: write
+      deployments: read
       id-token: write
     runs-on: ubuntu-latest
     steps:
@@ -803,6 +816,30 @@ jobs:
       # Offered from the verified release generation instead.
       - name: Keep the service-route ODbL table out of the published site
         run: rm -f styles/data/service-routes/service-routes.ndjson.gz
+      - name: Retain immediately preceding verified station generation
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/station-pages-runner.mjs prepare styles "$RUNNER_TEMP/station-prepared.json" https://10671435.xyz/
+      # Durable pre-publication evidence is not a successful deployment
+      # receipt. It allows the next serialized main run to recover a station
+      # publication that succeeded at Pages but failed a later check.
+      - name: Stage exact station recovery capsule
+        id: station-recovery
+        timeout-minutes: 5
+        env:
+          STATION_RECOVERY_DIR: ${{ runner.temp }}/station-recovery
+        run: node scripts/station-pages-runner.mjs stage-recovery styles "$RUNNER_TEMP/station-prepared.json"
+      - name: Station recovery capsule ${{ steps.station-recovery.outputs.digest }}
+        run: test -s "$RUNNER_TEMP/station-recovery/capsule.json"
+      - name: Upload station recovery capsule
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.station-recovery.outputs.name }}
+          path: ${{ runner.temp }}/station-recovery
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/configure-pages@v5
       # Deploy-only reruns retain earlier artifacts. Give each attempt its own
       # package so Pages selects it unambiguously without deleting evidence.
@@ -829,6 +866,11 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify-deployed-reference.mjs "$PAGE_URL" styles/data/mainline-reference/manifest.json
+      - name: Verify deployed worker matches the uploaded Pages artifact
+        timeout-minutes: 6
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/verify-deployed-worker.mjs "$PAGE_URL" styles/sw.js
       - name: Verify deployed vector tile bytes
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
@@ -865,6 +907,13 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify-deployed-crossings.mjs "$PAGE_URL" styles/data/level-crossings
+      - name: Verify deployed current and retained station generations
+        id: station-readback
+        timeout-minutes: 12
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          STATION_RECEIPT_DIR: ${{ runner.temp }}/station-receipt
+        run: node scripts/station-pages-runner.mjs certify styles "$RUNNER_TEMP/station-prepared.json" "$PAGE_URL"
       - uses: actions/checkout@v4
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
@@ -891,6 +940,15 @@ jobs:
       - name: Retain verified extract generation ${{ inputs.extract_generation }}
         if: inputs.extract_generation != ''
         run: echo 'The requested extract generation passed the deployed Pages checks.'
+      - name: Station deployment receipt ${{ steps.station-readback.outputs.digest }}
+        run: test -s "$RUNNER_TEMP/station-receipt/receipt.json"
+      - name: Upload verified station deployment receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.station-readback.outputs.name }}
+          path: ${{ runner.temp }}/station-receipt
+          compression-level: 0
+          if-no-files-found: error
       - name: Save published map screenshots
         if: always()
         uses: actions/upload-artifact@v4

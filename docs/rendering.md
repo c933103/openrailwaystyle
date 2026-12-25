@@ -23,6 +23,58 @@ Layer metadata declares groups, view restrictions, setting requirements, backgro
 
 The migration regression manifest in `tests/fixtures/style-composition-baseline.json` records ordered layer hashes, source hashes and root rendering settings. Changes to paint, filters, zoom limits, label placement, embedded station data or ordering require deliberate review and baseline updates; `atlas:*` metadata and the project description are excluded. Browser checks complement this definition-level comparison with actual rendering. The initial refactor preserves the reviewed Infrastructure integration's cartography.
 
+## Map startup
+
+The page starts the application, style, label code, PMTiles and contours in
+parallel. The HTML starts one style request and hands the response to the
+entry module when their full URLs agree. This avoids a second download in
+WebKit while preserving early discovery. If the entry never claims it, the
+page abandons the read after 20 seconds. A late or differently versioned
+entry reads its own URL. The browser checks WebGL availability before
+requesting a renderer.
+When Canvas is selected it can download while the style is still arriving.
+The style has a 20-second deadline. A lost connection gets one fresh read
+within that deadline if the browser is online. HTTP errors and invalid JSON
+reach the map status immediately. Timers cover the response body and clear
+on completion. Opening the map does not require `AbortSignal.timeout`.
+
+`node scripts/check-startup-preloads-browser.mjs` checks that the style,
+labels, contours and PMTiles start before the application entry finishes.
+In Chromium and WebKit the Canvas check holds back the style response while
+the renderer downloads, then requires one request for the pinned style.
+
+If the entry module stalls for 20 seconds, the page shows a reload message
+and can still recover when the file arrives. Once the entry starts, required
+scripts and the selected renderer files each have a 20-second deadline.
+A missing or stalled WebGL library or stylesheet starts Canvas without
+changing the saved renderer preference. A stalled shared dependency or
+Canvas module reports a loading error and cannot mount a late second map.
+
+WebGL includes the empty drawing and measuring sources and their layers
+in the first style. This avoids a full style copy for each tool layer.
+Saved drawings and unfinished work populate those sources once the style
+is ready. Contour sources reload only if the selected units have changed
+since the style was prepared.
+
+The contour worker starts independently of the map. If its initialization
+request fails or times out during navigation, Atlas logs a warning and keeps
+the railway map available. Individual terrain tile failures still reach
+their callers.
+
+Canvas compiles just the layers enabled by the current settings, across
+all zoom ranges. Drawing, hit testing and platform measurements share
+each layer's geometry expressions. A style replacement builds a fresh set
+so changed filters, paint and newly enabled layers take effect together.
+The full layer list remains available to the feature inspector.
+
+The polar overlay loads on the first globe view. The 3D worker starts on
+the first mesh request. Service mode shares one timetable manifest request
+with a 15-second deadline and tries again on re-entry after a failure.
+Branch lines and axle loads share their snapshot index. Cancelling one
+tile releases its wait while other tiles can finish reading the same data.
+Pending bundles stay shared even when the decoded cache fills. A stalled
+index or bundle is released after 20 seconds so a later view can try again.
+
 ## 2D mode without WebGL
 
 The map uses Canvas 2D automatically when WebGL cannot start. Use **Settings → Disable WebGL** to choose it on a browser that supports WebGL; the preference stays on that browser. Clearing it retries WebGL where available. In 2D mode the globe and pitched terrain mesh are unavailable; flat hillshade and contours still work. The installed app can reopen its saved interface and edit local drawings without the network, but that does not cache all remote maps or data for offline use.
@@ -159,11 +211,25 @@ controls check retains its real-idle predicate and 60-second deadline.
 
 ## Completed worldwide OSM station-marker source
 
-The independent station-point acquisition is published in two distinct
-branches. `station-points-work` can contain incomplete data and is never
-imported by the website. Only the `station-points-data` release with a
-verified complete 32-region-or-more topology, a matching z3 bundle index and
-nonzero inventory is eligible for the map.
+The website uses the [selected station release](data-maintenance.md) from
+`station-points-extract-data` or `station-points-data`. It requires a verified
+complete topology with at least 32 regions, a matching z3 bundle index and
+a nonzero inventory. It never imports partial work from `station-points-work`.
+
+Both renderers read a coverage bit for each z3–7 tile. An empty tile needs
+no request. A populated tile costs one gzip file at the requested zoom.
+Crossing tile boundaries can mean more requests than fetching a whole z3
+bundle, but avoids downloading four unused zoom levels. Up to six transfers
+can run at once. Readers share each transfer until the last reader cancels.
+The cache holds at most 64 decoded tiles and 16 MiB. Each station file has
+a 20-second deadline, including the body. A tile's deadline also covers the
+queue and any fallback.
+
+An older index or invalid optional coverage uses the complete bundles.
+If a tab outlives the published generation (HTTP 404 or 410), it can still
+read the requested tile from a bundle. A missing expected tile, malformed
+response or transport error follows normal station recovery. Only confirmed
+absence in the snapshot returns an empty tile.
 
 Before that release exists, all original curated/provider/basemap station
 marker layers remain active. Once verified, `stationWorld` supplies independent
@@ -363,6 +429,27 @@ selection and draw priority continue, with the same shared line-width sizing.
 Worldwide coverage means global source coverage, not a guarantee that every railway, station or speed is mapped.
 
 The browser has an additional independent station fallback, inserted after the checked-in style is loaded and before localization. From zoom 8 it uses only already-requested En Liberté `openmaptiles/poi` features explicitly classed as railway stations, halts, tram stops or subway stations. Fallback dots paint above level crossings but beneath the ordinary ORM station dots. Both fallback dots and collision-managed fallback names remain hidden while the relevant ORM station source is healthy; they are enabled only inside that source's failed canonical tile areas, avoiding double-rendering nearby but differently positioned station objects in healthy neighboring tiles. Only a metadata failure enables source-wide fallback. A successful tile clears its own failure mask; unloaded tiles, source replacement and language URL changes retire stale masks. Nonretryable station failures retain the same spatial boundary without initiating retries. Names are enabled only from zoom 8. Vetted major-station GeoJSON dots also remain eligible beyond zoom 7 without causing extra ORM name-tile lookups, but draw only on the corresponding station-source failure. All fallback layers respect the station toggle and remain visible in Carto/Hybrid, but not Satellite-only. The basemap can omit POIs at some zooms and regions; curated hubs are selective. **Neither fallback establishes complete worldwide station coverage or operating status.** Issue #175's independently extracted station-point generation remains incomplete and unintegrated until validated for publication. Fallback POIs have only the basemap-provided identity and may link to coordinates rather than a verified OSM object.
+
+### Station tiles changing resolution in Canvas
+
+Canvas can still paint already-seen station points in the portion of the
+current view whose replacement tiles are pending. The painter takes the last
+complete station snapshot for that source and generation from features it
+already decoded. It groups station points by replacement tile, not by name or
+the old screen position. A loaded replacement, including a valid empty tile,
+takes over that area. A terminal failure retires the old points and invokes the
+existing fallback policy; a different source generation cannot inherit them.
+No old network requests are kept alive. Distinct world copies are independent
+when painted but share the terminal status of their canonical request. The
+bounded snapshot declines oversized inputs rather than showing an arbitrary
+partial station set. This is a temporary continuity rule, not validation that
+a station's source coordinate is on its serving track.
+
+Point-label style resolution is memoized only for identical immutable decoded
+provider features, canonical tiles, camera zoom and filter zoom. Feature state
+and additional global inputs bypass reuse. Projection, collision and native
+font measurement continue to run on the current frame; cache entries follow
+feature reachability rather than retaining old decoded tiles.
 
 ## Branch lines at overview zooms
 
@@ -593,6 +680,14 @@ Closing the panel, selecting another feature, or changing language prevents a
 stale result from replacing the current details. Departure matching is cached
 by the supplied names as well as position, so an earlier unnamed lookup cannot
 mask the selected hub's later provider name.
+
+Repeated moves that leave curated locations and names unchanged reuse the
+current GeoJSON. A new source, changed language, new point, changed name or
+source error makes the next update eligible again. With MapLibre 5.24, a
+second load of the same station tile can cancel the first parse in the worker
+without replying to its caller. Atlas releases the first request only when
+the loader has assigned a different controller to that tile. This guard is
+local to the `stationMajor` source. The packaged renderer stays unchanged.
 
 `check-overview-markers-browser.mjs` uses the production station and backbone
 layers with the real MapLibre renderer and synthetic, fixture-only geometry.

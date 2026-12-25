@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -334,7 +335,7 @@ if (args[0] === 'api' && args[1].endsWith('/tags/odbl-tables')) {
 } else process.exit(2);
 `);
   await chmod(join(bin, 'gh'), 0o755);
-  const script = new URL('../scripts/odbl-tables.mjs', import.meta.url).pathname;
+  const script = fileURLToPath(new URL('../scripts/odbl-tables.mjs', import.meta.url));
   const command = `${JSON.stringify(process.execPath)} ${JSON.stringify(script)} pin ${JSON.stringify(html)} ${JSON.stringify(out)}\nrm ${JSON.stringify(table)}\ntouch ${JSON.stringify(reached)}`;
   const env = {...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r', ODBL_FIXTURE: out};
   await writeFile(html, sourceHtml()); await writeFile(table, 'previous local table');

@@ -14,25 +14,45 @@
 //   globe; allowPolarCentres lifts that while the globe is drawn, so the
 //   view can pass over the poles like anywhere else.
 const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-export const toVector = ([lng, lat]) => [Math.cos(rad(lat)) * Math.cos(rad(lng)), Math.cos(rad(lat)) * Math.sin(rad(lng)), Math.sin(rad(lat))];
+export function toVector([lng, lat]) {
+  const φ = rad(lat), λ = rad(lng), radius = Math.cos(φ);
+  return [radius * Math.cos(λ), radius * Math.sin(λ), Math.sin(φ)];
+}
 export const fromVector = ([x, y, z]) => [deg(Math.atan2(y, x)), deg(Math.atan2(z, Math.hypot(x, y)))];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const unit = v => { const n = Math.hypot(...v); return v.map(c => c / n); };
+function unit(x, y, z) {
+  const length = Math.hypot(x, y, z);
+  return [x / length, y / length, z / length];
+}
+// Rotate the centre and screen up about the same axis. Share the angle
+// and normalize each result directly, without intermediate mapped vectors.
+function rotateVector(v, k, cos, sin) {
+  const d = dot(k, v);
+  return unit(
+    v[0] * cos + (k[1] * v[2] - k[2] * v[1]) * sin + k[0] * d * (1 - cos),
+    v[1] * cos + (k[2] * v[0] - k[0] * v[2]) * sin + k[1] * d * (1 - cos),
+    v[2] * cos + (k[0] * v[1] - k[1] * v[0]) * sin + k[2] * d * (1 - cos));
+}
+function rotateFrame(c, u, k, angle) {
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  return {c:rotateVector(c,k,cos,sin), u:rotateVector(u,k,cos,sin)};
+}
 // Avoid the singularity at exactly 90°, where MapLibre's latitude-relative
 // zoom is undefined. The offset is about 1 mm on the ground, rather than
 // the former 11 km barrier at 89.9° which froze small close-up drag steps.
 export const POLE_LIMIT = 90 - 1e-8;
 const MERCATOR_LIMIT = 85.051129;
 // North and east directions at a point on the sphere.
-function axes(c) {
-  const [lng, lat] = fromVector(c), φ = rad(lat), λ = rad(lng);
-  return {north: [-Math.sin(φ) * Math.cos(λ), -Math.sin(φ) * Math.sin(λ), Math.cos(φ)], east: [-Math.sin(λ), Math.cos(λ), 0]};
+function axes([lng, lat]) {
+  const φ = rad(lat), λ = rad(lng), sinLat = Math.sin(φ), sinLng = Math.sin(λ), cosLng = Math.cos(λ);
+  return {north: [-sinLat * cosLng, -sinLat * sinLng, Math.cos(φ)], east: [-sinLng, cosLng, 0]};
 }
 // The view as a frame: centre c and the direction that is up on screen, u.
 export function startFrame(center, bearing) {
-  const c = toVector(center), {north, east} = axes(c), β = rad(bearing);
-  return {c, u: north.map((n, i) => n * Math.cos(β) + east[i] * Math.sin(β))};
+  const c = toVector(center), {north, east} = axes(fromVector(c)), β = rad(bearing);
+  const cos = Math.cos(β), sin = Math.sin(β);
+  return {c, u: [north[0] * cos + east[0] * sin, north[1] * cos + east[1] * sin, north[2] * cos + east[2] * sin]};
 }
 // The view after a pointer movement of dx, dy pixels (right, down) at a
 // constant heading: the centre moves the other way, by the pointer's
@@ -64,6 +84,7 @@ export function stepView(view, dx, dy, radiansPerPixel) {
 // Where the constant heading gives way to turning the globe as a ball: the
 // edge of the flat map's tiles.
 export const POLAR_DRAG = 85;
+const CAP_HEIGHT = Math.sin(rad(POLAR_DRAG));
 // Each segment ends at the edge of a cap, so a drag needs one more than the
 // number of cap edges it crosses; this bounds the work for any distance
 // (the last segment takes what is left).
@@ -73,7 +94,8 @@ const SEGMENTS = 64;
 // view and the fraction of the movement used.
 function rhumb({center: [lng, lat], bearing}, dx, dy, radiansPerPixel, all) {
   const β = rad(bearing), right = -dx * radiansPerPixel, up = dy * radiansPerPixel;
-  const north = deg(up * Math.cos(β) - right * Math.sin(β)), east = up * Math.sin(β) + right * Math.cos(β);
+  const cos = Math.cos(β), sin = Math.sin(β);
+  const north = deg(up * cos - right * sin), east = up * sin + right * cos;
   let used = 1;
   // Moving towards a pole: stop at the cap's edge.
   if (!all && north && Math.abs(lat + north) > POLAR_DRAG && Math.sign(north) === Math.sign(lat + north)) used = Math.max(0, (Math.sign(north) * POLAR_DRAG - lat) / north);
@@ -95,39 +117,40 @@ function turnBall(view, dx, dy, radiansPerPixel, all) {
   const b = dx * radiansPerPixel, a = dy * radiansPerPixel, angle = Math.hypot(a, b);
   if (!angle) return {view, used: 1};
   // The centre moves along the great circle through c towards m.
-  const m = unit(r.map((v, i) => -v * b + u[i] * a));
+  const m = unit(-r[0] * b + u[0] * a, -r[1] * b + u[1] * a, -r[2] * b + u[2] * a);
   let t = angle;
   if (!all) {
     // z(t) = c.z cos t + m.z sin t = R cos(t − α): first outward crossing
     // of the cap's edge.
-    const edge = Math.sin(rad(POLAR_DRAG)), R = Math.hypot(c[2], m[2]), α = Math.atan2(m[2], c[2]);
-    if (R > edge) for (const level of [edge, -edge]) for (const sign of [1, -1]) {
-      let x = α + sign * Math.acos(level / R);
+    const R = Math.hypot(c[2], m[2]), α = Math.atan2(m[2], c[2]);
+    // At the north edge, z must decrease to leave the cap. At the
+    // south edge it must increase. Only one root per edge goes out.
+    if (R > CAP_HEIGHT) for (const sign of [1, -1]) {
+      let x = α + sign * Math.acos(sign * CAP_HEIGHT / R);
       x = ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
       // A crossing at the start (rounded to just below a full turn) counts.
       if (x > 2 * Math.PI - 1e-9) x = 0;
-      const z = Math.cos(x - α) * R, slope = -Math.sin(x - α) * R;
-      if (x < t && Math.sign(z) * slope < 0) t = x;
+      if (x < t) t = x;
     }
   }
-  const k = unit(cross(c, m));
-  const turn = v => { const kv = cross(k, v), kd = dot(k, v); return unit(v.map((x, i) => x * Math.cos(t) + kv[i] * Math.sin(t) + k[i] * kd * (1 - Math.cos(t)))); };
-  return {view: frameView({c: turn(c), u: turn(u)}), used: t / angle};
+  const k = unit(...cross(c, m));
+  return {view: frameView(rotateFrame(c, u, k, t)), used: t / angle};
 }
 // Turn the frame for a pointer movement of dx, dy pixels (right, down):
 // the globe follows the pointer, so the centre moves the other way.
 export function stepFrame({c, u}, dx, dy, radiansPerPixel) {
   const b = dx * radiansPerPixel, a = dy * radiansPerPixel;
   const r = cross(u, c); // screen right
-  const c1 = unit(c.map((v, i) => v * Math.cos(b) - r[i] * Math.sin(b)));
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+  const c1 = unit(c[0] * cb - r[0] * sb, c[1] * cb - r[1] * sb, c[2] * cb - r[2] * sb);
   return {
-    c: unit(c1.map((v, i) => v * Math.cos(a) + u[i] * Math.sin(a))),
-    u: unit(u.map((v, i) => v * Math.cos(a) - c1[i] * Math.sin(a))),
+    c: unit(c1[0] * ca + u[0] * sa, c1[1] * ca + u[1] * sa, c1[2] * ca + u[2] * sa),
+    u: unit(u[0] * ca - c1[0] * sa, u[1] * ca - c1[1] * sa, u[2] * ca - c1[2] * sa),
   };
 }
 export function frameView({c, u}) {
-  const {north, east} = axes(c);
-  return {center: fromVector(c), bearing: deg(Math.atan2(dot(u, east), dot(u, north)))};
+  const center = fromVector(c), {north, east} = axes(center);
+  return {center, bearing: deg(Math.atan2(dot(u, east), dot(u, north)))};
 }
 const clampLat = lat => Math.max(-POLE_LIMIT, Math.min(POLE_LIMIT, lat));
 // The zoom that shows the planet at the same size with the centre moved
@@ -229,9 +252,8 @@ export function zoomTowards({c, u}, at, zoomed) {
   const target = toVector(at), axis = cross(c, target), n = Math.hypot(...axis);
   const angle = Math.atan2(n,dot(c,target));
   if (n < 1e-12) return {c, u};
-  const k = axis.map(v => v / n), w = angle * (1 - 2 ** -zoomed);
-  const turn = v => { const kv = cross(k, v), kd = dot(k, v); return unit(v.map((x, i) => x * Math.cos(w) + kv[i] * Math.sin(w) + k[i] * kd * (1 - Math.cos(w)))); };
-  return {c: turn(c), u: turn(u)};
+  const k = [axis[0] / n, axis[1] / n, axis[2] / n];
+  return rotateFrame(c, u, k, angle * (1 - 2 ** -zoomed));
 }
 // Install on a MapLibre map. active(): whether the globe is showing;
 // ignore(point): true where a press belongs to something else (editable

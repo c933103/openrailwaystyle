@@ -137,6 +137,13 @@ test('independent polar acquisition is a pilot with its own workflow, not an aut
   assert.match(pages, /\.source == "polar-data" and \.commit == \$commit/);
 });
 
+test('a staged collector release holds only its marked Pages push and retains both deployment checks', async () => {
+  const pages = await readFile(new URL('site.yml', workflows), 'utf8');
+  const guard = pages.split('\n  deploy:\n    if: ')[1].split('\n')[0];
+  assert.equal(guard, "always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.validate.result == 'success' && needs.browser-checks.result == 'success' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[hold-pages]'))");
+  assert.equal(pages.split('[hold-pages]').length, 2);
+});
+
 test('the scheduler is the only schedule for these Overpass workflows, and starts each one by dispatch', async () => {
   const scheduler = await readFile(new URL('osm-updates.yml', workflows), 'utf8');
   assert.match(scheduler, /cron: '23 3-23\/6 \* \* \*'/);

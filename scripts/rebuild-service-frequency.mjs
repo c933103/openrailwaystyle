@@ -6,7 +6,8 @@ import {readFile,mkdir,writeFile,readdir,rm} from 'node:fs/promises';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {createTimetableMatcher,bindTimetableSections,summarizeBoundTimetableSections} from './timetable-frequency.mjs';
-import {buildTiles,geometrySummary,readTable} from './service-routes.mjs';
+import {buildTiles,geometrySummary} from './service-routes.mjs';
+import {readServiceTable} from './service-routes-files.mjs';
 import {loadTimetableServices} from './gtfs-service.mjs';
 import {writeFrequencyCredits} from './frequency-credits.mjs';
 import {serviceAcquisitionForBuild} from './service-status-manifest.mjs';
@@ -18,7 +19,7 @@ try{raw=await readFile(`${directory}/service-routes.ndjson.gz`);}catch(error){if
 const acquisition=await serviceAcquisitionForBuild(directory,raw);
 const fixture=process.argv.includes('--fixtures');
 const {registry,feeds}=await loadTimetableServices(fixture?new URL('../tests/fixtures/service-frequency/registry.json',import.meta.url):undefined);
-const table=readTable(gunzipSync(raw).toString());
+const table=await readServiceTable(raw);
 let applied={schema:1,records:[],sections:[],feeds:[],matching:{}};
 let global;
 if(!fixture){

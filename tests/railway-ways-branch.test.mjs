@@ -5,6 +5,7 @@ import {cp, mkdtemp, mkdir, readFile, rm, symlink, writeFile} from 'node:fs/prom
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
 import {gzipSync, gunzipSync} from 'node:zlib';
 import {readTable, writeTable, toFeatures} from '../scripts/branch-lines.mjs';
 import {branchTableFromStore} from '../scripts/railway-ways-branch.mjs';
@@ -53,7 +54,7 @@ test('a stored stage that would lose over a fifth of its lines keeps them', asyn
 });
 
 test('the builder, given the store, publishes from it without any Overpass request', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'branch-store-'));
+  const root = await mkdtemp(join(tmpdir(), 'branch store #'));
   t.after(() => rm(root, {recursive: true, force: true}));
   // A store with Japan complete.
   await mkdir(join(root, 'store', 'regions', 'japan'), {recursive: true});
@@ -67,11 +68,11 @@ test('the builder, given the store, publishes from it without any Overpass reque
   // A copy of the builders, so their output folder is inside this fixture.
   for (const dir of ['scripts', 'styles']) await cp(dir, join(root, 'app', dir), sourceCopyOptions);
   await symlink(resolve('node_modules'), join(root, 'app', 'node_modules'), 'dir');
-  const child = spawnSync(process.execPath, ['--import', join(root, 'no-fetch.mjs'), join(root, 'app', 'scripts', 'build-branch-lines.mjs')], {
+  const child = spawnSync(process.execPath, ['--import', pathToFileURL(join(root, 'no-fetch.mjs')).href, join(root, 'app', 'scripts', 'build-branch-lines.mjs')], {
     cwd: root, encoding: 'utf8', timeout: 60_000,
     env: {...process.env, PREVIOUS_DATA: join(root, 'previous'), RAILWAY_WAYS_STORE: join(root, 'store'), GITHUB_OUTPUT: join(root, 'output')}});
   assert.equal(child.status, 0, child.stderr);
-  const out = new URL(`file://${join(root, 'app', 'branch-data')}/`);
+  const out = pathToFileURL(join(root, 'app', 'branch-data') + '/');
   const table = readTable(gunzipSync(await readFile(new URL('branch-lines.ndjson.gz', out))).toString());
   assert.deepEqual([...table.keys()].sort(), [1, 3, 9]);
   const manifest = JSON.parse(await readFile(new URL('manifest.json', out), 'utf8'));

@@ -5,6 +5,34 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const bytes = n => new Uint8Array([n]).buffer;
 const ok = n => ({ok: true, status: 200, arrayBuffer: async () => bytes(n)});
 
+test('a shorter, later origin cooldown wakes first and a full slot defers the next deadline', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const calls = [];
+  let now = 0, release;
+  const pool = createRequestPool({concurrency:1, now:()=>now, retries:[], fetcher:async url => {
+    const {hostname,pathname} = new URL(url);
+    calls.push([hostname, pathname]);
+    if (pathname === '/pause') return {ok:false, status:503, headers:{get:()=>hostname==='a.test'?'5':'2'}};
+    if (hostname === 'b.test') return new Promise(resolve=>{release=resolve;});
+    return ok(5);
+  }});
+  const advance = async ms => { now+=ms; t.mock.timers.tick(ms); await tick(); };
+  try {
+    for (const host of ['a','b']) await assert.rejects(pool.get('https://'+host+'.test/pause'), {status:503});
+    const slow = pool.get('https://a.test/tile'), fast = pool.get('https://b.test/tile');
+    await advance(1999);
+    assert.equal(calls.length,2);
+    await advance(1);
+    assert.deepEqual(calls[2], ['b.test','/tile']);
+    await advance(3000);
+    assert.equal(calls.length,3,'the transport still owns its slot');
+    release(ok(2));
+    assert.deepEqual(await fast,bytes(2));
+    assert.deepEqual(await slow,bytes(5));
+    assert.deepEqual(calls.slice(2),[['b.test','/tile'],['a.test','/tile']]);
+  } finally { pool.dispose(); }
+});
+
 for (const header of ['120', 'Wed, 07 Oct 2026 00:02:00 GMT']) test(`Retry-After ${header} gates same-origin work even after the failed request exhausts its retries`, async t => {
   t.mock.timers.enable({apis: ['setTimeout']});
   let now = Date.parse('2026-10-07T00:00:00Z');

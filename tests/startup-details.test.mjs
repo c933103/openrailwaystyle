@@ -368,6 +368,88 @@ test('curated locations publish before an eligible provider name request settles
   assert.equal(h.point().properties.atlas_name,'Provider hub (en)');
  }finally{h.dom.window.close();}
 });
+test('curated station updates keep unchanged geometry and names on the worker',async()=>{
+ const h=await deferredHubHarness({tier:3});
+ try{
+  const {map}=h, source=map.getSource('stationMajor'), setData=source.setData, writes=[];
+  source.setData=data=>{writes.push(data);return setData(data);};
+  const move=async()=>{map.handlers.moveend();await tick();await tick();};
+  await move();
+  assert.equal(writes.length,0,'moving with the same unnamed location does not restart parsing');
+  h.pending[0].resolve(providerHubTile(h.hub,'en'));
+  for(let i=0;i<50&&!h.point().properties.atlas_name;i++)await tick();
+  assert.equal(h.point().properties.atlas_name,'Provider hub (en)');
+  assert.equal(writes.length,1,'only the resolved name changes the source');
+  await move();await move();
+  assert.equal(writes.length,1,'cached names are unchanged through both phases');
+  const select=h.window.document.getElementById('language');
+  select.value='fr';select.dispatchEvent(new h.window.Event('change'));
+  for(let i=0;i<50&&!h.pending.some(p=>p.language==='fr');i++)await tick();
+  assert.equal(h.point().properties.atlas_name,'','the previous language is not reused');
+  h.pending.find(p=>p.language==='fr').resolve(providerHubTile(h.hub,'fr'));
+  for(let i=0;i<50&&!h.point().properties.atlas_name;i++)await tick();
+  assert.equal(h.point().properties.atlas_name,'Provider hub (fr)');
+  assert.equal(writes.length,3);
+ }finally{h.dom.window.close();}
+});
+test('curated station updates repopulate replaced or failed sources',async()=>{
+ const h=await deferredHubHarness();
+ try{
+  const {map}=h, applied=[];
+  const move=async()=>{map.handlers.moveend();await tick();await tick();};
+  // A replacement WebGL source must implement the real MapLibre source-level
+  // asynchronous acknowledgement contract, not only its setData method.
+  const replacement=({throwFirst=false}={})=>{
+   const listeners=new Map();let busy=false,attempts=0;
+   const source={loaded:()=>!busy,on(name,fn){(listeners.get(name)??listeners.set(name,new Set()).get(name)).add(fn);},
+    off(name,fn){listeners.get(name)?.delete(fn);},
+    setData(data){assert.equal(busy,false);attempts++;if(throwFirst&&attempts===1)throw Error('synthetic synchronous rejection');
+      applied.push(data);busy=true;},
+    settle(ok){assert.equal(busy,true);busy=false;const name=ok?'data':'error';
+      for(const fn of listeners.get(name)??[])fn(ok?{dataType:'source',sourceDataType:'content'}:{dataType:'source',error:Error('synthetic worker rejection')});},
+    attempts:()=>attempts};
+   return map.sources.stationMajor=source;
+  };
+  const first=replacement();
+  await move();await move();
+  assert.equal(applied.length,1);
+  assert.equal(applied[0].features[0].id,h.hub.id);
+  first.settle(false);
+  await move();await move();
+  assert.equal(applied.length,2,'same payload is retried after source-level worker rejection');
+  first.settle(true);await move();await move();
+  assert.equal(applied.length,2,'confirmed payload is not sent again');
+  const second=replacement({throwFirst:true});
+  await move();await move();await move();
+  assert.equal(second.attempts(),2,'a synchronous failure leaves the replacement eligible for retry');
+  second.settle(true);await move();
+  assert.equal(second.attempts(),2);
+ }finally{h.dom.window.close();}
+});
+test('curated station reload retires only a superseded tile controller',async()=>{
+ const h=await deferredHubHarness();
+ try{
+  const {map}=h, next=new AbortController(), result=Promise.resolve(), tile={}, other={abortController:new AbortController()};
+  delete map.sources.stationMajor;const source=map.getSource('stationMajor');source.loadTile=function(current,replace){
+   assert.equal(this,source);
+   if(replace)current.abortController=next;
+   return result;
+  };
+  map.handlers.moveend();await tick();await tick();
+  const guarded=source.loadTile;
+  map.handlers.moveend();await tick();
+  assert.equal(source.loadTile,guarded,'one guard per source');
+  const prior=tile.abortController=new AbortController();
+  assert.equal(source.loadTile(other,false),result);
+  assert.equal(source.loadTile(tile,false),result);
+  assert.equal(prior.signal.aborted,false);
+  assert.equal(source.loadTile(tile,true),result);
+  assert.equal(prior.signal.aborted,true);
+  assert.equal(next.signal.aborted,false);
+  assert.equal(other.abortController.signal.aborted,false);
+ }finally{h.dom.window.close();}
+});
+
 test('opening a deferred curated dot loads its provider name and refreshes name-based departure matching',async()=>{
  const h=await deferredHubHarness();
  try{
