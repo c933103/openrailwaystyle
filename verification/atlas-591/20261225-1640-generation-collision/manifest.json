@@ -1,0 +1,118 @@
+{
+  "webgl-generation-rebind-initial-ready-geometry-stable-base-1.json": {
+    "bytes": 112144,
+    "sha256": "683b3297b31277839826a69655a41f624160b5b8a06de29ff655f2c55b2ad2cd"
+  },
+  "webgl-generation-rebind-initial-ready-geometry-stable-base-2.json": {
+    "bytes": 111761,
+    "sha256": "f167833cd2bf7c73ee390d05d474ea3bd990f5c4bfe62606cb8f5c56c8e13099"
+  },
+  "webgl-generation-rebind-initial-ready-geometry-stable-evict-1.json": {
+    "bytes": 112199,
+    "sha256": "4ec42099f70fbb4c25c26722ab9572219b886a9169f6582298d1e44938c97524"
+  },
+  "webgl-generation-rebind-initial-ready-geometry-stable-evict-2.json": {
+    "bytes": 111496,
+    "sha256": "32652f278d8c7a36aafbb3d8b189b4625939ec9d9fb540e702056005124631e0"
+  },
+  "webgl-generation-rebind-initial-ready-label-above-base.json": {
+    "bytes": 56861,
+    "sha256": "1968ee130b3c5128523fcb071c3bb721382a106128c788e57ef93e44bb69a195"
+  },
+  "webgl-generation-rebind-initial-ready-label-above-evict.json": {
+    "bytes": 56435,
+    "sha256": "3504228b5c368193bf692d7e82d39ed7ae82cb4f6095ffc164eb10eaa1ca122f"
+  },
+  "webgl-generation-rebind-initial-ready-label-detail.json": {
+    "bytes": 114440,
+    "sha256": "45e957f87a90ee0190f89da9f0dec7f6b61548d91bfc3b5117d8bf037c67872e"
+  },
+  "webgl-generation-rebind-initial-ready-label-stable-base-1.json": {
+    "bytes": 122715,
+    "sha256": "5ee3f6d9d92f5151627ccbd32e34ecf619c0adfbb823ee166725d535f3724582"
+  },
+  "webgl-generation-rebind-initial-ready-label-stable-base-2.json": {
+    "bytes": 114935,
+    "sha256": "715b46d25d859a7116c67ac0f07502c77fca1f8d545fc703a935881617a260de"
+  },
+  "webgl-generation-rebind-initial-ready-label-stable-evict-1.json": {
+    "bytes": 123035,
+    "sha256": "5c8355b22691c47f3e2a8cf00ec531306947df95337dacb93f7b5a3973a32ef1"
+  },
+  "webgl-generation-rebind-initial-ready-label-stable-evict-2.json": {
+    "bytes": 123036,
+    "sha256": "73dfeba2961cfc691619bf3fb29230b10b289f17c44649f678b5e026cb7b186e"
+  },
+  "webgl-generation-rebind-initial-ready-stable-base-1.json": {
+    "bytes": 110229,
+    "sha256": "5f9b05d81119611f82297cab30415d23315d0452e5a7c6e6768df2f8d5f62d00"
+  },
+  "webgl-generation-rebind-initial-ready-stable-base-2.json": {
+    "bytes": 110501,
+    "sha256": "837f8975fc4d38a3fe142e8b420246046d68b7fe591eaedf469a46278c4f28b3"
+  },
+  "webgl-generation-rebind-initial-ready-stable-evict-1.json": {
+    "bytes": 111151,
+    "sha256": "ef89cd403a7e1bbc76ed3cdea8a118b3322a408a6c28c493822b4a9747649943"
+  },
+  "webgl-generation-rebind-initial-ready-stable-evict-2.json": {
+    "bytes": 110037,
+    "sha256": "2dc359059701608c300e41a86d6b16fe19b666876e2708435f2154382899b3fb"
+  },
+  "webgl-motion-negative-rebind-initial-ready-label-base.json": {
+    "bytes": 112153,
+    "sha256": "016ecad84b4bd9e89eb33a4395d5c7976bb2fe1620fb15236c8d8108ea57421c"
+  },
+  "webgl-motion-negative-rebind-initial-ready-label-evict.json": {
+    "bytes": 110942,
+    "sha256": "f2449574e000447709f9d165b0963aadb6807c71517a9f09ca3aeb34f3e9c3b3"
+  },
+  "webgl-priority-negative-rebind-initial-ready-label-blocker-base.json": {
+    "bytes": 127167,
+    "sha256": "7a5bf503f704fae9fdb8e7257aafc7c23234e2ae124f03dffd828a5b8e6646ee"
+  },
+  "webgl-priority-negative-rebind-initial-ready-label-blocker-evict.json": {
+    "bytes": 149194,
+    "sha256": "c583359174da32204dfea8b84aa04946aa7d1a46053c4ef7e36ebb6d73f6f320"
+  },
+  "README.md": {
+    "bytes": 5149,
+    "sha256": "237cafbf16ba05ec80cb58af603c78950480f38db6b4bcc5426323863208a629"
+  },
+  "summary.json": {
+    "bytes": 57811,
+    "sha256": "d443ef77a4d2b25c0ff4c32e714a8487ef17b400b21e6b0dfb7063f9bf43537b"
+  },
+  "summarize.py": {
+    "bytes": 1606,
+    "sha256": "6311c38198210dad671671efde25b0ff814f235dcabbbd81a805fab999946fd0"
+  },
+  "placement-lib.mjs": {
+    "bytes": 19786,
+    "sha256": "87e57a0558c71bb58103944cb329e38f5f4f8c2e72d186c13373719c8c2dbf0d"
+  },
+  "placement-lib-prefix.mjs": {
+    "bytes": 17107,
+    "sha256": "f9cb6566a64c5e7e5ea15fa9e15cc27c9b421a9de686a8f59b965d226cd870f4"
+  },
+  "webgl-generation.mjs": {
+    "bytes": 15079,
+    "sha256": "1d87753f4a59000a81f1940694ae94e51f6cf026dbf365288abe79318c53ee75"
+  },
+  "webgl-priority-negative.mjs": {
+    "bytes": 15233,
+    "sha256": "b635f01616680a1167494d793f3fb2513ca2efc51e7cc81481264b57d965d506"
+  },
+  "webgl-motion-negative.mjs": {
+    "bytes": 15283,
+    "sha256": "056d77da71dfe0c0c87b897c3fe7ed3eea2fd4613ab665a5ba5fec26916cae9c"
+  },
+  "tokyo-curated.json": {
+    "bytes": 753,
+    "sha256": "d99342381eee1133a1af51106aef5150a2143457e7e9dc92c802bd339bb7c5b9"
+  },
+  "tokyo-facility-result.json": {
+    "bytes": 3852,
+    "sha256": "d254096eb064db16b6eaee2c644f640a93c1836d4460b59756d5ecd1ebd75e48"
+  }
+}
