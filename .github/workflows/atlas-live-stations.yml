@@ -10,14 +10,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:
-      EXPECTED: '0fc88ef849c46883247835ec281985be8462d15d'
-      VERSION: '20261225-reference-worker-gzip'
-      GENERATION: '146'
-      ASSETS: '["app.mjs","bathymetry.mjs","cjk-font.mjs","data-check.html","data-check.mjs","departures-ui.mjs","elevation.mjs","energy-network.mjs","feature-inspector.mjs","imagery.mjs","layer-semantics.mjs","legend-ui.mjs","mainline-reference.mjs","map-model.mjs","platform-length.mjs","power-facilities.mjs","rare-han.mjs","reference-decode-pool.mjs","reference-decode-worker.mjs","soviet-topo.mjs","station-search-reader.mjs","station-world.mjs","status-ui.mjs","sw.js","terrain-3d.mjs","tile-bundles.mjs","world-font.mjs","vendor/tile-labels.js","vendor/reference-gzip.js","station-fallback.mjs","webgl-station-tiers.mjs"]'
+      EXPECTED: 'c2dbb09acfe7baf35687a886a4fc9e48948cf68a'
+      VERSION: '20261225-curated-station-ack'
+      GENERATION: '147'
+      ASSETS: '["app.mjs","bathymetry.mjs","cjk-font.mjs","data-check.html","data-check.mjs","departures-ui.mjs","elevation.mjs","energy-network.mjs","feature-inspector.mjs","imagery.mjs","layer-semantics.mjs","legend-ui.mjs","mainline-reference.mjs","map-model.mjs","platform-length.mjs","power-facilities.mjs","rare-han.mjs","reference-decode-pool.mjs","reference-decode-worker.mjs","soviet-topo.mjs","station-fallback.mjs","station-search-reader.mjs","station-world.mjs","status-ui.mjs","sw.js","terrain-3d.mjs","tile-bundles.mjs","world-font.mjs","vendor/tile-labels.js","vendor/reference-gzip.js","webgl-station-tiers.mjs"]'
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 0fc88ef849c46883247835ec281985be8462d15d
+          ref: c2dbb09acfe7baf35687a886a4fc9e48948cf68a
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
