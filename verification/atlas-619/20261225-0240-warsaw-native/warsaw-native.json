@@ -1,0 +1,1039 @@
+{
+  "caseSeconds": 15.233000040054321,
+  "samePID": 6235,
+  "zombieSamples": [
+    {
+      "pid": 6235,
+      "epoch": 1798163589.2965267,
+      "secondsIntoIdle": 3.6075267791748047,
+      "state": "Z"
+    }
+  ],
+  "before": {
+    "pid": 6235,
+    "epoch": 1798163526.2959135,
+    "warMs": -415,
+    "rssKiB": 769060,
+    "anonKiB": 565708,
+    "cpuTicks": 3018,
+    "allocatorKiB": {},
+    "case": [
+      "MAINLINE_CASE_START",
+      "Poland\u2013Warsaw",
+      "mercator",
+      0
+    ]
+  },
+  "after": {
+    "pid": 6235,
+    "epoch": 1798163542.2908528,
+    "warMs": 15580,
+    "rssKiB": 841668,
+    "anonKiB": 638316,
+    "cpuTicks": 3185,
+    "allocatorKiB": {},
+    "case": [
+      "MAINLINE_CASE_START",
+      "Poland\u2013Warsaw",
+      "mercator",
+      5
+    ]
+  },
+  "peak": {
+    "pid": 6235,
+    "epoch": 1798163586.3012884,
+    "warMs": 59590,
+    "rssKiB": 11283476,
+    "anonKiB": 11077268,
+    "cpuTicks": 7991,
+    "allocatorKiB": {},
+    "case": [
+      "DIAGNOSTIC_IDLE_PLATEAU_BEGIN",
+      null,
+      null,
+      null
+    ]
+  },
+  "last": {
+    "pid": 6235,
+    "epoch": 1798163588.2978072,
+    "warMs": 61587,
+    "rssKiB": 11281368,
+    "anonKiB": 11075160,
+    "cpuTicks": 7999,
+    "allocatorKiB": {},
+    "case": [
+      "DIAGNOSTIC_IDLE_PLATEAU_BEGIN",
+      null,
+      null,
+      null
+    ]
+  },
+  "largestMapping": {
+    "pid": 6235,
+    "epoch": 1798163580.5890691,
+    "warMs": 53878,
+    "rssKiB": 9228620,
+    "anonKiB": 9024628,
+    "cpuTicks": 7280,
+    "allocatorKiB": {
+      "webkit-fastmalloc": 8594992
+    },
+    "case": [
+      "MAINLINE_CASE_START",
+      "France\u2013Paris",
+      "globe",
+      6
+    ]
+  },
+  "idle": {
+    "durationSeconds": 30.021000146865845,
+    "minRssKiB": 11281368,
+    "maxRssKiB": 11283476,
+    "samples": 3
+  },
+  "timeline": [
+    {
+      "pid": 6235,
+      "epoch": 1798163527.2884402,
+      "warMs": 577,
+      "rssKiB": 797888,
+      "anonKiB": 594536,
+      "cpuTicks": 3112,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163528.2888718,
+      "warMs": 1578,
+      "rssKiB": 797848,
+      "anonKiB": 594496,
+      "cpuTicks": 3114,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163529.289391,
+      "warMs": 2578,
+      "rssKiB": 794644,
+      "anonKiB": 591292,
+      "cpuTicks": 3115,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163530.2894027,
+      "warMs": 3578,
+      "rssKiB": 794644,
+      "anonKiB": 591292,
+      "cpuTicks": 3116,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163531.289057,
+      "warMs": 4578,
+      "rssKiB": 794644,
+      "anonKiB": 591292,
+      "cpuTicks": 3118,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163532.361929,
+      "warMs": 5651,
+      "rssKiB": 779268,
+      "anonKiB": 575916,
+      "cpuTicks": 3120,
+      "allocatorKiB": {
+        "webkit-fastmalloc": 317776
+      },
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163533.289322,
+      "warMs": 6578,
+      "rssKiB": 779160,
+      "anonKiB": 575808,
+      "cpuTicks": 3122,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163534.2891817,
+      "warMs": 7578,
+      "rssKiB": 779160,
+      "anonKiB": 575808,
+      "cpuTicks": 3123,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163535.289138,
+      "warMs": 8578,
+      "rssKiB": 779160,
+      "anonKiB": 575808,
+      "cpuTicks": 3124,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163536.289171,
+      "warMs": 9578,
+      "rssKiB": 779060,
+      "anonKiB": 575708,
+      "cpuTicks": 3125,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163537.2890463,
+      "warMs": 10578,
+      "rssKiB": 774056,
+      "anonKiB": 570704,
+      "cpuTicks": 3127,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163538.2893755,
+      "warMs": 11578,
+      "rssKiB": 774080,
+      "anonKiB": 570728,
+      "cpuTicks": 3128,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163539.2893946,
+      "warMs": 12578,
+      "rssKiB": 774084,
+      "anonKiB": 570732,
+      "cpuTicks": 3129,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163540.289973,
+      "warMs": 13579,
+      "rssKiB": 774084,
+      "anonKiB": 570732,
+      "cpuTicks": 3130,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163541.2898083,
+      "warMs": 14579,
+      "rssKiB": 774088,
+      "anonKiB": 570736,
+      "cpuTicks": 3130,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163542.2908528,
+      "warMs": 15580,
+      "rssKiB": 841668,
+      "anonKiB": 638316,
+      "cpuTicks": 3185,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Poland\u2013Warsaw",
+        "mercator",
+        5
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163543.2923417,
+      "warMs": 16581,
+      "rssKiB": 984960,
+      "anonKiB": 781608,
+      "cpuTicks": 3294,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Alpine crossing",
+        "mercator",
+        3
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163544.3778396,
+      "warMs": 17667,
+      "rssKiB": 1855728,
+      "anonKiB": 1652376,
+      "cpuTicks": 3456,
+      "allocatorKiB": {
+        "webkit-fastmalloc": 1350104
+      },
+      "case": [
+        "MAINLINE_CASE_START",
+        "Alpine crossing",
+        "mercator",
+        5
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163545.2907612,
+      "warMs": 18580,
+      "rssKiB": 2182576,
+      "anonKiB": 1979160,
+      "cpuTicks": 3565,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Africa\u2013Cape Town",
+        "mercator",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163546.2921307,
+      "warMs": 19581,
+      "rssKiB": 2236284,
+      "anonKiB": 2032868,
+      "cpuTicks": 3629,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Africa\u2013Cape Town",
+        "mercator",
+        5
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163547.2947574,
+      "warMs": 20584,
+      "rssKiB": 2414856,
+      "anonKiB": 2211440,
+      "cpuTicks": 3708,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Oceania\u2013Sydney",
+        "mercator",
+        3
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163548.2972865,
+      "warMs": 21586,
+      "rssKiB": 2428444,
+      "anonKiB": 2225028,
+      "cpuTicks": 3768,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Oceania\u2013Sydney",
+        "mercator",
+        6
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163549.2916825,
+      "warMs": 22581,
+      "rssKiB": 2607772,
+      "anonKiB": 2404356,
+      "cpuTicks": 3849,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "South America\u2013S\u00e3o Paulo",
+        "mercator",
+        3
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163550.2927172,
+      "warMs": 23582,
+      "rssKiB": 2650524,
+      "anonKiB": 2447108,
+      "cpuTicks": 3918,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "South America\u2013S\u00e3o Paulo",
+        "mercator",
+        6
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163551.2924998,
+      "warMs": 24581,
+      "rssKiB": 2826192,
+      "anonKiB": 2622776,
+      "cpuTicks": 4010,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Sparse Australia\u2013Kalgoorlie",
+        "mercator",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163552.294289,
+      "warMs": 25583,
+      "rssKiB": 2871776,
+      "anonKiB": 2667976,
+      "cpuTicks": 4083,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "China\u2013Beijing",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163553.2931488,
+      "warMs": 26582,
+      "rssKiB": 2967560,
+      "anonKiB": 2763760,
+      "cpuTicks": 4198,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "China\u2013Beijing",
+        "globe",
+        3
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163554.425208,
+      "warMs": 27714,
+      "rssKiB": 3155012,
+      "anonKiB": 2951212,
+      "cpuTicks": 4302,
+      "allocatorKiB": {
+        "webkit-fastmalloc": 2631580
+      },
+      "case": [
+        "MAINLINE_CASE_START",
+        "China\u2013Beijing",
+        "globe",
+        6
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163555.2932386,
+      "warMs": 28582,
+      "rssKiB": 3221864,
+      "anonKiB": 3018064,
+      "cpuTicks": 4393,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "China\u2013Wuhan",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163556.2931974,
+      "warMs": 29582,
+      "rssKiB": 3384972,
+      "anonKiB": 3181172,
+      "cpuTicks": 4488,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "China\u2013Wuhan",
+        "globe",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163557.2933047,
+      "warMs": 30582,
+      "rssKiB": 3596428,
+      "anonKiB": 3392628,
+      "cpuTicks": 4605,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Japan\u2013Tokyo",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163558.2935932,
+      "warMs": 31583,
+      "rssKiB": 3689744,
+      "anonKiB": 3485944,
+      "cpuTicks": 4701,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Japan\u2013Tokyo",
+        "globe",
+        3
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163559.3124373,
+      "warMs": 32601,
+      "rssKiB": 3810272,
+      "anonKiB": 3606280,
+      "cpuTicks": 4834,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Japan\u2013Tokyo",
+        "globe",
+        6
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163560.2932103,
+      "warMs": 33582,
+      "rssKiB": 3927020,
+      "anonKiB": 3723028,
+      "cpuTicks": 4933,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "South Korea\u2013Seoul",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163561.2937376,
+      "warMs": 34583,
+      "rssKiB": 4094064,
+      "anonKiB": 3890072,
+      "cpuTicks": 5051,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "South Korea\u2013Seoul",
+        "globe",
+        5
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163562.2935166,
+      "warMs": 35583,
+      "rssKiB": 4178768,
+      "anonKiB": 3974776,
+      "cpuTicks": 5138,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Taiwan\u2013Taipei",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163563.2929459,
+      "warMs": 36582,
+      "rssKiB": 4293560,
+      "anonKiB": 4089568,
+      "cpuTicks": 5239,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Taiwan\u2013Taipei",
+        "globe",
+        3
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163564.2938976,
+      "warMs": 37583,
+      "rssKiB": 4424404,
+      "anonKiB": 4220412,
+      "cpuTicks": 5331,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Taiwan\u2013Taipei",
+        "globe",
+        6
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163565.295197,
+      "warMs": 38584,
+      "rssKiB": 4461400,
+      "anonKiB": 4257408,
+      "cpuTicks": 5421,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "India\u2013Mumbai",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163566.293886,
+      "warMs": 39583,
+      "rssKiB": 4833316,
+      "anonKiB": 4629324,
+      "cpuTicks": 5552,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "India\u2013Mumbai",
+        "globe",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163567.2945876,
+      "warMs": 40584,
+      "rssKiB": 4948788,
+      "anonKiB": 4744796,
+      "cpuTicks": 5644,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Russia\u2013Moscow",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163568.3000047,
+      "warMs": 41589,
+      "rssKiB": 5214384,
+      "anonKiB": 5010392,
+      "cpuTicks": 5763,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Russia\u2013Moscow",
+        "globe",
+        3
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163569.4570546,
+      "warMs": 42746,
+      "rssKiB": 5495424,
+      "anonKiB": 5291432,
+      "cpuTicks": 5889,
+      "allocatorKiB": {
+        "webkit-fastmalloc": 4947820
+      },
+      "case": [
+        "MAINLINE_CASE_START",
+        "Russia\u2013Moscow",
+        "globe",
+        6
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163570.2966957,
+      "warMs": 43586,
+      "rssKiB": 5572736,
+      "anonKiB": 5368744,
+      "cpuTicks": 5982,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "United States\u2013Chicago",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163571.294794,
+      "warMs": 44584,
+      "rssKiB": 5814044,
+      "anonKiB": 5610052,
+      "cpuTicks": 6109,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "United States\u2013Chicago",
+        "globe",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163572.2959113,
+      "warMs": 45585,
+      "rssKiB": 6042556,
+      "anonKiB": 5838564,
+      "cpuTicks": 6220,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Canada\u2013Toronto",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163573.4686944,
+      "warMs": 46758,
+      "rssKiB": 6194604,
+      "anonKiB": 5990612,
+      "cpuTicks": 6328,
+      "allocatorKiB": {
+        "webkit-fastmalloc": 5645572
+      },
+      "case": [
+        "MAINLINE_CASE_START",
+        "Canada\u2013Toronto",
+        "globe",
+        3
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163574.2968154,
+      "warMs": 47586,
+      "rssKiB": 6415604,
+      "anonKiB": 6211612,
+      "cpuTicks": 6427,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Canada\u2013Toronto",
+        "globe",
+        5
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163575.2986479,
+      "warMs": 48588,
+      "rssKiB": 6519188,
+      "anonKiB": 6315196,
+      "cpuTicks": 6525,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "United Kingdom\u2013London",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163576.299168,
+      "warMs": 49588,
+      "rssKiB": 6896588,
+      "anonKiB": 6692596,
+      "cpuTicks": 6659,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "United Kingdom\u2013London",
+        "globe",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163577.3070085,
+      "warMs": 50596,
+      "rssKiB": 7717132,
+      "anonKiB": 7513140,
+      "cpuTicks": 6845,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "United Kingdom\u2013London",
+        "globe",
+        6
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163578.2966375,
+      "warMs": 51586,
+      "rssKiB": 7994588,
+      "anonKiB": 7790596,
+      "cpuTicks": 6963,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "France\u2013Paris",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163579.3015025,
+      "warMs": 52591,
+      "rssKiB": 8400692,
+      "anonKiB": 8196700,
+      "cpuTicks": 7098,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "France\u2013Paris",
+        "globe",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163580.5890691,
+      "warMs": 53878,
+      "rssKiB": 9228620,
+      "anonKiB": 9024628,
+      "cpuTicks": 7280,
+      "allocatorKiB": {
+        "webkit-fastmalloc": 8594992
+      },
+      "case": [
+        "MAINLINE_CASE_START",
+        "France\u2013Paris",
+        "globe",
+        6
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163581.2977366,
+      "warMs": 54587,
+      "rssKiB": 9597636,
+      "anonKiB": 9393644,
+      "cpuTicks": 7400,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Spain\u2013Madrid",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163582.2969952,
+      "warMs": 55586,
+      "rssKiB": 9869708,
+      "anonKiB": 9665716,
+      "cpuTicks": 7522,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Spain\u2013Madrid",
+        "globe",
+        3
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163583.2981026,
+      "warMs": 56587,
+      "rssKiB": 10545312,
+      "anonKiB": 10341320,
+      "cpuTicks": 7682,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Spain\u2013Madrid",
+        "globe",
+        6
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163584.298841,
+      "warMs": 57588,
+      "rssKiB": 10670700,
+      "anonKiB": 10466708,
+      "cpuTicks": 7789,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Germany\u2013Berlin",
+        "globe",
+        -0.1
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163585.2993474,
+      "warMs": 58588,
+      "rssKiB": 11179344,
+      "anonKiB": 10975352,
+      "cpuTicks": 7937,
+      "allocatorKiB": {},
+      "case": [
+        "MAINLINE_CASE_START",
+        "Germany\u2013Berlin",
+        "globe",
+        4
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163586.3012884,
+      "warMs": 59590,
+      "rssKiB": 11283476,
+      "anonKiB": 11077268,
+      "cpuTicks": 7991,
+      "allocatorKiB": {},
+      "case": [
+        "DIAGNOSTIC_IDLE_PLATEAU_BEGIN",
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163587.2974536,
+      "warMs": 60586,
+      "rssKiB": 11281368,
+      "anonKiB": 11075160,
+      "cpuTicks": 7995,
+      "allocatorKiB": {},
+      "case": [
+        "DIAGNOSTIC_IDLE_PLATEAU_BEGIN",
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "pid": 6235,
+      "epoch": 1798163588.2978072,
+      "warMs": 61587,
+      "rssKiB": 11281368,
+      "anonKiB": 11075160,
+      "cpuTicks": 7999,
+      "allocatorKiB": {},
+      "case": [
+        "DIAGNOSTIC_IDLE_PLATEAU_BEGIN",
+        null,
+        null,
+        null
+      ]
+    }
+  ]
+}
