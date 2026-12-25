@@ -1,0 +1,265 @@
+{
+  "healthy": {
+    "cases": 228,
+    "gapFreeCases": 162,
+    "gapFreeOverlap50ms": 10,
+    "gapFreeZeroOverlap": 81,
+    "gapFreeDecodeMedian": 0.5,
+    "gapFreeReadyMedian": 318.0,
+    "uniqueEvents": 3487,
+    "missingSequences": 74,
+    "unknownDecodeEnds": 0,
+    "unclosedDecodeJobs": 0,
+    "decodeJobs": 363,
+    "decodeErrors": 0,
+    "ready": {
+      "median": 323.0,
+      "p95": 847,
+      "max": 959
+    },
+    "decodeOverlap": {
+      "median": 2.0,
+      "p95": 50,
+      "max": 122
+    },
+    "overlap50ms": 12,
+    "zeroOverlap": 106,
+    "worst": [
+      {
+        "name": "India\u2013Mumbai",
+        "projection": "globe",
+        "zoom": 3,
+        "readyMs": 459,
+        "decodeOverlapMs": 122,
+        "errorOverlapMs": 0,
+        "latencyMs": 537,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      },
+      {
+        "name": "United States\u2013Chicago",
+        "projection": "globe",
+        "zoom": 3,
+        "readyMs": 365,
+        "decodeOverlapMs": 87,
+        "errorOverlapMs": 0,
+        "latencyMs": 402,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      },
+      {
+        "name": "France\u2013Paris",
+        "projection": "globe",
+        "zoom": 4,
+        "readyMs": 440,
+        "decodeOverlapMs": 80,
+        "errorOverlapMs": 0,
+        "latencyMs": 540,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      },
+      {
+        "name": "France\u2013Paris",
+        "projection": "mercator",
+        "zoom": 5,
+        "readyMs": 432,
+        "decodeOverlapMs": 67,
+        "errorOverlapMs": 0,
+        "latencyMs": 509,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      },
+      {
+        "name": "France\u2013Paris",
+        "projection": "globe",
+        "zoom": 6,
+        "readyMs": 377,
+        "decodeOverlapMs": 60,
+        "errorOverlapMs": 0,
+        "latencyMs": 445,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      },
+      {
+        "name": "Spain\u2013Madrid",
+        "projection": "mercator",
+        "zoom": 4,
+        "readyMs": 470,
+        "decodeOverlapMs": 57,
+        "errorOverlapMs": 0,
+        "latencyMs": 528,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      },
+      {
+        "name": "United Kingdom\u2013London",
+        "projection": "mercator",
+        "zoom": 4,
+        "readyMs": 483,
+        "decodeOverlapMs": 54,
+        "errorOverlapMs": 0,
+        "latencyMs": 544,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": true
+      },
+      {
+        "name": "France\u2013Paris",
+        "projection": "mercator",
+        "zoom": 3,
+        "readyMs": 385,
+        "decodeOverlapMs": 53,
+        "errorOverlapMs": 0,
+        "latencyMs": 450,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      }
+    ],
+    "incomplete": []
+  },
+  "failed": {
+    "cases": 210,
+    "gapFreeCases": 145,
+    "gapFreeOverlap50ms": 7,
+    "gapFreeZeroOverlap": 77,
+    "gapFreeDecodeMedian": 0,
+    "gapFreeReadyMedian": 317,
+    "uniqueEvents": 3175,
+    "missingSequences": 88,
+    "unknownDecodeEnds": 0,
+    "unclosedDecodeJobs": 0,
+    "decodeJobs": 321,
+    "decodeErrors": 1,
+    "ready": {
+      "median": 331.0,
+      "p95": 793,
+      "max": 15201
+    },
+    "decodeOverlap": {
+      "median": 2.0,
+      "p95": 66,
+      "max": 15002
+    },
+    "overlap50ms": 16,
+    "zeroOverlap": 99,
+    "worst": [
+      {
+        "name": "France\u2013Paris",
+        "projection": "mercator",
+        "zoom": 6,
+        "readyMs": 15201,
+        "decodeOverlapMs": 15002,
+        "errorOverlapMs": 15002,
+        "latencyMs": 15277,
+        "ids": 13,
+        "expected": 16,
+        "gapIntersects": true
+      },
+      {
+        "name": "Italy\u2013Milan",
+        "projection": "mercator",
+        "zoom": 6,
+        "readyMs": 597,
+        "decodeOverlapMs": 125,
+        "errorOverlapMs": 0,
+        "latencyMs": 709,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": true
+      },
+      {
+        "name": "Italy\u2013Milan",
+        "projection": "mercator",
+        "zoom": 3,
+        "readyMs": 407,
+        "decodeOverlapMs": 87,
+        "errorOverlapMs": 0,
+        "latencyMs": 534,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      },
+      {
+        "name": "United Kingdom\u2013London",
+        "projection": "globe",
+        "zoom": 5,
+        "readyMs": 518,
+        "decodeOverlapMs": 79,
+        "errorOverlapMs": 0,
+        "latencyMs": 777,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": true
+      },
+      {
+        "name": "Poland\u2013Warsaw",
+        "projection": "mercator",
+        "zoom": 3,
+        "readyMs": 455,
+        "decodeOverlapMs": 77,
+        "errorOverlapMs": 0,
+        "latencyMs": 535,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": true
+      },
+      {
+        "name": "France\u2013Paris",
+        "projection": "mercator",
+        "zoom": 4,
+        "readyMs": 514,
+        "decodeOverlapMs": 76,
+        "errorOverlapMs": 0,
+        "latencyMs": 609,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      },
+      {
+        "name": "Poland\u2013Warsaw",
+        "projection": "mercator",
+        "zoom": 4,
+        "readyMs": 651,
+        "decodeOverlapMs": 76,
+        "errorOverlapMs": 0,
+        "latencyMs": 835,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": true
+      },
+      {
+        "name": "United Kingdom\u2013London",
+        "projection": "mercator",
+        "zoom": 4,
+        "readyMs": 554,
+        "decodeOverlapMs": 75,
+        "errorOverlapMs": 0,
+        "latencyMs": 651,
+        "ids": 16,
+        "expected": 16,
+        "gapIntersects": false
+      }
+    ],
+    "incomplete": [
+      {
+        "name": "France\u2013Paris",
+        "projection": "mercator",
+        "zoom": 6,
+        "readyMs": 15201,
+        "decodeOverlapMs": 15002,
+        "errorOverlapMs": 15002,
+        "latencyMs": 15277,
+        "ids": 13,
+        "expected": 16,
+        "gapIntersects": true
+      }
+    ]
+  }
+}
