@@ -46,8 +46,10 @@ jobs:
           assert.equal(response.status,200);
           let total=0; const chunks=[];
           for await(const chunk of response.body){total+=chunk.length;assert.ok(total<=32*1024*1024,'Index over 32 MiB');chunks.push(chunk);}
-          const index=JSON.parse(Buffer.concat(chunks)), matches=[...indexRegions(index).values()].filter(r=>r.pbf==='https://download.geofabrik.de/asia/mongolia-latest.osm.pbf');
-          assert.equal(matches.length,1);
+          const index=JSON.parse(Buffer.concat(chunks)), matches=[...indexRegions(index).values()].filter(r=>r.id.split('/').at(-1)==='mongolia'&&r.pbf);
+          const matchingFeatures=index.features.filter(f=>/mongolia/i.test(String(f.properties?.id)+' '+String(f.properties?.name))).map(f=>({id:f.properties.id,name:f.properties.name,pbf:f.properties.urls?.pbf}));
+          await writeFile(join(summary,'index-selection.json'),JSON.stringify({indexSha256:sha(Buffer.concat(chunks)),sourceDate,matchingFeatures},null,2));
+          assert.equal(matches.length,1,'Official index does not select a unique Mongolia region');
           const region=matches[0], url=datedUrl(region.pbf,sourceDate), bytes=await headSize(url);
           assert.ok(bytes>0&&bytes<=512*1024*1024,'Region over the pilot bound');
           await mkdir(out,{recursive:true});
