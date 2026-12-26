@@ -2,11 +2,11 @@
 // snapshot. Incomplete or missing acquisition never changes live station layers.
 // Built by station-overview.mjs from the selected OSM source and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
-import {createBundleReader} from './tile-bundles.mjs?v=20261225-curated-station-ack';
-import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261225-curated-station-ack';
-import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261225-curated-station-ack';
-export {nextStationGrowth} from './map-model.mjs?v=20261225-curated-station-ack';
+import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261226-density-certificate';
+import {createBundleReader} from './tile-bundles.mjs?v=20261226-density-certificate';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261226-density-certificate';
+import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261226-density-certificate';
+export {nextStationGrowth} from './map-model.mjs?v=20261226-density-certificate';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';
@@ -37,11 +37,91 @@ export function createStationViewPaint() {
       'circle-stroke-width-transition':{duration:0,delay:0}};
   };
 }
+// The shared floor has an exact certificate: two distinct, currently painted
+// station identities within 10 CSS pixels. A local query alone cannot
+// establish this: a farther copy may become the globally selected identity.
+// Reuse a bounded certificate only while the loaded tile feature indices and
+// active source-layer inventory are unchanged, and all potential positions
+// still lie inside this view and cannot select a wider pair.
+const densityWitness=new WeakMap(),failedCertificate=new WeakMap();
+function corePair(points,width,height){
+  const seen=new Map(),bad=new Set(),grid=new Map();
+  for(const p of points){
+    if(!/^(node|way|relation)\/[1-9]\d*$/.test(p.id))continue;
+    const a=seen.get(p.id);
+    if(a&&(a.x!==p.x||a.y!==p.y))bad.add(p.id);
+    else if(!a)seen.set(p.id,p);
+  }
+  for(const p of seen.values()){
+    if(bad.has(p.id)||p.x<0||p.y<0||p.x>width||p.y>height)continue;
+    const gx=Math.floor(p.x/10),gy=Math.floor(p.y/10);
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      for(const q of grid.get((gx+dx)+'/'+(gy+dy))??[])
+        if(p.id!==q.id&&Math.hypot(p.x-q.x,p.y-q.y)<=10&&viewportStationGrowth([p,q],width,height)===1)return [p,q].map(({id,coordinates})=>({id,coordinates}));
+    }
+    const key=gx+'/'+gy;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(p);
+  }
+  return null;
+}
+function certificateInventory(map, present, tilesBySource, zoom, width, height) {
+  if(map.getProjection?.()?.type!=='mercator'||(map.getPitch?.()??NaN)!==0
+     ||512*2**zoom<=2*(Math.max(width,height)+2*GROWTH_HALO))return null;
+  const inventory=[], plans=[], seen=new Set(), wraps=new Set();
+  for(const l of present){
+    const source=map.getSource(l.source),tiles=tilesBySource.get(l.source);
+    const name=l.sourceLayer??l['source-layer']??'';
+    const key=l.source+'\0'+name;
+    if(seen.has(key))continue;
+    seen.add(key);inventory.push(l.source,name,source);
+    for(const tile of tiles){
+      // Pinned native renderer's feature index is replaced on a tile reload
+      // even when the tile object survives. Missing raw data cannot certify.
+      const index=tile.latestFeatureIndex,wrap=tile.tileID?.wrap;
+      if(!index?.rawTileData||typeof tile.querySourceFeatures!=='function'||!Number.isInteger(wrap))return null;
+      wraps.add(wrap);
+      inventory.push(tile,index,index.rawTileData,wrap);
+      plans.push({tile,source:l.source,name});
+    }
+  }
+  if(wraps.size!==1)return null;
+  return {inventory,plans};
+}
+function certifyPair(pair, snapshot) {
+  if(!snapshot)return null;
+  const positions=Object.fromEntries(pair.map(x=>[x.id,[]]));
+  try{
+    for(const {tile,source,name} of snapshot.plans){
+      const features=[];
+      tile.querySourceFeatures(features,{sourceLayer:name});
+      for(const feature of features){
+        const id=stationGrowthIdentity({properties:feature.properties,id:feature.id,source,sourceLayer:name},0,0);
+        if(!Object.hasOwn(positions,id))continue;
+        if(feature.geometry?.type!=='Point')return null;
+        const c=feature.geometry.coordinates;
+        if(!positions[id].some(p=>p[0]===c[0]&&p[1]===c[1]))positions[id].push(c);
+        if(positions[id].length>32)return null;
+      }
+    }
+  }catch{return null;}
+  if(pair.some(p=>!positions[p.id].length || !positions[p.id].some(c=>c[0]===p.coordinates[0]&&c[1]===p.coordinates[1])))return null;
+  return {pair,positions,inventory:snapshot.inventory};
+}
+function sameInventory(a,b){return !!a&&!!b&&a.length===b.length&&a.every((v,i)=>v===b[i]);}
+function certificateStillDense(cert, map, sx, sy, rect) {
+  const points=Object.entries(cert.positions).map(([id,positions])=>positions.map(coordinates=>{
+    const p=map.project(coordinates);return {id,x:p.x*sx,y:p.y*sy,coordinates};
+  }));
+  if(points.some(g=>g.some(p=>p.x<0||p.y<0||p.x>rect.width||p.y>rect.height)))return false;
+  // The global deduplicator can select ANY occurrence of an identity. Every
+  // possible cross-pair must satisfy the exact shared model floor.
+  return points[0].every(a=>points[1].every(b=>viewportStationGrowth([a,b],rect.width,rect.height)===1));
+}
 export function measureWebglStationGrowth(map, layers, zoom) {
   const present=Array.from(layers).filter(l=>l.type==='circle'&&STATION_GROWTH_LAYERS.has(l.id)
     && map.getLayoutProperty(l.id,'visibility')!=='none'
     && (l.minzoom??-Infinity)<=zoom&&zoom<(l.maxzoom??Infinity));
   if(!present.length)return 1;
+  const tilesBySource=new Map();
   for(const source of new Set(present.map(l=>l.source))){
     if(!map.isSourceLoaded(source))return 1;
     // MapLibre's public loaded flag means there are no outstanding requests;
@@ -50,21 +130,50 @@ export function measureWebglStationGrowth(map, layers, zoom) {
     const inventory=activeWebglSourceTiles(map,source);
     if(!inventory?.length||inventory.some(tile=>!tile
       ||!tile.holdingForSymbolFade?.()&&(tile.aborted||tile.state!=='loaded')))return 1;
+    tilesBySource.set(source,inventory);
   }
   const canvas=map.getCanvas(), rect=canvas.getBoundingClientRect();
   if(!rect.width||!rect.height||!canvas.clientWidth||!canvas.clientHeight)return 1;
   const sx=rect.width/canvas.clientWidth,sy=rect.height/canvas.clientHeight;
   const haloX=GROWTH_HALO/sx,haloY=GROWTH_HALO/sy;
   const bounds=[[-haloX,-haloY],[canvas.clientWidth+haloX,canvas.clientHeight+haloY]];
-  const hits=map.queryRenderedFeatures(bounds,{layers:present.map(l=>l.id)});
-  if(hits.length>4096)return 1;
-  const points=[];
-  for(const hit of hits){
-    if(hit.geometry?.type!=='Point')continue;
-    const center=map.project(hit.geometry.coordinates),x=center.x*sx,y=center.y*sy;
-    points.push({id:stationGrowthIdentity(hit,x,y),x,y});
+  const layerIDs=present.map(l=>l.id);
+  const rows=hits=>hits.flatMap(hit=>{
+    if(hit.geometry?.type!=='Point')return [];
+    const coordinates=hit.geometry.coordinates,center=map.project(coordinates),x=center.x*sx,y=center.y*sy;
+    return [{id:stationGrowthIdentity(hit,x,y),x,y,coordinates}];
+  });
+  const snapshot=certificateInventory(map,present,tilesBySource,zoom,rect.width,rect.height);
+  const witness=densityWitness.get(map);
+  if(witness&&snapshot&&sameInventory(snapshot.inventory,witness.inventory)
+     &&certificateStillDense(witness,map,sx,sy,rect)){
+    const projected=witness.pair.map(p=>map.project(p.coordinates));
+    const [p,q]=projected;
+    const local=[[Math.min(p.x,q.x)-2/sx,Math.min(p.y,q.y)-2/sy],
+                 [Math.max(p.x,q.x)+2/sx,Math.max(p.y,q.y)+2/sy]];
+    const verified=rows(map.queryRenderedFeatures(local,{layers:layerIDs}))
+      .filter(p=>witness.pair.some(w=>w.id===p.id));
+    // Local confirmation prevents a hidden/collision-suppressed source from
+    // qualifying a marker which no longer actually paints.
+    const pair=corePair(verified,rect.width,rect.height);
+    if(pair&&pair.every(p=>witness.positions[p.id].some(c=>c[0]===p.coordinates[0]&&c[1]===p.coordinates[1])))return 1;
   }
-  return viewportStationGrowth(points,rect.width,rect.height);
+  densityWitness.delete(map);
+  const hits=map.queryRenderedFeatures(bounds,{layers:layerIDs});
+  if(hits.length>4096)return 1;
+  const points=rows(hits),growth=viewportStationGrowth(points,rect.width,rect.height);
+  if(growth===1&&snapshot){
+    const pair=corePair(points,rect.width,rect.height);
+    if(pair){
+      const key=pair.map(p=>p.id).sort().join('|'),failed=failedCertificate.get(map);
+      if(!failed||failed.key!==key||!sameInventory(failed.inventory,snapshot.inventory)){
+        const cert=certifyPair(pair,snapshot);
+        if(cert){densityWitness.set(map,cert);failedCertificate.delete(map);}
+        else failedCertificate.set(map,{key,inventory:snapshot.inventory});
+      }
+    }
+  }
+  return growth;
 }
 const ATTRIBUTION = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>';
 const TILE_KEY = /^(3|4|5|6|7)\/(\d{1,3})\/(\d{1,3})$/;
