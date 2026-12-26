@@ -1,5 +1,5 @@
-import {readAssetBytes as bytes} from './asset-request.mjs?v=20261225-curated-station-ack';
-import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261225-curated-station-ack';
+import {readAssetBytes as bytes} from './asset-request.mjs?v=20261226-density-certificate';
+import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261226-density-certificate';
 
 const MANIFEST_MAX = 4096, DIRECTORY_MAX = 192 * 1024, RAW_MAX = 768 * 1024, ROW_MAX = 4096;
 const HEX = /^[0-9a-f]{64}$/;

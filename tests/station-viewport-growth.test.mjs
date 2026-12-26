@@ -76,9 +76,11 @@ test('animate one scalar on presentation time, bounded and reversible',()=>{
  const frames=Array.from({length:26},()=>x=nextStationGrowth(x,GROWTH_MAX,16));
  assert.equal(frames.at(-1),GROWTH_MAX);
  assert.ok(frames.every((v,i)=>v>=1&&v<=GROWTH_MAX&&(!i||v>=frames[i-1])));
+ // The current density target is a ceiling, so a lower target must not be
+ // exceeded even during reversal or after a suspended animation.
  const first=nextStationGrowth(GROWTH_MAX,1,10000);
- assert.ok(first>1&&first<GROWTH_MAX);
- assert.equal(nextStationGrowth(first,1,-1),first);
+ assert.equal(first,1);
+ assert.equal(nextStationGrowth(first,1,-1),1);
  for(let i=0;i<26;i++)x=nextStationGrowth(x,1,16);
  assert.equal(x,1);
 });
