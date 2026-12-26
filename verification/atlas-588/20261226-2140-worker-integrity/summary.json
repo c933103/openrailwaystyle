@@ -1,0 +1,1168 @@
+[
+  {
+    "build": "base",
+    "scope": "root",
+    "renderer": "canvas",
+    "arm": "control",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        339,
+        506,
+        339
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        true
+      ]
+    ],
+    "dependencyFetches": [
+      [
+        "vendor/reference-gzip.js",
+        true
+      ]
+    ]
+  },
+  {
+    "build": "base",
+    "scope": "root",
+    "renderer": "canvas",
+    "arm": "dependency",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        369,
+        506,
+        369
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        true
+      ]
+    ],
+    "dependencyFetches": [
+      [
+        "vendor/reference-gzip.js",
+        false
+      ]
+    ]
+  },
+  {
+    "build": "base",
+    "scope": "root",
+    "renderer": "canvas",
+    "arm": "worker",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        369,
+        506,
+        369
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        false
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "base",
+    "scope": "root",
+    "renderer": "webgl",
+    "arm": "control",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        353,
+        563,
+        353
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -10.012129557908125
+            ],
+            [
+              39.990234375,
+              -10.012129557908125
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        true
+      ]
+    ],
+    "dependencyFetches": [
+      [
+        "vendor/reference-gzip.js",
+        true
+      ]
+    ]
+  },
+  {
+    "build": "base",
+    "scope": "root",
+    "renderer": "webgl",
+    "arm": "dependency",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        414,
+        563,
+        414
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -29.993002284551068
+            ],
+            [
+              39.990234375,
+              -29.993002284551068
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        true
+      ]
+    ],
+    "dependencyFetches": [
+      [
+        "vendor/reference-gzip.js",
+        false
+      ]
+    ]
+  },
+  {
+    "build": "base",
+    "scope": "root",
+    "renderer": "webgl",
+    "arm": "worker",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        414,
+        563,
+        414
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -29.993002284551068
+            ],
+            [
+              39.990234375,
+              -29.993002284551068
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        false
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "base",
+    "scope": "sub",
+    "renderer": "canvas",
+    "arm": "control",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        339,
+        506,
+        339
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        true
+      ]
+    ],
+    "dependencyFetches": [
+      [
+        "vendor/reference-gzip.js",
+        true
+      ]
+    ]
+  },
+  {
+    "build": "base",
+    "scope": "sub",
+    "renderer": "canvas",
+    "arm": "dependency",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        369,
+        506,
+        369
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        true
+      ]
+    ],
+    "dependencyFetches": [
+      [
+        "vendor/reference-gzip.js",
+        false
+      ]
+    ]
+  },
+  {
+    "build": "base",
+    "scope": "sub",
+    "renderer": "canvas",
+    "arm": "worker",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        369,
+        506,
+        369
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        false
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "base",
+    "scope": "sub",
+    "renderer": "webgl",
+    "arm": "control",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        353,
+        563,
+        353
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -10.012129557908125
+            ],
+            [
+              39.990234375,
+              -10.012129557908125
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        true
+      ]
+    ],
+    "dependencyFetches": [
+      [
+        "vendor/reference-gzip.js",
+        true
+      ]
+    ]
+  },
+  {
+    "build": "base",
+    "scope": "sub",
+    "renderer": "webgl",
+    "arm": "dependency",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        414,
+        563,
+        414
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -29.993002284551068
+            ],
+            [
+              39.990234375,
+              -29.993002284551068
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        true
+      ]
+    ],
+    "dependencyFetches": [
+      [
+        "vendor/reference-gzip.js",
+        false
+      ]
+    ]
+  },
+  {
+    "build": "base",
+    "scope": "sub",
+    "renderer": "webgl",
+    "arm": "worker",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        414,
+        563,
+        414
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -29.993002284551068
+            ],
+            [
+              39.990234375,
+              -29.993002284551068
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "reference-decode-worker.mjs",
+        false
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "root",
+    "renderer": "canvas",
+    "arm": "control",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        339,
+        506,
+        339
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "root",
+    "renderer": "canvas",
+    "arm": "dependency",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        339,
+        506,
+        339
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "root",
+    "renderer": "canvas",
+    "arm": "worker-recovery",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ],
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": [],
+    "recovery": {
+      "status": "2D map: some visible tile data could not load.",
+      "controller": false
+    },
+    "recoveryPixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        339,
+        506,
+        339
+      ]
+    }
+  },
+  {
+    "build": "candidate",
+    "scope": "root",
+    "renderer": "canvas",
+    "arm": "worker",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "root",
+    "renderer": "webgl",
+    "arm": "control",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        353,
+        563,
+        353
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -10.012129557908125
+            ],
+            [
+              39.990234375,
+              -10.012129557908125
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "root",
+    "renderer": "webgl",
+    "arm": "dependency",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        353,
+        563,
+        353
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -10.012129557908125
+            ],
+            [
+              39.990234375,
+              -10.012129557908125
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "root",
+    "renderer": "webgl",
+    "arm": "worker-recovery",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": []
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ]
+    ],
+    "dependencyFetches": [],
+    "recovery": {
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "controller": false,
+      "features": []
+    },
+    "recoveryPixels": {
+      "count": 0,
+      "bbox": null
+    }
+  },
+  {
+    "build": "candidate",
+    "scope": "root",
+    "renderer": "webgl",
+    "arm": "worker",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": []
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "sub",
+    "renderer": "canvas",
+    "arm": "control",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        339,
+        506,
+        339
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "sub",
+    "renderer": "canvas",
+    "arm": "dependency",
+    "pixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        339,
+        506,
+        339
+      ]
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "sub",
+    "renderer": "canvas",
+    "arm": "worker-recovery",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ],
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": [],
+    "recovery": {
+      "status": "2D map: some visible tile data could not load.",
+      "controller": false
+    },
+    "recoveryPixels": {
+      "count": 43,
+      "bbox": [
+        464,
+        339,
+        506,
+        339
+      ]
+    }
+  },
+  {
+    "build": "candidate",
+    "scope": "sub",
+    "renderer": "canvas",
+    "arm": "worker",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "canvas",
+      "controller": false,
+      "status": "2D map: some visible tile data could not load."
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "sub",
+    "renderer": "webgl",
+    "arm": "control",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        353,
+        563,
+        353
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -10.012129557908125
+            ],
+            [
+              39.990234375,
+              -10.012129557908125
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "sub",
+    "renderer": "webgl",
+    "arm": "dependency",
+    "pixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        353,
+        563,
+        353
+      ]
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -10.012129557908125
+            ],
+            [
+              39.990234375,
+              -10.012129557908125
+            ]
+          ]
+        }
+      ]
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "sub",
+    "renderer": "webgl",
+    "arm": "worker-recovery",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": []
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ]
+    ],
+    "dependencyFetches": [],
+    "recovery": {
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "controller": false,
+      "features": []
+    },
+    "recoveryPixels": {
+      "count": 0,
+      "bbox": null
+    }
+  },
+  {
+    "build": "candidate",
+    "scope": "sub",
+    "renderer": "webgl",
+    "arm": "worker",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": []
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ]
+    ],
+    "dependencyFetches": []
+  },
+  {
+    "build": "candidate",
+    "scope": "sub",
+    "renderer": "webgl",
+    "arm": "worker-reload",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": []
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ],
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "recovery": {
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "controller": false,
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -10.012129557908125
+            ],
+            [
+              39.990234375,
+              -10.012129557908125
+            ]
+          ]
+        }
+      ]
+    },
+    "recoveryPixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        353,
+        563,
+        353
+      ]
+    }
+  },
+  {
+    "build": "candidate",
+    "scope": "root",
+    "renderer": "webgl",
+    "arm": "worker-reload",
+    "pixels": {
+      "count": 0,
+      "bbox": null
+    },
+    "result": {
+      "renderer": "webgl",
+      "controller": false,
+      "ready": "true",
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "zoom": 1,
+      "center": {
+        "lng": 0,
+        "lat": 0
+      },
+      "features": []
+    },
+    "workerFetches": [
+      [
+        "vendor/reference-decode-worker.js",
+        false
+      ],
+      [
+        "vendor/reference-decode-worker.js",
+        true
+      ]
+    ],
+    "recovery": {
+      "status": "OpenRailwayMap railway data unavailable. Retrying failed tiles. Independent map references remain where available; detail may be missing.",
+      "controller": false,
+      "features": [
+        {
+          "id": "way-1",
+          "coordinates": [
+            [
+              10.01953125,
+              -10.012129557908125
+            ],
+            [
+              39.990234375,
+              -10.012129557908125
+            ]
+          ]
+        }
+      ]
+    },
+    "recoveryPixels": {
+      "count": 86,
+      "bbox": [
+        478,
+        353,
+        563,
+        353
+      ]
+    }
+  }
+]

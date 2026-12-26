@@ -1,0 +1,107 @@
+--- a/styles/reference-decode-pool.mjs
++++ b/styles/reference-decode-pool.mjs
+@@ -1,7 +1,38 @@
++// Bound pages may start before their service worker controls them. Fetch
++// the self-contained worker once with the exact generation integrity, then
++// execute those same bytes, not a second unverified network request.
++import {readAssetBytes} from './asset-request.mjs?v=20261225-curated-station-ack';
++export function createBoundReferenceWorker(signal,doc=globalThis.document){
++ const raw=new URL('./reference-decode-worker.mjs?v=20261225-curated-station-ack',import.meta.url);
++ const marker=doc?.getElementById('atlas-shell-manifest');
++ if(!marker)return new Worker(raw,{type:'module'});
++ return (async()=>{
++  const manifest=JSON.parse(marker.textContent),version=raw.searchParams.get('v');
++  const digest=manifest.files?.['vendor/reference-decode-worker.js'];
++  if(manifest.version!==version||!(/^[a-f0-9]{64}$/).test(digest??''))throw Error('Missing bound reference worker integrity');
++  const url=new URL('./vendor/reference-decode-worker.js?v='+version,import.meta.url);
++  const integrity='sha256-'+btoa(digest.match(/../g).map(x=>String.fromCharCode(parseInt(x,16))).join(''));
++  signal?.throwIfAborted();
++  const response=await fetch(url,{signal,integrity,redirect:'error'});
++  if(!response.ok)throw Error('Unable to read bound reference worker');
++  const bytes=await readAssetBytes(response.body,1024*1024);
++  signal?.throwIfAborted();
++  const objectURL=URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
++  const revoke=()=>URL.revokeObjectURL(objectURL);
++  try{
++   const worker=new Worker(objectURL,{type:'module'});
++   worker.addEventListener('message',revoke,{once:true});
++   worker.addEventListener('error',revoke,{once:true});
++   const terminate=worker.terminate.bind(worker);
++   worker.terminate=()=>{revoke();terminate();};
++   return worker;
++  }catch(error){revoke();throw error;}
++ })();
++}
+ // One lazy reusable decoder pool per reference reader. Admission is bounded
+ // first by the reader (compressed buffers), then here (decode workers).
+ // A failed or timed-out worker cannot publish a late result or occupy a slot.
+-export function createReferenceDecodePool({size=2,maxQueued=6,createWorker=()=>new Worker(new URL('./reference-decode-worker.mjs?v=20261225-curated-station-ack',import.meta.url),{type:'module'})}={}){
++export function createReferenceDecodePool({size=2,maxQueued=6,createWorker=createBoundReferenceWorker}={}){
+  if(!Number.isSafeInteger(size)||size<1||size>4||!Number.isSafeInteger(maxQueued)||maxQueued<0||maxQueued>16)throw Error('Invalid reference decoder bounds');
+  const slots=Array.from({length:size},()=>({worker:null,job:null})),queue=[];let serial=0;
+  function discard(slot){if(slot.worker){slot.worker.terminate();slot.worker=null;}}
+@@ -17,20 +48,28 @@
+    if(slot.job||!queue.length)continue;
+    const job=queue.shift();if(job.signal?.aborted){finish(null,job,job.signal.reason);continue;}
+    slot.job=job;job.slot=slot;
++   const attach=worker=>{
++    if(slot.job!==job||job.finished){worker.terminate();return;}
++    slot.worker=worker;
++    try{
++     const failed=error=>{if(slot.worker===worker&&slot.job===job)finish(slot,job,error);};
++     worker.onmessage=({data})=>{
++      if(slot.worker!==worker||slot.job!==job)return;
++      if(data?.id!==job.id)return;
++      if(data.ok===true&&data.value instanceof ArrayBuffer&&data.value.byteLength>0&&data.value.byteLength<=job.maxBytes)
++       finish(slot,job,null,data.value);
++      else failed(new Error(typeof data?.message==='string'?data.message:'Malformed reference decoder result'));
++     };
++     worker.onerror=()=>failed(new Error('Reference decoder worker failed'));
++     worker.onmessageerror=()=>failed(new Error('Reference decoder message failed'));
++     const bytes=job.bytes.slice(0);
++     worker.postMessage({id:job.id,bytes,maxBytes:job.maxBytes},[bytes]);
++    }catch(error){finish(slot,job,error);}
++   };
+    try{
+-    const worker=slot.worker??=createWorker();
+-    const failed=error=>{if(slot.worker===worker&&slot.job===job)finish(slot,job,error);};
+-    worker.onmessage=({data})=>{
+-     if(slot.worker!==worker||slot.job!==job)return;
+-     if(data?.id!==job.id)return; // stale message cannot complete a newer job
+-     if(data.ok===true&&data.value instanceof ArrayBuffer&&data.value.byteLength>0&&data.value.byteLength<=job.maxBytes)
+-      finish(slot,job,null,data.value);
+-     else failed(new Error(typeof data?.message==='string'?data.message:'Malformed reference decoder result'));
+-    };
+-    worker.onerror=()=>failed(new Error('Reference decoder worker failed'));
+-    worker.onmessageerror=()=>failed(new Error('Reference decoder message failed'));
+-    const bytes=job.bytes.slice(0); // preserve original verified compressed buffer
+-    worker.postMessage({id:job.id,bytes,maxBytes:job.maxBytes},[bytes]);
++    const worker=slot.worker??createWorker(job.signal);
++    if(worker?.then)worker.then(attach,error=>{if(slot.job===job&&!job.finished)finish(slot,job,error);});
++    else attach(worker);
+    }catch(error){finish(slot,job,error);}
+   }
+  }
+--- a/scripts/build-browser.mjs
++++ b/scripts/build-browser.mjs
+@@ -39,6 +39,9 @@
+ await build({entryPoints:['scripts/reference-gzip.mjs'],outfile:'styles/vendor/reference-gzip.js',
+   bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,legalComments:'eof'});
+ await copyFile('node_modules/fflate/LICENSE','styles/vendor/fflate-0.8.3-LICENSE.txt');
++// Bound pages run the exact verified, self-contained worker bytes. Retain the original worker/dependency paths for previous and unbound shells.
++await build({entryPoints:['styles/reference-decode-worker.mjs'],outfile:'styles/vendor/reference-decode-worker.js',
++  bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,legalComments:'eof'});
+ for (const library of BROWSER_LIBRARIES) {
+   const root = `node_modules/${library.package}`;
+   const installed = JSON.parse(await readFile(`${root}/package.json`, 'utf8'));
+--- a/styles/sw.js
++++ b/styles/sw.js
+@@ -300,7 +300,7 @@
+ const SHELL = /\/(app\.css|[\w-]+\.mjs|vendor\/[\w.-]+\.(?:js|css)|world\.style\.json|major-stations\.geojson|manifest\.webmanifest|atlas-icon[\w-]*\.(?:png|svg))$/;
+ // Saved at installation, so an app installed on the first visit (before this
+ // worker controlled the page) also opens offline.
+-const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'webgl-station-tiers.mjs', 'asset-request.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'reference-decode-pool.mjs', 'reference-decode.mjs', 'reference-decode-worker.mjs', 'vendor/reference-gzip.js', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'font-slices.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'mongolian-forms.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
++const PRECACHE = ['./', ...LIBRARIES, 'app.css', 'vendor/flat-controls.css', 'app.mjs', 'webgl-station-tiers.mjs', 'asset-request.mjs', 'google-maps.mjs', 'vendor/google-maps-loader.js', 'shared-tile-protocols.mjs', 'status-ui.mjs', 'legend-ui.mjs', 'feature-inspector.mjs', 'bathymetry.mjs', 'soviet-topo.mjs', 'soviet-coverage.mjs', 'viewport-settle.mjs', 'mode-tile-cache.mjs', 'terrain-3d.mjs', 'imagery.mjs', 'imagery-regions.mjs', 'map-model.mjs', 'owner-color.mjs', 'layer-semantics.mjs', 'map-controls.mjs', 'rail-provider-recovery.mjs', 'track-coverage-recovery.mjs', 'mainline-reference.mjs', 'reference-decode-pool.mjs', 'reference-decode.mjs', 'reference-decode-worker.mjs', 'vendor/reference-gzip.js', 'vendor/reference-decode-worker.js', 'station-world.mjs', 'station-fallback.mjs', 'station-search-reader.mjs', 'station-search-keys.mjs', 'railway-visibility.mjs', 'platform-length.mjs', 'context.mjs', 'cjk-font.mjs', 'rare-han.mjs', 'world-font.mjs', 'font-slices.mjs', 'mongolian-text.mjs', 'mongolian-line-labels.mjs', 'mongolian-shaping.mjs', 'mongolian-forms.mjs', 'crossing-tags.mjs', 'power-facilities.mjs', 'energy-network.mjs', 'energy-network-schema.mjs', 'data-ages.mjs', 'draw.mjs', 'elevation.mjs', 'terrain-requests.mjs', 'dem-repair.mjs', 'globe-drag.mjs', 'keyboard-pan.mjs', 'watch-map.mjs', 'tile-bundles.mjs', 'service-frequency.mjs', 'service-status.mjs', 'departures.mjs', 'departures-ui.mjs', 'polar.mjs', 'track-count.mjs', 'track-tiles.mjs', 'han-region.mjs', 'han-region-data.mjs', 'loading-gauge-list.mjs', 'axle-load.mjs', 'vendor/tile-labels.js', 'vendor/track-worker.js', 'vendor/polar-layer.js', 'vendor/flat-browser.js', 'vendor/maplibre-contour.js', 'vendor/dem-worker.js', 'vendor/depth-worker.js', 'vendor/terrain-3d-worker.js', 'world.style.json', 'major-stations.geojson', 'manifest.webmanifest', 'atlas-icon.svg', 'atlas-icon-192.png', 'atlas-icon-512.png', 'atlas-icon-maskable-512.png', 'atlas-icon-touch-180.png'];
+ 
+ // Only the staged entry can open without WebGL. The released entry and
+ // older pages still require the complete WebGL shell.
