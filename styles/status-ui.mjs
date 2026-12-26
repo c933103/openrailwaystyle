@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261225-curated-station-ack';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261225-curated-station-ack';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261226-density-certificate';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261226-density-certificate';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261225-curated-station-ack';
+import {layerVisibility} from './layer-semantics.mjs?v=20261226-density-certificate';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

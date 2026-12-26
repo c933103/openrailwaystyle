@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261225-curated-station-ack';
+import {createFontSlices} from './font-slices.mjs?v=20261226-density-certificate';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

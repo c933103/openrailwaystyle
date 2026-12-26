@@ -1,8 +1,8 @@
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261225-curated-station-ack';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261225-curated-station-ack';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261226-density-certificate';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261226-density-certificate';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261225-curated-station-ack';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261225-curated-station-ack';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261226-density-certificate';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261226-density-certificate';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -606,7 +606,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261225-curated-station-ack';
+export {ownerColor} from './owner-color.mjs?v=20261226-density-certificate';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
@@ -716,11 +716,14 @@ export function viewportStationGrowth(points,width,height,{complete=true}={}) {
   return core?1+(GROWTH_MAX-1)*(1-crowded):1;
 }
 
-// Curves are applied to the viewport's scalar, never independently per dot.
-// Clamp clock gaps (e.g. suspension) to keep tile-readiness transitions tame.
+// The buffered density target is the maximum allowed factor, not an
+// animation destination that may be exceeded. Shrink with the spatial halo;
+// a sudden tighter bound (e.g. a newly visible tile or incomplete coverage)
+// must constrain the entire viewport immediately. Ease only upward so
+// gaining room does not jump. The scalar is shared by every eligible dot.
 export function nextStationGrowth(value,target,elapsed) {
   if(!Number.isFinite(value)||!Number.isFinite(target))return 1;
-  if(Math.abs(value-target)<.005)return target;
+  if(value>=target||Math.abs(value-target)<.005)return target;
   return value+(target-value)*(1-Math.exp(-Math.max(0,Math.min(50,elapsed))/55));
 }
 
