@@ -188,37 +188,52 @@ async function putRequiredShell(cache, key, response, deadline = Infinity) {
   catch (error) {
     if (error?.name !== 'QuotaExceededError') throw error;
     fontReclaims++;
-    try { return await mutateFontCache(async () => {
-      // Cache Storage enumeration is in insertion order. Keep indexes and
-      // prioritize slice reclamation over whole-script fonts. Delete only
-      // recognized optional font URLs from our namespace.
-      const fonts = await caches.open(FONT_CACHE);
-      const keys = (await fonts.keys()).filter(r => fontEvictionPriority(r) < 2)
-        .sort((a,b) => fontEvictionPriority(a) - fontEvictionPriority(b));
-      if (!keys.length || Date.now() >= deadline) throw error;
-      let lastError = error;
-      // The initial failed write may have raced with a browser eviction.
-      try { return await put(); } catch (again) {
-        if (again?.name !== 'QuotaExceededError') throw again;
-        lastError = again;
-      }
-      for (let i=0; i<keys.length && Date.now()<deadline;) {
-        // Retry after reclaiming at most eight same-priority entries; never
-        // remove an index just to complete a batch of slices.
-        const priority = fontEvictionPriority(keys[i]);
-        let deleted=0;
-        while (i<keys.length && fontEvictionPriority(keys[i])===priority && deleted<8 && Date.now()<deadline) {
-          await fonts.delete(keys[i++]);
-          deleted++;
+    try {
+      // Wait outside the mutation queue. A navigation that falls back must not
+      // leave an eviction queued behind an optional write that may never end.
+      let pending;
+      do {
+        pending = fontMutation;
+        try {
+          if (deadline === Infinity) await pending;
+          else await readShellBefore(deadline, () => pending);
+        } catch {
+          throw error;
         }
-        if (Date.now() >= deadline) break;
+      } while (pending !== fontMutation);
+      if (Date.now() >= deadline) throw error;
+      return await mutateFontCache(async () => {
+        // Cache Storage enumeration is in insertion order. Keep indexes and
+        // prioritize slice reclamation over whole-script fonts. Delete only
+        // recognized optional font URLs from our namespace.
+        const fonts = await caches.open(FONT_CACHE);
+        const keys = (await fonts.keys()).filter(r => fontEvictionPriority(r) < 2)
+          .sort((a,b) => fontEvictionPriority(a) - fontEvictionPriority(b));
+        if (!keys.length || Date.now() >= deadline) throw error;
+        let lastError = error;
+        // The initial failed write may have raced with a browser eviction.
         try { return await put(); } catch (again) {
           if (again?.name !== 'QuotaExceededError') throw again;
           lastError = again;
         }
-      }
-      throw lastError;
-    }); } finally { fontReclaims--; }
+        for (let i=0; i<keys.length && Date.now()<deadline;) {
+          // Retry after reclaiming at most eight same-priority entries; never
+          // remove an index just to complete a batch of slices.
+          const priority = fontEvictionPriority(keys[i]);
+          let deleted=0;
+          while (i<keys.length && fontEvictionPriority(keys[i])===priority && deleted<8 && Date.now()<deadline) {
+            await fonts.delete(keys[i++]);
+            deleted++;
+          }
+          if (Date.now() >= deadline) break;
+          try { return await put(); } catch (again) {
+            if (again?.name !== 'QuotaExceededError') throw again;
+            lastError = again;
+          }
+        }
+        throw lastError;
+      });
+    } finally { fontReclaims--; }
   }
 }
 
