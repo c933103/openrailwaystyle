@@ -206,7 +206,9 @@ async function putRequiredShell(cache, key, response, deadline = Infinity) {
         await beforeDeadline(() => pending);
       } while (pending !== fontMutation);
       if (Date.now() >= deadline) throw error;
-      return await mutateFontCache(async () => {
+      let rejectEviction;
+      const evictionFailed = new Promise((_, reject) => { rejectEviction = reject; });
+      const reclaim = mutateFontCache(async () => {
         // Cache Storage enumeration is in insertion order. Keep indexes and
         // prioritize slice reclamation over whole-script fonts. Delete only
         // recognized optional font URLs from our namespace.
@@ -228,7 +230,16 @@ async function putRequiredShell(cache, key, response, deadline = Infinity) {
           const priority = fontEvictionPriority(keys[i]);
           let deleted=0;
           while (i<keys.length && fontEvictionPriority(keys[i])===priority && deleted<8 && Date.now()<deadline) {
-            await fonts.delete(keys[i++]);
+            const eviction = fonts.delete(keys[i++]);
+            try {
+              await beforeDeadline(() => eviction);
+            } catch (evictionError) {
+              // Return the fallback now, but keep the mutation lane occupied
+              // until the native deletion settles. Never resume this batch.
+              rejectEviction(evictionError);
+              await eviction.catch(() => {});
+              throw evictionError;
+            }
             deleted++;
           }
           if (Date.now() >= deadline) break;
@@ -239,6 +250,7 @@ async function putRequiredShell(cache, key, response, deadline = Infinity) {
         }
         throw lastError;
       });
+      return await Promise.race([reclaim, evictionFailed]);
     } finally { fontReclaims--; }
   }
 }
