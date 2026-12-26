@@ -187,6 +187,15 @@ async function putRequiredShell(cache, key, response, deadline = Infinity) {
   try { return await put(); }
   catch (error) {
     if (error?.name !== 'QuotaExceededError') throw error;
+    const timedOut = new Error('Shell quota read timed out');
+    const beforeDeadline = async read => {
+      try {
+        return await (deadline === Infinity ? read() : readShellBefore(deadline, read, undefined, timedOut));
+      } catch (readError) {
+        if (readError === timedOut) throw error;
+        throw readError;
+      }
+    };
     fontReclaims++;
     try {
       // Wait outside the mutation queue. A navigation that falls back must not
@@ -194,20 +203,17 @@ async function putRequiredShell(cache, key, response, deadline = Infinity) {
       let pending;
       do {
         pending = fontMutation;
-        try {
-          if (deadline === Infinity) await pending;
-          else await readShellBefore(deadline, () => pending);
-        } catch {
-          throw error;
-        }
+        await beforeDeadline(() => pending);
       } while (pending !== fontMutation);
       if (Date.now() >= deadline) throw error;
       return await mutateFontCache(async () => {
         // Cache Storage enumeration is in insertion order. Keep indexes and
         // prioritize slice reclamation over whole-script fonts. Delete only
         // recognized optional font URLs from our namespace.
-        const fonts = await caches.open(FONT_CACHE);
-        const keys = (await fonts.keys()).filter(r => fontEvictionPriority(r) < 2)
+        // Race each read separately. A late open must not start enumeration,
+        // and a late enumeration must not start eviction.
+        const fonts = await beforeDeadline(() => caches.open(FONT_CACHE));
+        const keys = (await beforeDeadline(() => fonts.keys())).filter(r => fontEvictionPriority(r) < 2)
           .sort((a,b) => fontEvictionPriority(a) - fontEvictionPriority(b));
         if (!keys.length || Date.now() >= deadline) throw error;
         let lastError = error;
@@ -340,15 +346,15 @@ const versioned = (key, version) => `${key}?v=${encodeURIComponent(version)}`;
 // page and its required files share one budget. A first install or optional
 // background warmup can take longer without delaying a saved page.
 const NAVIGATION_MS = 20_000, BACKGROUND_MS = 60_000;
-async function readShellBefore(deadline, read, parent) {
+async function readShellBefore(deadline, read, parent, timeoutError = new Error('Shell read timed out')) {
   const remaining = deadline - Date.now();
-  if (remaining <= 0) throw new Error('Shell read timed out');
+  if (remaining <= 0) throw timeoutError;
   if (parent?.aborted) throw parent.reason || new Error('Navigation cancelled');
   const controller = new AbortController();
   let timer, cancel;
   try {
     const stopped = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('Shell read timed out')), remaining);
+      timer = setTimeout(() => reject(timeoutError), remaining);
       cancel = () => reject(parent.reason || new Error('Navigation cancelled'));
       parent?.addEventListener('abort', cancel, {once:true});
     });
