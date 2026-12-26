@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../styles/sw.js',import.meta.url),'utf8');
 function setup(scope='https://atlas.invalid/maps/', {limit=8, fail, now=0}={}) {
   const shell=new Map(), fonts=new Map(), foreign=new Map(), attempts=[], victims=[];
+  let reads;
   const key=x=>typeof x==='string'?x:x.url;
   const validFont=i=>new URL('fonts/rare-han-v1/'+(512+i).toString(16)+'.woff2',scope).href;
   for(let i=0;i<12;i++)fonts.set(validFont(i),new Response('slice'+i));
@@ -13,14 +14,17 @@ function setup(scope='https://atlas.invalid/maps/', {limit=8, fail, now=0}={}) {
   const outside='https://atlas.invalid/outside/fonts/rare-han-v1/200.woff2';
   fonts.set(index,new Response('index'));fonts.set(major,new Response('full'));fonts.set(outside,new Response('other'));
   foreign.set('https://atlas.invalid/other',new Response('foreign'));
-  const get=rows=>({match:async k=>rows.get(key(k))?.clone(),keys:async()=>[...rows.keys()].map(url=>new Request(url)),delete:async k=>{victims.push(key(k));return rows.delete(key(k))},put:async(k,r)=>{
+  const get=rows=>({match:async k=>rows.get(key(k))?.clone(),keys:async()=>{if(rows===fonts&&reads?.step==='keys')await reads.pending;return [...rows.keys()].map(url=>new Request(url));},delete:async k=>{victims.push(key(k));return rows.delete(key(k))},put:async(k,r)=>{
     if(rows===shell){attempts.push(key(k));if(fail)throw new DOMException('write refused',fail);if(fonts.size>limit)throw new DOMException('full','QuotaExceededError');}
     rows.set(key(k),r.clone());
   }});
-  const cache=get(shell),cacheApi={keys:async()=>['atlas-shell-153','atlas-label-fonts-v1','other'],open:async n=>n==='atlas-label-fonts-v1'?get(fonts):n==='other'?get(foreign):cache};
+  const cache=get(shell),cacheApi={keys:async()=>['atlas-shell-153','atlas-label-fonts-v1','other'],open:async n=>{
+    if(n==='atlas-label-fonts-v1'&&reads?.step==='open')await reads.pending;
+    return n==='atlas-label-fonts-v1'?get(fonts):n==='other'?get(foreign):cache;
+  }};
   const context=vm.createContext({URL,Response,Headers,Request,AbortController,DOMException,setTimeout,clearTimeout,Date:{now:()=>now},location:{origin:new URL(scope).origin},caches:cacheApi,self:{registration:{scope},addEventListener:()=>{}}});
   vm.runInContext(source+'\nthis.required=putRequiredShell; this.serializeFont=mutateFontCache;',context);
-  return {stallFont:fn=>context.serializeFont(fn),put:(deadline=Infinity)=>context.required(cache,scope+'app.mjs?v=B',new Response('B'),deadline),shell,fonts,foreign,attempts,victims,index,major,outside,validFont};
+  return {holdRead:(step,pending)=>{reads={step,pending};},stallFont:fn=>context.serializeFont(fn),put:(deadline=Infinity)=>context.required(cache,scope+'app.mjs?v=B',new Response('B'),deadline),shell,fonts,foreign,attempts,victims,index,major,outside,validFont};
 }
 for(const scope of ['https://atlas.invalid/','https://atlas.invalid/maps/']){
   test('quota reclaims bounded same-scope slices before required write '+scope,async()=>{
@@ -69,5 +73,29 @@ for(const scope of ['https://atlas.invalid/','https://atlas.invalid/maps/']){
     assert.equal(h.attempts.length,1);
     await h.put();
     assert.equal(await h.shell.get(scope+'app.mjs?v=B').text(),'B');
+  });
+}
+
+for(const step of ['open','keys']){
+  test('stalled optional cache '+step+' respects the recovery deadline',async()=>{
+    const h=setup('https://atlas.invalid/maps/',{limit:8,now:0});
+    let release;
+    const stalled=new Promise(resolve=>{release=resolve;});
+    h.holdRead(step,stalled);
+    let watchdog;
+    try {
+      await assert.rejects(Promise.race([
+        h.put(20),
+        new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(new Error('Recovery never fell back')),500);}),
+      ]),{name:'QuotaExceededError'});
+    } finally {
+      clearTimeout(watchdog);
+      release();
+    }
+    await h.stallFont(()=>{});
+    assert.deepEqual(h.victims,[]);
+    assert.equal(h.attempts.length,1);
+    await h.put();
+    assert.equal(await h.shell.get('https://atlas.invalid/maps/app.mjs?v=B').text(),'B');
   });
 }
