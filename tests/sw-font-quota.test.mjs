@@ -19,8 +19,8 @@ function setup(scope='https://atlas.invalid/maps/', {limit=8, fail, now=0}={}) {
   }});
   const cache=get(shell),cacheApi={keys:async()=>['atlas-shell-153','atlas-label-fonts-v1','other'],open:async n=>n==='atlas-label-fonts-v1'?get(fonts):n==='other'?get(foreign):cache};
   const context=vm.createContext({URL,Response,Headers,Request,AbortController,DOMException,setTimeout,clearTimeout,Date:{now:()=>now},location:{origin:new URL(scope).origin},caches:cacheApi,self:{registration:{scope},addEventListener:()=>{}}});
-  vm.runInContext(source+'\nthis.required=putRequiredShell;',context);
-  return {put:(deadline=Infinity)=>context.required(cache,scope+'app.mjs?v=B',new Response('B'),deadline),shell,fonts,foreign,attempts,victims,index,major,outside,validFont};
+  vm.runInContext(source+'\nthis.required=putRequiredShell; this.serializeFont=mutateFontCache;',context);
+  return {stallFont:fn=>context.serializeFont(fn),put:(deadline=Infinity)=>context.required(cache,scope+'app.mjs?v=B',new Response('B'),deadline),shell,fonts,foreign,attempts,victims,index,major,outside,validFont};
 }
 for(const scope of ['https://atlas.invalid/','https://atlas.invalid/maps/']){
   test('quota reclaims bounded same-scope slices before required write '+scope,async()=>{
@@ -41,5 +41,33 @@ for(const scope of ['https://atlas.invalid/','https://atlas.invalid/maps/']){
   });
   test('expired deadline does not evict '+scope,async()=>{
     const h=setup(scope,{limit:0,now:50});await assert.rejects(h.put(40),{name:'QuotaExceededError'});assert.equal(h.victims.length,0);
+  });
+}
+
+for(const scope of ['https://atlas.invalid/','https://atlas.invalid/maps/']){
+  test('stalled optional mutation cannot delay required-write fallback '+scope,async()=>{
+    const h=setup(scope,{limit:8,now:0});
+    let release;
+    const stall=new Promise(resolve=>{release=resolve;});
+    const queued=h.stallFont(()=>stall);
+    let watchdog;
+    try {
+      await assert.rejects(Promise.race([
+        h.put(20),
+        new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(new Error('Recovery never fell back')),500);}),
+      ]),{name:'QuotaExceededError'});
+      assert.deepEqual(h.victims,[]);
+      assert.equal(h.attempts.length,1);
+    } finally {
+      clearTimeout(watchdog);
+      release();
+      await queued;
+    }
+    // Flush the serialized queue. The expired recovery must not have left work in it.
+    await h.stallFont(()=>{});
+    assert.deepEqual(h.victims,[]);
+    assert.equal(h.attempts.length,1);
+    await h.put();
+    assert.equal(await h.shell.get(scope+'app.mjs?v=B').text(),'B');
   });
 }
