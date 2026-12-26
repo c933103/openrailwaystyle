@@ -1,0 +1,44 @@
+--- a/styles/sw.js
++++ b/styles/sw.js
+@@ -327,7 +327,7 @@
+ // The origin can return today's file for yesterday's ?v= URL. A
+ // packaged HTML manifest binds every pinned asset to the same generation.
+ // Absent metadata remains readable for legacy development/installed shells.
+-function pageManifest(html, version) {
++function pageManifest(html, version, historical=false) {
+   const marker=html.match(/<script type="application\/json" id="atlas-shell-manifest">([^<]*)<\/script>/);
+   if (!marker) {
+     if (html.includes('id="atlas-shell-manifest"')||/--g[a-f0-9]{64}$/.test(version)) throw new Error('Malformed shell manifest');
+@@ -335,8 +335,8 @@
+   }
+   const object=JSON.parse(marker[1]);
+   if (object.version!==version || !object.files || Array.isArray(object.files)
+-      || Object.entries(object.files).some(([path,hash])=>!PRECACHE.includes(path)||!(/^[a-f0-9]{64}$/).test(hash))
+-      || PRECACHE.some(path=>path!=='./'&&!Object.hasOwn(object.files,path)))
++      || Object.entries(object.files).some(([path,hash])=>!(historical ? /^(?:vendor\/)?[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(path) && SHELL.test('/'+path) : PRECACHE.includes(path))||typeof hash!=='string'||!(/^[a-f0-9]{64}$/).test(hash))
++      || (historical ? !Object.hasOwn(object.files,'app.mjs') : PRECACHE.some(path=>path!=='./'&&!Object.hasOwn(object.files,path))))
+     throw new Error('Incomplete shell generation manifest');
+   return object.files;
+ }
+@@ -517,9 +517,18 @@
+     const pageOf=oldHtml?pageVersion(oldHtml):null;
+     keep = [...new Set([version, ...keep, ...(await keptVersions(old)), ...(pageOf ? [pageOf] : [])])].slice(0, KEEP_VERSIONS);
+     if (pageOf && keep.includes(pageOf) && /--g[a-f0-9]{64}$/.test(pageOf)) {
+-      const priorManifest=pageManifest(oldHtml,pageOf);
+-      if (priorManifest && !(await cache.match(manifestKey(pageOf))))
+-        await putRequiredShell(cache,manifestKey(pageOf),new Response(JSON.stringify(priorManifest)),deadline);
++      // A retained generation was admitted against its own worker's
++      // precache set, not the incoming worker's set. Match its immutable
++      // HTML manifest to the receipt stored at that old generation's commit.
++      const priorManifest=pageManifest(oldHtml,pageOf,true);
++      const receipt=await old.match(manifestKey(pageOf));
++      const stored=receipt?await receipt.json():null;
++      const equal=(a,b)=>a&&b&&Object.keys(a).length===Object.keys(b).length
++        &&Object.entries(a).every(([key,digest])=>Object.hasOwn(b,key)&&b[key]===digest);
++      if (!equal(priorManifest,stored)) throw new Error('Historical shell receipt mismatch');
++      const existing=await cache.match(manifestKey(pageOf));
++      if (existing && !equal(priorManifest,await existing.json())) throw new Error('Historical shell receipt conflict');
++      if (!existing) await putRequiredShell(cache,manifestKey(pageOf),new Response(JSON.stringify(priorManifest)),deadline);
+     }
+     for (const request of await old.keys()) {
+       const url = new URL(request.url), v = url.searchParams.get('v');

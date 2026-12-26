@@ -1,0 +1,861 @@
+{
+  "cases": 16,
+  "decoder_checks": 85,
+  "file_checks": 366,
+  "deliberate_failed_file_checks": 1,
+  "results": [
+    {
+      "case": "baseline-retire-root-control-webgl",
+      "old_assets": 88,
+      "new_assets": 87,
+      "update": "redundant",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 20,
+      "screenshots": {
+        "baseline-retire-root-control-webgl-new.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "baseline-retire-root-control-webgl-old.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e"
+      },
+      "pixel_diffs": [
+        {
+          "image": "baseline-retire-root-control-webgl-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "baseline-retire-root-control-webgl-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "baseline-retire-root-control-webgl-new.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "baseline-retire-root-control-webgl-old.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        }
+      }
+    },
+    {
+      "case": "baseline-root-control-webgl",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "redundant",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 20,
+      "screenshots": {
+        "baseline-root-control-webgl-new.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "baseline-root-control-webgl-old.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e"
+      },
+      "pixel_diffs": [
+        {
+          "image": "baseline-root-control-webgl-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "baseline-root-control-webgl-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "baseline-root-control-webgl-new.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "baseline-root-control-webgl-old.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        }
+      }
+    },
+    {
+      "case": "baseline-sub-control-canvas",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "redundant",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 20,
+      "screenshots": {
+        "baseline-sub-control-canvas-new.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da",
+        "baseline-sub-control-canvas-old.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da"
+      },
+      "pixel_diffs": [
+        {
+          "image": "baseline-sub-control-canvas-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "baseline-sub-control-canvas-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "baseline-sub-control-canvas-new.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        },
+        "baseline-sub-control-canvas-old.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-retire-root-control-webgl",
+      "old_assets": 88,
+      "new_assets": 87,
+      "update": "activated",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 20,
+      "screenshots": {
+        "fixed-retire-root-control-webgl-new.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "fixed-retire-root-control-webgl-old.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-retire-root-control-webgl-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-retire-root-control-webgl-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-retire-root-control-webgl-new.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "fixed-retire-root-control-webgl-old.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-root-control-canvas",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "activated",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 22,
+      "screenshots": {
+        "fixed-root-control-canvas-new.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da",
+        "fixed-root-control-canvas-old.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-root-control-canvas-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-root-control-canvas-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-root-control-canvas-new.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        },
+        "fixed-root-control-canvas-old.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-root-control-webgl",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "activated",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 22,
+      "screenshots": {
+        "fixed-root-control-webgl-new.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "fixed-root-control-webgl-old.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-root-control-webgl-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-root-control-webgl-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-root-control-webgl-new.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "fixed-root-control-webgl-old.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-root-incomplete-new-webgl",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "redundant",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 20,
+      "screenshots": {
+        "fixed-root-incomplete-new-webgl-new.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "fixed-root-incomplete-new-webgl-old.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-root-incomplete-new-webgl-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-root-incomplete-new-webgl-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-root-incomplete-new-webgl-new.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "fixed-root-incomplete-new-webgl-old.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-root-rollback-compatible-webgl",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "activated",
+      "retry": null,
+      "rollback": "activated",
+      "decoder_checks": 7,
+      "file_checks": 31,
+      "screenshots": {
+        "fixed-root-rollback-compatible-webgl-rollback.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "fixed-root-rollback-compatible-webgl-new.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "fixed-root-rollback-compatible-webgl-old.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-root-rollback-compatible-webgl-rollback.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-root-rollback-compatible-webgl-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-root-rollback-compatible-webgl-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-root-rollback-compatible-webgl-rollback.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "fixed-root-rollback-compatible-webgl-new.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "fixed-root-rollback-compatible-webgl-old.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-root-rollback-stock-webgl",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "activated",
+      "retry": null,
+      "rollback": "redundant",
+      "decoder_checks": 7,
+      "file_checks": 33,
+      "screenshots": {
+        "fixed-root-rollback-stock-webgl-rollback.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "fixed-root-rollback-stock-webgl-new.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "fixed-root-rollback-stock-webgl-old.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-root-rollback-stock-webgl-rollback.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-root-rollback-stock-webgl-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-root-rollback-stock-webgl-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-root-rollback-stock-webgl-rollback.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "fixed-root-rollback-stock-webgl-new.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "fixed-root-rollback-stock-webgl-old.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-root-wrong-new-canvas",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "redundant",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 20,
+      "screenshots": {
+        "fixed-root-wrong-new-canvas-new.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da",
+        "fixed-root-wrong-new-canvas-old.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-root-wrong-new-canvas-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-root-wrong-new-canvas-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-root-wrong-new-canvas-new.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        },
+        "fixed-root-wrong-new-canvas-old.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-sub-control-canvas",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "activated",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 22,
+      "screenshots": {
+        "fixed-sub-control-canvas-new.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da",
+        "fixed-sub-control-canvas-old.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-sub-control-canvas-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-sub-control-canvas-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-sub-control-canvas-new.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        },
+        "fixed-sub-control-canvas-old.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-sub-control-webgl",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "activated",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 22,
+      "screenshots": {
+        "fixed-sub-control-webgl-new.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "fixed-sub-control-webgl-old.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-sub-control-webgl-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-sub-control-webgl-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-sub-control-webgl-new.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "fixed-sub-control-webgl-old.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-sub-recover-new-webgl",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "redundant",
+      "retry": "activated",
+      "rollback": null,
+      "decoder_checks": 5,
+      "file_checks": 22,
+      "screenshots": {
+        "fixed-sub-recover-new-webgl-new.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e",
+        "fixed-sub-recover-new-webgl-old.png": "efab5dd8b4d33522b9ffbf2105a315615532f2817149b98d4a2de9a224fbf75e"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-sub-recover-new-webgl-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-sub-recover-new-webgl-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-sub-recover-new-webgl-new.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        },
+        "fixed-sub-recover-new-webgl-old.png": {
+          "count": 86,
+          "bounds": [
+            478,
+            353,
+            563,
+            353
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-sub-rollback-compatible-canvas",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "activated",
+      "retry": null,
+      "rollback": "activated",
+      "decoder_checks": 7,
+      "file_checks": 31,
+      "screenshots": {
+        "fixed-sub-rollback-compatible-canvas-rollback.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da",
+        "fixed-sub-rollback-compatible-canvas-new.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da",
+        "fixed-sub-rollback-compatible-canvas-old.png": "683b0fd4ea2b361ae7ed1d2426b5bb632073d52d645d5b925097a1f3fb7462ea"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-sub-rollback-compatible-canvas-rollback.png",
+          "changed": 107,
+          "max_channel_delta": 1,
+          "bounds": [
+            38,
+            414,
+            208,
+            555
+          ],
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-sub-rollback-compatible-canvas-new.png",
+          "changed": 107,
+          "max_channel_delta": 1,
+          "bounds": [
+            38,
+            414,
+            208,
+            555
+          ],
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-sub-rollback-compatible-canvas-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-sub-rollback-compatible-canvas-rollback.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        },
+        "fixed-sub-rollback-compatible-canvas-new.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        },
+        "fixed-sub-rollback-compatible-canvas-old.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-sub-rollback-stock-canvas",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "activated",
+      "retry": null,
+      "rollback": "redundant",
+      "decoder_checks": 7,
+      "file_checks": 33,
+      "screenshots": {
+        "fixed-sub-rollback-stock-canvas-rollback.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da",
+        "fixed-sub-rollback-stock-canvas-new.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da",
+        "fixed-sub-rollback-stock-canvas-old.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da"
+      },
+      "pixel_diffs": [
+        {
+          "image": "fixed-sub-rollback-stock-canvas-rollback.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-sub-rollback-stock-canvas-new.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        },
+        {
+          "image": "fixed-sub-rollback-stock-canvas-old.png",
+          "changed": 0,
+          "max_channel_delta": 0,
+          "bounds": null,
+          "rail_roi_bounds": null
+        }
+      ],
+      "rail_pixels": {
+        "fixed-sub-rollback-stock-canvas-rollback.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        },
+        "fixed-sub-rollback-stock-canvas-new.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        },
+        "fixed-sub-rollback-stock-canvas-old.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        }
+      }
+    },
+    {
+      "case": "fixed-sub-wrong-receipt-canvas",
+      "old_assets": 88,
+      "new_assets": 89,
+      "update": "redundant",
+      "retry": null,
+      "rollback": null,
+      "decoder_checks": 2,
+      "file_checks": 8,
+      "screenshots": {
+        "fixed-sub-wrong-receipt-canvas-old.png": "40a882bf1ce5338c799d6661d3c68c499a1335ad80c67391ad7ba343386751da"
+      },
+      "pixel_diffs": [],
+      "rail_pixels": {
+        "fixed-sub-wrong-receipt-canvas-old.png": {
+          "count": 43,
+          "bounds": [
+            464,
+            339,
+            506,
+            339
+          ]
+        }
+      }
+    }
+  ]
+}
