@@ -1,0 +1,65 @@
+--- a/styles/sw.js
++++ b/styles/sw.js
+@@ -188,37 +188,53 @@
+   catch (error) {
+     if (error?.name !== 'QuotaExceededError') throw error;
+     fontReclaims++;
+-    try { return await mutateFontCache(async () => {
++    let expired=false,timer;
++    const checkDeadline=()=>{if(expired||Date.now()>=deadline)throw error;};
++    try {
++      const queued=mutateFontCache(async () => {
++      // A prior optional put is uncancellable. If this caller has timed
++      // out while waiting, do not start any new storage access afterward.
++      checkDeadline();
+       // Cache Storage enumeration is in insertion order. Keep indexes and
+       // prioritize slice reclamation over whole-script fonts. Delete only
+       // recognized optional font URLs from our namespace.
+       const fonts = await caches.open(FONT_CACHE);
++      checkDeadline();
+       const keys = (await fonts.keys()).filter(r => fontEvictionPriority(r) < 2)
+         .sort((a,b) => fontEvictionPriority(a) - fontEvictionPriority(b));
+-      if (!keys.length || Date.now() >= deadline) throw error;
++      checkDeadline();
++      if (!keys.length) throw error;
+       let lastError = error;
+       // The initial failed write may have raced with a browser eviction.
+-      try { return await put(); } catch (again) {
+-        if (again?.name !== 'QuotaExceededError') throw again;
++      try { checkDeadline();return await put(); } catch (again) {
++        if (expired||Date.now()>=deadline||again?.name !== 'QuotaExceededError') throw again;
+         lastError = again;
+       }
+-      for (let i=0; i<keys.length && Date.now()<deadline;) {
++      for (let i=0; i<keys.length;) {
++        checkDeadline();
+         // Retry after reclaiming at most eight same-priority entries; never
+         // remove an index just to complete a batch of slices.
+         const priority = fontEvictionPriority(keys[i]);
+         let deleted=0;
+-        while (i<keys.length && fontEvictionPriority(keys[i])===priority && deleted<8 && Date.now()<deadline) {
++        while (i<keys.length && fontEvictionPriority(keys[i])===priority && deleted<8) {
++          checkDeadline();
+           await fonts.delete(keys[i++]);
+           deleted++;
+         }
+-        if (Date.now() >= deadline) break;
++        checkDeadline();
+         try { return await put(); } catch (again) {
+-          if (again?.name !== 'QuotaExceededError') throw again;
++          if (expired||Date.now()>=deadline||again?.name !== 'QuotaExceededError') throw again;
+           lastError = again;
+         }
+       }
+       throw lastError;
+-    }); } finally { fontReclaims--; }
++      });
++      if(!Number.isFinite(deadline))return await queued;
++      const remaining=deadline-Date.now();
++      if(remaining<=0){expired=true;queued.catch(()=>{});throw error;}
++      const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(error);},remaining)});
++      return await Promise.race([queued,timeout]);
++    } finally { clearTimeout(timer);fontReclaims--; }
+   }
+ }
+ 
