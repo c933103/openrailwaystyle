@@ -1,0 +1,204 @@
+--- a/styles/app.mjs
++++ b/styles/app.mjs
+@@ -30,7 +30,7 @@
+ import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261225-curated-station-ack';
+ import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261225-curated-station-ack';
+ import {installWatchGesture} from './watch-map.mjs?v=20261225-curated-station-ack';
+-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261225-curated-station-ack';
++import {createRailRecoveryGroup, createSourceFailures} from './rail-provider-recovery.mjs?v=20261225-curated-station-ack';
+ import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261225-curated-station-ack';
+ import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261225-curated-station-ack';
+ import {createBundleReader} from './tile-bundles.mjs?v=20261225-curated-station-ack';
+@@ -2868,7 +2868,7 @@
+   let recoveryRemoved = false, recoveryStatusPending = false;
+   stationFailures = createStationFallbackState(map,{sourceAtZoom:zoom=>zoom>=7?'stations':null,sourceIds:['stations']});
+   railReferenceFailures = createRailReferenceState(map,settings,{sourcePaused:source=>Boolean(source.url && labelProtocols.originPaused(unwrap(source.url)))});
+-  railRecovery = createRailProviderRecovery(map, {provider: ORM, onChange: () => {
++  railRecovery = createRailRecoveryGroup(map, {provider: ORM, referenceSources: ['railReference'], onChange: () => {
+     // Timer-driven retirement also changes status. Defer/coalesce notifications
+     // so source handlers finish their error bookkeeping before reconciliation.
+     if (recoveryRemoved || recoveryStatusPending) return;
+--- a/styles/rail-provider-recovery.mjs
++++ b/styles/rail-provider-recovery.mjs
+@@ -15,6 +15,10 @@
+ const validCoordinate = c => c && Number.isInteger(c.z) && c.z >= 0 && c.z <= 30 &&
+   Number.isInteger(c.x) && c.x >= 0 && c.x < 2 ** c.z &&
+   Number.isInteger(c.y) && c.y >= 0 && c.y < 2 ** c.z;
++const sourceEndpoint = source => JSON.stringify([source?.url, source?.tiles]);
++// URL-backed providers can populate their tiles only after TileJSON arrives;
++// their resource identity remains the URL. Direct-tile sources bind the template.
++const recoveryEndpoint = source => source?.url ? JSON.stringify([source.url]) : sourceEndpoint(source);
+ const inFlight = tile => !tile?.aborted && ['loading', 'reloading', 'expired'].includes(tile?.state);
+ 
+ // A source event can recheck failure visibility many times in one camera
+@@ -40,6 +44,7 @@
+ 
+ export function createRailProviderRecovery(map, {
+   provider = 'https://openrailwaymap.app',
++  sourceMatcher, retryable = isRetryableRailError, revokeNonretryable = false,
+   active = () => globalThis.document?.visibilityState !== 'hidden' && globalThis.navigator?.onLine !== false,
+   setTimer = (callback, delay) => setTimeout(callback, delay),
+   clearTimer = id => clearTimeout(id), onChange = () => {},
+@@ -48,13 +53,15 @@
+   let timer = null, attempts = 0, disposed = false;
+   function remember(id, source, tile) {
+     let evidence = observed.get(id);
+-    if (!evidence || evidence.source !== source || evidence.url !== source.url) {
+-      evidence = {source, url: source.url, tiles: new WeakSet()};observed.set(id, evidence);
++    if (!evidence || evidence.source !== source || evidence.address !== recoveryEndpoint(source)) {
++      evidence = {source, address: recoveryEndpoint(source), tiles: new WeakSet()};observed.set(id, evidence);
+     }
+     evidence.tiles.add(tile);
+   }
+   function sourceFor(id) {
+     const source = id && map.getSource(id), text = source?.url || '';
++    if (!source) return null;
++    if (sourceMatcher) { try { return sourceMatcher(id, source) ? source : null; } catch { return null; } }
+     const at = text.indexOf('https://');
+     try { return at >= 0 && new URL(text.slice(at)).origin === origin ? source : null; }
+     catch { return null; }
+@@ -102,15 +109,15 @@
+     // its original retryable failure, never from an arbitrary errored tile.
+     for (const [id, evidence] of observed) {
+       const source = sourceFor(id);
+-      if (source !== evidence.source || source?.url !== evidence.url) { observed.delete(id);continue; }
++      if (source !== evidence.source || recoveryEndpoint(source) !== evidence.address) { observed.delete(id);continue; }
+       for (const tile of activeTiles(id, source) || []) {
+         if (!evidence.tiles.has(tile)) continue;
+         if (tile.aborted || ['loaded', 'unloaded'].includes(tile.state)) { evidence.tiles.delete(tile);continue; }
+         const c = tile.tileID?.canonical;
+         if (!validCoordinate(c) || !onScreen(c)) continue;
+         let state = failed.get(id);
+-        if (!state || state.source !== source || state.url !== source.url) {
+-          state = {source, url: source.url, metadata: false, tiles: new Map()};failed.set(id, state);
++        if (!state || state.source !== source || state.address !== recoveryEndpoint(source)) {
++          state = {source, address: recoveryEndpoint(source), metadata: false, tiles: new Map()};failed.set(id, state);
+         }
+         const key = tileKey(c);
+         let record = state.tiles.get(key);
+@@ -119,7 +126,7 @@
+       }
+     }
+     for (const [id, state] of failed) {
+-      if (sourceFor(id) !== state.source || state.source.url !== state.url) { failed.delete(id); continue; }
++      if (sourceFor(id) !== state.source || recoveryEndpoint(state.source) !== state.address) { failed.delete(id); continue; }
+       const inventory = activeTiles(id, state.source);
+       for (const [key, record] of state.tiles) {
+         // Bind coordinate-only evidence to unresolved active copies when the
+@@ -166,7 +173,7 @@
+       if (!visible(id)) continue;
+       try {
+         if (state.metadata) {
+-          if (typeof state.source.setUrl === 'function') dispatch(() => state.source.setUrl(state.source.url));
++          if (typeof state.source.setUrl === 'function' && typeof state.source.url === 'string' && state.source.url) dispatch(() => state.source.setUrl(state.source.url));
+           continue;
+         }
+         // A canonical refresh also reaches sibling world copies. Wait while
+@@ -188,16 +195,16 @@
+     // Reject it before creating or changing any existing recovery state.
+     if (('tile' in event || 'coord' in event) && !validCoordinate(c)) return false;
+     const source = sourceFor(event.sourceId);
+-    if (!source) return false;
+-    if (!isRetryableRailError(event.error)) {
++    if (!source || (!c && !source.url)) return false;
++    if (!retryable(event.error)) {
+       // A later access/nonretryable HTTP response supersedes that instance's
+       // earlier outage, including while it is cached offscreen. It remains a
+       // presentation failure, but cannot retain authority to retry the request.
+       const aborted = event.error?.name === 'AbortError' || /aborterror|operation was aborted|err_aborted/i.test(String(event.error?.message ?? event.error ?? ''));
+-      if (!aborted && errorStatus(event.error) >= 400) {
++      if (!aborted && (revokeNonretryable || errorStatus(event.error) >= 400)) {
+         const evidence = observed.get(event.sourceId), state = failed.get(event.sourceId);
+         let tile = event.tile;
+-        if (!tile && c && evidence?.source === source && evidence.url === source.url) {
++        if (!tile && c && evidence?.source === source && evidence.address === recoveryEndpoint(source)) {
+           // Coordinate callbacks can replace an earlier error already bound to
+           // a tile. Resolve only a unique, previously observed active instance;
+           // never revoke a cached/replaced tile or an ambiguous world copy.
+@@ -206,8 +213,8 @@
+             ['wrap', 'overscaledZ', 'key'].every(key => event.coord[key] === undefined || event.coord[key] === candidate.tileID[key]));
+           if (matches.length === 1 && evidence.tiles.has(matches[0])) tile = matches[0];
+         }
+-        if (tile && evidence?.source === source && evidence.url === source.url) evidence.tiles.delete(tile);
+-        if (state?.source === source && state.url === source.url) {
++        if (tile && evidence?.source === source && evidence.address === recoveryEndpoint(source)) evidence.tiles.delete(tile);
++        if (state?.source === source && state.address === recoveryEndpoint(source)) {
+           if (c) {
+             const instances = state.tiles.get(tileKey(c))?.instances;
+             instances?.delete(tile ?? null);
+@@ -221,8 +228,8 @@
+     }
+     if (c && event.tile) remember(event.sourceId, source, event.tile);
+     let state = failed.get(event.sourceId);
+-    if (!state || state.source !== source || state.url !== source.url) {
+-      state = {source, url: source.url, metadata: false, tiles: new Map()}; failed.set(event.sourceId, state);
++    if (!state || state.source !== source || state.address !== recoveryEndpoint(source)) {
++      state = {source, address: recoveryEndpoint(source), metadata: false, tiles: new Map()}; failed.set(event.sourceId, state);
+     }
+     if (c) {
+       const key = tileKey(c);
+@@ -265,6 +272,32 @@
+     hasSourceFailure: (id, source) => failed.get(id)?.source === source};
+ }
+ 
++// The first-party reference source has an independent retry budget. Only
++// transport/startup errors are admitted here; an explicit HTTP status does
++// not retain retry authority unless the reference reader can supply backoff.
++export function createRailRecoveryGroup(map, options = {}) {
++  const provider = createRailProviderRecovery(map, options);
++  const reference = createRailProviderRecovery(map, {
++    ...options,
++    sourceMatcher: (id, source) => options.referenceSources?.includes(id) &&
++      source.type === 'vector' && !source.url && Array.isArray(source.tiles) &&
++      source.tiles.length === 1 && source.tiles[0] === 'mainlinetiles://{z}/{x}/{y}',
++    retryable: error => !(errorStatus(error) >= 400) && isRetryableRailError(error),
++    revokeNonretryable: true,
++  });
++  return {
++    noteError(event) { const a = provider.noteError(event), b = reference.noteError(event); return a || b; },
++    noteSourceData(event) { const a = provider.noteSourceData(event), b = reference.noteSourceData(event); return a || b; },
++    wake() { provider.wake(); reference.wake(); },
++    dispose() { provider.dispose(); reference.dispose(); },
++    hasFailures() { const a = provider.hasFailures(), b = reference.hasFailures(); return a || b; },
++    hasProviderFailures: provider.hasFailures,
++    hasReferenceFailures: reference.hasFailures,
++    failedSourceIds: () => [...new Set([...provider.failedSourceIds(), ...reference.failedSourceIds()])],
++    hasSourceFailure: (id, source) => provider.hasSourceFailure(id, source) || reference.hasSourceFailure(id, source),
++  };
++}
++
+ // Presentation only: no requests, retries, cache clearing or provider-wide
+ // health inference. Success belongs to a failed resource, never its siblings.
+ const sourceFailureCoordinate = event => event?.tile?.tileID?.canonical || event?.coord?.canonical;
+@@ -272,7 +305,7 @@
+   Number.isInteger(c.x) && c.x >= 0 && c.x < 2 ** c.z &&
+   Number.isInteger(c.y) && c.y >= 0 && c.y < 2 ** c.z ? `${c.z}/${c.x}/${c.y}` : null;
+ const sourceFailureUnresolved = tile => tile && !tile.aborted && !['loaded','unloaded'].includes(tile.state);
+-const sourceFailureEndpoint = source => JSON.stringify([source?.url,source?.tiles]);
++const sourceFailureEndpoint = sourceEndpoint;
+ 
+ export function createSourceFailures(map, id) {
+   const source = map.getSource(id), address = sourceFailureEndpoint(source);
+--- a/styles/status-ui.mjs
++++ b/styles/status-ui.mjs
+@@ -24,7 +24,8 @@
+ 
+ // Source-event reconciliation and the visible availability diagnostics.
+ export function mapErrorMessage({railRecovery, stationFailures, errors, settings, terrain3DSelected}) {
+-  const railFailed=railRecovery?.hasFailures();
++  const railFailed=railRecovery?.hasProviderFailures?.() ?? railRecovery?.hasFailures();
++  const referenceRetry=railRecovery?.hasReferenceFailures?.() ?? false;
+   const failed=[...new Set([...errors.keys(),...(railRecovery?.failedSourceIds()||[]),
+     ...['stations','stationMed'].filter(id=>stationFailures?.hasSourceFailure(id))])];
+   const stationFailed=failed.some(id=>['stations','stationLow','stationMed'].includes(id));
+@@ -32,8 +33,9 @@
+   if(railFailed||stationFailed||trackFailed){
+     const kind=stationFailed&&trackFailed?'station and track data':stationFailed?'station data':'railway data';
+     return 'OpenRailwayMap '+kind+' unavailable. '+(railFailed?'Retrying failed tiles. ':'')+
+-      'Independent map references remain where available; detail may be missing.';
++      (referenceRetry ? 'Independent railway reference unavailable and retrying; detail may be missing.' : 'Independent map references remain where available; detail may be missing.');
+   }
++  if (referenceRetry) return 'Independent railway reference unavailable. Retrying visible failed tiles; detail may be missing.';
+   if (failed.includes('terrain3d') && terrain3DEnabled(settings.relief, terrain3DSelected)) {
+     return '3D elevation tiles could not load. Terrain geometry is incomplete; check your connection or reload.';
+   }
