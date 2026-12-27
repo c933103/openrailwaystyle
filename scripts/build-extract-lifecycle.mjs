@@ -3,7 +3,8 @@
 //   node scripts/build-extract-lifecycle.mjs <assembled.osm.pbf> <assembled.osm.pbf.json> <output directory>
 // The selection of build-snapshot.mjs's regionQuery, way by way, over the
 // whole world (its region boxes together cover it): ways with railway= one
-// of the lifecycle STATES, or <state>:railway= a track type. They are kept
+// of the lifecycle STATES, <state>:railway= a track type, or an explicit
+// state flag on a railway track. They are kept
 // as `out tags geom` gives them, converted by toGeoJSON and written by the
 // Overpass build's writer (lifecycle-files.mjs) into <output>/snapshot, for
 // scripts/pack-snapshot.py. The same read gives the loading-gauge list
@@ -21,17 +22,17 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
-import {STATES, toGeoJSON} from './lifecycle.mjs';
+import {STATES, TRACKS, flaggedTrackState, toGeoJSON} from './lifecycle.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {checkPolarFiles} from './polar-publication.mjs';
 import {AXLE_RAILWAYS} from './axle-load-lookup.mjs';
 import {encodeLoadingGauges} from '../styles/loading-gauge-list.mjs';
 
 // build-snapshot.mjs's `tracks`, the values a <state>:railway tag may take.
-export const LIFECYCLE_TRACKS = ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular'];
-// way[railway~"^(states)$"], or way["<state>:railway"~"^(tracks)$"].
+export const LIFECYCLE_TRACKS = TRACKS;
 export const isLifecycleWay = ({type, tags = {}}) => type === 'way'
-  && (STATES.includes(tags.railway) || STATES.some(state => LIFECYCLE_TRACKS.includes(tags[`${state}:railway`])));
+  && (STATES.includes(tags.railway) || STATES.some(state => TRACKS.includes(tags[`${state}:railway`])) ||
+    flaggedTrackState(tags) !== undefined);
 
 // build-loading-gauge-list.mjs's way[railway~"^(...)$"][loading_gauge]: the
 // same railway values as the axle-load lookup's.
@@ -46,13 +47,21 @@ export const isGaugeWay = ({type, tags = {}}) => type === 'way' && GAUGE_RAILWAY
 // as parseCsv makes them from the Overpass CSV.
 export async function lifecycleFeatures(pbf, {read = readElements} = {}) {
   const features = [], gauges = [];
+  let flaggedTracks = 0, ambiguousFlags = 0;
   const counts = await read(pbf, {keep: e => isLifecycleWay(e) || isGaugeWay(e), onElement: ({type, id, tags, geometry}) => {
     // A loading-gauge way with no lifecycle tag would give no feature; not
     // converting it saves the work for some 200,000 ways.
-    if (isLifecycleWay({type, tags})) features.push(...toGeoJSON({elements: [{type, id, tags, geometry}]}).features);
+    if (isLifecycleWay({type, tags})) {
+      const state = flaggedTrackState(tags);
+      if (state !== undefined) flaggedTracks++;
+      if (state === null) ambiguousFlags++;
+      features.push(...toGeoJSON({elements: [{type, id, tags, geometry}]}).features);
+    }
     if (isGaugeWay({type, tags})) gauges.push([id, tags.loading_gauge.trim()]);
   }});
-  return {features: features.sort((a, b) => a.id - b.id), gauges, counts: {read: counts.read, kept: counts.kept, waysWithoutGeometry: counts.withoutGeometry}};
+  return {features: features.sort((a, b) => a.id - b.id), gauges,
+    counts: {read: counts.read, kept: counts.kept, waysWithoutGeometry: counts.withoutGeometry,
+      ...(flaggedTracks && {flaggedTracks, ambiguousFlags})}};
 }
 
 // The parts of the lifecycle dataset's branch (rail-data) besides the
