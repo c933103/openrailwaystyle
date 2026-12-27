@@ -9,6 +9,7 @@ import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import {waitUntil, setDefaultTimeout} from './wait-until.mjs';
 import {controlColor, trainProtection} from '../styles/map-model.mjs';
+import {POWER_FACILITY_LEGEND} from '../styles/power-facilities.mjs';
 import {ENERGY_TIERS} from '../styles/energy-network.mjs';
 import {energyNetworkGeoJSON} from './energy-network-data.mjs';
 import {networkTiles} from './build-extract-energy-network.mjs';
@@ -263,6 +264,12 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
     assert.deepEqual(track,{line:true,width:25,height:4,text:''},'ordinary track sample retains its line geometry');
     const accessible=await page.locator('#legend').ariaSnapshot();
     assert.ok(accessible.includes('Railway power or servicing facility (mapped outline; colour by supply)'));
+    const dots=await page.evaluate(()=>[...document.querySelectorAll('#legend .dot-swatch')]
+      .map(el=>({label:el.nextElementSibling.textContent,colour:el.style.getPropertyValue('--swatch'),line:el.classList.contains('swatch')})));
+    for(const {label,color} of POWER_FACILITY_LEGEND.filter(row=>row.symbol==='dot')){
+      assert.ok(dots.some(dot=>dot.label===label && dot.colour.trim()===color && !dot.line),label);
+      assert.ok(accessible.includes(label),label);
+    }
     const layouts=[];
     for(const constrained of [false,true]){
       // The observed desktop panel had a 257px content box after its classic
