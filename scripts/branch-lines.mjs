@@ -102,10 +102,11 @@ export function trainProtections(tags) {
 // Kept for existing callers that need the primary provider-style system.
 export const trainProtection = tags => trainProtections(tags)[0];
 const number = value => { const text = String(value ?? '').split(';')[0].trim(); const n = text === '' ? NaN : Number(text); return Number.isFinite(n) ? n : undefined; };
-const GAUGE_WORDS = {standard: 1435, broad: 1668, narrow: 1067};
+// Only standard gauge identifies a single width. Preserve descriptions
+// such as narrow and broad without assigning an arbitrary millimetre value.
 function gauges(value) {
   return String(value ?? '').split(';').map(s => s.trim()).filter(Boolean).slice(0, 2)
-    .map(g => ({text: g, mm: /^\d+(\.\d+)?$/.test(g) ? Number(g) : GAUGE_WORDS[g]}));
+    .map(g => ({text: g, mm: /^\d+(\.\d+)?$/.test(g) ? Number(g) : g === 'standard' ? 1435 : undefined}));
 }
 // Electrification as OpenRailwayMap's importer derives it for the detailed
 // tiles (electrification_state in its openrailwaymap.lua): the state, the
