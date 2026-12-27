@@ -1,8 +1,46 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent} from './map-model.mjs?v=20261227-power-details';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261227-power-details';
-import {contextDescription} from './context.mjs?v=20261227-power-details';
-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261227-power-details';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261227-power-details';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261227-track-selection';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261227-track-selection';
+import {contextDescription} from './context.mjs?v=20261227-track-selection';
+import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261227-track-selection';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261227-track-selection';
+
+// Only identified railway tracks participate. A station, service or other
+// higher-priority hit keeps its own inspector and selection behavior.
+const trackLayer = /^(?:(?:speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(?:tracks|overview|branch-overview|metro-overview)(?:-system-[23])?|inactive-(?:regional|railways)-.+)$/;
+export function trackChoices(hits) {
+  const choices = [], seen = new Set();
+  for (const hit of hits) {
+    const object = trackLayer.test(hit.layer?.id) && osmObject(hit);
+    if (object?.type !== 'way') {
+      if (!choices.length) return [];
+      continue;
+    }
+    // Buffered tiles and parallel system strokes repeat the same way.
+    const key = object.id + '/' + (hit.properties.state || 'present');
+    if (!seen.has(key)) { choices.push(hit); seen.add(key); }
+  }
+  return choices.length > 1 ? choices : [];
+}
+
+export function trackSelector(document, choices, current, language, onSelect) {
+  const label = document.createElement('label'), select = document.createElement('select');
+  label.className = 'track-choices';
+  label.textContent = `Track segments here (${choices.length})`;
+  for (const feature of choices) {
+    const p = feature.properties;
+    const option = document.createElement('option');
+    const name = displayName(p, language) || p.ref || p.feature || p.railway || 'Track';
+    option.textContent = [name, p.state && p.state !== 'present' && p.state, `Way ${osmObject(feature).id}`].filter(Boolean).join(' · ');
+    option.selected = feature === current;
+    select.append(option);
+  }
+  select.addEventListener('change', () => {
+    const next = choices[select.selectedIndex];
+    if (next && next !== current) onSelect(next);
+  });
+  label.append(select);
+  return label;
+}
 
 // The extractor aligns the second frequency before deduplicating voltages.
 // Never zip the display list to a raw tag or copy the first frequency.
