@@ -57,10 +57,14 @@ function unwrap(ring) {
 
 // Outer rings each own the inner rings that lie inside them; inner rings
 // that fit no outer ring are dropped rather than drawn as filled areas.
+// A relation can also point to a label, a protected building or a subarea.
+// Exclude these before joining segments. A blank role retains the historic
+// outer-ring fallback for unqualified ways in either input format.
+const outerWay = m => m.type === 'way' && (m.role === 'outer' || m.role === '' || m.role == null);
 export function heritageGeometry(element) {
   const outer = element.type === 'way'
     ? closedRings([element])
-    : closedRings((element.members || []).filter(m => m.type === 'way' && m.role !== 'inner'));
+    : closedRings((element.members || []).filter(outerWay));
   if (!outer.length) return null;
   const inner = element.type === 'way' ? [] : closedRings((element.members || []).filter(m => m.type === 'way' && m.role === 'inner'));
   const polygons = outer.map(unwrap).map(ring => [ring]);
