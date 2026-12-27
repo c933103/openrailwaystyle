@@ -1,9 +1,15 @@
 {
-  "generated": "2026-12-20T10:10:05.037Z",
-  "osmBase": "2026-12-20T10:08:26Z",
-  "update": "full",
-  "features": 16241,
-  "tiles": 567,
+  "generated": "2026-12-27T10:31:01.004Z",
+  "osmBase": "2026-12-27T10:29:06Z",
+  "update": {
+    "changesSince": "2026-12-20T10:08:26Z",
+    "upserts": 245,
+    "deletes": 1,
+    "added": 0,
+    "dropped": 0
+  },
+  "features": 16296,
+  "tiles": 568,
   "source": "https://overpass-api.de/api/interpreter",
   "query": "[out:json][timeout:600][maxsize:536870912];(way[embedded=yes];way[embedded_rails];);out tags geom;",
   "license": "ODbL-1.0",
