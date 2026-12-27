@@ -79,3 +79,21 @@ test('mainline ownership and its existing color contract remain distinct from op
  const operationOnly=normalizeMainlineWay(way(2,{operator:'Train operator'}));
  assert.equal(mainlineChains([owned,operationOnly]).features.length,2,'unknown ownership cannot inherit its neighbor owner');
 });
+
+test('gauge descriptions survive without inventing precise widths in static rail tiles', () => {
+ for (const [gauge, widths] of [
+  ['narrow', [undefined]], ['broad', [undefined]], ['1520 (1524)', [undefined]],
+  ['standard', [1435]], ['1067;1668', [1067, 1668]], ['narrow;1435', [undefined, 1435]],
+  ['1435;broad', [1435, undefined]],
+ ]) {
+  const element = way(1, {gauge});
+  const main = normalizeMainlineWay(element);
+  const [branch] = toFeatures({elements:[way(2, {usage:'branch', gauge})]});
+  for (const {properties} of [main, branch]) {
+   for (const [i, text] of gauge.split(';').entries()) {
+    assert.equal(properties[`gauge${i}`], text);
+    assert.equal(properties[`gaugeint${i}`], widths[i], gauge);
+   }
+  }
+ }
+});
