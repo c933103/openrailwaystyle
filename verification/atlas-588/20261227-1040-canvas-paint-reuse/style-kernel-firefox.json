@@ -1,0 +1,173 @@
+{
+  "browser": "144.0.2",
+  "identity": {
+    "flat-vector.mjs": "ce6cfe38aed9dc906ed55eb25670ef384d16944ff00475881b7fc85e0af1775e",
+    "flat-style.mjs": "b2535d3c0b6622c0a1330d36cadcf649001b72bcfd19ad1d5ab7269830c37033",
+    "flat-frame.mjs": "a0b182dff48bce2a60c96e9a4ac4048d304533e6c1794d18cc9b2b5a7c1a8bd5",
+    "flat-camera.mjs": "431e3ead3ae3a250f46eae2679964eac32ad0a37e9ef45f60eb515cc0ce5d558",
+    "world.style.json": "ef2e3e476a0ea8e58cf37c4d5a2fe237a384b81715457598aaa3b9639a253e8b"
+  },
+  "generation": "b0bbe9ea2e5243c366465d72",
+  "payloads": [
+    {
+      "key": "2/1/1",
+      "sha": "6d7f68480d75da1774868a355db571016d8340a694e36134d2822169479d43a2",
+      "rawSha": "059c70431b856303173f05f0ab72d690d9d00599f9f9246819d9a523503a70de",
+      "bytes": 1080511
+    },
+    {
+      "key": "2/2/1",
+      "sha": "8a9732d1424834af8652b79d05aadcccce00403416dddb64ed5935d5cb4366d2",
+      "rawSha": "eb5a2c14c0167f362abbf7de7e0c8883cd1c7f360d36eab2ae47ebb6f8e86d3f",
+      "bytes": 2759197
+    },
+    {
+      "key": "2/1/2",
+      "sha": "10dddb8626ddd7be913a9af50353ddab485cf5df7a913159c257415cfa554ec7",
+      "rawSha": "c0f659c28bb42a05fe77791f5f8223d18ced3465ef263f5e7b3c57504d4c39d1",
+      "bytes": 87952
+    },
+    {
+      "key": "2/2/2",
+      "sha": "e2ab4285dbe0f736a9b398abc8a936e9ddded14581f2705e9d4f8e6d83964557",
+      "rawSha": "4623c51f790b784428179efe471d5af526264a48bebe4e632977de2f88971f29",
+      "bytes": 88309
+    }
+  ],
+  "style": [
+    "infrastructure-reference-branch",
+    "infrastructure-reference-unknown",
+    "infrastructure-reference-main"
+  ],
+  "trials": [],
+  "rows": [
+    {
+      "label": "A",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 81,
+      "submit": 160
+    },
+    {
+      "label": "B",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 169,
+      "submit": 156
+    },
+    {
+      "label": "B",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 87,
+      "submit": 173
+    },
+    {
+      "label": "A",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 81,
+      "submit": 148
+    },
+    {
+      "label": "B",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 102,
+      "submit": 159
+    },
+    {
+      "label": "A",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 91,
+      "submit": 164
+    },
+    {
+      "label": "A",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 94,
+      "submit": 173
+    },
+    {
+      "label": "B",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 73,
+      "submit": 193
+    },
+    {
+      "label": "A",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 82,
+      "submit": 157
+    },
+    {
+      "label": "B",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 72,
+      "submit": 159
+    },
+    {
+      "label": "B",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 70,
+      "submit": 195
+    },
+    {
+      "label": "A",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 161,
+      "submit": 195
+    },
+    {
+      "label": "B",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 95,
+      "submit": 163
+    },
+    {
+      "label": "A",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 86,
+      "submit": 148
+    },
+    {
+      "label": "A",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 125,
+      "submit": 157
+    },
+    {
+      "label": "B",
+      "n": 35897,
+      "sig": 685991.6699995981,
+      "strokes": 35897,
+      "styleTime": 60,
+      "submit": 145
+    }
+  ]
+}
