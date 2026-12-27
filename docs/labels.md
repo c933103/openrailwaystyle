@@ -103,6 +103,16 @@ coverage and unchanged by it. Mongolian vertical layout on the map is
 handled inside the renderer's shaping, per script run like the Arabic
 path; see the next section.
 
+## Rare Han in search results
+
+Station names, place names and the details underneath can include characters
+outside the installed fonts. Atlas applies the same font stack as the detail
+panel to the CJK parts of these results and requests the corresponding
+256-character rare Han blocks. It checks only the text on the displayed page.
+Hidden alternatives and later pages make no font requests until displayed.
+Names and controls stay usable while fonts load. A device without the glyph
+may still show a missing character when the slice is unavailable.
+
 ## Vertical Mongolian in detail panels and search results
 
 Traditional Mongolian is written vertically — top to bottom, columns

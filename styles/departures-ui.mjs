@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261227-partial-track-counts';
-import {withAssetDeadline} from './asset-request.mjs?v=20261227-partial-track-counts';
+import {clock, trainSchedule} from './departures.mjs?v=20261227-rare-han-search';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-rare-han-search';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
