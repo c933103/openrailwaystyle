@@ -37,6 +37,50 @@ const sample = {elements: [
   {type: 'way', id: 3, geometry: [{lat: 35.70, lon: 139.73}, {lat: 35.71, lon: 139.74}]},
 ]};
 
+test('service routes: timetable boundaries preserve the OSM path and bundle at every zoom', () => {
+  const table = readTable('');
+  const elements = structuredClone(sample.elements);
+  // The shallow bend is smaller than a tile unit at overview zooms. Both
+  // directions share this track with a tram in the detailed tiles.
+  elements.find(e => e.id === 2).geometry.splice(1, 0, {lat: 35.69515, lon: 139.72});
+  addResult(table, toTable({elements}), 'japan');
+  commitStage(table, 'japan');
+  const now = Date.parse('2026-10-02T00:00:00Z');
+  const timetables = new Map([[2, [{line: 0, edge: 0, relation: 10, record: {
+    properties: {frequency_until: now / 1000 + 86400}, profiles: {am: {rate: 4}},
+  }}]]]);
+  const paths = tiles => {
+    const edges = [], rated = new Set(), shared = new Set();
+    for (const [key, data] of tiles) {
+      const layer = new VectorTile(new Pbf(data)).layers[LAYER];
+      const zoom = Number(key.split('/')[0]);
+      for (let index = 0; index < layer.length; index++) {
+        const feature = layer.feature(index);
+        const {id, group_relation_ids, segment_relation_ids, i, n, slot, frequency_am} = feature.properties;
+        if (frequency_am === 4) rated.add(zoom);
+        if (n === 2) shared.add(zoom);
+        // Features can split or reverse at profile boundaries. Compare
+        // drawn edges with multiplicity, ignoring collapsed tile points.
+        for (const line of feature.loadGeometry()) {
+          for (let j = 1; j < line.length; j++) {
+            const a = line[j - 1], b = line[j];
+            if (a.x === b.x && a.y === b.y) continue;
+            const points = [[a.x, a.y], [b.x, b.y]].sort();
+            edges.push(JSON.stringify([key, id, group_relation_ids, segment_relation_ids, i, n, slot, points]));
+          }
+        }
+      }
+    }
+    return {edges: edges.sort(), rated, shared};
+  };
+  const before = paths(buildTiles(table, {now}));
+  const after = paths(buildTiles(table, {now, timetables}));
+  assert.equal(before.rated.size, 0);
+  assert.deepEqual(after.rated, new Set([7, 8, 9, 10, 11, 12]));
+  assert.deepEqual(after.shared, new Set([10, 11, 12]));
+  assert.deepEqual(after.edges, before.edges);
+});
+
 test('service routes: table and tiles, each route along its tracks in its place', () => {
   const {routes, ways} = toTable(sample);
   assert.deepEqual(routes.map(r => r.key), ['r10', 'r11', 'r12'], 'each relation by its id');
