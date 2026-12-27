@@ -241,3 +241,16 @@ test('incoming generation still requires the current asset set',async()=>{
   h.manifest(candidate);
   await assert.rejects(h.install(),/Incomplete shell generation manifest/);
 });
+
+for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
+  test('incoming generation can replace a pre-manifest worker that already cached its HTML '+scope,async()=>{
+    const token='new--g'+'f'.repeat(64),h=harness(scope);
+    h.preceding(token,null,{receipt:false});
+    h.setNext(token);
+    await h.install();
+    h.offline();
+    const receipt=await h.cacheValues.get(scope+'__shell_manifest?v='+token).json();
+    assert.deepEqual(receipt,manifest(token).files);
+    assert.equal(await version(await h.nav()),token);
+  });
+}
