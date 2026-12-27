@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261227-context-poi';
-import {withAssetDeadline} from './asset-request.mjs?v=20261227-context-poi';
+import {clock, trainSchedule} from './departures.mjs?v=20261227-power-details';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-power-details';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
