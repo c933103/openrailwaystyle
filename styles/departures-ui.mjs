@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261227-service-scope';
-import {withAssetDeadline} from './asset-request.mjs?v=20261227-service-scope';
+import {clock, trainSchedule} from './departures.mjs?v=20261227-gauge-width';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-gauge-width';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
