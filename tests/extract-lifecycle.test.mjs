@@ -11,6 +11,7 @@ import {encodeLoadingGauges} from '../styles/loading-gauge-list.mjs';
 import {fileURLToPath} from 'node:url';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from '../scripts/lifecycle-files.mjs';
 import {STATES, toGeoJSON} from '../scripts/lifecycle.mjs';
+import {toFeatures as operatingTracks} from '../scripts/branch-lines.mjs';
 import {checkMarker} from '../scripts/data-source.mjs';
 
 const report = (extra = {}) => ({schema: 1, index: '20261111T121854Z-42996345331', regions: 175, oldestTimestamp: '2026-11-03T21:24:23Z', newestTimestamp: '2026-11-11T10:58:20Z', missingNodeRefs: 0, missingRegions: [], ...extra});
@@ -66,6 +67,52 @@ test('the selection is regionQuery\'s: railway=<state> exactly, or <state>:railw
     assert.ok(isLifecycleWay({type: 'way', tags: {railway: state}}), state);
     for (const track of LIFECYCLE_TRACKS) assert.ok(isLifecycleWay({type: 'way', tags: {[`${state}:railway`]: track}}), `${state}:railway=${track}`);
   }
+});
+
+test('positive lifecycle flags move identified tracks out of operating overlays and into the matching state', async () => {
+  const coords = [[2,48],[2.01,48.01]];
+  for (const railway of LIFECYCLE_TRACKS) for (const state of STATES) {
+    const input = way(123, coords, {railway, usage:'branch', [state]:'yes', name:'West'});
+    assert.equal(isLifecycleWay(input), true, railway + ' ' + state);
+    const {features} = await lifecycleFeatures('x',{read:fakeRead([input])});
+    assert.deepEqual(features,toGeoJSON({elements:[input]}).features);
+    assert.equal(features.length,1);
+    assert.equal(features[0].properties.state,state);
+    assert.equal(features[0].properties.feature,railway);
+    assert.deepEqual(features[0].geometry.coordinates,coords);
+    assert.equal(operatingTracks({elements:[input]}).length,0);
+  }
+  const input = way(585984947, coords, {railway:'subway',demolished:'yes',end_date:'1942-10-05'});
+  assert.equal(toGeoJSON({elements:[input]}).features[0].properties.state,'demolished');
+  const supported = way(2, coords, {railway:'subway',construction:'yes','construction:railway':'subway'});
+  assert.equal(toGeoJSON({elements:[supported]}).features[0].properties.feature,'subway');
+});
+
+test('historical prefixes, negative flags and ambiguous positives cannot establish a new state', () => {
+  for(const other of [
+    {'disused:railway':'rail'}, {disused:'no'}, {construction:'rail'}, {abandoned:'Yes'},
+    {disused:'yes',abandoned:'yes'}, {disused:'yes',highway:'track'},
+    {abandoned:'yes','abandoned:railway':'narrow_gauge'},
+  ]) {
+    const input = way(4, [[2,48],[2.01,48.01]], {railway:'rail',usage:'branch',...other});
+    assert.deepEqual(toGeoJSON({elements:[input]}).features,[],JSON.stringify(other));
+    const flagged = STATES.some(state => other[state] === 'yes');
+    assert.equal(operatingTracks({elements:[input]}).length,flagged ? 0 : 1);
+  }
+  for(const railway of ['platform','station','level_crossing']) {
+    assert.equal(isLifecycleWay({type:'way',tags:{railway,disused:'yes'}}),false);
+  }
+});
+
+test('lifecycle extract counts unresolved track flags separately from missing geometry', async () => {
+  const coords = [[2,48],[2.01,48.01]];
+  const {features,counts} = await lifecycleFeatures('x',{read:fakeRead([
+    way(1,coords,{railway:'rail',disused:'yes'}),
+    way(2,coords,{railway:'rail',disused:'yes',abandoned:'yes'}),
+    way(3,coords,{railway:'rail','disused:railway':'rail'}),
+  ])});
+  assert.deepEqual(features.map(f=>f.id),[1]);
+  assert.deepEqual(counts,{read:3,kept:3,waysWithoutGeometry:0,flaggedTracks:2,ambiguousFlags:1});
 });
 
 test('the same features as from the Overpass answer', async () => {
