@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261227-station-spellings';
+import {createFontSlices} from './font-slices.mjs?v=20261227-context-poi';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

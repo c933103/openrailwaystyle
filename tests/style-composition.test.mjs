@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {CONTEXT_CATEGORIES} from '../styles/context.mjs';
 
 const style = JSON.parse(await readFile(new URL('../styles/world.style.json', import.meta.url)));
 const baseline = JSON.parse(await readFile(new URL('./fixtures/style-composition-baseline.json', import.meta.url)));
@@ -71,7 +72,20 @@ function priorGaugeLayer(layer) {
   assert.equal(parts.length - 1, dualGaugeSites.get(layer.id), `dual-gauge predicates in ${layer.id}`);
   return JSON.parse(parts.join(JSON.stringify(numeric)));
 }
+// Pin the new predicates together, then compare each entire layer with its
+// historical digest using the original subclass and class expressions.
+const poiLabels = new Map(CONTEXT_CATEGORIES.filter(c=>c.id!=='airport')
+  .map(c=>[`context-${c.group}-${c.id}-label`,c]));
+function priorPoiLayer(layer) {
+  const c = poiLabels.get(layer.id);
+  const filter = ['any'];
+  if (c.values) filter.push(['match',['coalesce',['get','subclass'],['get','class'],''],c.values,true,false]);
+  if (c.classes) filter.push(['match',['coalesce',['get','class'],''],c.classes,true,false]);
+  return {...layer,filter};
+}
 test('composition preserves every retained layer definition and its rendering order', () => {
+  const poi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
+  assert.equal(digest(poi),'783026cbdd1746c9bb466097c9391d7f9d8468598cf6023fbf6f80f7735fe99e','context POI filters');
   assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
   assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
   for (const expected of baseline.layers) {
@@ -88,6 +102,8 @@ test('composition preserves every retained layer definition and its rendering or
       prior.minzoom = 12;
       delete prior.layout['text-optional'];
       assert.equal(digest(prior), expected.sha256, `unapproved change to stable label ${expected.id}`);
+    } else if (poiLabels.has(expected.id)) {
+      assert.equal(digest(priorPoiLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
     } else if (dualGaugeSites.has(expected.id)) {
       assert.equal(digest(priorGaugeLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
     } else {
