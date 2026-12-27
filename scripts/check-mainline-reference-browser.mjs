@@ -116,7 +116,7 @@ for(const profile of replay?[replay.profile]:allProfiles){
   await evaluate(page,async({layers,base,module})=>{
    const {createReferenceReader,decompressReference}=await import(module);
    const {createReferenceDecodePool}=await import(new URL('reference-decode-pool.mjs',module));
-   // Observe the production native decode path, not a direct-gzip substitute.
+   // Observe the production worker decode path, not a direct-gzip substitute.
    const decoder=typeof Worker==='function'?createReferenceDecodePool({size:2,maxQueued:6}):decompressReference;
    const witness=window.mainlinePageWitness,reader=createReferenceReader({root:new URL('data/mainline-reference/',base),
     decompress:(data,maxBytes,signal)=>witness.decode(data,()=>decoder(data,maxBytes,signal))});
@@ -194,9 +194,10 @@ for(const profile of replay?[replay.profile]:allProfiles){
     console.log('MAINLINE_CASE_END',JSON.stringify({...sample,at:new Date().toISOString()}));
   }
   assert.ok(await evaluate(page,()=>sourceErrors.some(e=>e.source==='missingLive')),'reference success cannot conceal live provider outage');
-  const {workerRoutes,observedLocalWorkers}=witness.snapshot();
+  const {workerRoutes,observedLocalWorkers,observedDecoderWorkers}=witness.snapshot();
   profiles.push({...profile,...await evaluate(page,()=>referenceReader.statistics()),
-   ...(workerRoutes?{workerRoutes}:{}),...(observedLocalWorkers?{observedLocalWorkers}:{})});
+   ...(workerRoutes?{workerRoutes}:{}),...(observedLocalWorkers?{observedLocalWorkers}:{}),
+   ...(observedDecoderWorkers?{observedDecoderWorkers}:{})});
   await screenshot(page,{path:reportPath(`mainline-${profile.name}.png`)});
  }catch(error){
   primaryError=error;
