@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261227-lifecycle-flags';
-import {withAssetDeadline} from './asset-request.mjs?v=20261227-lifecycle-flags';
+import {clock, trainSchedule} from './departures.mjs?v=20261227-departure-lines';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-departure-lines';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
