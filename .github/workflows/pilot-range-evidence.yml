@@ -1,0 +1,47 @@
+name: Check pilot archive ranges across two local origins
+on:
+  push:
+    branches: ['evidence/rail-pilot-587-20261205']
+    paths:
+      - '.github/workflows/pilot-range-evidence.yml'
+      - 'verification/atlas-587/ranges.mjs'
+permissions:
+  contents: read
+jobs:
+  local-ranges:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: verification/atlas-587
+          path: evidence
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: b3fe81229e1dad3e1c2bc9a89f63d49230f97fc9
+          sparse-checkout: |
+            styles/rail-pilot.mjs
+            tests/fixtures/rail-pilot/
+            package.json
+            package-lock.json
+            .npmrc
+          sparse-checkout-cone-mode: false
+          path: product
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - name: Exercise the exact pilot reader with synthetic data only
+        working-directory: product
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b3fe81229e1dad3e1c2bc9a89f63d49230f97fc9
+          test "$(git hash-object styles/rail-pilot.mjs)" = 9b3d9e9bc4e50149b5b87ce090456cb0326c0699
+          cp ../evidence/verification/atlas-587/ranges.mjs .
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps chromium firefox
+          node ranges.mjs
