@@ -34,7 +34,12 @@ fallback is used. Precision disagreements are not guessed away; they can leave
 duplicate-looking rows until stronger shared identity evidence is available.
 The existing same-minute candidate checks remain in place so this stricter time
 condition cannot choose between previously ambiguous trains. Ambiguous matches
-between different boards remain separate. Different numeric destination components
+between different boards remain separate. An unnamed observation cannot link
+departures with conflicting line names unless every record identifies the same
+dated boarding event. Numeric route references can still distinguish services even
+when hidden as line names. Numbers recognized as internal route IDs do not
+supply that evidence. The map requests up to two boards per station.
+Different numeric destination components
 (for example, Terminal 1 and Terminal 10, or Central and Central 2) also prevent
 the entire candidate group from merging. Bilingual names may repeat the same
 numeric component. Numbers attached to additional service descriptions are not
