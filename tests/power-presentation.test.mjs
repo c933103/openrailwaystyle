@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {powerFacilityName,powerFacilityEnergyRows,POWER_FACILITY_LEGEND,POWER_FACILITY_EXPLANATION} from '../styles/power-facilities.mjs';
+import {powerFacilityName,powerFacilityEnergyRows,POWER_FACILITY_LEGEND,POWER_FACILITY_EXPLANATION,POWER_FACILITY_KINDS} from '../styles/power-facilities.mjs';
 import {powerFacilitiesGeoJSON} from '../scripts/power-facility-data.mjs';
 
 const rows=properties=>Object.fromEntries(powerFacilityEnergyRows(properties));
@@ -41,6 +41,25 @@ test('point presentation keeps exact source tags and mapped snapshot properties'
  assert.equal(rows(p)['Recorded supplies'],'diesel');assert.equal(rows(p)['Plant energy source'],'solar');
  for(const [key,value] of Object.entries(tags))assert.equal(p[key],value);
  assert.deepEqual(p,before,'display projection never rewrites source evidence');
+});
+test('supply dots keep servicing labels and distinguish storage at the same colour',()=>{
+ const docs=readFileSync(new URL('../docs/power-facilities.md',import.meta.url),'utf8');
+ for(const [kind,label,mark] of [
+  ['substation','Electricity supply','E'],
+  ['charging_station','Battery charging','B'],
+  ['fuel','Train refuelling point (fuel type where mapped)','F'],
+  ['fuel_tank','Railway fuel tank','F'],
+  ['coaling_facility','Steam engine coaling','C'],
+  ['water_crane','Steam engine water','W'],
+  ['water_tank','Railway water storage','W'],
+ ]){
+  const sample=POWER_FACILITY_LEGEND.filter(row=>row.label===label);
+  assert.equal(sample.length,1,label);
+  assert.equal(sample[0].symbol,'dot');
+  assert.equal(sample[0].color,POWER_FACILITY_KINDS[kind].color);
+  assert.equal(POWER_FACILITY_KINDS[kind].mark,mark);
+ }
+ for(const {symbol,label} of POWER_FACILITY_LEGEND)if(symbol==='dot')assert.ok(docs.includes(label),label);
 });
 test('static and runtime help stay aligned with the facility drawing and coverage limits',()=>{
  const html=readFileSync(new URL('../styles/index.html',import.meta.url),'utf8');
