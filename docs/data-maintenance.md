@@ -250,6 +250,12 @@ Ways identified only by flags can be missing there until a full refresh.
 The regional layer hands off to the detailed provider at zoom 12. That
 provider may use different observations or lifecycle rules.
 
+Both snapshot builders visit finer tiles even if simplification removes
+all lines from a coarser tile. A short section can first appear at a
+higher zoom. Sections whose vertices round to a single point at zoom 10,
+the finest snapshot grid, can still be absent from the map. Check the
+GeoJSON table separately when comparing source and tile coverage.
+
 The maintenance build (`.github/workflows/snapshot.yml`) extracts disjoint world regions sequentially, subdivides dense regions when necessary, deduplicates OSM way IDs, retains name translations, and produces a PMTiles archive plus an ODbL GeoJSON database. It refuses to publish an incomplete extraction and checks the north–south extent of 남부내륙선.
 
 The manifest records each region’s OSM timestamp and feature count. The `rail-data` branch stores the published files; ordinary site builds unpack the archive into compressed static vector tiles without rerunning extraction. A compact tile index skips empty areas. This avoids GitHub Pages’ unreliable compressed archive range responses; the browser decodes whole tile files instead.

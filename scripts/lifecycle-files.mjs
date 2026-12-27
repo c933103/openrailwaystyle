@@ -36,8 +36,10 @@ export async function writeLifecycleSnapshot(dir, data, manifest) {
   const stream=createWriteStream(`${dir}/tiles.jsonl`); let tileCount=0;
   async function visit(z,x,y) {
     const tile=index.getTile(z,x,y);
-    if (!tile?.features.length) return;
-    const encoded = z>=5 ? encodeLifecycleTile(tile) : null;
+    // Short lines can be simplified away at this zoom and visible in a
+    // child. Only prune tiles with no input features before simplification.
+    if (!tile?.numFeatures) return;
+    const encoded = z>=5 && tile.features.length ? encodeLifecycleTile(tile) : null;
     if(encoded) {
       const bytes=gzipSync(encoded);
       if(!stream.write(JSON.stringify([z,x,y,bytes.toString('base64')])+'\n')) await once(stream,'drain');
