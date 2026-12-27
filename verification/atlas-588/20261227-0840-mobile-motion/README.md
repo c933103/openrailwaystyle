@@ -1,0 +1,3 @@
+# Mobile-emulated gesture and retry acceptance – 2026-12-27 08:40 UTC
+Reassemble the seven raw binary files in numerical order: cat proof-part-* > proof.tar.xz. SHA-256 c3b2294c18715dc010801740a722f30a2aa10267f724dd1f09940b98115cf118. Extract with tar -xJf proof.tar.xz into a fresh directory. README.md inside explains exact graph, source and methods; motion.mjs and all four result receipts, PNGs, summary and failed screenshot attempt retained. 
+WebGL all six matched samples identical; Canvas 8,838 pixels differ at first returned sample, subsequent samples identical. No physical-device qualification or deployment. Both normal and held return 11 unique successful tiles, 3,068,719 bytes; held adds one HTTP503 and no duplicated successful tile body.
