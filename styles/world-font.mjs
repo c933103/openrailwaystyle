@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261227-gauge-list';
+import {createFontSlices} from './font-slices.mjs?v=20261227-station-spellings';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

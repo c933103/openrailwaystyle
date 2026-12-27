@@ -3,7 +3,7 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gunzipSync,gzipSync} from 'node:zlib';
-import {SEARCH_CAP, SEARCH_PACKS, SEARCH_SCHEMA, stationKeyPack, stationNameKeys, stationExactKey, stationQueryKey} from '../styles/station-search-keys.mjs';
+import {SEARCH_CAP, SEARCH_PACKS, SEARCH_SCHEMA, stationKeyPack, stationNameKeys, stationExactKey, stationQueryKey, plainLatinName} from '../styles/station-search-keys.mjs';
 const ID = /^(node|way|relation)-[1-9]\d*$/;
 const ALLOWED = new Set(['station','halt','tram_stop']);
 const LABEL = /^name(?::[a-z]{2,3}(?:[-_][A-Za-z0-9]+)*)?$/;
@@ -33,10 +33,18 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
       throw new Error('Search source does not match the station records');
     supplements.set(a.id,a);
   }
-  const generation=hash(JSON.stringify([SEARCH_SCHEMA,"exact-overflow-1",manifest.extract.index,manifest.generated,storageHash,hash(sourceBytes),cap]));
+  const generation=hash(JSON.stringify([SEARCH_SCHEMA,"latin-aliases-1",manifest.extract.index,manifest.generated,storageHash,hash(sourceBytes),cap]));
   const dest=join(out,generation);
   await mkdir(dest,{recursive:true});
   const rows=[], namesByRow=[], buckets=Array.from({length:SEARCH_PACKS},()=>new Map());
+  // Separate fallback postings so a busy alias cannot displace original
+  // matches from a range, even when full-name overflow keys are necessary.
+  function add(bucket,key,n,alias) {
+    if(!bucket.has(key))bucket.set(key,{direct:new Set(),aliases:new Set()});
+    const {direct,aliases}=bucket.get(key);
+    if(!alias)direct.add(n);
+    else if(!direct.has(n))aliases.add(n);
+  }
   for(const r of [...records].sort((a,b)=>String(a.id)<String(b.id)?-1:1)){
     if(!present(r)||!ID.test(r.id)||!Number.isFinite(r.lat)||Math.abs(r.lat)>90||!Number.isFinite(r.lon)||Math.abs(r.lon)>180) continue;
     const a=supplements.get(r.id);
@@ -45,17 +53,16 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
     const names=new Set([r.name,...Object.values(aliases)].filter(field));
     if(!names.size) continue;
     const n=rows.push([r.id,r.lon,r.lat,r.feature,r.station??null,field(r.name)?r.name:null,aliases,context])-1;
-    namesByRow[n]=names;
-    const keys=new Set([...names].flatMap(v=>[...stationNameKeys(v)]));
-    for(const key of keys){
-      const h=buckets[parseInt(stationKeyPack(key),16)], hit=h.get(key);
-      if(hit) hit.push(n); else h.set(key,[n]);
+    const aliasesForSearch=new Set([...names].map(plainLatinName).filter(v=>!names.has(v)));
+    namesByRow[n]=[names,aliasesForSearch];
+    for(const [alias,labels] of namesByRow[n].entries())for(const label of labels){
+      for(const key of stationNameKeys(label))add(buckets[parseInt(stationKeyPack(key),16)],key,n,alias);
     }
   }
   let bytes=0, directoryBytes=0, maxBucketBytes=0, broad=0, keys=0, exactKeys=0;
   for(const [p,bucket] of buckets.entries()){
     const name=p.toString(16).padStart(2,'0');
-    const dirs=Object.create(null), chunks=[];
+    const dirs=Object.create(null), limited=Object.create(null), chunks=[];
     let offset=0;
     function append(k,members) {
       if(members.length>MAX_ROWS)return false;
@@ -67,21 +74,27 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
       offset+=data.length; maxBucketBytes=Math.max(maxBucketBytes,data.length); chunks.push(data);
       return true;
     }
+    function storeRange(k,{direct,aliases}) {
+      if(append(k,[...direct,...aliases]))return true;
+      if(!aliases.size || !direct.size || !append(k,[...direct]))return false;
+      limited[k]=true;
+      return true;
+    }
     for(const k of [...bucket.keys()].sort()){
       const members=bucket.get(k);
       keys++;
-      if(append(k,members))continue;
+      if(storeRange(k,members))continue;
       dirs[k]=null; broad++;
       const exact=new Map();
-      for(const idx of members) for(const label of namesByRow[idx]){
-        const e=stationExactKey(label);
-        if(e===null || stationQueryKey(label)!==k)continue;
-        if(!exact.has(e))exact.set(e,new Set());
-        exact.get(e).add(idx);
+      for(const idx of [...members.direct,...members.aliases]){
+        for(const [alias,labels] of namesByRow[idx].entries())for(const label of labels){
+          const e=stationExactKey(label);
+          if(e!==null && stationQueryKey(label)===k)add(exact,e,idx,alias);
+        }
       }
-      for(const e of [...exact.keys()].sort())if(append(e,[...exact.get(e)]))exactKeys++;
+      for(const e of [...exact.keys()].sort())if(storeRange(e,exact.get(e)))exactKeys++;
     }
-    const directory=JSON.stringify({schema:SEARCH_SCHEMA,generation,entries:dirs});
+    const directory=JSON.stringify({schema:SEARCH_SCHEMA,generation,entries:dirs,limited});
     bytes+=offset; directoryBytes+=Buffer.byteLength(directory);
     if(offset>16*1024*1024||Buffer.byteLength(directory)>192*1024||bytes+directoryBytes>128*1024*1024)
       throw new Error('Station search exceeds the static deployment budget');
