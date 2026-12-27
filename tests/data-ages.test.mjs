@@ -133,3 +133,22 @@ test('deferred crossing updates retain older observations and the exact regional
   assert.equal(extract.field, 'oldestSource');
   assert.equal(extract.label, 'Level crossings');
 });
+
+test('Help dates the axle lookup and independent Power layers from their own publications', async () => {
+  const built = '2026-12-23T12:59:51Z', timestamp = '2026-11-26T21:21:01Z';
+  const read = files({
+    'axle-load.json': JSON.stringify({updated: timestamp}),
+    'power/methods-manifest.json': JSON.stringify({built, coverage: [{timestamp: built}, {timestamp}]}),
+    'power/electricity-signals-manifest.json': JSON.stringify({built, coverage: [{timestamp}, {timestamp: null}]}),
+    'power/manifest.json': JSON.stringify({built, oldestSource: timestamp, coverage: [{timestamp: built}]}),
+    'energy-network/manifest.json': JSON.stringify({complete: false}),
+  });
+  const rows = (await dataAges('styles', {read})).datasets;
+  const row = id => rows.find(d => d.id === id);
+  assert.equal(row('axle-load').field, 'updated');
+  assert.equal(row('power-methods').date, '2026-11-26T21:21:01.000Z');
+  assert.equal(row('power-methods').field, 'coverage.timestamp');
+  assert.match(row('electricity-signals').label, /1 region without a source date/);
+  assert.equal(row('power').field, 'oldestSource');
+  assert.equal(row('energy-network').date, null);
+});
