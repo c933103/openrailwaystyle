@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261227-gauge-width';
+import {SEARCH_API} from './map-model.mjs?v=20261227-directional-speed';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

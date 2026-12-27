@@ -396,9 +396,11 @@ user or establish live Shanghai provider coverage.
 
 Maximum-speed colouring uses eight bands plus an explicit unknown category.
 
-The railway provider’s `maxspeed` field is normalized to km/h. Where directions differ it represents the preferred direction, or the larger directional limit if no preference is recorded. Its `speed_label` preserves the original units and both directions. Bare numbers mean km/h; `mph` is explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite, and `-` means missing. Unknown/non-numeric values stay grey; a high-speed classification is never used to invent a speed limit.
+Atlas stores `maxspeed` in km/h. In generated mainline, branch and metro tiles, resolve `maxspeed:forward` and `maxspeed:backward` separately. A missing tag inherits `maxspeed`. An explicit non-numeric override such as `signals` leaves that side without a numeric value. For former or planned track, resolve the lifecycle-prefixed limits together before considering the unprefixed group. A value on one side of a planned way cannot fill a gap in its former state.
 
-These are mapped infrastructure limits, not train operating speeds, temporary restrictions or timetable information.
+Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
+
+In source labels, bare numbers mean km/h and `mph` and `knots` are explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite and `-` indicates no usable numeric label on that side. These are mapped infrastructure limits. Atlas does not evaluate conditional restrictions or infer timetable or train operating speeds. Old static rows that lost a directional tag require a source refresh. A staged rebuild retains the existing rows until their region is available.
 
 The settings switch between metric and imperial units: imperial colours speeds by round mph bands (< 25 … ≥ 185), shows track labels in mph (labels already tagged in mph are kept as tagged, others are converted from the numeric limit), draws contours at foot intervals and switches the scale bar and detail values.
 
