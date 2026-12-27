@@ -64,7 +64,13 @@ function harness(scope,prior='old'){
   runInContext(worker,cx);
   return {cacheValues,fetches,writes,fonts,foreign,victims,fontSlice,fontIndex,
     failReceipt(name){receiptFailure=name;},
-    preceding(gen,gl){priorWorkerCache=new Map([[scope,response(html(gen))],...paths.map(p=>[scope+p+'?v='+gen,response(payload(gen,p))])]);
+    preceding(gen,gl,{assets=paths,receipt=true}={}){
+      const historical={version:gen,files:Object.fromEntries(assets.map(p=>[p,digest(payload(gen,p))]))};
+      priorWorkerCache=new Map([[scope,response(html(gen,historical))],...assets.map(p=>[scope+p+'?v='+gen,response(payload(gen,p))])]);
+      if(receipt&&/--g[a-f0-9]{64}$/.test(gen)){
+        const stored=receipt==='corrupt'?{...historical.files,'app.mjs':digest('corrupt')}:historical.files;
+        priorWorkerCache.set(scope+'__shell_manifest?v='+gen,new Response(JSON.stringify(stored)));
+      }
       if(gl)priorWorkerCache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.14.js',new Response(gl==='bad-bytes'?'corrupt MapLibre':validGL,{headers:{'Content-Type':gl==='bad-type'?'text/plain':'text/javascript'}}));
       cacheValues.clear();},
     setNext(v){next=v;},bad(p,g){badPath=p;bodyGeneration=g;},manifest(m){providedManifest=m;},offline(){offline=true;},async send(path,mode='same-origin'){let out;hooks.get('fetch')({request:{method:'GET',mode,url:new URL(path,scope).href},respondWith(p){out=p;}});return out;},async nav(){return this.send('./','navigate');},async install(){let out;hooks.get('install')({waitUntil(p){out=p;}});return out;}};
@@ -204,3 +210,34 @@ for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
     });
   }
 }
+
+for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
+  test('migration preserves a historical generation with a different asset set '+scope,async()=>{
+    const old='old--g'+'c'.repeat(64),next='new--g'+'d'.repeat(64),h=harness(scope);
+    const assets=paths.filter(p=>p!=='feature-inspector.mjs').concat('retired-worker.mjs');
+    h.preceding(old,null,{assets});
+    h.setNext(next);
+    await h.install();
+    h.offline();
+    assert.equal(await (await h.send('retired-worker.mjs?v='+old)).text(),payload(old,'retired-worker.mjs'));
+    assert.equal(await (await h.send('feature-inspector.mjs?v='+next)).text(),payload(next,'feature-inspector.mjs'));
+    assert.equal(await version(await h.nav()),next);
+  });
+  for(const receipt of [false,'corrupt']){
+    test('migration rejects a missing or corrupt historical receipt '+receipt+' '+scope,async()=>{
+      const old='old--g'+'c'.repeat(64),next='new--g'+'d'.repeat(64),h=harness(scope);
+      h.preceding(old,null,{receipt});
+      h.setNext(next);
+      await assert.rejects(h.install(),/Historical shell receipt mismatch/);
+      assert(!h.cacheValues.has(scope));
+    });
+  }
+}
+test('incoming generation still requires the current asset set',async()=>{
+  const h=harness('https://test.invalid/'),next='new--g'+'d'.repeat(64);
+  const candidate=manifest(next);
+  delete candidate.files['feature-inspector.mjs'];
+  h.setNext(next);
+  h.manifest(candidate);
+  await assert.rejects(h.install(),/Incomplete shell generation manifest/);
+});
