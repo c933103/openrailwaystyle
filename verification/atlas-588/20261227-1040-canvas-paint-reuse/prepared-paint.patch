@@ -1,0 +1,139 @@
+--- a/styles/flat-style.mjs
++++ b/styles/flat-style.mjs
+@@ -22,6 +22,21 @@
+   const sortValue = type === 'line' ? layer.layout?.['line-sort-key'] : null;
+   const sort = sortValue == null ? null : normalizePropertyExpression(sortValue,sortSpec);
+   const {filter,needGeometry} = featureFilter(layer.filter);
++  // The style specification already classifies feature/state-independent
++  // paint. Evaluate it once for this frame's globals, not for every native
++  // feature in a large tile. Leave the filter and source/composite values
++  // tied to their actual feature and canonical tile.
++  const fixed=compiled.filter(([,expression])=>expression.kind==='constant'||expression.kind==='camera');
++  const dynamic=compiled.filter(([,expression])=>expression.kind!=='constant'&&expression.kind!=='camera');
++  const value=(key,expression,global,feature,state,canonical)=>{
++    const v=expression.evaluate(global,feature,state,canonical);
++    return (key==='color'||key==='strokeColor')&&v!=null?v.toString():v;
++  };
++  const finish=paint=>{
++    if(paint.dash)paint.dashPixels=paint.dash.map(d=>d*paint.width);
++    delete paint.dash;
++    return paint;
++  };
+   return {
+     id: layer.id,
+     source: layer.source,
+@@ -33,6 +48,21 @@
+       return layer.layout?.visibility !== 'none' &&
+         zoom >= (layer.minzoom ?? -Infinity) && zoom < (layer.maxzoom ?? Infinity);
+     },
++    prepare(global,filterGlobal=global) {
++      let shared;
++      return (feature,state={},canonical)=>{
++        if(!filter(filterGlobal,feature,canonical))return null;
++        if(!shared){
++          shared={type};
++          for(const [key,expression] of fixed)shared[key]=value(key,expression,global);
++        }
++        // Callers may change the returned paint (station marker growth).
++        // Never expose or mutate the shared template.
++        const paint={...shared};
++        for(const [key,expression] of dynamic)paint[key]=value(key,expression,global,feature,state,canonical);
++        return finish(paint);
++      };
++    },
+     resolve(global, feature, state = {}, canonical, filterGlobal=global) {
+       if (!filter(filterGlobal,feature,canonical)) return null;
+       const paint = {type};
+--- a/styles/flat-frame.mjs
++++ b/styles/flat-frame.mjs
+@@ -127,6 +127,7 @@
+           labels.push({id,candidates,source,sourceLayer:layer.label.sourceLayer});
+           continue;
+         } else if (geometry) {
++          const resolve=geometry.prepare?.(global,filterGlobal)??((feature,state,canonical)=>geometry.resolve(global,feature,state,canonical,filterGlobal));
+           const currentStationPaint=type==='circle'&&id.startsWith('station-')?stationPaint?.(layer,camera.zoom,stationGrowth):null;
+           const observe=type==='line'&&legendLayers?.has(id)&&onLegendFeature;
+           const clip=layerClip?.(id);
+@@ -142,7 +143,7 @@
+               drawFlatVectorTile(context,camera,tile,drawFeature=>{
+                 for (const feature of flatGeometryOrder(geometry,features,global,canonical)) {
+                   if(allowFeature&&!allowFeature(id,feature,tile))continue;
+-                  const paint = geometry.resolve(global,feature,featureState(source,name,feature.id) ?? {},canonical,filterGlobal);
++                  const paint = resolve(feature,featureState(source,name,feature.id) ?? {},canonical);
+                   if (!paint)continue;
+                   if(currentStationPaint){
+                     paint.radius=currentStationPaint['circle-radius'];
+--- a/tests/flat-style.test.mjs
++++ b/tests/flat-style.test.mjs
+@@ -33,3 +33,48 @@
+   assert.ok(lines.length>200);
+   for(const layer of lines) assert.doesNotThrow(()=>compileFlatGeometryStyle(layer),layer.id);
+ });
++
++test('frame preparation shares camera expression evaluation across tiles without sharing paint/state', async ()=>{
++  const {ZoomDependentExpression}=await import('@maplibre/maplibre-gl-style-spec');
++  const original=ZoomDependentExpression.prototype.evaluate;
++  let calls=0;
++  ZoomDependentExpression.prototype.evaluate=function(...args){if(this.kind==='camera')calls++;return original.apply(this,args)};
++  try{
++    const style=compileFlatGeometryStyle({id:'test',type:'line',source:'s','source-layer':'l',
++      filter:['==',['get','active'],true],
++      paint:{'line-width':['interpolate',['linear'],['zoom'],0,1,10,11],
++        'line-color':['case',['boolean',['feature-state','selected'],false],'#ff0000','#0000ff'],
++        'line-opacity':['interpolate',['linear'],['zoom'],0,0.2,10,1],
++        'line-dasharray':[2,1]},
++      layout:{'line-cap':'round'}});
++    const resolve=style.prepare({zoom:5},{zoom:7});
++    const f={type:2,id:1,properties:{active:true}};
++    assert.equal(resolve({...f,properties:{active:false}}),null);
++    assert.equal(calls,0);
++    const a=resolve(f,{selected:true},{z:3,x:1,y:1});
++    const b=resolve(f,{selected:false},{z:3,x:2,y:1});
++    assert.equal(calls,2);
++    assert.notEqual(a.color,b.color);
++    assert.deepEqual(a.dashPixels,[12,6]);
++    a.width=100;a.dashPixels[0]=999;
++    const c=resolve(f,{selected:true});
++    assert.equal(calls,2);assert.equal(c.width,6);assert.deepEqual(c.dashPixels,[12,6]);
++    const next=style.prepare({zoom:8});assert.equal(next(f).width,9);assert.equal(calls,4);
++    const direct=style.resolve({zoom:5},f,{selected:true},{z:3,x:1,y:1},{zoom:7});
++    assert.deepEqual(c,direct);
++  }finally{ZoomDependentExpression.prototype.evaluate=original}
++});
++
++test('prepared and original paint agree for all visible styles across varied feature/state/camera inputs',()=>{
++ const style=JSON.parse(readFileSync(new URL('../styles/world.style.json',import.meta.url)));
++ for(const l of style.layers.filter(r=>['line','circle','fill'].includes(r.type))){
++  const c=compileFlatGeometryStyle(l);
++  for(const zoom of [0,2.2,7.9,12,17,19]){
++   const global={zoom},filterGlobal={zoom:Math.floor(zoom)},run=c.prepare(global,filterGlobal);
++   for(const [i,properties] of [{railway:'rail',rank:1,highspeed_tag:'yes',classification:'main',maxspeed:200},{railway:'tram',rank:3,name:'東京',station:'subway'},{railway:'disused',rank:0},{railway:'platform'},{}].entries()){
++    const feature={type:l.type==='circle'?1:l.type==='fill'?3:2,id:i,properties};const state={selected:i%2===0};const canonical={z:4,x:i,y:i};
++    assert.deepEqual(run(feature,state,canonical),c.resolve(global,feature,state,canonical,filterGlobal),l.id+'@'+zoom+'#'+i);
++   }
++  }
++ }
++});
+--- a/tests/flat-frame.test.mjs
++++ b/tests/flat-frame.test.mjs
+@@ -77,3 +77,20 @@
+   assert.equal(measure({selected:[med,curated],complete:['stationMed','stationMajor'],allowFeature:mask}),1.8);
+   assert.equal(measure({selected:[med],complete:[],allowFeature:mask}),1);
+ });
++
++test('real frame painter evaluates zoom-only line width once per layer per changed camera, across tile copies',async()=>{
++ const {ZoomDependentExpression}=await import('@maplibre/maplibre-gl-style-spec');
++ const original=ZoomDependentExpression.prototype.evaluate;let calls=0;
++ ZoomDependentExpression.prototype.evaluate=function(...args){if(this.kind==='camera')calls++;return original.apply(this,args)};
++ try{
++  const widths=[];
++  const ctx={globalAlpha:1,save(){},restore(){},clearRect(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(){},setLineDash(){},stroke(){widths.push(this.lineWidth)}};
++  const camera={width:256,height:128,zoom:4,tileTransform:()=>[128,0,0,128,0,0]};
++  const features=Array.from({length:100},(_,id)=>({id,type:2,extent:256,properties:{},paths:[[{x:1,y:2},{x:100,y:128}]]}));
++  const vector={layer:()=>features},tiles=[{tile:{z:2,x:1,y:1},vector},{tile:{z:2,x:2,y:1},vector}];
++  const sources=new Map([['s',tiles]]);
++  const draw=compileFlatFrame([{id:'line',type:'line',source:'s','source-layer':'l',paint:{'line-width':['interpolate',['linear'],['zoom'],0,1,10,11],'line-color':'#003399'}}]);
++  draw(ctx,camera,sources);assert.equal(calls,1);assert.deepEqual(widths,Array(200).fill(5));
++  widths.length=0;draw(ctx,{...camera,zoom:5},sources);assert.equal(calls,2);assert.deepEqual(widths,Array(200).fill(6));
++ }finally{ZoomDependentExpression.prototype.evaluate=original}
++});
