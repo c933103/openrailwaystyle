@@ -21,8 +21,8 @@ const html=(gen,manifestData=manifest(gen))=>'<html data-flat-entry="staged"><he
 const response=(text)=>new Response(text,{headers:{'Content-Type':'text/html'}});
 const version=async r=>(await r.text()).match(/app\.mjs\?v=([\w.-]+)/)[1];
 
-function harness(scope,prior='old'){
-  const hooks=new Map(),cacheValues=new Map(),fetches=[],writes=[];
+function harness(scope,prior='old',bound=null){
+  const hooks=new Map(),cacheValues=new Map(),fetches=[],writes=[],opened=[];
   if(prior){
     cacheValues.set(scope,response(html(prior)));
     for(const p of paths)cacheValues.set(scope+p+'?v='+prior,response(payload(prior,p)));
@@ -53,7 +53,7 @@ function harness(scope,prior='old'){
   }}};
   const cx=createContext({URL,Response,Headers,AbortController,setTimeout,clearTimeout,location:new URL(scope),
     self:{crypto,registration:{scope},skipWaiting:async()=>{},addEventListener:(n,fn)=>hooks.set(n,fn)},
-    DOMException,caches:{open:async n=>n==='atlas-label-fonts-v1'?makeCache(fonts):n===oldCacheName&&priorWorkerCache?makeCache(priorWorkerCache):cache,keys:async()=>priorWorkerCache?[oldCacheName]:[]},
+    DOMException,caches:{open:async n=>{opened.push(n);return n==='atlas-label-fonts-v1'?makeCache(fonts):n===oldCacheName&&priorWorkerCache?makeCache(priorWorkerCache):cache;},keys:async()=>priorWorkerCache?[oldCacheName]:[]},
     fetch:async input=>{
       const u=new URL(input.url??input),p=u.pathname.slice(new URL(scope).pathname.length);fetches.push(u.href);
       if(offline)throw new Error('Offline');
@@ -61,8 +61,9 @@ function harness(scope,prior='old'){
       const gen=badPath===p?bodyGeneration:next;
       return response(payload(gen,p));
     }});
-  runInContext(worker,cx);
-  return {cacheValues,fetches,writes,fonts,foreign,victims,fontSlice,fontIndex,
+  const source=bound?worker.replace('const BOUND_GENERATION = null;','const BOUND_GENERATION = '+JSON.stringify(bound)+';'):worker;
+  runInContext(source,cx);
+  return {opened,cacheValues,fetches,writes,fonts,foreign,victims,fontSlice,fontIndex,
     failReceipt(name){receiptFailure=name;},
     preceding(gen,gl,{assets=paths,receipt=true}={}){
       const historical={version:gen,files:Object.fromEntries(assets.map(p=>[p,digest(payload(gen,p))]))};
@@ -153,8 +154,9 @@ test('producer binds all staged shell assets; exact packaged bytes and no source
   assert.deepEqual(binding.files,manifest('release-1').files);
   const final=await readFile(join(root,'index.html'),'utf8');
   assert.equal(final.replace(/<script type="application\/json" id="atlas-shell-manifest">[^<]*<\/script>\n/,'').replaceAll(binding.version,'release-1'),raw);
-  await assert.rejects(bindShellGeneration(root),/already bound/);
+  await assert.rejects(bindShellGeneration(root),/already bound|Missing unbound worker/);
   await writeFile(join(root,'index.html'),raw);
+  await writeFile(join(root,'sw.js'),worker);
   await writeFile(join(root,'app.mjs'),"import './imagery-regions.mjs?v=release-1'; // ?v=release-10");
   const changed=await bindShellGeneration(root);
   assert.notEqual(changed.version,binding.version);
@@ -163,8 +165,19 @@ test('producer binds all staged shell assets; exact packaged bytes and no source
   assert.ok(code.includes('?v=release-10'));
   assert.equal(changed.files['app.mjs'],digest(code));
   assert.deepEqual(await verifyShellGeneration(root),changed);
+  const boundWorker=await readFile(join(root,'sw.js'),'utf8');
+  assert.ok(boundWorker.includes('const BOUND_GENERATION = '+JSON.stringify(changed.version)+';'));
+  await writeFile(join(root,'sw.js'),worker);
+  await assert.rejects(verifyShellGeneration(root),/Worker generation mismatch/);
+  await writeFile(join(root,'sw.js'),boundWorker);
   await writeFile(join(root,'app.css'),'provider changed a file after review');
   await assert.rejects(verifyShellGeneration(root),/Shell byte mismatch: app.css/);
+  for(const p of paths)await writeFile(join(root,p),payload('release-1',p));
+  await writeFile(join(root,'sw.js'),worker);
+  await writeFile(join(root,'index.html'),raw.replace('</head>','<meta name="fixture" content="changed"></head>'));
+  const htmlOnly=await bindShellGeneration(root);
+  assert.notEqual(htmlOnly.version,binding.version);
+  assert.deepEqual(htmlOnly.files,binding.files);
 });
 
 for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
@@ -268,5 +281,31 @@ for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
     assert.equal(await version(await h.nav()),'new');
     h.offline();
     assert.equal(await (await h.send('feature-inspector.mjs?v=new')).text(),payload('new','feature-inspector.mjs'));
+  });
+}
+
+
+for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
+  test('bound install rejects other-generation HTML before opening storage '+scope,async()=>{
+    const target='target--g'+'d'.repeat(64),unrelated='unrelated--g'+'c'.repeat(64),h=harness(scope,null,target);
+    h.setNext(unrelated);
+    await assert.rejects(h.install(),/Worker and shell generation mismatch/);
+    assert.deepEqual(h.opened,[]);
+    h.setNext(target);
+    await h.install();
+    const name='atlas-bound-shell-v1:'+encodeURIComponent(scope)+':'+target;
+    assert.deepEqual([...new Set(h.opened)],[name]);
+    assert.equal(await version(await h.nav()),target);
+  });
+  test('outgoing bound worker retains its own graph across a newer navigation '+scope,async()=>{
+    const target='target--g'+'d'.repeat(64),unrelated='unrelated--g'+'c'.repeat(64),h=harness(scope,null,target);
+    h.setNext(target);
+    await h.install();
+    const before=h.writes.length;
+    h.setNext(unrelated);
+    assert.equal(await version(await h.nav()),target);
+    assert.equal(h.writes.length,before);
+    assert.equal(h.cacheValues.has(scope+'app.mjs?v='+unrelated),false);
+    assert.equal(await (await h.send('feature-inspector.mjs?v='+target)).text(),payload(target,'feature-inspector.mjs'));
   });
 }

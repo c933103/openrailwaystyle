@@ -12,7 +12,14 @@
 // Their filenames pin the library version, so cached old/new app versions
 // cannot overwrite one another's dependency bytes. Map tiles and data files
 // are not handled here.
-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}159`, KEEP_VERSIONS = 2;
+// The final packaged worker is bound to exactly one immutable shell graph.
+// Separate worker incarnations must never stage/prune each other's cache.
+const BOUND_GENERATION = null;
+const PREFIX = 'atlas-shell-', BOUND_PREFIX = 'atlas-bound-shell-v1:'+encodeURIComponent(self.registration.scope)+':';
+const CACHE = BOUND_GENERATION ? BOUND_PREFIX+BOUND_GENERATION : PREFIX+'159', KEEP_VERSIONS = 2;
+const isHistoricalCache = name => BOUND_GENERATION
+  ? name.startsWith(BOUND_PREFIX) || /^atlas-shell-[0-9]+$/.test(name)
+  : name.startsWith(PREFIX);
 const FONT_CACHE='atlas-label-fonts-v1';
 // Font slices are optional recoverable assets, while a required shell update
 // must preserve the complete current page and its versioned graph. If Cache
@@ -521,8 +528,11 @@ async function migrate(cache, version, deadline) {
   const scope = self.registration.scope;
   let keep = await keptVersions(cache);
   for (const name of await caches.keys()) {
-    if (!name.startsWith(PREFIX) || name === CACHE) continue;
+    if (!isHistoricalCache(name) || name === CACHE) continue;
     const old = await caches.open(name), page = await old.match(new URL('./', scope).href);
+    // A legacy numeric cache can belong to another registration. An
+    // interrupted bound cache has no committed navigation at all.
+    if (BOUND_GENERATION && !page) continue;
     const oldHtml=page?await page.text():null;
     const pageOf=oldHtml?pageVersion(oldHtml):null;
     keep = [...new Set([version, ...keep, ...(await keptVersions(old)), ...(pageOf ? [pageOf] : [])])].slice(0, KEEP_VERSIONS);
@@ -575,6 +585,11 @@ async function migrate(cache, version, deadline) {
         continue;
       }
       if (url.origin !== location.origin || !(SHELL.test(url.pathname)||url.pathname===new URL('__shell_manifest',scope).pathname)) continue;
+      if (BOUND_GENERATION) {
+        const base=new URL(scope).pathname, path=url.pathname.slice(base.length);
+        if (!url.pathname.startsWith(base) || !(/^(?:vendor\/)?[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(path)
+            && (SHELL.test('/'+path)||path==='__shell_manifest'))) continue;
+      }
       const sourceVersion = v ?? pageOf;
       // The incoming manifest was verified before migration. A pre-manifest
       // worker may already have cached its HTML without an admission receipt.
@@ -589,20 +604,36 @@ async function migrate(cache, version, deadline) {
 }
 
 self.addEventListener('install', event => event.waitUntil((async () => {
-  const cache = await caches.open(CACHE);
   // If a required file fails, keep the existing worker and its complete shell.
   const deadline = Date.now() + BACKGROUND_MS;
   const {response, html} = await readShellPage(new URL('./', self.registration.scope), deadline);
   if (!response.ok) throw new Error(`page returned ${response.status}`);
   const version = pageVersion(html);
   if (!version) throw new Error('page names no version');
+  if (BOUND_GENERATION && version !== BOUND_GENERATION) throw new Error('Worker and shell generation mismatch');
+  const cache = await caches.open(CACHE);
   await writeShellVersion(cache, version, response, shellFiles(html), {deadline, install:true});
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   // Only this app's older copies (their files of the version before were
   // brought over at installation): other apps on the same origin keep theirs.
-  for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+  for (const key of await caches.keys()) {
+    if (!isHistoricalCache(key) || key === CACHE) continue;
+    if (BOUND_GENERATION && /^atlas-shell-[0-9]+$/.test(key)) {
+      // Legacy caches were origin-wide. Do not remove a different scope's
+      // navigation or the graph it still uses. A bound cache is scope-owned.
+      const old=await caches.open(key);
+      const page=await old.match(shellKey());
+      if (!page) continue;
+      const foreign=(await old.keys()).some(request=>{
+        const url=new URL(request.url);
+        return url.origin===location.origin && url.pathname.endsWith('/') && url.href!==shellKey();
+      });
+      if (foreign) continue;
+    }
+    await caches.delete(key);
+  }
   await self.clients.claim();
 })()));
 // A page asks only after the WebGL renderer actually started. On the first
@@ -714,6 +745,14 @@ self.addEventListener('fetch', event => {
         // is shown instead.
         const next = pageVersion(html);
         if (next) {
+          // A navigation using the old active worker can overlap installation.
+          // Do not admit the incoming package using the outgoing worker's
+          // precache list, or publish a late third generation after migration.
+          if (BOUND_GENERATION && next !== BOUND_GENERATION) {
+            const saved = await cache.match(plain);
+            if (saved) return saved;
+            throw new Error('Worker and shell generation mismatch');
+          }
           try {
             const superseding = await saveVersion(cache, next, response.clone(), shellFiles(html), navigation,
               {deadline, signal:request.signal});
