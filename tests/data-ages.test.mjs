@@ -82,3 +82,34 @@ test('every dataset the site deploys with a manifest is listed', () => {
     assert.ok(manifest === 'data/manifest.json' ? workflow.includes('cp lifecycle-data/manifest.json styles/data/') : workflow.includes(`styles/${dir}`), manifest);
   }
 });
+
+test('regional railway builds retain their oldest completed stage and disclose unfinished work', async () => {
+  const generated = '2026-12-27T01:08:48Z', completed = '2026-11-02T08:39:59Z';
+  const stages = [{completed: generated}, {completed}, {completed, inProgress: true}, {inProgress: true}];
+  const read = files({
+    'service-routes/manifest.json': JSON.stringify({generated, stages}),
+    'branch-lines/manifest.json': JSON.stringify({generated, stages: stages.slice(0, 2).reverse()}),
+  });
+  const ages = await dataAges('styles', {now: new Date('2027-02-02'), read});
+  for (const id of ['service-routes', 'branch-lines']) {
+    const row = ages.datasets.find(d => d.id === id);
+    assert.equal(row.date, '2026-11-02T08:39:59.000Z');
+    assert.equal(row.field, 'stages.completed');
+    assert.equal(row.stale, true);
+    assert.match(row.label, /oldest stage completion/);
+    if (id === 'service-routes') {
+      assert.match(row.label, /1 stage without a completion date/);
+      assert.match(row.label, /1 refresh in progress/);
+    } else assert.doesNotMatch(row.label, /without|progress/);
+  }
+});
+
+test('undated stages leave build time identifiable and extract source times take precedence', async () => {
+  const generated = '2026-12-27T01:08:48Z', oldestSource = '2026-11-26T21:21:01Z';
+  const stages = [{completed: null}, {completed: 'invalid'}];
+  const read = files({'service-routes/manifest.json': JSON.stringify({generated, stages})});
+  const row = (await dataAges('styles', {read})).datasets.find(d => d.id === 'service-routes');
+  assert.equal(row.field, 'generated');
+  assert.match(row.label, /build date.*2 stages without a completion date/);
+  assert.equal(datasetDate({generated, oldestSource, stages: [{completed: generated}]}).field, 'oldestSource');
+});

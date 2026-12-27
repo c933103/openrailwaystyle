@@ -30,11 +30,27 @@ export const DATASETS = [
   {id: 'mainline-reference', label: 'Railway reference lines', manifest: 'data/mainline-reference/manifest.json'},
 ];
 // Most specific first: the OSM data times, then build times.
-const FIELDS = ['osmBase', 'oldestSource', 'started', 'updated', 'generated', 'built'];
+const FIELDS = ['osmBase', 'oldestSource', 'started', 'stages.completed', 'updated', 'generated', 'built'];
 
-export function datasetDate(manifest) {
+function stageDates(manifest) {
+  const stages = Array.isArray(manifest?.stages) ? manifest.stages : [];
+  const dates = [], notes = [];
+  let refreshing = 0;
+  for (const stage of stages) {
+    const time = typeof stage?.completed === 'string' ? Date.parse(stage.completed) : NaN;
+    if (!Number.isFinite(time)) continue;
+    dates.push(time);
+    if (stage.inProgress === true) refreshing++;
+  }
+  const missing = stages.length - dates.length;
+  if (missing) notes.push(`${missing} stage${missing === 1 ? '' : 's'} without a completion date`);
+  if (refreshing) notes.push(`${refreshing} refresh${refreshing === 1 ? '' : 'es'} in progress`);
+  return {oldest: dates.length ? new Date(Math.min(...dates)).toISOString() : null, notes};
+}
+
+export function datasetDate(manifest, stages = stageDates(manifest)) {
   for (const field of FIELDS) {
-    const value = manifest?.[field];
+    const value = field === 'stages.completed' ? stages.oldest : manifest?.[field];
     if (typeof value === 'string' && Number.isFinite(Date.parse(value))) return {date: new Date(Date.parse(value)).toISOString(), field};
   }
   return {date: null, field: null};
@@ -46,8 +62,13 @@ export async function dataAges(root, {now = new Date(), read = path => readFile(
     let parsed = null;
     try { parsed = JSON.parse(await read(join(root, manifest))); }
     catch (error) { if (error.code !== 'ENOENT') throw new Error(`${manifest}: ${error.message}`); }
-    const {date, field} = datasetDate(parsed);
-    datasets.push({id, label, date, field, stale: date !== null && now - Date.parse(date) > STALE_AFTER_DAYS * 86400_000});
+    const stages = stageDates(parsed);
+    const {date, field} = datasetDate(parsed, stages);
+    const notes = stages.notes;
+    if (field === 'stages.completed') notes.unshift('oldest stage completion');
+    else if (notes.length && field === 'generated') notes.unshift('build date');
+    const display = notes.length ? `${label} (${notes.join(', ')})` : label;
+    datasets.push({id, label: display, date, field, stale: date !== null && now - Date.parse(date) > STALE_AFTER_DAYS * 86400_000});
   }
   return {schema: 1, generated: now.toISOString(), staleAfterDays: STALE_AFTER_DAYS, datasets};
 }

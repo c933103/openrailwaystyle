@@ -897,3 +897,11 @@ remain additional work; geometry evidence does not establish operational supply.
 ### Station-search packs
 
 A fresh worldwide station extract writes a build-only source with version-matched name translations and a digest of the canonical station table. The Pages job excludes both of these raw build inputs and assembles packed search data from the same immutable station ref as the map overlay. Older snapshots without the source continue to support existing search. The app does not fetch the search data until submission, and only accepts the exact byte range and generation it requested. A broad prefix or an unavailable index does not remove usable search results from other sources. Do not publish fixture or regional search data as a worldwide index.
+
+### Regional dates in Help
+
+For branch lines and service routes built in stages, **Data dates** reports the
+oldest recorded stage completion. A refresh can retain the previous pass.
+Stages without a usable completion date are counted separately. If none are
+dated, the build date is identified as such. A completed acquisition can
+still contain partial geometry. Extract builds use the oldest source timestamp.
