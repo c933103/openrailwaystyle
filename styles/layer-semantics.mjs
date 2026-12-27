@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261227-matched-station-titles';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261227-partial-track-counts';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
