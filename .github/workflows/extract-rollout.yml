@@ -85,21 +85,13 @@ jobs:
           echo 'matched=true' >> "$GITHUB_OUTPUT"
           if ! git cat-file -e "$PUSH_AFTER:$request" 2>/dev/null; then exit 0; fi
           git show "$PUSH_AFTER:$request" | node --input-type=module -e '
-            import {existsSync,readFileSync,appendFileSync} from "node:fs";
-            import {extractReadiness} from "./scripts/extract-rollout.mjs";
+            import {readFileSync,appendFileSync} from "node:fs";
+            import {reviewedAssembly} from "./scripts/extract-rollout.mjs";
             const request=JSON.parse(readFileSync(0,"utf8"));
-            const pins=new Map([
-              ["scripts/extract-refresh-requests/330-assembly.json",[330,"index-20261128T173522Z-46156258959.json","46156258959"]],
-              ["scripts/extract-refresh-requests/134-assembly.json",[134,"index-20261223T121403Z-51311169920.json","51311169920"]],
-            ]);
-            const [reason,asset,runId]=pins.get(process.argv[1]);
-            if(request.schema!==1||request.reason!==reason||request.asset!==asset)throw Error("Unexpected assembly input");
-            if(!existsSync("index.json"))throw Error("No verified current working-copy index");
             const index=JSON.parse(readFileSync("index.json","utf8"));
-            if(request.asset!=="index-"+index.generation+".json"){console.log("Reviewed index is no longer current; skipping this one-shot request.");process.exit(0);}
-            const result=extractReadiness(index,{runId});
-            if(!result.ready)throw Error(result.reasons.join("; "));
-            appendFileSync(process.env.GITHUB_OUTPUT,"asset="+request.asset+"\n");
+            const asset=reviewedAssembly(process.argv[1],request,index);
+            if(!asset){console.log("Reviewed index is no longer current; skipping this one-shot request.");process.exit(0);}
+            appendFileSync(process.env.GITHUB_OUTPUT,"asset="+asset+"\n");
           ' "$request"
       - name: Dispatch the existing assembler on the reviewed index
         if: steps.pinned.outputs.asset != '' && github.run_attempt == 1

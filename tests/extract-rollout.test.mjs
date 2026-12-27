@@ -123,15 +123,29 @@ for(const [reason,asset] of [[330,'index-20261128T173522Z-46156258959.json'],[13
    const bash=step=>step.split('        run: |\n')[1].split('\n').map(s=>s.replace(/^          /,'')).join('\n');
    symlinkSync(new URL('../scripts/',import.meta.url),join(home,'scripts'));
    const output=join(home,'outputs');
-   const gitMock='git(){ case "$1" in diff) if [[ "${!#}" != "$REQUEST_PATH" && "$BOTH" != 1 ]]; then return 0; fi; return "$CHANGE";; cat-file) return "$PRESENT";; show) printf "%s" "$REQUEST";; esac; };\n';
-   const run=(index,{requestPayload=request,change=1,present=0,both=0}={})=>{
+   const gitMock=`git(){
+    case "$1" in
+     diff)
+      if [[ "\${!#}" != "$REQUEST_PATH" && "$BOTH" != 1 ]]; then return 0; fi
+      return "$CHANGE";;
+     cat-file)
+      if [[ "$3" == "$PUSH_AFTER:$REQUEST_PATH" ]]; then return "$PRESENT"; fi
+      return "$COMMIT_STATUS";;
+     fetch) return 0;;
+     show) printf "%s" "$REQUEST";;
+     *) return 1;;
+    esac
+   }
+`;
+   const run=(index,{requestPayload=request,change=1,present=0,both=0,commit=0}={})=>{
     writeFileSync(output,'');
     if(index)writeFileSync(join(home,'index.json'),JSON.stringify(index));
-    const r=spawnSync('bash',['-c',gitMock+bash(loadStep)],{cwd:home,encoding:'utf8',env:{...process.env,GITHUB_OUTPUT:output,PUSH_BEFORE:'1'.repeat(40),PUSH_AFTER:'2'.repeat(40),REQUEST_PATH:requestPath,BOTH:String(both),CHANGE:String(change),PRESENT:String(present),REQUEST:JSON.stringify(requestPayload)}});
+    const r=spawnSync('bash',['-c',gitMock+bash(loadStep)],{cwd:home,encoding:'utf8',env:{...process.env,GITHUB_OUTPUT:output,PUSH_BEFORE:'1'.repeat(40),PUSH_AFTER:'2'.repeat(40),COMMIT_STATUS:String(commit),REQUEST_PATH:requestPath,BOTH:String(both),CHANGE:String(change),PRESENT:String(present),REQUEST:JSON.stringify(requestPayload)}});
     return {status:r.status,text:readFileSync(output,'utf8'),stderr:r.stderr};
    };
    const index={...complete(),generation:request.asset.slice(6,-5),regions:{a:{region:'a',filter:currentFilter('a')}}};
    assert.equal(run(null).status,1);
+   assert.deepEqual(run(index,{commit:1}),{status:1,text:'',stderr:''});
    assert.equal(run(index,{both:1}).status,1);
    assert.equal(run(index,{change:2}).status,2);
    assert.deepEqual(run(index,{present:1}),{status:0,text:'matched=true\n',stderr:''});
@@ -139,6 +153,7 @@ for(const [reason,asset] of [[330,'index-20261128T173522Z-46156258959.json'],[13
    assert.deepEqual(run(index,{change:0}),{status:0,text:'',stderr:''});
    assert.deepEqual(run({...index,generation:'20261129T010203Z-123'}),{status:0,text:'matched=true\n',stderr:''});
    assert.equal(run({...index,missing:['b']}).status,1);
+   assert.equal(run({...index,regions:{a:{region:'a',filter:'stale'}}}).status,1);
    assert.equal(run(index,{requestPayload:{...request,asset:'index-20261129T010203Z-123.json'}}).status,1);
    assert.deepEqual(run(index),{status:0,text:'matched=true\nasset='+request.asset+'\n',stderr:''});
    for(const expected of [true,false]){
