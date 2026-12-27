@@ -37,6 +37,12 @@ test('a dataset runs once per due time, and a late or skipped run is caught up',
     ['conveying', 'heritage', 'station-points', 'railway-ways', 'branch-lines', 'service-routes', 'traction']);
 });
 
+test('changes to speed resolution schedule both consumers of the shared parser', () => {
+  for (const id of ['branch-lines', 'lifecycle']) {
+    assert.ok(OSM_UPDATES.find(entry => entry.id === id).paths.includes('scripts/lifecycle.mjs'), id);
+  }
+});
+
 test('a builder counts as changed only when its own files differ since the last successful run', () => {
   const old = '1'.repeat(40), head = '2'.repeat(40), calls = [];
   const git = (missing, files) => (...args) => {
