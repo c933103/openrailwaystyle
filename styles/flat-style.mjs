@@ -18,6 +18,9 @@ export function compileFlatGeometryStyle(layer) {
     const spec = latest[kind + '_' + type][name];
     return [key,normalizePropertyExpression(layer[kind]?.[name] ?? spec.default,spec)];
   });
+  // The style-spec evaluator classifies constant/camera expressions as feature
+  // independent. Source/composite expressions still evaluate per feature with
+  // its state; canonical and both zoom contexts remain bound to this tile.
   const sortSpec = latest.layout_line['line-sort-key'];
   const sortValue = type === 'line' ? layer.layout?.['line-sort-key'] : null;
   const sort = sortValue == null ? null : normalizePropertyExpression(sortValue,sortSpec);
@@ -32,6 +35,34 @@ export function compileFlatGeometryStyle(layer) {
     visibleAt(zoom) {
       return layer.layout?.visibility !== 'none' &&
         zoom >= (layer.minzoom ?? -Infinity) && zoom < (layer.maxzoom ?? Infinity);
+    },
+    prepare(global,canonical,filterGlobal=global) {
+      let values;
+      return (feature,state={})=>{
+        if(!filter(filterGlobal,feature,canonical))return null;
+        if(!values){
+          values=new Array(compiled.length);
+          for(let i=0;i<compiled.length;i++){
+            const [key,e]=compiled[i];
+            if(e.kind==='constant'||e.kind==='camera'){
+              const value=e.evaluate(global,feature,state,canonical);
+              values[i]=(key==='color'||key==='strokeColor')&&value!=null?value.toString():value;
+            }
+          }
+        }
+        const paint={type};
+        for(let i=0;i<compiled.length;i++){
+          const [key,e]=compiled[i];
+          if(e.kind==='constant'||e.kind==='camera')paint[key]=values[i];
+          else{
+            const value=e.evaluate(global,feature,state,canonical);
+            paint[key]=(key==='color'||key==='strokeColor')&&value!=null?value.toString():value;
+          }
+        }
+        if(paint.dash)paint.dashPixels=paint.dash.map(d=>d*paint.width);
+        delete paint.dash;
+        return paint;
+      };
     },
     resolve(global, feature, state = {}, canonical, filterGlobal=global) {
       if (!filter(filterGlobal,feature,canonical)) return null;
