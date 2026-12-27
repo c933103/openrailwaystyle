@@ -14,7 +14,7 @@ import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, mig
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 5;
+export const BRANCH_DATA_VERSION = 6;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until
@@ -105,7 +105,7 @@ const number = value => { const text = String(value ?? '').split(';')[0].trim();
 // Only standard gauge identifies a single width. Preserve descriptions
 // such as narrow and broad without assigning an arbitrary millimetre value.
 function gauges(value) {
-  return String(value ?? '').split(';').map(s => s.trim()).filter(Boolean).slice(0, 2)
+  return String(value ?? '').split(';').map(s => s.trim()).filter(Boolean)
     .map(g => ({text: g, mm: /^\d+(\.\d+)?$/.test(g) ? Number(g) : g === 'standard' ? 1435 : undefined}));
 }
 // Electrification as OpenRailwayMap's importer derives it for the detailed
@@ -161,7 +161,8 @@ const round = ([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]
 // tiles, so the style colours them as it colours those tiles.
 // Shared provider-compatible thematic normalization for branch and mainline tiles.
 export function railwayThemeProperties(tags) {
-  const [g0, g1] = gauges(tags.gauge), protection = trainProtections(tags), speed = mappedSpeed(tags);
+  const widths = gauges(tags.gauge), [g0, g1] = widths;
+  const protection = trainProtections(tags), speed = mappedSpeed(tags);
   const preferred = tags['railway:preferred_direction'];
   return {
     ...(speed && {maxspeed: Math.round(speed.kmh * 1000) / 1000, speed_unit: speed.unit}),
@@ -170,6 +171,9 @@ export function railwayThemeProperties(tags) {
     ...electrification(tags),
     ...(g0 && {gauge0: g0.text, ...(g0.mm && {gaugeint0: g0.mm})}),
     ...(g1 && {gauge1: g1.text, ...(g1.mm && {gaugeint1: g1.mm})}),
+    // Two bands are painted. Retain the full ordered list for inspection
+    // and keep adjacent ways with different additional gauges separate.
+    ...(widths.length > 2 && {gauges: widths.map(g => g.text).join(';')}),
     ...(tags.loading_gauge && {loading_gauge: tags.loading_gauge}),
     ...Object.fromEntries(protection.slice(0, 3).map((code, i) => [`train_protection${i}`, code])),
     // Tiles follow the provider's three slots; keep an exceptional longer

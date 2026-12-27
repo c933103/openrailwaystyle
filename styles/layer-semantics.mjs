@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261227-directional-speed';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261227-gauge-list';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
