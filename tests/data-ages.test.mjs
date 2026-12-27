@@ -82,3 +82,73 @@ test('every dataset the site deploys with a manifest is listed', () => {
     assert.ok(manifest === 'data/manifest.json' ? workflow.includes('cp lifecycle-data/manifest.json styles/data/') : workflow.includes(`styles/${dir}`), manifest);
   }
 });
+
+test('regional railway builds retain their oldest completed stage and disclose unfinished work', async () => {
+  const generated = '2026-12-27T01:08:48Z', completed = '2026-11-02T08:39:59Z';
+  const stages = [{completed: generated}, {completed}, {completed, inProgress: true}, {inProgress: true}];
+  const read = files({
+    'service-routes/manifest.json': JSON.stringify({generated, stages}),
+    'branch-lines/manifest.json': JSON.stringify({generated, stages: stages.slice(0, 2).reverse()}),
+  });
+  const ages = await dataAges('styles', {now: new Date('2027-02-02'), read});
+  for (const id of ['service-routes', 'branch-lines']) {
+    const row = ages.datasets.find(d => d.id === id);
+    assert.equal(row.date, '2026-11-02T08:39:59.000Z');
+    assert.equal(row.field, 'stages.completed');
+    assert.equal(row.stale, true);
+    assert.match(row.label, /oldest stage completion/);
+    if (id === 'service-routes') {
+      assert.match(row.label, /1 stage without a completion date/);
+      assert.match(row.label, /1 refresh in progress/);
+    } else assert.doesNotMatch(row.label, /without|progress/);
+  }
+});
+
+test('undated stages leave build time identifiable and extract source times take precedence', async () => {
+  const generated = '2026-12-27T01:08:48Z', oldestSource = '2026-11-26T21:21:01Z';
+  const stages = [{completed: null}, {completed: 'invalid'}];
+  const read = files({'service-routes/manifest.json': JSON.stringify({generated, stages})});
+  const row = (await dataAges('styles', {read})).datasets.find(d => d.id === 'service-routes');
+  assert.equal(row.field, 'generated');
+  assert.match(row.label, /build date.*2 stages without a completion date/);
+  assert.equal(datasetDate({generated, oldestSource, stages: [{completed: generated}]}).field, 'oldestSource');
+});
+
+test('deferred crossing updates retain older observations and the exact regional watermark when available', async () => {
+  const generated = '2026-11-22T17:05:43Z', changesSince = '2026-11-01T22:16:09Z';
+  const crossing = async extra => (await dataAges('styles', {read: files({
+    'level-crossings/manifest.json': JSON.stringify({generated, changesSince, ...extra}),
+  })})).datasets.find(d => d.id === 'level-crossings');
+  const deferredRegions = ['-45,-90,0,-45', '0,-180,45,-135'];
+  const legacy = await crossing({deferredRegions});
+  assert.match(legacy.label, /build date, 2 regional updates deferred/);
+  assert.equal(legacy.field, 'generated');
+  const current = await crossing({deferredRegions: deferredRegions.slice(0, 1), checkedThrough: '2026-11-05T20:15:00Z'});
+  assert.equal(current.date, '2026-11-05T20:15:00.000Z');
+  assert.match(current.label, /oldest update watermark, 1 regional update deferred/);
+  const full = await crossing({deferredRegions: []});
+  assert.equal(full.label, 'Level crossings');
+  assert.equal(full.field, 'generated');
+  const extract = await crossing({oldestSource: changesSince});
+  assert.equal(extract.field, 'oldestSource');
+  assert.equal(extract.label, 'Level crossings');
+});
+
+test('Help dates the axle lookup and independent Power layers from their own publications', async () => {
+  const built = '2026-12-23T12:59:51Z', timestamp = '2026-11-26T21:21:01Z';
+  const read = files({
+    'axle-load.json': JSON.stringify({updated: timestamp}),
+    'power/methods-manifest.json': JSON.stringify({built, coverage: [{timestamp: built}, {timestamp}]}),
+    'power/electricity-signals-manifest.json': JSON.stringify({built, coverage: [{timestamp}, {timestamp: null}]}),
+    'power/manifest.json': JSON.stringify({built, oldestSource: timestamp, coverage: [{timestamp: built}]}),
+    'energy-network/manifest.json': JSON.stringify({complete: false}),
+  });
+  const rows = (await dataAges('styles', {read})).datasets;
+  const row = id => rows.find(d => d.id === id);
+  assert.equal(row('axle-load').field, 'updated');
+  assert.equal(row('power-methods').date, '2026-11-26T21:21:01.000Z');
+  assert.equal(row('power-methods').field, 'coverage.timestamp');
+  assert.match(row('electricity-signals').label, /1 region without a source date/);
+  assert.equal(row('power').field, 'oldestSource');
+  assert.equal(row('energy-network').date, null);
+});
