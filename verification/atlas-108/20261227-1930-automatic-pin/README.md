@@ -1,0 +1,7 @@
+# Preserve extract-generation verification across ordinary Pages runs
+
+Base 8756d9a30763ac5e01d88b666e85f33cf8820174; exact six baseline files matched remote blob identities. Actual pinned dispatch 52153054908 was cancelled without jobs; 52153377529 successfully published later ordinary workflow, but skipped pin/check/retain. This invalidates older verification correctly; normal deployments must also bind their selected generation. Current candidate does not cancel, dispatch, change concurrency or weaken an explicit generation request.
+
+Changes only .github/workflows/site.yml, scripts/extract-pages-handoff.mjs and tests/extract-pages-handoff.test.mjs. Ordinary main non-drill publication auto-selects current complete extract generation; explicit pin remains exact, no pin permits only Overpass selection, validates the actual staged commits and unchanged selected refs, forwards only verified generation through validate job output. Deployment retains it only after existing deployed browser and vector checks pass. Drill and PR behavior unchanged. No real provider requests or deploy during tests; loopback mock actual CLI fixture.
+
+Old helper/workflow with the new tests: 6 pass, 2 fail. Candidate: 8/8. Actual native hosted CI and live deployment remain required. Apply candidate.diff to exact base; compare each candidate Git blob to SHA in SHA256SUMS and the three source paths in archive. Do not treat this as merged or deployed; #108 remains open.

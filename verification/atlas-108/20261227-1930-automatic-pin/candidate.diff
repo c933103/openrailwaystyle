@@ -1,0 +1,199 @@
+--- a/.github/workflows/site.yml
++++ b/.github/workflows/site.yml
+@@ -6,7 +6,7 @@
+   workflow_dispatch:
+     inputs:
+       extract_generation:
+-        description: Expected input identity from successful main extract assembly; leave blank for ordinary deployments.
++        description: Expected input identity from successful main extract assembly; leave blank to pin the complete extract generation selected by an ordinary main deployment.
+         required: false
+         default: ''
+       polar_generation:
+@@ -156,6 +156,7 @@
+     outputs:
+       key: ${{ steps.key.outputs.key }}
+       reused: ${{ steps.reuse.outputs.reused }}
++      extract_generation: ${{ steps.extract_check.outputs.generation }}
+     steps:
+       - uses: actions/checkout@v4
+       - uses: actions/setup-node@v4
+@@ -172,7 +173,7 @@
+       # variable DATA_SOURCES overrides the file for the datasets it names;
+       # the drill input exercises the fallback.
+       - name: Pin the requested complete extract inputs
+-        if: inputs.extract_generation != ''
++        if: inputs.extract_generation != '' || (github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.drill == '')
+         env:
+           GH_TOKEN: ${{ github.token }}
+           DATA_SOURCES: ${{ vars.DATA_SOURCES }}
+@@ -648,11 +649,11 @@
+       - name: Check the site size
+         run: node scripts/check-site-size.mjs styles
+       - name: Verify the selected extract refs stayed fixed through staging
+-        if: inputs.extract_generation != ''
++        id: extract_check
++        if: inputs.extract_generation != '' || (github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.drill == '')
+         env:
+           GH_TOKEN: ${{ github.token }}
+           DATA_SOURCES: ${{ vars.DATA_SOURCES }}
+-          EXPECTED_EXTRACT_GENERATION: ${{ inputs.extract_generation }}
+         run: node scripts/extract-pages-handoff.mjs check
+       # Already-compressed tiles: zipping them again only costs time.
+       - name: Save reviewable site
+@@ -937,9 +938,9 @@
+         env:
+           MAP_BASE_URL: ${{ steps.deployment.outputs.page_url }}
+         run: node scripts/check-orm-fixture-browser.mjs
+-      - name: Retain verified extract generation ${{ inputs.extract_generation }}
+-        if: inputs.extract_generation != ''
+-        run: echo 'The requested extract generation passed the deployed Pages checks.'
++      - name: Retain verified extract generation ${{ needs.validate.outputs.extract_generation }}
++        if: needs.validate.outputs.extract_generation != ''
++        run: echo 'The selected extract generation passed the deployed Pages checks.'
+       - name: Station deployment receipt ${{ steps.station-readback.outputs.digest }}
+         run: test -s "$RUNNER_TEMP/station-receipt/receipt.json"
+       - name: Upload verified station deployment receipt
+--- a/scripts/extract-pages-handoff.mjs
++++ b/scripts/extract-pages-handoff.mjs
+@@ -41,6 +41,20 @@
+     commits: Object.fromEntries(selected.map(([id, value]) => [id, value.ref]))};
+ }
+ 
++// A normal main delivery adopts the complete generation observed before
++// staging; an explicit assembly request remains a strict equality gate.
++export function generationForPin(current, expected = '') {
++  if (expected && (!sha256.test(expected) || current.generation !== expected))
++    throw Error('Selected complete extract generation differs from requested generation');
++  return expected || current.generation || '';
++}
++
++export function verifyExtractSelection(expected, used) {
++  const extracts = used.filter(row => row.source === 'extract').map(row => row.id).sort();
++  if (JSON.stringify(extracts) !== JSON.stringify(Object.keys(expected).sort()))
++    throw Error('A pinned extract was not actually selected during staging, or an unpinned extract appeared');
++}
++
+ export function verifyStagedCommits(expected, observed) {
+   for (const [dataset, commit] of Object.entries(expected)) {
+     const staged = observed.filter(row => row[0] === dataset).map(row => row[1]);
+@@ -124,23 +138,31 @@
+       console.log(pending ? 'A complete held extract generation is not the last verified Pages generation.' :
+         'No selected complete extract generation needs a Pages request.');
+     } else if (phase === 'pin' || phase === 'check') {
+-      const expected = process.env.EXPECTED_EXTRACT_GENERATION;
+-      if (!sha256.test(expected ?? '') || current.generation !== expected)
+-        throw Error('Selected complete extract generation differs from requested generation');
++      const expected = process.env.EXPECTED_EXTRACT_GENERATION || '';
+       const path = join(process.env.RUNNER_TEMP, 'pages-extract-pins.json');
+       const stagedPath = join(process.env.RUNNER_TEMP, 'pages-extract-staged.jsonl');
+       if (phase === 'pin') {
++        const generation = generationForPin(current, expected);
+         await writeFile(path, JSON.stringify(current.commits));
+         await writeFile(stagedPath, '');
++        // Only the runner environment (not public workflow input) is changed.
++        await appendFile(process.env.GITHUB_ENV, 'EXPECTED_EXTRACT_GENERATION=' + generation + '\n');
+       } else {
+-        if (await readFile(path, 'utf8') !== JSON.stringify(current.commits))
+-          throw Error('Selected extract refs changed while building the site');
++        // An empty pin must never certify an extract chosen after pinning.
++        // Preserve normal Overpass fallback if no complete extract was selected.
++        const pinned = JSON.parse(await readFile(path, 'utf8'));
++        if (expected) {
++          generationForPin(current, expected);
++          if (JSON.stringify(pinned) !== JSON.stringify(current.commits))
++            throw Error('Selected extract refs changed while building the site');
++        } else if (Object.keys(pinned).length) {
++          throw Error('Expected extract generation was lost between pin and check');
++        }
+         const used = JSON.parse(await readFile(join(process.env.RUNNER_TEMP, 'data-sources.json'), 'utf8'));
+-        const extracts = used.filter(row => row.source === 'extract').map(row => row.id).sort();
+-        if (JSON.stringify(extracts) !== JSON.stringify(Object.keys(current.commits)))
+-          throw Error('A pinned extract was not actually selected during staging');
++        verifyExtractSelection(pinned, used);
+         const staged = (await readFile(stagedPath, 'utf8')).trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+-        verifyStagedCommits(current.commits, staged);
++        verifyStagedCommits(pinned, staged);
++        await appendFile(process.env.GITHUB_OUTPUT, 'generation=' + expected + '\n');
+       }
+     } else throw Error('Expected stamp, request, pin, staged or check');
+   }
+--- a/tests/extract-pages-handoff.test.mjs
++++ b/tests/extract-pages-handoff.test.mjs
+@@ -84,3 +84,77 @@
+     'Verify published map with local railway fixture','Retain verified extract generation'].map(x=>site.indexOf(x));
+   assert.ok(positions.every((n,i)=>n>=0 && (i===0 || n>positions[i-1])));
+ });
++
++test('ordinary publication pins the selected generation, without weakening explicit requests', async () => {
++  const {generationForPin, verifyExtractSelection} = await import('../scripts/extract-pages-handoff.mjs');
++  const g = await gen(advanced);
++  const current = {generation:g,commits:{lifecycle:oid('a')}};
++  assert.equal(generationForPin(current),g);
++  assert.equal(generationForPin(current,g),g);
++  assert.throws(()=>generationForPin(current,'b'.repeat(64)),/differs/);
++  assert.equal(generationForPin({generation:null,commits:{}}),'');
++  assert.throws(()=>generationForPin({generation:null,commits:{}},g),/differs/);
++  verifyExtractSelection(current.commits,[{id:'lifecycle',source:'extract'},{id:'traction',source:'overpass'}]);
++  assert.throws(()=>verifyExtractSelection(current.commits,[{id:'lifecycle',source:'overpass'}]),/not actually selected/);
++  assert.throws(()=>verifyExtractSelection({},[{id:'lifecycle',source:'extract'}]),/unpinned extract/);
++  verifyExtractSelection({},[{id:'lifecycle',source:'overpass'}]);
++  const workflow=readFileSync(new URL('../.github/workflows/site.yml',import.meta.url),'utf8');
++  assert.match(workflow,/extract_generation: \$\{\{ steps\.extract_check\.outputs\.generation \}\}/);
++  assert.match(workflow,/Retain verified extract generation \$\{\{ needs\.validate\.outputs\.extract_generation \}\}/);
++  assert.equal((workflow.match(/inputs\.extract_generation != '' \|\| \(github\.ref == 'refs\/heads\/main' && github\.event_name != 'pull_request' && inputs\.drill == ''\)/g)??[]).length,2);
++  assert.doesNotMatch(workflow,/id: extract_check[^]*?EXPECTED_EXTRACT_GENERATION: \$\{\{ inputs\.extract_generation \}\}[^]*?run: node scripts\/extract-pages-handoff\.mjs check/);
++});
++
++test('actual runner CLI: ordinary pin yields receipt, changed data and unpinned extract fail', async t => {
++  const {createServer} = await import('node:http');
++  const {execFile} = await import('node:child_process');
++  const {promisify} = await import('node:util');
++  const {mkdtemp,readFile,writeFile,rm} = await import('node:fs/promises');
++  const {tmpdir} = await import('node:os');
++  const {join} = await import('node:path');
++  const {fileURLToPath} = await import('node:url');
++  const state={ref:oid('a'),identity:hash('c'),available:true};
++  let requests=0;
++  const server=createServer((req,res)=>{
++    requests++;
++    if(!state.available){res.writeHead(404);res.end('{}');return;}
++    if(req.url.includes('/git/ref/heads/')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({object:{sha:state.ref}}));return;}
++    if(req.url.includes('/contents/source.json')){res.end(read('lifecycle',state.identity,state.ref[0]).marker);return;}
++    res.writeHead(404);res.end('{}');
++  });
++  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
++  t.after(()=>server.close());
++  const dir=await mkdtemp(join(tmpdir(),'atlas-auto-pin-'));
++  t.after(()=>rm(dir,{recursive:true,force:true}));
++  const child=promisify(execFile);
++  const script=fileURLToPath(new URL('../scripts/extract-pages-handoff.mjs',import.meta.url));
++  const config=JSON.parse(readFileSync(new URL('../scripts/data-sources.json',import.meta.url),'utf8'));
++  const sources=Object.fromEntries(Object.keys(config).map(id=>[id,id==='lifecycle'?'extract':'overpass']));
++  const env={...process.env,GITHUB_REPOSITORY:'fixture/atlas',GITHUB_API_URL:'http://127.0.0.1:'+server.address().port,
++    GH_TOKEN:'local-fixture-only',GITHUB_REF:'refs/heads/main',RUNNER_TEMP:dir,
++    GITHUB_ENV:join(dir,'env'),GITHUB_OUTPUT:join(dir,'output'),DATA_SOURCES:JSON.stringify(sources),EXPECTED_EXTRACT_GENERATION:''};
++  const invoke=(...args)=>child(process.execPath,[script,...args],{env});
++  const resetOutput=()=>writeFile(env.GITHUB_OUTPUT,'');
++  const choose=source=>writeFile(join(dir,'data-sources.json'),JSON.stringify([{id:'lifecycle',source}]));
++  await invoke('pin');
++  env.EXPECTED_EXTRACT_GENERATION=(await readFile(env.GITHUB_ENV,'utf8')).trim().split('=')[1];
++  assert.match(env.EXPECTED_EXTRACT_GENERATION,/^[a-f0-9]{64}$/);
++  await choose('extract');await invoke('staged','lifecycle',state.ref);await resetOutput();await invoke('check');
++  assert.equal(await readFile(env.GITHUB_OUTPUT,'utf8'),'generation='+env.EXPECTED_EXTRACT_GENERATION+'\n');
++  state.ref=oid('b');
++  await resetOutput();
++  await assert.rejects(invoke('check'),/refs changed/);
++  assert.equal(await readFile(env.GITHUB_OUTPUT,'utf8'),'');
++  state.identity=hash('d');
++  await assert.rejects(invoke('pin'),/differs from requested/);
++  env.EXPECTED_EXTRACT_GENERATION='';state.available=false;
++  await writeFile(env.GITHUB_ENV,'');await invoke('pin');
++  assert.equal(await readFile(env.GITHUB_ENV,'utf8'),'EXPECTED_EXTRACT_GENERATION=\n');
++  await choose('overpass');await resetOutput();await invoke('check');
++  assert.equal(await readFile(env.GITHUB_OUTPUT,'utf8'),'generation=\n');
++  state.available=true;
++  await choose('extract');await resetOutput();
++  await assert.rejects(invoke('check'),/unpinned extract/);
++  assert.equal(await readFile(env.GITHUB_OUTPUT,'utf8'),'');
++  assert.ok(requests>6);
++});
