@@ -464,6 +464,13 @@ descriptions `narrow` and `broad` cover multiple widths, so the overview
 retains the description for inspection and leaves the width unknown. Each
 gauge of a dual-gauge way is interpreted independently.
 
+For a longer list, the map draws the first two entries in source order.
+The track details show every entry supplied by the tile. Atlas keeps the full
+semicolon-separated list in `gauges` so adjacent ways that differ only in
+later entries remain separate when building mainline chains. Detailed tiles
+may supply a comma-separated list or individual slots. A tile with missing
+entries cannot recover them without a source refresh.
+
 ## Railway structures and track counts
 
 Bridge outlines and tunnel dashes from zoom 7 (the upstream zoom 0–6 overview tiles carry no bridge or tunnel data), or with the track itself for light rail, tram and other urban kinds (zoom 10); click a railway for recorded speed, voltage, frequency, gauge and operator.

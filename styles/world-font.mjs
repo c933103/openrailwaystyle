@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261227-directional-speed';
+import {createFontSlices} from './font-slices.mjs?v=20261227-gauge-list';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

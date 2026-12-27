@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261227-directional-speed';
-import {withAssetDeadline} from './asset-request.mjs?v=20261227-directional-speed';
+import {clock, trainSchedule} from './departures.mjs?v=20261227-gauge-list';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-gauge-list';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
