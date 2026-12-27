@@ -1,5 +1,5 @@
 // Publication check shared by the polar builder and the lifecycle extract.
-import {readFile, rename, rm, stat} from 'node:fs/promises';
+import {mkdtemp, readFile, rename, rm, stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
 
@@ -52,7 +52,19 @@ export async function checkPolarFiles(dir) {
 // partial build before touching the previous complete pair.
 export async function promoteCheckedPolar(staging, target) {
   const count = await checkPolarFiles(staging);
-  await rm(target, {recursive: true, force: true});
-  await rename(staging, target);
+  const backup = await mkdtemp(target + '.previous-');
+  const previous = join(backup, 'pair');
+  let moved = false;
+  try {
+    try { await rename(target, previous); moved = true; }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+    await rename(staging, target);
+  } catch (error) {
+    // If rollback itself fails, leave the original pair in the backup.
+    if (moved) await rename(previous, target);
+    await rm(backup, {recursive:true, force:true});
+    throw error;
+  }
+  await rm(backup, {recursive:true, force:true});
   return count;
 }

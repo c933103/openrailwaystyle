@@ -19,12 +19,15 @@ test('every browser check is in fixture-safe site/diagnostic CI or explicitly lo
   // rather than the site's shared browser runner. It has a separate guarded
   // pull-request workflow; do not add it to recurring production-site checks.
   const diagnostic=['check-controls-painter-browser.mjs'];
+  // This evidence replay compares a pinned historical reader with the candidate
+  // and remains an explicit local one-shot check rather than recurring site CI.
+  const localOneShot=['check-mainline-canvas-demand-browser.mjs'];
   const workflow=read('.github/workflows/controls-painter-diagnostic.yml');
   assert.match(workflow,/pull_request:/);
   assert.match(workflow,/node scripts\/check-controls-painter-browser\.mjs/);
   assert.match(workflow,/if: always\(\)/);
-  assert.deepEqual([...ci,...local,...diagnostic].sort(),checks);
-  assert.equal(new Set([...ci,...local,...diagnostic]).size,checks.length,'each browser test belongs to exactly one set');
+  assert.deepEqual([...ci,...local,...diagnostic,...localOneShot].sort(),checks);
+  assert.equal(new Set([...ci,...local,...diagnostic,...localOneShot]).size,checks.length,'each browser test belongs to exactly one set');
   assert.ok(GROUPS.some(g=>g.checks.includes('check-orm-fixture-browser.mjs')));
 });
 
@@ -46,6 +49,12 @@ test('anything the site is built from runs every check', () => {
   for (const file of ['styles/app.mjs', 'styles/world.style.json', 'package-lock.json', '.github/workflows/site.yml', 'scripts/serve.mjs', 'scripts/browser.mjs', 'scripts/run-browser-checks.mjs', 'scripts/build-browser.mjs', 'scripts/rebuild-service-frequency.mjs', 'scripts/ci-plan.mjs'])
     assert.deepEqual(groupsFor([file]), everything, file);
   assert.deepEqual(groupsFor(null), everything, 'nothing to compare against');
+});
+
+test('preview IVS replay code and face data are not site build inputs', () => {
+  for (const file of ['runtime.mjs','production.mjs','faces.json'])
+    assert.deepEqual(groupsFor(['scripts/atlas-637-ivs/'+file]), [], file);
+  assert.deepEqual(groupsFor(['scripts/check-ivs-preview-off-browser.mjs']), ['rail-fixture:1']);
 });
 
 test('tests, docs, other pipelines and style sources (checked through the committed style) run no browser checks', () => {

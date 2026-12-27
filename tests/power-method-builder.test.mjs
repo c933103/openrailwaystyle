@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,utimes,rm,access,readdir} from 'node:fs/promises';
@@ -204,7 +205,7 @@ test('unsafe overrides cannot raise hard acquisition limits',()=>fixture(async({
 test('actual publisher and site workflow gates reject incomplete files and preserve legacy assembly',()=>fixture(async({run,options,dir})=>{
   const {mkdir,symlink,copyFile}=await import('node:fs/promises');
   const {spawnSync}=await import('node:child_process');
-  await symlink(new URL('../scripts',import.meta.url).pathname,join(dir,'scripts'));
+  await symlink(fileURLToPath(new URL('../scripts',import.meta.url)),join(dir,'scripts'));
   const {manifest}=await run();
   await mkdir(join(dir,'power-data'));await mkdir(join(dir,'signal-data'));
   await writeFile(join(dir,'power-data/manifest.json'),JSON.stringify({complete:true,features:1,coverage:Array(8).fill({})}));

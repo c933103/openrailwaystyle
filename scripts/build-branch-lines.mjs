@@ -16,11 +16,11 @@ import {STAGES, MIN_ZOOM, MAX_ZOOM, migrateBranchState, migrateBranchDownloads, 
 
 import {writeBranchFiles} from './branch-lines-files.mjs';
 import {selectDownloadStage, startStagePass, recordStageRegion, finishStagePass, dropStalePass} from './download-stages.mjs';
-import {resolve} from 'node:path';
+import {join} from 'node:path';
 import {describeOverpassError, workflowWarning} from './overpass-errors.mjs';
 
 const api = process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter';
-const previous = process.env.PREVIOUS_DATA ? new URL(`file://${process.env.PREVIOUS_DATA.replace(/\/?$/, '/')}`) : null;
+const previous = process.env.PREVIOUS_DATA;
 const out = new URL('../branch-data/', import.meta.url);
 const RUN_BUDGET = Number(process.env.BUDGET_BYTES || 220_000_000);
 // Downloads over any 24 hours, scheduled and manual runs together.
@@ -37,8 +37,8 @@ let downloaded = 0, requests = 0;
 let table = new Map(), state = {stages: {}};
 if (previous) {
   try {
-    table = readTable(gunzipSync(await readFile(new URL('branch-lines.ndjson.gz', previous))).toString());
-    state = JSON.parse(await readFile(new URL('state.json', previous), 'utf8'));
+    table = readTable(gunzipSync(await readFile(join(previous, 'branch-lines.ndjson.gz'))).toString());
+    state = JSON.parse(await readFile(join(previous, 'state.json'), 'utf8'));
   } catch (error) {
     // A published snapshot that cannot be read must not be replaced by a
     // fresh first stage (which would drop every other region's lines).
@@ -75,7 +75,7 @@ if (process.env.RAILWAY_WAYS_STORE) {
   const store = process.env.RAILWAY_WAYS_STORE;
   // Loaded only here: the download path needs none of it.
   const [{branchTableFromStore}, {storedRegions}] = await Promise.all([import('./railway-ways-branch.mjs'), import('./build-railway-ways.mjs')]);
-  const stored = JSON.parse(await readFile(new URL(`file://${resolve(store)}/state.json`), 'utf8'));
+  const stored = JSON.parse(await readFile(join(store, 'state.json'), 'utf8'));
   const completed = Object.fromEntries(Object.entries(stored.stages || {}).map(([name, s]) => [name, s.completed || null]));
   const before = writeTable(table);
   const result = await branchTableFromStore(table, storedRegions(store), completed);

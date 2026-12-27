@@ -1,0 +1,145 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.81663513183594,
+          47.9089783147287
+        ]
+      },
+      "properties": {
+        "id": "node-10073768618",
+        "osm_type": "node",
+        "osm_id": "10073768618",
+        "feature": "halt",
+        "station": "train",
+        "name": "Таван шар ᠲᠠᠪᠤᠨ ᠰᠢᠷ᠎ᠠ",
+        "state": "present"
+      },
+      "id": 10073768618
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.91070556640625,
+          47.907597499552935
+        ]
+      },
+      "properties": {
+        "id": "node-10073799147",
+        "osm_type": "node",
+        "osm_id": "10073799147",
+        "feature": "halt",
+        "station": "train",
+        "name": "Дунд гол ᠳᠤᠮᠳᠠ ᠭᠣᠣᠯ",
+        "state": "present"
+      },
+      "id": 10073799147
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.98143005371094,
+          47.905756355345915
+        ]
+      },
+      "properties": {
+        "id": "node-10073823020",
+        "osm_type": "node",
+        "osm_id": "10073823020",
+        "feature": "halt",
+        "station": "train",
+        "name": "Жанжин клуб ᠵᠠᠩᠵᠤᠨ ᠺᠯᠦᠢᠪ",
+        "state": "present"
+      },
+      "id": 10073823020
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.77886962890625,
+          47.90851804709669
+        ]
+      },
+      "properties": {
+        "id": "node-1317293828",
+        "osm_type": "node",
+        "osm_id": "1317293828",
+        "feature": "station",
+        "station": "train",
+        "name": "Толгойт ᠲᠣᠯᠤᠭᠠᠢ ᠲᠠ",
+        "state": "present"
+      },
+      "id": 1317293828
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          109.43206787109375,
+          46.24967441284494
+        ]
+      },
+      "properties": {
+        "id": "node-2167067829",
+        "osm_type": "node",
+        "osm_id": "2167067829",
+        "feature": "station",
+        "station": "train",
+        "name": "Бор-Өндөр ᠪᠣᠷᠤ ᠥᠨᠳᠦᠷ",
+        "state": "present"
+      },
+      "id": 2167067829
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.45477294921875,
+          48.85703523304221
+        ]
+      },
+      "properties": {
+        "id": "node-414757097",
+        "osm_type": "node",
+        "osm_id": "414757097",
+        "feature": "station",
+        "station": "train",
+        "name": "Зүүнхараа ᠵᠡᢉᠦᠨ ᠬᠠᠷᠠᠭ᠎ᠠ",
+        "state": "present"
+      },
+      "id": 414757097
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.88392639160156,
+          47.90805777537145
+        ]
+      },
+      "properties": {
+        "id": "node-566997277",
+        "osm_type": "node",
+        "osm_id": "566997277",
+        "feature": "station",
+        "station": "train",
+        "name": "Улаанбаатар ᠤᠯᠠᠭᠠᠨᠪᠠᠭᠠᠲᠤᠷ",
+        "state": "present"
+      },
+      "id": 566997277
+    }
+  ]
+}

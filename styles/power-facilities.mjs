@@ -1,6 +1,8 @@
 // Railway energy supplies. Tag-based selection keeps roadside fuel stations,
 // municipal water tanks and ordinary utility substations out of the Power view.
 // The maintenance builder uses these same rules for the worldwide snapshot.
+import {withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
+
 const SERVICING_LABELS = Object.freeze({fuel:'Train refuelling point', coal:'Steam engine coaling', water:'Steam engine water'});
 export const POWER_FACILITY_KINDS = Object.freeze({
   substation: {label:'Traction substation', group:'electricity', color:'#b77d00', mark:'E', minzoom:11},
@@ -206,9 +208,11 @@ export function createPowerFacilityLoader(map, {url, active = ()=>true, fetcher 
     if (Date.now()<retryAfter) return;
     if (pending) return pending;
     pending = (async()=>{
-      const response = await fetcher(url,{cache:'no-cache',signal:AbortSignal.timeout(20000)});
-      if (!response.ok) throw new Error(`Railway energy supplies returned ${response.status}`);
-      const data = await readGzipJson(response);
+      const data = await withAssetDeadline(20000, async signal => {
+        const response = await fetcher(url,{cache:'no-cache',signal});
+        if (!response.ok) throw new Error(`Railway energy supplies returned ${response.status}`);
+        return readGzipJson(response);
+      });
       if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features)) throw new Error('Invalid railway energy supply snapshot');
       raw = data;
       await show();

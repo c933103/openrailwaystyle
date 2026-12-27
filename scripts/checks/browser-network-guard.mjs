@@ -20,6 +20,20 @@ export function browserNetworkAllowed(value, bases = []) {
   });
 }
 
+// WebKit routes browser-created blob worker scripts through Playwright. An
+// exact loopback-origin object URL is a local browser lookup, not an HTTP
+// request or redirect. Never allow an override or Route.fetch on this path.
+function isLocalObjectUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'blob:' || url.search || url.hash) return false;
+    const inner = new URL(url.pathname);
+    return isLoopbackHttp(inner) && !inner.username && !inner.password &&
+      /^\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(inner.pathname) &&
+      !inner.search && !inner.hash;
+  } catch { return false; }
+}
+
 export function firstPartyBases(env = process.env) {
   return [env.MAP_BASE_URL, env.ATLAS_FIXTURE_BASE_URL, env.ATLAS_TEST_URL].filter(Boolean);
 }
@@ -83,6 +97,8 @@ export async function guardBrowserNetwork(context, {bases = firstPartyBases(), b
       return responseSafe(await fetch(original, options, target), target);
     };
     if (property === 'continue') return async (options = {}) => {
+      const initial = original.request().url();
+      if (isLocalObjectUrl(initial) && Object.keys(options).length === 0) return original.continue();
       const target = options.url || original.request().url();
       if (!browserNetworkAllowed(target, bases)) return abort(original, target);
       try {
