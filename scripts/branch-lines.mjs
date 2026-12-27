@@ -9,12 +9,12 @@ import {ownerColor} from '../styles/owner-color.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
-import {mappedSpeed} from './lifecycle.mjs';
+import {flaggedTrackState, mappedSpeed} from './lifecycle.mjs';
 import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, migrateDownloadStages, partSelection} from './download-stages.mjs';
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 7;
+export const BRANCH_DATA_VERSION = 8;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until
@@ -205,6 +205,7 @@ export function toFeatures(json) {
   for (const way of json.elements) {
     if (way.type !== 'way' || !Array.isArray(way.geometry)) continue;
     const tags = way.tags || {};
+    if (flaggedTrackState(tags) !== undefined) continue;
     // A node without coordinates splits the way (joining its neighbours would
     // draw a line that does not exist).
     const parts = [[]];

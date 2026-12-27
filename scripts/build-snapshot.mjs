@@ -121,8 +121,9 @@ async function readRegion(file, minimum) {
   return json;
 }
 // The planned, construction and former ways of one region.
-function regionQuery(box) {
+function regionQuery(box, includeFlags = true) {
   const selectors = [`way[railway~"^(${STATES.join('|')})$"](${box});`, ...STATES.map(s => `way["${s}:railway"~"^(${tracks})$"](${box});`)];
+  if (includeFlags) selectors.push(...STATES.map(s => `way[railway~"^(${tracks})$"][${s}=yes](${box});`));
   return `[out:json][timeout:90][maxsize:134217728];(${selectors.join('')});out tags geom qt;`;
 }
 // A region downloaded again in full keeps its earlier data (`.previous`)
@@ -253,12 +254,13 @@ async function updateRegion(box, minimum=-Infinity) {
   }
   // Earlier data left by a full download stopped before it was logged.
   changeLog=await reconcile(box,[{box,elements:json.elements,time:json.osm3s?.timestamp_osm_base}],changeLog);
-  const query=regionQuery(box);
+  // Adiffs must use exactly the selectors of the cached full response.
+  // Only a new full download can discover older, unchanged flagged ways.
+  const legacy = regionQuery(box, false);
+  const query = !json.query || json.query === legacy ? legacy : regionQuery(box);
   let failure;
   const update=await updateElements({elements:json.elements,since:json.osm3s?.timestamp_osm_base,
-    // Responses cached before the query was recorded were all made by this
-    // query: it has not changed since the cache began (2026-09-22).
-    previousQuery:json.query||query,query,pick,warn:(...args)=>console.warn(String(box),...args),
+    previousQuery:json.query||legacy,query,pick,warn:(...args)=>console.warn(String(box),...args),
     fetchText:async request=>{
       await pause(5000);
       // A request that fails before its whole answer arrived (connection,

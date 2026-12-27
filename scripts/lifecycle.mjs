@@ -1,5 +1,16 @@
 export const STATES = ['proposed', 'construction', 'disused', 'abandoned', 'razed', 'demolished', 'removed'];
-const TRACKS = ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular'];
+export const TRACKS = ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular'];
+// A prefixed tag alone can describe an older alignment of a reopened line.
+// An explicit way-level flag is separate evidence. Keep ambiguous cases
+// out of the operating and state-specific projections until resolved.
+export function flaggedTrackState(tags) {
+  if (!TRACKS.includes(tags.railway)) return;
+  const flags = STATES.filter(state => tags[state] === 'yes');
+  if (!flags.length) return;
+  if (flags.length !== 1 || tags.highway ||
+      STATES.some(s => tags[s + ':railway'] && tags[s + ':railway'] !== tags.railway)) return null;
+  return flags[0];
+}
 // Read a single tag. A numeric list keeps its original order for display,
 // but the member supplying the colour also supplies the unit in the inspector.
 function speedValue(raw) {
@@ -52,11 +63,11 @@ export function toGeoJSON(json) {
   for (const way of json.elements) {
     if (way.type !== 'way') continue;
     const tags = way.tags || {};
-    // Active track with an old lifecycle tag must not be drawn as closed.
-    if (TRACKS.includes(tags.railway)) continue;
-    const state = STATES.includes(tags.railway) ? tags.railway : STATES.find(s => TRACKS.includes(tags[`${s}:railway`]));
+    const track = TRACKS.includes(tags.railway);
+    const state = track ? flaggedTrackState(tags) :
+      STATES.includes(tags.railway) ? tags.railway : STATES.find(s => TRACKS.includes(tags[`${s}:railway`]));
     if (!state) continue;
-    const kind = tags[`${state}:railway`] || tags[state];
+    const kind = track ? tags.railway : tags[`${state}:railway`] || tags[state];
     if (kind && !TRACKS.includes(kind) && kind !== 'yes') continue;
     const lines = []; let line = [];
     for (const point of way.geometry || []) {
