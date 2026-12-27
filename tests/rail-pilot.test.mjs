@@ -106,3 +106,24 @@ test('the count worker reads the z14 halo only for in-coverage centres',async t=
   assert.ok(requests.includes('atlas-pilot://tracks/14/14560/6449'));
   assert.equal(requests.length,9);
 });
+
+test('pilot medium-tier labels use the unified WebGL layer and retain typed station identity',async t=>{
+  const {installLabelProtocols,readTile}=await import('../styles/tile-labels.mjs');
+  const {default:encode}=await import('vt-pbf');
+  const point={type:1,id:7,tags:{id:'node-7',name:'Tokyo'},geometry:[[2048,2048]]};
+  const bytes=encode.fromGeojsonVt({
+    standard_railway_text_stations_med:{features:[point]},
+    standard_railway_grouped_station_areas:{features:[point]},
+  },{version:2,extent:4096});
+  const requests=[];
+  const adapters=installLabelProtocols({addProtocol(){}},{},()=>assert.fail('No public fallback'),
+    {tileRetries:[],railPilot:{fetchTile:async url=>{requests.push(url);return new Response(bytes);}}});
+  t.after(()=>adapters.dispose());
+  const output=await adapters.stationTile('https://openrailwaymap.app/standard_railway_text_stations/7/113/50#stationtiers=1','en');
+  assert.deepEqual(requests,['atlas-pilot://stations/7/113/50']);
+  const {layers}=readTile(output);
+  assert.deepEqual(Object.keys(layers),['standard_railway_text_stations']);
+  const station=layers.standard_railway_text_stations.feature(0);
+  assert.equal(station.properties.id,'node-7');
+  assert.equal(station.properties.atlas_name,'Tokyo');
+});

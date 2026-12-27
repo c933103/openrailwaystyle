@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
@@ -8,7 +9,7 @@ import {join} from 'node:path';
 import {promisify} from 'node:util';
 import {measureSite, siteSizeVerdict, WARN_BYTES, LIMIT_BYTES} from '../scripts/check-site-size.mjs';
 
-const script = new URL('../scripts/check-site-size.mjs', import.meta.url).pathname;
+const script = fileURLToPath(new URL('../scripts/check-site-size.mjs', import.meta.url));
 const MiB = 1024 * 1024;
 
 // A fixture site. Large files are sparse (truncate), so a 901 MiB site costs

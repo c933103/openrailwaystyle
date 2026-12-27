@@ -1,0 +1,154 @@
+[
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 1,
+    "settledImageEqual": true,
+    "cameraBefore": [
+      0.00275,
+      -0.00275
+    ],
+    "cameraAfter": [
+      0.00275,
+      -0.00275
+    ],
+    "inkBefore": 3046,
+    "inkAfter": 3046,
+    "held": 8,
+    "aborted": 8,
+    "postFillBaseReads": 0
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 2,
+    "settledImageEqual": true,
+    "cameraBefore": [
+      0.00275,
+      -0.00275
+    ],
+    "cameraAfter": [
+      0.00275,
+      -0.00275
+    ],
+    "inkBefore": 3046,
+    "inkAfter": 3046,
+    "held": 8,
+    "aborted": 8,
+    "postFillBaseReads": 0
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 1,
+    "settledImageEqual": true,
+    "cameraBefore": null,
+    "cameraAfter": null,
+    "inkBefore": 3052,
+    "inkAfter": 3052,
+    "held": 8,
+    "aborted": 8,
+    "postFillBaseReads": 0
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 1024,
+      "height": 720
+    },
+    "repeat": 2,
+    "settledImageEqual": true,
+    "cameraBefore": null,
+    "cameraAfter": null,
+    "inkBefore": 3052,
+    "inkAfter": 3052,
+    "held": 8,
+    "aborted": 8,
+    "postFillBaseReads": 0
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 390,
+      "height": 750
+    },
+    "repeat": 1,
+    "settledImageEqual": true,
+    "cameraBefore": [
+      0.00275,
+      -0.00275
+    ],
+    "cameraAfter": [
+      0.00275,
+      -0.00275
+    ],
+    "inkBefore": 1598,
+    "inkAfter": 1598,
+    "held": 8,
+    "aborted": 8,
+    "postFillBaseReads": 0
+  },
+  {
+    "renderer": "webgl",
+    "viewport": {
+      "width": 390,
+      "height": 750
+    },
+    "repeat": 2,
+    "settledImageEqual": true,
+    "cameraBefore": [
+      0.00275,
+      -0.00275
+    ],
+    "cameraAfter": [
+      0.00275,
+      -0.00275
+    ],
+    "inkBefore": 1598,
+    "inkAfter": 1598,
+    "held": 8,
+    "aborted": 8,
+    "postFillBaseReads": 0
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 390,
+      "height": 750
+    },
+    "repeat": 1,
+    "settledImageEqual": true,
+    "cameraBefore": null,
+    "cameraAfter": null,
+    "inkBefore": 1558,
+    "inkAfter": 1558,
+    "held": 8,
+    "aborted": 8,
+    "postFillBaseReads": 0
+  },
+  {
+    "renderer": "canvas",
+    "viewport": {
+      "width": 390,
+      "height": 750
+    },
+    "repeat": 2,
+    "settledImageEqual": true,
+    "cameraBefore": null,
+    "cameraAfter": null,
+    "inkBefore": 1558,
+    "inkAfter": 1558,
+    "held": 8,
+    "aborted": 8,
+    "postFillBaseReads": 0
+  }
+]

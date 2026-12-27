@@ -1,5 +1,6 @@
 // Real MapLibre rendering of a shared-track bundle from the published snapshot.
 // No timetable or OSM extraction requests; the site must already be assembled.
+import {readPackagedMapLibreAssets} from './packaged-maplibre-fixture.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
@@ -19,11 +20,12 @@ assert.equal(bundle.length,chosen.properties.n,'every service in the bundle is r
 // The fresh-data fixture remains testable after its live profile expires.
 // Unit tests separately verify the stale/unavailable fallback.
 const fixtureNow=(chosen.properties.frequency_until-86400)*1000;
+const {script:mapLibreScript,css:mapLibreCss}=await readPackagedMapLibreAssets();
 const browser=await launchBrowser({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
 try {
   const page=await browser.newPage({viewport:{width:480,height:480}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.route('**/frequency-check.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="stylesheet" href="vendor/maplibre-gl-5.24.0.css"><style>body{margin:0}#map{position:absolute;inset:0}</style><div id="map"></div><script src="vendor/maplibre-gl-5.24.0-atlas.5.js"></script>'}));
+  await page.route('**/frequency-check.html',r=>r.fulfill({contentType:'text/html',body:`<!doctype html><link rel="stylesheet" href="${mapLibreCss}"><style>body{margin:0}#map{position:absolute;inset:0}</style><div id="map"></div><script src="${mapLibreScript}"></script>`}));
   await page.goto(root+'/frequency-check.html');
   await page.evaluate(async({features,now})=>{
     const frequency=await import('./service-frequency.mjs');window.frequency=frequency;

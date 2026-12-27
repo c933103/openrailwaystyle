@@ -1,7 +1,9 @@
+import {restoreAtlas7,restoreAtlas13} from './fixtures/maplibre-historical.mjs';
 // Keep startup fixtures in separate Node test processes: evaluated VM modules
 // retain their contexts on Node 24 even after JSDOM closes and GC runs.
 import {globeModule,test,encodeTile,assert,readFile,createHash,vm,gzipSync,net,https,frequencyModule,unmockedRequests,html,code,style,legacyDistributions,start,ALL_PROBES} from './startup-harness.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
+import {restoreOwnershipOnly} from './fixtures/maplibre-historical.mjs';
 
 
 for (const styleLoaded of [false, true]) test(`startup observes ${styleLoaded ? 'already loaded' : 'cold'} style readiness`, async () => {
@@ -502,7 +504,7 @@ for (const previous of ['sw-before-first-party-libraries.js','sw-before-maplibre
   };
   const worker=source=>{
     const handlers={};
-    vm.runInNewContext(source,{URL,Response,Request,fetch:fetcher,caches,location:{origin:new URL(scope).origin},
+    vm.runInNewContext(source,{URL,Response,AbortController,setTimeout,clearTimeout,Request,fetch:fetcher,caches,location:{origin:new URL(scope).origin},
       self:{registration:{scope},addEventListener:(name,handler)=>handlers[name]=handler,skipWaiting:async()=>{},clients:{claim:async()=>{}}}});
     return handlers;
   };
@@ -518,7 +520,7 @@ for (const previous of ['sw-before-first-party-libraries.js','sw-before-maplibre
   assert.equal(await (await request(old,'./')).text(),html);
   const version=html.match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
   assert.equal(await (await request(old,`app.mjs?v=${version}`)).text(),code,'the tested app is exactly the copy kept by the old worker');
-  if(previous==='sw-before-first-party-libraries.js')assert.equal(request(old,'vendor/maplibre-gl-5.24.0-atlas.5.js'),undefined,'the actual CDN-era worker cannot serve the new dotted vendor path');
+  if(previous==='sw-before-first-party-libraries.js')assert.equal(request(old,'vendor/maplibre-gl-5.24.0-atlas.9.js'),undefined,'the actual CDN-era worker cannot serve the new dotted vendor path');
   const savedControls=await (await request(old,`map-controls.mjs?v=${version}`)).text();
   assert.equal(savedControls,controlCode,'new app receives exact updated controls from its own version');
   assert.equal(await (await request(old,'map-controls.mjs?v=old')).text(),oldControlCode,'old tab still receives its own controls');
@@ -535,6 +537,43 @@ for (const previous of ['sw-before-first-party-libraries.js','sw-before-maplibre
     assert.match(fallback.textContent,/maplibregl-map/);
     assert.ok(fallback.nextElementSibling.href.includes('app.css'),'app styling keeps priority over recovered MapLibre CSS');
     assert.equal(fetched.length,before,'cache recovery makes no network request, including to the old CDN');
+  } finally {result.dom.window.close();}
+});
+
+test('new app upgrades pinned atlas.7 after a Canvas-first update was interrupted',async()=>{
+  const scope='https://example.org/openrailwaystyle/';
+  const bytes=restoreAtlas7(legacyDistributions.find(library=>library.sourceSha256).patchedBody);
+  const caches={keys:async()=>['atlas-shell-129'],open:async()=>({match:async url=>{
+    if(url===scope)return new Response(html,{headers:{'content-type':'text/html'}});
+    const path=new URL(url).pathname;
+    if(path.endsWith('maplibre-gl-5.24.0-atlas.7.js'))return new Response(bytes,{headers:{'content-type':'text/javascript'}});
+    const library=legacyDistributions.find(l=>!l.sourceSha256&&new URL(l.target,scope).href===url);
+    return library?new Response(library.body,{headers:{'content-type':library.target.endsWith('.css')?'text/css':'text/javascript'}}):undefined;
+  }})};
+  const result=await start({cacheOnlyLibraries:caches});
+  try { assert.equal(result.maps.length,1);assert.deepEqual(result.errors,[]); }
+  finally { result.dom.window.close(); }
+});
+for (const tampered of [false,true]) test(`an interrupted update ${tampered?'rejects altered':'upgrades genuine'} cached atlas.13`,async()=>{
+  const scope='https://example.org/openrailwaystyle/';
+  const genuine=restoreAtlas13(legacyDistributions.find(library=>library.sourceSha256).patchedBody);
+  const previous=tampered?Buffer.concat([genuine,Buffer.from(' ')]):genuine;
+  const requests=[];
+  const caches={keys:async()=>['atlas-shell-136'],open:async()=>({match:async url=>{
+    if(url===scope)return new Response(html,{headers:{'content-type':'text/html'}});
+    requests.push(url);
+    if(url===scope+'vendor/maplibre-gl-5.24.0-atlas.13.js')
+      return new Response(previous,{headers:{'content-type':'text/javascript'}});
+    const library=legacyDistributions.find(library=>!library.sourceSha256&&new URL(library.target,scope).href===url);
+    return library?new Response(library.body,{headers:{'content-type':library.target.endsWith('.css')?'text/css':'text/javascript'}}):undefined;
+  }})};
+  const result=await start({cacheOnlyLibraries:caches});
+  try {
+    assert.equal(result.maps.length,tampered?0:1);
+    assert.ok(requests.includes(scope+'vendor/maplibre-gl-5.24.0-atlas.13.js'),'previous first-party URL was looked up');
+    if(!tampered)assert.deepEqual(result.errors,[]);
+    assert.equal(result.scriptLoads.filter(url=>url.startsWith('blob:')).length,tampered?1:2);
+    assert.equal(result.revoked.length,tampered?1:2);
   } finally {result.dom.window.close();}
 });
 
@@ -555,10 +594,11 @@ test('new app recovers verified already-patched first-party cache bytes without 
   } finally {result.dom.window.close();}
 });
 
-test('new app upgrades exact atlas.3 cached bytes when atlas.4 installation is interrupted',async()=>{
+test('new app upgrades exact atlas.3 cached bytes when current installation is interrupted',async()=>{
   const scope='https://example.org/openrailwaystyle/';
   const original=legacyDistributions.find(library=>library.sourceSha256).body.toString('utf8');
-  const patchedText=legacyDistributions.find(library=>library.sourceSha256).patchedBody.toString('utf8');
+  const patched=legacyDistributions.find(library=>library.sourceSha256).patchedBody;
+  const patchedText=restoreOwnershipOnly(patched).toString('utf8');
   // atlas.3 = upstream + the attribution and worker repairs + the
   // atlas.3 Mongolian span and hooks (fixtures/atlas3-maplibre.mjs,
   // pinned by the backport test to the previous distribution's hash).
@@ -1027,14 +1067,14 @@ test('app starts with the MapLibre 5 API and enables map controls', async () => 
     const uniformLowZoom=['step',['zoom'],'#123e52',7,['match',['get','station_size'],'large','#123e52','#0865c0']];
     assert.equal(JSON.stringify(maps[0].paint['station-major-3-names']),JSON.stringify(uniformLowZoom));
     assert.equal(JSON.stringify(maps[0].paint['station-stationLow-large-names']),JSON.stringify(uniformLowZoom));
-    assert.equal(JSON.stringify(maps[0].paint['station-stationMed-normal-names']),JSON.stringify(uniformLowZoom));
+    assert.equal(JSON.stringify(maps[0].paint['station-detail-normal-names']),JSON.stringify(uniformLowZoom));
     importanceColours.checked = true; importanceColours.dispatchEvent(new window.Event('change'));
     const importance=['match',['get','station_size'],'large','#123e52','#0865c0'];
     assert.equal(JSON.stringify(maps[0].paint['station-major-3-names']),JSON.stringify(importance));
     assert.equal(JSON.stringify(maps[0].paint['station-stationLow-large-names']),JSON.stringify(importance));
-    assert.equal(JSON.stringify(maps[0].paint['station-stationMed-normal-names']),JSON.stringify(importance));
+    assert.equal(JSON.stringify(maps[0].paint['station-detail-normal-names']),JSON.stringify(importance));
     assert.match(decodeURIComponent(window.document.cookie),/"stationImportanceColors":true/);
-    assert.equal(JSON.stringify(maps[0].options.style.layers.find(l=>l.id==='station-detail-large-names').paint['text-color']),JSON.stringify(importance),'detailed station colours are unchanged');
+    assert.equal(JSON.stringify(maps[0].options.style.layers.find(l=>l.id==='station-detail-large-names').paint['text-color']),JSON.stringify(uniformLowZoom),'initial unified paint retains original detailed colours above the transition');
     // Track-count boxes can be switched off.
     assert.equal(maps[0].visibility['infrastructure-track-count'],'visible');
     const counts = window.document.getElementById('trackCounts');
@@ -1072,7 +1112,7 @@ test('controls work while the map is still loading, and settings take effect onc
     const head = html.match(/<head>([\s\S]*?)<\/head>/)[1];
     assert.doesNotMatch(head,/<script\b[^>]*\bsrc=/i,'the HTML head must not load parser-blocking scripts');
     const libraries = [...window.document.head.querySelectorAll('script[src]')].map(node => new URL(node.src).pathname.split('/').at(-1)).sort();
-    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.5.js','pmtiles-4.2.1.js']);
+    assert.deepEqual(libraries,['maplibre-contour.js','maplibre-gl-5.24.0-atlas.14.js','pmtiles-4.2.1.js']);
     window.document.querySelector('[data-mode="electrification"]').click();
     assert.equal(window.document.querySelector('[data-mode="electrification"]').getAttribute('aria-pressed'),'true');
     const units = window.document.getElementById('units');
@@ -1114,7 +1154,7 @@ test('more detail cycles: the next zoom level at half size, two levels at a quar
     assert.equal(frame.classList.contains('detail'),true);
     assert.equal(maps[0].options.pixelRatio,(window.devicePixelRatio||1)/2,'the canvas keeps its pixel count');
     maps[0].handlers['style.load']();
-    assert.ok(maps[0].added.includes('drawing-line'),'drawing layers are installed with the map');
+    assert.equal(maps[0].getLayer('drawing-line')?.source,'atlas-drawing','drawing layers are installed with the map');
     // Changing level at the zoom limit keeps the viewport: the range shifts.
     const map = maps[0];
     assert.deepEqual([map.options.minZoom,map.options.maxZoom],[2,21]);
@@ -1212,7 +1252,8 @@ test('incoming map links are consumed once; sharing still works before map initi
   });
   try {
     assert.equal(maps.length,0,'map libraries are still loading');
-    assert.equal(window.location.href,'https://example.org/openrailwaystyle/?ref=shared');
+    assert.equal(window.location.href,'https://example.org/openrailwaystyle/?ref=shared'+hash,
+      'keep the incoming fragment until the real renderer can start');
     assert.equal(window.history.length,1,'normalizing an incoming link does not push a new history entry');
     let copied='';
     Object.defineProperty(window.navigator,'clipboard',{configurable:true,value:{writeText:async value=>{copied=value;}}});
@@ -1238,17 +1279,18 @@ for(const scenario of [
  {delay:'libraries',initial:'#10/35/139/20/30',share:false},
  {delay:'labels',initial:'',share:false},
  {delay:'libraries',initial:'',share:true},
+ {delay:'libraries',initial:'',share:true,afterShare:'#13/87/163/18/24'},
  {delay:'labels',initial:'#10/35/139/20/30',share:true},
  {delay:'libraries',initial:'',share:false,invalidCold:'#not-a-map'},
  {delay:'labels',initial:'#10/35/139/20/30',share:false,invalidCold:''},
-]) test(`cold navigation keeps the newest view during ${scenario.delay} loading, share=${scenario.share}, invalid=${scenario.invalidCold ?? 'none'}`,async()=>{
+]) test(`cold navigation keeps the newest view during ${scenario.delay} loading, share=${scenario.share}, invalid=${scenario.invalidCold ?? 'none'}, later=${scenario.afterShare ?? 'none'}`,async()=>{
  const {dom,window,maps,errors,loadLibraries,loadLabels}=await start({
    delayLibraries:scenario.delay==='libraries',delayLabels:scenario.delay==='labels',
    search:'?ref=cold-navigation'+scenario.initial,
  });
  try {
    assert.equal(maps.length,0);
-   const newest='#12/89.7/162/25/40',expected=globeModule.parseViewHash(newest);
+   const newest='#12/89.7/162/25/40',expected=globeModule.parseViewHash(scenario.afterShare ?? newest);
    const writes=[],replace=window.history.replaceState.bind(window.history);
    window.history.replaceState=(...args)=>{writes.push(args);return replace(...args);};
    window.location.hash=newest;
@@ -1260,8 +1302,12 @@ for(const scenario of [
      await new Promise(resolve=>setTimeout(resolve,0));
      assert.equal(new URL(copied).hash,newest,'cold share uses the latest requested view');
      assert.equal(new URL(copied).searchParams.get('ref'),'cold-navigation');
-     assert.equal(window.location.hash,'');
-     assert.equal(writes.length,1,'only explicit link normalization rewrites the URL');
+     assert.equal(window.location.hash,newest,'do not consume the share fragment while WebGL is unknown');
+     assert.equal(writes.length,0);
+     if(scenario.afterShare){
+       window.location.hash=scenario.afterShare;
+       await new Promise(resolve=>setTimeout(resolve,0));
+     }
    }else{
      await new Promise(resolve=>setTimeout(resolve,0));
      assert.equal(window.location.hash,newest);assert.deepEqual(writes,[]);
@@ -1277,8 +1323,12 @@ for(const scenario of [
    assert.equal(maps.length,1);const map=maps[0];
    assert.deepEqual(map.lastJump,expected,'initialization applies the newest complete camera, not the startup snapshot');
    assert.equal(map.options.style.projection.type,'globe','a newly navigated polar view starts on the globe');
+   const mayConsume = scenario.share && scenario.invalidCold===undefined && !scenario.afterShare;
+   const expectedURL = mayConsume ? normalizedURL.split('#')[0] : normalizedURL;
+   const expectedWrites = before + (mayConsume ? 1 : 0);
+   assert.equal(window.location.href,expectedURL,'only the matching pending share is consumed at startup');
    map.handlers.moveend();
-   assert.equal(window.location.href,normalizedURL);assert.equal(writes.length,before);
+   assert.equal(window.location.href,expectedURL);assert.equal(writes.length,expectedWrites);
    for(const hash of ['#not-a-map','']){
      const calls=map.jumpCalls;window.location.hash=hash;
      await new Promise(resolve=>setTimeout(resolve,0));
@@ -1289,7 +1339,7 @@ for(const scenario of [
    assert.deepEqual(map.lastJump,globeModule.parseViewHash(later),'later explicit navigation remains live');
    map.onceHandlers['style.load'][0]();
    assert.deepEqual(map.lastJump,globeModule.parseViewHash(later),'late style readiness cannot restore an older destination');
-   assert.equal(writes.length,before,'fragment navigation and late readiness add no automatic rewrites');
+   assert.equal(writes.length,expectedWrites,'fragment navigation and late readiness add no automatic rewrites');
    assert.deepEqual(errors,[]);
  }finally{dom.window.close();}
 });

@@ -55,6 +55,14 @@ function onScreen(map, c) {
 // Presentation tracks retryable AND nonretryable errors independently of retry
 // scheduling. A healthy neighboring tile cannot clear another tile's failure or
 // acquire fallback markers. Metadata failure is the only source-wide fallback.
+// The pinned inventory includes required tiles that have no renderable data.
+export function activeWebglSourceTiles(map,id,source=map.getSource?.(id)) {
+ const manager=map.style?.tileManagers?.[id];
+ if(!source||typeof manager?.getIds!=='function'||typeof manager.getTileByID!=='function'
+   ||typeof manager.getSource!=='function'||manager.getSource()!==source)return null;
+ return manager.getIds().map(key=>manager.getTileByID(key));
+}
+
 export function createStationFallbackState(map, {sourceAtZoom = stationSource, sourceIds = ['stations','stationMed']} = {}) {
   const failed = new Map(), observed = new Map();
   function remember(id, source, tile) {
@@ -74,12 +82,8 @@ export function createStationFallbackState(map, {sourceAtZoom = stationSource, s
     return `${sourceAtZoom(zoom)}:${Math.min(Math.max(0, Math.floor(zoom)), max)}`;
   }
   function activeTiles(id, source) {
-    // Read the pinned MapLibre inventory, including errored/non-renderable
-    // tiles. Camera zoom alone cannot identify the active mixed-LOD selection.
-    const manager = map.style?.tileManagers?.[id];
-    if (typeof manager?.getIds !== 'function' || typeof manager.getTileByID !== 'function' ||
-        typeof manager.getSource !== 'function' || manager.getSource() !== source) return null;
-    return manager.getIds().map(key => manager.getTileByID(key)).filter(Boolean);
+    const inventory=activeWebglSourceTiles(map,id,source);
+    return inventory?.filter(Boolean)??null;
   }
   function stateFor(id) {
     const source = map.getSource(id);
@@ -305,6 +309,68 @@ export function stationFallbackNamesEnabled(options) {
   return options.zoom>=8 && stationFallbackMarkersEnabled(options);
 }
 
+// Only the curated WebGL GeoJSON source uses this queue.
+// A content event is a worker receipt, not proof of a painted frame.
+export function createCuratedStationPublisher(isCurrent) {
+  const sources = new WeakMap();
+  return (source, features, isDemandCurrent = () => true) => {
+    let state = sources.get(source);
+    if (!state) {
+      let queued = false;
+      state = {desired: null, sent: null, confirmed: null, kick};
+      const dispose = () => {
+        for (const [name, listener] of events) source.off(name, listener);
+        sources.delete(source);
+      };
+      function kick() {
+        if (queued) return;
+        queued = true;
+        queueMicrotask(() => {
+          queued = false;
+          if (!isCurrent(source)) { dispose(); return; }
+          if (!state.desired || !state.desired.isDemandCurrent() || state.sent || state.desired.key === state.confirmed || !source.loaded()) return;
+          state.sent = state.desired;
+          try { source.setData(state.sent.data); } catch (e) {
+            finish(false);
+            console.warn('Curated station source publication failed:', e);
+          }
+        });
+      }
+      function finish(ok) {
+        if (!isCurrent(source)) { dispose(); return; }
+        const completed = state.sent;
+        if (completed) {
+          state.sent = null;
+          state.confirmed = ok ? completed.key : null;
+          // A failed unchanged publish must wait for app demand, not spin.
+          if (!ok && state.desired === completed) return;
+        }
+        kick();
+      }
+      const events = [
+        ['data', e => { if (e.dataType === 'source' && e.sourceDataType === 'content' && !e.tile) finish(true); }],
+        ['dataabort', e => { if (e.dataType === 'source' && !e.tile) finish(false); }],
+        ['error', e => { if (!e.tile && (state.sent || !source.loaded())) finish(false);
+                         else if (!e.tile && state.desired && state.confirmed === null) kick(); }],
+      ];
+      for (const [name, listener] of events) source.on(name, listener);
+      sources.set(source, state);
+    }
+    // Existing curated feature objects are stable across many camera moves.
+    // Only serialize when their ordered references change; semantic equality
+    // still deduplicates an equivalent newly allocated collection.
+    const prior=state.desired?.data.features;
+    if(prior && prior.length===features.length && features.every((f,i)=>f===prior[i])) {
+      state.desired.isDemandCurrent=isDemandCurrent;
+    } else {
+      const data={type:'FeatureCollection',features},key=JSON.stringify(data);
+      if(state.desired?.key!==key)state.desired={key,data,isDemandCurrent};
+      else { state.desired.data=data;state.desired.isDemandCurrent=isDemandCurrent; }
+    }
+    state.kick();
+  };
+}
+
 export function shouldRefreshCuratedStationSource({ready,stationsEnabled,background,zoom}) {
   // The camera's raw maximum zoom depends on the More detail setting.
   // Curated geometry remains reusable at every zoom once activated at z3.
@@ -314,8 +380,14 @@ export function shouldRefreshCuratedStationSource({ready,stationsEnabled,backgro
 
 const TRACK_SOURCES = ['network','speed','electric','control','gaugeLow','loadingLow','axleLow','ownerLow','railway','ownerRail','axleRail'];
 export function createRailReferenceState(map, settings, {sourcePaused = () => false} = {}) {
-  const sourceAtZoom = zoom => map.getStyle()?.layers?.find(layer =>
-    layer.id === `${settings.mode}-${zoom < 7 ? 'overview' : 'tracks'}`)?.source;
+  const sourceAtZoom = zoom => {
+    const layerId = `${settings.mode}-${zoom < 7 ? 'overview' : 'tracks'}`;
+    // Only the selected live layer's source is needed here. Serializing the
+    // whole style on every fallback query repeats work during viewport motion.
+    // Do not cache the lookup across a mode, zoom or style replacement.
+    if (typeof map.getLayer === 'function') return map.getLayer(layerId)?.source;
+    return map.getStyle?.()?.layers?.find(layer => layer.id === layerId)?.source;
+  };
   const failures = createStationFallbackState(map, {sourceIds: TRACK_SOURCES, sourceAtZoom});
   const pausedTiles=new WeakMap();
   return {...failures, area(zoom) {

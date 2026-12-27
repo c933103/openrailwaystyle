@@ -20,6 +20,7 @@ export function createFlatGesture({preview, commit, inspect}) {
   };
   return {
     get active(){return points.size>0;},
+    get moving(){return moved;},
     start(id,type,point,camera){
       if(points.has(id) || points.size>=2 ||
         (points.size && (type!=='touch' || [...points.values()][0].type!=='touch'))) return false;

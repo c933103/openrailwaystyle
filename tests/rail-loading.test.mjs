@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {railTileMetadata,zoomOverrides,railTileNeedsGlyphs,RAIL_TILE_RANGES,RAIL_COMPOSITE_PATHS,railProviderTileURL} from '../styles/rail-source-catalog.mjs';
 import {installLabelProtocols} from '../styles/tile-labels.mjs';
+import {createSharedTileProtocols} from '../styles/shared-tile-protocols.mjs';
 import {railwaySources} from '../scripts/style/sources/railway.mjs';
 import encode from 'vt-pbf';
 import {VectorTile} from '@mapbox/vector-tile';
@@ -164,3 +165,67 @@ test('station localization cannot cross layer boundaries in a composite ORM tile
    'all station fetches use the public upstream composite URL');
  }finally{protocols.dispose();}
 });
+
+for (const renderer of ['maplibre', 'canvas']) {
+  for (const nextDemand of ['new view', 'retained overlap', 'rapid return']) {
+    test(`${renderer} prioritizes current provider demand after a shared viewer retires: ${nextDemand}`, async t => {
+      const originalWorker = globalThis.Worker;
+      globalThis.Worker = class {
+        terminate() {}
+        postMessage(message) {
+          queueMicrotask(() => this.onmessage({data: {id: message.id, result: {extent: 4096, points: []}}}));
+        }
+      };
+      t.after(() => { globalThis.Worker = originalWorker; });
+      const urls = [], slots = [], tasks = [], maplibre = new Map();
+      const keep = promise => { tasks.push(promise); return promise; };
+      const registry = createSharedTileProtocols({forward: (scheme, handler) => maplibre.set(scheme, handler)});
+      const body = encode.fromGeojsonVt({railway_line_high: {features: [
+        {type: 2, geometry: [[[1, 1], [100, 100]]], tags: {id: 'current-visible-rail'}},
+      ]}});
+      const railBytes = body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength);
+      const empty = () => ({ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(0)});
+      const newTile = renderer === 'canvas' ? '/12/2490/1800' : '/14/9100/9100';
+      const oldTile = '/14/8192/8192';
+      const adapter = installLabelProtocols(registry, {}, async url => {
+        const path = new URL(url).pathname;
+        urls.push(path);
+        if (path.includes('/14/100/')) return new Promise(resolve => slots.push(resolve));
+        if (path.endsWith(newTile)) return {ok: true, status: 200, arrayBuffer: async () => railBytes};
+        return empty();
+      }, {tileRetries: []});
+      const read = (url, control = new AbortController()) => {
+        const params = {type: 'arrayBuffer', url};
+        return renderer === 'canvas' ? registry.read(params, control) :
+          maplibre.get(url.split(':', 1)[0])(params, control);
+      };
+      const rail = (tile, control) => read(`atlasrail://${origin}/railway_line_high${tile}`, control);
+      try {
+        const inFlight = Array.from({length: 4}, (_, i) => keep(rail(`/14/100/${100 + i}`)));
+        assert.equal(slots.length, 4, 'fill the exact provider per-origin slots before pan');
+        const derived = keep(read('atlastracks://14/8192/8192'));
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(adapter.requestStats().queued, 9, 'derived worker queued the exact 3×3 halo');
+        const retiring = new AbortController();
+        const gone = assert.rejects(rail(oldTile, retiring), {name: 'AbortError'});
+        let retained = nextDemand === 'retained overlap' ? keep(rail(oldTile)) : null;
+        const newcomer = keep(rail(newTile));
+        retiring.abort();
+        await gone;
+        if (nextDemand === 'rapid return') retained = keep(rail(oldTile));
+        assert.equal(adapter.requestStats().coalesced, retained ? 2 : 1);
+        slots[0](empty());
+        await inFlight[0];
+        assert.equal(urls[4], `/railway_line_high,railway_text_km${retained ? oldTile : newTile}`);
+        for (const release of slots.slice(1)) release(empty());
+        const [visible] = await Promise.all([newcomer, derived, ...inFlight, ...(retained ? [retained] : [])]);
+        const tile = new VectorTile(new Pbf(new Uint8Array(visible.data))).layers.railway_line_high;
+        assert.equal(tile.feature(0).properties.id, 'current-visible-rail');
+        assert.equal(urls.filter(url => url.endsWith(oldTile)).length, 1,
+          'still-needed derived bytes remain coalesced, not aborted or reissued');
+        assert.equal(urls.filter(url => url.endsWith(newTile)).length, 1,
+          'new visible request remains necessary and is sent once');
+      } finally { adapter.dispose(); await Promise.allSettled(tasks); }
+    });
+  }
+}
