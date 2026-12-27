@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261225-curated-station-ack';
+import {SEARCH_API} from './map-model.mjs?v=20261227-service-scope';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
