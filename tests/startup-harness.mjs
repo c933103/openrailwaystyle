@@ -377,7 +377,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
   const energyNetwork = new vm.SyntheticModule(Object.keys(energyNetworkModule),function(){for(const [key,value] of Object.entries(energyNetworkModule))this.setExport(key,key==='createEnergyNetworkProtocol'?options=>value(fixtureOptions(options)):value);},{context});
   const bundles = new vm.SyntheticModule(Object.keys(tileBundleModule),function(){for(const [key,value] of Object.entries(tileBundleModule))this.setExport(key,key==='createBundleReader'?options=>value(fixtureOptions(options)):value);},{context});
   const watch = new vm.SyntheticModule(Object.keys(watchModule),function(){for(const [key,value] of Object.entries(watchModule))this.setExport(key,value);},{context});
-  const recovery = new vm.SyntheticModule(Object.keys(railRecoveryModule),function(){for(const [key,value] of Object.entries(railRecoveryModule))this.setExport(key,key==='createRailProviderRecovery'&&recoveryClock?(map,options)=>value(map,{...options,...recoveryClock}):value);},{context});
+  const recovery = new vm.SyntheticModule(Object.keys(railRecoveryModule),function(){for(const [key,value] of Object.entries(railRecoveryModule))this.setExport(key,['createRailProviderRecovery','createRailRecovery'].includes(key)&&recoveryClock?(map,options)=>value(map,{...options,...recoveryClock}):value);},{context});
   // Legacy test snapshots have no published index; individual tests can
   // supply index responses without mixing them with external provider mocks.
   const stationIndex = new vm.SyntheticModule(['createStationSearchReader'],function(){
