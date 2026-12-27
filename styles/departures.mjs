@@ -181,6 +181,10 @@ function conflictingSourceTrips(group) {
   }
   return false;
 }
+// A missing name can connect otherwise incompatible services through a
+// third board. Check the original matching labels after grouping, including
+// numeric labels suppressed from the display. Do not remove candidate edges.
+const conflictingLines = group => new Set(group.map(row => row.matchingLine).filter(Boolean)).size > 1;
 const conflictingDirections = group => new Set(group.map(row => row.directionId).filter(value => value !== null)).size > 1;
 const sameEvent = (a, b) => Boolean(datedTripSource(a.tripId) && a.tripId === b.tripId &&
   a.routeId && a.routeId === b.routeId && a.stopId && a.stopId === b.stopId &&
@@ -265,7 +269,9 @@ function validateDepartureTime(time) {
 // those first could remove a competing train and unlock a previously unsafe
 // merge. Conflicting numeric destination components also reject the whole
 // group at this final stage, as do different complete destinations after
-// recognized service tags and source-fixtured bilingual aliases are resolved. These
+// recognized service tags and source-fixtured bilingual aliases are resolved.
+// A group also needs one consistent known line unless the boarding event
+// itself is established across the entire group.
 // Distinct trip instances with the same recognized MOTIS dataset tag also
 // veto a group: separate stop-board lists do not prove separate feeds. These
 // guards only reject an existing group; they never remove competitors or
@@ -358,7 +364,7 @@ function mergeDepartureRows(observations, {now = Date.now(), count = 10} = {}) {
   }
   const out = groups.map(group => {
     const row = mergeObservations(group), candidate = expanded.get(group[0]);
-    if (candidate && (sameEventGroup(candidate) || new Set(candidate.map(member => member.matchingLine).filter(Boolean)).size <= 1) &&
+    if (candidate &&
         group.every(member => candidate.includes(member)) &&
         candidate.every(member => !upcoming.has(member) || group.includes(member))) {
       // Only cancellation crosses the expiry boundary. Live/platform data and
@@ -392,7 +398,7 @@ function departureGroups(rows, {allCandidates = false} = {}) {
   for (const group of groups.values()) {
     if (new Set(group.map(r => r.list)).size < group.length ||
         !Number.isFinite(group[0].scheduled) || !group.every(row => row.scheduled === group[0].scheduled && row.event === group[0].event) ||
-        (!sameEventGroup(group) && (group.some(row => row.presentations) ||
+        (!sameEventGroup(group) && (conflictingLines(group) || group.some(row => row.presentations) ||
           !group.every(row => destinationNumbers(row.to) === destinationNumbers(group[0].to)) ||
           conflictingDestinationText(group))) || conflictingSourceTrips(group) || conflictingDirections(group)) {
       out.push(...group.map(row => [row])); continue;
