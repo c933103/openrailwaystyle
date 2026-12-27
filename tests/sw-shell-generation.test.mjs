@@ -73,7 +73,7 @@ function harness(scope,prior='old'){
       }
       if(gl)priorWorkerCache.set(scope+'vendor/maplibre-gl-5.24.0-atlas.14.js',new Response(gl==='bad-bytes'?'corrupt MapLibre':validGL,{headers:{'Content-Type':gl==='bad-type'?'text/plain':'text/javascript'}}));
       cacheValues.clear();},
-    setNext(v){next=v;},bad(p,g){badPath=p;bodyGeneration=g;},manifest(m){providedManifest=m;},offline(){offline=true;},async send(path,mode='same-origin'){let out;hooks.get('fetch')({request:{method:'GET',mode,url:new URL(path,scope).href},respondWith(p){out=p;}});return out;},async nav(){return this.send('./','navigate');},async install(){let out;hooks.get('install')({waitUntil(p){out=p;}});return out;}};
+    setNext(v){next=v;},bad(p,g){badPath=p;bodyGeneration=g;},manifest(m){providedManifest=m;},offline(){offline=true;},async send(path,mode='same-origin'){let out;hooks.get('fetch')({request:{method:'GET',mode,url:new URL(path,scope).href},respondWith(p){out=p;},waitUntil(p){p.catch(()=>{});}});return out;},async nav(){return this.send('./','navigate');},async install(){let out;hooks.get('install')({waitUntil(p){out=p;}});return out;}};
 }
 for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
   test('valid generation accepted '+scope,async()=>{
@@ -252,5 +252,21 @@ for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
     const receipt=await h.cacheValues.get(scope+'__shell_manifest?v='+token).json();
     assert.deepEqual(receipt,manifest(token).files);
     assert.equal(await version(await h.nav()),token);
+  });
+}
+
+for(const scope of ['https://test.invalid/','https://test.invalid/maps/']){
+  for(const asset of ['app.mjs','app.css','vendor/reference-gzip.js','fonts/rare-han-v1/index.json']){
+    test('parent worker leaves a newly opened child app asset to its origin '+scope+asset,async()=>{
+      const h=harness(scope);
+      assert.equal(await h.send('new-app/'+asset+'?v=child-generation'),undefined);
+      assert.deepEqual(h.fetches,[]);
+    });
+  }
+  test('registration still controls its own shell '+scope,async()=>{
+    const h=harness(scope);
+    assert.equal(await version(await h.nav()),'new');
+    h.offline();
+    assert.equal(await (await h.send('feature-inspector.mjs?v=new')).text(),payload('new','feature-inspector.mjs'));
   });
 }
