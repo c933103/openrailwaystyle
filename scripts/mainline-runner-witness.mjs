@@ -36,8 +36,22 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
  const events=[],inFlight=new Map(),workers=new Map();
  let sequence=0,droppedEvents=0,droppedPending=0;
  let workerStarted=0,workerSettled=0,workerFailed=0,workerDropped=0;
- const localWorkers=new Map(),seenWorkers=new WeakSet();
- let workersSpawned=0,workersClosed=0,workersDropped=0;
+ const decoderURL=new URL('reference-decode-worker.mjs',base),seenWorkers=new WeakSet();
+ function lifecycle(kind){
+  const live=new Map();
+  let spawned=0,closed=0,dropped=0;
+  return {
+   add(worker){
+    const id=++sequence;spawned++;
+    if(live.size===max){live.delete(live.keys().next().value);dropped++}
+    live.set(id,now());append(kind+'-spawned',{id});
+    worker.once('close',()=>{closed++;live.delete(id);append(kind+'-closed',{id})});
+   },
+   snapshot(key){return spawned?{[key]:{spawned,closed,dropped,
+    live:[...live].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}}
+  };
+ }
+ const localWorkers=lifecycle('local-worker'),decoderWorkers=lifecycle('decoder-worker');
  const pageEvents=[],pagePending=new Map();let latestHeartbeat=null,pageDropped=0,pagePendingDropped=0,lastPageSequence=0;
  const pageKinds=new Set(['installed','tile-start','tile-end','tile-error','decode-start','decode-end','decode-error',
   'camera-set','render-wait-start','render-wait-end','gpu-finish-start','gpu-finish-end','pixel-scan-start','pixel-scan-end',
@@ -81,14 +95,12 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
  // retain external URLs, or infer execution from an intercepted response.
  const observeWorker=worker=>{
   let url;try{url=new URL(worker.url());}catch{return;}
-  if(url.protocol!=='blob:'||url.origin!==root.origin||seenWorkers.has(worker))return;
+  if(url.origin!==root.origin||seenWorkers.has(worker))return;
+  const target=url.protocol==='blob:'?localWorkers:
+   url.protocol===decoderURL.protocol&&url.pathname===decoderURL.pathname?decoderWorkers:null;
+  if(!target)return;
   seenWorkers.add(worker);
-  const id=++sequence;workersSpawned++;
-  if(localWorkers.size===max){localWorkers.delete(localWorkers.keys().next().value);workersDropped++}
-  localWorkers.set(id,now());append('local-worker-spawned',{id});
-  worker.once('close',()=>{
-   workersClosed++;localWorkers.delete(id);append('local-worker-closed',{id});
-  });
+  target.add(worker);
  };
  const append=(kind,details={})=>{
   if(events.length===max){events.shift();droppedEvents++}
@@ -143,8 +155,7 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
    workers.delete(id);append('blob-worker-end',{id,outcome});
   },
   snapshot(){return {profile,droppedEvents,droppedPending,events:[...events],
-   ...(workersSpawned?{observedLocalWorkers:{spawned:workersSpawned,closed:workersClosed,dropped:workersDropped,
-    live:[...localWorkers].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}),
+   ...localWorkers.snapshot('observedLocalWorkers'),...decoderWorkers.snapshot('observedDecoderWorkers'),
    ...(workerStarted?{workerRoutes:{started:workerStarted,settled:workerSettled,failed:workerFailed,dropped:workerDropped,
     pending:[...workers].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}),
    pending:[...inFlight.values()].map(({id,asset,at})=>({id,asset,elapsedMs:Math.max(0,now()-at)})),

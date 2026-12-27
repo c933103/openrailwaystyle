@@ -163,3 +163,26 @@ test('local Blob-worker lifecycle is separate from interception and survives til
  assert.deepEqual(witness.snapshot().observedLocalWorkers,{spawned:3,closed:2,dropped:1,live:[{id:4,elapsedMs:25}]});
  assert.ok(!JSON.stringify(witness.snapshot()).includes('secret'));
 });
+
+test('decoder module workers stay distinct from Blob workers and disclose no URL',()=>{
+ const {witness,page,set}=harness(1);
+ const emit=url=>{
+  const worker=Object.assign(new EventEmitter(),{url:()=>url});
+  page.emit('worker',worker);page.emit('worker',worker);
+  return worker;
+ };
+ for(const url of ['https://other.invalid/reference-decode-worker.mjs',base+'nested/reference-decode-worker.mjs',
+  base+'reference-decode-worker.mjs.bak',base+'other.mjs'])emit(url).emit('close');
+ assert.equal(witness.snapshot().observedDecoderWorkers,undefined);
+ const first=emit(base+'reference-decode-worker.mjs?v=secret');
+ set(113);const next=emit(base+'reference-decode-worker.mjs');
+ const blob=emit('blob:'+base+'secret');
+ first.emit('close');first.emit('close');set(123);
+ const s=witness.snapshot();
+ assert.deepEqual(s.observedDecoderWorkers,{spawned:2,closed:1,dropped:1,live:[{id:2,elapsedMs:10}]});
+ assert.equal(s.observedLocalWorkers.spawned,1);
+ assert.equal(s.workerRoutes,undefined);
+ assert.ok(!JSON.stringify(s).includes('secret'));
+ next.emit('close');blob.emit('close');
+ assert.deepEqual(witness.snapshot().observedDecoderWorkers,{spawned:2,closed:2,dropped:1,live:[]});
+});
