@@ -1,7 +1,12 @@
 // Same-origin search packs: keys use code points, not UTF-16 offsets.
 const LATIN = /[A-Za-z\u00C0-\u024F]/;
 const WORD = /[\p{L}\p{N}]/u;
-const tidy = value => value.trim().replace(/\s+/g, ' ').toLowerCase()
+// Normalise matching text only. Keep the supplied label and the typed OSM
+// identity unchanged. Never remove marks belonging to other writing systems.
+export const stationSearchText = value => value.trim().replace(/\s+/g, ' ').normalize('NFC');
+export const plainLatinName = value => value.normalize('NFD')
+  .replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC');
+const tidy = value => stationSearchText(value).toLowerCase()
   .replaceAll('ſ', 's').replaceAll('ς', 'σ');
 export const SEARCH_SCHEMA = 1;
 export const SEARCH_CAP = 96 * 1024;

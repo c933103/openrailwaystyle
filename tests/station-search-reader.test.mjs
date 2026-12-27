@@ -18,7 +18,7 @@ function setup(options={}){
   const reader=createStationSearchReader({root,bootstrap:options.bootstrap,fetcher:async (url,opts)=>{
     calls.push([url,opts]); const p=new URL(url);
     if(p.pathname===rootPath+'manifest.json')return options.off?new Response(null,{status:404}):json({schema:1,generation,cap:98304});
-    if(p.pathname===rootPath+generation+'/'+pack+'.json')return json({schema:1,generation:options.stale?'b'.repeat(64):generation,entries:options.entries??{[key]:[start,payload.length,1]}});
+    if(p.pathname===rootPath+generation+'/'+pack+'.json')return json({schema:1,generation:options.stale?'b'.repeat(64):generation,limited:options.limited,entries:options.entries??{[key]:[start,payload.length,1]}});
     assert.equal(p.pathname,rootPath+generation+'/'+pack+'.pack');
     assert.equal(opts.headers.Range,'bytes='+start+'-'+end);
     const body=options.noRange ? new ReadableStream({pull(c){++rangeBodyRead;c.enqueue(new Uint8Array(200));c.close();}},{highWaterMark:0}) : payload;
@@ -142,4 +142,12 @@ test('the hosted browser fixture replaces an already populated Pages descriptor'
  assert.equal(stationSearchPreviewEntry('<head>'+empty+'</head>',fixture),stationSearchPreviewEntry(staged,fixture));
  for(const broken of ['<head></head>',staged+staged,staged+staged.replace(generation,'bad'),staged.replace(generation,'bad')])
   assert.throws(()=>stationSearchPreviewEntry(broken,fixture));
+});
+
+test('search retains literal matches and signals a capped fallback without requesting a second range',async()=>{
+ const f=setup({limited:{[key]:true}});
+ const result=await f.reader('Taoyuan');
+ assert.equal(result.status,'limited');
+ assert.equal(result.features[0].properties.id,'way-123');
+ assert.equal(f.calls.length,3);
 });
