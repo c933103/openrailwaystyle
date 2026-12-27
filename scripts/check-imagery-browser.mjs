@@ -22,12 +22,29 @@ async function open({config, esri, flat=false, holdConfig=false}) {
   page.on('pageerror', error => errors.push(error.message));
   if(flat||holdConfig) await page.addInitScript(({flat,holdConfig})=>{
     if(flat)localStorage.setItem('atlas_disable_webgl','1');
-    // Make the isolated fixture's hold event-driven, not dependent on how
-    // fast the browser host renders. Production timeout is unchanged.
+    // This scenario holds configuration until after a real map interaction.
+    // Pause just the 3 s deadline created synchronously for this fetch. The
+    // deadline now covers body decoding too, so stripping the fetch signal
+    // alone cannot hold it. The clock test exercises the unpaused deadline.
     if(holdConfig){
-      const fetch=window.fetch.bind(window);
-      window.fetch=(input,init)=>new URL(input,location.href).pathname.endsWith('/imagery-config.json')
-        ? fetch(input,{...init,signal:undefined}) : fetch(input,init);
+      const schedule=window.setTimeout, fetch=window.fetch;
+      let timer;
+      window.setTimeout=(callback,delay,...args)=>{
+        const id=schedule(callback,delay,...args);
+        timer={id,delay};
+        queueMicrotask(()=>{if(timer?.id===id)timer=undefined;});
+        return id;
+      };
+      window.fetch=(input,init)=>{
+        if(new URL(input,location.href).pathname.endsWith('/imagery-config.json')){
+          window.setTimeout=schedule;
+          window.fetch=fetch;
+          if(timer?.delay!==3000 || !init?.signal)throw Error('Expected the imagery configuration deadline');
+          clearTimeout(timer.id);
+          window.heldConfigDeadline=timer.delay;
+        }
+        return fetch.call(window,input,init);
+      };
     }
   },{flat,holdConfig});
   let requested=0;
@@ -77,6 +94,7 @@ try {
       await page.locator(flat?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas').waitFor({timeout:12000});
       if(!flat) await page.waitForSelector('body[data-map-ready="true"]',{timeout:12000});
       assert.equal(test.configRequests(),1);
+      assert.equal(await page.evaluate(()=>window.heldConfigDeadline),3000);
       assert.deepEqual([requests.esri.length,requests.eox,requests.gibs,requests.regional.length],[0,0,0,0]);
       await page.locator(`[data-background="${after}"]`).first().click();
       assert.equal(await page.locator(`[data-background="${after}"]`).first().getAttribute('aria-pressed'),'true');

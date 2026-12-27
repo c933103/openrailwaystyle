@@ -2,10 +2,12 @@
 // the compiled feeds and OSM-bound section-count aggregates. No standalone
 // map tiles are built from timetables: the Service view draws OSM routes only
 // (service-routes.mjs). Only one feed is held at a time.
+import {fileURLToPath} from 'node:url';
 import {readFile,readdir,mkdir,writeFile,rm} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
-import {gunzipSync,gzipSync} from 'node:zlib';
+import {gzipSync} from 'node:zlib';
 import {readTable} from './service-routes.mjs';
+import {readServiceTable} from './service-routes-files.mjs';
 import {createTimetableMatcher} from './timetable-frequency.mjs';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
@@ -209,7 +211,7 @@ export async function pruneFrequencyOutputs(directory,entries){
   for(const file of files)if(!wanted.has('feeds/'+file))await rm(join(directory,'feeds',file),{recursive:true,force:true});
 }
 export async function assemble(directory,{osmTable,now=Date.now(),operatorBindings=reviewedOperatorBindings}={}){
-  const table=readTable(osmTable ? gunzipSync(await readFile(osmTable)).toString() : '');
+  const table=osmTable ? await readServiceTable(await readFile(osmTable)) : readTable('');
   const matcher=createTimetableMatcher(table,{now,operatorBindings});
   const names=(await readdir(directory)).filter(n=>/^inventory-\d+\.json$/.test(n));
   const shards=await Promise.all(names.map(async name=>JSON.parse(await readFile(join(directory,name),'utf8'))));
@@ -260,4 +262,4 @@ export async function assemble(directory,{osmTable,now=Date.now(),operatorBindin
     mappedFeeds:summary.filter(f=>f.mappedRoutes>0).length,reasonCodes:reasonCounts})));
   return manifest;
 }
-if(process.argv[1]&&resolve(process.argv[1])===resolve(new URL(import.meta.url).pathname))await assemble(process.argv[2]||'frequency-output',{osmTable:process.argv[3]});
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))await assemble(process.argv[2]||'frequency-output',{osmTable:process.argv[3]});
