@@ -556,6 +556,14 @@ test('track counts are badges on label points in the Infrastructure view from zo
   const image = expression.createExpression(layer.layout['icon-image']).value;
   assert.deepEqual([{}, {tunnel: true}].map(properties => image.evaluate({zoom: 14}, {properties})), ['track-badge', 'track-badge-tunnel']);
   const stations = style.layers.find(l => l.id === 'infrastructure-station-tracks');
+  for (const spec of [layer,stations]) {
+    const text=expression.createExpression(spec.layout['text-field']).value;
+    const badge=properties=>text.evaluate({zoom:14},{properties});
+    assert.equal(badge({tracks:2}),'2');
+    assert.equal(badge({tracks:12,partial:true}),'12?');
+    assert.equal(badge({tracks:1,tunnel:true,partial:true}),'1?');
+    assert.equal(badge({tracks:3,partial:false}),'3');
+  }
   assert.equal(stations.layout['icon-image'], 'track-badge-station');
   assert.equal(stations.layout['icon-allow-overlap'], true);
   assert.equal(featureFilter(layer.filter).filter({zoom:14}, {type:1, properties:{tracks:8, station:true}}), false);

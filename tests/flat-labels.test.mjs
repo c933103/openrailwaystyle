@@ -193,6 +193,10 @@ test('track-count badges preserve placement and leave another label visible at s
   assert.equal(result.layerDraws.get('infrastructure-track-count'),1);
   assert.equal(result.layerDraws.get('infrastructure-station-tracks'),1);
   assert.deepEqual(ctx.draws.filter(d=>d[0]==='fill').map(d=>d[1]).sort(),['12','8','Station']);
+  for(const feature of same)feature.properties.partial=true;
+  ctx.draws.length=0;
+  assert.deepEqual(draw(ctx,{...camera,zoom:14},tiles).unsupported,[]);
+  assert.deepEqual(ctx.draws.filter(d=>d[0]==='fill').map(d=>d[1]).sort(),['12?','8?','Station']);
 });
 
 test('CJK label measurement and painting use the supplied font fallback without switching Latin',()=>{

@@ -10,6 +10,12 @@ Service coverage is partial. Grey track means no route overlay is visible at thi
 
 A station's panel lists its next rail departures from [Transitous](https://transitous.org), which combines operators' published timetables (GTFS) with their live updates (GTFS-RT) where they publish any: live rows show the expected time and the delay, others the timetabled time, and cancellations are marked. Coverage follows what operators publish. If no rail timetable stop matches within 400 metres, the panel reports that no nearby stop was matched; this does not establish that the station has no published timetable. A malformed or failed stop lookup is reported as a loading failure. “Journey from here” and “Journey to here” open the Transitous journey planner with the station filled in. Only opening a station sends its position to Transitous.
 
+At zoom 14 and above, Infrastructure shows counts of mapped running tracks
+in boxes. Station counts also include sidings. A question mark after a number
+means some nearby track or station data failed to load. Both the number and
+the type of box can change when data arrives. Hidden labels, a missing map
+tile or insufficient geometry can leave a location without a box.
+
 Some stations have names only in specific languages. When a search result
 has no primary or preferred name, Atlas shows the full recorded spelling
 that matched your search. A station code stays in the details.
