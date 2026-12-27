@@ -516,7 +516,7 @@ async function migrate(cache, version, deadline) {
     const oldHtml=page?await page.text():null;
     const pageOf=oldHtml?pageVersion(oldHtml):null;
     keep = [...new Set([version, ...keep, ...(await keptVersions(old)), ...(pageOf ? [pageOf] : [])])].slice(0, KEEP_VERSIONS);
-    if (pageOf && keep.includes(pageOf) && /--g[a-f0-9]{64}$/.test(pageOf)) {
+    if (pageOf && pageOf !== version && keep.includes(pageOf) && /--g[a-f0-9]{64}$/.test(pageOf)) {
       // A retained generation was admitted against its own worker's
       // precache set, not the incoming worker's set. Match its immutable
       // HTML manifest to the receipt stored at that old generation's commit.
@@ -565,8 +565,12 @@ async function migrate(cache, version, deadline) {
         continue;
       }
       if (url.origin !== location.origin || !(SHELL.test(url.pathname)||url.pathname===new URL('__shell_manifest',scope).pathname)) continue;
+      const sourceVersion = v ?? pageOf;
+      // The incoming manifest was verified before migration. A pre-manifest
+      // worker may already have cached its HTML without an admission receipt.
+      if (sourceVersion === version && /--g[a-f0-9]{64}$/.test(version)) continue;
       const key = v !== null ? request.url : pageOf && versioned(url.origin + url.pathname, pageOf);
-      if (!key || !keep.includes(v ?? pageOf) || await cache.match(key)) continue;
+      if (!key || !keep.includes(sourceVersion) || await cache.match(key)) continue;
       const response = await old.match(request);
       if (response) await putRequiredShell(cache, key, response, deadline);
     }
