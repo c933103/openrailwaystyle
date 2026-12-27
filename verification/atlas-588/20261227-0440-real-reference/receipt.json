@@ -1,0 +1,62 @@
+{
+  "retrievalUTC": "2026-12-27T04:43Z",
+  "manifest": {
+    "url": "https://10671435.xyz/data/mainline-reference/manifest.json",
+    "sha256": "4f9526aa03a72a296ab55e9273a2ce9d5b340cf3c2f5810717dc330ab47fc3c3"
+  },
+  "index": {
+    "url": "https://10671435.xyz/data/mainline-reference/generations/b0bbe9ea2e5243c366465d72/index.json",
+    "sha256": "4b49aeb763808b100cbafa3e08584ab1475b2a0332f82a527eff9d64353f97d4"
+  },
+  "source": "OpenStreetMap",
+  "license": "ODbL-1.0",
+  "sourceDate": "2026-11-25",
+  "generation": "b0bbe9ea2e5243c366465d72",
+  "tiles": [
+    {
+      "key": "0/0/0",
+      "bytes": 628699,
+      "sha256": "dd0dca8110bc34221d1a7b60368c370a1ddf6a89dc99e7572506e7777219068b",
+      "file": "tile0.pbf.gz",
+      "url": "https://10671435.xyz/data/mainline-reference/generations/b0bbe9ea2e5243c366465d72/0/0/0.pbf.gz",
+      "decodedSha256": "5202f2684c7dedec6e57d04588ec83fc4c0889acee8c6cf1a1c0a551f3311b8b",
+      "decodedBytes": 1604429
+    },
+    {
+      "key": "1/0/0",
+      "bytes": 359880,
+      "sha256": "e68e7881e397d1273b8b8e42398eeda3a8b29850922f1bcff5e14d1a5a8622d2",
+      "file": "tile1-0-0.pbf.gz",
+      "url": "https://10671435.xyz/data/mainline-reference/generations/b0bbe9ea2e5243c366465d72/1/0/0.pbf.gz",
+      "decodedSha256": "44c85905dddd4220199a0c0f47384444ad0075f398f6865b4f013f43f588c238",
+      "decodedBytes": 942391
+    },
+    {
+      "key": "1/0/1",
+      "bytes": 26429,
+      "sha256": "ed3f8803916963546dee1b2df7b8bd750ab18b6792cef49a177b01f264e2e34a",
+      "file": "tile1-0-1.pbf.gz",
+      "url": "https://10671435.xyz/data/mainline-reference/generations/b0bbe9ea2e5243c366465d72/1/0/1.pbf.gz",
+      "decodedSha256": "4d00ca3d31c1a5e41bd2bd1d8557240117e298441b9524c19723f8204275c349",
+      "decodedBytes": 58906
+    },
+    {
+      "key": "1/1/0",
+      "bytes": 767480,
+      "sha256": "e97c3d2b830ad726a09a51801915cecb7d332409d20089db76ab65bca814990f",
+      "file": "tile1-1-0.pbf.gz",
+      "url": "https://10671435.xyz/data/mainline-reference/generations/b0bbe9ea2e5243c366465d72/1/1/0.pbf.gz",
+      "decodedSha256": "8ddebc1eca49ea81a0cfc9bce744318cc5fbb3f4a1e1063a8fb019837d29df22",
+      "decodedBytes": 2016597
+    },
+    {
+      "key": "1/1/1",
+      "bytes": 51779,
+      "sha256": "638d04f0a9e979bcd5d646260b42650bc5dda3abeb2abcb24a8137f186842a24",
+      "file": "tile1-1-1.pbf.gz",
+      "url": "https://10671435.xyz/data/mainline-reference/generations/b0bbe9ea2e5243c366465d72/1/1/1.pbf.gz",
+      "decodedSha256": "0e6cd856a11d19d134a49957d5fc4e427597f1bfefbacb9ddc87433006d0af7f",
+      "decodedBytes": 122971
+    }
+  ]
+}

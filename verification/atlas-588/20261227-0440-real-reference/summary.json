@@ -1,0 +1,628 @@
+{
+  "decoder": [
+    {
+      "browser": "chromium",
+      "browserVersion": "158.0.8127.0",
+      "renderer": "webgl",
+      "arm": "old",
+      "fixture": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "compressedSha": "dd0dca8110bc34221d1a7b60368c370a1ddf6a89dc99e7572506e7777219068b",
+        "decodedSha": "5202f2684c7dedec6e57d04588ec83fc4c0889acee8c6cf1a1c0a551f3311b8b",
+        "compressed": 628699,
+        "decoded": 1604429
+      },
+      "beforeRelease": false,
+      "browserMeasuredMs": 2591.8999999910593,
+      "probes": 7,
+      "offline": 2,
+      "assetRequests": {
+        "assetRequests": 3,
+        "assetBytes": 814584,
+        "decodedTileBytes": 1604429,
+        "cachedTileBytes": 1604429
+      },
+      "gates": [
+        {
+          "event": "new-install-hold",
+          "ms": 1798346593783
+        },
+        {
+          "event": "entered",
+          "ms": 1798346593975,
+          "token": "gated-old-match"
+        },
+        {
+          "event": "new-install-release",
+          "ms": 1798346596080
+        },
+        {
+          "event": "release",
+          "ms": 1798346596080
+        }
+      ]
+    },
+    {
+      "browser": "chromium",
+      "browserVersion": "158.0.8127.0",
+      "renderer": "webgl",
+      "arm": "bound",
+      "fixture": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "compressedSha": "dd0dca8110bc34221d1a7b60368c370a1ddf6a89dc99e7572506e7777219068b",
+        "decodedSha": "5202f2684c7dedec6e57d04588ec83fc4c0889acee8c6cf1a1c0a551f3311b8b",
+        "compressed": 628699,
+        "decoded": 1604429
+      },
+      "beforeRelease": true,
+      "browserMeasuredMs": 362.6000000089407,
+      "probes": 7,
+      "offline": 2,
+      "assetRequests": {
+        "assetRequests": 3,
+        "assetBytes": 814584,
+        "decodedTileBytes": 1604429,
+        "cachedTileBytes": 1604429
+      },
+      "gates": [
+        {
+          "event": "new-install-hold",
+          "ms": 1798346616477
+        },
+        {
+          "event": "new-install-release",
+          "ms": 1798346617026
+        }
+      ]
+    },
+    {
+      "browser": "chromium",
+      "browserVersion": "158.0.8127.0",
+      "renderer": "webgl",
+      "arm": "bundle",
+      "fixture": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "compressedSha": "dd0dca8110bc34221d1a7b60368c370a1ddf6a89dc99e7572506e7777219068b",
+        "decodedSha": "5202f2684c7dedec6e57d04588ec83fc4c0889acee8c6cf1a1c0a551f3311b8b",
+        "compressed": 628699,
+        "decoded": 1604429
+      },
+      "beforeRelease": false,
+      "browserMeasuredMs": 2462.7999999970198,
+      "probes": 7,
+      "offline": 2,
+      "assetRequests": {
+        "assetRequests": 3,
+        "assetBytes": 814584,
+        "decodedTileBytes": 1604429,
+        "cachedTileBytes": 1604429
+      },
+      "gates": [
+        {
+          "event": "new-install-hold",
+          "ms": 1798346637624
+        },
+        {
+          "event": "entered",
+          "ms": 1798346637786,
+          "token": "gated-old-match"
+        },
+        {
+          "event": "new-install-release",
+          "ms": 1798346639872
+        },
+        {
+          "event": "release",
+          "ms": 1798346639872
+        }
+      ]
+    },
+    {
+      "browser": "firefox",
+      "browserVersion": "144.0.2",
+      "renderer": "canvas",
+      "arm": "old",
+      "fixture": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "compressedSha": "dd0dca8110bc34221d1a7b60368c370a1ddf6a89dc99e7572506e7777219068b",
+        "decodedSha": "5202f2684c7dedec6e57d04588ec83fc4c0889acee8c6cf1a1c0a551f3311b8b",
+        "compressed": 628699,
+        "decoded": 1604429
+      },
+      "beforeRelease": false,
+      "browserMeasuredMs": 207,
+      "probes": 7,
+      "offline": 2,
+      "assetRequests": {
+        "assetRequests": 3,
+        "assetBytes": 814584,
+        "decodedTileBytes": 1604429,
+        "cachedTileBytes": 1604429
+      },
+      "gates": [
+        {
+          "event": "new-install-hold",
+          "ms": 1798346758362
+        },
+        {
+          "event": "entered",
+          "ms": 1798346758870,
+          "token": "gated-old-match"
+        },
+        {
+          "event": "new-install-release",
+          "ms": 1798346760987
+        },
+        {
+          "event": "release",
+          "ms": 1798346760987
+        }
+      ]
+    },
+    {
+      "browser": "firefox",
+      "browserVersion": "144.0.2",
+      "renderer": "canvas",
+      "arm": "bound",
+      "fixture": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "compressedSha": "dd0dca8110bc34221d1a7b60368c370a1ddf6a89dc99e7572506e7777219068b",
+        "decodedSha": "5202f2684c7dedec6e57d04588ec83fc4c0889acee8c6cf1a1c0a551f3311b8b",
+        "compressed": 628699,
+        "decoded": 1604429
+      },
+      "beforeRelease": true,
+      "browserMeasuredMs": 542,
+      "probes": 7,
+      "offline": 2,
+      "assetRequests": {
+        "assetRequests": 3,
+        "assetBytes": 814584,
+        "decodedTileBytes": 1604429,
+        "cachedTileBytes": 1604429
+      },
+      "gates": [
+        {
+          "event": "new-install-hold",
+          "ms": 1798346784288
+        },
+        {
+          "event": "new-install-release",
+          "ms": 1798346785145
+        }
+      ]
+    },
+    {
+      "browser": "firefox",
+      "browserVersion": "144.0.2",
+      "renderer": "canvas",
+      "arm": "bundle",
+      "fixture": {
+        "generation": "b0bbe9ea2e5243c366465d72",
+        "compressedSha": "dd0dca8110bc34221d1a7b60368c370a1ddf6a89dc99e7572506e7777219068b",
+        "decodedSha": "5202f2684c7dedec6e57d04588ec83fc4c0889acee8c6cf1a1c0a551f3311b8b",
+        "compressed": 628699,
+        "decoded": 1604429
+      },
+      "beforeRelease": false,
+      "browserMeasuredMs": 2657,
+      "probes": 7,
+      "offline": 2,
+      "assetRequests": {
+        "assetRequests": 3,
+        "assetBytes": 814584,
+        "decodedTileBytes": 1604429,
+        "cachedTileBytes": 1604429
+      },
+      "gates": [
+        {
+          "event": "new-install-hold",
+          "ms": 1798346811161
+        },
+        {
+          "event": "entered",
+          "ms": 1798346811313,
+          "token": "gated-old-match"
+        },
+        {
+          "event": "new-install-release",
+          "ms": 1798346813688
+        },
+        {
+          "event": "release",
+          "ms": 1798346813688
+        }
+      ]
+    }
+  ],
+  "paint": [
+    {
+      "engine": "chromium",
+      "renderer": "webgl",
+      "step": "initial",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 29004,
+      "realToBlankRailCropPixels": 27738,
+      "imageSHA256": {
+        "old": "53e352a522f616dc6429743bb73b7863091134505ebb931f162c1eaa8d7d847d",
+        "bound": "53e352a522f616dc6429743bb73b7863091134505ebb931f162c1eaa8d7d847d",
+        "blank": "f43ccc34de7ba294757b45413e97211a47a0d7ca9b54d407d6fc7536759d461a"
+      },
+      "observations": {
+        "old": {
+          "zoom": 1,
+          "center": {
+            "lng": 0,
+            "lat": 0
+          },
+          "features": 36469,
+          "rendered": 25982
+        },
+        "bound": {
+          "zoom": 1,
+          "center": {
+            "lng": 0,
+            "lat": 0
+          },
+          "features": 36469,
+          "rendered": 25982
+        },
+        "blank": {
+          "locationHash": "",
+          "zoom": 1,
+          "center": {
+            "lng": 0,
+            "lat": 0
+          },
+          "features": 0,
+          "rendered": 0
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "renderer": "webgl",
+      "step": "same-view-return",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 81282,
+      "realToBlankRailCropPixels": 27738,
+      "imageSHA256": {
+        "old": "53e352a522f616dc6429743bb73b7863091134505ebb931f162c1eaa8d7d847d",
+        "bound": "53e352a522f616dc6429743bb73b7863091134505ebb931f162c1eaa8d7d847d",
+        "blank": "c179fa3aaaf613ab284a517ba9d071c5c311c4684d9a122ed39e771a4a54a38c"
+      },
+      "observations": {
+        "old": {
+          "zoom": 1,
+          "center": {
+            "lng": 0,
+            "lat": 0
+          },
+          "features": 36469,
+          "rendered": 25982
+        },
+        "bound": {
+          "zoom": 1,
+          "center": {
+            "lng": 0,
+            "lat": 0
+          },
+          "features": 36469,
+          "rendered": 25982
+        },
+        "blank": {
+          "locationHash": "",
+          "zoom": 1,
+          "center": {
+            "lng": 0,
+            "lat": 0
+          },
+          "features": 0,
+          "rendered": 0
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "renderer": "webgl",
+      "step": "pan",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 26552,
+      "realToBlankRailCropPixels": 23834,
+      "imageSHA256": {
+        "old": "806712c83d944fa51fd7a27d195df382b4c26cd256205f7b064c625d7a80870c",
+        "bound": "806712c83d944fa51fd7a27d195df382b4c26cd256205f7b064c625d7a80870c",
+        "blank": "d35af3fbf12eee98c5663eef4e09df75d4152b47dbeaf62135520c83d8dfc79e"
+      },
+      "observations": {
+        "old": {
+          "zoom": 1,
+          "center": {
+            "lng": -40,
+            "lat": 0
+          },
+          "features": 36469,
+          "rendered": 23416
+        },
+        "bound": {
+          "zoom": 1,
+          "center": {
+            "lng": -40,
+            "lat": 0
+          },
+          "features": 36469,
+          "rendered": 23416
+        },
+        "blank": {
+          "locationHash": "#1/0/-40",
+          "zoom": 1,
+          "center": {
+            "lng": -40,
+            "lat": 0
+          },
+          "features": 0,
+          "rendered": 0
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "renderer": "webgl",
+      "step": "return",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 29004,
+      "realToBlankRailCropPixels": 27738,
+      "imageSHA256": {
+        "old": "53e352a522f616dc6429743bb73b7863091134505ebb931f162c1eaa8d7d847d",
+        "bound": "53e352a522f616dc6429743bb73b7863091134505ebb931f162c1eaa8d7d847d",
+        "blank": "f43ccc34de7ba294757b45413e97211a47a0d7ca9b54d407d6fc7536759d461a"
+      },
+      "observations": {
+        "old": {
+          "zoom": 1,
+          "center": {
+            "lng": 0,
+            "lat": 0
+          },
+          "features": 36469,
+          "rendered": 25982
+        },
+        "bound": {
+          "zoom": 1,
+          "center": {
+            "lng": 0,
+            "lat": 0
+          },
+          "features": 36469,
+          "rendered": 25982
+        },
+        "blank": {
+          "locationHash": "#1/0/0",
+          "zoom": 1,
+          "center": {
+            "lng": 0,
+            "lat": 0
+          },
+          "features": 0,
+          "rendered": 0
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "renderer": "canvas",
+      "step": "initial",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 14177,
+      "realToBlankRailCropPixels": 12007,
+      "imageSHA256": {
+        "old": "fd6b0ab4d560ffee4c6bdcf431f0286c934446c618a953a72df346c2472cae84",
+        "bound": "fd6b0ab4d560ffee4c6bdcf431f0286c934446c618a953a72df346c2472cae84",
+        "blank": "5d251f1d186bf8ebc494ed643fbd5e733e29bb6847dbeb69f75769e8eed947a7"
+      },
+      "observations": {
+        "old": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        },
+        "bound": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        },
+        "blank": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "renderer": "canvas",
+      "step": "same-view-return",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 14177,
+      "realToBlankRailCropPixels": 12007,
+      "imageSHA256": {
+        "old": "fd6b0ab4d560ffee4c6bdcf431f0286c934446c618a953a72df346c2472cae84",
+        "bound": "fd6b0ab4d560ffee4c6bdcf431f0286c934446c618a953a72df346c2472cae84",
+        "blank": "5d251f1d186bf8ebc494ed643fbd5e733e29bb6847dbeb69f75769e8eed947a7"
+      },
+      "observations": {
+        "old": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        },
+        "bound": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        },
+        "blank": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "renderer": "canvas",
+      "step": "pan",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 23549,
+      "realToBlankRailCropPixels": 20708,
+      "imageSHA256": {
+        "old": "691ff1ec4d70ec5a5eb78426fff1acfa413b66b29b1fcc9a6c158c8fc2e5c8aa",
+        "bound": "691ff1ec4d70ec5a5eb78426fff1acfa413b66b29b1fcc9a6c158c8fc2e5c8aa",
+        "blank": "4b1719994d1f021931d2114b344e7ecd2b878a490b9d227ed94826765c97995d"
+      },
+      "observations": {
+        "old": {
+          "locationHash": "#1/0/-40",
+          "readout": "0.00000\u00b0 N, 40.00000\u00b0 W \u00b7 zoom 1.0"
+        },
+        "bound": {
+          "locationHash": "#1/0/-40",
+          "readout": "0.00000\u00b0 N, 40.00000\u00b0 W \u00b7 zoom 1.0"
+        },
+        "blank": {
+          "locationHash": "#1/0/-40",
+          "readout": "0.00000\u00b0 N, 40.00000\u00b0 W \u00b7 zoom 1.0"
+        }
+      }
+    },
+    {
+      "engine": "chromium",
+      "renderer": "canvas",
+      "step": "return",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 25086,
+      "realToBlankRailCropPixels": 23998,
+      "imageSHA256": {
+        "old": "5ccd68af10de6862e2785b3162d112cc6ca645b80e1646c5fcb4cabdbcf61edc",
+        "bound": "5ccd68af10de6862e2785b3162d112cc6ca645b80e1646c5fcb4cabdbcf61edc",
+        "blank": "7802303c5484933495efceac075847262a35fcc663b38b8c4a21aa741326ed70"
+      },
+      "observations": {
+        "old": {
+          "locationHash": "#1/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 1.0"
+        },
+        "bound": {
+          "locationHash": "#1/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 1.0"
+        },
+        "blank": {
+          "locationHash": "#1/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 1.0"
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "renderer": "canvas",
+      "step": "initial",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 16790,
+      "realToBlankRailCropPixels": 14154,
+      "imageSHA256": {
+        "old": "a37ed950f8a5aaa3b0f695800e6fd4def5390a4a07e0492aa8b3cd635ac0cdfe",
+        "bound": "a37ed950f8a5aaa3b0f695800e6fd4def5390a4a07e0492aa8b3cd635ac0cdfe",
+        "blank": "7ba8383a74e1759a92514f65223abcd0f7d746049c83eeb510ce3937152f2a0b"
+      },
+      "observations": {
+        "old": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        },
+        "bound": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        },
+        "blank": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "renderer": "canvas",
+      "step": "same-view-return",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 16790,
+      "realToBlankRailCropPixels": 14154,
+      "imageSHA256": {
+        "old": "a37ed950f8a5aaa3b0f695800e6fd4def5390a4a07e0492aa8b3cd635ac0cdfe",
+        "bound": "a37ed950f8a5aaa3b0f695800e6fd4def5390a4a07e0492aa8b3cd635ac0cdfe",
+        "blank": "7ba8383a74e1759a92514f65223abcd0f7d746049c83eeb510ce3937152f2a0b"
+      },
+      "observations": {
+        "old": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        },
+        "bound": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        },
+        "blank": {
+          "locationHash": "#0/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 0.0"
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "renderer": "canvas",
+      "step": "pan",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 26884,
+      "realToBlankRailCropPixels": 23718,
+      "imageSHA256": {
+        "old": "dd90c73de603c87c03cd84752b5e189a2518784a45a58479644714b9d968f3ba",
+        "bound": "dd90c73de603c87c03cd84752b5e189a2518784a45a58479644714b9d968f3ba",
+        "blank": "80f2be004e3c07583fad7aef6d14e37f91c8c4cbf112678e930b793cf51f9341"
+      },
+      "observations": {
+        "old": {
+          "locationHash": "#1/0/-40",
+          "readout": "0.00000\u00b0 N, 40.00000\u00b0 W \u00b7 zoom 1.0"
+        },
+        "bound": {
+          "locationHash": "#1/0/-40",
+          "readout": "0.00000\u00b0 N, 40.00000\u00b0 W \u00b7 zoom 1.0"
+        },
+        "blank": {
+          "locationHash": "#1/0/-40",
+          "readout": "0.00000\u00b0 N, 40.00000\u00b0 W \u00b7 zoom 1.0"
+        }
+      }
+    },
+    {
+      "engine": "firefox",
+      "renderer": "canvas",
+      "step": "return",
+      "oldToBoundPixels": 0,
+      "realToBlankPixels": 30364,
+      "realToBlankRailCropPixels": 29039,
+      "imageSHA256": {
+        "old": "f456eac4c1b36aba0fb8e232a74cdd609911967a62ce0eb0c37e48f12b5b1083",
+        "bound": "f456eac4c1b36aba0fb8e232a74cdd609911967a62ce0eb0c37e48f12b5b1083",
+        "blank": "f3c0da0c47bf78520177d51ea32903a08fb71195ead55e1f4d807098440746a2"
+      },
+      "observations": {
+        "old": {
+          "locationHash": "#1/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 1.0"
+        },
+        "bound": {
+          "locationHash": "#1/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 1.0"
+        },
+        "blank": {
+          "locationHash": "#1/0/0",
+          "readout": "0.00000\u00b0 N, 0.00000\u00b0 E \u00b7 zoom 1.0"
+        }
+      }
+    }
+  ]
+}
