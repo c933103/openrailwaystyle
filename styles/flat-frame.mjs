@@ -139,10 +139,12 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
               const {z,x,y}=tile;
               const canonical={z,x,y};
               const name = geometry.sourceLayer,features=decodedLayer(vector,name);
+              const resolve=geometry.prepare?.(global,canonical,filterGlobal) ??
+                ((feature,state)=>geometry.resolve(global,feature,state,canonical,filterGlobal));
               drawFlatVectorTile(context,camera,tile,drawFeature=>{
                 for (const feature of flatGeometryOrder(geometry,features,global,canonical)) {
                   if(allowFeature&&!allowFeature(id,feature,tile))continue;
-                  const paint = geometry.resolve(global,feature,featureState(source,name,feature.id) ?? {},canonical,filterGlobal);
+                  const paint = resolve(feature,featureState(source,name,feature.id) ?? {});
                   if (!paint)continue;
                   if(currentStationPaint){
                     paint.radius=currentStationPaint['circle-radius'];
