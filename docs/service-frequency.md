@@ -11,6 +11,17 @@ in standard and watch layouts; selecting an hour changes widths, offsets and cli
 selection together. One shared scale applies across regions and periods. Settings
 persist in shared links. Unknown is not zero.
 
+## Which routes can appear
+
+The map aims to distinguish passenger service routes from infrastructure
+lines and individual departures. Its current acquisition filter accepts OSM
+`type=route` relations for subway, light rail, tram and monorail, plus
+`route=train` with `service=commuter` or `service=urban`. This misses named
+services represented differently, including those recorded only as
+`route=railway`. A name or reference and usable member track geometry are
+also needed for display. Completing a geographic download cannot remove
+these selection limits. Timetables cannot fill gaps in route geometry.
+
 ## Station departures and frequency coverage
 
 The station departure board asks Transitous for upcoming trains. Frequency
