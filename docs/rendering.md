@@ -634,6 +634,12 @@ Country names are shown up to zoom 7 in spaced capitals and are placed before st
 
 ## Transport interchanges and passenger destinations
 
+Point labels, inspection and nearby transport use the same facility type.
+If a point's subclass is missing or empty, the class supplies its type.
+A recognized specific type takes precedence over a broader class. Only
+the aerialway and place-of-worship groups accept other subtypes by class.
+Grounds, routes and airport labels have separate source layers and rules.
+
 The Transport and Destinations display options are enabled by default, remembered with the other settings, and included in shared links. They use the existing worldwide OpenMapTiles archive; no live Overpass calls or additional tile service are introduced.
 
 - Civil airports with IATA codes and international airports are labelled from zoom 8 where supplied by the tiles. Other civil airfields enter at zoom 12; private and military airfields are omitted. Airport grounds, runways (grey lines, taxiways narrower) and mapped ferry routes provide alignment context.

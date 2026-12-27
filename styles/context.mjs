@@ -42,8 +42,12 @@ export function contextLayerInteractive(id) {
 export function contextCategory(properties, sourceLayer) {
   if (sourceLayer === 'aerodrome_label') return ['military','private'].includes(properties.class) ? null : categoryById.get('airport');
   if (sourceLayer !== 'poi') return null;
-  const value = properties.subclass || properties.class;
-  return CONTEXT_CATEGORIES.find(c=>c.values?.includes(value) || c.classes?.includes(properties.class)) || null;
+  const {subclass} = properties;
+  const value = subclass == null || subclass === '' ? properties.class : subclass;
+  // Match the specific type first. Only categories declaring a class
+  // fallback cover other subtypes, e.g. aerialway / station.
+  return CONTEXT_CATEGORIES.find(c=>c.values?.includes(value)) ||
+    CONTEXT_CATEGORIES.find(c=>c.classes?.includes(properties.class)) || null;
 }
 export function contextDescription(properties, sourceLayer) {
   const category = contextCategory(properties, sourceLayer);
