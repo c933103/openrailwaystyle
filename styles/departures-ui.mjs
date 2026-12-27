@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261227-rare-han-search';
-import {withAssetDeadline} from './asset-request.mjs?v=20261227-rare-han-search';
+import {clock, trainSchedule} from './departures.mjs?v=20261227-servicing-key';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-servicing-key';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
