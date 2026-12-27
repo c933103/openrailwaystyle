@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261227-context-poi';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261227-context-poi';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261227-power-details';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261227-power-details';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261227-context-poi';
+import {layerVisibility} from './layer-semantics.mjs?v=20261227-power-details';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale
