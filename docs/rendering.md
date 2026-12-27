@@ -396,9 +396,11 @@ user or establish live Shanghai provider coverage.
 
 Maximum-speed colouring uses eight bands plus an explicit unknown category.
 
-The railway provider’s `maxspeed` field is normalized to km/h. Where directions differ it represents the preferred direction, or the larger directional limit if no preference is recorded. Its `speed_label` preserves the original units and both directions. Bare numbers mean km/h; `mph` is explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite, and `-` means missing. Unknown/non-numeric values stay grey; a high-speed classification is never used to invent a speed limit.
+Atlas stores `maxspeed` in km/h. In generated mainline, branch and metro tiles, resolve `maxspeed:forward` and `maxspeed:backward` separately. A missing tag inherits `maxspeed`. An explicit non-numeric override such as `signals` leaves that side without a numeric value. For former or planned track, resolve the lifecycle-prefixed limits together before considering the unprefixed group. A value on one side of a planned way cannot fill a gap in its former state.
 
-These are mapped infrastructure limits, not train operating speeds, temporary restrictions or timetable information.
+Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
+
+In source labels, bare numbers mean km/h and `mph` and `knots` are explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite and `-` indicates no usable numeric label on that side. These are mapped infrastructure limits. Atlas does not evaluate conditional restrictions or infer timetable or train operating speeds. Old static rows that lost a directional tag require a source refresh. A staged rebuild retains the existing rows until their region is available.
 
 The settings switch between metric and imperial units: imperial colours speeds by round mph bands (< 25 … ≥ 185), shows track labels in mph (labels already tagged in mph are kept as tagged, others are converted from the numeric limit), draws contours at foot intervals and switches the scale bar and detail values.
 
@@ -455,12 +457,30 @@ feature reachability rather than retaining old decoded tiles.
 
 Below zoom 7 the provider's tiles hold main lines only. From zoom 4 the atlas adds operating branch lines from its own [branch-line snapshot](data-maintenance.md#branch-line-snapshot), drawn under the main lines in the same colours, so a line such as the Ban'etsu West Line no longer disappears when zooming out. The snapshot is filled region by region (Japan first); regions not yet fetched show main lines only below zoom 7. Metro lines (`railway=subway`) come from the same snapshot at zooms 7–9, drawn like the detailed tracks in every view (bridges, tunnels and dual gauge included), since the provider's tiles hold them only from zoom 10; regions not yet fetched show metro lines from zoom 10. Train protection on these lines is read from both `railway:<system>` and `railway:train_protection` tags. Refreshed snapshots retain all systems: the first three occupy adjacent colour bands, matching the provider's three-slot limit; additional list values remain available in the infobox. Earlier snapshots require a regional refresh to gain the additional fields.
 
+## Selecting overlapping track segments
+
+When a click or tap selects an identified track and also reaches other
+identified tracks, **Track segments here** lists the ways in hit order.
+Select a different way to read its attributes and follow its OpenStreetMap
+link. Both map renderers keep the first result selected initially.
+Repeated tile fragments and system strokes share an entry for the same
+way and lifecycle state. Stations and services keep their own selection
+rules. This list describes rendered hits in the current view. It cannot
+measure the number of physical tracks or include hidden geometry.
+
 ## Track gauge in generated overview tiles
 
 Numeric widths are in millimetres. Standard gauge means 1,435 mm. The
 descriptions `narrow` and `broad` cover multiple widths, so the overview
 retains the description for inspection and leaves the width unknown. Each
 gauge of a dual-gauge way is interpreted independently.
+
+For a longer list, the map draws the first two entries in source order.
+The track details show every entry supplied by the tile. Atlas keeps the full
+semicolon-separated list in `gauges` so adjacent ways that differ only in
+later entries remain separate when building mainline chains. Detailed tiles
+may supply a comma-separated list or individual slots. A tile with missing
+entries cannot recover them without a source refresh.
 
 ## Railway structures and track counts
 
@@ -624,6 +644,12 @@ layers from competing to display names in the same region.
 Country names are shown up to zoom 7 in spaced capitals and are placed before station names (the base style faded them out by zoom 6, and station names, placed first, hid most of the rest). States, provinces and prefectures (OpenMapTiles `place` classes `state` and `province`) have their own lighter layer from zoom 4 to 9, below station names in priority.
 
 ## Transport interchanges and passenger destinations
+
+Point labels, inspection and nearby transport use the same facility type.
+If a point's subclass is missing or empty, the class supplies its type.
+A recognized specific type takes precedence over a broader class. Only
+the aerialway and place-of-worship groups accept other subtypes by class.
+Grounds, routes and airport labels have separate source layers and rules.
 
 The Transport and Destinations display options are enabled by default, remembered with the other settings, and included in shared links. They use the existing worldwide OpenMapTiles archive; no live Overpass calls or additional tile service are introduced.
 

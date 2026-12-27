@@ -7,6 +7,7 @@ import {powerMethodLayers} from '../scripts/style/layers/power-methods.mjs';
 import {featureFilter,validateStyleMin} from '@maplibre/maplibre-gl-style-spec';
 import {layerVisibility,annotateLayers} from '../styles/layer-semantics.mjs';
 import {osmObject} from '../styles/map-model.mjs';
+import {powerSupplyRows} from '../styles/feature-inspector.mjs';
 const prefixes=['','construction:','proposed:','disused:','abandoned:','razed:','demolished:','removed:'];
 const geometry=[{lon:135,lat:34},{lon:135.001,lat:34.001}];
 const way=(tags,id=12)=>({type:'way',id,tags,geometry});
@@ -214,6 +215,35 @@ test('steam and maglev casings leave the system-coloured track centre visible',(
   assert.ok(paint['line-gap-width']>=3);
   assert.equal(paint['line-width'],1);
  }
+});
+
+test('power details keep each published frequency with its own voltage',()=>{
+  const read=tags=>Object.fromEntries(powerSupplyRows(powerMethodsGeoJSON({elements:[
+    way({railway:'rail',electrified:'contact_line',...tags})
+  ]},{expanded:true}).features[0].properties));
+  assert.deepEqual(read({voltage:'750;25000',frequency:'0;50'}),{
+    'First supply':'750 V DC','Second supply':'25000 V AC 50 Hz'
+  });
+  assert.deepEqual(read({voltage:'15000;15000;900;750',frequency:'16.7;16.7;0;0'}),{
+    'First supply':'15000 V AC 16.7 Hz','Second supply':'900 V DC','Further voltages':'750 V'
+  });
+  assert.deepEqual(read({voltage:'0;750',frequency:'0'}),{
+    'First supply':'0 V DC','Second supply':'750 V DC'
+  });
+  const projected=read({'proposed:electrified':'contact_line','proposed:voltage':'1500;25000','proposed:frequency':'0;50',voltage:'750',frequency:'60'});
+  assert.equal(projected['First supply'],'1500 V DC');
+  assert.equal(projected['Second supply'],'25000 V AC 50 Hz');
+  const unknown=read({voltage:'600;750',frequency:'perennial'});
+  assert.equal(unknown['Frequency tag'],'perennial');
+  assert.equal(unknown['Second supply'],'750 V, current type unknown');
+  const unequal=read({voltage:'750;25000',frequency:'0;50;60'});
+  assert.equal(unequal['Frequency tag'],'0;50;60');
+  assert.equal(unequal['First supply'],'750 V, current type unknown');
+  assert.equal(unequal['Second supply'],'25000 V, current type unknown');
+  const legacy=Object.fromEntries(powerSupplyRows({voltage:750,frequency:0,voltages_secondary:'1500;25000'}));
+  assert.equal(legacy.Current,'750 V DC');
+  assert.equal(legacy['Secondary voltages'],'1500;25000');
+  assert.equal(legacy['Second supply'],undefined);
 });
 
 test('dual voltage frequency pairs retain source positions and unknown values',()=>{

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {createInspectorRows, createFeatureInspector} from '../styles/feature-inspector.mjs';
+import {createInspectorRows, createFeatureInspector, trackChoices, trackSelector} from '../styles/feature-inspector.mjs';
 import {renderLegendUI} from '../styles/legend-ui.mjs';
 
 function ui() {
@@ -14,6 +14,43 @@ function ui() {
   };
   return {dom, document, $, textNode, ...createInspectorRows(textNode)};
 }
+
+test('overlapping tracks preserve hit order, way identity, state and keyboard selection', () => {
+  const f = ui();
+  try {
+    const hit=(osm_id,source='branchLines',id='infrastructure-branch-overview',state='present')=>({
+      source, layer:{id}, properties:{osm_id,name:'<b>Line</b>', 'name:ja':'鉄道', state},
+    });
+    const first=hit(1672896), second=hit(22,'railway','infrastructure-tracks');
+    const former=hit(22,'inactiveRegional','inactive-regional-disused','disused');
+    const station=hit(1,'stations','station-detail-large-names');
+    const service=hit(2,'serviceRoutes','service-routes');
+    const context=hit(3,'openmaptiles','context-transport-bus-label');
+    const crossing=hit(4,'levelCrossings','infrastructure-level-crossings');
+    const hits=[first,hit(1672896),second,former,station,service,context,crossing,hit(undefined)];
+    const choices=trackChoices(hits);
+    assert.deepEqual(choices,[first,second,former]);
+    for(const winner of [station,service,context,crossing,hit(undefined)])assert.deepEqual(trackChoices([winner,...hits]),[]);
+    assert.deepEqual(trackChoices([]),[]);
+    assert.deepEqual(trackChoices([first,hit(1672896)]),[]);
+    const control=hit(23,'control','control-overview-system-2');
+    assert.deepEqual(trackChoices([control,hit(23,'control','control-overview'),second]),[control,second]);
+    let picked;
+    const label=trackSelector(f.document,choices,second,'local',feature=>{picked=feature;});
+    const select=label.querySelector('select');
+    assert.ok(select.labels[0]===label);
+    assert.equal(select.selectedIndex,1);
+    assert.equal(label.querySelector('b'),null);
+    assert.match(select.options[0].textContent,/1672896/);
+    assert.match(select.options[2].textContent,/disused/);
+    select.selectedIndex=2;
+    select.dispatchEvent(new f.dom.window.Event('change'));
+    assert.equal(picked,former);
+    const translated=trackSelector(f.document,choices,picked,'ja',()=>{});
+    assert.equal(translated.querySelector('select').selectedIndex,2);
+    assert.match(translated.textContent,/鉄道/);
+  } finally { f.dom.window.close(); }
+});
 
 test('inspector rows retain zero and render recorded markup as text', () => {
   const f = ui();

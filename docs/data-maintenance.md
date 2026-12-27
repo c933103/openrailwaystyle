@@ -898,6 +898,19 @@ remain additional work; geometry evidence does not establish operational supply.
 
 A fresh worldwide station extract writes a build-only source with version-matched name translations and a digest of the canonical station table. The Pages job excludes both of these raw build inputs and assembles packed search data from the same immutable station ref as the map overlay. Older snapshots without the source continue to support existing search. The app does not fetch the search data until submission, and only accepts the exact byte range and generation it requested. A broad prefix or an unavailable index does not remove usable search results from other sources. Do not publish fixture or regional search data as a worldwide index.
 
+The builder and the local search reader normalise whitespace and Unicode
+composition for matching. A Latin query without diacritics can also find
+spellings with them. Original names, script marks outside Latin and typed OSM
+identities are preserved. Exact matches precede prefixes. Within either
+group a direct spelling precedes alternatives, then distance breaks ties.
+Remote facility and place searches receive the submitted text as before.
+
+The station index includes plain Latin alternatives in its existing prefix
+and exact ranges. If the extra rows would exceed a range budget, direct
+matches keep their range and its directory marks the key as limited. The
+reader flags limited spelling coverage so users can refine their query. The build
+generation changes with the matching rules. No extra request is needed.
+
 ### Regional dates in Help
 
 For branch lines and service routes built in stages, **Data dates** reports the
