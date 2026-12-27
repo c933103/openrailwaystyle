@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261227-control-levels';
+import {createFontSlices} from './font-slices.mjs?v=20261227-lifecycle-flags';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

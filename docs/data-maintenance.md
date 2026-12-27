@@ -218,7 +218,7 @@ How the choice is made:
 - **Checked against `axle-data` of 2026-11-07.** The world assembled from the 2026-11-10 index took 105 s and 0.35 GB locally: 425,841 ways identical, none different, and the same 8,278 Finnish ways. 30 are only in the extract, all new ways whose versions date from 2026-11-07 04:18 to 19:42, after the Overpass lookup (00:44). 7 are only in Overpass: old way ids that the assembly no longer holds as `railway` ways.
 
 **Planned, construction and former railways (lifecycle).** Then `scripts/build-extract-lifecycle.mjs` builds them, `scripts/pack-snapshot.py` packs the tiles, and, on `main`, the result is published to `lifecycle-extract-data`, in the `rail-data` layout (`manifest.json`, `loading-gauge.json`, and the archive and table in 80 MB parts).
-- **Selection.** `regionQuery`'s in `build-snapshot.mjs`, way by way, over the whole world: `railway` exactly one of the lifecycle states, or `<state>:railway` one of its track values. Each way is converted by `toGeoJSON` as it is read, so the build holds only the features (the world did not fit a 6 GB heap with the ways as well).
+- The extract and new regional queries select ways with a lifecycle state in `railway`, a track type in `<state>:railway`, or a supported railway type with `<state>=yes`. The [lifecycle projection](#railway-lifecycle-snapshot) resolves these candidates. Each way is converted by `toGeoJSON` as it is read to bound memory.
 - **Same files.** Both builds write with `writeLifecycleSnapshot` and check the 남부내륙선 regression with `lifecycleRegression` (`scripts/lifecycle-files.mjs`). The manifest's one part is the world at the assembly's oldest region time; `oldestSource` is the date Help shows.
 - **Loading-gauge list.** The same read gives `build-loading-gauge-list.mjs`'s selection, way by way: `railway` exactly one of the axle-load lookup's six values and any `loading_gauge`, trimmed and encoded with `encodeLoadingGauges` into the same `loading-gauge.json`. Checked against `rail-data` of 2026-11-17: 209,274 of 209,675 ways identical; 400 only in the extract, all edited from 2026-10-30 on (the Overpass list is older); 1 differs, edited on 2026-11-03; of the 16 only in Overpass, 15 are no longer in the assembly and one became `razed:railway` on 2026-11-01.
 - **Polar caps.** `rail-data` also carries the polar caps (`polar/`), which this build does not make: their OpenStreetMap features (water, ice shelves, runways, places and Carto detail beyond 85°) are outside the extract filter, and widening it for them would add most of each region's data. So the assembly takes them unchanged from the newest `rail-data` (`snapshot.yml`'s `build-polar.mjs`) and publishes them with the rest. The manifest names them (`polar`: `from`, the `rail-data` `commit`, the number of `files` checked, and when they were `copied`). Every file the two caps' indexes need must be there and nonempty, or the build stops and writes no `source.json`: both indexes, each cap's relief and features, every contour band's and Carto tile the index lists, and the depth and satellite images when the index describes them (the satellite image is optional in `build-polar.mjs`, and must match the SHA-256 in its index). With them, `source.json` is complete when the assembly covers the world. Without them (no `rail-data`, or no caps on it), it stays not complete and lists them under `missing`, and the site keeps `rail-data`. They stay Overpass data. `snapshot.yml` renews them on `rail-data` every four weeks, but this copy changes only when the next extract assembly publishes `lifecycle-extract-data`; until then it keeps the caps of the commit its manifest names.
@@ -233,6 +233,22 @@ How the choice is made:
 **From assembly to the live site.** The oldest OSM date still describes freshness; it is not used as a change detector. Complete selected extract branches bind the sorted region digests, regional timestamps and boundaries, builder, and independently copied polar files. A rebuild with the same inputs is not a new generation. After normal Pages staging, the live-byte and browser checks must pass before the deployment writes a receipt in the `deploy` job. Assembly compares with the newest publication attempt; a newer unverified or ordinary deployment makes the receipt unknown rather than allowing an older verified generation to suppress recovery. A verified generation must account for each exact extract commit that was actually staged. If assembly or deployment failed after updating data refs, invoke `osm-assemble.yml` on `main` with `pages_only=true` to check and resend the held generation without running osmium or redownloading the inputs. First inspect any already-running Pages attempt. A full ordinary scheduled refresh still needs end-to-end verification. The Overpass fallback, polar source and refresh cadence are unchanged.
 
 ## Railway lifecycle snapshot
+
+Atlas distinguishes a historical prefix on a reopened railway from a
+positive state flag on the way itself. For the seven supported railway
+types, a single explicit lifecycle flag such as `construction=yes` or
+`demolished=yes` moves the track out of the operating branch and metro
+projection. The lifecycle layer keeps the track type, state and geometry.
+If flags compete, a prefixed railway type differs or the flag could describe
+a shared highway, Atlas withholds the way from both projections. When flags
+occur, the extract manifest reports `extract.flaggedTracks` and the subset
+`extract.ambiguousFlags`. Neither count verifies the actual operating date.
+
+Full regional downloads and the extract include these flag selectors.
+Older Overpass regions keep their original query for incremental updates.
+Ways identified only by flags can be missing there until a full refresh.
+The regional layer hands off to the detailed provider at zoom 12. That
+provider may use different observations or lifecycle rules.
 
 The maintenance build (`.github/workflows/snapshot.yml`) extracts disjoint world regions sequentially, subdivides dense regions when necessary, deduplicates OSM way IDs, retains name translations, and produces a PMTiles archive plus an ODbL GeoJSON database. It refuses to publish an incomplete extraction and checks the north–south extent of 남부내륙선.
 

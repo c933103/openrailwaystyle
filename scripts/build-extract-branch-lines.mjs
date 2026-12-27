@@ -55,7 +55,7 @@ export async function buildExtractBranchLines(pbf, report, out, {read = readElem
     lines: table.size, tiles, tileBytes, zooms: [MIN_ZOOM, MAX_ZOOM], source: 'extract',
     complete: coversWorld(report), extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, waysWithoutGeometry: counts.withoutGeometry},
     query: 'way[railway~"^(rail|narrow_gauge)$"][usage=branch][!service] and way[railway=subway][!service], from the assembled Geofabrik extracts', license: 'ODbL-1.0',
-    description: 'OpenStreetMap operating branch lines (usage=branch) for zooms 4–6 and metro lines (railway=subway) for zooms 7–9, where OpenRailwayMap shows neither.'};
+    description: 'OpenStreetMap operating branch lines (usage=branch) for zooms 4–6 and metro lines (railway=subway) for zooms 7–9, excluding tracks with explicit positive lifecycle flags.'};
   await writeFile(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   await writeFile(join(out, 'source.json'), `${JSON.stringify({schema: 1, dataset: 'branch-lines', source: 'extract', complete: coversWorld(report), osmTimestamp: report.oldestTimestamp})}\n`);
   return manifest;
