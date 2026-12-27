@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import encode from 'vt-pbf';
 import {readTile,localizeTile,installLabelProtocols, timedSource,hanRegion,chineseArea,glyphRequestURL} from '../styles/tile-labels.mjs';
 import {chooseName,readSettings,stationLanguages,stationPending,labelExpression} from '../styles/map-model.mjs';
+import {HAN_BOUNDS} from '../styles/han-region.mjs';
+import {INLAND,CJKV,CHINESE} from '../styles/han-region-data.mjs';
 
 // Tiles give every feature its Han-name region; tests state it explicitly.
 const at=(p,zone='cjkv')=>({...p,atlas_han:zone});
@@ -80,6 +82,34 @@ test('custom station endpoint paths need not match their MVT layer names',async(
   }finally{adapters.dispose();}
  }
 });
+test('lazy Han indexes cover every supplied ring and its full offshore margin', () => {
+  for (const [key, [polygons]] of Object.entries({INLAND,CJKV,CHINESE})) {
+    const [west,south,east,north] = HAN_BOUNDS[key];
+    for (const [ring] of polygons) {
+      let x = 0, y = 0;
+      for (let i = 0; i < ring.length; i += 2) {
+        x += ring[i]; y += ring[i+1];
+        const lon = x/1000 + (west > east && x < 0 ? 360 : 0), lat = y/1000;
+        const pad = 0.21 / Math.cos((Math.abs(lat)+0.21) * Math.PI/180);
+        assert.ok(lat-0.21 >= south && lat+0.21 <= north, key+' latitude');
+        assert.ok(lon-pad >= west && lon+pad <= (west > east ? east+360 : east), key+' longitude');
+      }
+      assert.equal(x,ring[0]); assert.equal(y,ring[1]);
+    }
+  }
+});
+
+test('region lookups survive repeated world wraps and cache eviction', () => {
+  for (let turn = -1; turn <= 1; turn++) {
+    for (let x = -180; x < 180; x += 0.25) hanRegion(x,35.68);
+    assert.equal(hanRegion(139.77+360*turn,35.68),'cjkv');
+    assert.equal(hanRegion(-171.5+360*turn,65.5),'zh');
+    assert.equal(hanRegion(-165.4+360*turn,64.5),'none');
+    assert.equal(hanRegion(104.03+360*turn,1.13),'none');
+    assert.equal(chineseArea(114.17+360*turn,22.30),'HK');
+  }
+});
+
 test('Han regions: Chinese and Japanese in CJKV; Chinese only in Singapore, Malaysia and the Russian Far East',()=>{
   const places={
     cjkv:[[139.77,35.68],[135.24,34.43],[126.97,37.55],[125.75,39.03],[105.84,21.02],[114.17,22.30],[113.54,22.19],[121.52,25.05],[87.6,43.8],[127.47,50.22]],

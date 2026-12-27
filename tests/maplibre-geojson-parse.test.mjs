@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -6,7 +7,7 @@ import {webcrypto} from 'node:crypto';
 import {backportMapLibre524} from '../styles/map-controls.mjs';
 import {verifyMapLibreGeoJSONSource} from '../scripts/maplibre-backport.mjs';
 
-const root = new URL('../node_modules/maplibre-gl/', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../node_modules/maplibre-gl/', import.meta.url));
 const source = await verifyMapLibreGeoJSONSource(root);
 const modules = new Map();
 async function workerModule(fixed) {
@@ -84,27 +85,37 @@ function distributionParse(bytes) {
       else Promise.resolve(next.value).then(value => step('next', value), error => step('throw', error));} catch (error) {reject(error);}};
     step('next');
   })};
-  return Function('e', 'return ({' + matches[0] + '})._parseWorkerTile;')(helpers);
+  return Function('e','h','let atlasGeoRawSerial=0; return ({' + matches[0] + '})._parseWorkerTile;')(helpers, tile => ({rawData: tile.bytes.slice(0)}));
 }
 
-test('actual distribution retains pending bytes through aborts, clears after success and isolates tile identities', async () => {
+test('actual distribution retains and retransmits raw data until the renderer acknowledges its exact tile', async () => {
   const raw = await readFile(root + 'dist/maplibre-gl.js');
   const parse = distributionParse(await backportMapLibre524(raw, webcrypto.subtle));
   const context = {}, pending = [], params = {};
-  const tile = {vectorTile: {}, parse: () => new Promise((resolve, reject) => pending.push({resolve, reject}))};
-  const bytes = new Uint8Array([1, 2, 3]).buffer;
+  const bytes = Uint8Array.of(1, 2, 3).buffer;
+  const tile = {vectorTile: {bytes}, parse: () => new Promise((resolve, reject) => pending.push({resolve, reject}))};
   const first = parse.call(context, tile, params, {rawData: bytes});
   const failed = assert.rejects(first, /aborted/);
-  const final = parse.call(context, tile, params);
+  const second = parse.call(context, tile, params);
   pending[0].reject(new Error('aborted'));
   pending[1].resolve({featureIndex: 'new'});
-  const result = await final;
+  const result = await second;
   await failed;
   assert.deepEqual(new Uint8Array(result.rawTileData), new Uint8Array(bytes));
-  assert.notEqual(result.rawTileData, bytes, 'the worker keeps its own buffer');
+  assert.notEqual(result.rawTileData, bytes, 'worker retains its own buffer');
   assert.equal(result.featureIndex, 'new');
-  const ordinary = parse.call(context, tile, params);pending[2].resolve({featureIndex: 'later'});
-  assert.equal((await ordinary).rawTileData, undefined, 'successful delivery clears pending raw data');
-  const other = {vectorTile: {}, parse: async () => ({featureIndex: 'other'})};
-  assert.equal((await parse.call(context, other, params)).rawTileData, undefined, 'reused UID cannot borrow another worker tile\'s bytes');
+  const missed = parse.call(context, tile, params);
+  pending[2].resolve({featureIndex: 'offered again'});
+  const retransmitted = await missed;
+  assert.deepEqual(new Uint8Array(retransmitted.rawTileData), new Uint8Array(bytes));
+  assert.equal(retransmitted.atlasRawToken,result.atlasRawToken);
+  const ack = {atlasRawToken: result.atlasRawToken};
+  const steady = parse.call(context,tile,ack);
+  pending[3].resolve({featureIndex: 'steady'});
+  assert.equal((await steady).rawTileData,undefined,'only an actual acknowledgement suppresses transfer');
+  const otherBytes = Uint8Array.of(4, 5, 6).buffer;
+  const successor = {vectorTile: {bytes: otherBytes}, parse: async () => ({featureIndex: 'other'})};
+  const next = await parse.call({},successor,ack);
+  assert.notEqual(next.atlasRawToken,ack.atlasRawToken,'worker-wide serial cannot collide across recreated sources');
+  assert.deepEqual(new Uint8Array(next.rawTileData),new Uint8Array(otherBytes),'old acknowledgement cannot suppress the new generation');
 });

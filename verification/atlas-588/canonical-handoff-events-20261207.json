@@ -1,0 +1,938 @@
+{
+  "baseline": [
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "renderer": "webgl",
+      "kind": "zoom",
+      "after": {
+        "hash": "",
+        "detail": "false",
+        "nativeZoom": 17,
+        "center": "0.002749999999764441,-0.0027500000000770797"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32768",
+      "retainedWasAborted": true,
+      "obsoleteWasAborted": true,
+      "retainedCount": 2,
+      "paint": {
+        "count": 1,
+        "frames": 24
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "renderer": "webgl",
+      "kind": "detail",
+      "after": {
+        "hash": "",
+        "detail": "true",
+        "nativeZoom": 17,
+        "center": "0.00275,-0.00275"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32768",
+      "retainedWasAborted": true,
+      "obsoleteWasAborted": true,
+      "retainedCount": 2,
+      "paint": {
+        "count": 1,
+        "frames": 36
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "renderer": "canvas",
+      "kind": "zoom",
+      "after": {
+        "hash": "",
+        "detail": "false",
+        "center": "0.0027499999999918145,-0.002749999999981352"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32767/32767",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 13
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "renderer": "canvas",
+      "kind": "detail",
+      "after": {
+        "hash": "#16/-0.00275/0.00275",
+        "detail": "true",
+        "center": "0.0027499999999918145,-0.002749999999981352"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32767/32767",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 33
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 450,
+        "height": 800
+      },
+      "renderer": "webgl",
+      "kind": "zoom",
+      "after": {
+        "hash": "",
+        "detail": "false",
+        "nativeZoom": 17,
+        "center": "0.0027499999998781277,-0.0027500000003755076"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32768",
+      "retainedWasAborted": true,
+      "obsoleteWasAborted": true,
+      "retainedCount": 2,
+      "paint": {
+        "count": 1,
+        "frames": 17
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 450,
+        "height": 800
+      },
+      "renderer": "webgl",
+      "kind": "detail",
+      "after": {
+        "hash": "",
+        "detail": "true",
+        "nativeZoom": 17,
+        "center": "0.00275,-0.00275"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32768",
+      "retainedWasAborted": true,
+      "obsoleteWasAborted": true,
+      "retainedCount": 2,
+      "paint": {
+        "count": 1,
+        "frames": 26
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "change"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 450,
+        "height": 800
+      },
+      "renderer": "canvas",
+      "kind": "zoom",
+      "after": {
+        "hash": "",
+        "detail": "false",
+        "center": "0.0027499999999918145,-0.002749999999981352"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32767",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 9
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 450,
+        "height": 800
+      },
+      "renderer": "canvas",
+      "kind": "detail",
+      "after": {
+        "hash": "#16/-0.00275/0.00275",
+        "detail": "true",
+        "center": "0.0027499999999918145,-0.002749999999981352"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32767",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 16
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "renderer": "webgl",
+      "kind": "zoom",
+      "after": {
+        "hash": "",
+        "detail": "false",
+        "nativeZoom": 17,
+        "center": "0.002749999999764441,-0.0027500000000770797"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32768",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 25
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "renderer": "webgl",
+      "kind": "detail",
+      "after": {
+        "hash": "",
+        "detail": "true",
+        "nativeZoom": 17,
+        "center": "0.00275,-0.00275"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32768",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 33
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "renderer": "canvas",
+      "kind": "zoom",
+      "after": {
+        "hash": "",
+        "detail": "false",
+        "center": "0.0027499999999918145,-0.002749999999981352"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32767/32767",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 11
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1024,
+        "height": 720
+      },
+      "renderer": "canvas",
+      "kind": "detail",
+      "after": {
+        "hash": "#16/-0.00275/0.00275",
+        "detail": "true",
+        "center": "0.0027499999999918145,-0.002749999999981352"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32767/32767",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 35
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32767/32767",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 450,
+        "height": 800
+      },
+      "renderer": "webgl",
+      "kind": "zoom",
+      "after": {
+        "hash": "",
+        "detail": "false",
+        "nativeZoom": 17,
+        "center": "0.0027499999998781277,-0.0027500000003755076"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32768",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 20
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 450,
+        "height": 800
+      },
+      "renderer": "webgl",
+      "kind": "detail",
+      "after": {
+        "hash": "",
+        "detail": "true",
+        "nativeZoom": 17,
+        "center": "0.00275,-0.00275"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32768",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 24
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32768",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 450,
+        "height": 800
+      },
+      "renderer": "canvas",
+      "kind": "zoom",
+      "after": {
+        "hash": "",
+        "detail": "false",
+        "center": "0.0027499999999918145,-0.002749999999981352"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32767",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 12
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 450,
+        "height": 800
+      },
+      "renderer": "canvas",
+      "kind": "detail",
+      "after": {
+        "hash": "#16/-0.00275/0.00275",
+        "detail": "true",
+        "center": "0.0027499999999918145,-0.002749999999981352"
+      },
+      "center": "/railway_line_high,railway_text_km/16/32768/32768",
+      "obsolete": "/railway_signals/16/32768/32767",
+      "retainedWasAborted": false,
+      "obsoleteWasAborted": true,
+      "retainedCount": 1,
+      "paint": {
+        "count": 1,
+        "frames": 12
+      },
+      "trace": [
+        {
+          "action": "start",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "start"
+        },
+        {
+          "action": "start",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "start"
+        },
+        {
+          "action": "held",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "start"
+        },
+        {
+          "action": "failed",
+          "path": "/railway_signals/16/32768/32767",
+          "phase": "change",
+          "cause": "net::ERR_ABORTED"
+        },
+        {
+          "action": "finished",
+          "path": "/railway_line_high,railway_text_km/16/32768/32768",
+          "phase": "release"
+        }
+      ]
+    }
+  ]
+}

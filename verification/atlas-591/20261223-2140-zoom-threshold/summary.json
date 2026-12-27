@@ -1,0 +1,859 @@
+{
+  "repeat-unified": {
+    "frames": 62,
+    "zeroInk": 0,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": null,
+    "initialLabels": 11,
+    "settledLabels": [
+      8,
+      7,
+      7,
+      3,
+      11
+    ]
+  },
+  "canvas-chromium-candidate": {
+    "rows": 40,
+    "zeroText": 3,
+    "settled": [
+      [
+        12.8,
+        1,
+        564
+      ],
+      [
+        12.15,
+        1,
+        607
+      ],
+      [
+        12.01,
+        1,
+        608
+      ],
+      [
+        11.99,
+        1,
+        608
+      ],
+      [
+        11.85,
+        1,
+        610
+      ],
+      [
+        12.01,
+        1,
+        608
+      ],
+      [
+        12.8,
+        1,
+        565
+      ],
+      [
+        10.2,
+        1,
+        520
+      ],
+      [
+        12.8,
+        1,
+        565
+      ]
+    ],
+    "nativeContext": false,
+    "errors": []
+  },
+  "canvas-chromium-stock": {
+    "rows": 40,
+    "zeroText": 3,
+    "settled": [
+      [
+        12.8,
+        1,
+        564
+      ],
+      [
+        12.15,
+        1,
+        607
+      ],
+      [
+        12.01,
+        1,
+        608
+      ],
+      [
+        11.99,
+        1,
+        608
+      ],
+      [
+        11.85,
+        1,
+        610
+      ],
+      [
+        12.01,
+        1,
+        608
+      ],
+      [
+        12.8,
+        1,
+        565
+      ],
+      [
+        10.2,
+        1,
+        520
+      ],
+      [
+        12.8,
+        1,
+        565
+      ]
+    ],
+    "nativeContext": false,
+    "errors": []
+  },
+  "real-stock": {
+    "frames": 49,
+    "zeroInk": 10,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": {
+      "seg": 1,
+      "t": 10443.60000000149,
+      "ink": 0,
+      "blueInk": 0,
+      "dark": 0,
+      "alpha": 540000,
+      "nonzero": 540000,
+      "W": 900,
+      "H": 600,
+      "errors": [],
+      "framebuffer": false,
+      "z": 11.979672985231664,
+      "active": [
+        "station-stations-mover-names",
+        "station-stations-light-rail-names",
+        "station-stations-metro-names",
+        "station-stations-halt-names",
+        "station-stations-small-names",
+        "station-stations-normal-names",
+        "station-stations-large-names"
+      ],
+      "rendered": {
+        "station-detail-small-names": [
+          "node-566997277"
+        ],
+        "station-detail-halt-names": [
+          "node-10073768618",
+          "node-10073799147"
+        ]
+      },
+      "sources": {
+        "stations": {
+          "loaded": false,
+          "count": 3,
+          "tiles": [
+            {
+              "k": "vae8bb",
+              "state": "loading",
+              "canonical": 11,
+              "overscaled": 11,
+              "stationBuckets": []
+            },
+            {
+              "k": "vae7bb",
+              "state": "loading",
+              "canonical": 11,
+              "overscaled": 11,
+              "stationBuckets": []
+            },
+            {
+              "k": "3h680cc",
+              "state": "loaded",
+              "canonical": 12,
+              "overscaled": 12,
+              "stationBuckets": [
+                "station-detail-halt-names",
+                "station-detail-small-names"
+              ]
+            },
+            {
+              "k": "3h67zcc",
+              "state": "loaded",
+              "canonical": 12,
+              "overscaled": 12,
+              "stationBuckets": [
+                "station-detail-halt-names"
+              ]
+            },
+            {
+              "k": "3h328cc",
+              "state": "loaded",
+              "canonical": 12,
+              "overscaled": 12,
+              "stationBuckets": []
+            },
+            {
+              "k": "3h327cc",
+              "state": "loaded",
+              "canonical": 12,
+              "overscaled": 12,
+              "stationBuckets": []
+            }
+          ],
+          "renderable": [
+            "3h680cc",
+            "3h67zcc",
+            "3h328cc",
+            "3h327cc"
+          ]
+        },
+        "stationMed": {
+          "loaded": true,
+          "count": 0,
+          "tiles": [],
+          "renderable": []
+        },
+        "stationLow": {
+          "loaded": true,
+          "count": 0,
+          "tiles": [],
+          "renderable": []
+        },
+        "stationMajor": {
+          "loaded": true,
+          "count": 0,
+          "tiles": [],
+          "renderable": []
+        }
+      },
+      "owners": [],
+      "ownerCount": 0,
+      "moving": true
+    },
+    "initialLabels": 2,
+    "settledLabels": [
+      3,
+      3,
+      3,
+      2,
+      2
+    ]
+  },
+  "stock": {
+    "frames": 29,
+    "zeroInk": 7,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": {
+      "seg": 1,
+      "t": 12296.5,
+      "ink": 0,
+      "blueInk": 0,
+      "dark": 0,
+      "alpha": 540000,
+      "nonzero": 540000,
+      "W": 900,
+      "H": 600,
+      "errors": [],
+      "framebuffer": false,
+      "z": 11.948422177874331,
+      "active": [
+        "station-stations-mover-names",
+        "station-stations-light-rail-names",
+        "station-stations-metro-names",
+        "station-stations-halt-names",
+        "station-stations-small-names",
+        "station-stations-normal-names",
+        "station-stations-large-names"
+      ],
+      "rendered": {
+        "station-detail-small-names": [
+          "node-90000006",
+          "node-90000005",
+          "node-90000001",
+          "node-90000000",
+          "node-90000008",
+          "node-90000004",
+          "node-90000002"
+        ]
+      },
+      "sources": {
+        "stations": {
+          "loaded": false,
+          "count": 11,
+          "tiles": []
+        },
+        "stationMed": {
+          "loaded": true,
+          "count": 0,
+          "tiles": []
+        },
+        "stationLow": {
+          "loaded": true,
+          "count": 0,
+          "tiles": []
+        },
+        "stationMajor": {
+          "loaded": true,
+          "count": 0,
+          "tiles": []
+        }
+      },
+      "owners": [],
+      "ownerCount": 0,
+      "moving": true
+    },
+    "initialLabels": 11,
+    "settledLabels": [
+      7,
+      7,
+      8,
+      0,
+      11
+    ]
+  },
+  "repeat-stock": {
+    "frames": 57,
+    "zeroInk": 7,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": {
+      "seg": 1,
+      "t": 9711.099999997765,
+      "ink": 0,
+      "blueInk": 0,
+      "dark": 0,
+      "alpha": 540000,
+      "nonzero": 540000,
+      "W": 900,
+      "H": 600,
+      "errors": [],
+      "framebuffer": false,
+      "z": 11.977030422741791,
+      "active": [
+        "station-stations-mover-names",
+        "station-stations-light-rail-names",
+        "station-stations-metro-names",
+        "station-stations-halt-names",
+        "station-stations-small-names",
+        "station-stations-normal-names",
+        "station-stations-large-names"
+      ],
+      "rendered": {
+        "station-detail-small-names": [
+          "node-90000006",
+          "node-90000005",
+          "node-90000001",
+          "node-90000000",
+          "node-90000008",
+          "node-90000004",
+          "node-90000003",
+          "node-90000002"
+        ]
+      },
+      "sources": {
+        "stations": {
+          "loaded": false,
+          "count": 11,
+          "tiles": [
+            {
+              "k": "vae8bb",
+              "state": "loading",
+              "canonical": 11,
+              "overscaled": 11,
+              "stationBuckets": []
+            },
+            {
+              "k": "vae7bb",
+              "state": "loading",
+              "canonical": 11,
+              "overscaled": 11,
+              "stationBuckets": []
+            },
+            {
+              "k": "3h680cc",
+              "state": "loaded",
+              "canonical": 12,
+              "overscaled": 12,
+              "stationBuckets": [
+                "station-detail-small-names"
+              ]
+            },
+            {
+              "k": "3h67zcc",
+              "state": "loaded",
+              "canonical": 12,
+              "overscaled": 12,
+              "stationBuckets": [
+                "station-detail-small-names"
+              ]
+            },
+            {
+              "k": "3h328cc",
+              "state": "loaded",
+              "canonical": 12,
+              "overscaled": 12,
+              "stationBuckets": []
+            },
+            {
+              "k": "3h327cc",
+              "state": "loaded",
+              "canonical": 12,
+              "overscaled": 12,
+              "stationBuckets": []
+            }
+          ],
+          "renderable": [
+            "3h680cc",
+            "3h67zcc",
+            "3h328cc",
+            "3h327cc"
+          ]
+        },
+        "stationMed": {
+          "loaded": true,
+          "count": 0,
+          "tiles": [],
+          "renderable": []
+        },
+        "stationLow": {
+          "loaded": true,
+          "count": 0,
+          "tiles": [],
+          "renderable": []
+        },
+        "stationMajor": {
+          "loaded": true,
+          "count": 0,
+          "tiles": [],
+          "renderable": []
+        }
+      },
+      "owners": [],
+      "ownerCount": 0,
+      "moving": true
+    },
+    "initialLabels": 11,
+    "settledLabels": [
+      8,
+      7,
+      8,
+      3,
+      11
+    ]
+  },
+  "atomic": {
+    "frames": 29,
+    "zeroInk": 4,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": {
+      "seg": 1,
+      "t": 13248,
+      "ink": 0,
+      "blueInk": 0,
+      "dark": 0,
+      "alpha": 540000,
+      "nonzero": 540000,
+      "W": 900,
+      "H": 600,
+      "errors": [],
+      "framebuffer": false,
+      "z": 11.85,
+      "active": [
+        "station-stations-mover-names",
+        "station-stations-light-rail-names",
+        "station-stations-metro-names",
+        "station-stations-halt-names",
+        "station-stations-small-names",
+        "station-stations-normal-names",
+        "station-stations-large-names"
+      ],
+      "rendered": {
+        "station-detail-small-names": [
+          "node-90000006",
+          "node-90000005",
+          "node-90000001",
+          "node-90000000",
+          "node-90000009",
+          "node-90000008",
+          "node-90000007",
+          "node-90000004",
+          "node-90000003",
+          "node-90000002"
+        ]
+      },
+      "sources": {
+        "stations": {
+          "loaded": false,
+          "count": 11,
+          "tiles": []
+        },
+        "stationMed": {
+          "loaded": true,
+          "count": 0,
+          "tiles": []
+        },
+        "stationLow": {
+          "loaded": true,
+          "count": 0,
+          "tiles": []
+        },
+        "stationMajor": {
+          "loaded": true,
+          "count": 0,
+          "tiles": []
+        }
+      },
+      "owners": [
+        {
+          "id": 8,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000000"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 9,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000001"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 10,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000005"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 11,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000006"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 2,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000002"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 3,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000003"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 4,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000004"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 5,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000007"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 6,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000008"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 7,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000009"
+          ],
+          "placed": true,
+          "opacity": 1
+        }
+      ],
+      "ownerCount": 10,
+      "moving": false
+    },
+    "initialLabels": 11,
+    "settledLabels": [
+      10,
+      0,
+      10,
+      0,
+      11
+    ]
+  },
+  "generated-candidate": {
+    "frames": 19,
+    "zeroInk": 0,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": null,
+    "initialLabels": 11,
+    "settledLabels": [
+      8,
+      7,
+      7,
+      3,
+      11
+    ]
+  },
+  "ownership": {
+    "frames": 30,
+    "zeroInk": 3,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": {
+      "seg": 1,
+      "t": 14376.79999999702,
+      "ink": 0,
+      "blueInk": 0,
+      "dark": 0,
+      "alpha": 540000,
+      "nonzero": 540000,
+      "W": 900,
+      "H": 600,
+      "errors": [],
+      "framebuffer": false,
+      "z": 11.85,
+      "active": [
+        "station-stations-mover-names",
+        "station-stations-light-rail-names",
+        "station-stations-metro-names",
+        "station-stations-halt-names",
+        "station-stations-small-names",
+        "station-stations-normal-names",
+        "station-stations-large-names"
+      ],
+      "rendered": {
+        "station-detail-small-names": [
+          "node-90000006",
+          "node-90000005",
+          "node-90000001",
+          "node-90000000",
+          "node-90000009",
+          "node-90000008",
+          "node-90000007",
+          "node-90000004",
+          "node-90000003",
+          "node-90000002"
+        ]
+      },
+      "sources": {
+        "stations": {
+          "loaded": false,
+          "count": 11,
+          "tiles": []
+        },
+        "stationMed": {
+          "loaded": true,
+          "count": 0,
+          "tiles": []
+        },
+        "stationLow": {
+          "loaded": true,
+          "count": 0,
+          "tiles": []
+        },
+        "stationMajor": {
+          "loaded": true,
+          "count": 0,
+          "tiles": []
+        }
+      },
+      "owners": [
+        {
+          "id": 8,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000000"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 9,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000001"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 10,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000005"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 11,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000006"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 2,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000002"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 3,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000003"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 4,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000004"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 5,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000007"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 6,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000008"
+          ],
+          "placed": true,
+          "opacity": 1
+        },
+        {
+          "id": 7,
+          "layer": "station-detail-small-names",
+          "keys": [
+            "node-90000009"
+          ],
+          "placed": true,
+          "opacity": 1
+        }
+      ],
+      "ownerCount": 10,
+      "moving": false
+    },
+    "initialLabels": 11,
+    "settledLabels": [
+      10,
+      0,
+      10,
+      0,
+      11
+    ]
+  },
+  "unified-stock": {
+    "frames": 52,
+    "zeroInk": 0,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": null,
+    "initialLabels": 11,
+    "settledLabels": [
+      7,
+      7,
+      7,
+      3,
+      11
+    ]
+  },
+  "real-unified": {
+    "frames": 46,
+    "zeroInk": 0,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": null,
+    "initialLabels": 2,
+    "settledLabels": [
+      3,
+      3,
+      3,
+      2,
+      2
+    ]
+  },
+  "unified-atomic": {
+    "frames": 52,
+    "zeroInk": 0,
+    "requests": 12,
+    "pageErrors": [],
+    "fbErrors": 0,
+    "firstBlank": null,
+    "initialLabels": 11,
+    "settledLabels": [
+      10,
+      6,
+      10,
+      3,
+      11
+    ]
+  },
+  "canvasPixelEqual": 9
+}

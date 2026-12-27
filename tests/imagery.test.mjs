@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadImageryConfig, applyImageryConfig, createImageryProtocol, eoxCovers, ESRI_MAX_ZOOM, ESRI_OFF_KEY, ESRI_OFF_MS, ESRI_ATTRIBUTION, GIBS_ATTRIBUTION, IMAGERY_MAX_ZOOM, regionalImagery, installImageryAttribution} from '../styles/imagery.mjs';
 
+test('a stalled imagery config body releases the map even when the reader ignores abort', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  let request;
+  const config = loadImageryConfig('imagery-config.json', {fetcher:async (url, {signal}) => {
+    request = signal;
+    return {ok:true, json:() => new Promise(() => {})};
+  }});
+  await new Promise(setImmediate);
+  t.mock.timers.tick(2999);
+  assert.equal(request.aborted, false);
+  t.mock.timers.tick(1);
+  assert.deepEqual(await config, {});
+  assert.equal(request.aborted, true);
+});
+
 const KEY = 'AAPTxy8BH1VEsoebNVZXo8HurEOF051kAEKlhkOhBEc9BmTEST';
 const bytes = text => new TextEncoder().encode(text).buffer;
 const image = text => ({ok: true, status: 200, headers: new Headers({'content-type': 'image/jpeg'}), arrayBuffer: async () => bytes(text)});
@@ -82,6 +97,22 @@ test('beyond Sentinel-2 zoom the fallback crops a shared z14 ancestor', async ()
   assert.equal(await get(h.protocol, 16, 4 * 100 + 2, 4 * 200 + 0), 'crop 2 2 0');
   assert.deepEqual(h.resampled.map(r => r[0]), ['eox 14/200/100', 'eox 14/200/100']);
   assert.equal(h.calls.filter(url => url.includes('eox')).length, 1, 'children share one ancestor request');
+});
+
+test('a return to an in-flight imagery tile shares it even after eight other parents finish', async () => {
+  let release, requests = 0;
+  const protocol = createImageryProtocol({fetcher:async () => {
+    if (++requests === 1) await new Promise(resolve => {release=resolve;});
+    return image('parent');
+  }, resample:async data => data});
+  const first = get(protocol,16,400,800);
+  await new Promise(setImmediate);
+  for (let i=1;i<=8;i++) assert.equal(await get(protocol,16,400+4*i,800),'parent');
+  const other = get(protocol,16,401,801);
+  await new Promise(setImmediate);
+  release();
+  assert.deepEqual(await Promise.all([first,other]),['parent','parent']);
+  assert.equal(requests,9);
 });
 
 test('a cancelled tile is not silently replaced and storage failures keep the session switch', async () => {

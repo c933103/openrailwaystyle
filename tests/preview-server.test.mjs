@@ -64,6 +64,20 @@ async function closed(handle) {
   assert.equal(handle.fd, -1);
 }
 
+test('packaged preview uses built bytes without changing the source or data routes', async t => {
+  const {port}=await fixture(t,{startup:{'index.html':'新しい地図', 'code.mjs':new Uint8Array([1,2,3])}});
+  const index=await request(port);
+  assert.equal(index.body.toString(),'新しい地図');
+  assert.equal((await request(port,'/index.html',{method:'HEAD'})).headers['content-length'],String(index.body.length));
+  const slice=await request(port,'/code.mjs?v=1',{headers:{range:'bytes=1-2'}});
+  assert.equal(slice.status,206);
+  assert.equal(slice.headers['content-range'],'bytes 1-2/3');
+  assert.deepEqual(slice.body,Buffer.from([2,3]));
+  assert.equal((await request(port,'/code.mjs',{headers:{range:'bytes=3-'} })).status,416);
+  assert.deepEqual((await request(port,'/asset.pmtiles')).body,asset);
+  assert.equal((await request(port,'/..%2Fcode.mjs')).status,403);
+});
+
 test('preview serves ordinary, index, encoded, empty and HEAD assets on loopback', async t => {
   const {port, root, server} = await fixture(t);
   assert.equal(server.address().address, '127.0.0.1');

@@ -52,10 +52,21 @@ export function createTrackCounter(load, createWorker, {maxResults=64}={}) {
   if(!entry){
    entry={controller:new AbortController(),users:0};pending.set(key,entry);
    const current=entry;
-   entry.promise=Promise.resolve().then(()=>{if(current.controller.signal.aborted)throw aborted();return load(x,y,current.controller.signal);}).then(input=>count(input,current.controller.signal)).then(result=>{
+   entry.promise=Promise.resolve().then(()=>{
     if(current.controller.signal.aborted)throw aborted();
-    results.set(key,result);while(results.size>maxResults)results.delete(results.keys().next().value);
-    return result;
+    return load(x,y,current.controller.signal);
+   }).then(input=>{
+    const atlasCoverage=input.atlasCoverage ?? (input.cacheable===false ? 'partial' : 'complete');
+    return count(input,current.controller.signal).then(result=>{
+     if(current.controller.signal.aborted)throw aborted();
+     // Return best-effort output to current readers, but only reuse complete
+     // input sets on the next request. The raw cache still shares good bytes.
+     const output={...result,atlasCoverage};
+     if(atlasCoverage==='complete'){
+      results.set(key,output);while(results.size>maxResults)results.delete(results.keys().next().value);
+     }
+     return output;
+    });
    }).finally(()=>{if(pending.get(key)===current)pending.delete(key);});
   }
   const current=entry;current.users++;
