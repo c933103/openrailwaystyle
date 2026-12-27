@@ -5,8 +5,8 @@ import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import {normalizeMainlineWay, mainlineTiles, MAINLINE_LAYER, MAINLINE_THEME_FIELDS} from '../scripts/mainline-overview.mjs';
 import {mainlineChains} from '../scripts/mainline-chains.mjs';
-import {ownerColor} from '../styles/map-model.mjs';
-import {railwayThemeProperties, toFeatures} from '../scripts/branch-lines.mjs';
+import {ownerColor, trackGauges} from '../styles/map-model.mjs';
+import {railwayThemeProperties, toFeatures, buildTiles, LAYER} from '../scripts/branch-lines.mjs';
 const way=(id,tags={})=>({type:'way',id,version:1,nodes:[id,id+1],tags:{railway:'rail',usage:'main',...tags},geometry:[{lon:id,lat:0},{lon:id+1,lat:0}]});
 const thematic={maxspeed:'60 mph',electrified:'contact_line',voltage:'25000',frequency:'50',gauge:'1435;1000',loading_gauge:'GC','railway:etcs':'2','railway:pzb':'yes',operator:'Example operator',owner:'Infrastructure owner'};
 test('mainline and branch tiles use the same mapped thematic normalization',()=>{
@@ -96,4 +96,45 @@ test('gauge descriptions survive without inventing precise widths in static rail
    }
   }
  }
+});
+
+test('additional gauges survive branch, metro and mainline MVT without changing either painted slot', () => {
+  for (const gauge of ['600;1000;1435','600;762;1435', ' 600 ;; 762 ; broad ; 1676 ', '600;762;1,435']) {
+    const entries = gauge.split(';').map(v=>v.trim()).filter(Boolean);
+    const tagged = way(1,{gauge});
+    const {features} = mainlineChains([normalizeMainlineWay(tagged)]);
+    const overview = mainlineTiles(features,{allowChains:true}).tiles.get('0/0/0');
+    const local = toFeatures({elements:[way(2,{usage:'branch',gauge}),way(3,{railway:'subway',gauge})]});
+    const tiles = buildTiles(new Map(local.map(f=>[f.id,f])));
+    const verified = new Set();
+    for (const [key,bytes] of [['main',gunzipSync(overview)], ...tiles]) {
+      const layer = new VectorTile(new Pbf(bytes)).layers[key==='main' ? MAINLINE_LAYER : LAYER];
+      for (let i=0;i<layer.length;i++) {
+        const p=layer.feature(i).properties;
+        assert.equal(p.gauges,entries.join(';'));
+        assert.deepEqual(trackGauges(p),entries);
+        assert.deepEqual([p.gaugeint0,p.gaugeint1],[Number(entries[0]),Number(entries[1])]);
+        verified.add(key.split('/')[0]);
+      }
+    }
+    assert.deepEqual([...verified].sort(),['4','5','6','7','8','9','main']);
+  }
+  for (const gauge of [undefined, '600', '600;762', '600;762; ;']) {
+    assert.equal(railwayThemeProperties({gauge}).gauges,undefined);
+  }
+});
+
+test('third and later gauges are mainline chain boundaries', () => {
+  const count = (a,b) => mainlineChains([way(1,{gauge:a}),way(2,{gauge:b})].map(normalizeMainlineWay)).features.length;
+  assert.equal(count('600;762','600;762;1435'),2);
+  assert.equal(count('600;762;1435','600;762;1520'),2);
+  assert.equal(count('600;762;1435;1676','600;762;1435;1668'),2);
+  assert.equal(count('600;762;1435',' 600 ; 762 ; 1435 '),1);
+});
+
+test('track details read full provider lists and fall back to individual slots', () => {
+  assert.deepEqual(trackGauges({gauges:'600, 762, 1435',gauge0:'600'}),['600','762','1435']);
+  assert.deepEqual(trackGauges({gauge0:'600',gauge1:'762',gauge2:'1435'}),['600','762','1435']);
+  assert.deepEqual(trackGauges({gauge0:'narrow',gauge1:'1435'}),['narrow','1435']);
+  assert.deepEqual(trackGauges({}),[]);
 });
