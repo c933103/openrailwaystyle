@@ -1,7 +1,7 @@
 import {ELECTRICITY_SIGNAL_STYLE} from '../../../styles/power-facilities.mjs';
 
 // Electrification signals (pantograph, main switch, end of catenary) are small
-// dots, distinct from the neutral facility dots. Deactivated
+// dots with a dark rim. Facility points have a light rim. Deactivated
 // signals follow the planned/former setting with hollow dots. No text on the
 // map, as for the other Power features: the details give the function.
 export function electricitySignalLayers() {

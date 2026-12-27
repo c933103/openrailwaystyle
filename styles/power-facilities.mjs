@@ -1,7 +1,7 @@
 // Railway energy supplies. Tag-based selection keeps roadside fuel stations,
 // municipal water tanks and ordinary utility substations out of the Power view.
 // The maintenance builder uses these same rules for the worldwide snapshot.
-import {withAssetDeadline} from './asset-request.mjs?v=20261227-rare-han-search';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-servicing-key';
 
 const SERVICING_LABELS = Object.freeze({fuel:'Train refuelling point', coal:'Steam engine coaling', water:'Steam engine water'});
 export const POWER_FACILITY_KINDS = Object.freeze({
@@ -22,7 +22,7 @@ export const POWER_FACILITY_KINDS = Object.freeze({
   water_crane: {label:'Steam locomotive water crane', group:'water', color:'#287bad', mark:'W', minzoom:13},
 });
 // Electrification signals: small amber dots with a dark outline, distinct from
-// the neutral facility dots.
+// facility dots with a light rim.
 export const ELECTRICITY_SIGNAL_STYLE = Object.freeze({color:'#e0a21a', stroke:'#5c3d00', paper:'#fffef8'});
 // Means of power delivery and traction drawn beside or along a track. The
 // map layers and legend samples share this table. A fourth-rail track has
@@ -42,19 +42,28 @@ export const POWER_METHOD_STROKES = Object.freeze([
   {id:'rack-traction', when:['traction_rack'], offset:0, width:5, dash:[0.4,1.2], color:'#33302c', label:'Rack railway (ladder ticks)', sample:'rack-traction'},
   {id:'cable-traction', when:['traction_cable'], offset:-3.5, width:1.5, dash:[5,2], color:'#33302c', label:'Cable traction (long dashes, one side)', sample:'cable-traction'},
 ].map(Object.freeze));
-// Shared by the map's facility layers and legend: one neutral ink and
-// man-made fill for every kind, as topographic maps draw built structures.
+// Neutral geometry samples, provider substation footprints and fallback ink.
+// Snapshot facilities use the colour of the mapped supply kind.
 export const POWER_FACILITY_SYMBOL = Object.freeze({paper:'#fffef8', ink:'#3d4247', fill:'#8c8f92'});
-// The legend keys the drawing, not a list of kinds: what a facility is shows
-// on hover and in its details.
+// The colour identifies the supply group. Show storage and servicing separately
+// where the same colour covers both. The inspector gives the individual type.
+function supplyDot(kind, label = POWER_FACILITY_KINDS[kind].label) {
+  return {symbol:'dot', color:POWER_FACILITY_KINDS[kind].color, stroke:POWER_FACILITY_SYMBOL.paper, label};
+}
 export const POWER_FACILITY_LEGEND = Object.freeze([
   {symbol:'shape',geometry:'area',label:'Railway power or servicing facility (mapped outline; colour by supply)'},
   {symbol:'shape',geometry:'point',label:'Railway power or servicing facility (mapped point; colour by supply)'},
-  ...['substation','charging_station','fuel','coaling_facility','water_crane'].map(kind=>({symbol:'dot',color:POWER_FACILITY_KINDS[kind].color,stroke:POWER_FACILITY_SYMBOL.paper,label:({substation:'Electricity supply',charging_station:'Battery charging',fuel:'Fuel supply',coaling_facility:'Coal supply',water_crane:'Water supply'})[kind]})),
+  supplyDot('substation', 'Electricity supply'),
+  supplyDot('charging_station', 'Battery charging'),
+  supplyDot('fuel', SERVICING_LABELS.fuel + ' (fuel type where mapped)'),
+  supplyDot('fuel_tank'),
+  supplyDot('coaling_facility'),
+  supplyDot('water_crane', SERVICING_LABELS.water),
+  supplyDot('water_tank', 'Railway water storage'),
 ].map(Object.freeze));
 // Both the help page and legend explanation use the actual marker categories.
 // Storage and generation are evidence about a supply, not proof of servicing.
-export const POWER_FACILITY_LIMITS = `Railway power and servicing facilities (substations, power stations, converters, refuelling and charging points, coaling stages, water towers, tanks and cranes) are drawn as they are mapped: outlines for areas, small dots for points, coloured by the recorded supply domain. Hover or select one for what it is, its name and supplies. Tanks show mapped railway storage; storage alone does not establish a train servicing point. Dashed, faint shapes are planned or former facilities when those are enabled. The whole electricity grid and wider fuel supply chain are not yet covered. Missing facilities do not establish an absence of supplies; mapped facilities do not establish current availability.`;
+export const POWER_FACILITY_LIMITS = `Railway power and servicing facilities (substations, power stations, converters, refuelling and charging points, coaling stages, water towers, tanks and cranes) are drawn as they are mapped: outlines for areas, small dots for points and strokes for lines. Snapshot facilities use supply colours. Substation footprints from the detailed map provider are grey. Brown covers both refuelling points and fuel tanks. Blue covers steam engine water and water storage. Select a facility to see its type, name and recorded supplies. A tank can hold railway supplies, but storage alone does not establish a train servicing point. Faint dashed outlines and hollow dots show planned or former facilities when those are enabled. The whole electricity grid and wider fuel supply chain are not yet covered. Missing facilities do not establish an absence of supplies; mapped facilities do not establish current availability.`;
 export const POWER_METHOD_NOTE = `Track strokes: overhead contact line is the track colour alone; ${POWER_METHOD_STROKES.map(({label})=>label).join('; ')}.`;
 export const ELECTRICITY_SIGNAL_NOTE = `Small amber dots with a dark outline are electrification signals, such as lower pantograph, main switch off and end of catenary, wherever a signal records railway:signal:electricity; they show mapped locations, not live aspects.`;
 export const POWER_FACILITY_EXPLANATION = `${POWER_METHOD_NOTE} ${ELECTRICITY_SIGNAL_NOTE} ${POWER_FACILITY_LIMITS}`;
