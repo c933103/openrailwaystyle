@@ -457,6 +457,17 @@ feature reachability rather than retaining old decoded tiles.
 
 Below zoom 7 the provider's tiles hold main lines only. From zoom 4 the atlas adds operating branch lines from its own [branch-line snapshot](data-maintenance.md#branch-line-snapshot), drawn under the main lines in the same colours, so a line such as the Ban'etsu West Line no longer disappears when zooming out. The snapshot is filled region by region (Japan first); regions not yet fetched show main lines only below zoom 7. Metro lines (`railway=subway`) come from the same snapshot at zooms 7–9, drawn like the detailed tracks in every view (bridges, tunnels and dual gauge included), since the provider's tiles hold them only from zoom 10; regions not yet fetched show metro lines from zoom 10. Train protection on these lines is read from both `railway:<system>` and `railway:train_protection` tags. Refreshed snapshots retain all systems: the first three occupy adjacent colour bands, matching the provider's three-slot limit; additional list values remain available in the infobox. Earlier snapshots require a regional refresh to gain the additional fields.
 
+## Selecting overlapping track segments
+
+When a click or tap selects an identified track and also reaches other
+identified tracks, **Track segments here** lists the ways in hit order.
+Select a different way to read its attributes and follow its OpenStreetMap
+link. Both map renderers keep the first result selected initially.
+Repeated tile fragments and system strokes share an entry for the same
+way and lifecycle state. Stations and services keep their own selection
+rules. This list describes rendered hits in the current view. It cannot
+measure the number of physical tracks or include hidden geometry.
+
 ## Track gauge in generated overview tiles
 
 Numeric widths are in millimetres. Standard gauge means 1,435 mm. The
