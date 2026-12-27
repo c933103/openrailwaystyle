@@ -206,10 +206,11 @@ for (const [path, data] of files) {
   await mkdir(new URL('./', new URL(path, out)), {recursive: true});
   await writeFile(new URL(path, out), data);
 }
-await writeFile(new URL('regions.json', out), JSON.stringify({version: VERSION, extraction, since: changes ? since : startedAt, ...(changes ? {changes} : {}), regions,
+const checkedThrough = changes ? since : startedAt;
+await writeFile(new URL('regions.json', out), JSON.stringify({version: VERSION, extraction, since: checkedThrough, ...(changes ? {changes} : {}), regions,
   ...(checkpoint ? {acquisition: checkpoint.summary()} : {})}));
 // tags: the detail tiles carry the crossing tags (tables from version 3).
-const manifest = {generated: new Date().toISOString(), changesSince: changesFrom || null, deferredRegions: deferred, tags: true, crossings: table.size, road: counts.road, pedestrian: counts.foot, onMinorTracksOnly: counts.minor,
+const manifest = {generated: new Date().toISOString(), checkedThrough, changesSince: changesFrom || null, deferredRegions: deferred, tags: true, crossings: table.size, road: counts.road, pedestrian: counts.foot, onMinorTracksOnly: counts.minor,
   ...(checkpoint ? {tableVersion: VERSION, acquisition: checkpoint.summary()} : {}),
   tiles, tileBytes: bytes, regions: regions.length, requests, downloadedBytes: usage.bytes, source: api,
   query: 'node[railway=level_crossing] and node[railway=crossing], by region; minor: only on tram, light rail, funicular, miniature, service or street-running tracks', license: 'ODbL-1.0',

@@ -71,3 +71,18 @@ test('extracted Power UI retains energy context evidence and network legend',()=
   const text=f.$('detail-content').textContent;assert.match(text,/battery storage/);assert.match(text,/Civil network/);assert.match(text,/Not recorded/);assert.match(text,/hvo;diesel/);
  }finally{f.dom.window.close();}
 });
+
+test('Service distinguishes missing route geometry from absence of trains in both width modes', () => {
+  const f = ui();
+  try {
+    for (const serviceWidth of ['equal', 'frequency']) {
+      renderLegendUI({...f, settings:{mode:'service', units:'metric', serviceWidth, frequencyPeriod:'offpeak'},
+        inView:[], legendState:{}, serviceDataStatus:{state:'failed'}, periodCovered:() => false});
+      const note = f.$('legend').querySelector('.legend-note').textContent;
+      assert.match(note, /Grey track means no service overlay is visible here/);
+      assert.match(note, /route selection, missing geometry or zoom/);
+      assert.match(note, /Trains may still run/);
+      assert.doesNotMatch(note, /grey tracks have no service mapped/i);
+    }
+  } finally { f.dom.window.close(); }
+});
