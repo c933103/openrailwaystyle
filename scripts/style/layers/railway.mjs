@@ -45,7 +45,11 @@ export function createRailwayLayers() {
   // Dual or multiple gauge: the track is split lengthwise, the first gauge's
   // colour on one half and the second's on the other. Dashes would clash with
   // the dashed tunnel core and the inactive-line patterns.
-  const isDual = ['>', ['to-number', ['coalesce', ['get','gaugeint1'], 0], 0], 0];
+  // A second gauge may be described without a known width. Keep its
+  // unknown-colour half as well as supporting numeric-only provider tiles.
+  const isDual = ['any',
+    ['>', ['to-number', ['coalesce', ['get','gaugeint1'], 0], 0], 0],
+    ['!=', ['coalesce', ['get','gauge1'], ''], '']];
   const halfWidth = ['interpolate', ['linear'], ['zoom'],
     7, ['case', isDual, 0.8, 1.6], 11, ['case', hasService, ['case', isDual, 0.55, 1.1], ['case', isDual, 1.4, 2.8]],
     16, ['case', hasService, ['case', isDual, 1, 2], ['case', isDual, 2.4, 4.8]], 20, ['case', isDual, 3.5, 7]];

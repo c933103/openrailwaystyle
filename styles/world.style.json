@@ -44028,20 +44028,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.575,
             1.15
@@ -44050,20 +44065,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.9,
             1.8
@@ -44081,20 +44111,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -0.2875,
             0
@@ -44103,20 +44148,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -0.45,
             0
@@ -44170,20 +44230,35 @@
           "ferry"
         ],
         [
-          ">",
+          "any",
           [
-            "to-number",
+            ">",
             [
-              "coalesce",
+              "to-number",
               [
-                "get",
-                "gaugeint1"
+                "coalesce",
+                [
+                  "get",
+                  "gaugeint1"
+                ],
+                0
               ],
               0
             ],
             0
           ],
-          0
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "gauge1"
+              ],
+              ""
+            ],
+            ""
+          ]
         ]
       ],
       "layout": {
@@ -44286,20 +44361,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.575,
             1.15
@@ -44308,20 +44398,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.9,
             1.8
@@ -44339,20 +44444,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.2875,
             0
@@ -44361,20 +44481,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.45,
             0
@@ -44726,20 +44861,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.8,
             1.6
@@ -44762,20 +44912,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               0.55,
               1.1
@@ -44783,20 +44948,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               1.4,
               2.8
@@ -44820,20 +45000,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               1,
               2
@@ -44841,20 +45036,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               2.4,
               4.8
@@ -44864,20 +45074,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             3.5,
             7
@@ -44908,20 +45133,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -0.4,
             0
@@ -44930,20 +45170,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -44968,20 +45223,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -45006,20 +45276,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -1.75,
             0
@@ -45173,20 +45458,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.8,
             1.6
@@ -45209,20 +45509,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               0.55,
               1.1
@@ -45230,20 +45545,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               1.4,
               2.8
@@ -45267,20 +45597,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               1,
               2
@@ -45288,20 +45633,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               2.4,
               4.8
@@ -45311,20 +45671,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             3.5,
             7
@@ -45355,20 +45730,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -0.4,
             0
@@ -45377,20 +45767,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -45415,20 +45820,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -45453,20 +45873,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -1.75,
             0
@@ -51109,20 +51544,35 @@
           true
         ],
         [
-          ">",
+          "any",
           [
-            "to-number",
+            ">",
             [
-              "coalesce",
+              "to-number",
               [
-                "get",
-                "gaugeint1"
+                "coalesce",
+                [
+                  "get",
+                  "gaugeint1"
+                ],
+                0
               ],
               0
             ],
             0
           ],
-          0
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "gauge1"
+              ],
+              ""
+            ],
+            ""
+          ]
         ]
       ],
       "layout": {
@@ -51274,20 +51724,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.4,
             0
@@ -51296,20 +51761,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -51334,20 +51814,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -51372,20 +51867,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             1.75,
             0
@@ -51565,20 +52075,35 @@
           "present"
         ],
         [
-          ">",
+          "any",
           [
-            "to-number",
+            ">",
             [
-              "coalesce",
+              "to-number",
               [
-                "get",
-                "gaugeint1"
+                "coalesce",
+                [
+                  "get",
+                  "gaugeint1"
+                ],
+                0
               ],
               0
             ],
             0
           ],
-          0
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "gauge1"
+              ],
+              ""
+            ],
+            ""
+          ]
         ]
       ],
       "layout": {
@@ -51730,20 +52255,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.4,
             0
@@ -51752,20 +52292,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -51790,20 +52345,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -51828,20 +52398,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             1.75,
             0
