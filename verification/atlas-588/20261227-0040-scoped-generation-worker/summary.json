@@ -1,0 +1,122 @@
+[
+  {
+    "case": "exact-root-mismatch-webgl",
+    "update": "activated",
+    "retry": "unchanged",
+    "decodersPassed": 5,
+    "decoderTotal": 6,
+    "validAssetHashes": 20,
+    "assetTotal": 24,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "webgl"
+  },
+  {
+    "case": "exact-sub-mismatch-canvas",
+    "update": "activated",
+    "retry": "unchanged",
+    "decodersPassed": 5,
+    "decoderTotal": 6,
+    "validAssetHashes": 20,
+    "assetTotal": 24,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "canvas"
+  },
+  {
+    "case": "legacy-scoped-root-mismatch-webgl",
+    "update": "redundant",
+    "retry": "activated",
+    "decodersPassed": 6,
+    "decoderTotal": 6,
+    "validAssetHashes": 24,
+    "assetTotal": 24,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "webgl"
+  },
+  {
+    "case": "legacy-scoped-sub-mismatch-canvas",
+    "update": "redundant",
+    "retry": "activated",
+    "decodersPassed": 6,
+    "decoderTotal": 6,
+    "validAssetHashes": 24,
+    "assetTotal": 24,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "canvas"
+  },
+  {
+    "case": "scoped-root-mismatch-canvas",
+    "update": "redundant",
+    "retry": "activated",
+    "decodersPassed": 6,
+    "decoderTotal": 6,
+    "validAssetHashes": 24,
+    "assetTotal": 24,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "canvas"
+  },
+  {
+    "case": "scoped-root-mismatch-webgl",
+    "update": "redundant",
+    "retry": "activated",
+    "decodersPassed": 6,
+    "decoderTotal": 6,
+    "validAssetHashes": 24,
+    "assetTotal": 24,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "webgl"
+  },
+  {
+    "case": "scoped-root-normal-canvas",
+    "update": "activated",
+    "retry": null,
+    "decodersPassed": 5,
+    "decoderTotal": 5,
+    "validAssetHashes": 20,
+    "assetTotal": 20,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "canvas"
+  },
+  {
+    "case": "scoped-sub-mismatch-canvas",
+    "update": "redundant",
+    "retry": "activated",
+    "decodersPassed": 6,
+    "decoderTotal": 6,
+    "validAssetHashes": 24,
+    "assetTotal": 24,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "canvas"
+  },
+  {
+    "case": "scoped-sub-mismatch-webgl",
+    "update": "redundant",
+    "retry": "activated",
+    "decodersPassed": 6,
+    "decoderTotal": 6,
+    "validAssetHashes": 24,
+    "assetTotal": 24,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "webgl"
+  },
+  {
+    "case": "scoped-sub-normal-webgl",
+    "update": "activated",
+    "retry": null,
+    "decodersPassed": 5,
+    "decoderTotal": 5,
+    "validAssetHashes": 20,
+    "assetTotal": 20,
+    "changedPixels": 0,
+    "error": null,
+    "renderer": "webgl"
+  }
+]

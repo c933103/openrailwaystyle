@@ -1,0 +1,146 @@
+--- a/styles/sw.js
++++ b/styles/sw.js
+@@ -12,7 +12,14 @@
+ // Their filenames pin the library version, so cached old/new app versions
+ // cannot overwrite one another's dependency bytes. Map tiles and data files
+ // are not handled here.
+-const PREFIX = 'atlas-shell-', CACHE = `${PREFIX}159`, KEEP_VERSIONS = 2;
++// The final packaged worker is bound to exactly one immutable shell graph.
++// Separate worker incarnations must never stage/prune each other's cache.
++const BOUND_GENERATION = null;
++const PREFIX = 'atlas-shell-', BOUND_PREFIX = 'atlas-bound-shell-v1:'+encodeURIComponent(self.registration.scope)+':';
++const CACHE = BOUND_GENERATION ? BOUND_PREFIX+BOUND_GENERATION : PREFIX+'159', KEEP_VERSIONS = 2;
++const isHistoricalCache = name => BOUND_GENERATION
++  ? name.startsWith(BOUND_PREFIX) || /^atlas-shell-[0-9]+$/.test(name)
++  : name.startsWith(PREFIX);
+ const FONT_CACHE='atlas-label-fonts-v1';
+ // Font slices are optional recoverable assets, while a required shell update
+ // must preserve the complete current page and its versioned graph. If Cache
+@@ -511,8 +518,11 @@
+   const scope = self.registration.scope;
+   let keep = await keptVersions(cache);
+   for (const name of await caches.keys()) {
+-    if (!name.startsWith(PREFIX) || name === CACHE) continue;
++    if (!isHistoricalCache(name) || name === CACHE) continue;
+     const old = await caches.open(name), page = await old.match(new URL('./', scope).href);
++    // A legacy numeric cache can belong to another registration. An
++    // interrupted bound cache has no committed navigation at all.
++    if (BOUND_GENERATION && !page) continue;
+     const oldHtml=page?await page.text():null;
+     const pageOf=oldHtml?pageVersion(oldHtml):null;
+     keep = [...new Set([version, ...keep, ...(await keptVersions(old)), ...(pageOf ? [pageOf] : [])])].slice(0, KEEP_VERSIONS);
+@@ -565,6 +575,11 @@
+         continue;
+       }
+       if (url.origin !== location.origin || !(SHELL.test(url.pathname)||url.pathname===new URL('__shell_manifest',scope).pathname)) continue;
++      if (BOUND_GENERATION) {
++        const base=new URL(scope).pathname, path=url.pathname.slice(base.length);
++        if (!url.pathname.startsWith(base) || !(/^(?:vendor\/)?[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(path)
++            && (SHELL.test('/'+path)||path==='__shell_manifest'))) continue;
++      }
+       const sourceVersion = v ?? pageOf;
+       // The incoming manifest was verified before migration. A pre-manifest
+       // worker may already have cached its HTML without an admission receipt.
+@@ -579,20 +594,36 @@
+ }
+ 
+ self.addEventListener('install', event => event.waitUntil((async () => {
+-  const cache = await caches.open(CACHE);
+   // If a required file fails, keep the existing worker and its complete shell.
+   const deadline = Date.now() + BACKGROUND_MS;
+   const {response, html} = await readShellPage(new URL('./', self.registration.scope), deadline);
+   if (!response.ok) throw new Error(`page returned ${response.status}`);
+   const version = pageVersion(html);
+   if (!version) throw new Error('page names no version');
++  if (BOUND_GENERATION && version !== BOUND_GENERATION) throw new Error('Worker and shell generation mismatch');
++  const cache = await caches.open(CACHE);
+   await writeShellVersion(cache, version, response, shellFiles(html), {deadline, install:true});
+   await self.skipWaiting();
+ })()));
+ self.addEventListener('activate', event => event.waitUntil((async () => {
+   // Only this app's older copies (their files of the version before were
+   // brought over at installation): other apps on the same origin keep theirs.
+-  for (const key of await caches.keys()) if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
++  for (const key of await caches.keys()) {
++    if (!isHistoricalCache(key) || key === CACHE) continue;
++    if (BOUND_GENERATION && /^atlas-shell-[0-9]+$/.test(key)) {
++      // Legacy caches were origin-wide. Do not remove a different scope's
++      // navigation or the graph it still uses. A bound cache is scope-owned.
++      const old=await caches.open(key);
++      const page=await old.match(shellKey());
++      if (!page) continue;
++      const foreign=(await old.keys()).some(request=>{
++        const url=new URL(request.url);
++        return url.origin===location.origin && url.pathname.endsWith('/') && url.href!==shellKey();
++      });
++      if (foreign) continue;
++    }
++    await caches.delete(key);
++  }
+   await self.clients.claim();
+ })()));
+ // A page asks only after the WebGL renderer actually started. On the first
+@@ -703,6 +734,14 @@
+         // is shown instead.
+         const next = pageVersion(html);
+         if (next) {
++          // A navigation using the old active worker can overlap installation.
++          // Do not admit the incoming package using the outgoing worker's
++          // precache list, or publish a late third generation after migration.
++          if (BOUND_GENERATION && next !== BOUND_GENERATION) {
++            const saved = await cache.match(plain);
++            if (saved) return saved;
++            throw new Error('Worker and shell generation mismatch');
++          }
+           try {
+             const superseding = await saveVersion(cache, next, response.clone(), shellFiles(html), navigation,
+               {deadline, signal:request.signal});
+--- a/scripts/bind-shell-generation.mjs
++++ b/scripts/bind-shell-generation.mjs
+@@ -11,6 +11,8 @@
+   const [html, worker] = await Promise.all([
+     readFile(htmlPath, 'utf8'), readFile(join(root, 'sw.js'), 'utf8'),
+   ]);
++  const workerMarker = 'const BOUND_GENERATION = null;';
++  assert.ok(worker.includes(workerMarker), 'Missing unbound worker generation marker');
+   const sourceVersion = html.match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1];
+   assert.ok(sourceVersion && /data-atlas-bundle="1"/.test(html), 'Require packaged startup');
+   assert.ok(html.includes('</head>'), 'Missing head');
+@@ -35,7 +37,7 @@
+   // Derive the suffix from sorted pre-binding assets (and the worker), then
+   // bind all literal local version URLs to it before calculating final hashes.
+   const hash = createHash('sha256');
+-  for (const [path, bytes] of [...assets,['sw.js',Buffer.from(worker)]])
++  for (const [path, bytes] of [...assets,['index.html',Buffer.from(html)],['sw.js',Buffer.from(worker)]])
+     hash.update(path+'\0'+bytes.length+'\0').update(bytes);
+   const version = sourceVersion+'--g'+hash.digest('hex');
+   const oldTag='?v='+sourceVersion, newTag='?v='+version;
+@@ -50,6 +52,7 @@
+   }
+   const manifest = {version,files:Object.fromEntries(entries)};
+   const tag = '<script type="application/json" id="atlas-shell-manifest">'+JSON.stringify(manifest)+'</script>';
++  await writeFile(join(root,'sw.js'),worker.replace(workerMarker,'const BOUND_GENERATION = '+JSON.stringify(version)+';'));
+   await writeFile(htmlPath,bind(html).replace('</head>',tag+'\n</head>'));
+   return manifest;
+ }
+@@ -61,6 +64,7 @@
+   const manifest=JSON.parse(marker[1]);
+   assert.equal(manifest.version,token);
+   const worker=await readFile(join(root,'sw.js'),'utf8');
++  assert.ok(worker.includes('const BOUND_GENERATION = '+JSON.stringify(token)+';'),'Worker generation mismatch');
+   const list = worker.match(/const PRECACHE = \[(.*?)\];/s)?.[1];
+   const libs = worker.match(/const LIBRARIES = \[(.*?)\];/s)?.[1];
+   assert.ok(list && libs);
+--- a/tests/sw-shell-generation.test.mjs
++++ b/tests/sw-shell-generation.test.mjs
+@@ -153,8 +153,9 @@
+   assert.deepEqual(binding.files,manifest('release-1').files);
+   const final=await readFile(join(root,'index.html'),'utf8');
+   assert.equal(final.replace(/<script type="application\/json" id="atlas-shell-manifest">[^<]*<\/script>\n/,'').replaceAll(binding.version,'release-1'),raw);
+-  await assert.rejects(bindShellGeneration(root),/already bound/);
++  await assert.rejects(bindShellGeneration(root),/already bound|Missing unbound worker/);
+   await writeFile(join(root,'index.html'),raw);
++  await writeFile(join(root,'sw.js'),worker);
+   await writeFile(join(root,'app.mjs'),"import './imagery-regions.mjs?v=release-1'; // ?v=release-10");
+   const changed=await bindShellGeneration(root);
+   assert.notEqual(changed.version,binding.version);
