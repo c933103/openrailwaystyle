@@ -905,3 +905,9 @@ oldest recorded stage completion. A refresh can retain the previous pass.
 Stages without a usable completion date are counted separately. If none are
 dated, the build date is identified as such. A completed acquisition can
 still contain partial geometry. Extract builds use the oldest source timestamp.
+
+For Overpass level crossings, the **oldest update watermark** is the earliest
+time from which the next regional update must resume. Deferred regions keep
+their previous rows and may have missed recent changes. Older manifests with
+deferrals show the build date and deferred count because the start of the
+attempted change query cannot establish what each region received.
