@@ -111,3 +111,30 @@ test('a different typed station at the same coordinates does not inherit keyboar
     assert.notEqual(h.dom.window.document.activeElement,h.results().querySelector('button'));
   } finally { h.close(); }
 });
+
+test('search titles use the matched recorded name when no primary or preferred name is present', async () => {
+  const row = (id, properties) => ({...indexFeature,properties:{...indexFeature.properties,id,name:null,...properties}});
+  const unnamed = row('way-19', {'name:fr':'Les Érables','name:es':'Los Arces','name:etymology':'Other',ref:'RA'});
+  const ask = async (feature,query,language='local') => {
+    const h=searchHarness({language,fetcher:offline,
+      readStationIndex:async()=>({status:'complete',features:[feature]})});
+    try {
+      await h.submit(query);
+      const button=h.results().querySelector('button');
+      assert.ok(button);
+      assert.equal(h.calls.length,2);
+      return [button.querySelector('span').textContent,button.querySelector('small').textContent,button.dataset.resultKey];
+    } finally {h.close();}
+  };
+  const [title,detail,id]=await ask(unnamed,'arce');
+  assert.equal(title,'Los Arces');
+  assert.match(detail,/RA/);
+  assert.equal(id,'["rail","way","19"]');
+  assert.equal((await ask(unnamed,'erables','en'))[0],'Les Érables');
+  assert.equal((await ask(unnamed,'Los Arces','fr'))[0],'Les Érables');
+  assert.equal((await ask(row('way-19',{...unnamed.properties,name:'Central'}),'Arces'))[0],'Central');
+  assert.equal((await ask(row('node-11',{'name:ru':'Хайрхан'}),'Хайрхан'))[0],'Хайрхан');
+  assert.equal((await ask(row('node-11',{'name:zh':'碧山','name:ta':'பீஷான்'}),'碧山'))[0],'碧山');
+  assert.equal(unnamed.properties.name,null);
+  assert.equal(unnamed.properties.localized_name,undefined);
+});

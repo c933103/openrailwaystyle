@@ -919,7 +919,12 @@ composition for matching. A Latin query without diacritics can also find
 spellings with them. Original names, script marks outside Latin and typed OSM
 identities are preserved. Exact matches precede prefixes. Within either
 group a direct spelling precedes alternatives, then distance breaks ties.
-Remote facility and place searches receive the submitted text as before.
+For a station with no primary name, the result keeps the selected language
+when available. Otherwise it shows the full recorded spelling that matched
+the query, with any reference in the detail line. This title belongs to that
+search result only. It changes neither the saved station names nor the tests
+for station identity. Remote facility and place searches receive the
+submitted text as before.
 
 The station index includes plain Latin alternatives in its existing prefix
 and exact ranges. If the extra rows would exceed a range budget, direct

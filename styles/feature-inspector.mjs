@@ -1,8 +1,8 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261227-departure-lines';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261227-departure-lines';
-import {contextDescription} from './context.mjs?v=20261227-departure-lines';
-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261227-departure-lines';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261227-departure-lines';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261227-matched-station-titles';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261227-matched-station-titles';
+import {contextDescription} from './context.mjs?v=20261227-matched-station-titles';
+import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261227-matched-station-titles';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261227-matched-station-titles';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
