@@ -1,9 +1,9 @@
-import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261227-track-selection';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261227-track-selection';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261227-track-selection';
+import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261227-control-levels';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261227-control-levels';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261227-control-levels';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261227-track-selection';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261227-track-selection';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261227-control-levels';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261227-control-levels';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -372,8 +372,8 @@ export const CONTROL_FAMILIES = {
   various: {label:'Codes used for different systems by country', hue:250, sat:12, note:'OpenRailwayMap uses this code for different systems in different countries.'},
 };
 export const TRAIN_PROTECTION = [
-  ['etcs_2', 'ETCS level 2', 'etcs', 4], ['etcs_1', 'ETCS level 1', 'etcs', 2], ['etcs', 'ETCS (level not recorded)', 'etcs', 2],
-  ['ctcs_3', 'CTCS-3', 'ctcs', 4], ['ctcs_2', 'CTCS-2', 'ctcs', 3], ['ctcs', 'CTCS-0/1 (LKJ)', 'ctcs', 2],
+  ['etcs_3', 'ETCS level 3', 'etcs', 4], ['etcs_2', 'ETCS level 2', 'etcs', 4], ['etcs_1', 'ETCS level 1', 'etcs', 2], ['etcs', 'ETCS (level unspecified or mixed)', 'etcs', 2],
+  ['ctcs_3', 'CTCS-3', 'ctcs', 4], ['ctcs_2', 'CTCS-2', 'ctcs', 3], ['ctcs_1', 'CTCS-1', 'ctcs', 2], ['ctcs_0', 'CTCS-0', 'ctcs', 2], ['ctcs', 'CTCS (level unspecified or mixed)', 'ctcs', 2],
   ['ktcs', 'KTCS', 'ktcs', 4],
   ['zbs', 'ZBS (Berlin S-Bahn)', 'etcsParts', 2], ['zsi127', 'ZSI 127 (Swiss metre gauge)', 'etcsParts', 2],
   ['lzb', 'LZB', 'german', 3], ['pzb', 'PZB (Indusi)', 'german', 2], ['zub', 'ZUB (Switzerland, Denmark)', 'german', 2],
@@ -495,7 +495,7 @@ export function electrificationColor(p) {
 }
 export const gaugeColor = mm => mm > 0 ? interpolateColor(GAUGE_STOPS, mm) : UNKNOWN_COLOR;
 // Short system names for labels along the track.
-export const trainProtectionShort = code => ({etcs_2: 'ETCS L2', etcs_1: 'ETCS L1', etcs: 'ETCS', ctcs_3: 'CTCS-3', ctcs_2: 'CTCS-2', ctcs: 'CTCS-0/1',
+export const trainProtectionShort = code => ({etcs_3: 'ETCS L3', etcs_2: 'ETCS L2', etcs_1: 'ETCS L1', etcs: 'ETCS', ctcs_3: 'CTCS-3', ctcs_2: 'CTCS-2', ctcs: 'CTCS',
   tcb: 'TCB', twc: 'TWC', none: 'none', atc: 'ATC', ats: 'ATS', atp: 'ATP', ptc: 'PTC', etms: 'I-ETMS'})[code]
   || (trainProtection(code)?.[1] || code || '').replace(/ \(.*\)$/, '');
 // Loading gauge. Names differ by region and are not comparable by name, so
@@ -622,7 +622,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261227-track-selection';
+export {ownerColor} from './owner-color.mjs?v=20261227-control-levels';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
