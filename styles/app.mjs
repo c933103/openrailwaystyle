@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261227-partial-track-counts';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261227-partial-track-counts';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261227-partial-track-counts';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261227-partial-track-counts';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261227-partial-track-counts';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261227-partial-track-counts';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261227-partial-track-counts';
-import {renderLegendUI} from './legend-ui.mjs?v=20261227-partial-track-counts';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261227-partial-track-counts';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261227-rare-han-search';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261227-rare-han-search';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261227-rare-han-search';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261227-rare-han-search';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261227-rare-han-search';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261227-rare-han-search';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261227-rare-han-search';
+import {renderLegendUI} from './legend-ui.mjs?v=20261227-rare-han-search';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261227-rare-han-search';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261227-partial-track-counts';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261227-partial-track-counts';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261227-partial-track-counts';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261227-partial-track-counts';
-import {createWorldFonts} from './world-font.mjs?v=20261227-partial-track-counts';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261227-partial-track-counts';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261227-rare-han-search';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261227-rare-han-search';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261227-rare-han-search';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261227-rare-han-search';
+import {createWorldFonts} from './world-font.mjs?v=20261227-rare-han-search';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261227-rare-han-search';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261227-partial-track-counts';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261227-partial-track-counts';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261227-rare-han-search';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261227-rare-han-search';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261227-partial-track-counts';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261227-partial-track-counts';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261227-partial-track-counts';
-import {departureItem} from './departures-ui.mjs?v=20261227-partial-track-counts';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261227-partial-track-counts';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261227-partial-track-counts';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261227-partial-track-counts';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261227-partial-track-counts';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261227-partial-track-counts';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261227-partial-track-counts';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261227-partial-track-counts';
-import {installWatchGesture} from './watch-map.mjs?v=20261227-partial-track-counts';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261227-partial-track-counts';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261227-partial-track-counts';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261227-partial-track-counts';
-import {createBundleReader} from './tile-bundles.mjs?v=20261227-partial-track-counts';
-import {withAssetDeadline} from './asset-request.mjs?v=20261227-partial-track-counts';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261227-partial-track-counts';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261227-partial-track-counts';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261227-partial-track-counts';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261227-partial-track-counts';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261227-partial-track-counts';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261227-partial-track-counts';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261227-rare-han-search';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261227-rare-han-search';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261227-rare-han-search';
+import {departureItem} from './departures-ui.mjs?v=20261227-rare-han-search';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261227-rare-han-search';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261227-rare-han-search';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261227-rare-han-search';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261227-rare-han-search';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261227-rare-han-search';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261227-rare-han-search';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261227-rare-han-search';
+import {installWatchGesture} from './watch-map.mjs?v=20261227-rare-han-search';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261227-rare-han-search';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261227-rare-han-search';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261227-rare-han-search';
+import {createBundleReader} from './tile-bundles.mjs?v=20261227-rare-han-search';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-rare-han-search';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261227-rare-han-search';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261227-rare-han-search';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261227-rare-han-search';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261227-rare-han-search';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261227-rare-han-search';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261227-rare-han-search';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261227-partial-track-counts';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261227-rare-han-search';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -467,44 +467,47 @@ function detailGlyphRuns(text) {
   return [...text.matchAll(DETAIL_GLYPH_RUNS)].flatMap(splitDetailGlyphLanguages);
 }
 const detailFontObserver = new MutationObserver(updateDetailGlyphs);
-// CJK text in feature details shares the map's chosen family. Kana or Hangul
+// CJK runs in details and rare Han in search use the map's fonts. Kana or Hangul
 // identifies a mixed name's language; Han-only names use the map's language
 // for system glyph fallback. Both styles stay on CJK runs so installed fonts
 // cannot also replace Latin UI text.
-function updateDetailGlyphs() {
-  const panel = $('detail-content');
+function applyCjkGlyphs(panel) {
   const family = cjkFont(settings.language).replace(/,\s*sans-serif\s*$/, '');
   const fontFamily = `${family},system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;
   // Only CJK runs need a regional language for glyph fallback. Fixed English
   // UI and Latin text keep their inherited language for assistive technology.
+  for (const span of panel.querySelectorAll('[data-cjk-glyphs]')) {
+    const runs = detailGlyphRuns(span.textContent);
+    if (runs.length === 1 && runs[0][0] === span.textContent) {
+      span.lang = detailGlyphLanguage(span.textContent); span.style.fontFamily = fontFamily;
+    }
+    else span.replaceWith(...span.childNodes);
+  }
+  const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.parentElement?.namespaceURI === 'http://www.w3.org/1999/xhtml' && !node.parentElement.closest('[data-cjk-glyphs]')) nodes.push(node);
+  }
+  for (const node of nodes) {
+    const runs = detailGlyphRuns(node.data);
+    if (!runs.length) continue;
+    const fragment = document.createDocumentFragment();
+    let offset = 0;
+    for (const run of runs) {
+      fragment.append(node.data.slice(offset, run.index));
+      const span = document.createElement('span');
+      span.dataset.cjkGlyphs = ''; span.lang = detailGlyphLanguage(run[0]); span.style.fontFamily = fontFamily; span.textContent = run[0];
+      fragment.append(span); offset = run.index + run[0].length;
+    }
+    fragment.append(node.data.slice(offset)); node.replaceWith(fragment);
+  }
+}
+function updateDetailGlyphs() {
+  const panel = $('detail-content');
   // Disconnect while wrapping our own text to avoid observing ourselves.
   detailFontObserver.disconnect();
   try {
-    for (const span of panel.querySelectorAll('[data-cjk-glyphs]')) {
-      const runs = detailGlyphRuns(span.textContent);
-      if (runs.length === 1 && runs[0][0] === span.textContent) {
-        span.lang = detailGlyphLanguage(span.textContent); span.style.fontFamily = fontFamily;
-      }
-      else span.replaceWith(...span.childNodes);
-    }
-    const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT), nodes = [];
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (node.parentElement?.namespaceURI === 'http://www.w3.org/1999/xhtml' && !node.parentElement.closest('[data-cjk-glyphs]')) nodes.push(node);
-    }
-    for (const node of nodes) {
-      const runs = detailGlyphRuns(node.data);
-      if (!runs.length) continue;
-      const fragment = document.createDocumentFragment();
-      let offset = 0;
-      for (const run of runs) {
-        fragment.append(node.data.slice(offset, run.index));
-        const span = document.createElement('span');
-        span.dataset.cjkGlyphs = ''; span.lang = detailGlyphLanguage(run[0]); span.style.fontFamily = fontFamily; span.textContent = run[0];
-        fragment.append(span); offset = run.index + run[0].length;
-      }
-      fragment.append(node.data.slice(offset)); node.replaceWith(fragment);
-    }
+    applyCjkGlyphs(panel);
     // Traditional Mongolian runs stand vertically (mongolian-text.mjs).
     // A fresh walk, because the CJK pass above replaced its text nodes;
     // text inside either kind of wrapped run is already handled.
@@ -554,18 +557,22 @@ const textNode = (tag, value, className) => {
   if (className) el.className = className;
   return el;
 };
-// A display name that may carry traditional Mongolian: its runs stand
-// vertically (mongolian-text.mjs) and the packaged slices are requested
-// (they swap in when loaded; rendering never waits on them). Names
-// without Mongolian keep the plain text-node path unchanged. The
-// detail panel needs no such helper: updateDetailGlyphs treats every
-// text node rendered into it, whichever renderer produced it.
+// Search creates only the visible page of results. Request missing-script
+// support for these strings without waiting for font downloads or scanning
+// undisplayed aliases. Details have their own observer for late changes.
 const nameNode = (tag, value, className) => {
-  if (!hasMongolian(value)) return textNode(tag, value, className);
-  const el = document.createElement(tag); if (className) el.className = className;
-  el.append(nameFragment(document, value));
-  const requests = mongolianFontRequests(value);
-  if (requests.size) void worldFonts.ensure(requests);
+  const mongolian = hasMongolian(value);
+  const el = textNode(tag, mongolian ? '' : value, className);
+  if (mongolian) {
+    el.append(nameFragment(document, value));
+    const requests = mongolianFontRequests(value);
+    if (requests.size) void worldFonts.ensure(requests);
+  }
+  const blocks = rareHanBlocks(value);
+  if (blocks.size) {
+    applyCjkGlyphs(el);
+    void rareHanFonts.ensure(blocks);
+  }
   return el;
 };
 const {row, controlSystemLabel, controlSystemRow} = createInspectorRows(textNode);
