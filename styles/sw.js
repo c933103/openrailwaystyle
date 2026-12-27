@@ -16,7 +16,8 @@
 // Separate worker incarnations must never stage/prune each other's cache.
 const BOUND_GENERATION = null;
 const PREFIX = 'atlas-shell-', BOUND_PREFIX = 'atlas-bound-shell-v1:'+encodeURIComponent(self.registration.scope)+':';
-const CACHE = BOUND_GENERATION ? BOUND_PREFIX+BOUND_GENERATION : PREFIX+'159', KEEP_VERSIONS = 2;
+const LEGACY_CACHE = `${PREFIX}159`;
+const CACHE = BOUND_GENERATION ? BOUND_PREFIX+BOUND_GENERATION : LEGACY_CACHE, KEEP_VERSIONS = 2;
 const isHistoricalCache = name => BOUND_GENERATION
   ? name.startsWith(BOUND_PREFIX) || /^atlas-shell-[0-9]+$/.test(name)
   : name.startsWith(PREFIX);
