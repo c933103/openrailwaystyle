@@ -21,7 +21,7 @@
   "sourceDate": "2026-12-25",
   "oldestSource": "2026-12-25T21:21:35.000Z",
   "newestSource": "2026-12-25T21:21:35.000Z",
-  "generated": "2026-12-27T18:54:03.017Z",
+  "generated": "2026-12-27T19:09:45.450Z",
   "sources": [
     {
       "schema": 1,
@@ -2894,8 +2894,8 @@
   "downloadedBytes": 86698707622,
   "tileBytes": 42165428,
   "largestTileBytes": 1692438,
-  "buildSeconds": 217.500231135,
-  "peakRssBytes": 6215520256,
+  "buildSeconds": 211.964536067,
+  "peakRssBytes": 6301704192,
   "archives": {
     "membership": {
       "parts": [
@@ -3010,20 +3010,20 @@
       }
     }
   },
-  "dataInputSha256": "0eb01465983f739f2aeee66be8f997d93a783fef5a8d18967a7ac77851db785f",
-  "inputSha256": "441a65c1379706291da70a8319f2fb885e5023f98ffb6cb610bbd614f803ebb2",
+  "dataInputSha256": "51bd4e54a8fbe9f906d4ccc1c7959a30a25f5cb04c102de6a5d8f86b62a1cf8d",
+  "inputSha256": "2cdb6793affae7aa53b40ca47e32c64b697676d2067f34ee56f1d7cc7ad6ba0f",
   "rendererAcceptance": {
     "complete": true,
-    "path": "generations/73ffcdd87c569d539a376425/renderer-acceptance-482e82b015a053b51d06575035425dff8928577de1d7d184abaa2e98475c6a41.json",
-    "sha256": "482e82b015a053b51d06575035425dff8928577de1d7d184abaa2e98475c6a41",
-    "inputSha256": "441a65c1379706291da70a8319f2fb885e5023f98ffb6cb610bbd614f803ebb2",
+    "path": "generations/73ffcdd87c569d539a376425/renderer-acceptance-39130d2851bc56ad356a706c59c4cf3560bc007e7711da24a12647f9cb3f8c5a.json",
+    "sha256": "39130d2851bc56ad356a706c59c4cf3560bc007e7711da24a12647f9cb3f8c5a",
+    "inputSha256": "2cdb6793affae7aa53b40ca47e32c64b697676d2067f34ee56f1d7cc7ad6ba0f",
     "samples": 840,
     "appSamples": 18,
-    "assetRequests": 1565,
-    "assetBytes": 395131247,
+    "assetRequests": 1564,
+    "assetBytes": 395195802,
     "timing": {
-      "medianMs": 370,
-      "p95Ms": 1606
+      "medianMs": 369,
+      "p95Ms": 1490
     }
   }
 }
