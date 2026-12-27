@@ -5,6 +5,7 @@
 // region in the stages of the branch lines (branch-lines.mjs).
 // Pure functions; scripts/build-service-routes.mjs does the I/O.
 import {observeRelation, legacyRelation, reconcileRelations, mergeRelationParts, acceptedRelation, drawnRelation, relationAllows, relationSummary} from './service-relations.mjs';
+import {classifyNoDrawableRoutes} from './service-nested-coverage.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
@@ -355,10 +356,12 @@ export function geometrySummary({routes, ways}) {
       sources: evidence?.sources || [], ...(pending ? {pending: {...geometryStatus(pending), missing: geometryStatus(pending).missing.slice(0, 20)}} : {})});
   }
   const relationIds = keys => [...keys].map(key => routeView(routes.get(key)).relation).sort((a, b) => a - b);
+  const relations=relationSummary(routes,ways);
+  const noDrawableClassification=classifyNoDrawableRoutes(routes,drawable,missing,relations,routeView);
   return {schema: 2, waysWithoutGeometry, waysWithPartialGeometry: partialWays, waysWithConflicts: conflictWays,
     waysWithUnknownProvenance: unknownWays, waysWithPendingEvidence: pendingWays,
     routeRelationsWithoutGeometry: relationIds([...routes.keys()].filter(key => routeView(routes.get(key)).active !== false && !drawable.has(key))),
-    routeRelationsWithPartialGeometry: relationIds([...missing].filter(key => drawable.has(key))), details, relations: relationSummary(routes, ways)};
+    routeRelationsWithPartialGeometry: relationIds([...missing].filter(key => drawable.has(key))), details, relations, noDrawableClassification};
 }
 // Relations of one service (the same kind, network, reference and colour…)
 // become one route where they share a track or lie within about 10 km of
