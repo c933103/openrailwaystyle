@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261225-curated-station-ack';
-import {withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
+import {clock, trainSchedule} from './departures.mjs?v=20261227-rail-pilot';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-rail-pilot';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

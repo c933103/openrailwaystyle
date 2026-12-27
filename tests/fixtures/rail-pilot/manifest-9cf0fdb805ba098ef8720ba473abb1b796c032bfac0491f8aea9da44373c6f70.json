@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "region": "tokyo",
+  "grid": [
+    11,
+    1818,
+    806,
+    1820,
+    807
+  ],
+  "bounds": [
+    139.5703125,
+    35.6037187406973,
+    139.921875,
+    35.7465122599185
+  ],
+  "source": {
+    "asset": "input.osm",
+    "sourceDate": "2026-12-01",
+    "bytes": 1820,
+    "sha256": "bd528a325203052bf4ed7bff01f0f35e330986267c42fedadb413535f5006eb9",
+    "kind": "synthetic"
+  },
+  "importer": "8f4ef2057c175ad6d74e876d5b642036e31a19f3",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "archives": {
+    "tracks": {
+      "file": "tracks-c7dccdb2998a6e22e901fd9c241dc51987fa8faa3c92a07efc06ac6ac8dc70ac.pmtiles",
+      "bytes": 7808,
+      "sha256": "c7dccdb2998a6e22e901fd9c241dc51987fa8faa3c92a07efc06ac6ac8dc70ac",
+      "tiles": 13,
+      "minzoom": 7,
+      "maxzoom": 16
+    },
+    "stations": {
+      "file": "stations-eb3f78b1cfc12bbbf045188a7d4d8fa6a68274dc6aa44d3507702c5e7299cb3e.pmtiles",
+      "bytes": 3570,
+      "sha256": "eb3f78b1cfc12bbbf045188a7d4d8fa6a68274dc6aa44d3507702c5e7299cb3e",
+      "tiles": 10,
+      "minzoom": 8,
+      "maxzoom": 16
+    }
+  },
+  "generation": "9cf0fdb805ba098ef8720ba473abb1b796c032bfac0491f8aea9da44373c6f70"
+}

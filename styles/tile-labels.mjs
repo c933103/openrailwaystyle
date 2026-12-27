@@ -2,6 +2,8 @@ import {hasTraditionalMongolian, markMongolianTextFields, MONGOLIAN_LABEL_FIELDS
 export {createBasemapSourceFactory, warmInitialBasemapArchive} from './basemap-range-source.mjs';
 export {createGlyphFallback, emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {waitForViewport} from './viewport-settle.mjs';
+export {createRailPilot} from './rail-pilot.mjs';
+import {intersectsPilot, pilotRequest} from './rail-pilot.mjs';
 import {createRequestPool} from './request-pool.mjs';
 export {createStationTileReader} from './station-tiles.mjs';
 import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs';
@@ -195,7 +197,7 @@ export function tileTextBlocks(data, found = new Set()) {
   } catch {}
   return found;
 }
-export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fetch, {dataRoot, timeout = 12000, basemapRetries = [500, 2000], basemapArchive, tileRetries = [1000], rareGlyphs, glyphFallback, onRequestChange, isMoving} = {}) {
+export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fetch, {dataRoot, railPilot, timeout = 12000, basemapRetries = [500, 2000], basemapArchive, tileRetries = [1000], rareGlyphs, glyphFallback, onRequestChange, isMoving} = {}) {
   // Rare-Han glyph slices for a tile's labels load before the tile is drawn.
   const withGlyphs = async (data, found, signal) => {
     signal.throwIfAborted();
@@ -207,13 +209,20 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     signal.throwIfAborted();
     return url && !railTileNeedsGlyphs(url) ? data : withGlyphs(data, tileTextBlocks(data), signal);
   };
-  const pool = createRequestPool({fetcher, timeout, retries: tileRetries, onChange:onRequestChange});
+  const pool = createRequestPool({fetcher:railPilot ? (url, options) => url.startsWith('atlas-pilot://')
+    ? railPilot.fetchTile(url, options) : fetcher(url, options) : fetcher, timeout, retries: tileRetries, onChange:onRequestChange});
   function get(url, signal, json = false, priority = 0) {
     if (signal?.aborted) return Promise.reject(signal.reason);
     const metadata = json && railTileMetadata(url, ORM);
     // The public proxy requires a composite path for several standalone MVT
     // source layers. Translate at the fetch boundary, before request pooling,
     // so stations, platform geometry and track counts share the same bytes.
+    if (railPilot && new URL(url).origin === ORM) {
+      if (json) return metadata ? Promise.resolve(metadata) : Promise.reject(new Error('Unknown rail pilot source'));
+      const local = pilotRequest(url, priority === 2);
+      if (!local) return Promise.resolve(new ArrayBuffer(0));
+      return pool.get(local, signal, {priority});
+    }
     const requestURL = json ? url : railProviderTileURL(url, ORM);
     const validate = !json ? (data => validProviderVectorTile(requestURL, 200, data, ORM)) : undefined;
     return metadata ? Promise.resolve(metadata) : pool.get(requestURL, signal, {json, priority, validate});
@@ -251,7 +260,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       // edges are counted with those beside them, and a station area
       // reaching into a neighbour is seen whole, with all its stations.
       let retryableGap = false;
-      const optional = promise => promise.catch(error => {
+      const optional = promise => railPilot ? promise : promise.catch(error => {
         signal.throwIfAborted();
         if (error?.name === 'AbortError') throw error;
         retryableGap ||= isRetryableProviderError(error);
@@ -287,6 +296,9 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const coordinates = tileCoordinates(params.url);
     if (!coordinates || typeof Worker === 'undefined') return {data: new ArrayBuffer(0)};
     const {z, x, y} = coordinates, features = [];
+    // The z14 halo supplies neighbouring geometry to an in-coverage centre.
+    // A halo tile cannot be the centre of a visible count tile itself.
+    if (railPilot && !intersectsPilot(z,x,y)) return {data:new ArrayBuffer(0)};
     let extent = 4096, atlasCoverage;
     if (z === 14) {
       const result = await countZoom14(x, y, controller.signal);
@@ -476,6 +488,22 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const sourceLayer=stationURL.origin===new URL(ORM).origin&&!stationURL.username&&!stationURL.password&&stationPath?stationPath[1]:undefined;
     // Other providers may use arbitrary paths (e.g. /med) for their station
     // layer. Preserve the existing adapter instead of inferring their schema.
+    // Rename ONLY the normalized medium station layer, after localization and
+    // geometry processing against its real physical source. Other layers never
+    // become station labels. Keep full typed ID, extent and geometry unchanged.
+    const normalize = tile => {
+      if(!medium)return tile;
+      const layer=tile.layers.standard_railway_text_stations_med;
+      const name='standard_railway_text_stations';
+      return {layers:layer?{[name]:{...layer,name}}:{}};
+    };
+    if (railPilot && sourceLayer) {
+      const data = await (underzoom ? childTiles(stationURL,underzoom,signal) : get(url,signal));
+      if (!data.byteLength) return data;
+      const tile = readTile(data,[sourceLayer]);
+      locateFeatures(tile,coordinates,sourceLayer);
+      return writeLabels(normalize(tile),lang,found,medium?'standard_railway_text_stations':sourceLayer);
+    }
     const stationFeatures = tile => sourceLayer?sourceFeatures(tile,sourceLayer):features(tile);
     const candidates = stationLanguages(lang), fetched = new Set();
     let primary, primaryData;
@@ -505,15 +533,6 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       const byId=new Map(stationFeatures(translated).map(f=>[String(f.properties.id ?? f.id),f.properties]));
       for(const f of stationFeatures(primary)) mergeStationTranslation(f.properties,byId.get(String(f.properties.id ?? f.id)),candidate);
     }
-    // Rename ONLY the normalized medium station layer, after localization and
-    // geometry processing against its real physical source. Other layers never
-    // become station labels. Keep full typed ID, extent and geometry unchanged.
-    const normalize = tile => {
-      if(!medium)return tile;
-      const layer=tile.layers.standard_railway_text_stations_med;
-      const name='standard_railway_text_stations';
-      return {layers:layer?{[name]:{...layer,name}}:{}};
-    };
     try { return writeLabels(normalize(primary),lang,found,medium?'standard_railway_text_stations':sourceLayer); }
     catch (error) {
       console.error('Station labels unavailable:', error?.message || String(error));
@@ -542,6 +561,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   function retainTileRead(protocolURL) {
     const [,url] = /^(?:atlasrail|atlastext):\/\/(https?:\/\/.+)$/i.exec(protocolURL) || [];
     if (!url || !tileCoordinates(url)) return;
+    if (railPilot && new URL(url).origin === ORM) {
+      const local = pilotRequest(url);
+      return local ? pool.retainActive(local) : undefined;
+    }
     return pool.retainActive(railProviderTileURL(url, ORM));
   }
   return {axleTile, stationTile, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};

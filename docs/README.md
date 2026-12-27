@@ -16,6 +16,7 @@
 ## Working on the project
 
 - [Development guide](development.md): setup, published data, source layout, checks and deployment.
+- [Central Tokyo railway tile pilot](rail-pilot.md) covers the source inventory, local build, data licence and rollback.
 - [Paris Service geometry acceptance](service-paris-acceptance.md): pinned real OSM paths, synthetic and archived timetable negatives, all-profile browser checks and evidence limits.
 - [Branding and app identity](branding.md): the app name, shared icon assets, installed-app updates and GitHub metadata.
 - [Data maintenance](data-maintenance.md): providers and attribution, snapshot workflows, refresh schedules, polar data and caches.
