@@ -126,13 +126,26 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     const polar = tree(['ls-tree', root, 'polar']).split(/\s+/)[2] ?? null;
     let stationAnchors=null;
     if(marker.dataset==='station-points'){
-      const artifact=await readFile('station-track-anchors.json.gz').catch(error=>{
-        if(error.code==='ENOENT')return null;
-        throw error;
-      });
-      if(artifact)stationAnchors=stationAnchorIdentity(artifact,{
-        generation:index.generation,snapshot:await readFile('stations.json.gz')
-      });
+      // The branch publishes the index captured by write-tree, even if a
+      // later retry replaced or deleted just one file in the working copy.
+      const checkedFile=async name=>{
+        const entry=tree(['ls-tree',root,'--',name]);
+        const bytes=await readFile(name).catch(error=>{
+          if(error.code==='ENOENT')return null;
+          throw error;
+        });
+        if(!entry&&bytes===null)return null;
+        const oid=bytes===null?null:execFileSync('git',['hash-object','--stdin'],{input:bytes,encoding:'utf8'}).trim();
+        if(!oid||entry!==`100644 blob ${oid}\t${name}`)
+          throw Error('Station publication differs from staged tree: '+name);
+        return bytes;
+      };
+      const artifact=await checkedFile('station-track-anchors.json.gz');
+      if(artifact){
+        const snapshot=await checkedFile('stations.json.gz');
+        if(!snapshot)throw Error('Missing staged station snapshot');
+        stationAnchors=stationAnchorIdentity(artifact,{generation:index.generation,snapshot});
+      }
     }
     marker.inputSha256 = inputIdentity(index, builder, polar, stationAnchors);
     await writeFile('source.json', JSON.stringify(marker, null, 2) + '\n');

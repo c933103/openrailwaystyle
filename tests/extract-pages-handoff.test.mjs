@@ -129,6 +129,28 @@ test('station stamp checks the exact snapshot and assembly before accepting opti
     assert.match(result.stderr,/Station anchor (assembly|snapshot) mismatch/);
     assert.equal(marker().inputSha256,undefined);
   }
+  // Stamping must bind what git will publish, even when the working
+  // directory is repaired or cleaned after staging a bad generation.
+  const file='station-track-anchors.json.gz';
+  const rejectDrift=()=>{
+    const result=stamp();
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/Station publication differs from staged tree/);
+    assert.equal(marker().inputSha256,undefined);
+  };
+  stage({...anchors,assembly:'older'});
+  write(file,gzipSync(JSON.stringify(anchors)));
+  rejectDrift();
+  stage(anchors);
+  rmSync(join(cwd,file));
+  rejectDrift();
+  stage(null);
+  write(file,gzipSync(JSON.stringify(anchors)));
+  rejectDrift();
+  write('stations.json.gz',gzipSync('[]'));
+  stage(anchors);
+  write('stations.json.gz',snapshot);
+  rejectDrift();
   // A fresh, properly bound reissue alone must not churn production.
   json('index.json',{...old,generation:'reissued'});
   stage({...anchors,assembly:'reissued'});

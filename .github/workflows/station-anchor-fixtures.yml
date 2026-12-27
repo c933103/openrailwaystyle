@@ -5,6 +5,9 @@ on:
       - '.github/workflows/station-anchor-fixtures.yml'
       - '.github/actions/extract-region/action.yml'
       - '.github/workflows/osm-extract.yml'
+      - '.github/workflows/osm-assemble.yml'
+      - 'scripts/extract-pages-handoff.mjs'
+      - 'tests/extract-pages-handoff.test.mjs'
       - 'scripts/acquire-region-extract.mjs'
       - 'scripts/extract-release.mjs'
       - 'tests/fixtures/station-anchors/**'
@@ -49,6 +52,7 @@ jobs:
           tests/station-anchor-coverage.test.mjs
           tests/station-anchor-output.test.mjs
           tests/station-builder-hook.test.mjs
+          tests/extract-pages-handoff.test.mjs
           tests/served-track-real.test.mjs
           tests/served-track-cross-relations.test.mjs
       - name: Install local fixture tools
