@@ -83241,10 +83241,26 @@
       ],
       "layout": {
         "text-field": [
-          "to-string",
+          "concat",
           [
-            "get",
-            "tracks"
+            "to-string",
+            [
+              "get",
+              "tracks"
+            ]
+          ],
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "partial"
+              ],
+              true
+            ],
+            "?",
+            ""
           ]
         ],
         "text-font": [
@@ -83366,10 +83382,26 @@
       ],
       "layout": {
         "text-field": [
-          "to-string",
+          "concat",
           [
-            "get",
-            "tracks"
+            "to-string",
+            [
+              "get",
+              "tracks"
+            ]
+          ],
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "partial"
+              ],
+              true
+            ],
+            "?",
+            ""
           ]
         ],
         "text-font": [

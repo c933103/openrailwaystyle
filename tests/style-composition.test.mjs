@@ -114,6 +114,13 @@ test('composition preserves every retained layer definition and its rendering or
       prior.minzoom = 12;
       delete prior.layout['text-optional'];
       assert.equal(digest(prior), expected.sha256, `unapproved change to stable label ${expected.id}`);
+    } else if (['infrastructure-track-count','infrastructure-station-tracks'].includes(expected.id)) {
+      const prior = structuredClone(actual);
+      const count = ['to-string', ['get', 'tracks']];
+      assert.deepEqual(actual.layout['text-field'],
+        ['concat',count,['case',['==',['get','partial'],true],'?','']]);
+      prior.layout['text-field'] = count;
+      assert.equal(digest(prior), expected.sha256, `unapproved change to ${expected.id}`);
     } else if (expected.id.startsWith('control-')) {
       assert.equal(digest(priorControlLayer(actual)),expected.sha256,`unapproved change to ${expected.id}`);
     } else if (poiLabels.has(expected.id)) {

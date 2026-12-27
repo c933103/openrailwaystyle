@@ -241,7 +241,7 @@ export function createRailwayLayers() {
     paint:{'text-color':'#4a453f','text-halo-color':'#fffef8','text-halo-width':2},
   });
   // Running tracks side by side (counted from the mapped geometry by the
-  // atlasrail protocol; see track-count.mjs): a small numbered badge on the
+  // atlastracks protocol; see track-count.mjs): a small numbered badge on the
   // middle track of each bundle, kept apart from each other, in the
   // Infrastructure view. Where badges would collide, surface tracks win over
   // tunnels, then larger counts. Each kind has its own badge (app.mjs);
@@ -249,7 +249,9 @@ export function createRailwayLayers() {
   const badge = (id, filter, layout, paint) => groups.badges.push({
     id, type: 'symbol', source: 'trackCounts', 'source-layer': 'atlas_track_counts', minzoom: 14,
     filter: ['all', ['>=', ['to-number', ['get', 'tracks'], 0], 1], filter],
-    layout: { 'text-field': ['to-string', ['get', 'tracks']], 'text-font': ['Noto Sans Bold'], 'text-size': 11,
+    layout: {
+      'text-field': ['concat', ['to-string', ['get', 'tracks']], ['case', ['==', ['get', 'partial'], true], '?', '']],
+      'text-font': ['Noto Sans Bold'], 'text-size': 11,
       'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 5, 1, 5], ...layout }, paint });
   badge('infrastructure-track-count', ['!=', ['get', 'station'], true],
     { 'icon-image': ['case', ['==', ['get', 'tunnel'], true], 'track-badge-tunnel', 'track-badge'],

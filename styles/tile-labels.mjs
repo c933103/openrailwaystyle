@@ -295,10 +295,16 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       atlasCoverage = result.atlasCoverage;
       for (const p of result.points) features.push({x: p.x, y: p.y, p});
     }
-    const layers = {atlas_track_counts: {features: features.map(({x: px, y: py, p}) => ({type: 1, geometry: [[Math.round(px), Math.round(py)]], tags: {tracks: p.tracks, ...(p.tunnel && {tunnel: true}), ...(p.station && {station: true})}}))}};
+    // A missing neighbour can change the number or its classification as
+    // a station count. Keep the number for placement and sorting, and mark
+    // the returned features even if the request will not be retried.
+    const partial = atlasCoverage === 'partial' || atlasCoverage === 'retryable-partial';
+    const layers = {atlas_track_counts: {features: features.map(({x: px, y: py, p}) => ({
+      type: 1, geometry: [[Math.round(px), Math.round(py)]],
+      tags: {tracks: p.tracks, ...(p.tunnel && {tunnel: true}), ...(p.station && {station: true}), ...(partial && {partial: true})},
+    }))}};
     const out = encode.fromGeojsonVt(layers, {version: 2, extent});
-    // Consumers receive the coverage of the exact encoded bytes, without
-    // changing the vector payload or marking best-effort tiles as failures.
+    // Cache and retry decisions use the tile status, including empty tiles.
     return {data: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength), atlasCoverage};
   });
   // Railway tiles (atlasrail) and any other provider source drawn as stored

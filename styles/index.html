@@ -34,8 +34,8 @@
   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
-  <link rel="modulepreload" href="app.mjs?v=20261227-matched-station-titles">
-  <script id="startup-style" data-style-url="world.style.json?v=20261227-matched-station-titles">
+  <link rel="modulepreload" href="app.mjs?v=20261227-partial-track-counts">
+  <script id="startup-style" data-style-url="world.style.json?v=20261227-partial-track-counts">
     // WebKit can fetch a preload again when the entry calls fetch. Give
     // the entry this exact response, including a failure it may need to retry.
     (() => {
@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
-  <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261227-matched-station-titles">
+  <link rel="preload" as="script" href="vendor/maplibre-contour.js?v=20261227-partial-track-counts">
   <script id="startup-renderer-preload">
     // Only preload MapLibre for the legacy entry. The normal entry waits for
     // renderer selection so WebGL-disabled browsers never download it.
@@ -70,7 +70,7 @@
       }));
     }
   </script>
-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261227-matched-station-titles">
+  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261227-partial-track-counts">
   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
        TLS/connection setup overlaps the library and style downloads instead
        of starting only when MapLibre first requests TileJSON or glyphs.
@@ -78,9 +78,9 @@
   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
-  <link href="vendor/flat-controls.css?v=20261227-matched-station-titles" rel="stylesheet">
+  <link href="vendor/flat-controls.css?v=20261227-partial-track-counts" rel="stylesheet">
   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
-  <link href="app.css?v=20261227-matched-station-titles" rel="stylesheet">
+  <link href="app.css?v=20261227-partial-track-counts" rel="stylesheet">
 </head>
 <body>
   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
@@ -281,6 +281,7 @@
     <p>Station translations are requested for the current view. Snapshot railways retain multilingual OSM tags; the current operating-line tile provider usually supplies only native names. The shared setting cannot recover translations omitted from a source. Search results use the names returned by the search service.</p>
     <p>The mountain-shaped terrain button opens a 3D view of the current location, zooming closer when needed so actual terrain heights can be seen. In Settings → Surroundings, the 3D vertical scale defaults to 3× for a more legible landscape at regional zooms, and can be changed to 1× (true scale), 2× or 5×. This changes the rendered mesh, not contour values or measurements. The initial 3D angle remains 60°, and you can tilt toward the horizon as far as 85° using touch or keyboard controls. Beyond 65° MapLibre draws more distant tiles at lower detail to limit tile loading rather than limiting the camera angle. Some rendering behaviour beyond 60° is experimental. Switching explicitly to 2D with the mountain button keeps the zoom and returns the camera to overhead. Tilting a 2D map also enables 3D land and seabed relief when terrain is switched on, but rotating the camera back to a 90° top-down view keeps the 3D mesh active. The mode changes only when you select 2D with the mountain button or turn Surroundings terrain off. Brown contours show land elevation; blue contours follow the seabed below sea level. Labels use signed metres or feet according to the unit setting. Heavier index contours are labelled. Seabed depth data is much coarser than land elevation. Around the poles on the globe, relief and contours come from NOAA ETOPO 2022 (about 1.85 km resolution).</p>
     <p>Roads, cycling paths and walking trails remain visible beneath the railway network. Protected areas, military grounds, religious institutions and heritage sites provide context for drawing proposals. Purple boundaries show Indigenous territories where mapped as non-administrative jurisdictions, separately from administrative and conservation boundaries. The map does not establish legal boundaries or permission to build.</p>
+    <p>From zoom 14, Infrastructure shows boxed counts of mapped tracks. A question mark beside a number means some track or station data failed to load. The count may change when the data arrives. An area without a box can have tracks.</p>
     <p>Infrastructure view marks level crossings (dark brown for road crossings, light brown for pedestrian ones), with their mapped equipment; they come from a worldwide OSM table refreshed weekly: <a href="data/level-crossings/manifest.json">snapshot date and counts</a>; <a data-odbl-table="crossings.tsv.gz" href="https://github.com/c933103/openrailwaystyle/releases/tag/odbl-tables">download the ODbL table</a>. It marks explicitly tagged street-running track with an ochre roadbed. Street running is refreshed weekly from OSM: <a href="data/street-running/manifest.json">snapshot date and query</a>; <a href="data/street-running/street-running.geojson.gz">download the ODbL extract</a>. It is not inferred from every tramway or a nearby road.</p>
     <p>Every view draws aerial cableways and lifts (with ticks) and escalators, moving walkways and elevators mapped as OSM ways (with arrows for a mapped direction). Infrastructure and Power show their type; the other views colour them by that view's own value from their tags, such as owner or maximum speed, or as unknown. They are refreshed weekly from OSM: escalators <a href="data/conveying/manifest.json">snapshot date and query</a>, <a href="data/conveying/conveying.geojson.gz">ODbL extract</a>; aerialways <a href="data/aerialways/manifest.json">snapshot date and query</a>, <a href="data/aerialways/aerialways.geojson.gz">ODbL extract</a>.</p>
     <p>Zoom in on Infrastructure view for platforms and their boarding edges. Platform numbers and edge references appear from zoom 17; from zoom 19 an edge label pairs its reference with the length of the complete mapped boarding edge, in metres or feet. Platform numbers and lengths can take a moment to load. Signals (purple) appear from zoom 13 in Infrastructure and Train control, with references from zoom 16. Mapped train or subway station entrances (teal) appear from zoom 16; click them for mapped details and an OpenStreetMap link. Signal markers identify their location, not their current aspect. Coverage depends on the provider’s mapped data. Value labels hides their text while keeping the mapped shapes and markers.</p>
@@ -356,6 +357,6 @@
     }
   </script>
   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
-  <script type="module" src="app.mjs?v=20261227-matched-station-titles"></script>
+  <script type="module" src="app.mjs?v=20261227-partial-track-counts"></script>
 </body>
 </html>
