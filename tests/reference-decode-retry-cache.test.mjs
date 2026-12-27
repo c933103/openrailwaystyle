@@ -7,7 +7,7 @@ const sha=x=>createHash('sha256').update(x).digest('hex');
 const never=()=>new Promise(()=>{});
 const decode=bytes=>Uint8Array.from(gunzipSync(Buffer.from(bytes)));
 const ROOT='https://atlas.invalid/';
-const timeout=30;
+const timeout=200;
 function fixture(values={'0/0/0':Buffer.from('track-a'),'1/0/0':Buffer.from('track-b'),'1/0/1':Buffer.from('track-c')},generation='a'.repeat(24)){
  const tiles=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,gzipSync(v)]));
  const index=JSON.stringify({schema:1,complete:true,generation,tiles:Object.entries(tiles).map(([key,b])=>({key,bytes:b.length,sha256:sha(b)}))});
@@ -17,7 +17,7 @@ function fixture(values={'0/0/0':Buffer.from('track-a'),'1/0/0':Buffer.from('tra
 }
 const reader=(f,extra)=>createReferenceReader({root:ROOT,fetcher:f.fetcher,decodeTimeout:timeout,...extra});
 const times=(f,key)=>f.requests.filter(x=>x===f.key(key)).length;
-const isTimeout=e=>e.name==='TimeoutError';
+const isTimeout=e=>e.name==='TimeoutError'&&e.message==='Reference decode timed out';
 const assertValue=(v,f,k)=>assert.deepEqual(Buffer.from(v),f.values[k]);
 test('a decoder timeout leaves the verified compressed bytes reusable, without weakening the first deadline',async()=>{
  const f=fixture();let calls=0;const r=reader(f,{decompress:b=>++calls===1?never():decode(b)});

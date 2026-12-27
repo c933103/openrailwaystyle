@@ -1,7 +1,57 @@
+import {withinDeadline} from './mainline-browser-deadlines.mjs';
+
+// Optional blank peer in a separate context. Prepare it before the map page,
+// never bring it to front, and query it once only when acceptance already failed.
+export async function mainlinePeerProbe(browser,{enabled=false,timeout=1000,setupTimeout=2500,now=()=>performance.now()}={}) {
+ if(!enabled)return {};
+ let peer,context,abandoned=false;
+ const discard=ctx=>Promise.resolve().then(()=>ctx?.close()).catch(()=>{});
+ try{
+  peer=await withinDeadline(async()=>{
+   context=await browser.newContext();
+   if(abandoned){void discard(context);return;}
+   return context.newPage();
+  },'blank peer setup',setupTimeout);
+ }catch(error){
+  abandoned=true;
+  void discard(context);
+  return {failure:async()=>({status:'setup-unavailable',timedOut:error.code==='MAINLINE_DEADLINE'})};
+ }
+ let outcome;
+ return {failure:()=>outcome??=(async()=>{
+  const started=now();
+  try{
+   const value=await withinDeadline(()=>peer.evaluate(()=>1),'blank peer evaluation',timeout);
+   return {status:value===1?'responded':'unexpected',elapsedMs:Math.round(now()-started)};
+  }catch(error){
+   return {status:browser.isConnected()?(error.code==='MAINLINE_DEADLINE'?'timed-out':'rejected'):'disconnected',
+    elapsedMs:Math.round(now()-started)};
+  }
+ })()};
+}
+
 // Node-side evidence that never asks a stalled page to evaluate JavaScript.
 export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) {
  const root=new URL('data/mainline-reference/',base);
- const events=[],inFlight=new Map();let sequence=0,droppedEvents=0,droppedPending=0;
+ const events=[],inFlight=new Map(),workers=new Map();
+ let sequence=0,droppedEvents=0,droppedPending=0;
+ let workerStarted=0,workerSettled=0,workerFailed=0,workerDropped=0;
+ const decoderURL=new URL('reference-decode-worker.mjs',base),seenWorkers=new WeakSet();
+ function lifecycle(kind){
+  const live=new Map();
+  let spawned=0,closed=0,dropped=0;
+  return {
+   add(worker){
+    const id=++sequence;spawned++;
+    if(live.size===max){live.delete(live.keys().next().value);dropped++}
+    live.set(id,now());append(kind+'-spawned',{id});
+    worker.once('close',()=>{closed++;live.delete(id);append(kind+'-closed',{id})});
+   },
+   snapshot(key){return spawned?{[key]:{spawned,closed,dropped,
+    live:[...live].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}}
+  };
+ }
+ const localWorkers=lifecycle('local-worker'),decoderWorkers=lifecycle('decoder-worker');
  const pageEvents=[],pagePending=new Map();let latestHeartbeat=null,pageDropped=0,pagePendingDropped=0,lastPageSequence=0;
  const pageKinds=new Set(['installed','tile-start','tile-end','tile-error','decode-start','decode-end','decode-error',
   'camera-set','render-wait-start','render-wait-end','gpu-finish-start','gpu-finish-end','pixel-scan-start','pixel-scan-end',
@@ -41,6 +91,17 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
   }
   lastPageSequence=seq;
  };
+ // Observer-only Playwright lifecycle events; do not evaluate a stuck worker,
+ // retain external URLs, or infer execution from an intercepted response.
+ const observeWorker=worker=>{
+  let url;try{url=new URL(worker.url());}catch{return;}
+  if(url.origin!==root.origin||seenWorkers.has(worker))return;
+  const target=url.protocol==='blob:'?localWorkers:
+   url.protocol===decoderURL.protocol&&url.pathname===decoderURL.pathname?decoderWorkers:null;
+  if(!target)return;
+  seenWorkers.add(worker);
+  target.add(worker);
+ };
  const append=(kind,details={})=>{
   if(events.length===max){events.shift();droppedEvents++}
   events.push({kind,at:now(),...details});
@@ -75,6 +136,7 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
    // Request identity is Playwright's Request object, not an asset URL or
    // camera checkpoint: two overlapping reads can target the same tile.
    page.on('request',begin);
+   page.on('worker',observeWorker);
    page.on('response',response);
    page.on('requestfinished',r=>finish(r,'asset-finished'));
    page.on('requestfailed',r=>finish(r,'asset-failed'));
@@ -83,9 +145,19 @@ export function mainlineRunnerWitness({base,profile,max=80,now=()=>Date.now()}) 
    page.on('close',()=>append('page-closed'));
    browser.on('disconnected',()=>append('browser-disconnected'));
   },
-  workerBegin(){const id=++sequence;append('blob-worker-start',{id});return id},
-  workerEnd(id,outcome){append('blob-worker-end',{id,outcome})},
+  workerBegin(){
+   const id=++sequence;workerStarted++;
+   if(workers.size===max){workers.delete(workers.keys().next().value);workerDropped++}
+   workers.set(id,now());append('blob-worker-start',{id});return id;
+  },
+  workerEnd(id,outcome){
+   workerSettled++;if(outcome==='failed')workerFailed++;
+   workers.delete(id);append('blob-worker-end',{id,outcome});
+  },
   snapshot(){return {profile,droppedEvents,droppedPending,events:[...events],
+   ...localWorkers.snapshot('observedLocalWorkers'),...decoderWorkers.snapshot('observedDecoderWorkers'),
+   ...(workerStarted?{workerRoutes:{started:workerStarted,settled:workerSettled,failed:workerFailed,dropped:workerDropped,
+    pending:[...workers].map(([id,at])=>({id,elapsedMs:Math.max(0,now()-at)}))}}:{}),
    pending:[...inFlight.values()].map(({id,asset,at})=>({id,asset,elapsedMs:Math.max(0,now()-at)})),
    ...(lastPageSequence?{pageProgress:{lastSequence:lastPageSequence,droppedEvents:pageDropped,droppedPending:pagePendingDropped,
     latestHeartbeat,events:[...pageEvents],pending:[...pagePending.values()].map(event=>({...event,elapsedMs:Math.max(0,now()-event.at)}))}}:{})}}

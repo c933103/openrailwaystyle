@@ -5,6 +5,7 @@
 // vanished below zoom 7; its z7+ tiles hold main and branch lines, but metro
 // only from z10.
 // Pure functions; scripts/build-branch-lines.mjs does the I/O.
+import {ownerColor} from '../styles/owner-color.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
@@ -13,7 +14,7 @@ import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, mig
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 3;
+export const BRANCH_DATA_VERSION = 4;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until
@@ -101,10 +102,11 @@ export function trainProtections(tags) {
 // Kept for existing callers that need the primary provider-style system.
 export const trainProtection = tags => trainProtections(tags)[0];
 const number = value => { const text = String(value ?? '').split(';')[0].trim(); const n = text === '' ? NaN : Number(text); return Number.isFinite(n) ? n : undefined; };
-const GAUGE_WORDS = {standard: 1435, broad: 1668, narrow: 1067};
+// Only standard gauge identifies a single width. Preserve descriptions
+// such as narrow and broad without assigning an arbitrary millimetre value.
 function gauges(value) {
   return String(value ?? '').split(';').map(s => s.trim()).filter(Boolean).slice(0, 2)
-    .map(g => ({text: g, mm: /^\d+(\.\d+)?$/.test(g) ? Number(g) : GAUGE_WORDS[g]}));
+    .map(g => ({text: g, mm: /^\d+(\.\d+)?$/.test(g) ? Number(g) : g === 'standard' ? 1435 : undefined}));
 }
 // Electrification as OpenRailwayMap's importer derives it for the detailed
 // tiles (electrification_state in its openrailwaymap.lua): the state, the
@@ -233,7 +235,11 @@ export function toFeatures(json) {
     }
     const lines = parts.filter(part => part.length > 1).map(part => simplify(part).map(round));
     if (!lines.length) continue;
+    // Static tiles bypass the live atlasowner protocol. Operator and owner
+    // describe different roles, even when the same organisation fills both.
+    const owner = String(tags.owner ?? '').trim();
     const properties = {
+      ...(owner && {owner, owner_color: ownerColor(owner)}),
       osm_id: way.id, feature: tags.railway, usage: tags.railway === 'subway' ? (tags.usage || '') : 'branch', state: 'present',
       name: tags.name || tags['name:en'] || '',
       ...Object.fromEntries(Object.entries(tags).filter(([key]) => /^name:[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(key))),
@@ -253,7 +259,16 @@ export function toFeatures(json) {
 export const writeTable = table => [...table.values()].sort((a, b) => a.id - b.id).map(f => JSON.stringify(f)).join('\n') + '\n';
 export function readTable(text) {
   const table = new Map();
-  for (const line of text.split('\n')) if (line) { const f = JSON.parse(line); table.set(f.id, f); }
+  for (const line of text.split('\n')) if (line) {
+    const f = JSON.parse(line);
+    // Staged refreshes re-tile untouched regions too. Older tables still
+    // carry the original descriptions alongside these two inferred widths.
+    for (const i of [0, 1]) {
+      const text = f.properties?.[`gauge${i}`];
+      if (text === 'narrow' || text === 'broad') delete f.properties[`gaugeint${i}`];
+    }
+    table.set(f.id, f);
+  }
   return table;
 }
 

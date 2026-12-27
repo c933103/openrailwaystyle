@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import Pbf from 'pbf';
 import {VectorTile} from '@mapbox/vector-tile';
-import {formatSpeed} from '../styles/map-model.mjs';
+import {formatSpeed, ownerColor} from '../styles/map-model.mjs';
 import {STAGES, BRANCH_DATA_VERSION, migrateBranchState, buildTiles, partQuery, quarters, readTable, simplify, toFeatures, trainProtection, trainProtections, writeTable} from '../scripts/branch-lines.mjs';
 
-test('branch schema migration requeues all regions without losing completion safeguards or daily budget history', () => {
+for (const version of [2, 3]) test(`branch schema v${version} migration requeues all regions without losing completion safeguards or daily budget history`, () => {
   const completed = '2026-10-03T00:00:00Z', runs = [{at: completed, bytes: 12345678}];
-  const state = {version:2, stages:Object.fromEntries(STAGES.map((stage,i) => [stage.name, {
+  const state = {version, stages:Object.fromEntries(STAGES.map((stage,i) => [stage.name, {
     completed, pending:i === 1 ? [{part:0,box:[1,2,3,4]}] : null, seen:[201,202], lines:321,
   }])), runs};
   assert.equal(migrateBranchState(state), state);
-  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 3);
+  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 4);
   assert.equal(state.runs, runs, 'a migration retains download budget history');
   for (const stage of Object.values(state.stages)) {
     assert.equal(stage.completed, null, 'all regions will be fetched in existing order');
@@ -24,7 +24,7 @@ test('branch schema migration requeues all regions without losing completion saf
   state.stages.japan.pending = [{part:0,box:[20,122,46,154]}]; state.stages.japan.seen = [203];
   const progress = structuredClone(state);
   migrateBranchState(state);
-  assert.deepEqual(state, progress, 'subsequent version3 runs continue their saved progress');
+  assert.deepEqual(state, progress, 'subsequent current-version runs continue their saved progress');
 });
 
 test('branch-line stages: the requested order, Japan first and the rest of the world last', () => {
@@ -86,6 +86,17 @@ test('branch-line tags become the fields of the detailed railway tiles', () => {
   assert.deepEqual([planned.electrification_state, planned.future_voltage, planned.future_frequency, planned.voltage], ['construction', 25000, 50, undefined], 'the planned current');
   const [gap] = toFeatures({elements: [{type: 'way', id: 12, tags: {railway: 'rail'}, geometry: [{lat: 0, lon: 0}, {lat: 0, lon: 1}, null, {lat: 5, lon: 5}, {lat: 5, lon: 6}]}]});
   assert.deepEqual(gap.geometry, {type: 'MultiLineString', coordinates: [[[0, 0], [1, 0]], [[5, 5], [6, 5]]]}, 'a missing node splits the way');
+});
+
+test('retained branch stages lose previously inferred widths before retiling', () => {
+  const [line] = toFeatures({elements: [{type:'way', id:7, tags:{railway:'rail', usage:'branch', gauge:'narrow;broad'},
+    geometry:[{lat:37.4, lon:139.9}, {lat:37.6, lon:140.3}]}]});
+  const retained = {...line, stage:'japan', properties:{...line.properties, gaugeint0:1067, gaugeint1:1668}};
+  const numeric = {...retained, id:8, properties:{...retained.properties, osm_id:8, gauge0:'1067', gauge1:'1668'}};
+  const table = readTable(writeTable(new Map([[7, retained], [8, numeric]])));
+  assert.deepEqual(table.get(7), {...line, stage:'japan'});
+  assert.deepEqual(table.get(8), numeric);
+  assert.deepEqual(readTable(writeTable(table)), table);
 });
 
 test('branch-line table and tiles: z4–6 only, the style\'s fields and the OSM way id', () => {
@@ -164,4 +175,26 @@ test('style: branch lines under the main overview lines in every view, from zoom
   assert.ok(JSON.stringify(dual.filter).includes('gaugeint1') && ids.indexOf(dual.id) > ids.indexOf(branch.id));
   assert.ok(ids.indexOf(dual.id) < ids.indexOf('gauge-overview'), 'both halves under the main lines');
   assert.ok(branch.paint['line-offset'] && dual.paint['line-offset'], 'the two gauges side by side');
+});
+
+test('branch and metro overview tiles preserve mapped owners independently of operators', () => {
+  const elements = ['rail', 'narrow_gauge', 'subway'].flatMap((railway, i) =>
+    ['  鉄道局  ', '  ', undefined].map((owner, j) => ({
+      type: 'way', id: 100 + 3*i + j, tags: {railway, usage: 'branch', owner, operator: 'Operator'},
+      geometry: [{lat: 35, lon: 139}, {lat: 35.1, lon: 139.1}],
+    })));
+  const table = readTable(writeTable(new Map(toFeatures({elements}).map(f => [f.id, f]))));
+  const seen = new Set();
+  for (const [key, bytes] of buildTiles(table)) {
+    const layer = new VectorTile(new Pbf(bytes)).layers.branch_lines;
+    for (let i = 0; i < layer.length; i++) {
+      const {id, properties} = layer.feature(i);
+      const mapped = (id - 100) % 3 === 0;
+      assert.equal(properties.owner, mapped ? '鉄道局' : undefined);
+      assert.equal(properties.owner_color, mapped ? ownerColor('鉄道局') : undefined);
+      assert.equal(properties.operator, 'Operator');
+      seen.add(key.split('/')[0] + '/' + id);
+    }
+  }
+  assert.equal(seen.size, elements.length * 3);
 });

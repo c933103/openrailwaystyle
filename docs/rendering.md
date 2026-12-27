@@ -455,6 +455,13 @@ feature reachability rather than retaining old decoded tiles.
 
 Below zoom 7 the provider's tiles hold main lines only. From zoom 4 the atlas adds operating branch lines from its own [branch-line snapshot](data-maintenance.md#branch-line-snapshot), drawn under the main lines in the same colours, so a line such as the Ban'etsu West Line no longer disappears when zooming out. The snapshot is filled region by region (Japan first); regions not yet fetched show main lines only below zoom 7. Metro lines (`railway=subway`) come from the same snapshot at zooms 7–9, drawn like the detailed tracks in every view (bridges, tunnels and dual gauge included), since the provider's tiles hold them only from zoom 10; regions not yet fetched show metro lines from zoom 10. Train protection on these lines is read from both `railway:<system>` and `railway:train_protection` tags. Refreshed snapshots retain all systems: the first three occupy adjacent colour bands, matching the provider's three-slot limit; additional list values remain available in the infobox. Earlier snapshots require a regional refresh to gain the additional fields.
 
+## Track gauge in generated overview tiles
+
+Numeric widths are in millimetres. Standard gauge means 1,435 mm. The
+descriptions `narrow` and `broad` cover multiple widths, so the overview
+retains the description for inspection and leaves the width unknown. Each
+gauge of a dual-gauge way is interpreted independently.
+
 ## Railway structures and track counts
 
 Bridge outlines and tunnel dashes from zoom 7 (the upstream zoom 0–6 overview tiles carry no bridge or tunnel data), or with the track itself for light rail, tram and other urban kinds (zoom 10); click a railway for recorded speed, voltage, frequency, gauge and operator.
@@ -740,3 +747,11 @@ than clipping whole railway chains to failed tile rectangles. This preserves
 continuous lines but can also show neutral reference geometry beside healthy
 areas in a partially failed view. It does not assert thematic values or current
 operating status for those reference features.
+
+### Branch and metro ownership
+
+Owner view reads the infrastructure owner recorded on the railway way.
+Branch lines at zooms 4–6 and metro lines at zooms 7–9 use the same
+owner colour as detailed tiles. An operator alone leaves ownership unknown.
+Branch schema 4 refreshes the stored regions without discarding existing
+geometry. Older regional tiles can still lack ownership until refreshed.
