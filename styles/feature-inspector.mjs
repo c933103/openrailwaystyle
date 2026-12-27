@@ -1,8 +1,8 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261227-track-selection';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261227-track-selection';
-import {contextDescription} from './context.mjs?v=20261227-track-selection';
-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261227-track-selection';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261227-track-selection';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261227-control-levels';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261227-control-levels';
+import {contextDescription} from './context.mjs?v=20261227-control-levels';
+import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261227-control-levels';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261227-control-levels';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.

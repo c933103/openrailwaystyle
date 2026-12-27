@@ -468,6 +468,20 @@ way and lifecycle state. Stations and services keep their own selection
 rules. This list describes rendered hits in the current view. It cannot
 measure the number of physical tracks or include hidden geometry.
 
+## Train control levels in Atlas tiles
+
+The control bands group protection systems by family and transmission
+method. Two levels can share a colour. For example, ETCS levels 2 and 3
+share the radio-based shade. Atlas keeps ETCS 1–3 and CTCS 0–3 distinct
+when a level is specified in the system tag or in the level accompanying a
+listed system. Repeating the system in both forms uses a single slot.
+
+Multiple explicit levels on one system appear together in its details.
+They do not establish which equipment is in use. Unrecognized codes remain
+separate. The map can draw up to three bands and the inspector can show
+additional codes when supplied. Provider tiles and older snapshots may
+have grouped or omitted levels that the reader cannot reconstruct.
+
 ## Track gauge in generated overview tiles
 
 Numeric widths are in millimetres. Standard gauge means 1,435 mm. The

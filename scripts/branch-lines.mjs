@@ -14,7 +14,7 @@ import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, mig
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 6;
+export const BRANCH_DATA_VERSION = 7;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until
@@ -72,18 +72,24 @@ const PROTECTION_ORDER = ['etcs', 'ctcs', 'ktcs', 'ptc', 'etms', 'itcs', 'eatc',
   'lzb', 'tvm', 'zsl90', 'kcvb', 'kcvp', 'sacem', 'ouragan', 'octys', 'als', 'acses', 'ases', 'atb', 'ls', 'evm', 'atc',
   'pzb', 'zub', 'zbs', 'zsi127', 'kvb', 'kvbp', 'tpws', 'ebicab', 'jkv', 'satp', 'tbl', 'asfa', 'scmt', 'ssc', 'atp',
   'aws', 'caws', 'zst90', 'shp', 'ats'];
-export function trainProtections(tags) {
+function protectionDetails(tags) {
   const systems = [];
+  const levels = new Map();
+  function record(system, value) {
+    systems.push(system);
+    if (system !== 'etcs' && system !== 'ctcs') return;
+    const parts = String(value ?? '').split(';').map(s => s.trim());
+    const allowed = system === 'etcs' ? /^[1-3]$/ : /^[0-3]$/;
+    if (!parts.every(level => allowed.test(level))) return;
+    if (!levels.has(system)) levels.set(system, new Set());
+    for (const level of parts) levels.get(system).add(level);
+  }
   let explicitlyAbsent = false;
   for (const system of PROTECTION_ORDER) {
     const value = tags[`railway:${system}`];
     // Absence of one named system says nothing about other systems.
-    if (value === 'no') continue;
     if (value === undefined || value === 'no' || value === '') continue;
-    // Level 3 ETCS draws as level 2; CTCS levels 0 and 1 are plain ctcs.
-    if (system === 'etcs' && /^[1-3]$/.test(value)) systems.push(value === '1' ? 'etcs_1' : 'etcs_2');
-    else if (system === 'ctcs' && /^[2-3]$/.test(value)) systems.push(`ctcs_${value}`);
-    else systems.push(system);
+    record(system, value);
   }
   // The proposed list tag is already present in OSM. Only unprefixed codes
   // known to this importer are folded to provider names: country/vendor
@@ -93,12 +99,21 @@ export function trainProtections(tags) {
     if (lower === 'no') { explicitlyAbsent = true; continue; }
     if (!PROTECTION_ORDER.includes(lower)) { systems.push(value); continue; }
     const version = tags[`railway:train_protection:${value}`] ?? tags[`railway:train_protection:${lower}`];
-    if (lower === 'etcs' && /^[1-3]$/.test(version)) systems.push(version === '1' ? 'etcs_1' : 'etcs_2');
-    else if (lower === 'ctcs' && /^[2-3]$/.test(version)) systems.push(`ctcs_${version}`);
-    else systems.push(lower);
+    record(lower, version);
   }
-  return systems.length ? [...new Set(systems)] : explicitlyAbsent ? ['none'] : [];
+  // One band per system. Retain multiple declared levels separately when
+  // the input doesn't establish a single one, including conflicting tags.
+  const extra = {};
+  const codes = systems.map(system => {
+    const values = levels.get(system);
+    if (!values) return system;
+    if (values.size === 1) return system + '_' + [...values][0];
+    extra[system + '_levels'] = [...values].join(';');
+    return system;
+  });
+  return {codes: codes.length ? [...new Set(codes)] : explicitlyAbsent ? ['none'] : [], extra};
 }
+export function trainProtections(tags) { return protectionDetails(tags).codes; }
 // Kept for existing callers that need the primary provider-style system.
 export const trainProtection = tags => trainProtections(tags)[0];
 const number = value => { const text = String(value ?? '').split(';')[0].trim(); const n = text === '' ? NaN : Number(text); return Number.isFinite(n) ? n : undefined; };
@@ -162,7 +177,7 @@ const round = ([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]
 // Shared provider-compatible thematic normalization for branch and mainline tiles.
 export function railwayThemeProperties(tags) {
   const widths = gauges(tags.gauge), [g0, g1] = widths;
-  const protection = trainProtections(tags), speed = mappedSpeed(tags);
+  const {codes: protection, extra} = protectionDetails(tags), speed = mappedSpeed(tags);
   const preferred = tags['railway:preferred_direction'];
   return {
     ...(speed && {maxspeed: Math.round(speed.kmh * 1000) / 1000, speed_unit: speed.unit}),
@@ -175,6 +190,7 @@ export function railwayThemeProperties(tags) {
     // and keep adjacent ways with different additional gauges separate.
     ...(widths.length > 2 && {gauges: widths.map(g => g.text).join(';')}),
     ...(tags.loading_gauge && {loading_gauge: tags.loading_gauge}),
+    ...extra,
     ...Object.fromEntries(protection.slice(0, 3).map((code, i) => [`train_protection${i}`, code])),
     // Tiles follow the provider's three slots; keep an exceptional longer
     // list for the infobox instead of silently discarding its other systems.
