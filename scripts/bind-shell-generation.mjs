@@ -11,6 +11,8 @@ export async function bindShellGeneration(root) {
   const [html, worker] = await Promise.all([
     readFile(htmlPath, 'utf8'), readFile(join(root, 'sw.js'), 'utf8'),
   ]);
+  const workerMarker = 'const BOUND_GENERATION = null;';
+  assert.ok(worker.includes(workerMarker), 'Missing unbound worker generation marker');
   const sourceVersion = html.match(/src="app\.mjs\?v=([\w.-]+)"/)?.[1];
   assert.ok(sourceVersion && /data-atlas-bundle="1"/.test(html), 'Require packaged startup');
   assert.ok(html.includes('</head>'), 'Missing head');
@@ -35,7 +37,7 @@ export async function bindShellGeneration(root) {
   // Derive the suffix from sorted pre-binding assets (and the worker), then
   // bind all literal local version URLs to it before calculating final hashes.
   const hash = createHash('sha256');
-  for (const [path, bytes] of [...assets,['sw.js',Buffer.from(worker)]])
+  for (const [path, bytes] of [...assets,['index.html',Buffer.from(html)],['sw.js',Buffer.from(worker)]])
     hash.update(path+'\0'+bytes.length+'\0').update(bytes);
   const version = sourceVersion+'--g'+hash.digest('hex');
   const oldTag='?v='+sourceVersion, newTag='?v='+version;
@@ -50,6 +52,7 @@ export async function bindShellGeneration(root) {
   }
   const manifest = {version,files:Object.fromEntries(entries)};
   const tag = '<script type="application/json" id="atlas-shell-manifest">'+JSON.stringify(manifest)+'</script>';
+  await writeFile(join(root,'sw.js'),worker.replace(workerMarker,'const BOUND_GENERATION = '+JSON.stringify(version)+';'));
   await writeFile(htmlPath,bind(html).replace('</head>',tag+'\n</head>'));
   return manifest;
 }
@@ -61,6 +64,7 @@ export async function verifyShellGeneration(root) {
   const manifest=JSON.parse(marker[1]);
   assert.equal(manifest.version,token);
   const worker=await readFile(join(root,'sw.js'),'utf8');
+  assert.ok(worker.includes('const BOUND_GENERATION = '+JSON.stringify(token)+';'),'Worker generation mismatch');
   const list = worker.match(/const PRECACHE = \[(.*?)\];/s)?.[1];
   const libs = worker.match(/const LIBRARIES = \[(.*?)\];/s)?.[1];
   assert.ok(list && libs);
