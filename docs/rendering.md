@@ -740,3 +740,11 @@ than clipping whole railway chains to failed tile rectangles. This preserves
 continuous lines but can also show neutral reference geometry beside healthy
 areas in a partially failed view. It does not assert thematic values or current
 operating status for those reference features.
+
+### Branch and metro ownership
+
+Owner view reads the infrastructure owner recorded on the railway way.
+Branch lines at zooms 4–6 and metro lines at zooms 7–9 use the same
+owner colour as detailed tiles. An operator alone leaves ownership unknown.
+Branch schema 4 refreshes the stored regions without discarding existing
+geometry. Older regional tiles can still lack ownership until refreshed.

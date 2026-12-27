@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {gzipSync, gunzipSync} from 'node:zlib';
-import {STAGES, quarters, toFeatures, writeTable as writeBranches} from '../scripts/branch-lines.mjs';
+import {BRANCH_DATA_VERSION, STAGES, quarters, toFeatures, writeTable as writeBranches} from '../scripts/branch-lines.mjs';
 import {addResult, commitStage, toTable, writeTable as writeServices} from '../scripts/service-routes.mjs';
 import {OSM_UPDATES} from '../scripts/osm-update-plan.mjs';
 const epoch = Date.parse('2026-11-07T00:00:00Z');
@@ -16,7 +16,7 @@ const body = {osm3s: {timestamp_osm_base: '2026-11-06T00:00:00Z'}, elements: [
 ]};
 const queue = quarters(STAGES[0].parts[0].box).slice(0,2).map(box => ({part:0,box,depth:1}));
 const pipelines = [
-  {name:'branch', script:'build-branch-lines.mjs', folder:'branch-data', file:'branch-lines.ndjson.gz', version:3,
+  {name:'branch', script:'build-branch-lines.mjs', folder:'branch-data', file:'branch-lines.ndjson.gz', version:BRANCH_DATA_VERSION,
     table:()=>writeBranches(new Map(toFeatures(body).map(f=>[f.id,{...f,stage:'japan'}])))},
   {name:'service', script:'build-service-routes.mjs', folder:'service-data', file:'service-routes.ndjson.gz', version:1,
     table:()=>{const t={routes:new Map(),ways:new Map()};addResult(t,toTable(body),'japan');commitStage(t,'japan');return writeServices(t);}},
@@ -24,7 +24,7 @@ const pipelines = [
 async function run(t,pipeline,responses,{budget=100,oversleep=0,priorQueue=queue,clock=epoch}={}) {
   const root=await mkdtemp(join(tmpdir(),'atlas-staged-pause-'));t.after(()=>rm(root,{recursive:true,force:true}));
   await cp('scripts',join(root,'scripts'),sourceCopyOptions);await mkdir(join(root,'styles'));
-  for(const file of ['pbf-utf8.mjs','service-frequency.mjs','retry-after.mjs'])await cp(`styles/${file}`,join(root,'styles',file));
+  for(const file of ['owner-color.mjs', 'pbf-utf8.mjs','service-frequency.mjs','retry-after.mjs'])await cp(`styles/${file}`,join(root,'styles',file));
   await symlink(resolve('node_modules'),join(root,'node_modules'),'dir');await mkdir(join(root,'previous'));
   const initial=pipeline.table(),state={version:pipeline.version,downloadStages:3,runs:[],stages:{
     ...Object.fromEntries(STAGES.map(s=>[s.name,{completed:new Date().toISOString(),pending:null,seen:[]}])),
