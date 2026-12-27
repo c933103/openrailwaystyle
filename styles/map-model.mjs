@@ -1,9 +1,9 @@
-import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261227-departure-lines';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261227-departure-lines';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261227-departure-lines';
+import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261227-matched-station-titles';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261227-matched-station-titles';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261227-matched-station-titles';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261227-departure-lines';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261227-departure-lines';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261227-matched-station-titles';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261227-matched-station-titles';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -110,6 +110,9 @@ function stationAlreadyPresent(a, b, namesAgree) {
 // already found are left out. Returned in the facility search's form, with
 // the OSM object named.
 const STATION_FEATURES = ['station', 'halt', 'tram_stop'];
+// Only the search row needs this fallback. It is neither a canonical name
+// nor evidence for combining facilities, and cannot come from a JSON field.
+const MATCHED_STATION_NAME = Symbol('matched station name');
 export function tileStations(features, query, centre, found = [], limit = 8) {
   const q = stationSearchText(String(query));
   const allowPlain = LATIN.test(q) && plainLatinName(q) === q;
@@ -127,7 +130,8 @@ export function tileStations(features, query, centre, found = [], limit = 8) {
     const names = namesOf(p), normal = names.map(stationSearchText);
     const direct = normal.some(n => pattern.test(n));
     const exact = direct && normal.some(n => samePlaceName(n, q));
-    const fallback = allowPlain && !exact ? normal.map(plainLatinName).filter(n => pattern.test(n)) : [];
+    const plain = allowPlain && !exact ? normal.map(plainLatinName) : [];
+    const fallback = plain.filter(n => pattern.test(n));
     if (!direct && !fallback.length) continue;
     // Preserve literal spellings ahead of accent alternatives within each
     // match class. Only the supplied names participate in identity checks.
@@ -138,6 +142,15 @@ export function tileStations(features, query, centre, found = [], limit = 8) {
     const item = {...p, latitude, longitude, railway: kind, ...(object && {osm_type: object[1], osm_id: Number(object[2])})};
     if (found.some(r => stationAlreadyPresent(r, item,
       () => namesOf(r).some(n => names.some(m => samePlaceName(n, m)))))) continue;
+    if (!stationText(p.name)) {
+      // Recover the full recorded spelling from the class that matched.
+      // A folded query or a partial word is never itself a station title.
+      const spellings = rank === 2 || rank === 0 ? plain : normal;
+      let hit = spellings.findIndex(n => n.toLowerCase() === q.toLowerCase());
+      if (hit < 0) hit = spellings.findIndex(n => pattern.test(n) && samePlaceName(n, q));
+      if (hit < 0) hit = spellings.findIndex(n => pattern.test(n));
+      if (hit >= 0) item[MATCHED_STATION_NAME] = names[hit];
+    }
     const dx = ((longitude - cx) % 360 + 540) % 360 - 180, distance = Math.hypot(dx * Math.cos(latitude * Math.PI / 180), latitude - cy);
     matches.set(key, {item, rank, distance});
   }
@@ -232,7 +245,10 @@ export function searchResults(facilities, places) {
 // providers. Never invent a line name or make another request per result.
 export function railwaySearchRows(rail, titleOf) {
   const rows = rail.map(item => {
-    const title = titleOf(item) || stationRef(item) || 'Unnamed facility';
+    // Preserve the selected language. If only a reference was available,
+    // keep it in the detail line and use the matching name as the title.
+    const matched = item[MATCHED_STATION_NAME];
+    const title = titleOf(matched ? {...item, ref:undefined} : item) || matched || stationRef(item) || 'Unnamed facility';
     const context = [stationText(item.network), stationText(item['addr:street']), stationText(item.area)];
     const detail = [item.station || item.feature || item.railway, stationRef(item), stationOperator(item)]
       .map(stationText).filter(Boolean).join(' · ');
@@ -622,7 +638,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261227-departure-lines';
+export {ownerColor} from './owner-color.mjs?v=20261227-matched-station-titles';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
