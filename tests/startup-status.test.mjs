@@ -649,3 +649,40 @@ test('neutral rail reference starts hidden and follows only the selected track o
   assert.equal(map.getLayoutProperty('infrastructure-reference-main','visibility'),'visible');
  }finally{f.dom.window.close();}
 });
+
+test('railway and place search request rare Han only for displayed text and preserve the original name',async()=>{
+ const requests=[];
+ const rail=[{osm_id:13,latitude:12,longitude:34,railway:'station',name:'Central 𫴶河',operator:'栐帶𠀧','name:fr':'Hidden 𧒽'}];
+ const places=[{osm_type:'node',osm_id:14,lat:'13',lon:'35',class:'place',type:'town',name:'Town 𪜀',display_name:'Town 𪜀'}];
+ const fetcher=async input=>{
+   const url=String(input);
+   requests.push(url);
+   const data=url.includes('rare-han-v1/index.json')?{blocks:[0x2bd,0x200,0x2a7,0x274]}:
+     url.includes('/facility')?rail:url.includes('nominatim')?places:structuredClone(style);
+   return {ok:true,status:200,json:async()=>data};
+ };
+ const {dom,window,fonts,errors}=await start({fontFaces:true,fetcher});
+ const doc=window.document, slices=()=>fonts.filter(face=>face.family==='Atlas Rare Han');
+ try {
+   assert.equal(slices().length,0);
+   doc.getElementById('search-input').value='Central';
+   doc.getElementById('search-form').dispatchEvent(new window.Event('submit',{cancelable:true}));
+   for(let i=0;i<100&&slices().length<3;i++)await new Promise(r=>setTimeout(r,0));
+   const results=doc.getElementById('search-results');
+   assert.equal(results.hidden,false);
+   assert.match(results.textContent,/Central 𫴶河/);
+   assert.match(results.textContent,/栐帶𠀧/);
+   assert.match(results.textContent,/Town 𪜀/);
+   assert.equal(slices().length,3,'only the three visible blocks, without waiting for fonts');
+   for(const block of ['2bd','200','2a7'])assert.ok(slices().some(f=>f.url.includes('rare-han-v1/'+block+'.woff2')));
+   assert.equal(requests.filter(r=>r.includes('rare-han-v1/index.json')).length,1);
+   const runs=[...results.querySelectorAll('[data-cjk-glyphs]')];
+   assert.deepEqual(runs.map(n=>n.textContent),['𫴶河','栐帶𠀧','𪜀']);
+   for(const run of runs)assert.match(run.style.fontFamily,/Atlas Rare Han/);
+   const before=results.textContent;
+   for(const face of slices())face.finish();
+   await new Promise(r=>setTimeout(r,0));
+   assert.equal(results.textContent,before);
+   assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
