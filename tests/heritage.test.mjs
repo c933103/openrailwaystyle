@@ -63,6 +63,33 @@ test('multipolygon rings are joined from member ways and holes go to the part ar
   assert.deepEqual(geometry.coordinates[0][1], hole);
 });
 
+test('only boundary ways define the footprint of a historic area', () => {
+  const member = (role, coords) => ({type:'way', role, geometry:way(1, coords).geometry});
+  const outer = square(0, 0, 1), hole = square(.25, .25, .5);
+  for (const type of ['boundary', 'multipolygon']) {
+    const tags = {type, historic:'district'};
+    const other = ['label', 'subarea', 'contributing resource', 'part', 'place_of_worship', 'unknown']
+      .map((role, i) => member(role, square(2 + i, 2, .25)));
+    const relation = {type:'relation', id:42, tags, members:[...other, member('inner', hole)]};
+    assert.deepEqual(heritageFeatures({elements:[relation]}), [], 'no boundary');
+    for (const role of ['outer', '', undefined]) {
+      const members = [...relation.members, member(role, outer)];
+      const [feature] = heritageFeatures({elements:[{...relation, members}]});
+      assert.deepEqual(feature.geometry, {type:'Polygon', coordinates:[outer, hole]});
+    }
+  }
+});
+
+test('a non-boundary way cannot complete or divert an open heritage ring', () => {
+  const ring = square(0, 0, 1);
+  const start = {...way(1, ring.slice(0, 3)), role:'outer'};
+  const end = {...way(2, ring.slice(2)), role:''};
+  const label = {...way(3, [ring[2], [4, 4], ring[0]]), role:'label'};
+  const shape = members => heritageGeometry({type:'relation', members});
+  assert.equal(shape([start, label]), null);
+  assert.deepEqual(shape([start, label, end]), {type:'Polygon', coordinates:[ring]});
+});
+
 test('an area across the antimeridian stays one shape', () => {
   const geometry = heritageGeometry(way(7, [[179.5, 0], [-179.5, 0], [-179.5, 1], [179.5, 1], [179.5, 0]], {heritage:'1'}));
   const lons = geometry.coordinates[0].map(([lon]) => lon);
