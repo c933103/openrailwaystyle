@@ -1,0 +1,4 @@
+# First-party stationary WebGL recovery evidence
+
+Candidate PR #677, main c2dbb09acfe7baf35687a886a4fc9e48948cf68a, exact candidate 4f29e0f19797406698241d7f989e41973fd548ab.
+Archive is 314644 bytes, SHA-256 0b802f0e639bf80343960e2cd1686e446b74d1745eb41032f81b9885825e2d90. Restore with `cat evidence.tar.xz.base64.part-* | base64 -d > evidence.tar.xz` and check SHA-256 before unpacking. Contains test logs, test scripts, six original browser JSON receipts, matched screenshot controls; no credentials or private data. Scripts reference locally generated loopback TLS credentials and verified fixtures, which are not in the archive. Local test only; unrelated external providers intentionally blocked. Stock WebGL 0 through 44s; candidate 25982 at 24/32/44s with equal no-hold screenshots; both Canvas arms recover visually at 24s. 52/52 candidate vs 43/52 baseline focused tests.
