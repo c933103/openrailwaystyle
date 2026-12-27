@@ -72,3 +72,18 @@ test('plain Latin queries find accent variants as separate results and respect e
   assert.deepEqual(matches('O.ji'),[]);
   assert.deepEqual(matches('Oji',[point(23,'Oji'),point(24,'Ōji')]),[23,24]);
 });
+
+test('a matching translation supplies only a display fallback and cannot merge stations or override a preferred title',()=>{
+  const raw={'name:etymology':'Bridge','name:fr':'Étang Nord','name:es':'Etang','name:it':'Etang Est',feature:'station'};
+  const point=(n,extras={})=>({geometry:{type:'Point',coordinates:[3,42]},properties:{id:'node-'+n,...raw,...extras}});
+  const results=tileStations([point(1),point(2)],'Etang',[3,42]);
+  const rows=railwaySearchRows(searchResults(results,[]).rail,()=>null);
+  assert.deepEqual(rows.map(r=>r.title),['Etang','Etang']);
+  assert.deepEqual(rows.map(r=>r.item.osm_id),[1,2]);
+  assert.equal(rows[0].item.name,undefined);
+  assert.equal(railwaySearchRows(results,()=> 'Local title')[0].title,'Local title');
+  assert.deepEqual(tileStations([point(1)],'Bridge',[3,42]),[]);
+  assert.deepEqual(tileStations([point(1)],'tang',[3,42]),[]);
+  assert.equal(railwaySearchRows([{feature:'halt'}],()=>null)[0].title,'Unnamed facility');
+  assert.equal(railwaySearchRows([{ref:'ST'}],()=>null)[0].title,'ST');
+});
