@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261227-gauge-width';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261227-gauge-width';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261227-track-selection';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261227-track-selection';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261227-gauge-width';
+import {layerVisibility} from './layer-semantics.mjs?v=20261227-track-selection';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

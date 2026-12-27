@@ -74,3 +74,32 @@ test('capped prefix emits separate exact keys in its existing directory',async()
     assert.ok(info.exactKeys>=2);
   }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('station packs include plain Latin spellings without changing labels, duplicating IDs or erasing accents',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'station-plain-latin-'));
+  try {
+    const stations=[
+      {id:'node-1',version:1,labels:{'name:en':'Ōji','name:fr':'O\u0304ji','name:ja-Latn':'Ōji   station'}},
+      {id:'way-1',version:1,labels:{'name:en':'Oji'}},
+    ];
+    const info=await buildStationSearchPacks(input(root,{sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations}))}));
+    const rows=await dir(root,info,'Oji');
+    assert.deepEqual(rows.map(r=>r[0]).sort(),['node-1','way-1']);
+    assert.equal(rows.find(r=>r[0]==='node-1')[6]['name:en'],'Ōji');
+    for(const label of ['Ōji','O\u0304ji'])assert.deepEqual((await dir(root,info,label)).map(r=>r[0]),['node-1']);
+    assert.deepEqual((await dir(root,info,'桃園')).map(r=>r[0]),['node-1','way-1']);
+  } finally {await rm(root,{recursive:true,force:true});}
+});
+
+test('a fallback spelling cannot crowd a direct prefix out of a bounded range',async()=>{
+  const root=await mkdtemp(join(tmpdir(),'station-alias-cap-'));
+  try {
+    const stations=[{id:'node-1',version:1,labels:{'name:en':'São Paulo'}},{id:'way-1',version:1,labels:{'name:en':'Sao Miguel'}}];
+    const info=await buildStationSearchPacks(input(root,{cap:200,sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations}))}));
+    const key=stationQueryKey('Sao');
+    const d=JSON.parse(await readFile(join(root,info.generation,stationKeyPack(key)+'.json')));
+    assert.deepEqual((await dir(root,info,'Sao')).map(r=>r[0]),['way-1']);
+    assert.deepEqual((await dir(root,info,'São')).map(r=>r[0]),['node-1']);
+    assert.equal(d.limited[key],true);
+  } finally {await rm(root,{recursive:true,force:true});}
+});

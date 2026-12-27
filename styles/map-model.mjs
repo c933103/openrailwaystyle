@@ -1,8 +1,9 @@
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261227-gauge-width';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261227-gauge-width';
+import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261227-track-selection';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261227-track-selection';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261227-track-selection';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261227-gauge-width';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261227-gauge-width';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261227-track-selection';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261227-track-selection';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -110,7 +111,8 @@ function stationAlreadyPresent(a, b, namesAgree) {
 // the OSM object named.
 const STATION_FEATURES = ['station', 'halt', 'tram_stop'];
 export function tileStations(features, query, centre, found = [], limit = 8) {
-  const q = String(query).trim().replace(/\s+/g, ' ');
+  const q = stationSearchText(String(query));
+  const allowPlain = LATIN.test(q) && plainLatinName(q) === q;
   if (q.length < 2) return [];
   const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const pattern = LATIN.test(q) ? new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}`, 'iu') : new RegExp(escaped, 'iu');
@@ -122,18 +124,24 @@ export function tileStations(features, query, centre, found = [], limit = 8) {
     // The overview tiles leave out the feature field: stations, as the style draws them.
     const kind = p.feature ?? 'station';
     if (feature.geometry?.type !== 'Point' || !STATION_FEATURES.includes(kind) || (p.state ?? 'present') !== 'present') continue;
-    const names = namesOf(p);
-    if (!names.some(n => pattern.test(n))) continue;
+    const names = namesOf(p), normal = names.map(stationSearchText);
+    const direct = normal.some(n => pattern.test(n));
+    const exact = direct && normal.some(n => samePlaceName(n, q));
+    const fallback = allowPlain && !exact ? normal.map(plainLatinName).filter(n => pattern.test(n)) : [];
+    if (!direct && !fallback.length) continue;
+    // Preserve literal spellings ahead of accent alternatives within each
+    // match class. Only the supplied names participate in identity checks.
+    const rank = exact ? 3 : fallback.some(n => samePlaceName(n, q)) ? 2 : direct ? 1 : 0;
     const object = /^(node|way|relation)-(\d+)/.exec(String(p.id ?? ''));
     const [longitude, latitude] = coordinates, key = object ? object[0] : `${p.name}@${longitude.toFixed(4)},${latitude.toFixed(4)}`;
     if (matches.has(key)) continue;
     const item = {...p, latitude, longitude, railway: kind, ...(object && {osm_type: object[1], osm_id: Number(object[2])})};
     if (found.some(r => stationAlreadyPresent(r, item,
       () => namesOf(r).some(n => names.some(m => samePlaceName(n, m)))))) continue;
-    const exact = names.some(n => samePlaceName(n, q)), dx = ((longitude - cx) % 360 + 540) % 360 - 180, distance = Math.hypot(dx * Math.cos(latitude * Math.PI / 180), latitude - cy);
-    matches.set(key, {item, exact, distance});
+    const dx = ((longitude - cx) % 360 + 540) % 360 - 180, distance = Math.hypot(dx * Math.cos(latitude * Math.PI / 180), latitude - cy);
+    matches.set(key, {item, rank, distance});
   }
-  return [...matches.values()].sort((a, b) => (b.exact - a.exact) || a.distance - b.distance).slice(0, limit).map(({item}) => item);
+  return [...matches.values()].sort((a, b) => (b.rank - a.rank) || a.distance - b.distance).slice(0, limit).map(({item}) => item);
 }
 // What the station name layers draw at this zoom, as querySourceFeatures
 // queries: each source with its layers' filters, the zoom put in (a source
@@ -438,6 +446,14 @@ export function controlCountExpression() {
 export function controlPaint(index = 0) {
   return ['match', controlSystemExpression(index), ...TRAIN_PROTECTION.flatMap(([code, , family, level]) => [code, controlColor(family, level)]), UNKNOWN_COLOR];
 }
+// Atlas preserves the OSM semicolon delimiter. Detailed railway tiles
+// can provide a comma-separated list or individual gauge slots.
+export function trackGauges(p) {
+  if (!p.gauges) return [p.gauge0, p.gauge1, p.gauge2].filter(Boolean);
+  const list = String(p.gauges);
+  return list.split(list.includes(';') ? ';' : ',').map(value => value.trim()).filter(Boolean);
+}
+
 // Track gauge on a continuous scale: gauges a few millimetres apart (1432 and
 // 1435, 1520 and 1524) get nearly the same colour, gauges far apart differ.
 // Anchors sit at common gauges and keep their colour within ±10 mm (the
@@ -606,7 +622,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261227-gauge-width';
+export {ownerColor} from './owner-color.mjs?v=20261227-track-selection';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the

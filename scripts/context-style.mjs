@@ -2,6 +2,17 @@ import {CONTEXT_CATEGORIES, AREA_CATEGORIES} from '../styles/context.mjs';
 import {labelExpression} from '../styles/map-model.mjs';
 const base = (id, type, sourceLayer, minzoom, filter) => ({id,type,source:'openmaptiles','source-layer':sourceLayer,minzoom,filter});
 const values = (key, list) => ['match',['coalesce',['get',key],''],list,true,false];
+// Keep the same precedence as contextCategory for point labels. Coalesce
+// alone treats an empty subclass as a distinct, supplied type.
+const subtype = ['coalesce',['get','subclass'],''];
+const poiType = ['case',['==',subtype,''],['coalesce',['get','class'],''],subtype];
+const knownTypes = CONTEXT_CATEGORIES.flatMap(c=>c.values || []);
+function poiFilter(c) {
+  const specific = c.values && ['match',poiType,c.values,true,false];
+  if (!c.classes) return specific;
+  const fallback = ['all',values('class',c.classes),['match',poiType,knownTypes,false,true]];
+  return specific ? ['any',specific,fallback] : fallback;
+}
 const text = {
   'text-field':labelExpression('local'),'text-font':['Noto Sans Regular'],
   'text-size':['interpolate',['linear'],['zoom'],9,11,15,12.5],
@@ -34,7 +45,7 @@ export function contextLayers() {
     const airport=c.id==='airport';
     const destination=c.group==='destinations';
     const filter=airport ? ['all',['!',values('class',['military','private'])],['any',['>=',['zoom'],12],values('class',['international']),['!=',['coalesce',['get','iata'],''],'']]]
-      : ['any',...(c.values ? [['match',['coalesce',['get','subclass'],['get','class'],''],c.values,true,false]]:[]),...(c.classes ? [values('class',c.classes)]:[])];
+      : poiFilter(c);
     labels.push({...base(`context-${c.group}-${c.id}-label`,'symbol',airport?'aerodrome_label':'poi',airport?8:(c.zoom||12),filter),
       layout:{...text,'icon-image':`context-${c.id}`,'icon-size':c.local?0.62:c.group==='transport'?0.85:destination?0.55:0.7,
         ...(destination?{'text-size':['interpolate',['linear'],['zoom'],12,10,16,11,19,12],'text-padding':8,'text-radial-offset':0.9}: {})},

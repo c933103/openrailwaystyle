@@ -594,7 +594,9 @@ export function buildTiles({routes, ways}, {headways, timetables, now=Date.now()
       return {type: 'Feature', properties, geometry: joined.length === 1 ? {type: 'LineString', coordinates: joined[0]} : {type: 'MultiLineString', coordinates: joined}};
     });
     groups.clear();
-    const index = geojsonvt({type: 'FeatureCollection', features}, {maxZoom, indexMaxZoom: maxZoom, indexMaxPoints: 0, tolerance: 1, extent: 4096, buffer: 64});
+    // Profile changes split features at OSM vertices. Simplifying after
+    // those splits makes the track's bends depend on the timetable.
+    const index = geojsonvt({type: 'FeatureCollection', features}, {maxZoom, indexMaxZoom: maxZoom, indexMaxPoints: 0, tolerance: 0, extent: 4096, buffer: 64});
     for (const {z, x, y} of index.tileCoords) {
       if (z < minZoom) continue;
       const tile = index.getTile(z, x, y);
