@@ -97,6 +97,30 @@ function tileFeatures(bytes){
   return [...Array(layer.length)].map((_, i)=>layer.feature(i));
 }
 
+test('an isolated short line survives at detailed zooms even when its parent tile has no drawable lines', async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'atlas-lifecycle-short-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const line=namedConstruction('short',{type:'LineString',coordinates:[[10.1,10.1],[10.1004,10.1]]});
+  const distant={...line,id:456,properties:{name:'distant',state:'disused',osm_id:456},
+    geometry:{type:'LineString',coordinates:[[-80,35],[-79,35]]}};
+  for (const features of [[line],[distant,line]]) {
+    const count=await writeLifecycleSnapshot(dir,{type:'FeatureCollection',features},{});
+    assert.ok(count>0);
+    const rows=(await readFile(join(dir,'tiles.jsonl'),'utf8')).trim().split('\n').map(row=>JSON.parse(row));
+    const zooms=new Set();
+    for (const [z,,,encoded] of rows) {
+      for (const feature of tileFeatures(Buffer.from(encoded,'base64'))) {
+        if (feature.id!==123) continue;
+        assert.equal(feature.properties.state,'construction');
+        const [a,b]=feature.loadGeometry()[0];
+        assert.ok(b.x>a.x);
+        zooms.add(z);
+      }
+    }
+    assert.deepEqual([...zooms].sort((a,b)=>a-b),[8,9,10]);
+  }
+});
+
 test('regional writer removes collapsed parts and duplicate adjacent quantized vertices', async t=>{
   const dir = await mkdtemp(join(tmpdir(), 'atlas-regional-collapse-'));
   t.after(()=>rm(dir,{recursive:true,force:true}));
