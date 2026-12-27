@@ -911,3 +911,10 @@ time from which the next regional update must resume. Deferred regions keep
 their previous rows and may have missed recent changes. Older manifests with
 deferrals show the build date and deferred count because the start of the
 attempted change query cannot establish what each region received.
+
+The axle-load lookup carries its own update date. The civil energy network,
+railway facilities, power methods and electrification signals have separate
+publication schedules. When a Power manifest has regional source timestamps
+and no explicit oldest source, Help uses the earliest recorded timestamp
+and counts regions missing dates. The civil network can be unpublished even
+when the railway layers are available.
