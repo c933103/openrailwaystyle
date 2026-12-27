@@ -9,6 +9,24 @@ import {ownerColor, trackGauges} from '../styles/map-model.mjs';
 import {railwayThemeProperties, toFeatures, buildTiles, LAYER} from '../scripts/branch-lines.mjs';
 const way=(id,tags={})=>({type:'way',id,version:1,nodes:[id,id+1],tags:{railway:'rail',usage:'main',...tags},geometry:[{lon:id,lat:0},{lon:id+1,lat:0}]});
 const thematic={maxspeed:'60 mph',electrified:'contact_line',voltage:'25000',frequency:'50',gauge:'1435;1000',loading_gauge:'GC','railway:etcs':'2','railway:pzb':'yes',operator:'Example operator',owner:'Infrastructure owner'};
+test('train control levels separate chains and preserve concurrent and conflicting evidence',()=>{
+ const pair=tags=>tags.map((t,i)=>normalizeMainlineWay(way(i+1,t)));
+ for(const [system,levels] of [['etcs',['2','3']],['ctcs',['0','1']],['etcs',['1;2','1;3']]]){
+  const features=pair(levels.map(n=>({['railway:'+system]:n})));
+  assert.equal(mainlineChains(features).features.length,2);
+ }
+ const ambiguous={'railway:etcs':'1;2','railway:ctcs':'0','railway:train_protection':'ETCS;CTCS;PZB',
+  'railway:train_protection:ETCS':'2','railway:train_protection:CTCS':'2'};
+ const mixed=normalizeMainlineWay(way(1,ambiguous));
+ const {features}=mainlineChains([mixed]);
+ const {tiles}=mainlineTiles(features,{allowChains:true});
+ const tile=new VectorTile(new Pbf(gunzipSync(tiles.get('0/0/0')))).layers[MAINLINE_LAYER].feature(0).properties;
+ for(const p of [tile,toFeatures({elements:[way(2,ambiguous)]})[0].properties]){
+  assert.equal(p.etcs_levels,'1;2');
+  assert.equal(p.ctcs_levels,'0;2');
+  assert.deepEqual([p.train_protection0,p.train_protection1,p.train_protection2],['etcs','ctcs','pzb']);
+ }
+});
 test('mainline and branch tiles use the same mapped thematic normalization',()=>{
  const element=way(1,thematic),main=normalizeMainlineWay(element),branch=toFeatures({elements:[element]})[0];
  const expected=railwayThemeProperties(element.tags);
