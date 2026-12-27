@@ -88,6 +88,17 @@ test('branch-line tags become the fields of the detailed railway tiles', () => {
   assert.deepEqual(gap.geometry, {type: 'MultiLineString', coordinates: [[[0, 0], [1, 0]], [[5, 5], [6, 5]]]}, 'a missing node splits the way');
 });
 
+test('retained branch stages lose previously inferred widths before retiling', () => {
+  const [line] = toFeatures({elements: [{type:'way', id:7, tags:{railway:'rail', usage:'branch', gauge:'narrow;broad'},
+    geometry:[{lat:37.4, lon:139.9}, {lat:37.6, lon:140.3}]}]});
+  const retained = {...line, stage:'japan', properties:{...line.properties, gaugeint0:1067, gaugeint1:1668}};
+  const numeric = {...retained, id:8, properties:{...retained.properties, osm_id:8, gauge0:'1067', gauge1:'1668'}};
+  const table = readTable(writeTable(new Map([[7, retained], [8, numeric]])));
+  assert.deepEqual(table.get(7), {...line, stage:'japan'});
+  assert.deepEqual(table.get(8), numeric);
+  assert.deepEqual(readTable(writeTable(table)), table);
+});
+
 test('branch-line table and tiles: z4–6 only, the style\'s fields and the OSM way id', () => {
   const [feature] = toFeatures({elements: [{type: 'way', id: 7, tags: {railway: 'rail', usage: 'branch', name: 'Test', maxspeed: '85'}, geometry: [{lat: 37.4, lon: 139.9}, {lat: 37.6, lon: 140.3}]}]});
   const table = new Map([[7, {...feature, stage: 'japan'}]]);

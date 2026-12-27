@@ -259,7 +259,16 @@ export function toFeatures(json) {
 export const writeTable = table => [...table.values()].sort((a, b) => a.id - b.id).map(f => JSON.stringify(f)).join('\n') + '\n';
 export function readTable(text) {
   const table = new Map();
-  for (const line of text.split('\n')) if (line) { const f = JSON.parse(line); table.set(f.id, f); }
+  for (const line of text.split('\n')) if (line) {
+    const f = JSON.parse(line);
+    // Staged refreshes re-tile untouched regions too. Older tables still
+    // carry the original descriptions alongside these two inferred widths.
+    for (const i of [0, 1]) {
+      const text = f.properties?.[`gauge${i}`];
+      if (text === 'narrow' || text === 'broad') delete f.properties[`gaugeint${i}`];
+    }
+    table.set(f.id, f);
+  }
   return table;
 }
 

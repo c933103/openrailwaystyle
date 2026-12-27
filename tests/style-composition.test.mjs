@@ -57,6 +57,20 @@ test('composition preserves every source contract, including embedded station da
 const providerStationTiers = ['mover','light-rail','metro','halt','small','normal','large'];
 const retiredStationLabels = new Set(providerStationTiers.map(tier => `station-stations-${tier}-names`));
 const stableStationLabels = new Set(providerStationTiers.map(tier => `station-detail-${tier}-names`));
+// Reverse only the new second-gauge predicate, at every original width,
+// offset and filter site. The six prior layer digests remain authoritative.
+const dualGaugeSites = new Map([
+  ['gauge-branch-overview', 4], ['gauge-branch-dual', 5],
+  ['gauge-tracks', 10], ['gauge-dual', 5],
+  ['gauge-metro-overview', 10], ['gauge-metro-dual', 5],
+]);
+function priorGaugeLayer(layer) {
+  const numeric = ['>', ['to-number', ['coalesce', ['get','gaugeint1'], 0], 0], 0];
+  const dual = ['any', numeric, ['!=', ['coalesce', ['get','gauge1'], ''], '']];
+  const parts = JSON.stringify(layer).split(JSON.stringify(dual));
+  assert.equal(parts.length - 1, dualGaugeSites.get(layer.id), `dual-gauge predicates in ${layer.id}`);
+  return JSON.parse(parts.join(JSON.stringify(numeric)));
+}
 test('composition preserves every retained layer definition and its rendering order', () => {
   assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
   assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
@@ -74,6 +88,8 @@ test('composition preserves every retained layer definition and its rendering or
       prior.minzoom = 12;
       delete prior.layout['text-optional'];
       assert.equal(digest(prior), expected.sha256, `unapproved change to stable label ${expected.id}`);
+    } else if (dualGaugeSites.has(expected.id)) {
+      assert.equal(digest(priorGaugeLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
     } else {
       assert.equal(digest(actual), expected.sha256, `layer ${expected.id} differs from the reviewed migration baseline`);
     }
