@@ -642,6 +642,7 @@ jobs:
         run: |
           node scripts/package-startup.mjs "$RUNNER_TEMP/atlas-startup"
           cp "$RUNNER_TEMP/atlas-startup/"{app.mjs,index.html,world.style.json} styles/
+          node scripts/bind-shell-generation.mjs styles
           node --check styles/app.mjs
       # GitHub Pages publishes at most 1 GB: fail before that, with a
       # breakdown by dataset in the step summary.
@@ -840,6 +841,8 @@ jobs:
           compression-level: 0
           retention-days: 7
           if-no-files-found: error
+      - name: Verify final packaged shell generation before Pages upload
+        run: node scripts/bind-shell-generation.mjs --verify styles
       - uses: actions/configure-pages@v5
       # Deploy-only reruns retain earlier artifacts. Give each attempt its own
       # package so Pages selects it unambiguously without deleting evidence.
