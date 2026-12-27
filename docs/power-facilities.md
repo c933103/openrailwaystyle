@@ -364,7 +364,15 @@ The Power view alone requests the optional `energy-network-data` snapshot. Deplo
 
 Overview bundles serve zooms 5–7, context bundles serve zooms 8–11, and detail bundles serve zooms 12–14 and retain feature-specific visibility thresholds, including zoom-13 storage and service detail. Domain colours, circuit patterns and point badges distinguish electricity, fuels, coal, water/steam, battery, hydrogen and servicing. Civil site outlines are dashed; rail-served outlines require the builder's explicit intersection or proximity evidence, which remains visible in the inspector. Traction circuit styling requires an explicit railway/traction usage tag. It does not assert that a nearby grid circuit supplies a railway.
 
-Expanded propulsion data preserves overhead trolley/rigid subtypes and aligned voltage/frequency pairs. Two voltage colours occupy opposite halves of the track; all original voltage strings remain available in the inspector. Additional voltage values remain text evidence. Plain single-voltage overhead tracks stay in the existing provider source.
+Expanded propulsion data preserves overhead trolley and rigid subtypes. From
+zoom 10, a track with two mapped supplies can show a different colour on
+each half. Select the power stroke to read the first two distinct voltages.
+The extract uses one shared frequency or the frequency at the corresponding
+source position when the lists have equal lengths. Zero Hz denotes DC.
+The inspector marks a missing pairing as unknown and lists further voltages
+separately. A raw tag can contain a list or an unrelated term. It does not
+establish a pairing. The overview and ordinary single-voltage track layers
+can have less detail. Mapped supplies alone cannot establish which is in use.
 
 Detailed geometry is encoded through zoom 14, with sub-metre quantization at the equator, and bundled at zoom 12. Schema 2 prevents older coarse-only snapshots from passing the client gate. The 350 KB limit is per compressed bundle, not a measured viewport total. Global snapshot acquisition, viewport measurement, and fixture-browser rendering remain required before declaring the worldwide rollout complete.
 

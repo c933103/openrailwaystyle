@@ -1,8 +1,34 @@
-import {displayName, aerialwayKind, formatSpeed} from './map-model.mjs?v=20261227-context-poi';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261227-context-poi';
-import {contextDescription} from './context.mjs?v=20261227-context-poi';
-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261227-context-poi';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261227-context-poi';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent} from './map-model.mjs?v=20261227-power-details';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261227-power-details';
+import {contextDescription} from './context.mjs?v=20261227-power-details';
+import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261227-power-details';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261227-power-details';
+
+// The extractor aligns the second frequency before deduplicating voltages.
+// Never zip the display list to a raw tag or copy the first frequency.
+export function powerSupplyRows(p) {
+  const numeric = n => Number.isFinite(n) && n >= 0 ? n : undefined;
+  const voltage = numeric(p.voltage), frequency = numeric(p.frequency);
+  const second = numeric(p.voltage_secondary);
+  const rows = [];
+  if (voltage !== undefined && second !== undefined) {
+    const supply = (v, hz) => hz === undefined ? `${v} V, current type unknown`
+      : hz === 0 ? `${v} V DC` : `${v} V AC ${hz} Hz`;
+    rows.push(['First supply', supply(voltage, frequency)],
+      ['Second supply', supply(second, numeric(p.frequency_secondary))]);
+    const extra = String(p.voltages_secondary || '').split(';').filter(v => v && Number(v) !== second);
+    if (extra.length) rows.push(['Further voltages', extra.map(v => `${v} V`).join(', ')]);
+  } else {
+    rows.push(['Current', describeCurrent(voltage, frequency)], ['Voltage', voltage],
+      ['Frequency', frequency === undefined ? undefined : `${frequency} Hz`],
+      ['Secondary voltages', p.voltages_secondary]);
+  }
+  // Raw OSM strings may be unpaired lists, non-electrical terms or
+  // unprefixed evidence on a future method. Keep them separate from units.
+  if (typeof p.voltage === 'string') rows.push(['Voltage tag', p.voltage]);
+  if (typeof p.frequency === 'string') rows.push(['Frequency tag', p.frequency]);
+  return rows.filter(([,value]) => value !== undefined && value !== null && value !== '');
+}
 
 // DOM helpers shared by the feature inspector and train-protection legend.
 export function createInspectorRows(textNode) {

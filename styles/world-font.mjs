@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261227-context-poi';
+import {createFontSlices} from './font-slices.mjs?v=20261227-power-details';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the
