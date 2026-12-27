@@ -9,12 +9,12 @@ import {ownerColor} from '../styles/owner-color.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
-import {parseMaxspeed} from './lifecycle.mjs';
+import {mappedSpeed} from './lifecycle.mjs';
 import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, migrateDownloadStages, partSelection} from './download-stages.mjs';
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 4;
+export const BRANCH_DATA_VERSION = 5;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until
@@ -127,54 +127,12 @@ function electrification(tags) {
   return {electrification_state: 'no'};
 }
 
-// The mapped speed as written, as in OpenRailwayMap's speed_label: the
-// value with its unit (bare numbers are km/h), or "forward / backward" with a
-// dash for a direction not mapped.
-// Only numeric values: words such as "none" or "signals" are not speeds (the
-// panel would add km/h to them).
-export function speedLabel(tags) {
-  // Units spelled as the panel expects them (lower-case "mph").
-  // A list ("80;100") stays a list when every part is a number.
-  // Every unit the speed parser accepts: km/h spellings become bare numbers,
-  // mph and knots keep their unit.
-  const one = part => {
-    const m = /^(\d+(?:\.\d+)?)\s*(mph|knots|km\/h|kmh|kph)?$/i.exec(part.trim());
-    if (!m) return '';
-    const unit = (m[2] || '').toLowerCase();
-    return unit === 'mph' || unit === 'knots' ? `${m[1]} ${unit}` : m[1];
-  };
-  const clean = value => {
-    const parts = String(value ?? '').split(';').map(one);
-    return parts.every(Boolean) ? parts.join(';') : '';
-  };
-  if (clean(tags.maxspeed)) return clean(tags.maxspeed);
-  const forward = clean(tags['maxspeed:forward']), backward = clean(tags['maxspeed:backward']);
-  return forward || backward ? `${forward || '-'} / ${backward || '-'}` : undefined;
-}
-// On a line run mainly one way (railway:preferred_direction), that
-// direction's limit is its speed; otherwise the faster direction's.
+// All three fields describe the same pair of effective directional limits.
+export const speedLabel = tags => mappedSpeed(tags)?.label;
+export const speedUnit = tags => mappedSpeed(tags)?.unit;
 export function speedTags(tags) {
-  const preferred = tags['railway:preferred_direction'];
-  const numeric = value => parseMaxspeed({maxspeed: value}, 'present', true) !== undefined;
-  // A plain limit applies when it is numeric (a word such as "signals" is not).
-  if (numeric(tags.maxspeed) || !['forward', 'backward'].includes(preferred) || !numeric(tags[`maxspeed:${preferred}`])) return tags;
-  return {maxspeed: tags[`maxspeed:${preferred}`]};
-}
-// The unit of the value the speed comes from: a label can mix units
-// ("60 mph / 120"), and the panel must not guess from it.
-export function speedUnit(tags) {
-  // Unrounded, so near-equal limits in different units compare correctly.
-  const kmh = value => parseMaxspeed({maxspeed: value}, 'present', true);
-  const chosen = speedTags(tags);
-  let source = chosen.maxspeed;
-  if (kmh(source) === undefined) {
-    const [forward, backward] = [tags['maxspeed:forward'], tags['maxspeed:backward']];
-    source = (kmh(backward) ?? -1) > (kmh(forward) ?? -1) ? backward : forward;
-  }
-  if (kmh(source) === undefined) return undefined;
-  // In a list ("80 mph;140") the member that gives the speed decides.
-  const member = String(source).split(';').reduce((best, part) => (kmh(part) ?? -1) > (kmh(best) ?? -1) ? part : best);
-  return /mph/i.test(member) ? 'mph' : /knots/i.test(member) ? 'knots' : 'km/h';
+  const limit = mappedSpeed(tags);
+  return limit ? {maxspeed: limit.raw} : {};
 }
 // Douglas–Peucker in degrees (tolerance 0.0005°, about 50 m: finer than a
 // z6 tile's 150 m units), then five decimals.
@@ -203,10 +161,11 @@ const round = ([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]
 // tiles, so the style colours them as it colours those tiles.
 // Shared provider-compatible thematic normalization for branch and mainline tiles.
 export function railwayThemeProperties(tags) {
-  const [g0, g1] = gauges(tags.gauge), protection = trainProtections(tags), maxspeed = parseMaxspeed(speedTags(tags), 'present', true), label = speedLabel(tags);
+  const [g0, g1] = gauges(tags.gauge), protection = trainProtections(tags), speed = mappedSpeed(tags);
   const preferred = tags['railway:preferred_direction'];
   return {
-    ...(maxspeed !== undefined && {maxspeed, speed_unit: speedUnit(tags)}), ...(label && {speed_label: label}),
+    ...(speed && {maxspeed: Math.round(speed.kmh * 1000) / 1000, speed_unit: speed.unit}),
+    ...(speed?.label && {speed_label: speed.label}),
     ...(['forward', 'backward', 'both'].includes(preferred) && {preferred_direction: preferred}),
     ...electrification(tags),
     ...(g0 && {gauge0: g0.text, ...(g0.mm && {gaugeint0: g0.mm})}),
