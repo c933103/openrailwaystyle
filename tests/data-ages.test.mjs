@@ -113,3 +113,23 @@ test('undated stages leave build time identifiable and extract source times take
   assert.match(row.label, /build date.*2 stages without a completion date/);
   assert.equal(datasetDate({generated, oldestSource, stages: [{completed: generated}]}).field, 'oldestSource');
 });
+
+test('deferred crossing updates retain older observations and the exact regional watermark when available', async () => {
+  const generated = '2026-11-22T17:05:43Z', changesSince = '2026-11-01T22:16:09Z';
+  const crossing = async extra => (await dataAges('styles', {read: files({
+    'level-crossings/manifest.json': JSON.stringify({generated, changesSince, ...extra}),
+  })})).datasets.find(d => d.id === 'level-crossings');
+  const deferredRegions = ['-45,-90,0,-45', '0,-180,45,-135'];
+  const legacy = await crossing({deferredRegions});
+  assert.match(legacy.label, /build date, 2 regional updates deferred/);
+  assert.equal(legacy.field, 'generated');
+  const current = await crossing({deferredRegions: deferredRegions.slice(0, 1), checkedThrough: '2026-11-05T20:15:00Z'});
+  assert.equal(current.date, '2026-11-05T20:15:00.000Z');
+  assert.match(current.label, /oldest update watermark, 1 regional update deferred/);
+  const full = await crossing({deferredRegions: []});
+  assert.equal(full.label, 'Level crossings');
+  assert.equal(full.field, 'generated');
+  const extract = await crossing({oldestSource: changesSince});
+  assert.equal(extract.field, 'oldestSource');
+  assert.equal(extract.label, 'Level crossings');
+});
