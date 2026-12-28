@@ -13,7 +13,7 @@ import {dirname, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
-import {KINDS, SEP, TAG_KEYS, crossingFiles, inBox} from './crossing-data.mjs';
+import {KINDS, SEP, TAG_KEYS, crossingFiles, inBox, unflaggedMode} from './crossing-data.mjs';
 
 // What regionQuery selects: the crossing nodes (.c), and the ways with a
 // railway tag through them (way(bn.c)[railway], .w).
@@ -51,30 +51,37 @@ export function crossingTags(tags = {}) {
   return kept;
 }
 
-// The crossing table (id → [lat, lon, kind, minor, tags]) of the extract.
-// A crossing is minor when railway ways pass through it and every one is a
-// minor track (node.c(w.mw) less node.c(w.jw)); one with no railway way is
-// major, as in the query. The world regions' boxes end below 90° N and
+// The crossing table (id → [lat, lon, kind, minor, tags, link]) of the extract.
+// Keep the zoom test (all shared railway ways are minor) separate from
+// the track evidence. An unlinked point keeps its normal visibility.
+// The world regions' boxes end below 90° N and
 // 180° E (replaceRegion keeps what inBox accepts), so neither does this.
 export async function crossingTable(pbf, {read = readElements} = {}) {
-  const crossings = new Map(), onMinor = new Set(), onMajor = new Set();
+  const crossings = new Map();
   let ways = 0, outside = 0;
   const counts = await read(pbf, {geometry: false,
     keep: element => isCrossing(element) || isRailwayWay(element),
     onElement: element => {
       if (element.type === 'node') {
         if (ways) throw new Error(`Node ${element.id} after a way: the extract is not sorted`);
-        crossings.set(element.id, element);
+        crossings.set(element.id, {element, minorOnly: true, track: false, other: false});
         return;
       }
       ways++;
-      const minor = isMinorTrack(element.tags);
-      for (const id of element.nodes) if (crossings.has(id)) (minor ? onMinor : onMajor).add(id);
+      const minor = isMinorTrack(element.tags), track = unflaggedMode(element.tags);
+      for (const id of element.nodes) {
+        const crossing = crossings.get(id);
+        if (!crossing) continue;
+        if (!minor) crossing.minorOnly = false;
+        if (track) crossing.track = true;
+        else crossing.other = true;
+      }
     }});
   const table = new Map();
-  for (const [id, {lat, lon, tags}] of crossings) {
+  for (const [id, {element: {lat, lon, tags}, minorOnly, track, other}] of crossings) {
     if (!inBox([-90, -180, 90, 180], lat, lon)) { outside++; continue; }
-    table.set(id, [lat, lon, KINDS[tags.railway], onMinor.has(id) && !onMajor.has(id), crossingTags(tags)]);
+    const link = track ? (other ? 'mixed' : 'track') : (other ? 'other' : 'unlinked');
+    table.set(id, [lat, lon, KINDS[tags.railway], (track || other) && minorOnly, crossingTags(tags), link]);
   }
   return {table, counts: {read: counts.kept, railwayWays: ways, crossings: crossings.size, outsideWorldBoxes: outside}};
 }
@@ -93,7 +100,7 @@ export async function buildExtractCrossings(pbf, report, out, {read = readElemen
   // The fields of the Overpass snapshot's manifest the site reads (tags) and
   // shows, with the assembly's dates as the data's.
   const manifest = {generated: now().toISOString(), complete, tags: true, crossings: table.size, road: kinds.road, pedestrian: kinds.foot, onMinorTracksOnly: kinds.minor,
-    tiles, tileBytes, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp, source: 'OpenStreetMap via the Geofabrik extracts',
+    trackLinks: kinds.trackLinks, tiles, tileBytes, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp, source: 'OpenStreetMap via the Geofabrik extracts',
     query: 'node[railway=level_crossing] and node[railway=crossing]; minor: only on tram, light rail, funicular, miniature, service or street-running tracks', license: 'ODbL-1.0',
     description: 'OpenStreetMap railway level crossings (road: railway=level_crossing; pedestrian: railway=crossing). Coverage follows OSM mapping.',
     extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, ...counts}};

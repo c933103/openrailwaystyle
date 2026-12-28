@@ -107,6 +107,51 @@ test('tiles cover zooms 10 to 12 in one named layer with the feature properties'
   assert.equal(layer.feature(0).type, 3);
 });
 
+// Sub-grid offsets within a known z12 tile, in unscaled 4096 units.
+function positions(points, offset = 200) {
+  return points.map(([x,y]) => {
+    const n = 2**12 * 4096;
+    return [360*(offset+x)/n, -180/Math.PI*Math.atan(Math.sinh(2*Math.PI*(offset+y)/n))];
+  });
+}
+const tiny = (id,points,offset) => way(id,positions(points,offset),{historic:'archaeological_site',name:'Site '+id});
+const decode = (tiles,key='12/2048/2048') => new VectorTile(new Pbf(tiles.get(key))).layers[HERITAGE_LAYER];
+const xy = (layer,i) => layer.feature(i).loadGeometry().map(r => r.map(({x,y}) => [x,y]));
+test('restore a rounded-away site without moving a neighbouring site or altering the lower zooms', () => {
+  const site = tiny(1,square(.1,.1,.3));
+  const neighbour = tiny(2,square(.45,.45,.1),220); // valid at 4096, empty at 8192
+  const district = tiny(3,square(50,50,15));
+  const before = heritageTiles(heritageFeatures({elements:[neighbour,district]}));
+  const precision = {};
+  const after = heritageTiles(heritageFeatures({elements:[site,neighbour,district]}),precision);
+  assert.deepEqual(precision,{zoom:12,extent:8192,recoveredAreas:1,unresolvedAreas:0});
+  for (const [key,data] of before) if (!key.startsWith('12/')) assert.deepEqual(after.get(key),data);
+  const a = decode(before), b = decode(after);
+  assert.equal(a.extent,4096);
+  assert.equal(b.extent,8192);
+  assert.equal(b.length,3);
+  for (let i=0; i<a.length; i++) {
+    assert.deepEqual(b.feature(i).properties,a.feature(i).properties);
+    assert.deepEqual(xy(b,i),xy(a,i).map(r => r.map(([x,y]) => [2*x,2*y])));
+  }
+  assert.equal(b.feature(2).properties.id,'w1');
+  assert.deepEqual(xy(b,2),[[[400,400],[401,400],[401,401],[400,401],[400,400]]]);
+});
+
+test('the fine grid rejects collapsed or pinched rings and preserves eligible island parts', () => {
+  const pinched = [[0,0],[.4,0],[.4,.4],[.04,.04],[0,-.4],[0,0]];
+  const unavailable = tiny(4,square(.1,.1,.03));
+  const islands = {type:'Feature',properties:{id:'r7',kind:'battlefield'},
+    geometry:{type:'MultiPolygon',coordinates:[[positions(square(.1,.1,.3),240)],[positions(pinched,270)]]}};
+  const precision = {};
+  const layer = decode(heritageTiles([...heritageFeatures({elements:[unavailable,tiny(5,pinched)]}),islands],precision));
+  assert.deepEqual(precision,{zoom:12,extent:8192,recoveredAreas:1,unresolvedAreas:2});
+  assert.equal(layer.length,1);
+  assert.equal(layer.feature(0).properties.id,'r7');
+  assert.equal(xy(layer,0).length,1);
+  assert.equal(xy(layer,0)[0].length,5);
+});
+
 test('the map reads the snapshot through its own tile protocol, localized and drawn with the basemap', async () => {
   const style = JSON.parse(await readFile(new URL('../styles/world.style.json', import.meta.url), 'utf8'));
   assert.deepEqual(style.sources.heritageAreas.tiles, ['heritagetiles://{z}/{x}/{y}']);
@@ -173,4 +218,64 @@ test('a failing Overpass server is retried, then the run fails; only a query too
   assert.equal(heritageFailure("ENOSPC: no space left on device, open '.snapshot-cache/heritage-v2-0_0_45_45.json'", 0, 0), 'fail', 'a local error is not retried or split');
   assert.equal(heritageFailure('Cannot read properties of undefined', 3, 0), 'fail');
   assert.ok(HERITAGE_RETRY_DELAYS.reduce((a, b) => a + b) >= 180000, 'a busy server gets minutes, not seconds, before the region is split');
+});
+
+const site = (outers, holes) => ({
+  type: 'relation', id: 21, tags: {historic: 'archaeological_site'},
+  members: [...outers.map(coords => ({...way(1, coords), role: 'outer'})), ...holes.map(coords => ({...way(2, coords), role: 'inner'}))],
+});
+
+test('a point contact can start an inner ring in either direction', () => {
+  const shell = square(0, 0, 6), hole = [[6, 3], [4, 4], [4, 2], [6, 3]];
+  for (const ring of [hole, hole.toReversed(), [hole[1], hole[2], hole[0], hole[1]]]) {
+    assert.deepEqual(heritageGeometry(site([shell], [ring])).coordinates, [shell, ring]);
+  }
+});
+
+test('an island owns its inner ring regardless of winding, member order or larger enclosing shells', () => {
+  const land = square(0, 0, 12), lake = square(2, 2, 8), island = square(4, 4, 4), pond = square(5, 5, 1);
+  for (const order of [[land, island], [island, land]]) {
+    const geometry = heritageGeometry(site(order, [pond, lake.toReversed()]));
+    assert.equal(geometry.type, 'MultiPolygon');
+    assert.deepEqual(geometry.coordinates, order.map(outer => [outer, outer === land ? lake.toReversed() : pond]));
+  }
+});
+
+test('a concave shell cannot claim a ring that crosses outside between interior vertices', () => {
+  const concave = [[0,0],[6,0],[6,6],[4,6],[4,2],[2,2],[2,6],[0,6],[0,0]];
+  const across = [[1,3],[5,3],[5,5],[1,5],[1,3]];
+  const [f] = heritageFeatures({elements: [site([concave], [across, square(6, 1, 2), square(.5, .5, .25)])]});
+  assert.equal(f.unassignedInnerRings, 2);
+  assert.deepEqual(f.geometry.coordinates, [concave, square(.5, .5, .25)]);
+  assert.equal(f.properties.unassignedInnerRings, undefined);
+});
+
+test('a shared boundary becomes an indentation instead of an interior overlapping the edge', () => {
+  const shell = square(0, 0, 5), notch = square(3, 1, 2);
+  const f = heritageGeometry(site([shell], [notch]));
+  assert.equal(f.type, 'Polygon');
+  assert.deepEqual(f.coordinates, [[[0,0],[5,0],[5,1],[3,1],[3,3],[5,3],[5,5],[0,5],[0,0]]]);
+});
+
+test('a hole and its shell may start on opposite sides of the antimeridian', () => {
+  const shell = [[179,0],[-179,0],[-179,2],[179,2],[179,0]];
+  const hole = [[-179.5,.5],[179.5,.5],[179.5,1.5],[-179.5,1.5],[-179.5,.5]];
+  const f = heritageGeometry(site([shell], [hole]));
+  assert.deepEqual(f.coordinates[1], [[180.5,.5],[179.5,.5],[179.5,1.5],[180.5,1.5],[180.5,.5]]);
+});
+
+test('the publication counts unassigned closed holes on selected areas and leaves feature labels alone', async () => {
+  const {writeHeritageSnapshot} = await import('../scripts/heritage-files.mjs');
+  const features = heritageFeatures({elements: [
+    site([square(12, 43, .01)], [square(13, 43, .01), square(14, 43, .01)]),
+    site([], [square(12, 44, .01)]),
+  ]});
+  assert.equal(features.length, 1);
+  const files = new Map();
+  const result = await writeHeritageSnapshot('out', features, {head: {}, tail: {}}, {
+    mkdir: async () => {}, rm: async () => {}, writeFile: async (path, data) => files.set(path, data),
+  });
+  assert.equal(result.areas, 1);
+  assert.equal(JSON.parse(files.get('out/manifest.json')).unassignedInnerRings, 2);
+  assert.deepEqual(features[0].properties, {id:'r21', kind:'archaeological_site'});
 });

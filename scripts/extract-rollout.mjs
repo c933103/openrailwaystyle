@@ -18,6 +18,7 @@ export function extractReadiness(index, {filter=currentFilter, runId=null}={}) {
 const ASSEMBLIES=new Map([
  ['scripts/extract-refresh-requests/330-assembly.json',[330,'index-20261128T173522Z-46156258959.json','46156258959']],
  ['scripts/extract-refresh-requests/134-assembly.json',[134,'index-20261223T121403Z-51311169920.json','51311169920']],
+ ['scripts/extract-refresh-requests/126-assembly.json',[126,'index-20261223T121403Z-51311169920.json','51311169920']],
 ]);
 export function reviewedAssembly(path, request, index, filter=currentFilter) {
  const pin=ASSEMBLIES.get(path);

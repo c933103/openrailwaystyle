@@ -14,7 +14,8 @@ export const HERITAGE_SELECTION = 'Areas tagged historic=archaeological_site, hi
 // Overpass build's own, which its tests replace).
 const FILES = {mkdir, rm, writeFile};
 export async function writeHeritageSnapshot(output, features, {head, tail}, {mkdir, rm, writeFile} = FILES) {
-  const tiles = heritageTiles(features);
+  const precision = {};
+  const tiles = heritageTiles(features, precision);
   const bundles = heritageBundles(tiles);
   await rm(output, {recursive:true, force:true});
   // Made here too: a partial world with no areas has no bundle to make it.
@@ -27,10 +28,12 @@ export async function writeHeritageSnapshot(output, features, {head, tail}, {mkd
   }
   const counts = {};
   for (const feature of features) counts[feature.properties.kind] = (counts[feature.properties.kind] || 0) + 1;
+  const unassignedInnerRings = features.reduce((sum, f) => sum + (f.unassignedInnerRings || 0), 0);
   await writeFile(`${output}/index.json`, JSON.stringify({format:BUNDLE_FORMAT, zoom:HERITAGE_BUNDLE_ZOOM, minzoom:HERITAGE_MIN_ZOOM, maxzoom:HERITAGE_MAX_ZOOM,
     bundles:[...bundles.keys()].map(path => path.slice(path.indexOf('/') + 1))}));
   const manifest = {...head, format:BUNDLE_FORMAT, minzoom:HERITAGE_MIN_ZOOM, maxzoom:HERITAGE_MAX_ZOOM, bundleZoom:HERITAGE_BUNDLE_ZOOM,
-    areas:features.length, counts, tiles:tiles.size, bundles:bundles.size, bytes, ...tail};
+    areas:features.length, counts, ...(unassignedInnerRings ? {unassignedInnerRings} : {}),
+    ...(precision.zoom ? {precision} : {}), tiles:tiles.size, bundles:bundles.size, bytes, ...tail};
   await writeFile(`${output}/manifest.json`, JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }
