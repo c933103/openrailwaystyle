@@ -5,7 +5,7 @@ import {mkdir, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {TRACKS, STATES} from './lifecycle.mjs';
-import {SPEED_PARTS, isSpeedKey, readSpeedPart} from '../styles/speed-tags.mjs';
+import {SPEED_PARTS, SPEED_BYTES, isSpeedKey, readSpeedPart} from '../styles/speed-tags.mjs';
 
 const kinds = new Set([...TRACKS, 'preserved']);
 const context = ['highway', 'railway:preferred_direction'];
@@ -38,7 +38,10 @@ export function speedRecords() {
       const data = {schema: 1, index, complete, oldest, newest, parts: SPEED_PARTS, part, count, dictionary, ways};
       const json = JSON.stringify(data);
       readSpeedPart(data, part);
-      await writeFile(join(dir, part + '.json.gz'), gzipSync(json));
+      const compressed = gzipSync(json);
+      if (Buffer.byteLength(json) > SPEED_BYTES || compressed.length > SPEED_BYTES)
+        throw new Error('Speed partition exceeds the inspector size limit');
+      await writeFile(join(dir, part + '.json.gz'), compressed);
     }
   }
   return {add, totals, write};

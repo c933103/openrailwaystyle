@@ -1,7 +1,9 @@
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-speed-conditions';
+
 // An optional record of the original way, separate from the value used
 // for colour. A covered way without a tag still has an ID and a version.
 // Partition by ID so a selection needs one small file, never a world index.
-export const SPEED_PARTS = 64;
+export const SPEED_PARTS = 64, SPEED_BYTES = 4 * 1024 * 1024;
 export const isSpeedKey = key => /(^|:)maxspeed(:|$)/.test(key);
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const utc = date => typeof date === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(date) && Number.isFinite(Date.parse(date));
@@ -84,28 +86,24 @@ export function speedRows({way, complete, oldest, newest, version, tags}, tileVe
   return rows;
 }
 
-// Keep one partition, including concurrent requests while it is loading.
-// Failed reads are retryable. A delayed response cannot evict a later one.
-export function speedLookup(decode, request = fetch) {
-  let last;
-  async function read(part) {
-    const response = await request('data/speed-tags/' + part + '.json.gz', {
-      cache: 'no-cache', signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) throw new Error('Way speeds unavailable');
-    const bytes = await decode(await response.arrayBuffer());
-    return readSpeedPart(JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes)), part);
-  }
+// Cache one completed partition, share pending reads and retry failures.
+// Bound the wire and decoded bodies. Some servers decode gzip on the way.
+export function speedLookup(request = fetch, timeout = 15000) {
+  const read = createAssetCache(1);
   return async (way, tileVersion) => {
     if (!positive(way)) throw new Error('Invalid OSM way');
     const part = way % SPEED_PARTS;
-    if (last?.part !== part) last = {part, promise: read(part)};
-    const current = last;
-    try {
-      return speedRows((await current.promise)(way), tileVersion);
-    } catch (error) {
-      if (last === current) last = undefined;
-      throw error;
-    }
+    const get = await read(part, () => withAssetDeadline(timeout, async signal => {
+      const response = await request('data/speed-tags/' + part + '.json.gz', {cache: 'no-cache', redirect: 'error', signal});
+      if (response.status !== 200) {
+        response.body?.cancel().catch(() => {});
+        throw new Error('Way speeds unavailable');
+      }
+      const raw = await readAssetBytes(response.body, SPEED_BYTES);
+      const bytes = raw[0] === 0x1f && raw[1] === 0x8b
+        ? await readAssetBytes(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip')), SPEED_BYTES) : raw;
+      return readSpeedPart(JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes)), part);
+    }));
+    return speedRows(get(way), tileVersion);
   };
 }

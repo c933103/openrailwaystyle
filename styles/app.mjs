@@ -1070,7 +1070,7 @@ function inspectHits(hits, lngLat) {
   }
   showDetails(hits[0]);
 }
-const inspectSpeeds = speedLookup(decodeLifecycleTile, (url, options) => fetch(url, options));
+const inspectSpeeds = speedLookup((url, options) => fetch(url, options));
 async function addSpeedEvidence(dl, feature) {
   if (settings.mode !== 'speed') return;
   const id = speedWay(feature);

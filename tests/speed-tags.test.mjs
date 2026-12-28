@@ -3,11 +3,10 @@ import assert from 'node:assert/strict';
 import {mkdtemp, readFile, readdir, rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {gunzipSync} from 'node:zlib';
+import {gunzipSync, gzipSync} from 'node:zlib';
 import {speedRecords} from '../scripts/speed-tags.mjs';
 import {parseLine} from '../scripts/extract-elements.mjs';
-import {speedWay, speedLookup, speedRows, readSpeedPart} from '../styles/speed-tags.mjs';
-import {decodeLifecycleTile} from '../styles/map-model.mjs';
+import {SPEED_BYTES, speedWay, speedLookup, speedRows, readSpeedPart} from '../styles/speed-tags.mjs';
 
 const oldest = '2026-11-26T21:21:01Z', newest = '2026-12-23T12:12:49Z';
 const index = '20261223T121403Z-51311169920';
@@ -102,7 +101,7 @@ test('select a single unambiguous track, without guessing from proximity, chain 
 
 test('request one part on demand, share pending reads, retry failures and accept HTTP-decoded data', async t => {
   let calls = 0;
-  const get = speedLookup(decodeLifecycleTile, async (url, options) => {
+  const get = speedLookup(async (url, options) => {
     calls++;
     assert.equal(url, 'data/speed-tags/0.json.gz');
     assert.equal(options.cache, 'no-cache');
@@ -122,6 +121,21 @@ test('request one part on demand, share pending reads, retry failures and accept
   const root = await dir(t), s = speedRecords();
   s.add(1, 5, {railway:'light_rail', 'maxspeed:backward':'40 knots'});
   await s.write(root, manifest);
-  const gzip = speedLookup(decodeLifecycleTile, async url => new Response(await readFile(join(root, url.split('/').pop()))));
+  const gzip = speedLookup(async url => new Response(await readFile(join(root, url.split('/').pop()))));
   assert.match(JSON.stringify(await gzip(1)), /maxspeed:backward=40 knots/);
+});
+
+test('reject partial and oversized bodies, including decoded gzip, and bound a stalled request', async () => {
+  const huge = Buffer.alloc(SPEED_BYTES+1, 32);
+  for (const response of [new Response(huge), new Response(gzipSync(huge))]) {
+    await assert.rejects(speedLookup(async () => response)(64), /large|limit|exceed/i);
+  }
+  await assert.rejects(speedLookup(async () => Response.json(fixture,{status:206}))(64), /unavailable/);
+  let aborted;
+  const get = speedLookup((url, {signal}) => {
+    aborted = signal;
+    return new Promise(() => {});
+  }, 15);
+  await assert.rejects(get(64), {name:'TimeoutError'});
+  assert.ok(aborted.aborted);
 });
