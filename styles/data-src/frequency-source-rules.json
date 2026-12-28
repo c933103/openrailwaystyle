@@ -2,6 +2,12 @@
   "schema": 1,
   "catalogue_url": "https://raw.githubusercontent.com/public-transport/transitous/main/website/data/license.json",
   "sources": {
+    "au-sa_Adelaide-Metro.gtfs.zip": {
+      "expected_source": "https://gtfs.adelaidemetro.com.au/v1/static/latest/google_transit.zip",
+      "spdx_license_identifier": "CC-BY-4.0",
+      "license_url": "https://www.adelaidemetro.com.au/developer-info",
+      "attribution_text": "Adelaide Metro – Department for Infrastructure and Transport, South Australia. Derived scheduled frequencies."
+    },
     "us-ma_MBTA.gtfs.zip": {
       "expected_source": "https://cdn.mbta.com/MBTA_GTFS.zip",
       "spdx_license_identifier": "LicenseRef-MassDOT-Developers",

@@ -32,6 +32,7 @@ export const OSM_UPDATES = Object.freeze([
   {id:'lifecycle', workflow:'snapshot.yml', due:{weekly:[1,5], hour:3},
     paths:[...PROVIDER_DATES, 'scripts/build-snapshot.mjs', 'styles/pbf-utf8.mjs', 'scripts/lifecycle.mjs', 'scripts/snapshot-delta.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs',
       'scripts/refresh-snapshot-cache.mjs', 'scripts/build-loading-gauge-list.mjs', 'styles/loading-gauge-list.mjs',
+      'scripts/loading-gauge-evidence.mjs', 'scripts/axle-load-lookup.mjs',
       'scripts/build-polar.mjs', 'scripts/polar-fetch.mjs', 'scripts/polar-depth.mjs', 'styles/bathymetry.mjs', 'scripts/polar-contours.mjs',
       'scripts/polar-features.mjs', 'scripts/polar-osm.mjs', 'styles/polar.mjs', 'scripts/pack-snapshot.py']},
   {id:'crossings', workflow:'crossings.yml', due:{weekly:[0], hour:3},
@@ -56,7 +57,7 @@ export const OSM_UPDATES = Object.freeze([
     paths:[...STAGED_FALLBACK, ...STAGES, ...RAILWAY_WAYS, 'scripts/railway-ways-branch.mjs', 'scripts/build-branch-lines.mjs', 'scripts/branch-lines.mjs', 'scripts/lifecycle.mjs', 'styles/owner-color.mjs', 'styles/control-evidence.mjs', 'styles/pbf-utf8.mjs']},
   {id:'service-routes', workflow:'service-routes.yml', due:{every:true},
     paths:[...STAGED_FALLBACK, ...STAGES, 'scripts/maintain-data-workflows.mjs', 'scripts/timetable-frequency.mjs', 'scripts/timetable-frequency-version.mjs',
-      'scripts/timetable-operator-bindings.mjs', 'scripts/timetable-operator-bindings.json', 'scripts/service-acquisition-trigger.mjs',
+      'scripts/timetable-operator-bindings.mjs', 'scripts/timetable-operator-bindings.json', 'scripts/timetable-feed-bindings.mjs', 'scripts/timetable-feed-bindings.json', 'scripts/service-acquisition-trigger.mjs',
       '.github/workflows/service-frequency.yml', 'scripts/build-service-routes.mjs', 'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json',
       'scripts/service-geometry.mjs', 'scripts/service-geometry-health.mjs', 'scripts/branch-lines.mjs', 'styles/pbf-utf8.mjs', ...RAILWAY_WAYS]},
   // Energy supplies, means of power delivery and signals. Its builders keep

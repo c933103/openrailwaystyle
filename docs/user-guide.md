@@ -20,6 +20,14 @@ Some stations have names only in specific languages. When a search result
 has no primary or preferred name, Atlas shows the full recorded spelling
 that matched your search. A station code stays in the details.
 
+Atlas searches current alternative, official, short, local, regional,
+national and international station names when these are recorded in the
+station data. A match can lead to a station with a different display name.
+Former names are excluded from this Atlas index. Railway facility and
+place providers have their own search rules. For common terms, try the
+full name in the local language, including accents. A warning identifies
+crowded searches that may omit matches.
+
 Nearby timetable stops and duplicate station-search results use the short longitude
 distance across the ±180° meridian. Stops on opposite sides of that meridian
 can therefore belong to the same nearby station. The existing distance limits,
@@ -194,7 +202,7 @@ progress; accepting leaves the chosen drawing tool ready for a new drawing.
 
 ## Understand the limits
 
-In Max speed, select a track to see the mapped infrastructure limit and its source label. In the Atlas overview, an override applies only to its own direction. A general limit of 70 mph with a backward limit of 50 mph reads **70 mph / 50 mph** in the direction of the OSM way. The colour follows the preferred direction when that limit is available, otherwise the highest available limit. Detailed tiles use the provider’s values. These limits cannot predict train running speeds. Atlas does not apply conditional restrictions.
+In Max speed, select a track to see the mapped infrastructure limit and its source label. In the Atlas overview, an override applies only to its own direction. A general limit of 70 mph with a backward limit of 50 mph reads **70 mph / 50 mph** in the direction of the OSM way. The colour follows the preferred direction when that limit is available, otherwise the highest available limit. Detailed tiles use the provider’s values. Imperial track labels retain both sides of a pair and round each converted limit separately. The inspector also shows the source label with units for mixed values. These limits cannot predict train running speeds. Atlas does not apply conditional restrictions.
 
 Nearby facilities are straight-line context, not verified walking connections. Planning areas are mapped context, not legal boundary determinations or permission to build. Worldwide coverage does not guarantee that every feature is mapped.
 
@@ -206,7 +214,7 @@ For sources and credits, use the map’s **?** help page or the [data and attrib
 
 Metric/imperial units are directly below Language. They apply to speed, dimensions, axle loads and platform lengths. Separately mapped boarding edges show their complete length. Platforms mapped as areas show approximate longitudinal extent with **≈**; platforms mapped as lines show complete path length. These describe complete mapped geometry and are not a guarantee of usable train length.
 
-Infrastructure and Train control show mapped railway signals from zoom 13, with references from zoom 16. Infrastructure also shows train or subway station entrances from zoom 16. Platform numbers and boarding-edge references appear from zoom 17, with platform and complete edge lengths added from zoom 19. Click these objects for their mapped details and OpenStreetMap link. The **Value labels** setting hides their text; the platform shapes, edges and point markers remain visible. Signal markers show mapped locations, not current aspects.
+Infrastructure and Train control show mapped railway signals from zoom 13, with references from zoom 16. Infrastructure also shows train or subway station access points from zoom 16. Select a teal marker to see the linked OpenStreetMap node. When available, a separate Atlas snapshot identifies recorded exits, emergency access, restrictions, wheelchair tags and level information. An absent label or missing access information leaves the marker visible. Check local signs for permitted directions and step-free routes. Platform numbers and boarding-edge references appear from zoom 17, with platform and complete edge lengths added from zoom 19. Click these objects for their mapped details and OpenStreetMap link. The **Value labels** setting hides their text; the platform shapes, edges and point markers remain visible. Signal markers show mapped locations, not current aspects.
 
 The **Carto** background shows OpenStreetMap Standard beneath the railways. Railway colours, station labels and the legend follow your settings. Carto provides its own place labels; the terrain and contour toggle still applies. Carto tiles are for online viewing and are not saved for offline use.
 

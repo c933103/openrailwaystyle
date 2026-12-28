@@ -26,10 +26,10 @@ function canonical(value) {
 }
 
 // New independently tested overlays retain every historical source/layer byte
-// and their relative order; their own schema and paint are in power-methods.test
-// electricity-signals.test and energy-network-client.test.
-const addedSources=new Set(['energyNetworkOverview','energyNetworkContext','energyNetworkDetail','railReference','electricMethods','electricSignals','electricCatenary','conveying','aerialways','terrain3d']);
-const addedLayers=new Set(['infrastructure-basemap-reference',...['overview','context','detail'].flatMap(tier=>['','-former'].flatMap(state=>['areas','civil-outlines','rail-outlines',...['grid','cable','traction','fuel','hydrogen','water','coal','other'].map(id=>id+'-lines'),'points','badges'].map(shape=>`energy-${tier}${state}-${shape}`))),'aerialway-names','conveying-lines','conveying-arrows','conveying-arrows-back','infrastructure-rack',...['cableway','lift'].flatMap(id=>[`aerialway-${id}-cable`,`aerialway-${id}-ticks`]),'electrification-conductor-rails','electrification-charging-points','electrification-charging-names','electrification-former-conductor-rails','electrification-former-charging-points','electrification-former-charging-names',...['supply-areas','supply-outlines','charging-areas','charging-outlines'].flatMap(id=>[`electrification-${id}`,`electrification-former-${id}`]),'electrification-catenary-masts','electrification-catenary-portals','electrification-catenary-references','electrification-signal-points','electrification-former-signal-points',...['dual-voltage-primary','dual-voltage-secondary','trolley-contact','rigid-contact','steam-propulsion','maglev-propulsion','battery-propulsion','hydrogen-propulsion','fourth-rails','ground-supply','inductive-supply','linear-motors','rack-traction','cable-traction','provider-rack','provider-cable'].flatMap(id=>[`electrification-${id}`,`electrification-former-${id}`])]);
+// and their relative order. Their schema and paint are in power-methods.test,
+// electricity-signals.test, energy-network-client.test and heritage.test.
+const addedSources=new Set(['heritageDetail','energyNetworkOverview','energyNetworkContext','energyNetworkDetail','railReference','electricMethods','electricSignals','electricCatenary','conveying','aerialways','terrain3d']);
+const addedLayers=new Set([...['area','edge','area-label'].map(part=>'context-constraints-heritage-detail-'+part),'infrastructure-basemap-reference',...['overview','context','detail'].flatMap(tier=>['','-former'].flatMap(state=>['areas','civil-outlines','rail-outlines',...['grid','cable','traction','fuel','hydrogen','water','coal','other'].map(id=>id+'-lines'),'points','badges'].map(shape=>`energy-${tier}${state}-${shape}`))),'aerialway-names','conveying-lines','conveying-arrows','conveying-arrows-back','infrastructure-rack',...['cableway','lift'].flatMap(id=>[`aerialway-${id}-cable`,`aerialway-${id}-ticks`]),'electrification-conductor-rails','electrification-charging-points','electrification-charging-names','electrification-former-conductor-rails','electrification-former-charging-points','electrification-former-charging-names',...['supply-areas','supply-outlines','charging-areas','charging-outlines'].flatMap(id=>[`electrification-${id}`,`electrification-former-${id}`]),'electrification-catenary-masts','electrification-catenary-portals','electrification-catenary-references','electrification-signal-points','electrification-former-signal-points',...['dual-voltage-primary','dual-voltage-secondary','trolley-contact','rigid-contact','steam-propulsion','maglev-propulsion','battery-propulsion','hydrogen-propulsion','fourth-rails','ground-supply','inductive-supply','linear-motors','rack-traction','cable-traction','provider-rack','provider-cable'].flatMap(id=>[`electrification-${id}`,`electrification-former-${id}`])]);
 const digest = value => createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 
 function rootContract(value) {
@@ -130,10 +130,28 @@ test('composition preserves every retained layer definition and its rendering or
         ['concat',count,['case',['==',['get','partial'],true],'?','']]);
       prior.layout['text-field'] = count;
       assert.equal(digest(prior), expected.sha256, `unapproved change to ${expected.id}`);
+    } else if (expected.id === 'infrastructure-street-running') {
+      const prior = structuredClone(actual);
+      const inactive = ['proposed','construction','disused','abandoned','razed','demolished','removed'];
+      assert.deepEqual(prior.filter, ['all',
+        ['!', ['in', ['get','railway'], ['literal', inactive]]],
+        ['any', ['!', ['in', ['get','railway'], ['literal', ['rail','tram','light_rail','narrow_gauge']]]],
+          ['all', ...inactive.map(state => ['!=', ['get',state], 'yes'])]]]);
+      delete prior.filter;
+      assert.equal(digest(prior), expected.sha256, 'preserve all other street-running layer properties');
     } else if (expected.id.startsWith('control-')) {
       assert.deepEqual([expected.sha256, digest(actual)], controlDigests[expected.id], `unapproved change to ${expected.id}`);
     } else if (poiLabels.has(expected.id)) {
       assert.equal(digest(priorPoiLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
+    } else if (['loading-branch-overview','loading-overview','loading-tracks','loading-metro-overview'].includes(expected.id)) {
+      // Permit exactly one extra G2 spelling with the same colour in
+      // each line expression. Keep every other byte of the prior contract.
+      const before = '"G2","#1e88e5","TSI_GC"';
+      const after = '"G2","#1e88e5","TSI_G2","#1e88e5","TSI_GC"';
+      const json = JSON.stringify(actual);
+      assert.equal(json.split(after).length,2,expected.id);
+      const prior = JSON.parse(json.replace(after,before));
+      assert.equal(digest(prior),expected.sha256,`unapproved change to ${expected.id}`);
     } else if (dualGaugeSites.has(expected.id)) {
       assert.equal(digest(priorGaugeLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
     } else {

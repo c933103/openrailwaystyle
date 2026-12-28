@@ -13,9 +13,11 @@ const modesForWay = new Map([
 export const activeTrack = e => e.type==='way' && modesForWay.has(e.tags?.railway) && active(e);
 const compatibleMode = (a,b) => a===b || ['tram','light_rail'].includes(a) && ['tram','light_rail'].includes(b);
 const taggedRailModes = tags => railModes.filter(k => tags?.[k]==='yes');
+const explicitlyDenied = (tags,mode) => ['no','false','0'].includes(tags?.[mode]);
 export function stopAllowsRailMode(stop,stationMode,stopModes=taggedRailModes(stop.tags)) {
- if(!railModes.includes(stationMode))return false;
+ if(!railModes.includes(stationMode)||explicitlyDenied(stop.tags,stationMode))return false;
  if(stopModes.length)return stopModes.some(mode=>compatibleMode(mode,stationMode));
+ if(railModes.some(mode=>compatibleMode(mode,stationMode)&&explicitlyDenied(stop.tags,mode)))return false;
  return !['bus','trolleybus','ferry','aerialway'].some(k=>stop.tags?.[k]==='yes');
 }
 export function trackAllowsRailMode(kind,stop,stationMode,stopModes=taggedRailModes(stop.tags)) {
@@ -30,7 +32,7 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
    throw Error('Invalid or duplicate station inventory identity');
   inventory.set(s.id,s);
  }
- const areas = (await selectRailStopAreas(rawAreas,new Set(inventory.keys()))).filter(active);
+ const {selected:areas,relationRevisions}=await selectRailStopAreas(rawAreas,new Set(inventory.keys()),active);
  const refs = new Set(areas.flatMap(a=>a.members.filter(m=>m.type==='node'&&stopRole(m.role)).map(m=>m.ref)));
  const nodes = new Map(), conflicting = new Set();
  for await (const e of readStopNodes(refs)) {
@@ -103,5 +105,5 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
  return {inventoryCount:inventory.size,inventory:[...inventory.values()].map(s=>({
    stationId:s.id, sourceCoordinates:[s.lon,s.lat], sourceVersion:s.osm_version,
  })).sort((a,b)=>a.stationId.localeCompare(b.stationId)),retainedStopAreas:areas.length,retainedStopRefs:refs.size,
-   retainedStopNodes:nodes.size,results};
+   retainedStopNodes:nodes.size,relationRevisions,results};
 }

@@ -12,6 +12,7 @@ import {FILTER_HASH} from '../scripts/acquire-region-extract.mjs';
 import {nextIndex,usableIndex} from '../scripts/extract-release.mjs';
 import {stageAssemblyInputs} from '../scripts/station-anchors/stage-assembly-inputs.mjs';
 import {buildRegionalSidecar} from '../scripts/station-anchors/build-regional-sidecar.mjs';
+import {mergeRegionalAnchors} from '../scripts/station-anchors/anchor-binding.mjs';
 import {assemble} from '../scripts/assemble-extracts.mjs';
 import {buildExtractStationPoints} from '../scripts/build-extract-station-points.mjs';
 import {buildStationAnchorOutput} from '../scripts/station-anchors/station-anchor-output.mjs';
@@ -72,6 +73,28 @@ try {
  assert.deepEqual(JSON.parse(gunzipSync(pos.output.data)).stations,[expected]);
  const rawOpl=execFileSync('osmium',['cat',pos.raw,'-f','opl']).toString();assert.match(rawOpl,/^r70 /m);
  const reducedOpl=execFileSync('osmium',['cat',pos.reduced,'-f','opl']).toString();assert.doesNotMatch(reducedOpl,/^r70 /m);assert.match(reducedOpl,/^w67 /m);
+ // A newer raw relation remains authoritative even when the station node is
+ // clipped out of its inventory. Exercise the production raw OPL receipt path
+ // for both lifecycle change and complete removal of the stop-area tag.
+ for(const mode of ['inactive','retagged','unchanged']){
+  const w=join(dir,'clipped-'+mode),raw=join(w,'raw.osm.pbf'),reduced=join(w,'filtered.osm.pbf'),filter=join(w,'filter.txt'),fixture=join(w,'fixture.osm');
+  await mkdir(w,{recursive:true});
+  let xml=await readFile(fileURLToPath(new URL('./fixtures/station-anchors/served-siding.osm',import.meta.url)),'utf8');
+  xml=xml.replace(/  <node id="44"[^\n]*\n/,'').replace('<relation id="70" version="1">','<relation id="70" version="2">');
+  if(mode==='inactive')xml=xml.replace('<tag k="public_transport" v="stop_area"/>','<tag k="public_transport" v="stop_area"/><tag k="disused" v="yes"/>');
+  if(mode==='retagged')xml=xml.replace('<tag k="public_transport" v="stop_area"/>','<tag k="route" v="train"/>');
+  await writeFile(fixture,xml);await writeFile(filter,expressionsFile());
+  execFileSync('osmium',['cat',fixture,'-o',raw]);execFileSync('osmium',['tags-filter',raw,'-e',filter,'-o',reduced]);
+  const [a,b]=await Promise.all([readFile(raw),readFile(reduced)]);
+  const newer={...pos.m,region:'clipped',pbfSha256:sha(a),filteredSha256:sha(b)};
+  const sidecar=await buildRegionalSidecar({raw,reduced,manifest:newer});
+  assert.equal(sidecar.result.inventory.length,0);
+  const entries=[{...pos.m,anchors:pos.sidecar.descriptor},{...newer,anchors:sidecar.descriptor}];
+  const merged=mergeRegionalAnchors(entries,new Map([[region,pos.sidecar.bytes],['clipped',sidecar.bytes]]),
+    new Map([['node-44',{sourceVersion:3,sourceCoordinates:[5,5.0002],possibleRegions:[region,'clipped']}]]));
+  if(mode==='unchanged')assert.equal(merged.anchors.size,1);
+  else assert.equal(merged.withheld.get('node-44'),'relation-revision-conflict');
+ }
  const wrong=await specimen('ambiguous');assert.equal(wrong.sidecar.result.results[0].state,'ambiguous');assert.equal(wrong.output.count,0);
  const missing=await specimen('missing');assert.equal(missing.sidecar.result.results[0].state,'incomplete');assert.equal(missing.output.count,0);
  const omitted=join(dir,'no-siding.osm.pbf');execFileSync('osmium',['removeid',pos.pbf,'w66','-o',omitted]);

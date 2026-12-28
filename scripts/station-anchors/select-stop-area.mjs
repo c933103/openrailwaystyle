@@ -1,17 +1,28 @@
-// Regional proof only. The primary rendered station-point data is unchanged.
-// Stream only raw regional relation records against the already validated
-// station inventory and load stop-node references only for matching areas.
+// Regional proof only. Keep compact revision receipts for every raw relation,
+// including non-stop-areas and areas outside the clipped station inventory.
+// Never load stop-node geometry for an unrelated relation.
+import {createHash} from 'node:crypto';
 const kinds = new Set(['node','way','relation']);
 const roles = new Set(['','station']);
 const id = (type,n) => kinds.has(type) && Number.isSafeInteger(n) && n > 0
   ? `${type}-${n}` : null;
-export async function selectRailStopAreas(relations, stationIds) {
-  const selected=[];
+export const regionalRelationLimit=2_000_000;
+export async function selectRailStopAreas(relations, stationIds, active) {
+  const selected=[], relationRevisions=[];
   for await (const area of relations) {
-    if(area.type!=='relation'||area.tags?.public_transport!=='stop_area'||
-        !id(area.type,area.id)||!Array.isArray(area.members))continue;
-    if(!area.members.some(m=>roles.has(m.role)&&stationIds.has(id(m.type,m.ref))))continue;
-    selected.push(area);
+    if(area.type!=='relation'||!id(area.type,area.id)||!Array.isArray(area.members))
+      throw Error('Invalid raw regional relation');
+    if(relationRevisions.length>=regionalRelationLimit)throw Error('Regional relation evidence exceeds bounded inventory');
+    const usable=area.tags?.public_transport==='stop_area'&&active(area);
+    const revision=Number.isSafeInteger(area.version)&&area.version>0?area.version:null;
+    // Non-areas and inactive areas explicitly invalidate old membership proof.
+    // Full typed membership (including order and roles) detects contradictory
+    // same-revision contents and changes even when the station is clipped out.
+    const proof=usable?createHash('sha256').update(JSON.stringify(
+      area.members.map(m=>[m.type,m.ref,m.role]))).digest('hex'):null;
+    relationRevisions.push([area.id,revision,proof]);
+    if(usable&&area.members.some(m=>roles.has(m.role)&&stationIds.has(id(m.type,m.ref))))
+      selected.push(area);
   }
-  return selected;
+  return {selected,relationRevisions};
 }

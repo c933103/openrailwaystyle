@@ -141,6 +141,25 @@ How the choice is made:
 
 **Station points.** Then `scripts/build-extract-station-points.mjs` builds them and, on `main`, publishes them to `station-points-extract-data`.
 - **Same selection, records and tiles.** The selection is the Overpass query's: `railway=station|halt|tram_stop`, or `public_transport=station` with a rail mode. The kept elements (`stationElement`), the records (`stationRecords`) and the tiles (`stationOverviewData`) are the Overpass build's.
+- **Current stations.** The raw candidate set includes future and former
+  stops so later changes can reactivate them. In the absence of a direct
+  active railway station, halt or tram stop, public transport mode flags
+  alone cannot override a station-specific lifecycle declaration. This
+  includes historical rail stops, old values such as `disused_halt`,
+  `railway=dismantled`, and prefixes such as `construction:railway=station`
+  and `razed:public_transport=station`. An inactive track, a proposed
+  platform or a historic building alone cannot exclude an active stop.
+  This filter is applied before making the active station overview and
+  search source. The map may also use independent detailed tiles and
+  external search results.
+
+  For example, [Glassboro](https://www.openstreetmap.org/node/9884243024/history/3)
+  includes both mode flags and `proposed:railway=station`. The
+  [project FAQ](https://glassborocamdenline.com/frequently-asked-questions/)
+  also identifies the proposed line. [Sayarlı](https://www.openstreetmap.org/node/130194636/history/10)
+  has [disused station evidence](https://wiki.openstreetmap.org/wiki/Tag:disused:railway%3Dstation).
+  These rules describe operating status as mapped. They do not verify
+  service at every station.
 - **Centres.** Overpass gives a way or relation its `out center`. `scripts/osm-centre.mjs` computes it the same way:
   - the middle of the bounding box of a way's nodes, or of a relation's node and way members (member relations have no effect, as the Overpass QL documentation says);
   - latitudes held as whole 1e-7 degrees offset by 91, the two edges averaged as doubles, printed to 7 decimals.
@@ -223,7 +242,7 @@ How the choice is made:
 **Planned, construction and former railways (lifecycle).** Then `scripts/build-extract-lifecycle.mjs` builds them, `scripts/pack-snapshot.py` packs the tiles, and, on `main`, the result is published to `lifecycle-extract-data`, in the `rail-data` layout (`manifest.json`, `loading-gauge.json`, and the archive and table in 80 MB parts).
 - The extract and new regional queries select ways with a lifecycle state in `railway`, a track type in `<state>:railway`, or a supported railway type with `<state>=yes`. The [lifecycle projection](#railway-lifecycle-snapshot) resolves these candidates. Each way is converted by `toGeoJSON` as it is read to bound memory.
 - **Same files.** Both builds write with `writeLifecycleSnapshot` and check the 남부내륙선 regression with `lifecycleRegression` (`scripts/lifecycle-files.mjs`). The manifest's one part is the world at the assembly's oldest region time; `oldestSource` is the date Help shows.
-- **Loading-gauge list.** The same read gives `build-loading-gauge-list.mjs`'s selection, way by way: `railway` exactly one of the axle-load lookup's six values and any `loading_gauge`, trimmed and encoded with `encodeLoadingGauges` into the same `loading-gauge.json`. Checked against `rail-data` of 2026-11-17: 209,274 of 209,675 ways identical; 400 only in the extract, all edited from 2026-10-30 on (the Overpass list is older); 1 differs, edited on 2026-11-03; of the 16 only in Overpass, 15 are no longer in the assembly and one became `razed:railway` on 2026-11-01.
+- **Loading-gauge list.** The same read selects the six railway values used by the axle-load lookup. A trimmed `loading_gauge` goes into the original profile stream. Local references, dimensions and combined-traffic codes can occur by themselves. Encode them in a separate optional `qualifiers` stream keyed by way ID. The manifest reports the two counts separately, with overlap. See [loading-gauge evidence](loading-gauges.md#way-tags) for the fields, inspection limits and a comparison of both builders. Checked against `rail-data` of 2026-11-17: 209,274 of 209,675 ways identical; 400 only in the extract, all edited from 2026-10-30 on (the Overpass list is older); 1 differs, edited on 2026-11-03; of the 16 only in Overpass, 15 are no longer in the assembly and one became `razed:railway` on 2026-11-01.
 - **Polar caps.** `rail-data` also carries the polar caps (`polar/`), which this build does not make: their OpenStreetMap features (water, ice shelves, runways, places and Carto detail beyond 85°) are outside the extract filter, and widening it for them would add most of each region's data. So the assembly takes them unchanged from the newest `rail-data` (`snapshot.yml`'s `build-polar.mjs`) and publishes them with the rest. The manifest names them (`polar`: `from`, the `rail-data` `commit`, the number of `files` checked, and when they were `copied`). Every file the two caps' indexes need must be there and nonempty, or the build stops and writes no `source.json`: both indexes, each cap's relief and features, every contour band's and Carto tile the index lists, and the depth and satellite images when the index describes them (the satellite image is optional in `build-polar.mjs`, and must match the SHA-256 in its index). With them, `source.json` is complete when the assembly covers the world. Without them (no `rail-data`, or no caps on it), it stays not complete and lists them under `missing`, and the site keeps `rail-data`. They stay Overpass data. `snapshot.yml` renews them on `rail-data` every four weeks, but this copy changes only when the next extract assembly publishes `lifecycle-extract-data`; until then it keeps the caps of the commit its manifest names.
 - **Checked against `rail-data` of 2026-11-17** (parts from 2026-09-22 to 2026-11-10). The world assembled from the 2026-11-10 index took 191 s and 5.9 GB locally (with the loading-gauge list): 753,645 of 776,329 ways identical. The rest were traced with the assembly's own edit times: a way or one of its nodes edited after the Overpass part that holds it, or an Overpass part newer than the region file. The 2,158 ways only in Overpass that the assembly no longer holds as railway objects lie in parts older than the region files, except 37 in parts newer than them, 35 of which have ids above the extract's highest.
 
@@ -282,7 +301,7 @@ A run on Monday and Friday, started from 03:23 UTC by the scheduler above (night
 
 A region downloaded in full is split into its quarters, and the split remembered (`.split`), only when Overpass reports an executed-query time or memory limit, in a JSON remark or an HTTP 5xx body. A network failure, HTTP 429, 503 or a busy gateway leaves it whole: after three attempts the run stops and the next run asks for it again, so an outage never leaves the world in more pieces. Every request, full or for a cached region's changes, also waits out a `Retry-After` from Overpass's previous answer (seconds or an HTTP date, on elapsed time) when it is longer than the 15-second, 60-second or 5-second interval. The wait's end is saved for the run's later region steps (`provider-pause-<run>.json` in `.snapshot-cache`, left out of the `overpass-cache` release and of the refresh), so the next step does not ask before it either. A wait over 15 minutes, the limit the polar step in the same job uses, is not waited out: nothing more is sent to Overpass in this run while that much of it remains, and every region keeps its data for the next run.
 
-It also fetches the loading gauge of every railway way as a CSV list of way IDs (`scripts/build-loading-gauge-list.mjs`, about 4 MB), which colours the zoom 0–6 overview of the Loading gauge view, since no overview tiles carry loading gauge.
+The fallback loading-gauge query in `scripts/build-loading-gauge-list.mjs` takes the same union as the extract. It requests comma-delimited CSV with a final count and checks the fields and unique way IDs before replacing the cache. A legacy two-column cache can still supply the original profile colours at zoom 0–6. Its supplementary tags are unavailable.
 
 A run is about 40 queries and 10 MB, within the Overpass API wiki's guidance for regular applications (under 100 queries and 10 MB a day); a region file larger than 5 MB still goes whole, so an occasional run is larger. Map visitors never query Overpass.
 
@@ -323,6 +342,15 @@ The pilot pins and checks the current `polar-data` pair first. If both the Actio
 ## Street-running snapshot
 
 The workflow [street-running.yml](../.github/workflows/street-running.yml) runs weekly on Sunday, started by the scheduler above, and can be run manually. It builds a validated worldwide Overpass extract of explicitly mapped shared roadway, then publishes the complete tiles atomically to `street-data`. `street-data` also keeps `elements.json.gz`, the OSM elements the features are made from, which the site does not copy. A run asks only for their changes since their `osmBase`, however old, and for the difference when the query changed (`scripts/overpass-adiff.mjs`, `updateElements`); the change requests share six minutes. The features are converted from all elements on every run, so changed conversion code needs no download. The full download is the fallback. Failed refreshes retain the last published snapshot.
+
+The two builders keep all source elements for future change detection. The
+current shared-roadway projection excludes `railway=disused`, `abandoned`,
+`razed`, `removed`, `demolished`, `proposed` and `construction`, even
+when a road retains a positive `embedded_rails` tag. A positive way-level
+flag for any of these states also conflicts with an active rail mode.
+A prefixed historical tag alone does not settle current use. The manifest
+reports otherwise qualifying ways excluded for these conflicts in
+`withheldInactive`. Missing counts in older snapshots mean unknown.
 
 Street-running requests carry provider `Retry-After` pauses across successful
 headers, interrupted bodies, selection changes and full fallback. Seconds and
@@ -421,7 +449,7 @@ Each website build copies the tiles (`5/` overview, `9/` detail), `index.json` a
 
 ## Historic-area snapshot
 
-The basemap's `park` layer holds only national parks, protected areas and nature reserves, with the class taken from the free-text protection title, so historic areas cannot be picked out of it. The workflow [heritage.yml](../.github/workflows/heritage.yml) builds a worldwide table of OpenStreetMap areas (closed ways and multipolygon or boundary relations) tagged `historic=archaeological_site`, `historic=battlefield` or `historic=district`, `protect_class=22` (cultural protected areas), or `heritage=1` (World Heritage). It publishes tiles for zooms 10–12 to `heritage-data`, one commit replaced each time. The map overzooms the zoom-12 tiles beyond that. `scripts/build-heritage.mjs` and `scripts/heritage-data.mjs` do the work:
+The basemap's `park` layer holds only national parks, protected areas and nature reserves, with the class taken from the free-text protection title, so historic areas cannot be picked out of it. The workflow [heritage.yml](../.github/workflows/heritage.yml) builds a worldwide table of OpenStreetMap areas (closed ways and multipolygon or boundary relations) tagged `historic=archaeological_site`, `historic=battlefield` or `historic=district`, `protect_class=22` (cultural protected areas), or `heritage=1` (World Heritage). It publishes tiles for zooms 10–12 and sparse detail at zoom 18 to `heritage-data`, one commit replaced each time. The map overzooms the zoom-12 tiles beyond that. `scripts/build-heritage.mjs` and `scripts/heritage-data.mjs` do the work:
 
 - Regions are 45° squares, split into quarters only when the server reports an executed-query timeout or memory limit. A local client timeout, including one while reading the body, retries the same region; it does not prove that the query ran or was too large.
 - A busy or failing server (HTTP 5xx, 429, no response or a cut-off body) is retried after 30 s, 1 min and 2 min. If it still fails, the run fails: nothing is published, the previous snapshot stays, and the next run asks again. Such a failure says nothing about the region's size, so the region is not split; splitting during an outage only multiplied requests (2026-11-03: every failing region became four, each retried again). This is the rule the other builders follow since #331. A region whose server keeps failing (run 37254966281) therefore fails the run rather than being split.
@@ -440,6 +468,13 @@ The basemap's `park` layer holds only national parks, protected areas and nature
   simplification. The optional manifest field `precision` counts unique
   area IDs recovered on the finer grid and those still unresolved. A visible
   part does not establish that every island, clipped copy or hole survived.
+- When a whole ID still has no drawable shell, both builders retry the
+  original polygons at zoom 18 without simplification. Only validated
+  polygons enter these additional tiles. The `precision.detail` counts
+  describe this second attempt. The index lists any `detailTiles` in the
+  same zoom-8 bundles. The ordinary source continues overzooming zoom 12.
+  A separate zoom-18 source shares its display settings, labels and bundle
+  cache. Missing keys in an older snapshot yield empty detail tiles.
 - The run is monthly (the 3rd, from 21:23 UTC, started by the scheduler above), on a manual run, and when the builder changes on `main`. The 1.5 GB per-run cap counts consumed response-body bytes as they arrive, including failed or interrupted full and change requests. The final transport chunk can cross the cap and is counted in full; consumption then stops and cancels the stream without awaiting cleanup. Exhaustion prevents another delay, request or full-download fallback. The previous publication and completed-region cache remain intact. This is a per-run limit, not a shared daily provider allowance.
 
 The tiles are published in bundles (`styles/tile-bundles.mjs`): one file per zoom-8 tile, holding every zoom 10–12 tile under it, gzip-compressed together.
@@ -935,6 +970,19 @@ See [Axle load](axle-load.md) for the new view, national class distinctions, sou
 Curated hubs carry no names: the client names them from the provider's station tiles by OSM identity ([label rules](labels.md)). When the provider keys a hub's grouped station on an OSM object other than the curated one, add that object to the entry's `osmAliases`; the provider's station feature API lists every OSM object in a group.
 
 ## Railway signals and traction supplies
+
+The Geofabrik traction build also reads station access nodes during its
+signal pass. In a worldwide assembly the optional `signals/entrances/`
+directory contains 64 JSON partitions by OSM node ID modulo 64. Each
+partition records the assembly and its source date range. The build and
+reader check the same schema, node type, version, partition and 384 KiB
+limit. The signal manifest counts these records separately. Signal counts
+and the two signal selections are unchanged. See the [access fields and
+limits](rendering.md#station-access-points).
+
+Older snapshots, incomplete builds and the Overpass fallback have no
+access lookup. Never copy partitions from another generation into those
+outputs. The independent entrance marker and OSM link still work.
 
 The manual or code-change-triggered `traction-facilities.yml` workflow prepares
 worldwide railway energy supply facilities, conductor rails and battery train

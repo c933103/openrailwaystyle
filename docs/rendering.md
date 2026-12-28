@@ -274,6 +274,23 @@ Station circles paint above crossing dots and × marks. Accepted city,
 settlement and state labels still paint above those circles, while crossings
 retain their former symbol-collision priority over place labels.
 
+Map clicks use a seven-pixel search radius along each axis. When two
+non-station points share the highest inspection priority, a direct hit
+on a marker or its label wins over a hit in the surrounding padding.
+Among direct hits (or among nearby points if there are no direct hits)
+the nearest projected anchor in the clicked world copy wins. Exact
+ties keep the renderer's order. Station circles still take precedence
+over neighbouring station labels.
+
+For parallel lines in the same WebGL layer at equal priority, direct
+hits take precedence over padding. Among these candidates the closest
+projected segment wins. Multipart lines are measured part by part,
+including clipped endpoints. This selects the nearest drawn geometry
+at the current zoom. It cannot resolve coincident or missing geometry.
+Layer priority and the list of alternative tracks are preserved. Offset
+and translated strokes retain their render order, with side-by-side
+services measured using their own offsets.
+
 The pinned MapLibre 5.24 renderer separates these requirements through
 identical-layout place-label twins. A zero-opacity placement representative
 comes before crossings; the original visible label comes after station dots.
@@ -402,7 +419,19 @@ Colour uses the numeric limit for `railway:preferred_direction` when available, 
 
 In source labels, bare numbers mean km/h and `mph` and `knots` are explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite and `-` indicates no usable numeric label on that side. These are mapped infrastructure limits. Atlas does not evaluate conditional restrictions or infer timetable or train operating speeds. Old static rows that lost a directional tag require a source refresh. A staged rebuild retains the existing rows until their region is available.
 
-The settings switch between metric and imperial units: imperial colours speeds by round mph bands (< 25 … ≥ 185), shows track labels in mph (labels already tagged in mph are kept as tagged, others are converted from the numeric limit), draws contours at foot intervals and switches the scale bar and detail values.
+The settings switch between metric and imperial units: imperial colours speeds by round mph bands (< 25 … ≥ 185), keeps both sides of a directional speed label, draws contours at foot intervals and switches the scale bar and detail values.
+
+For example, the published provider rules applied to [way 3510929 v33](https://www.openstreetmap.org/way/3510929/history/33)
+produce `300 (270)`. In imperial mode the track reads `186 mph (168 mph)`.
+Where a numeric limit exists, convert canonical bare numbers in these pairs
+individually and preserve explicit units, placeholders and unrecognised text.
+A single speed uses the supplied numeric limit. Existing mph labels and
+speed lists retain their source values. In the absence of a numeric limit,
+keep the source label. The inspector distinguishes a bare km/h side from
+an explicit mph side, as in [way 4081249 v28](https://www.openstreetmap.org/way/4081249/history/28).
+For a mixed label without a unit field it only shows an additional conversion
+when the chosen number identifies a single source unit within the precision
+of the stored speed.
 
 ## Station hierarchy
 
@@ -701,11 +730,33 @@ Ordinary building footprints appear faintly from zoom 13, with outlines from zoo
 
 Protected areas, military grounds, religious institutions and heritage sites have a separate display control. Indigenous territories tagged `boundary=aboriginal_lands` are purple, separate from administrative borders and conservation boundaries. These are mapped planning context, not a determination of legal boundaries or permission to build. Coverage depends on the source tiles.
 
+The Atlas historic areas layer uses its ordinary polygons through zoom 12
+and keeps them visible at larger scales. Some sites are too small to
+survive the zoom-12 grid. Where the original footprint can be represented
+at zoom 18, a second source adds it under the same control. The name,
+fill, outline and placement rules match the ordinary polygons.
+
 ## Rail-road interfaces
 
-Infrastructure view adds level crossings and ochre roadbeds for explicitly mapped street-running tracks (zoom 13+). Only `embedded=yes` or road `embedded_rails` tags qualify; trams and adjacent roads do not imply sharing. See [street-running snapshots](data-maintenance.md#street-running-snapshot) for publication and refresh behaviour.
+Infrastructure view adds level crossings and ochre roadbeds for explicitly mapped street-running tracks (zoom 13+). A railway needs `embedded=yes` or the road needs an explicit rail mode in `embedded_rails`. The current-roadway highlight excludes former, proposed or construction states on the same way. This filter also applies to cached tiles. A historical prefix alone can refer to an earlier alignment and does not suppress a current railway. The marking cannot establish train service or public road access. See [street-running snapshots](data-maintenance.md#street-running-snapshot) for publication and refresh behaviour.
 
 Level crossings are shown from zoom 5, so they can be seen across a region hundreds of kilometres wide: dark brown for road crossings (`railway=level_crossing`), light brown for pedestrian ones (`railway=crossing`). They come from the project's own [worldwide crossing tiles](data-maintenance.md#level-crossing-snapshot): an overview set (zoom-5 tiles, each crossing placed within about 150 m, crossings on the same spot drawn once) up to zoom 8, then one clickable point per crossing, linking to its OpenStreetMap node: dots to zoom 10 (a cross cannot be read at that size, and those of a busy network would run together), then a small × for every crossing to zoom 14 (all drawn, none hidden by label placement). Crossings only on tram, light rail, funicular, miniature, service or street-running (`embedded=yes`) tracks are left out of the dots and appear with the × symbols from zoom 11. From zoom 15 the provider's `points_of_interest` tiles draw × symbols whose details give the mapped equipment. Clicking a crossing below zoom 15 shows its tags (barriers, lights, bells, activation and so on) from the detail tiles themselves, without a request; an overview dot (zooms 5–8, where crossings are merged per tile) opens the nearest crossing in the zoom-9 detail tiles.
+
+The crossing inspector decodes the CSV quoting retained by both snapshot
+builders. Names, references and descriptions keep their original punctuation,
+including literal quotes, underscores and semicolons. For equipment and access
+codes it still turns underscores into spaces and separates list members.
+
+An identified Atlas crossing can also show whether railway ways share its
+exact node. The details distinguish mapped track, a mixture of track and
+other railway ways, other railway ways only, and no shared railway way.
+Track here includes eight [track modes](data-maintenance.md#level-crossing-snapshot)
+without a positive lifecycle flag. An unlinked crossing could be missing
+topology. A link cannot establish active service, legal access or safety.
+The display threshold for minor crossings is independent of this evidence.
+An older snapshot or a zoom-15 provider symbol may lack the association.
+The inspector keeps this unavailable state distinct from a known absence of
+shared ways, even when equipment details are present.
 
 
 Infrastructure view shows platform outlines, platform numbers and boarding-edge references from zoom 17. Platform geometry comes from `standard_railway_platforms`; these tiles contain names and typed OSM IDs but omit references. A separate GeoJSON source adds the references returned by `api/feature/openrailwaymap_standard/standard_railway_platforms/<node-, way- or relation-ID>`. From zoom 19 each visible platform's label also shows its length, measured from the provider's own platform tiles at zoom 15 (about 1.2 km a tile at the equator), read as the map reads its tiles. A platform that leaves its tile is followed into the neighbouring tiles (at most nine), so the measurement covers the whole mapped object, not the visible fragment; one needing more tiles shows no length rather than a short one. As on upstream OpenRailwayMap, nothing is requested per platform from the OSM editing API or Overpass. Multiple references are shown together; no number is inferred from a platform name or nearby track. Point anchors follow the visible platform fragment, including when the viewport shows only its end. Close-zoom labels can overlap so station-name collision placement does not suppress platform values.
@@ -717,6 +768,28 @@ Boarding edges use `standard_railway_platform_edges`. Their references remain vi
 Mapped railway signals appear from zoom 13 in Infrastructure and Train control, using the dedicated `railway_signals` source plus a worldwide static supplement for signals without a direction tag. References/captions appear from zoom 16. Station entrances remain in Infrastructure from zoom 16, with labels from zoom 17, using `standard_station_entrances`. Purple signal and teal entrance markers use neutral location symbols. Signal inspection shows recorded functions, inactive components and facing direction where supplied; it does not report a live signal aspect. Each point links to its exact OSM node. The value-label setting hides their text while keeping the location markers.
 
 These layers are independent of the original demo styles and remain visible over Hybrid/Carto backgrounds; Satellite hides overlays. Entrances follow the provider's import of `railway=subway_entrance` and `train_station_entrance`. Its direction-table join omits undirected signals, which the Atlas supplement supplies from all worldwide extraction regions. The supplement uses zoom-12 overview and zoom-16 precise point tiles; both overzoom to the marker range and share the provider markers' paint and inspection. Other entrance tags and unmapped facilities remain outside this coverage. The verified source schemas are [tile views](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/sql/tile_views.sql), [signal processing](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/sql/signal_features.sql.mjs) and [entrance import tests](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/test/test_import_entrance.lua).
+
+### Station access points
+
+The [detailed point tile](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/tile_views.sql#L461-L501)
+contains a node ID and an optional label. Opening the inspector requests
+one same-origin partition from the Atlas extract. It matches the exact
+node. A [subway access point](https://wiki.openstreetmap.org/wiki/Tag:railway%3Dsubway_entrance)
+can lead out of a station, and its name can refer to the exit itself.
+Atlas does not choose a station by name or nearest point. The node version
+and date range refer to the Atlas snapshot. The detailed provider may
+use another version.
+
+Keep [exit](https://wiki.openstreetmap.org/wiki/Tag:entrance%3Dexit),
+[entry](https://wiki.openstreetmap.org/wiki/Tag:entrance%3Dentrance),
+emergency access, general permission, foot access and wheelchair information
+separate. For example, [E2](https://www.openstreetmap.org/node/141388025/history/6)
+has both `entrance=exit` and `wheelchair=yes`. On [node 789402894](https://www.openstreetmap.org/node/789402894/history/19)
+`foot=yes` accompanies `access=no`. The inspector preserves both fields.
+Atlas does not evaluate schedules or conditional restrictions, infer linked
+walkway directions or certify access from the street to a platform.
+Missing details, a missing node and an unavailable lookup are distinct.
+
 
 ### Carto background
 

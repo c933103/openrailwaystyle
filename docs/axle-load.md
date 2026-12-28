@@ -2,6 +2,15 @@
 
 The Axle load view uses explicit `axle_load` (physical capacity) and `maxaxleload` (legal limit) on railway ways first; if both are valid, it colours by the lower value, then supported load categories in `railway:track_class`. Colours vary continuously with metric tonnes, so the same load has the same colour regardless of its tagged unit. Labels, legends and details retain the controlling tag's unit when it belongs to the selected display system: metric tonnes/kg or imperial US short tons/lb. Conversion is offered only across those systems. For example, `50000 lb` displays as `50,000 lb` in Imperial and `22.68 t (50,000 lb)` in Metric; `22500 kg` stays `22,500 kg` in Metric and becomes `24.8 short tons (22,500 kg)` in Imperial. Derived EN categories use metric reference loads and convert when Imperial is selected. An EN category specifies a reference load model, including wagon geometry and mass per metre; an axle-load colour alone does not establish vehicle compatibility.
 
+A single measurement can also use a decimal comma with one or two
+fractional digits, such as `22,5` or `32,50 t`. The same rule applies to both
+capacity and legal limit. A comma followed by three digits may be a
+thousands separator. The reader leaves that form, lists, ranges and mixed
+separators uninterpreted. Inspect a track to see both original tags and
+which measurements were read with a decimal comma or could not be used.
+An unsupported value does not prevent a separate valid tag or supported
+class from supplying a colour. Grey indicates no usable load.
+
 | Codes | Axle load (t) | Mass per metre (t/m) |
 | --- | --- | --- |
 | A | 16 | 5 |

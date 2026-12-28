@@ -11,7 +11,7 @@ import {verifyRegionalInputs,sealRegional} from './anchor-binding.mjs';
 import {activeTrack,buildServedTrack} from './served-track.mjs';
 
 // Read selected compact OPL without expanding way geometry or retaining all ways.
-async function* opl(args,accept,validExit=[0]) {
+async function* opl(args,accept,validExit=[0],parse=(line)=>parseLine(line,accept,{geometry:false})) {
  const child=spawn('osmium',args,{stdio:['ignore','pipe','inherit']});
  const done=new Promise((resolve,reject)=>{child.once('error',reject);child.once('close',resolve);});
  done.catch(()=>{});
@@ -19,7 +19,7 @@ async function* opl(args,accept,validExit=[0]) {
  try {
   for await(const line of lines) {
    if(!line)continue;
-   const e=parseLine(line,accept,{geometry:false});
+   const e=parse(line);
    if(e)yield e;
   }
   const code=await done;
@@ -30,6 +30,15 @@ async function* opl(args,accept,validExit=[0]) {
  }
 }
 
+// For non-stop-areas, the bare typed identity and revision are sufficient to
+// contradict an old stop-area proof. Do not expand unrelated route members.
+function relationRecord(line) {
+ const e=parseLine(line,x=>x.type==='relation'&&x.tags?.public_transport==='stop_area',{geometry:false});
+ if(e)return e;
+ const id=/^r([0-9]+)(?: |$)/.exec(line),revision=/(?:^| )v([0-9]+)(?: |$)/.exec(line);
+ if(!id||!revision)throw Error('Invalid OPL relation revision');
+ return {type:'relation',id:Number(id[1]),version:Number(revision[1]),members:[]};
+}
 export async function buildRegionalSidecar({raw,reduced,manifest}) {
  const authority=await verifyRegionalInputs(manifest,{raw,reduced});
  const candidates=await projectStationCandidates(reduced);
@@ -54,7 +63,8 @@ export async function buildRegionalSidecar({raw,reduced,manifest}) {
     if(e.nodes.some(id=>stops.has(id)))yield e;
    }
   };
-  const areas=opl(['tags-filter','-R',raw,'r/public_transport=stop_area','-f','opl','-o','-'], e=>e.type==='relation');
+  // Keep relation revisions even when a newer object is no longer a stop_area.
+  const areas=opl(['cat','-t','relation',raw,'-f','opl','-o','-'],undefined,[0],relationRecord);
   const result=await buildServedTrack(records,areas,readStops,readWays);
   const {bytes,sha256}=sealRegional(authority,result);
   return {bytes,descriptor:{asset:`station-anchors-${regionKey(authority.region)}-${sha256.slice(0,12)}.json`,bytes:bytes.length,sha256},result};

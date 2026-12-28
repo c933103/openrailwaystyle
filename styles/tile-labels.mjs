@@ -18,7 +18,7 @@ import {axleLoad} from './axle-load.mjs';
 import {isLocalFamily} from './cjk-font.mjs';
 import {emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {rareHanBlocks,waitForTileGlyphs} from './rare-han.mjs';
-import {decodeLoadingGauges, wayId} from './loading-gauge-list.mjs';
+import {decodeLoadingGauges, loadingInspector, wayId} from './loading-gauge-list.mjs';
 import {validProviderVectorTile} from './vector-tile-validation.mjs';
 export {hanRegion, chineseArea};
 export const buildInfo=typeof __ATLAS_BUILD_INFO__ === 'undefined' ? {version:'development',commit:''} : __ATLAS_BUILD_INFO__;
@@ -323,15 +323,22 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   });
   // Overview tiles (zoom 0–6) carry way IDs but no loading gauge: add it
   // from the published way ID list (data/loading-gauge.json, about 250 kB
-  // compressed, fetched once and only for this view). Without the list the
+  // compressed, shared by this view and its way inspector). Without the list the
   // tiles pass through and lines show as not recorded.
   let loadingGauges;
   function loadingGaugeList() {
     loadingGauges ||= (dataRoot ? fetcher(new URL('loading-gauge.json', dataRoot)) : Promise.reject(new Error('no data location')))
       .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
-      .then(decodeLoadingGauges)
-      .catch(error => { console.warn('Loading gauge list unavailable:', error.message); loadingGauges = undefined; return new Map(); });
+      .then(data => {
+        const profiles = decodeLoadingGauges(data);
+        return {profiles, inspect: loadingInspector(data, profiles)};
+      })
+      .catch(error => { console.warn('Loading gauge list unavailable:', error.message); loadingGauges = undefined; return {profiles:new Map()}; });
     return loadingGauges;
+  }
+  async function loadingEvidence(id, currentProfile) {
+    const {inspect} = await loadingGaugeList();
+    return inspect?.(id, currentProfile) ?? null;
   }
   maplibregl.addProtocol('atlaslg',async (params,controller)=>{
     const url = params.url.replace(/^atlaslg:\/\//,'');
@@ -339,7 +346,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       const data = await get(url,controller.signal,true);
       return {data:{...data,tiles:data.tiles.map(t=>`atlaslg://${t}`)}};
     }
-    const [data, list] = await Promise.all([get(url,controller.signal).then(data=>data.slice(0)), loadingGaugeList()]);
+    const [data, {profiles:list}] = await Promise.all([get(url,controller.signal).then(data=>data.slice(0)), loadingGaugeList()]);
     if (!data.byteLength || !list.size) return {data: await storedGlyphs(data,url,controller.signal)};
     const tile = readTile(data);
     for (const f of features(tile)) {
@@ -550,5 +557,5 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     if (!url || !tileCoordinates(url)) return;
     return pool.retainActive(railProviderTileURL(url, ORM));
   }
-  return {axleTile, stationTile, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
+  return {axleTile, stationTile, loadingEvidence, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
 }

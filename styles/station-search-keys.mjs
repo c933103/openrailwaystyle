@@ -11,6 +11,21 @@ const tidy = value => stationSearchText(value).toLowerCase()
 export const SEARCH_SCHEMA = 1;
 export const SEARCH_CAP = 96 * 1024;
 export const SEARCH_PACKS = 64;
+// Current alternative spellings can locate an object. They are neither
+// identity evidence nor an instruction to replace a primary map label.
+export const stationAliasField = key => /^(?:alt|official|short|loc|reg|nat|int)_name(?::[a-z]{2,3}(?:[-_][A-Za-z0-9]+)*)?$/.test(key);
+export function stationAliases(fields) {
+  const names = new Set();
+  for (const [key,value] of Object.entries(fields)) {
+    if (!stationAliasField(key) || typeof value !== 'string') continue;
+    // OSM lists use semicolons. Keep escaped literal semicolons in a name.
+    for (const part of value.match(/(?:\\;|;;|[^;])+/g) || []) {
+      const name = part.replace(/\\;|;;/g, ';').trim();
+      if (name) names.add(name);
+    }
+  }
+  return [...names];
+}
 export function stationQueryKey(query) {
   const text = tidy(query), cp = [...text];
   if (cp.length < 2) return null;
@@ -20,7 +35,13 @@ export function stationQueryKey(query) {
 // Secondary keys are stored in the ordinary prefix's directory.
 export function stationExactKey(query) {
   const normalized=tidy(query), length=[...normalized].length;
-  return length>=4 && length<=256 ? 'e:'+normalized : null;
+  return length>=2 && length<=256 ? 'e:'+normalized : null;
+}
+// A narrower range for a limited prefix must still include matching
+// longer labels. Use the same boundaries as the final results list.
+export function stationSearchPattern(q) {
+  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return LATIN.test(q) ? new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}`, 'iu') : new RegExp(escaped, 'iu');
 }
 export function stationNameKeys(name) {
   const text = tidy(name), cp = [...text], keys = new Set();

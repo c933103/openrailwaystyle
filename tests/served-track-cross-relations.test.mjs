@@ -6,7 +6,7 @@ import {buildServedTrack} from '../scripts/station-anchors/served-track.mjs';
 const station=(id,mode='train')=>({id,station:mode,lat:47.908,lon:106.8,osm_version:1});
 const stop=(id,modes=['train'])=>({type:'node',id,version:1,lat:47.908,lon:106.8001,tags:{public_transport:'stop_position',...Object.fromEntries(modes.map(mode=>[mode,'yes']))}});
 const track=(id,ref,railway='rail')=>({type:'way',id,version:1,tags:{railway},nodes:[901,ref,902]});
-const area=(id,stationId,ref,extra={})=>{const [type,num]=stationId.split('-');return {type:'relation',id,tags:{public_transport:'stop_area',...extra},members:[{type,ref:Number(num),role:'station'},{type:'node',ref,role:'stop'}]}};
+const area=(id,stationId,ref,extra={})=>{const [type,num]=stationId.split('-');return {type:'relation',id,version:1,tags:{public_transport:'stop_area',...extra},members:[{type,ref:Number(num),role:'station'},{type:'node',ref,role:'stop'}]}};
 const s1=station('node-101'),s2=station('way-102');
 const n1=stop(501),n2=stop(502),t1=track(701,501),t2=track(702,502);
 const a1=area(801,s1.id,501),a2=area(802,s2.id,501);
@@ -73,9 +73,11 @@ const canonical=new Map([[s1.id,{sourceCoordinates:[s1.lon,s1.lat],sourceVersion
 function regional(region,claims) {
  const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
  const inventory=claims.map(({stationId,sourceVersion=1})=>({stationId,sourceCoordinates:canonical.get(stationId).sourceCoordinates,sourceVersion}));
+ const relationNumber=id=>1000+Number(id.split('-')[1]);
  const results=claims.map(({stationId,stopId='node-501',state='explicit',stopClaims})=>({stationId,sourceCoordinates:canonical.get(stationId).sourceCoordinates,state,
-   ...(state==='explicit'?{stopId,coordinates:[106.8001,47.908],railWayIds:['way-701']}:{stopClaims:stopClaims??[]})}));
- const sealed=sealRegional(m,{inventory,results});
+   ...(state==='explicit'?{stopId,coordinates:[106.8001,47.908],railWayIds:['way-701'],areaIds:['relation-'+relationNumber(stationId)]}:{stopClaims:stopClaims??[]})}));
+ const relationRevisions=results.filter(r=>r.state==='explicit').map(r=>[relationNumber(r.stationId),1,createHash('sha256').update(r.stationId+r.stopId).digest('hex')]);
+ const sealed=sealRegional(m,{inventory,results,relationRevisions});
  return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
 }
 function assemble(parts,c=canonical) {
@@ -158,14 +160,16 @@ test('stale or unrelated nonexplicit claims cannot suppress a current explicit a
  for(const b of [stale,separate])assert.ok(assemble([a,b]).anchors.has(s1.id));
 });
 
-test('schema-1 sidecars with lost ownership evidence are not eligible for assembly',()=>{
+test('old schema sidecars with lost ownership or relation evidence are not eligible for assembly',()=>{
  const [entry,bytes]=regional('a',[{stationId:s1.id}]);
- const legacy=JSON.parse(bytes);legacy.schema=1;
+ for(const schema of [1,2]){
+ const legacy=JSON.parse(bytes);legacy.schema=schema;
  const body=Buffer.from(JSON.stringify(legacy)+'\n');
  const descriptor={...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}};
  const merged=assemble([[descriptor,body]]);
  assert.equal(merged.anchors.size,0);
  assert.equal(merged.rejected.length,1);
+ }
 });
 
 test('invalid or missing nonexplicit claim lists fail closed',()=>{
@@ -175,6 +179,63 @@ test('invalid or missing nonexplicit claim lists fail closed',()=>{
   const body=Buffer.from(JSON.stringify(sidecar)+'\n');
   const descriptor={...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}};
   const merged=assemble([[descriptor,body]]);
+  assert.equal(merged.anchors.size,0);assert.equal(merged.rejected.length,1);
+ }
+});
+
+test('explicit negative train mode cannot fall through to mode-less eligibility',async()=>{
+ for(const train of ['no','false','0']){
+  const denied={...n1,tags:{public_transport:'stop_position',train}};
+  assert.equal((await resolve([s1],[a1],[denied],[t1]))[0].state,'unverified');
+ }
+ assert.equal((await resolve([s1],[a1],[{...n1,tags:{public_transport:'stop_position'}}],[t1]))[0].state,'explicit');
+ assert.equal((await resolve([s1],[a1],[{...n1,tags:{public_transport:'stop_position',train:'yes',bus:'no'}}],[t1]))[0].state,'explicit');
+});
+test('newer clipped inactive relation with no station row withdraws older proof',async()=>{
+ const original={...a1,version:1};
+ const newer={...original,version:2,tags:{...original.tags,disused:'yes'}};
+ const build=async (stations,areas)=>buildServedTrack(stations,areas,async function*(refs){yield* [n1].filter(n=>refs.has(n.id))},async function*(refs){yield* [t1].filter(w=>w.nodes.some(id=>refs.has(id)))});
+ const before=await build([s1],[original]),after=await build([],[newer]);
+ assert.equal(before.results[0].state,'explicit');
+ assert.equal(after.results.length,0);
+ const bind=(region,value)=>{
+  const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
+  const sealed=sealRegional(m,value);
+  return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
+ };
+ const a=bind('a',before),b=bind('b',after);
+ for(const parts of [[a,b],[b,a]]){
+  const merged=assemble(parts);
+  assert.equal(merged.anchors.size,0);
+  assert.equal(merged.withheld.get(s1.id),'relation-revision-conflict');
+ }
+ for(const change of [
+  {...original,version:2,tags:{type:'route',route:'train'},members:[]},
+  {...original,version:2,members:original.members.filter(m=>m.role!=='stop')},
+  {...original,version:1,tags:{...original.tags,disused:'yes'}},
+  {...original,version:null},
+ ]){
+  const clipped=await build([],[change]);
+  const merged=assemble([a,bind('b',clipped)]);
+  assert.equal(merged.withheld.get(s1.id),'relation-revision-conflict',JSON.stringify(change));
+ }
+ for(const change of [
+  {...original,version:2}, // unchanged membership at a later revision
+  {...original,id:999,version:2,tags:{...original.tags,disused:'yes'}},
+ ]){
+  const clipped=await build([],[change]);
+  assert.ok(assemble([a,bind('b',clipped)]).anchors.has(s1.id));
+ }
+ const later=await build([s1],[{...original,version:3}]);
+ assert.ok(assemble([bind('a',later),b]).anchors.has(s1.id));
+});
+
+test('invalid or missing compressed relation receipt or absent explicit area proof fails closed',()=>{
+ const [entry,bytes]=regional('a',[{stationId:s1.id}]);
+ for(const modify of [p=>delete p.relationRevisions,p=>p.relationRevisions='not base64',p=>delete p.stations[0].areaIds,p=>p.stations[0].areaIds=['relation-999']]){
+  const p=JSON.parse(bytes);modify(p);
+  const body=Buffer.from(JSON.stringify(p)+'\n');
+  const merged=assemble([[{...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}},body]]);
   assert.equal(merged.anchors.size,0);assert.equal(merged.rejected.length,1);
  }
 });

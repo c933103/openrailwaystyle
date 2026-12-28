@@ -6,6 +6,7 @@ import {createTimetableMatcher,bindTimetableSections,summarizeBoundTimetableSect
 import {addResult,commitStage,toTable,buildTiles as osmTiles,LAYER} from '../scripts/service-routes.mjs';
 import {frequencyDetails,frequencyWidth,frequencyAvailability} from '../styles/service-frequency.mjs';
 import {operatorBindingIndex} from '../scripts/timetable-operator-bindings.mjs';
+import {feedBindingIndex} from '../scripts/timetable-feed-bindings.mjs';
 import Pbf from 'pbf';
 import {VectorTile} from '@mapbox/vector-tile';
 import {now,table,feed,operatorBindingsFor} from './fixtures/service-frequency/matching-fixture.mjs';
@@ -66,6 +67,36 @@ test('operator context works across scripts and does not infer translations or s
   const {f,operatorBindings}=operatorFixture(),t=table();t.routes.get('r10').evidence.view.network=operator;operatorBindings.bindings[0].osm_operators=[operator];
   const m=createTimetableMatcher(t,{now,operatorBindings});m.addFeed(f);assert.equal(m.finish().sections.length,3);
   operatorBindings.bindings[0].osm_operators=['Transit'];const negative=createTimetableMatcher(t,{now,operatorBindings});negative.addFeed(f);assert.equal(negative.finish().sections.length,0);
+ }
+});
+test('a separately pinned legacy agency declaration binds exactly one URL and never becomes evidence',()=>{
+ const digest=v=>createHash('sha256').update(v).digest('hex');
+ const {f,operatorBindings}=operatorFixture();
+ const legacy='http://operator.example.test/',secure='https://operator.example.test/';
+ const b=operatorBindings.bindings[0],agency=f.agencies[0];
+ const applyBinding=()=>{
+  const matcher=createTimetableMatcher(table(),{now,operatorBindings});matcher.addFeed(f);return matcher.finish();
+ };
+ agency.agency_url=legacy;
+ assert.equal(applyBinding().sections.length,0,'no implicit scheme equivalence');
+ b.http_declaration_sha256=digest(legacy);
+ let result=applyBinding();
+ assert.equal(result.sections.length,3);
+ assert.deepEqual(JSON.parse(result.records[0].properties.frequency_operator_evidence),['https://operator.example.test/about/']);
+ assert.ok(!JSON.stringify(result.records).includes(legacy));
+ agency.agency_url_sha256=digest(legacy);
+ assert.equal(applyBinding().sections.length,3);
+ for(const other of [secure,legacy+'path',legacy+'?query',legacy+'#fragment','http://other.example.test/']){
+   agency.agency_url=other;agency.agency_url_sha256=digest(other);
+   assert.equal(applyBinding().sections.length,0);
+ }
+ agency.agency_url=legacy;agency.agency_url_sha256=digest(secure);
+ assert.equal(applyBinding().sections.length,0,'the original declaration hash must agree too');
+ for(const change of [x=>x.http_declaration_sha256=digest(secure),x=>x.http_declaration_sha256=null,
+    x=>x.agency_url=legacy,x=>x.agency_url=secure+'different',x=>x.evidence=[legacy],
+    x=>Object.defineProperty(x,'http_declaration_sha256',{enumerable:false})]){
+   const form=structuredClone(operatorBindings);change(form.bindings[0]);
+   assert.throws(()=>operatorBindingIndex(form),/Invalid reviewed/);
  }
 });
 test('malformed, duplicate, oversized or unbounded operator assertions fail before matching',()=>{
@@ -236,6 +267,87 @@ test('feed-context GTFS IDs can bind renamed routes but unscoped IDs cannot',()=
  t.routes.get('r10').evidence.view.timetable={feed:'jp-metro',routeIds:['ginza']};
  assert.equal(apply(t,[f]).sections.length,3);
  t.routes.get('r10').evidence.view.timetable.feed='another-feed';assert.equal(apply(t,[f]).sections.length,0);
+});
+function namespaceFixture(){
+ const t=table(),f=feed(),source=f.source;
+ f.agencies[0].agency_name='Different operator name';
+ f.routes[0].route_short_name='New';
+ source.url='https://publisher.example.test/metro.zip';
+ source.url_sha256=createHash('sha256').update(source.url).digest('hex');
+ const binding={id:'metro-review',feed:source.id,osm_feed:'JP-Metro',source_sha256:source.sha256,
+   publisher_url:source.url,checked:'2026-10-09',expires:'2026-10-13',
+   evidence:['https://registry.example.test/version/10','https://publisher.example.test/transit']};
+ const view=t.routes.get('r10').evidence.view;
+ view.timetable={feed:binding.osm_feed,routeIds:['ginza']};
+ const run=(time=now)=>{
+  const m=createTimetableMatcher(t,{now:time,feedBindings:{schema:1,bindings:[binding]}});
+  m.addFeed(f);return m.finish();
+ };
+ return {t,f,view,binding,run};
+}
+test('a reviewed publisher namespace reconciles an exact source revision and retains feed identity and expiry',()=>{
+ const {t,f,binding,run}=namespaceFixture(),before=structuredClone(f);
+ assert.equal(apply(t,[f]).sections.length,0,'no case or separator inference');
+ const a=run();
+ assert.equal(a.sections.length,3);
+ const p=a.records[0].properties;
+ assert.equal(p.frequency_feed_binding,'metro-review');
+ assert.equal(p.frequency_operator_binding,undefined);
+ assert.equal(p.frequency_id,'jp-metro:ginza');
+ assert.equal(p.frequency_sources,'jp-metro');
+ assert.deepEqual(JSON.parse(p.frequency_feed_evidence),[...binding.evidence].sort());
+ assert.equal(p.frequency_until,Date.parse('2026-10-13')/1000-.001);
+ assert.deepEqual(f,before);
+ assert.ok(features(buildTiles(t,{timetables:bindTimetableSections(t,a).sections})).some(p=>p.frequency_feed_binding==='metro-review'));
+ assert.equal(run(Date.parse('2026-10-08T23:59:59Z')).sections.length,0);
+ assert.equal(run(Date.parse('2026-10-13')).sections.length,0);
+});
+test('source, feed and route identities, mode and full path must all agree for reviewed namespaces',()=>{
+ for(const change of [
+  ({f})=>f.source.id='other-feed',({f})=>f.source.sha256='b'.repeat(64),({f})=>delete f.source.url_sha256,
+  ({f})=>f.source.url_sha256='a'.repeat(64),({f})=>f.source.url+='?replaced',({f})=>f.routes[0].route_type='0',
+  ({view})=>view.timetable.routeIds=['Ginza'],({view})=>delete view.timetable.feed,({view})=>view.timetable.feed='jp-Metro',
+  ({view})=>view.timetable={bindings:[{feed:'Other',routeIds:['ginza']},{feed:'JP-Metro',routeIds:['other']}]},
+  ({f})=>f.segments[0].geometry=[[1,1],[1.1,1.1]]
+ ]){
+  const fixture=namespaceFixture();change(fixture);
+  assert.equal(fixture.run().sections.length,0,String(change));
+ }
+ const {view,f,run}=namespaceFixture();
+ f.routes[0].source_route_ids=['part-id'];view.timetable.routeIds=['part-id'];
+ assert.equal(run().sections.length,3);
+ view.timetable.feed=f.source.id;
+ const independent=run();
+ assert.equal(independent.sections.length,3);
+ assert.equal(independent.records[0].properties.frequency_feed_binding,undefined);
+});
+test('independently declared operator and route keep all measurements and validity when an alias is also present',()=>{
+ const {t,run,f}=namespaceFixture();
+ f.agencies[0].agency_name='東京メトロ';f.routes[0].route_short_name='G';
+ const a=apply(t,[f]),b=run();
+ assert.equal(a.sections.length,3);assert.deepEqual(a,b);
+});
+test('an alias cannot decide between two corroborated services',()=>{
+ const {t,run}=namespaceFixture(),other=structuredClone(t.routes.get('r10'));
+ other.key='r20';Object.assign(other.evidence.view,{relation:20,key:'r20',group:'another-service'});
+ t.routes.set('r20',other);for(const w of t.ways.values())w.routes.japan.push('r20');
+ const a=run();assert.equal(a.sections.length,0);
+ assert.equal(a.matching.feeds[0].matchingReasons.multiple_corroborated_osm_services,1);
+});
+test('reviewed feed registry rejects duplicate authority, chains, hidden data, invalid links and unbounded dates',()=>{
+ const data={schema:1,bindings:[namespaceFixture().binding]};
+ assert.equal(feedBindingIndex(data).size,1);
+ for(const change of [
+  (b,d)=>d.schema=2,b=>b.extra=1,b=>b.evidence=new Array(2),b=>b.evidence=['http://insecure.example.test/'],
+  b=>b.publisher_url+='?query',b=>b.publisher_url='https://user@example.test/',b=>b.publisher_url='http://example.test/',
+  b=>b.osm_feed=b.feed,b=>b.source_sha256='bad',b=>b.expires='2026-02-30',b=>b.checked=b.expires,
+  b=>b.expires='2030-10-08',b=>Object.defineProperty(b,'checked',{enumerable:false}),
+  (b,d)=>d.bindings.push({...b,id:'second'}),(b,d)=>d.bindings.push({...b,id:'second',feed:'other'}),
+  (b,d)=>d.bindings.push({...b,id:'second',feed:b.osm_feed,osm_feed:'nested'})
+ ]){
+  const d=structuredClone(data);change(d.bindings[0],d);
+  assert.throws(()=>feedBindingIndex(d),/Invalid reviewed timetable feed bindings/);
+ }
 });
 test('an expired duplicate cannot invalidate a current measurement',()=>{
  const a=feed(),b=feed();b.source.id='old';b.source.checked='2026-01-01';b.segments[0].profiles.am.forward_tph=900;

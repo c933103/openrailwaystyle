@@ -1,18 +1,62 @@
 import {createHash, timingSafeEqual} from 'node:crypto';
 import {createReadStream} from 'node:fs';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {regionalRelationLimit} from './select-stop-area.mjs';
 
 const SHA256=/^[a-f0-9]{64}$/;
 const REGION=/^[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*$/;
 const STATION=/^(?:node|way|relation)-[1-9][0-9]*$/;
 const STOP=/^node-[1-9][0-9]*$/;
 const WAY=/^way-[1-9][0-9]*$/;
-// Schema 1 discarded competing stop IDs for withheld rows. Never treat those
-// cached sidecars as complete ownership evidence in the new assembly.
-const REGIONAL_SCHEMA=2;
+// Earlier schemas omit ownership or relation-revision evidence and cannot
+// establish the latest stop-area membership across overlapping regions.
+const REGIONAL_SCHEMA=3;
+const RELATION=/^relation-[1-9][0-9]*$/;
+const maxRelationBytes=64*1024*1024;
 const validClaims=cs=>Array.isArray(cs)&&cs.every(id=>STOP.test(id))&&new Set(cs).size===cs.length;
+const validAreaIds=ids=>Array.isArray(ids)&&ids.length>0&&ids.every(id=>typeof id==='string'&&RELATION.test(id)&&Number.isSafeInteger(Number(id.slice(9))))&&new Set(ids).size===ids.length;
 const goodCoordinates=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90;
 const pairsEqual=(a,b)=>goodCoordinates(a)&&goodCoordinates(b)&&a[0]===b[0]&&a[1]===b[1];
 const version=v=>Number.isSafeInteger(v)&&v>0;
+function checkedRevisions(rows) {
+ if(!Array.isArray(rows)||rows.length>regionalRelationLimit)throw Error('Invalid regional relation revisions');
+ let previous=0;
+ for(const row of rows){
+  if(!Array.isArray(row)||row.length!==3||!version(row[0])||row[0]<=previous||
+     !(row[1]===null||version(row[1]))||!(row[2]===null||typeof row[2]==='string'&&SHA256.test(row[2])))
+    throw Error('Invalid or duplicate regional relation revision');
+  previous=row[0];
+ }
+ return rows;
+}
+function encodeRevisions(rows) {
+ if(!Array.isArray(rows)||rows.length>regionalRelationLimit)throw Error('Missing or excessive regional relation evidence');
+ const sorted=checkedRevisions([...rows].sort((a,b)=>a[0]-b[0]));
+ const bytes=Buffer.from(JSON.stringify(sorted));
+ if(bytes.length>maxRelationBytes)throw Error('Regional relation receipt exceeds decoded limit');
+ return gzipSync(bytes,{level:6}).toString('base64');
+}
+function decodeRevisions(encoded) {
+ if(typeof encoded!=='string'||encoded.length>32*1024*1024)throw Error('Missing or excessive regional relation receipt');
+ const bytes=Buffer.from(encoded,'base64');
+ if(bytes.toString('base64')!==encoded)throw Error('Invalid regional relation receipt encoding');
+ return checkedRevisions(JSON.parse(gunzipSync(bytes,{maxOutputLength:maxRelationBytes}).toString('utf8')));
+}
+const areaNumber=id=>Number(id.slice(9));
+function findRevisions(rows,ids) {
+ const found=new Map();
+ for(const row of rows)if(ids.has(row[0]))found.set(row[0],row);
+ return found;
+}
+function explicitProofs(stations,rows) {
+ const ids=new Set(stations.flatMap(s=>s.state==='explicit'?s.areaIds.map(areaNumber):[]));
+ const found=findRevisions(rows,ids);
+ for(const id of ids){
+  const r=found.get(id);
+  if(!r||!version(r[1])||r[2]===null)throw Error('Explicit anchor lacks active relation revision evidence');
+ }
+ return found;
+}
 const finiteTimestamp=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(v)&&Number.isFinite(Date.parse(v))
   &&new Date(v).toISOString().replace('.000','')===v;
 const fields=['region','sourceTimestamp','pbfSha256','filteredSha256','filter'];
@@ -50,7 +94,7 @@ export function sealRegional(manifest,result) {
      !['explicit','ambiguous','incomplete','unverified'].includes(row.state))
     throw Error('Invalid station anchor evidence');
   if(row.state==='explicit'&&(!STOP.test(row.stopId??'')||!goodCoordinates(row.coordinates)||
-       !Array.isArray(row.railWayIds)||!row.railWayIds.length||!row.railWayIds.every(id=>WAY.test(id))))
+       !validAreaIds(row.areaIds)||!Array.isArray(row.railWayIds)||!row.railWayIds.length||!row.railWayIds.every(id=>WAY.test(id))))
     throw Error('Invalid explicit station anchor');
   if(row.state!=='explicit'&&!validClaims(row.stopClaims))
     throw Error('Invalid regional stop claims');
@@ -61,10 +105,12 @@ export function sealRegional(manifest,result) {
   if(e?.state!=='explicit'||!version(s.sourceVersion))
     return {...s,state:e?.state==='explicit'?'unverified':(e?.state??'unverified'),
       stopClaims:e?.state==='explicit'?[e.stopId]:[...(e?.stopClaims??[])].sort()};
-  return {...s,state:e.state,stopId:e.stopId,coordinates:e.coordinates,
+  return {...s,state:e.state,stopId:e.stopId,coordinates:e.coordinates,areaIds:[...e.areaIds].sort(),
     railWayIds:[...new Set(e.railWayIds)].sort()};
  });
- const bytes=jsonBytes({schema:REGIONAL_SCHEMA,authority:authority(manifest),stations});
+ const relationRevisions=encodeRevisions(result.relationRevisions);
+ explicitProofs(stations,decodeRevisions(relationRevisions));
+ const bytes=jsonBytes({schema:REGIONAL_SCHEMA,authority:authority(manifest),stations,relationRevisions});
  return {bytes,sha256:bytesHash(bytes),count:stations.length};
 }
 export function verifiedRegion(indexEntry,sidecar) {
@@ -81,18 +127,19 @@ export function verifiedRegion(indexEntry,sidecar) {
     !(s.sourceVersion===null||version(s.sourceVersion))||!['explicit','ambiguous','incomplete','unverified'].includes(s.state))
      throw Error('Invalid or duplicate anchor row');
   if(s.state==='explicit'&&(!version(s.sourceVersion)||!STOP.test(s.stopId??'')||!goodCoordinates(s.coordinates)||
-      !Array.isArray(s.railWayIds)||!s.railWayIds.length||!s.railWayIds.every(id=>WAY.test(id))))
+      !validAreaIds(s.areaIds)||!Array.isArray(s.railWayIds)||!s.railWayIds.length||!s.railWayIds.every(id=>WAY.test(id))))
       throw Error('Invalid explicit anchor row');
   if(s.state!=='explicit'&&!validClaims(s.stopClaims))throw Error('Invalid or missing regional stop claims');
   seen.add(s.stationId);
  }
- return p.stations;
+ const relationProofs=explicitProofs(p.stations,decodeRevisions(p.relationRevisions));
+ return {stations:p.stations,relationProofs,relationRevisions:p.relationRevisions};
 }
 // Each verified participating region that lists the canonical revision gets
 // a vote, including 'unverified'. Unknown regions are surfaced; callers must
 // not claim world coverage. No row can alter the separately built inspector.
 export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) {
- const verified=[],rejected=[],byStation=new Map(),pending=[];
+ const verified=[],rejected=[],byStation=new Map(),pending=[],relationReceipts=[];
  const names=new Set();
  for(const e of entries) {
    if(names.has(e?.region))throw Error('Duplicate region in assembled index');
@@ -101,14 +148,29 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
  for(const e of entries) {
    if(!e?.anchors){pending.push(e?.region??null);continue;}
    try {
-    const rows=verifiedRegion(e,artifacts.get(e.region));
-    verified.push(e.region);
-    for(const s of rows) {
+    const region=verifiedRegion(e,artifacts.get(e.region));
+    verified.push(e.region);relationReceipts.push(region);
+    for(const s of region.stations) {
       const a=byStation.get(s.stationId)??[];
-      a.push({...s,region:e.region});byStation.set(s.stationId,a);
+      a.push({...s,region:e.region,relationProofs:s.state==='explicit'?s.areaIds.map(id=>region.relationProofs.get(areaNumber(id))):[]});byStation.set(s.stationId,a);
     }
    } catch(error) {rejected.push({region:e?.region??null,reason:error.message});}
  }
+ // Reconcile the raw relation revision independent of clipped station rows.
+ // Decode one bounded receipt at a time; retain only IDs on candidate proofs.
+ const wanted=new Set(relationReceipts.flatMap(r=>[...r.relationProofs.keys()]));
+ const latest=new Map(),unknown=new Set();
+ for(const region of relationReceipts)for(const [id,revision,proof] of decodeRevisions(region.relationRevisions)){
+  if(!wanted.has(id))continue;
+  if(revision===null){unknown.add(id);continue;}
+  const previous=latest.get(id);
+  if(!previous||revision>previous.revision)latest.set(id,{revision,proof,conflict:false});
+  else if(revision===previous.revision&&proof!==previous.proof)previous.conflict=true;
+ }
+ const validRelationProofs=row=>row.relationProofs.every(([id,revision,proof])=>{
+  const current=latest.get(id);
+  return !unknown.has(id)&&current&&!current.conflict&&current.revision>=revision&&current.proof===proof;
+ });
  // Region clipping and independently generated sidecars can hide a distinct
  // typed owner from regional extraction. Count canonical-matching evidenced
  // claims across all verified regions before deciding which anchors survive.
@@ -152,6 +214,7 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   if(!eligible.length||eligible.some(x=>x.state!=='explicit')){
     withheld.set(stationId,'not-explicit-in-all-matching-regions');continue;
   }
+  if(eligible.some(x=>!validRelationProofs(x))){withheld.set(stationId,'relation-revision-conflict');continue;}
   const a=eligible[0];
   if(eligible.some(x=>x.stopId!==a.stopId||!pairsEqual(x.coordinates,a.coordinates))){
     withheld.set(stationId,'anchor-conflict');continue;
