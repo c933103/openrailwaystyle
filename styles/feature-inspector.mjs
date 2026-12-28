@@ -1,8 +1,8 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-parallel-track-selection';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-parallel-track-selection';
-import {contextDescription} from './context.mjs?v=20261228-parallel-track-selection';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-parallel-track-selection';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-parallel-track-selection';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-loading-gauge-evidence';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-loading-gauge-evidence';
+import {contextDescription} from './context.mjs?v=20261228-loading-gauge-evidence';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-loading-gauge-evidence';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-loading-gauge-evidence';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.

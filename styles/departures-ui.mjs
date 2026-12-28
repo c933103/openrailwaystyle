@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-parallel-track-selection';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-parallel-track-selection';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-loading-gauge-evidence';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-loading-gauge-evidence';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

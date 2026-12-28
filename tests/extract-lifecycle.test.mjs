@@ -8,6 +8,7 @@ import {gunzipSync} from 'node:zlib';
 import {buildExtractLifecycle, checkPolar, isGaugeWay, isLifecycleWay, lifecycleFeatures, LIFECYCLE_TRACKS, MISSING_PARTS, POLAR_CAPS, polarFiles} from '../scripts/build-extract-lifecycle.mjs';
 import {createHash} from 'node:crypto';
 import {encodeLoadingGauges} from '../styles/loading-gauge-list.mjs';
+import {loadingQuery} from '../scripts/loading-gauge-evidence.mjs';
 import {fileURLToPath} from 'node:url';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from '../scripts/lifecycle-files.mjs';
 import {STATES, toGeoJSON} from '../scripts/lifecycle.mjs';
@@ -57,6 +58,38 @@ const fakeRead = (pool = ELEMENTS) => async (pbf, {keep, onElement}) => {
   for (const e of kept) await onElement(structuredClone(e));
   return {read: pool.length, kept: kept.length, withoutGeometry: 0};
 };
+
+test('supplementary loading evidence survives independently of the profile on eligible ways only', async () => {
+  const {encodeEvidence, loadingRows} = await import('../scripts/loading-gauge-evidence.mjs');
+  const width = {'loading_gauge:maxwidth':'2500'};
+  const pool = [
+    {type:'way',id:21,tags:{railway:'subway', ...width,'loading_gauge:maxheight':'3500'}},
+    {type:'way',id:22,tags:{railway:'rail',loading_gauge:' W6A, W7 ','loading_gauge:ref':'A\n"B",\tC'}},
+    {type:'way',id:23,tags:{railway:'monorail','loading_gauge:combined_traffic:2':'80','loading_gauge:combined_traffic:3':'410'}},
+    {type:'way',id:24,tags:{railway:'rail','loading_gauge:ref':'   '}},
+    {type:'node',id:25,tags:{railway:'rail', ...width}},
+    {type:'way',id:26,tags:{railway:'tram', ...width}},
+    {type:'way',id:27,tags:{railway:'abandoned', ...width}},
+    {type:'way',id:28,tags:{railway:'rail', 'loading_gauge:other':'1'}},
+    {type:'relation',id:29,tags:{railway:'rail', ...width}},
+  ];
+  const {features,gauges,qualifiers,counts} = await lifecycleFeatures('x',{read:fakeRead(pool)});
+  assert.deepEqual(features,[]);
+  assert.deepEqual(pool.filter(isGaugeWay).map(e=>e.id),[21,22,23,24]);
+  assert.deepEqual(gauges,[[22,'W6A, W7']]);
+  assert.equal(counts.kept,5); // includes the former railway, without geometry
+  assert.deepEqual(qualifiers.map(([id,tags])=>[id,JSON.parse(tags)]),[
+    [21,{...width,'loading_gauge:maxheight':'3500'}],
+    [22,{'loading_gauge:ref':'A\n"B",\tC'}],
+    [23,{'loading_gauge:combined_traffic:2':'80','loading_gauge:combined_traffic:3':'410'}],
+  ]);
+  const csv = loadingRows('21,,,2500,3500,,,,way,\n22," W6A, W7 ","A\n""B"",\tC",,,,,,way,\n' +
+    '23,,,,,,80,410,way,\n24,,   ,,,,,,way,\n0,,,,,,,,count,4\n');
+  assert.deepEqual(encodeEvidence(gauges,qualifiers),encodeEvidence(csv.gauges,csv.qualifiers));
+  const {qualifiers: extra,...primary} = encodeEvidence(gauges,qualifiers);
+  assert.ok(extra);
+  assert.deepEqual(primary,encodeLoadingGauges(gauges));
+});
 
 test('the selection is regionQuery\'s: railway=<state> exactly, or <state>:railway=<track>, ways only', async () => {
   assert.deepEqual(LIFECYCLE_TRACKS, ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular']);
@@ -274,8 +307,14 @@ test('the workflow step takes rail-data\'s polar caps with their commit, and not
 });
 test('the loading-gauge list: the Overpass build\'s selection and the same file it writes from the same ways', async t => {
   assert.deepEqual(ELEMENTS.filter(isGaugeWay).map(e => e.id), GAUGES);
-  const source = await readFile(new URL('../scripts/build-loading-gauge-list.mjs', import.meta.url), 'utf8');
-  assert.match(source, /way\[railway~"\^\(rail\|narrow_gauge\|light_rail\|subway\|monorail\|funicular\)\$"\]\[loading_gauge\];out;/, 'the same railway values and key');
+  // Check the generated union against an independent list, including the
+  // original six-mode profile selector and a count for the entire union.
+  const keys = ['loading_gauge', 'loading_gauge:ref', 'loading_gauge:maxwidth', 'loading_gauge:maxheight',
+    'loading_gauge:combined_traffic', 'loading_gauge:combined_traffic:2', 'loading_gauge:combined_traffic:3'];
+  const rail = 'way[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular)$"]';
+  const fields = keys.map(key => '"' + key + '"');
+  assert.equal(loadingQuery, '[out:csv(::id,' + fields.join(',') + ',::type,::count;false;",")][timeout:240];(' +
+    fields.map(column => rail + '[' + column + '];').join('') + ');out;out count;');
   const {gauges} = await lifecycleFeatures('x', {read: fakeRead()});
   assert.deepEqual(gauges, [[13, 'GC'], [14, 'DE:BOStrab'], [17, ''], [18, '']]);
   // The real Overpass build, on its CSV answer for the same ways (::id, loading_gauge).
