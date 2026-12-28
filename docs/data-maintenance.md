@@ -431,6 +431,15 @@ The basemap's `park` layer holds only national parks, protected areas and nature
 - Both regional and extract builds join multipolygon and boundary relations from `outer` and `inner` ways. An empty or absent role retains the outer-ring fallback. Other roles such as `label` and `subarea` cannot form a separate footprint or close an incomplete boundary. A member mapped separately as a historic area remains eligible in its own right. The smallest enclosing outer ring owns each hole, including a pond on an island inside a larger lake. Rings spanning the antimeridian share a longitude window. The builder checks the complete inner boundary where an outer edge reaches its bounding box. A point contact can form a hole. A shared edge becomes an indentation. A crossing or stray ring remains unassigned.
 - When present, `unassignedInnerRings` in the manifest counts closed inner rings without an enclosing part among the selected areas. This count excludes unclosed fragments and relations without any closed outer way. It does not certify the validity of all source polygons. The original regional elements retain member roles.
 - Each area keeps its OSM id, its kind and the `name` keys the label languages read; other tags are dropped.
+- At native zoom 12, an area needs at least one exterior ring with positive
+  signed area after rounding in tile coordinates. If none survives anywhere,
+  both builders retry its polygons at extent 8192, the renderer's internal
+  precision. Reject collapsed, pinched or intersecting results. Keep existing
+  drawable areas in their original positions, doubling their integer
+  coordinates in shared tiles. Zooms 10 and 11 keep their existing
+  simplification. The optional manifest field `precision` counts unique
+  area IDs recovered on the finer grid and those still unresolved. A visible
+  part does not establish that every island, clipped copy or hole survived.
 - The run is monthly (the 3rd, from 21:23 UTC, started by the scheduler above), on a manual run, and when the builder changes on `main`. The 1.5 GB per-run cap counts consumed response-body bytes as they arrive, including failed or interrupted full and change requests. The final transport chunk can cross the cap and is counted in full; consumption then stops and cancels the stream without awaiting cleanup. Exhaustion prevents another delay, request or full-download fallback. The previous publication and completed-region cache remain intact. This is a per-run limit, not a shared daily provider allowance.
 
 The tiles are published in bundles (`styles/tile-bundles.mjs`): one file per zoom-8 tile, holding every zoom 10–12 tile under it, gzip-compressed together.
