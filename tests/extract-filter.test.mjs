@@ -16,10 +16,11 @@ import {regionQuery as crossingQuery} from '../scripts/crossing-data.mjs';
 import {powerFacilityQuery} from '../scripts/power-facility-data.mjs';
 import {powerMethodQuery} from '../scripts/power-method-data.mjs';
 import {STATES} from '../scripts/lifecycle.mjs';
+import {loadingQuery} from '../scripts/loading-gauge-evidence.mjs';
 
 const box = [0, 0, 1, 1];
 // The queries of every dataset the extract pipeline is to serve, as the
-// builders send them. Three builders keep theirs inside a script that runs on
+// builders send them. Two builders keep theirs inside a script that runs on
 // import; their selectors are read from the source and pinned below.
 const QUERIES = {
   conveying: CONVEYING_QUERY, aerialways: AERIALWAY_QUERY,
@@ -30,7 +31,7 @@ const QUERIES = {
   powerFacilities: powerFacilityQuery(box), powerMethods: powerMethodQuery(box),
   lifecycle: STATES.map(state => `way[railway~"^(${STATES.join('|')})$"];way["${state}:railway"~"^(rail)$"];`).join(''),
   streetRunning: 'way[embedded=yes];way[embedded_rails];',
-  loadingGauges: 'way[railway~"^(rail)$"][loading_gauge];',
+  loadingGauges: loadingQuery,
 };
 const SETTINGS = /^(out|timeout|maxsize|date|adiff|diff|bbox)(:|$)/;
 
@@ -68,11 +69,17 @@ test('the primary key of each dataset is selected, not only listed as a refineme
   for (const key of ['industrial','resource','man_made','proposed:power','disused:industrial','abandoned:resource']) assert.ok(selectedKey(key), key);
 });
 
-test('the inline queries of the snapshot, street-running and loading-gauge builders still read as pinned here', () => {
+test('the snapshot and street-running queries stay pinned and the loading builder sends the checked query', () => {
   const source = name => readFileSync(new URL(`../scripts/${name}`, import.meta.url), 'utf8');
   assert.match(source('build-snapshot.mjs'), /way\[railway~"\^\(\$\{STATES\.join\('\|'\)\}\)\$"\]\(\$\{box\}\);`, \.\.\.STATES\.map\(s => `way\["\$\{s\}:railway"~"\^\(\$\{tracks\}\)\$"\]/);
   assert.match(source('street-running-files.mjs'), /\(way\[embedded=yes\];way\[embedded_rails\];\)/);
-  assert.match(source('build-loading-gauge-list.mjs'), /way\[railway~"\^\([a-z_|]+\)\$"\]\[loading_gauge\]/);
+  const builder = source('build-loading-gauge-list.mjs');
+  assert.match(builder, /import \{loadingQuery as query,.*\} from '\.\/loading-gauge-evidence\.mjs'/);
+  assert.match(builder, /body: new URLSearchParams\(\{data: query\}\)/);
+  assert.deepEqual([...queryKeys(loadingQuery)].sort(), [
+    'railway','loading_gauge','loading_gauge:ref','loading_gauge:maxwidth','loading_gauge:maxheight',
+    'loading_gauge:combined_traffic','loading_gauge:combined_traffic:2','loading_gauge:combined_traffic:3',
+  ].sort());
 });
 
 // The power queries match railway hints as whole semicolon-separated tokens

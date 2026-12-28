@@ -32,6 +32,7 @@ export const OSM_UPDATES = Object.freeze([
   {id:'lifecycle', workflow:'snapshot.yml', due:{weekly:[1,5], hour:3},
     paths:[...PROVIDER_DATES, 'scripts/build-snapshot.mjs', 'styles/pbf-utf8.mjs', 'scripts/lifecycle.mjs', 'scripts/snapshot-delta.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs',
       'scripts/refresh-snapshot-cache.mjs', 'scripts/build-loading-gauge-list.mjs', 'styles/loading-gauge-list.mjs',
+      'scripts/loading-gauge-evidence.mjs', 'scripts/axle-load-lookup.mjs',
       'scripts/build-polar.mjs', 'scripts/polar-fetch.mjs', 'scripts/polar-depth.mjs', 'styles/bathymetry.mjs', 'scripts/polar-contours.mjs',
       'scripts/polar-features.mjs', 'scripts/polar-osm.mjs', 'styles/polar.mjs', 'scripts/pack-snapshot.py']},
   {id:'crossings', workflow:'crossings.yml', due:{weekly:[0], hour:3},

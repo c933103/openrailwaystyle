@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261228-parallel-track-selection';
+import {SEARCH_API} from './map-model.mjs?v=20261228-loading-gauge-evidence';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

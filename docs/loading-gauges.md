@@ -13,6 +13,43 @@ are rounded to the nearest inch. A historic approximation stays labelled as
 approximate after conversion. Unknown tags remain unknown. Profiles sharing a
 colour are grouped only when their dimension descriptions also match.
 
+## Way tags
+
+Select a line in Loading gauge view. When the feature identifies a single
+OpenStreetMap way in the overview, branch or detail layer, the inspector
+also looks for `loading_gauge:ref`, `loading_gauge:maxwidth`,
+`loading_gauge:maxheight`, `loading_gauge:combined_traffic` and its
+`:2` and `:3` variants. These are raw observations from the separate
+way snapshot. It can be a different age from the selected tile. If its
+profile differs or is absent, that is shown with the observations. A
+different recorded profile is also reported on its own when the snapshot
+contains the new supplementary stream.
+Grouped reference lines have no reliable individual ID for this join.
+An old or unavailable list leaves the ordinary profile display intact.
+
+The references and dimensions keep their recorded text in either units
+setting. They do not set colours or identify a permitted train, load,
+structure or combination. For example, [way 3648768 v15](https://www.openstreetmap.org/way/3648768/history/15)
+records `W6A, W7*` with both dimensions `2438`.
+[Way 3839425 v40](https://www.openstreetmap.org/way/3839425/history/40)
+records `3500` height and `2500` width without a profile.
+[Way 4336192 v23](https://www.openstreetmap.org/way/4336192/history/23)
+records `3050` and a separate `Medium` reference. A width alone cannot
+establish the local reference. The two numeric combined-traffic fields on
+[way 4710726 v23](https://www.openstreetmap.org/way/4710726/history/23)
+are separate codes.
+
+The 20261223T121403Z-51311169920 assembly contained 229,322 railway ways
+with the base tag or a subkey. On rail, narrow gauge, light rail, subway,
+monorail and funicular ways, the profile stream retained 218,437 entries.
+Of 15,321 ways with supplementary evidence, 1,769 lacked a profile.
+A local Overpass replay on those source tags and the extract reader on
+the corresponding ways produced the same 465,541 bytes. This comparison
+checks conversion on common input. It cannot establish that every line
+is mapped or that different snapshots agree.
+
+Source for these observations is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
 ## Historical and regional entries
 
 | Tag | Height (m) | Full width (m) | Measurement basis and source |
