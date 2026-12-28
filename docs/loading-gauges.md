@@ -50,6 +50,47 @@ is mapped or that different snapshots agree.
 
 Source for these observations is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 
+## Profiles and parts of profiles
+
+[EU rolling-stock rules, §4.2.3.1](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R1302-20250427)
+distinguish the upper reference (G1, GA, GB, GC, DE3) from GI1, GI2 or
+GI3 for the lower part. The inspector recognises an exact pair in either
+order, or a lower reference alone. It keeps the original tag and uses the
+other-profile colour. It cannot describe the entire outline with one
+height. [Way 100114085](https://www.openstreetmap.org/way/100114085)
+is one of 36 Italian ways marked `G1, GI2` in the December assembly.
+
+The 99 `TSI_G2` observations all belong to DB InfraGO route 2960, including
+[way 19381461](https://www.openstreetmap.org/way/19381461).
+The [OSM key guide](https://wiki.openstreetmap.org/wiki/Key:loading_gauge)
+lists this spelling as nonstandard. Atlas uses the existing G2 reference
+(4.650 m above rail, 3.150 m full width) and retains the recorded spelling.
+See the [Rail Baltica Operational Plan, p. 98](https://railbaltica.org/wp-content/uploads/2025/07/RB_Operational_Plan_Final_Study_Report_final.pdf#page=98)
+and [DB InfraGO’s profile guidance](https://www.dbinfrago.com/web/schienennetz/netzzugang-und-regulierung/technischer-netzzugang/lichtraum/grundsaetze-lichtraum-11089102).
+Sharing a height with GC does not establish interchangeability or TSI
+compliance. The four loading-gauge line layers accept the extra spelling
+at the existing G2 colour. Their composition test removes only this exact
+pair to reproduce the earlier digests.
+
+### Names without comparable dimensions
+
+These sources explain the meaning of the recorded reference. They do
+not establish clearance of a particular route. The inspector compares
+the numeric track widths supplied by the selected feature when the
+reference depends on a specific gauge. No warning is needed when the
+width is unknown or the expected gauge is among several widths.
+
+| Way tag | Interpretation and source |
+|---|---|
+| AF4.0-EP | [ADIF NAG 5-1-0.0 draft, 2nd edition, Oct 2024, pp. 7–10](https://www.adif.es/documents/20124/35737416/NAG5100_ED2_FC1.pdf/f4e3308a-7f5f-adc3-1eae-331d23883d9b#page=7) describes P400 semi-trailers on wagons on standard gauge. Of 522 ways, 520 record 1,668 mm, including [way 23614114](https://www.openstreetmap.org/way/23614114). Two omit gauge. Do not silently substitute an Iberian profile. |
+| GEE10 | [Spain’s gauge instruction, 4.6.1.1](https://www.boe.es/eli/es/o/2015/07/14/fom1630/con) identifies the reference for vehicles using electrified metre-gauge lines. |
+| TSI_DE3 | DE3 reference in the EU rolling-stock rules above. |
+| FIN1 | [Finnish Network Statement 2022, p. 25](https://aineistot.vayla.fi/api/file/ava/Julkaisut/Vaylavirasto/vj_2020-52eng_vs2022_web.pdf#page=25) distinguishes rolling-stock and infrastructure outlines. |
+| NM1520 ŽSR, UR760 | ŽSR lists T (NM1520 ŽSR) in [TTP 101 B](https://www.zsr.sk/files/sps/Doprava/Tabulky-tratovych-pomerov/Aktualne-TTP/TTP-101-B-Cop-UA-Cierna-nad-Tisou-29z.pdf#page=9) and UR 760 in [TTP 130 D](https://www.zsr.sk/files/sps/OstatneDokumenty/Doprava/Tabulky-tratovych-pomerov/Aktualne-TTP/TTP-130-D-Trencianske-Teplice-Trencianska-Tepla-28z.pdf#page=13). |
+| TEŽ 1000, TEŽ 1000/OŽ | Distinct metre-gauge references in ŽSR [TTP 112 D](https://www.zsr.sk/files/sps/Doprava/Tabulky-tratovych-pomerov/Aktualne-TTP/TTP-112-D-Poprad-Tatry-TEZ-Strbske-Pleso-TEZ-29z.pdf#page=21) and [TTP 112 F](https://www.zsr.sk/dopravcovia/infrastruktura/tabulky-tratovych-pomerov/_/attachment/inline/7f66fdf1-4352-453e-9ffc-b830ded93db5%3A5cbc95d0d66f121324211efa1fba297241a5b95d/TTP%20112%20F%20zmena%20%C4%8D.%2029#page=9). |
+| Sonderprofil Seetal | [SBB on local clearance constraints](https://news.sbb.ch/de/artikel/130921/regionalverkehr-im-seetal-auftrag-fuer-elf-neue-triebzuege-geht-an-stadler). |
+| millfav | [BKV rolling-stock designation](https://www.bkv.hu/hu/jarmuveink/metro/millfav). Vehicle dimensions cannot substitute for clearance measurements. |
+
 ## Historical and regional entries
 
 | Tag | Height (m) | Full width (m) | Measurement basis and source |

@@ -838,6 +838,46 @@ test('loading gauge dimensions: British W gauges (GE/RT8073), AAR plates, tag va
   const label = expression.createExpression(loadingLabel(), {type: 'string'}).value;
   assert.equal(label.evaluate({zoom: 10}, {properties: {loading_gauge: 'W6A, W7, W8, W9, W9Plus'}}), 'W9Plus');
 });
+test('upper and lower loading profiles explain complementary evidence without choosing a maximum', async()=>{
+  const {expression}=styleSpec;
+  const {loadingGauge,loadingDimensions,loadingPaint,loadingLabel,LOADING_OTHER}=await import('../styles/map-model.mjs');
+  const paint=expression.createExpression(loadingPaint(),{type:'color'}).value;
+  const label=expression.createExpression(loadingLabel(),{type:'string'}).value;
+  const evaluate=(e,loading_gauge)=>e.evaluate({zoom:12},{properties:{loading_gauge}});
+  for (const [tag,expected] of [['G1, GI2','G1 upper / GI2 lower'],['gi1;tsi_ga','GA upper / GI1 lower'],
+    ['TSI_DE3, TSI_GI3','DE3 upper / GI3 lower'],['GI2','GI2 (lower profile)']]) {
+    const g=loadingGauge(tag);
+    assert.equal(g.name,expected);assert.equal(g.color,LOADING_OTHER);
+    assert.equal(loadingDimensions(g),'');assert.deepEqual(evaluate(paint,tag),evaluate(paint,'other'));
+    assert.equal(evaluate(label,tag),tag);
+  }
+  for (const tag of ['G1, GI4','GI1, GI2','G1, GB','G1, GI2, GA','G1, GI2*','XGI1','TSI_GC;','1234'])
+    assert.equal(loadingGauge(tag).name,tag+' (as tagged)');
+  for (const tag of ['TSI_G2','tsi_g2']) {
+    assert.equal(loadingGauge(tag).color,loadingGauge('G2').color);
+    assert.equal(loadingDimensions(loadingGauge(tag)),'4.65 m high × 3.15 m wide');
+    assert.deepEqual(evaluate(paint,tag),evaluate(paint,'G2'));
+    assert.equal(evaluate(label,tag),tag);
+  }
+  assert.notEqual(loadingGauge('TSI_G2').name,loadingGauge('TSI_GC').name);
+});
+test('regional loading profile references preserve identity and only flag explicit incompatible track evidence',async()=>{
+  const {loadingGauge,loadingDimensions,LOADING_OTHER}=await import('../styles/map-model.mjs');
+  for (const tag of ['TSI_DE3','FIN1','GEE10','AF4.0-EP','TEŽ 1000','TEŽ 1000/OŽ','UR760','NM1520 ŽSR','Sonderprofil Seetal','millfav']) {
+    const g=loadingGauge(tag);
+    assert.ok(g.note,tag); assert.equal(g.color,LOADING_OTHER);
+    assert.equal(loadingDimensions(g,'imperial'),'');assert.equal(g.code,tag);
+  }
+  const note=p=>loadingGauge('AF4.0-EP',p).note;
+  assert.match(note({gaugeint0:1668}),/Check track gauge.+1435 mm/);
+  assert.match(note({gauge0:'1668'}),/Check track gauge/);
+  for (const track of [{},{gauge0:'broad'},{gauge0:'1435'},{gaugeint0:1668,gaugeint1:1435},{gauges:'1668;1000;1435'}])
+    assert.doesNotMatch(note(track),/Check track gauge/);
+  assert.match(loadingGauge('GEE10',{gaugeint0:1435}).note,/Check track gauge.+1000 mm/);
+  assert.notEqual(loadingGauge('TEŽ 1000').name,loadingGauge('TEŽ 1000/OŽ').name);
+  assert.equal(loadingGauge('3050').name,'3050 (as tagged)');
+  assert.equal(loadingGauge('3050').note,undefined);
+});
 test('loading gauge list round-trips and matches overview feature IDs', async () => {
   const {encodeLoadingGauges, decodeLoadingGauges, wayId, parseCsv} = await import('../styles/loading-gauge-list.mjs');
   const rows = parseCsv('273450997\tTSI_GC\n5\t"W6A, W7, W8"\n4000000000\tTSI_GC\n7\t\n');
