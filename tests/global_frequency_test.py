@@ -2009,6 +2009,21 @@ class GlobalFrequency(unittest.TestCase):
         entry['catalogue']['country_code'] = 'RU'
         self.assertEqual(pipeline.source_candidates(entry), [])
 
+    def test_adelaide_credit_and_terms_are_scoped_to_the_reviewed_publisher(self):
+        rules = json.loads((Path(__file__).parents[1] / 'styles/data-src/frequency-source-rules.json').read_text())
+        row = {'filename': 'au-sa_Adelaide-Metro.gtfs.zip', 'country_code': 'AU',
+               'source': 'https://gtfs.adelaidemetro.com.au/v1/static/latest/google_transit.zip'}
+        entry = pipeline.discover([row], rules)[0]
+        self.assertEqual(entry['status'], 'pending')
+        self.assertIn('CC-BY-4.0', entry['terms']['spdx_identifiers'])
+        self.assertIn('https://www.adelaidemetro.com.au/developer-info', entry['terms']['terms_urls'])
+        self.assertIn('Adelaide Metro – Department for Infrastructure and Transport, South Australia',
+                      entry['catalogue']['attribution_text'])
+        for variant in [{**row, 'source': row['source'] + '.new'}, {**row, 'filename': 'other.gtfs.zip'}]:
+            alternate = pipeline.discover([variant], rules)[0]
+            self.assertNotIn('CC-BY-4.0', alternate['terms']['spdx_identifiers'])
+            self.assertNotIn('attribution_text', alternate['catalogue'])
+
     def test_new_source_rule_prevents_conditional_or_offline_cache_reuse(self):
         from urllib.error import HTTPError
         url, held = self.server(self.archive())

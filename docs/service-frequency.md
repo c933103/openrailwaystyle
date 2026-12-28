@@ -41,6 +41,29 @@ reference or name, plus coverage of the supplied timetable path by the OSM
 service. A feed-scoped `gtfs:route_id` can also establish the declared identity.
 Grouped OSM relations retain each relation's localized operator aliases and
 route IDs within their original feed namespace.
+
+The catalogue and OSM can use different names for one timetable feed.
+Revision 6 checks the bounded [feed registry](../scripts/timetable-feed-bindings.json).
+An entry is a reviewed statement about one catalogue ID, exact publisher
+URL and original URL fingerprint, downloaded archive SHA-256, OSM feed
+name and date range. The catalogue ID remains the identity used for
+source counts and attribution. A different archive needs a fresh review.
+No names are inferred from spelling, punctuation or an operator's name.
+Reviewing a feed establishes the scope of its IDs only. Even an exact ID
+still needs the right mode and path and a unique corroborated service.
+Published records that use the review carry its ID and evidence links
+and expire by its UTC end date. Direct catalogue IDs remain independent.
+
+For example, the [OSM feed list at revision 3130821](https://wiki.openstreetmap.org/wiki/Special:PermanentLink/3130821)
+records `AU-SA-Adelaide-Metro` for the exact source of
+`au-sa_Adelaide-Metro`. The [agency](https://www.adelaidemetro.com.au/developer-info)
+credits Adelaide Metro – Department for Infrastructure and Transport,
+South Australia. The [government dataset](https://data.sa.gov.au/data/dataset/https-gtfs-adelaidemetro-com-au)
+specifies [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The map derives scheduled frequencies from the timetable and uses OSM
+service geometry. A matching feed name alone cannot verify a stop,
+direction or individual departure.
+
 Names are normalized for Unicode typography; arbitrary agency IDs are not
 operator names. A spelled-out agency acronym is accepted only when the feed
 uses that exact acronym as its agency ID. Tram/light-rail modes share a compatible
