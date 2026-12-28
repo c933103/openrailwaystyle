@@ -1,9 +1,9 @@
 // This reader accepts only a verified Atlas generation. An absent index,
 // unavailable tile or corrupt payload is an ERROR, never an empty railway.
-import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261228-canvas-frame-style';
+import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261228-canvas-shared-sort';
 
-import {decompressReference} from './reference-decode.mjs?v=20261228-canvas-frame-style';
-import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261228-canvas-frame-style';
+import {decompressReference} from './reference-decode.mjs?v=20261228-canvas-shared-sort';
+import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261228-canvas-shared-sort';
 export {decompressReference};
 
 const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;

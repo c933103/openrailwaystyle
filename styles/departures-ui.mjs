@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-canvas-frame-style';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-canvas-frame-style';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-canvas-shared-sort';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-canvas-shared-sort';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
