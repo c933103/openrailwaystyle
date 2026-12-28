@@ -1,0 +1,147 @@
+{
+  "18035022671": {
+    "archiveSha256": "93f8bcc63e897b7287e1904e23d47ad45cf5e3fcde97837ef2a11d15fdab6a06",
+    "cases": {
+      "new-canvas-fail": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 6461,
+        "railPixels": 1080,
+        "frameSha256": "699adfeab51fed48163bf588493d77c7d2a4d8b746513cb6263f2f6bf61475b2",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      },
+      "new-canvas-off": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 6461,
+        "railPixels": 1080,
+        "frameSha256": "699adfeab51fed48163bf588493d77c7d2a4d8b746513cb6263f2f6bf61475b2",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      }
+    }
+  },
+  "18034967070": {
+    "archiveSha256": "797092269f34f1b2780c09ca26c7521ec7e358f8b7dd498c852c48c8d4d7a723",
+    "cases": {
+      "new-canvas-fail": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 6461,
+        "railPixels": 1080,
+        "frameSha256": "699adfeab51fed48163bf588493d77c7d2a4d8b746513cb6263f2f6bf61475b2",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      },
+      "new-canvas-off": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 6461,
+        "railPixels": 1080,
+        "frameSha256": "699adfeab51fed48163bf588493d77c7d2a4d8b746513cb6263f2f6bf61475b2",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      }
+    }
+  },
+  "18034153139": {
+    "archiveSha256": "ee6f509ca79121bb3ed6130889222a9018844b54e60f074ecd3bb5ca43132c43",
+    "cases": {
+      "new-canvas-fail": {
+        "rawBitmapAttempts": 82,
+        "rawErrors": 82,
+        "contourPixels": 3224,
+        "railPixels": 1080,
+        "frameSha256": "aa918cd519b94c28db0eecf8b961bcaad18406c446bd537f80adca12c57f0629",
+        "rawReadSha256": "86b13f77b2e413e67cfe3bc795b529077daa47b5cf27a8b548c4524958e10e9c",
+        "rawReadLength": 154,
+        "numericMismatch": 0
+      },
+      "new-canvas-off": {
+        "rawBitmapAttempts": 81,
+        "rawErrors": 81,
+        "contourPixels": 3224,
+        "railPixels": 1080,
+        "frameSha256": "aa918cd519b94c28db0eecf8b961bcaad18406c446bd537f80adca12c57f0629",
+        "rawReadSha256": "86b13f77b2e413e67cfe3bc795b529077daa47b5cf27a8b548c4524958e10e9c",
+        "rawReadLength": 154,
+        "numericMismatch": 0
+      }
+    }
+  },
+  "18033159999": {
+    "archiveSha256": "aa5b5cb3d517a47a46b84e1d5cc60bb2f95f0e2d28fe55525420704f7aa6e6a9",
+    "cases": {
+      "new-canvas-fail": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 5182,
+        "railPixels": 1080,
+        "frameSha256": "77ab6ae57798847f712b0c3a1446290730263fb67615e3c82fb83cabfbaa9098",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      },
+      "new-canvas-off": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 5182,
+        "railPixels": 1080,
+        "frameSha256": "111f3c45d35a8bfd8b6544888b421ebe3efa642d6fb86df9fbade8b0fe1b691f",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      }
+    }
+  },
+  "18034981815": {
+    "archiveSha256": "e12eeffad1faf867fc6b2fb0fdae39cfe90d2d973f9d0da14fc9f94cf17f624f",
+    "cases": {
+      "new-canvas-fail": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 4911,
+        "railPixels": 1080,
+        "frameSha256": "6e6cbc0e324430e8b5429bf69681898338e29efe4330c46f31097dcedb904701",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      },
+      "new-canvas-off": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 4911,
+        "railPixels": 1080,
+        "frameSha256": "6e6cbc0e324430e8b5429bf69681898338e29efe4330c46f31097dcedb904701",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      },
+      "new-webgl-fail": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 13673,
+        "railPixels": 1080,
+        "frameSha256": "9662867eefe281df731f39efd845b262d9fb821b311e66c3a75cb271a03ad9d8",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      },
+      "new-webgl-off": {
+        "rawBitmapAttempts": 49,
+        "rawErrors": 0,
+        "contourPixels": 13673,
+        "railPixels": 1080,
+        "frameSha256": "fdef16f85354fe793ac41b5f466d6f52632e330577950904dbabda52fb959e64",
+        "rawReadSha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "rawReadLength": 2129,
+        "numericMismatch": 0
+      }
+    }
+  }
+}
