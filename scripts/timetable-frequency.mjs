@@ -22,7 +22,8 @@ function tableDigest(table) {
 }
 const text=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('und').replace(/[\s\p{P}]/gu,'');
 const reference=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('und').replace(/\s/gu,'');
-const osmKind=value=>value==='light_rail'?'tram':value;
+// The existing GTFS route type 2 bucket covers rail as well as commuter rail.
+const osmKind=value=>value==='light_rail'?'tram':value==='rail'?'commuter':value;
 // Some feeds declare complete native and Latin names in one agency_name.
 // Keep the complete declaration and its whitespace-separated script runs.
 // Never extract individual words, remove corporate suffixes or use arbitrary

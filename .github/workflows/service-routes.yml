@@ -68,7 +68,8 @@ jobs:
           if [ "$status" = 0 ]; then
             git fetch --depth=1 origin service-data
             mkdir -p /tmp/previous-service
-            git --work-tree=/tmp/previous-service checkout FETCH_HEAD -- service-routes.ndjson.gz state.json
+            git --work-tree=/tmp/previous-service checkout FETCH_HEAD -- state.json
+            node scripts/service-table-parts.mjs restore /tmp/previous-service
           elif [ "$status" != 2 ]; then
             echo "Could not look up the service-data snapshot (git exit $status)"
             exit 1
@@ -103,6 +104,7 @@ jobs:
           # One commit, replaced each time: its history is not needed.
           git checkout --orphan service-data
           cp -r "$GITHUB_WORKSPACE/service-data/." .
+          node "$GITHUB_WORKSPACE/scripts/service-table-parts.mjs" split .
           git add .
           git commit -q -m "Urban rail services $(date -u +%Y-%m-%dT%H:%MZ)"
           if ! git push --force origin HEAD:service-data; then

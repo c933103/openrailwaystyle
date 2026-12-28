@@ -16,7 +16,7 @@ import {mkdir, readFile, readdir, rename, rm, writeFile, cp} from 'node:fs/promi
 import {gzipSync, gunzipSync} from 'node:zlib';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {STAGES, selectDownloadStage, startStagePass, recordStageRegion, finishStagePass, dropStalePass} from './download-stages.mjs';
+import {STAGES, startStagePass, recordStageRegion, finishStagePass, dropStalePass} from './download-stages.mjs';
 import {quarters, toFeatures} from './branch-lines.mjs';
 import {toTable} from './service-routes.mjs';
 import {powerMethodsGeoJSON} from './power-method-data.mjs';
@@ -27,6 +27,43 @@ import {stationQueryExceededLimits} from './station-acquisition.mjs';
 export const RAILWAY_WAYS_VERSION = 1;
 export const regionKey = item => `${item.part}_${item.box.join('_')}`;
 const iso = now => new Date(now()).toISOString().replace(/\.\d+Z$/, 'Z');
+
+// A stalled refresh keeps its completed date. Ordering by that date alone
+// gives it every turn forever. Rotate due work by the latest attempt and
+// keep an unstarted stage ahead of repeat work. Do not reset any queue.
+export function selectStoreStage(state, {now, refreshDays}) {
+  const time = value => Number.isFinite(Date.parse(value)) ? Date.parse(value) : 0;
+  const record = stage => state.stages[stage.name] || {};
+  const turn = stage => Math.max(time(record(stage).lastAttempt?.at), time(record(stage).completed));
+  const due = STAGES.filter(stage => {
+    const s = record(stage);
+    return s.changePass || s.pending?.length || !s.completed || now - time(s.completed) >= refreshDays * 86400_000;
+  });
+  return due.sort((a, b) => turn(a) - turn(b))[0] || null;
+}
+
+// Compare each latitude band. Equal total area alone can hide a missing
+// strip behind an overlap elsewhere. Boundaries come from the same splits,
+// so a matching edge has exactly the same numeric coordinate.
+export function coversStage(stage, regions) {
+  if (!regions.every(r => Number.isInteger(r.part) && stage.parts[r.part] &&
+    Array.isArray(r.box) && r.box.length === 4 && r.box.every(Number.isFinite))) return false;
+  return stage.parts.every(({box: [s, w, n, e]}, part) => {
+    const boxes = regions.filter(r => r.part === part).map(r => r.box);
+    if (!boxes.length || !boxes.every(([a,b,c,d]) => s <= a && a < c && c <= n && w <= b && b < d && d <= e)) return false;
+    const edges = [...new Set([s, n, ...boxes.flatMap(([a,,c]) => [a, c])])].sort((a, b) => a - b);
+    for (const y of edges.slice(0, -1)) {
+      const band = boxes.filter(([a,,c]) => a <= y && y < c).sort((a, b) => a[1] - b[1]);
+      let edge = w;
+      for (const [,left,,right] of band) {
+        if (left !== edge) return false;
+        edge = right;
+      }
+      if (edge !== e) return false;
+    }
+    return true;
+  });
+}
 
 // Every dataset must accept a response before it is stored: a malformed or
 // partial one never replaces a region.
@@ -64,12 +101,12 @@ export async function buildRailwayWays({
   let downloaded = 0, requests = 0, fetched = 0, split = 0, stopped = null;
   const finish = async (stage, current) => {
     state.runs.push({at: iso(now), bytes: downloaded});
-    if (current) current.lastAttempt = {at: iso(now), status: !current.pending?.length ? 'acquired' : fetched ? 'partial' : 'deferred',
+    if (current) current.lastAttempt = {at: iso(now), status: !current.pending?.length && !current.changePass ? 'acquired' : fetched ? 'partial' : 'deferred',
       reason: stopped, fetchedBoxes: fetched, splitBoxes: split, requests, downloadedBytes: downloaded};
     await writeFile(join(output, 'state.json'), JSON.stringify(state));
     const manifest = {version: RAILWAY_WAYS_VERSION, generated: iso(now), source: api, license: 'ODbL-1.0',
       description: 'Raw OpenStreetMap responses, one per region, for branch lines, urban service routes and power-delivery methods (scripts/railway-ways.mjs).',
-      stages: STAGES.map(s => ({name: s.name, completed: state.stages[s.name]?.completed || null, inProgress: Boolean(state.stages[s.name]?.pending?.length),
+      stages: STAGES.map(s => ({name: s.name, completed: state.stages[s.name]?.completed || null, inProgress: Boolean(state.stages[s.name]?.pending?.length || state.stages[s.name]?.changePass),
         regions: state.stages[s.name]?.leaves?.regions?.length || 0})),
       run: stage ? {stage: stage.name, ...current.lastAttempt} : null};
     await writeFile(join(output, 'manifest.json'), JSON.stringify(manifest, null, 2));
@@ -77,7 +114,7 @@ export async function buildRailwayWays({
     return manifest;
   };
   if (budget < 10_000_000) { log('Daily download allowance used; waiting for a later run.'); return finish(null); }
-  const stage = selectDownloadStage(state, {refreshDays, now: now()});
+  const stage = selectStoreStage(state, {refreshDays, now: now()});
   if (!stage) { log('Every stage is current; nothing to fetch.'); return finish(null); }
   const current = state.stages[stage.name] ||= {completed: null, pending: null, seen: []};
   const nextDir = join(output, 'next', stage.name), regionsDir = join(output, 'regions', stage.name);
@@ -104,20 +141,38 @@ export async function buildRailwayWays({
     // The stored regions must tile the stage's current part boxes exactly: a
     // part added or a box grown has area no stored region covers, which only
     // a full pass fetches.
-    const area = ([s, w, n, e]) => (n - s) * (e - w);
-    const tiles = stage.parts.every((part, index) => {
-      const own = regions.filter(({region}) => region.part === index);
-      const [s, w, n, e] = part.box;
-      return own.length && own.every(({region: {box: [rs, rw, rn, re]}}) => rs >= s && rw >= w && rn <= n && re <= e)
-        && Math.abs(own.reduce((sum, {region}) => sum + area(region.box), 0) - area(part.box)) < 1e-9;
-    }) && regions.every(({region}) => stage.parts[region.part]);
+    const tiles = regions.every(({name, region}) => region.stage === stage.name && name === regionKey(region) + '.json.gz') &&
+      coversStage(stage, regions.map(r => r.region));
     if (regions.length && tiles && regions.every(comparable)) {
-      current.changePass ||= {started: iso(now), done: []};
-      log(`Stage ${stage.name} (${stage.label}): changes for ${regions.length - current.changePass.done.length} region(s)`);
+      // Older change passes wrote in place. Preserve their successful rows
+      // while moving all further work to the already archived next/ tree.
+      const prior = current.changePass;
+      if (!prior?.staged) await rm(nextDir, {recursive: true, force: true});
+      await mkdir(nextDir, {recursive: true});
+      const done = new Set(prior?.done);
+      current.changePass = {started: prior?.started || iso(now), done: [], staged: true};
       for (const {name, region} of regions) {
-        // Done in this pass, and still made by the current query (one that
-        // changed since is brought to it like the rest).
-        if (current.changePass.done.includes(name) && region.query === railwayWaysQuery(stage.parts[region.part], region.box)) continue;
+        const pending = join(nextDir, name);
+        if (!done.has(name)) {
+          await rm(pending, {force: true});
+          continue;
+        }
+        const saved = prior.staged ? JSON.parse(gunzipSync(await readFile(pending))) : region;
+        if (saved.stage !== stage.name || regionKey(saved) !== regionKey(region) || !Array.isArray(saved.response?.elements))
+          throw Error('Invalid pending region ' + name);
+        if (saved.query !== railwayWaysQuery(stage.parts[region.part], region.box)) {
+          await rm(pending, {force: true});
+          continue;
+        }
+        if (!prior.staged) await cp(join(regionsDir, name), pending);
+        current.changePass.done.push(name);
+      }
+      log(`Stage ${stage.name} (${stage.label}): changes for ${regions.length - current.changePass.done.length} region(s)`);
+      // A transport failure ends this run. Resume with a different pending
+      // region next turn, circling back to the failed region before promotion.
+      const start = names.indexOf(prior?.resumeAfter) + 1;
+      for (const {name, region} of [...regions.slice(start), ...regions.slice(0, start)]) {
+        if (current.changePass.done.includes(name)) continue;
         if (downloaded >= budget) { stopped = `download budget reached (${downloaded} bytes)`; break; }
         if (elapsed() - startedElapsed > timeBudgetMs) { stopped = 'time budget reached'; break; }
         const since = region.response.osm3s.timestamp_osm_base, query = railwayWaysQuery(stage.parts[region.part], region.box);
@@ -134,20 +189,32 @@ export async function buildRailwayWays({
         const relations = await updateElements({...common, elements: relationElements, previousQuery: before.relations, query: after.relations});
         const ways = relations && await updateElements({...common, elements: wayElements, previousQuery: before.ways, query: after.ways,
           until: relations.osmBase, pick: element => requireGeometry([element])[0]});
-        if (!ways) { stopped = failure?.budget ? failure.message : `changes for region ${region.box.join(',')} deferred: ${failure?.message || 'not comparable'}`; break; }
+        if (!ways) {
+          if (!failure?.budget) current.changePass.resumeAfter = name;
+          stopped = failure?.budget ? failure.message : `changes for region ${region.box.join(',')} deferred: ${failure?.message || 'not comparable'}`;
+          break;
+        }
         let response;
         try {
           response = validRailwayWays({...region.response, osm3s: {...region.response.osm3s, timestamp_osm_base: relations.osmBase},
             elements: [...relations.elements, ...ways.elements]});
-        } catch (error) { stopped = `changes for region ${region.box.join(',')} deferred: ${error.message}`; break; }
-        await writeFile(join(regionsDir, name), gzipSync(JSON.stringify({...region, query, generated: iso(now), response, relations: relations.elements.length}), {level: 9}));
+        } catch (error) {
+          current.changePass.resumeAfter = name;
+          stopped = `changes for region ${region.box.join(',')} deferred: ${error.message}`;
+          break;
+        }
+        await writeFile(join(nextDir, name), gzipSync(JSON.stringify({...region, query, generated: iso(now), response, relations: relations.elements.length}), {level: 9}));
         if (!current.changePass.done.includes(name)) current.changePass.done.push(name);
         fetched++;
         log(`Region ${region.box.join(',')}: changes since ${since}, ${relations.upserts + ways.upserts} added or changed, ${relations.deletes + ways.deletes} removed; query change: ${relations.added + ways.added} added, ${relations.dropped + ways.dropped} dropped`);
       }
       if (current.changePass.done.length === regions.length) {
-        // The stage is current as of this pass: the datasets built from the
-        // store take it again.
+        // Only a complete stage may become visible to the three consumers.
+        const ready = (await readdir(nextDir)).sort();
+        if (ready.length !== names.length || ready.some((name, i) => name !== names[i]))
+          throw Error('Unexpected pending region set for ' + stage.name);
+        await rm(regionsDir, {recursive: true, force: true});
+        await rename(nextDir, regionsDir);
         Object.assign(current, {completed: iso(now), changePass: null});
         log(`Stage ${stage.name} brought up to date: ${regions.length} regions`);
       } else log(`Stage ${stage.name} changes continue next run (${regions.length - current.changePass.done.length} region(s) left): ${stopped}`);
@@ -155,7 +222,12 @@ export async function buildRailwayWays({
     }
   }
   if (!current.pending?.length) {
+    // If a corrupt layout forced a full pass, do not fetch the same gapped
+    // set from the checkpoint. Preserve the old leaves until replacement.
+    const leaves = current.leaves;
+    if (leaves?.regions && !coversStage(stage, leaves.regions)) delete current.leaves;
     startStagePass(current, stage);
+    if (leaves) current.leaves = leaves;
     // A full pass replaces every region: a stopped change pass's progress no
     // longer applies to any of them.
     current.changePass = null;
@@ -258,9 +330,12 @@ export async function* storedRegions(store) {
     const expected = info.leaves?.regions?.length;
     if (!names.length || (expected && names.length !== expected))
       throw new Error(`Stored stage ${stage.name} has ${names.length} region(s), ${expected || 'at least one'} expected`);
+    const keys = expected && new Set(info.leaves.regions.map(regionKey));
     for (const name of names) {
       const region = JSON.parse(gunzipSync(await readFile(join(dir, name))));
       if (region.stage !== stage.name || !Array.isArray(region.response?.elements)) throw new Error(`Invalid stored region ${stage.name}/${name}`);
+      if (keys && (!Array.isArray(region.box) || !keys.delete(regionKey(region))))
+        throw new Error(`Unexpected or duplicate stored region ${stage.name}/${name}`);
       yield region;
     }
   }

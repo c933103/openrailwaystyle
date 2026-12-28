@@ -529,7 +529,8 @@ jobs:
           if [ "$status" = 0 ]; then
             git fetch --depth=1 origin "$DATA_BRANCH_SERVICE_ROUTES"
             set -o pipefail
-            git archive FETCH_HEAD | tar -x -C styles/data/service-routes --exclude=state.json
+            git archive FETCH_HEAD | tar -x -C styles/data/service-routes --exclude=state.json --exclude='service-routes.ndjson.gz*'
+            node scripts/service-table-parts.mjs restore styles/data/service-routes
             if [ -n "$EXPECTED_EXTRACT_GENERATION" ]; then
               node scripts/extract-pages-handoff.mjs staged service-routes "$(git rev-parse FETCH_HEAD)"
             fi

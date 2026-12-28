@@ -13,6 +13,7 @@ import {responseChunks} from './response-chunks.mjs';
 import {createStagedProviderPause} from './staged-provider-pause.mjs';
 import {mkdir, readFile, writeFile, rm, appendFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {selectionDescription, selectionSummary, selectionVersion} from './service-selection.mjs';
 import {STAGES, quarters} from './branch-lines.mjs';
 import {MIN_ZOOM, MAX_ZOOM, migrateServiceDownloads, retireServiceEurope, addResult, geometrySummary, commitStage, discardStage, partQuery, routeStages, routeView, stageChange, suspiciousChange, toTable} from './service-routes.mjs';
 import {createHash} from 'node:crypto';
@@ -70,7 +71,11 @@ function completeStage(stage, current) {
   const change = stageChange(table, stage.name), {stale, total} = change;
   const suspicious = Boolean(current.completed || current.previousCompleted) && suspiciousChange(change);
   if (suspicious) { console.warn(`Refresh of ${stage.name} would remove ${stale} of ${total} items; keeping the previous data`); discardStage(table, stage.name); }
-  else commitStage(table, stage.name);
+  else {
+    commitStage(table, stage.name);
+    current.selection = current.pendingSelection || null;
+  }
+  delete current.pendingSelection;
   // Acquisition finished, but source gaps/conflicts are not a fully covered
   // refresh. Keep a bounded, persisted repair record; retry on the existing
   // stage refresh cadence, without increasing the public-server budgets.
@@ -93,7 +98,22 @@ function completeStage(stage, current) {
 }
 
 // Writes the table, its tiles, state and manifest for publication.
-async function publish({run, redeploy, source = api}) {
+// The shared store can have a completed snapshot and a pending refresh at
+// the same time. Older store versions labelled partial change passes as
+// acquired. Derive progress from both queues, keeping the completed date.
+function stageProgress(name, stored) {
+  const current = info(name), shared = stored?.[name];
+  const inProgress = Boolean(current.pending?.length || shared?.pending?.length || shared?.changePass);
+  const attempt = shared?.lastAttempt;
+  if (!attempt || !Number.isFinite(Date.parse(attempt.at)) ||
+      Date.parse(current.lastAttempt?.at) > Date.parse(attempt.at))
+    return {inProgress, lastAttempt: current.lastAttempt || null};
+  const status = shared.changePass || shared.pending?.length
+    ? attempt.fetchedBoxes > 0 ? 'partial' : 'deferred'
+    : attempt.status;
+  return {inProgress, lastAttempt: {at: attempt.at, status}};
+}
+async function publish({run, redeploy, source = api, stored}) {
   retireServiceEurope(state, table);
   refreshRelationDependencyHealth(state, table, now);
   await rm(out, {recursive: true, force: true});
@@ -101,12 +121,13 @@ async function publish({run, redeploy, source = api}) {
   const {tiles, tileBytes} = await writeServiceFiles(out, table);
   await writeFile(new URL('state.json', out), JSON.stringify(state));
   const manifest = {geometry: geometrySummary(table), generated: new Date().toISOString(), routes: [...table.routes.values()].filter(r => routeView(r).active !== false).length, retainedRelations: table.routes.size, ways: table.ways.size, tiles, tileBytes, zooms: [MIN_ZOOM, MAX_ZOOM],
-    stages: STAGES.map(s => ({name: s.name, label: s.label, completed: info(s.name).completed, inProgress: Boolean(info(s.name).pending?.length), lastAttempt: info(s.name).lastAttempt || null, geometry: info(s.name).geometry || null,
+    selection: selectionSummary([...table.routes.values()].map(routeView)),
+    stages: STAGES.map(s => ({name: s.name, selection: info(s.name).selection || null, label: s.label, completed: info(s.name).completed, ...stageProgress(s.name, stored), geometry: info(s.name).geometry || null,
       routes: [...table.routes.values()].filter(r => routeStages(r).includes(s.name) && routeView(r).active !== false).length,
       retainedRelations: [...table.routes.values()].filter(r => routeStages(r).includes(s.name)).length})),
     run, source,
-    query: 'route relations (type=route) with route=subway, light_rail, tram or monorail, or route=train with service=commuter or urban, and their track ways, by region', license: 'ODbL-1.0',
-    description: 'OpenStreetMap urban rail services (metro, light rail, tram, monorail and commuter rail routes) along the tracks they run on, for the Service view.'};
+    query: 'Regional acquisition. ' + selectionDescription, license: 'ODbL-1.0',
+    description: 'OpenStreetMap urban rail services and named passenger lines for the Service view.'};
   await writeFile(new URL('manifest.json', out), JSON.stringify(manifest, null, 2));
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `publish=true\nredeploy=${redeploy}\n`);
   console.log(JSON.stringify({...manifest, stages: undefined, progress: manifest.stages.map(s => `${s.name}:${s.completed ? 'done' : s.inProgress ? 'partial' : '-'}:${s.routes}`).join(' ')}));
@@ -119,17 +140,23 @@ async function publish({run, redeploy, source = api}) {
 if (process.env.RAILWAY_WAYS_STORE) {
   const store = process.env.RAILWAY_WAYS_STORE;
   // Loaded only here: the download path needs none of it.
-  const [{storedRegions}, {serviceView}] = await Promise.all([import('./build-railway-ways.mjs'), import('./railway-ways.mjs')]);
+  const [{storedRegions}, {serviceView, railwayWaysQuery}] = await Promise.all([import('./build-railway-ways.mjs'), import('./railway-ways.mjs')]);
   const stored = JSON.parse(await readFile(join(store, 'state.json'), 'utf8')).stages || {};
   const taken = name => stored[name]?.completed && info(name).storeCompleted !== stored[name].completed;
   for (const stage of STAGES.filter(stage => taken(stage.name))) {
     const current = info(stage.name);
     current.started = stored[stage.name].completed;
+    current.pendingSelection = selectionVersion;
     discardStage(table, stage.name);
   }
   const applied = [];
   for await (const region of storedRegions(store)) {
     if (!taken(region.stage)) continue;
+    // Older and mixed store generations remain usable for their observed
+    // memberships. Do not credit them with the wider selection.
+    const part = STAGES.find(s => s.name === region.stage)?.parts[region.part];
+    if (!part || !Array.isArray(region.box) || region.query !== railwayWaysQuery(part, region.box))
+      info(region.stage).pendingSelection = null;
     addResult(table, toTable(serviceView(region.response), {endpoint: 'railway-ways-data', acquired: region.generated, stage: region.stage,
       pass: stored[region.stage].completed, query: createHash('sha256').update(region.query).digest('hex')}), region.stage);
     if (!applied.includes(region.stage)) applied.push(region.stage);
@@ -140,7 +167,7 @@ if (process.env.RAILWAY_WAYS_STORE) {
     completeStage(stage, current);
     Object.assign(current, {completed: stored[stage.name].completed, storeCompleted: stored[stage.name].completed, source: 'railway-ways'});
   }
-  await publish({run: {source: 'railway-ways', stages: applied}, redeploy: applied.length > 0, source: 'railway-ways-data'});
+  await publish({run: {source: 'railway-ways', stages: applied}, redeploy: applied.length > 0, source: 'railway-ways-data', stored});
   process.exit(0);
 }
 
@@ -160,7 +187,7 @@ if (!stage) {
 const current = info(stage.name);
 // A new pass starts from nothing of its own in progress.
 if (dropStalePass(current, stage)) console.log(`Stage ${stage.name}: its layout changed; starting a new pass`);
-if (!current.pending?.length) { startStagePass(current, stage); current.seen = []; current.started = now; discardStage(table, stage.name); }
+if (!current.pending?.length) { startStagePass(current, stage); current.pendingSelection = selectionVersion; current.seen = []; current.started = now; discardStage(table, stage.name); }
 console.log(`Stage ${stage.name} (${stage.label}): ${current.pending.length} region(s) to fetch`);
 
 const BUDGET = Symbol('budget');
