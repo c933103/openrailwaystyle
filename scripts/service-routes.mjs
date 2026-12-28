@@ -72,7 +72,7 @@ function identityOf(rel, decision) {
   const scope = t.network || t.operator || '';
   // A line item identifies a named service across direction and branch
   // variants. Keep different items distinct even on the same operator/ref.
-  const group = decision.direction ? ['rail', 'code', decision.direction.operator, decision.direction.network, ref, colour(t.colour)] :
+  const group = decision.direction && kind === 'rail' ? ['rail', 'code', decision.direction.operator, decision.direction.network, ref, colour(t.colour)] :
     kind === 'rail' ? [kind, 'line', t.wikidata] : [kind, scope, ref, colour(t.colour), ref && scope ? '' : label];
   return {key: group.join('|'), kind,
     ref, label, colour: colour(t.colour), network: t.network || '', operator: t.operator || '', relation: rel.id, names, ...(timetableTags(t)?{timetable:timetableTags(t)}:{})};
