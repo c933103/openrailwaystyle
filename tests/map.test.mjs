@@ -1351,3 +1351,40 @@ test('overview negative contours partition generated levels without losing deep 
     }
   }
 });
+
+test('control colours, labels and inspector agree on unspecified, negative and disputed evidence in any slot',async()=>{
+  const {controlSystemExpression,controlCountExpression,controlLabelExpression,controlPaint,trainProtectionEvidence,trainProtectionShort} = await import('../styles/map-model.mjs');
+  const compiled = [controlCountExpression(),controlLabelExpression(),controlPaint(),...[0,1,2].map(controlSystemExpression)].map(expr => {
+    const result = styleSpec.expression.createExpression(expr);
+    assert.equal(result.result,'success');
+    return result.value;
+  });
+  for(const [values,systems,conflicts] of [
+    [['ATC','atp','YES'],['atc','atp'],[]],
+    [['yes','yes','YES'],['yes'],[]],
+    [['no','NONE','No train protection'],['none'],[]],
+    [['LZB','no','PZB'],[],['lzb','pzb']],
+    [['yes','none'],[],['yes']],
+    [['none','twc'],['twc'],[]],
+    [['yes','CUSTOM:Foo'],['CUSTOM:Foo'],[]],
+    [['YES',null,'etcs_2'],['etcs_2'],[]],
+    [[],[],[]],
+  ]){
+    for(let rotate=0;rotate<3;rotate++) {
+      const properties=Object.fromEntries(values.map((v,i)=>['train_protection'+(i+rotate)%3,v]));
+      // Rotating the slots can also reverse the order of two named systems.
+      const expected=systems.length===2 && rotate===2 ? systems.toReversed() : systems;
+      const evidence=trainProtectionEvidence(properties);
+      assert.deepEqual(evidence.systems,expected);
+      assert.deepEqual(evidence.conflicts.sort(),conflicts);
+      const [count,label,colour,...slots]=compiled.map(expr=>expr.evaluate({zoom:16},{properties}));
+      assert.deepEqual(slots.filter(Boolean),expected);
+      assert.equal(count,systems.length);
+      assert.equal(label,expected.map(trainProtectionShort).join(' + '));
+      if (!systems.length || systems[0]==='yes') assert.equal(colour,UNKNOWN_COLOR);
+    }
+  }
+  assert.deepEqual(trainProtectionEvidence({train_protection0:'atc',train_protection:'atc;atp;yes;cbtc',train_protection_conflicts:'etms;lzb'}),{systems:['atc','atp','cbtc'],conflicts:['etms','lzb']});
+  assert.equal(trainProtectionShort('yes'),'System unspecified');
+  assert.equal(trainProtectionShort('constructor'),'constructor');
+});

@@ -455,7 +455,7 @@ feature reachability rather than retaining old decoded tiles.
 
 ## Branch lines at overview zooms
 
-Below zoom 7 the provider's tiles hold main lines only. From zoom 4 the atlas adds operating branch lines from its own [branch-line snapshot](data-maintenance.md#branch-line-snapshot), drawn under the main lines in the same colours, so a line such as the Ban'etsu West Line no longer disappears when zooming out. The snapshot is filled region by region (Japan first); regions not yet fetched show main lines only below zoom 7. Metro lines (`railway=subway`) come from the same snapshot at zooms 7–9, drawn like the detailed tracks in every view (bridges, tunnels and dual gauge included), since the provider's tiles hold them only from zoom 10; regions not yet fetched show metro lines from zoom 10. Train protection on these lines is read from both `railway:<system>` and `railway:train_protection` tags. Refreshed snapshots retain all systems: the first three occupy adjacent colour bands, matching the provider's three-slot limit; additional list values remain available in the infobox. Earlier snapshots require a regional refresh to gain the additional fields.
+Below zoom 7 the provider's tiles hold main lines only. From zoom 4 the atlas adds operating branch lines from its own [branch-line snapshot](data-maintenance.md#branch-line-snapshot), drawn under the main lines in the same colours, so a line such as the Ban'etsu West Line no longer disappears when zooming out. The snapshot is filled region by region (Japan first); regions not yet fetched show main lines only below zoom 7. Metro lines (`railway=subway`) come from the same snapshot at zooms 7–9, drawn like the detailed tracks in every view (bridges, tunnels and dual gauge included), since the provider's tiles hold them only from zoom 10; regions not yet fetched show metro lines from zoom 10. Train protection on these lines is read from both `railway:<system>` and `railway:train_protection` tags. In refreshed snapshots the first three distinct, uncontested systems occupy adjacent colour bands, matching the provider's three-slot limit. Additional list values and conflicts remain available in the infobox. Earlier snapshots require a regional refresh to gain the additional fields.
 
 ## Selecting overlapping track segments
 
@@ -475,6 +475,17 @@ method. Two levels can share a colour. For example, ETCS levels 2 and 3
 share the radio-based shade. Atlas keeps ETCS 1–3 and CTCS 0–3 distinct
 when a level is specified in the system tag or in the level accompanying a
 listed system. Repeating the system in both forms uses a single slot.
+
+A negative for an individual system applies only to that system. A
+case-insensitive `no`, `none` or `no train protection` in the list applies
+to the way. If direct and listed evidence disagree, or one system has
+both positive and negative values, the inspector identifies the disputed
+code under **Conflicting protection tags**. The bands omit disputed systems
+and keep the remaining ones. A list containing only `yes` records protection
+with the system unspecified. Alongside named systems it adds no extra band.
+Absence of tags leaves protection unknown. Older snapshots and provider
+tiles may already have discarded the individual tags needed to detect a
+conflict. The map cannot establish which systems are operational.
 
 Multiple explicit levels on one system appear together in its details.
 They do not establish which equipment is in use. Unrecognized codes remain
