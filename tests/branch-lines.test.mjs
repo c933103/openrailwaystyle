@@ -226,6 +226,15 @@ test('presence, denial and conflicting declarations cannot create extra control 
     assert.deepEqual(trainProtections({'railway:train_protection':no,'railway:pzb':'yes'}), []);
     assert.equal(props({'railway:train_protection':no,'railway:pzb':'yes'}).train_protection_conflicts,'pzb');
   }
+  for (const method of ['TWC','TCB','twc','tCb']) {
+    for (const value of [method,'no;'+method, method+';NONE']) {
+      const tags = {'railway:train_protection':value};
+      assert.deepEqual(trainProtections(tags), [method.toLowerCase()]);
+      assert.equal(props(tags).train_protection_conflicts,undefined);
+    }
+  }
+  assert.deepEqual(trainProtections({'railway:etcs':'no','railway:train_protection':'ETCS_2;CTCS_0'}),['ctcs_0']);
+  assert.equal(props({'railway:etcs':'no','railway:train_protection':'ETCS_2'}).train_protection_conflicts,'etcs');
   assert.deepEqual(trainProtections({'railway:ctcs':'0','railway:pzb':'   '}),['ctcs_0']);
   assert.deepEqual(trainProtections({'railway:train_protection':'Yes'}),['yes']);
   assert.deepEqual(trainProtections({'railway:train_protection':'Yes;no'}),[]);
