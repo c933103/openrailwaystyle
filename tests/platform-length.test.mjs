@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {osmObject} from '../styles/map-model.mjs';
-import {createPlatformLengths,platformIdentity,platformAnchor,formatPlatformLength,platformLengthLabel,platformReference,platformObjectIdentity,createPlatformTileGeometry,platformTilesFor,PLATFORM_TILE_LIMIT,platformLabelAnchor,platformExtent} from '../styles/platform-length.mjs';
+import {createPlatformLengths,platformIdentity,platformAnchor,formatPlatformLength,platformLengthLabel,platformReference,platformObjectIdentity,createPlatformTileGeometry,platformTilesFor,PLATFORM_TILE_LIMIT,platformLabelAnchor,platformExtent,tileToLngLat} from '../styles/platform-length.mjs';
 import {createExpression} from '@maplibre/maplibre-gl-style-spec';
 const edge=(id=1)=>({properties:{id,ref:'2'},geometry:{type:'LineString',coordinates:[[0,0],[.001,0]]}});
 import geojsonvt from 'geojson-vt';
@@ -446,6 +446,25 @@ test('an oversized platform tile gives no pieces instead of decoding every featu
  assert.deepEqual(platformTilePieces(new ArrayBuffer(16),'x',{bytes:8,features:1,vertices:1}),[]);
 });
 
+test('a narrow buffered platform keeps its full extent at high latitudes and across the date line',async()=>{
+ const extent=4096,n=2**15;
+ // The shared strip is three vector units wide. At 70° a tolerance
+ // expressed as one longitude unit would swallow nearly three in latitude.
+ for(const y of [16384,7350,25417])for(const x of [16200,n-1]){
+  const id='way-52',other=(x+1)%n;
+  const shapes=new Map([[x,[[3000,1000],[4160,1000],[4160,1003],[3000,1003],[3000,1000]]],
+    [other,[[-64,1000],[1096,1000],[1096,1003],[-64,1003],[-64,1000]]]]);
+  const tiles=createPlatformTileGeometry({tileURL:()=>'{x}',fetcher:async key=>({ok:true,arrayBuffer:async()=>Number(key)}),
+   decode:key=>[{type:3,id,extent,geometry:[shapes.get(key)]}]});
+  const complete=[[3000,1000],[5192,1000],[5192,1003],[3000,1003],[3000,1000]];
+  const expected=platformExtent({type:'Polygon',coordinates:[complete.map(p=>tileToLngLat(15,x,y,extent,p))]});
+  for(const seed of [x,other]){
+   const result=await tiles.measure(id,[[seed,y]]);
+   assert.equal(result.length_estimated,true);
+   assert.ok(Math.abs(result.length-expected)<.01,JSON.stringify({x,y,seed,expected,length:result.length}));
+  }
+ }
+});
 test('interlocking multipolygon parts with overlapping bounds stay separate',async()=>{
  const {ringsOverlap}=await import('../styles/platform-length.mjs');
  // An L-shape and a block tucked into its corner: bounds overlap, rings do not meet.
