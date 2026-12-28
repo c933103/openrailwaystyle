@@ -1,6 +1,6 @@
 // Length of the complete mapped boarding edge, from the provider's feature
 // API. Tile geometry is clipped and cannot supply that length reliably.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261228-station-distance';
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261228-platform-continuity';
 
 export const PLATFORM_SOURCE='standard_railway_platform_edges';
 // OpenRailwayMap now groups these layer detail endpoints under the
@@ -90,6 +90,44 @@ export function ringsOverlap(a,b,eps=0){
  for(let i=1;i<a.length;i++)for(let j=1;j<b.length;j++)if(edgesCross(a[i-1],a[i],b[j-1],b[j],eps))return true;
  return false;
 }
+// A matching ID on the other side can belong to a different part of
+// a relation. For each crossing, require geometry near the same place on
+// the other tile. Use a strip two tile units wide for rounding at the
+// clipped endpoints, including nearly parallel segments. Sorting keeps
+// comparison bounded even on platforms that cross a seam many times.
+function continuesAcross(paths, other, axis, side, extent) {
+ const along=1-axis, seam=side===1?extent:0, crossings=[];
+ for(const path of paths)for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i];
+  if((side*(a[axis]-seam)>0)===(side*(b[axis]-seam)>0))continue;
+  const position=a[along]+(b[along]-a[along])*(seam-a[axis])/(b[axis]-a[axis]);
+  if(position>=0&&position<=extent)crossings.push(position);
+ }
+ if(!crossings.length)return true;
+ if(!other)return false;
+ const intervals=[],opposite=extent-seam,tolerance=2;
+ for(const path of other)for(let i=1;i<path.length;i++){
+  const a=path[i-1],b=path[i],delta=b[axis]-a[axis];
+  if(side*(a[axis]-opposite)<=0&&side*(b[axis]-opposite)<=0)continue;
+  let lo=0,hi=1;
+  if(delta===0){
+   if(Math.abs(a[axis]-opposite)>tolerance)continue;
+  }else{
+   const t=(opposite-a[axis])/delta,margin=tolerance/Math.abs(delta);
+   lo=Math.max(0,t-margin);hi=Math.min(1,t+margin);
+   if(lo>hi)continue;
+  }
+  const u=a[along]+lo*(b[along]-a[along]),v=a[along]+hi*(b[along]-a[along]);
+  intervals.push([Math.min(u,v)-tolerance,Math.max(u,v)+tolerance]);
+ }
+ intervals.sort((a,b)=>a[0]-b[0]);
+ let i=0;
+ for(const position of crossings.sort((a,b)=>a-b)){
+  while(i<intervals.length&&intervals[i][1]<position)i++;
+  if(i===intervals.length||intervals[i][0]>position)return false;
+ }
+ return true;
+}
 export function createPlatformTileGeometry({tileURL,decode,fetcher=fetch,zoom=PLATFORM_TILE_ZOOM,maxTiles=48,timeout=8000}={}){
  const tiles=createAssetCache(maxTiles);
  const read=(x,y,signal)=>{
@@ -111,20 +149,36 @@ export function createPlatformTileGeometry({tileURL,decode,fetcher=fetch,zoom=PL
  // An aborted signal rejects at once; tiles already requested stay cached
  // for whoever needs them next.
  async function measure(id,seeds,signal){
-  const n=2**zoom,queue=seeds.map(([x,y])=>[x,y]),seen=new Set(),found=[];let vertices=0;
+  const n=2**zoom,queue=seeds.map(([x,y])=>[x,y]),seen=new Set(),found=[],paths=new Map();let vertices=0;
   while(queue.length){
    const [x,y]=queue.shift(),key=`${x}/${y}`;if(seen.has(key))continue;
    if(seen.size>=PLATFORM_TILE_LIMIT)return null;seen.add(key);
+   const parts=[];
    for(const piece of await read(x,y,signal)){
-    if(String(piece.id)!==String(id))continue;found.push({x,y,piece});
+    if(String(piece.id)!==String(id))continue;
+    if(![2,3].includes(piece.type)||!Number.isSafeInteger(piece.extent)||piece.extent<=0||
+     (found.length&&piece.extent!==found[0].piece.extent))return null;
+    found.push({x,y,piece});
     for(const ring of piece.geometry){vertices+=ring.length;if(vertices>PLATFORM_GEOMETRY_LIMITS.vertices*8)return null;
+     if(ring.length<(piece.type===2?2:4))return null;
+     parts.push(ring);
      for(const [px,py] of ring){
+      if(!Number.isFinite(px)||!Number.isFinite(py))return null;
       for(const [dx,dy] of [[px<0?-1:px>piece.extent?1:0,0],[0,py<0?-1:py>piece.extent?1:0]])
        if((dx||dy)&&y+dy>=0&&y+dy<n)queue.push([((x+dx)%n+n)%n,y+dy]);
      }}
    }
+   if(!parts.length)return null;
+   paths.set(key,parts);
   }
   if(!found.length)return null;
+  for(const [key,parts] of paths){
+   const [x,y]=key.split('/').map(Number);
+   for(const side of [-1,1]){
+    if(!continuesAcross(parts,paths.get(`${(x+side+n)%n}/${y}`),0,side,found[0].piece.extent)||
+       !continuesAcross(parts,paths.get(`${x}/${y+side}`),1,side,found[0].piece.extent))return null;
+   }
+  }
   if(found.every(f=>f.piece.type===2)){
    const length=found.reduce((sum,{x,y,piece})=>sum+piece.geometry.reduce((s,line)=>s+insideLength(zoom,x,y,piece.extent,line),0),0);
    return length>0?{length,length_basis:'mapped_line',tiles:[...seen]}:null;
