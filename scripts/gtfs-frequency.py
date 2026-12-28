@@ -13,6 +13,7 @@ import io
 import json
 from pathlib import Path
 import re
+import sys
 import zipfile
 from zoneinfo import ZoneInfo
 
@@ -21,6 +22,9 @@ MAX_EXPANDED_BYTES = 2_000_000_000
 MAX_TABLE_BYTES = 512_000_000
 MAX_TABLE_ROWS = 3_000_000
 MAX_TRIP_STOP_ROWS = 10_000
+# The stop index may occupy up to one third of the isolated 3 GB worker.
+# Count the actual retained records, strings, lists and dictionaries.
+MAX_STOP_INDEX_BYTES = 1_000_000_000
 MAX_PRIOR_DAYS = 366
 
 
@@ -103,6 +107,54 @@ class CalendarExceptions:
                 ids.add(key)
             elif specified & flag:
                 ids.discard(key)
+
+
+class StopTime:
+    """Only the stop fields used by profiles, geometry and matching evidence."""
+    __slots__ = ('stop_id', 'stop_sequence', 'departure_time',
+                 'shape_dist_traveled', 'pickup_type', 'drop_off_type')
+
+    def __getitem__(self, name):
+        return getattr(self, name)
+
+    def get(self, name, default=None):
+        return getattr(self, name, default)
+
+
+def stop_index(z, trips):
+    times = defaultdict(list)
+    strings = {}
+    size = 0
+
+    def shared(value):
+        nonlocal size
+        if value is None or value in strings:
+            return strings.get(value)
+        size += sys.getsizeof(value)
+        # Bound the deduplication index even if every value is distinct.
+        if len(strings) < 65_536:
+            strings[value] = value
+        return value
+
+    for row in _scan(z, 'stop_times.txt'):
+        trip_id = row['trip_id']
+        if trip_id not in trips:
+            continue
+        seq = times[trip_id]
+        if not seq:
+            size += sys.getsizeof(trip_id) + sys.getsizeof(seq)
+        if len(seq) >= MAX_TRIP_STOP_ROWS:
+            raise ValueError("GTFS trip exceeds retained stop-row budget")
+        stop = StopTime()
+        for field in StopTime.__slots__:
+            if field in row:
+                setattr(stop, field, shared(row[field]))
+        previous = sys.getsizeof(seq)
+        seq.append(stop)
+        size += sys.getsizeof(stop) + sys.getsizeof(seq) - previous
+        if size + sys.getsizeof(times) + sys.getsizeof(strings) > MAX_STOP_INDEX_BYTES:
+            raise ValueError("GTFS retained stop index exceeds byte budget")
+    return times
 
 
 def rail_type(value):
@@ -230,13 +282,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     exceptions = CalendarExceptions(z, date, calendar, {t['service_id'] for t in trips.values()})
 
     days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-    times = defaultdict(list)
-    # Stream the full table; retain rail trips only, not the bus timetable.
-    for row in read(z, "stop_times.txt"):
-        if row["trip_id"] in trips:
-            if len(times[row["trip_id"]]) >= MAX_TRIP_STOP_ROWS:
-                raise ValueError("GTFS trip exceeds retained stop-row budget")
-            times[row["trip_id"]].append(row)
+    times = stop_index(z, trips)
     frequencies = defaultdict(list)
     for row in read(z, "frequencies.txt"):
         if row["trip_id"] in trips:
