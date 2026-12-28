@@ -1,7 +1,7 @@
 // Candidate acquisition must also return declarations we cannot positively
 // identify. Only the subsequent decision may activate a route. Geometry
 // always comes from the OSM members, never from this identity index.
-import {direction, pairCandidate, pairQuery} from './service-line-pairs.mjs';
+import {direction, pairCandidate, pairQuery, urbanDirection} from './service-line-pairs.mjs';
 import index from './service-line-index.json' with {type: 'json'};
 export const trackMember = member => member.type === 'way' && typeof member.role === 'string' && !/platform|stop/.test(member.role);
 
@@ -31,7 +31,10 @@ export const SERVICE_SELECTS = [
   'rel[type=route][route=funicular]',
   pairQuery,
 ];
-export const selectionVersion = 'passenger-lines-v2-' + index.responseHash.slice(0, 12);
+export const selectionVersion = 'passenger-lines-v3-' + index.responseHash.slice(0, 12);
+// The reciprocal train rule is unchanged. Keep its exact prior inputs
+// readable until the whole archived table has been observed again.
+export const previousTrainVersion = 'passenger-lines-v2-' + index.responseHash.slice(0, 12);
 export const selectionDescription = 'OSM urban rail and named passenger lines on their member tracks. Candidates include metro, light rail, tram, monorail, funicular, urban, line-linked or directionally paired train routes and public transport railway relations. Some stages can still have older selections.';
 
 export function isServiceCandidate({type, tags: t}) {
@@ -76,7 +79,14 @@ export function selectService({tags, members}) {
   if (!has(t, 'name') && !has(t, 'ref')) return hold('unnamed');
   if (/^(no|freight|goods)$/.test(use) || /^(freight|cargo|goods|industrial)$/.test(service) ||
       /^(freight|industrial)$/.test(t.usage)) return decision('excluded', 'non_passenger');
-  if (tripKeys.some(k => has(t, k))) return hold('trip_identifier');
+  if (tripKeys.some(k => has(t, k))) {
+    if (urban.test(route) && has(t, 'gtfs:trip_id') &&
+        !tripKeys.some(k => k !== 'gtfs:trip_id' && has(t, k)) && passengerPath(members)) {
+      const candidate = urbanDirection(t);
+      if (candidate) return {...hold('unconfirmed_line_code'), kind: route, direction: candidate};
+    }
+    return hold('trip_identifier');
+  }
   if (urban.test(route)) return accept(route, 'urban_mode');
   const scope = has(t, 'operator') || has(t, 'network');
   const labelled = has(t, 'ref') && scope;
