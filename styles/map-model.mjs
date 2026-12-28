@@ -1,10 +1,10 @@
-import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-loading-gauge-evidence';
-import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261228-loading-gauge-evidence';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-loading-gauge-evidence';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-loading-gauge-evidence';
+import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-loading-profile-references';
+import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261228-loading-profile-references';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-loading-profile-references';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-loading-profile-references';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-loading-gauge-evidence';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-loading-gauge-evidence';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-loading-profile-references';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-loading-profile-references';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -560,7 +560,7 @@ export const LOADING_GAUGES = [
   [['TSI_GA', 'GA'], 'GA', 4.32, 3.15, 'height', 'GA, GB, GB1 and GB2 reach the same height; each clears larger upper corners (containers, swap bodies, semi-trailers).'],
   [['TSI_GB', 'GB'], 'GB', 4.32, 3.15, 'height'], [['TSI_GB1', 'GB1'], 'GB1', 4.32, 3.15, 'height'], [['TSI_GB2', 'GB2'], 'GB2', 4.32, 3.15, 'height'],
   [['CPb', 'CPb+'], 'CPb / CPb+ (Portugal)', 4.5, 3.44, 'height'],
-  [['UIC_C', 'G2'], 'G2 (formerly UIC C)', 4.65, 3.15, 'height'], [['TSI_GC', 'GC'], 'GC', 4.65, 3.15, 'height'],
+  [['UIC_C', 'G2', 'TSI_G2'], 'G2 (formerly UIC C)', 4.65, 3.15, 'height', 'G2 and GC have different outlines despite sharing the same maximum height.'], [['TSI_GC', 'GC'], 'GC', 4.65, 3.15, 'height'],
   [['PT c'], 'PT c (Portugal)', 4.7, 3.44, 'height'],
   // AAR clearance plates (North America): 10 ft 8 in wide unless noted.
   [['AAR_B', 'AAR B'], 'AAR Plate B', FT(15, 1), FT(10, 8), 'height'],
@@ -601,14 +601,55 @@ export const LOADING_OTHER = '#a1887f', LOADING_METRO = '#b0a4c8';
 // "AAR F", "AAR-F", "aar_f" and "AARF" are all Plate F.
 const aarCode = value => value.replace(/^AAR[ _-]?([A-Z])$/i, (_, plate) => `AAR_${plate.toUpperCase()}`);
 const aarAliases = code => /^AAR_[A-Z]$/.test(code) ? ['_', ' ', '-', ''].map(sep => `AAR${sep}${code.at(-1)}`) : [code];
-export function loadingGauge(value) {
+// Sources and measurement limits in docs/loading-gauges.md. Identifying a
+// profile or vehicle designation does not provide comparable dimensions.
+const LOADING_REFERENCES = new Map([
+  ['DE3', ['DE3', 'European reference profile. The lower portion is specified separately.']],
+  ['FIN1', ['FIN1 (Finland)', 'Finnish rolling-stock profile. The infrastructure clearance outline is specified separately.']],
+  ['AF4.0-EP', ['AF4.0-EP (Spain)', 'ADIF’s draft defines an upper kinematic reference for P400 semi-trailers on wagons on standard gauge.', 1435]],
+  ['GEE10', ['GEE10 (Spain)', 'Spanish reference for vehicles on electrified metre-gauge lines.', 1000]],
+  ['NM1520 ŽSR', ['NM1520 ŽSR (Slovakia)', 'ŽSR route tables identify this as their T loading profile for 1520 mm lines.', 1520]],
+  ['UR760', ['UR 760 (Slovakia)', 'Loading profile recorded in the Trenčianske Teplice route table.', 760]],
+  ['TEŽ 1000', ['TEŽ 1000 (Slovakia)', 'Tatra Electric Railway loading profile.', 1000]],
+  ['TEŽ 1000/OŽ', ['TEŽ 1000 / OŽ (Slovakia)', 'Distinct loading profile recorded for the Štrba rack railway.', 1000]],
+  ['SONDERPROFIL SEETAL', ['Seetal special profile (Switzerland)', 'SBB identifies a local clearance profile for the constrained Seetal line.']],
+  ['MILLFAV', ['MillFAV (Budapest)', 'BKV uses this name for Millennium Underground rolling stock. Vehicle dimensions alone cannot establish a clearance profile.']],
+]);
+function loadingReference(code, track) {
+  const upper = code.toUpperCase();
+  const parts = upper.split(/[,;]/).map(s => s.trim().replace(/^TSI_/, ''));
+  const top = parts.find(s => /^(?:G1|GA|GB|GC|DE3)$/.test(s));
+  const bottom = parts.find(s => /^GI[123]$/.test(s));
+  if (parts.length === 2 && top && bottom)
+    return {name:top + ' upper / ' + bottom + ' lower', note:'The two codes describe separate parts of the profile. Neither can be ranked as the larger gauge.'};
+  if (parts.length === 1 && bottom)
+    return {name:bottom + ' (lower profile)', note:'This code alone gives no upper clearance.'};
+  const reference = LOADING_REFERENCES.get(upper === 'TSI_DE3' ? 'DE3' : upper);
+  if (!reference) return null;
+  const [name, description, expected] = reference;
+  let note = description;
+  if (expected) {
+    // Only compare explicit numeric tracks. Dual-gauge tracks may carry
+    // the referenced gauge and a different one. Never rewrite either tag.
+    const widths = [...trackGauges(track),track.gaugeint0,track.gaugeint1,track.gaugeint2]
+      .map(String).filter(s => /^[1-9]\d{2,3}$/.test(s));
+    if (widths.length && !widths.includes(String(expected)))
+      note += ' Check track gauge. The visible values do not include the referenced ' + expected + ' mm.';
+  }
+  return {name, note};
+}
+export function loadingGauge(value, track = {}) {
   if (!value) return null;
-  // Lists mean the line clears each listed profile. Pick the last display
-  // category; W gauges do not form a strictly nested set of envelopes.
+  // Pick the last display category for the British ladder. W gauges do
+  // not form a strictly nested set of envelopes.
   // Tags vary in case and separators: "W6a", "AAR F".
   const british = BRITISH_LADDER.filter(code => String(value).split(/,\s*/).some(v => v.replace('*', '').toUpperCase() === code.toUpperCase()));
   const code = british.length ? british.at(-1) : aarCode(String(value).trim());
   const entry = LOADING_GAUGES.find(([codes]) => codes.some(c => c.toUpperCase() === code.toUpperCase()));
+  if (!entry) {
+    const reference = loadingReference(code, track);
+    if (reference) return {code, ...reference, family:'other', color:LOADING_OTHER, rank:0};
+  }
   if (!entry && /^[A-E][1-5]?$/.test(code)) return {code, name: `${code} (EN 15528 line category, not a loading gauge)`, family: 'other', color: LOADING_OTHER, rank: 0};
   if (!entry) return {code, name: `${code} (as tagged)`, family: 'other', color: LOADING_OTHER, rank: 0};
   const [, name, height, width, family, note, dimensions] = entry;
@@ -663,7 +704,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-loading-gauge-evidence';
+export {ownerColor} from './owner-color.mjs?v=20261228-loading-profile-references';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
