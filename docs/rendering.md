@@ -67,6 +67,14 @@ each layer's geometry expressions. A style replacement builds a fresh set
 so changed filters, paint and newly enabled layers take effect together.
 The full layer list remains available to the feature inspector.
 
+In Canvas, an area containing the click has zero distance everywhere
+inside it. A visible circle painted over that area can still be selected.
+Within the same feature and station priority, the nearest painted marker
+above the fill wins. A hollow marker only takes precedence on its stroke.
+The seven-pixel search margin helps locate nearby features without
+giving them this precedence. This keeps equipment inside a substation
+and points inside a mapped platform separately inspectable.
+
 The polar overlay loads on the first globe view. The 3D worker starts on
 the first mesh request. Service mode shares one timetable manifest request
 with a 15-second deadline and tries again on re-entry after a failure.

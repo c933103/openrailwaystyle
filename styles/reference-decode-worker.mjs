@@ -1,4 +1,4 @@
-import {decompressReference} from './vendor/reference-gzip.js?v=20261228-power-evidence';
+import {decompressReference} from './vendor/reference-gzip.js?v=20261228-interior-markers';
 self.onmessage=async ({data})=>{
  try{
   if(!Number.isSafeInteger(data?.id)||!(data.bytes instanceof ArrayBuffer)||data.bytes.byteLength>2*1024**2||

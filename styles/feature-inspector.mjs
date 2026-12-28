@@ -1,10 +1,27 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-power-evidence';
-import {supplyList} from './supply-list.mjs?v=20261228-power-evidence';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261228-power-evidence';
-import {contextDescription} from './context.mjs?v=20261228-power-evidence';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-power-evidence';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-power-evidence';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-power-evidence';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-interior-markers';
+import {supplyList} from './supply-list.mjs?v=20261228-interior-markers';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261228-interior-markers';
+import {contextDescription} from './context.mjs?v=20261228-interior-markers';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-interior-markers';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-interior-markers';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-interior-markers';
+
+// Canvas gives every point inside a fill zero distance to that area.
+// Keep the nearest painted marker on top of it selectable. Source and
+// station priority still apply. A tolerance-only hit cannot displace it.
+export function orderFlatHits(hits, priority) {
+  const ordered=[...hits].sort((a,b)=>priority(a,b)||a.distance-b.distance);
+  const first=ordered[0];
+  if (first?.layer?.type!=='fill') return ordered;
+  let marker;
+  for (const candidate of hits) {
+    if (candidate===first) break;
+    if (!Number.isFinite(candidate.markerDistance)||priority(candidate,first)) continue;
+    if (!marker||candidate.markerDistance<marker.markerDistance) marker=candidate;
+  }
+  if(marker) ordered.unshift(...ordered.splice(ordered.indexOf(marker),1));
+  return ordered;
+}
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
