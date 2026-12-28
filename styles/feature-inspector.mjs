@@ -1,9 +1,9 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-station-label-ids';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-station-label-ids';
-import {contextDescription} from './context.mjs?v=20261228-station-label-ids';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-station-label-ids';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-station-label-ids';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-station-label-ids';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-inactive-line-names';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-inactive-line-names';
+import {contextDescription} from './context.mjs?v=20261228-inactive-line-names';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-inactive-line-names';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-inactive-line-names';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-inactive-line-names';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.

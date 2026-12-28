@@ -1,10 +1,10 @@
-import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-station-label-ids';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-station-label-ids';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-station-label-ids';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-station-label-ids';
+import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-inactive-line-names';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-inactive-line-names';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-inactive-line-names';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-inactive-line-names';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-station-label-ids';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-station-label-ids';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-inactive-line-names';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-inactive-line-names';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -721,7 +721,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-station-label-ids';
+export {ownerColor} from './owner-color.mjs?v=20261228-inactive-line-names';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
@@ -871,6 +871,17 @@ export function inactivePaint(mode, units = 'metric') {
 const han = value => /\p{Script=Han}/u.test(value || '');
 const cyrillic = value => /\p{Script=Cyrillic}/u.test(value || '');
 const nonempty = value => typeof value === 'string' && value.trim() !== '';
+// The same way can represent an inactive line and a present-day street,
+// path or bridge. Only the former has a railway-specific label here.
+const inactiveKinds = new Set(['rail','narrow_gauge','light_rail','subway','tram','monorail','funicular']);
+const inactiveStates = new Set(['proposed','construction','disused','abandoned','razed','demolished','removed']);
+const noRailwayNames = Object.freeze([]);
+export function inactiveRailwayNames(p) {
+  if (!(p['name:railway'] || p['name:railroad']) ||
+      !inactiveStates.has(p.state) || !inactiveKinds.has(p.feature)) return noRailwayNames;
+  const names = [p['name:railway'],p['name:railroad']].filter(nonempty).map(value => value.trim());
+  return [...new Set(names)];
+}
 const chinese = lang => lang.startsWith('zh');
 // Chinese labels always fall back to the other script before English, in
 // every region and independently of Han-character borrowing. OSM keys:
@@ -930,12 +941,15 @@ export function hanFallback(p, lang) {
 // Unicode scripts include supplementary-plane Han characters used by Nôm/Hanja.
 const traditionalMongolian = value => nonempty(value) && /(?=\p{Letter})\p{Script=Mongolian}/u.test(value);
 export function chooseName(p, lang = 'local') {
+  const railway = inactiveRailwayNames(p);
+  if (railway.length === 1 && railway[0] !== p.name) return railway[0];
   const local = [p.name,p['name:nonlatin']].filter(nonempty);
   // The basemap can generate name:latin without knowing the source language
   // (e.g. Mandarin readings of Japanese kanji). It is not an English name.
   const english = [p['name:en'],p['name:en-Latn'],p.int_name].filter(nonempty);
   const selected = [p[`name:${lang}`]].filter(nonempty);
-  const recorded = Object.entries(p).filter(([k,v])=>k.startsWith('name:') && nonempty(v)).map(([,v])=>v);
+  const recorded = Object.entries(p).filter(([k,v])=>k.startsWith('name:') && nonempty(v) &&
+    !(railway.length && (k === 'name:railway' || k === 'name:railroad'))).map(([,v])=>v);
   const borrow = hanFallback(p, lang);
   let preferred;
   if (lang === 'local') preferred = local;

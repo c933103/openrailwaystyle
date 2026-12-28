@@ -1043,3 +1043,27 @@ test('Power map clicks select energy context and each new method stroke',async()
   }
  }finally{dom.window.close();}
 });
+
+test('selecting an inactive way distinguishes its railway name from the name of a shared path',async()=>{
+  const {dom,window,maps}=await start({search:'?mode=infrastructure&inactive=1&language=en'});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=10;
+    function inspect(tags) {
+      map.rendered=[{source:'inactiveRegional',sourceLayer:'lifecycle',layer:{id:'inactive-regional-former'},
+        properties:{id:7,feature:'rail',state:'abandoned',...tags}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return window.document.getElementById('detail-content');
+    }
+    const p={name:'Rail Trail','name:railroad':'Chautauqua Branch'};
+    let panel=inspect(p);
+    assert.equal(panel.querySelector('h2').textContent,'Chautauqua Branch');
+    assert.match(panel.textContent,/General name on wayRail Trail/);
+    panel=inspect({...p,'name:railway':'Other line'});
+    assert.equal(panel.querySelector('h2').textContent,'Rail Trail');
+    assert.match(panel.textContent,/Conflicting railway namesOther line · Chautauqua Branch/);
+    panel=inspect({name:'Only name'});
+    assert.equal(panel.querySelector('h2').textContent,'Only name');
+    assert.doesNotMatch(panel.textContent,/General name on way|Conflicting railway names/);
+  } finally {dom.window.close();}
+});
