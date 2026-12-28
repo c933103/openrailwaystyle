@@ -1,8 +1,9 @@
 // Candidate acquisition must also return declarations we cannot positively
 // identify. Only the subsequent decision may activate a route. Geometry
 // always comes from the OSM members, never from this identity index.
+import {direction, pairCandidate, pairQuery} from './service-line-pairs.mjs';
 import index from './service-line-index.json' with {type: 'json'};
-import {trackMember} from './service-relations.mjs';
+export const trackMember = member => member.type === 'way' && typeof member.role === 'string' && !/platform|stop/.test(member.role);
 
 const urban = /^(subway|light_rail|tram|monorail)$/;
 const established = /^(commuter|urban)$/;
@@ -28,16 +29,17 @@ export const SERVICE_SELECTS = [
   'rel[type=route][route=train][wikidata~"^(' + [...trainLines].join('|') + ')$"]',
   'rel[type=route][route=railway]["public_transport:version"][wikidata]',
   'rel[type=route][route=funicular]',
+  pairQuery,
 ];
-export const selectionVersion = 'passenger-lines-v1-' + index.responseHash.slice(0, 12);
-export const selectionDescription = 'OSM urban rail and named passenger lines on their member tracks. Candidates include metro, light rail, tram, monorail, funicular, urban or line-linked train routes and public transport railway relations. Some stages can still have older selections.';
+export const selectionVersion = 'passenger-lines-v2-' + index.responseHash.slice(0, 12);
+export const selectionDescription = 'OSM urban rail and named passenger lines on their member tracks. Candidates include metro, light rail, tram, monorail, funicular, urban, line-linked or directionally paired train routes and public transport railway relations. Some stages can still have older selections.';
 
 export function isServiceCandidate({type, tags: t}) {
   if (type !== 'relation' || t?.type !== 'route') return false;
   if (urban.test(t.route) || t.route === 'funicular') return true;
   if (t.route === 'railway') return Object.hasOwn(t, 'public_transport:version') && Object.hasOwn(t, 'wikidata');
   return t.route === 'train' && (established.test(t.service) || urbanTrain.test(t.service) || passenger.test(t.passenger) ||
-    Object.hasOwn(t, 'network:metro') || trainLines.has(t.wikidata));
+    Object.hasOwn(t, 'network:metro') || trainLines.has(t.wikidata) || pairCandidate(t));
 }
 
 const tripKeys = ['train_number', 'train:number', 'ref:train', 'train:ref', 'trip_id', 'gtfs:trip_id'];
@@ -111,6 +113,8 @@ export function selectService({tags, members}) {
     return accept('commuter', 'metro_line_code');
   if (trainLines.has(item) && scope && has(t, 'name') && (has(t, 'ref') || pt))
     return accept('rail', 'named_passenger_line');
+  const candidate = direction(t);
+  if (candidate) return {...hold('unconfirmed_line_code'), kind: 'rail', direction: candidate};
   return hold('unknown_passenger_line');
 }
 

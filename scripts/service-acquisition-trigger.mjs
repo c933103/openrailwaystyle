@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const sources = new Set(['scripts/download-stages.mjs','scripts/overpass-errors.mjs',
   'scripts/service-acquisition-trigger.mjs','scripts/build-service-routes.mjs',
-  'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json','scripts/service-geometry.mjs','scripts/service-geometry-health.mjs',
+  'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json', 'scripts/service-line-pairs.mjs','scripts/service-geometry.mjs','scripts/service-geometry-health.mjs',
   'scripts/branch-lines.mjs','styles/pbf-utf8.mjs','.github/workflows/service-routes.yml']);
 export const needsServiceAcquisition = (event, paths = []) =>
   ['schedule','workflow_dispatch'].includes(event) || event === 'push' && paths.some(path => sources.has(path));

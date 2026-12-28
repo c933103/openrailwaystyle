@@ -673,6 +673,15 @@ coverage limits.
   linked line evidence. For a high-speed line whose independent class does
   not distinguish service from infrastructure, also require a named OSM
   operator. This is weaker evidence than a direct passenger-route class.
+- A coded train route can also identify a passenger line across two
+  directions. Look for public transport version 2 declarations with a
+  shared letter-and-number code, operator and network (both labels and
+  Wikidata IDs), matching colour and reversed endpoints. Require at least
+  two common non-repeated stops or two common non-repeated platforms
+  in reverse order. Intermediate calls may differ. A single direction,
+  a loop with ambiguous calls or a purely numeric reference cannot
+  establish a line this way. This will miss some genuine lines with
+  platform-specific calls, name variations or sparse tagging.
 - Reject freight and explicit non-passenger evidence. Hold trip identifiers,
   possible train numbers and contradictory decisions out of the display.
   A long numeric reference can be ambiguous even on an urban service.
@@ -686,6 +695,15 @@ when all contributing region queries were current and the pass was
 accepted. A null marker means that the wider query is unverified. A
 completed stage can still omit services. This candidate query does not
 inventory every train or unlinked named service worldwide.
+
+The table recomputes directional support from accepted declarations with
+complete member lists, source times, revisions and retained eligible track.
+Pending observations never supply this support. Each decision keeps the
+peer's relation, revision, timestamp and verified snapshot if available.
+As with other positive observations, mixed-date extracts can show a
+declaration newer than the oldest contributing region. Its chronology
+remains unknown. A conflict or loss of accepted track withdraws the
+support, even when the earlier revision is still retained for reconciliation.
 
 [The class index](../scripts/service-line-index.json) is a Wikidata CC0
 projection. Its global query asks for direct instances of public transport
@@ -708,6 +726,13 @@ contributors, ODbL. Tests supply synthetic track geometry. Check the
 and [Jōetsu](https://www.jreast.co.jp/en/multi/routemaps/joetsushinkansen.html)
 lines and [metropolitan routes](https://www.jreast.co.jp/e/routemaps/pdf/map_a4ol.pdf)
 against JR East's published maps.
+
+For a line code without a direct passenger-line link, compare
+[382440](https://www.openstreetmap.org/relation/382440/history/564)
+and [1311413](https://www.openstreetmap.org/relation/1311413/history/604)
+with the recurring ICE 41 service listed by
+[Deutsche Bahn, page 2](https://assets-ri.extranet.deutschebahn.com/db_fernverkehr/2026-03-18/d486be89-72c1-44e2-8bed-14ef45f72805Details%2BBauarbeiten%2Bzwischen%2BN%25C3%25BCrnberg%2Bund%2BM%25C3%25BCnchen.pdf#page=2).
+The operator confirms the line identity. OSM supplies its tracks and calls.
 
 ### Variants and source geometry
 
