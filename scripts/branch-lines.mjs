@@ -6,6 +6,7 @@
 // only from z10.
 // Pure functions; scripts/build-branch-lines.mjs does the I/O.
 import {protectionDetails, protectionStageEntries} from '../styles/control-evidence.mjs';
+import {supplyList} from '../styles/supply-list.mjs';
 import {ownerColor} from '../styles/owner-color.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
@@ -15,7 +16,7 @@ import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, mig
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 10;
+export const BRANCH_DATA_VERSION = 11;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until
@@ -70,7 +71,6 @@ export function partQuery(part, box) {
 export function trainProtections(tags) { return protectionDetails(tags).codes; }
 // Kept for existing callers that need the primary provider-style system.
 export const trainProtection = tags => trainProtections(tags)[0];
-const number = value => { const text = String(value ?? '').split(';')[0].trim(); const n = text === '' ? NaN : Number(text); return Number.isFinite(n) ? n : undefined; };
 // Only standard gauge identifies a single width. Preserve descriptions
 // such as narrow and broad without assigning an arbitrary millimetre value.
 function gauges(value) {
@@ -84,8 +84,18 @@ function gauges(value) {
 const ELECTRIFIED = ['contact_line', 'yes', 'rail', 'ground-level_power_supply', '4th_rail', 'contact_line;rail', 'rail;contact_line'];
 function electrification(tags) {
   const current = (state, prefix = '') => {
-    const voltage = number(tags[`${prefix}voltage`]), frequency = number(tags[`${prefix}frequency`]), future = prefix ? 'future_' : '';
-    return {electrification_state: state, ...(voltage !== undefined && {[`${future}voltage`]: voltage}), ...(frequency !== undefined && {[`${future}frequency`]: frequency})};
+    const rawV = tags[prefix + 'voltage'], rawHz = tags[prefix + 'frequency'];
+    const {voltage, frequency} = supplyList(rawV, rawHz);
+    const future = prefix ? 'future_' : '';
+    // A single overview stroke uses the primary pair. Keep original lists
+    // together on this particular lifecycle for details and chain boundaries.
+    const multiple = String(rawV).includes(';') || String(rawHz).includes(';');
+    return {electrification_state: state,
+      ...(voltage !== undefined && {[`${future}voltage`]: voltage}),
+      ...(frequency !== undefined && {[`${future}frequency`]: frequency}),
+      ...(multiple && rawV != null && {supply_voltage: String(rawV)}),
+      ...(multiple && rawHz != null && {supply_frequency: String(rawHz)}),
+    };
   };
   if (ELECTRIFIED.includes(tags.electrified)) return current('present');
   if (ELECTRIFIED.includes(tags['construction:electrified'])) return current('construction', 'construction:');

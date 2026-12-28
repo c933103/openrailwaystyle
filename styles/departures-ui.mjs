@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-control-stages';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-control-stages';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-overview-supplies';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-overview-supplies';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

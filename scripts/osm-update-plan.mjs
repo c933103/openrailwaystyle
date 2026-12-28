@@ -54,7 +54,7 @@ export const OSM_UPDATES = Object.freeze([
     paths:[...STAGED_FALLBACK, ...STAGES, ...RAILWAY_WAYS, 'scripts/railway-ways-release.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs', 'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json', 'scripts/service-line-pairs.mjs',
       'scripts/power-method-data.mjs', 'scripts/station-acquisition.mjs']},
   {id:'branch-lines', workflow:'branch-lines.yml', due:{every:true},
-    paths:[...STAGED_FALLBACK, ...STAGES, ...RAILWAY_WAYS, 'scripts/railway-ways-branch.mjs', 'scripts/build-branch-lines.mjs', 'scripts/branch-lines.mjs', 'scripts/lifecycle.mjs', 'styles/owner-color.mjs', 'styles/control-evidence.mjs', 'styles/pbf-utf8.mjs']},
+    paths:[...STAGED_FALLBACK, ...STAGES, ...RAILWAY_WAYS, 'scripts/railway-ways-branch.mjs', 'scripts/build-branch-lines.mjs', 'scripts/branch-lines.mjs', 'scripts/lifecycle.mjs', 'styles/owner-color.mjs', 'styles/control-evidence.mjs', 'styles/supply-list.mjs', 'styles/pbf-utf8.mjs']},
   {id:'service-routes', workflow:'service-routes.yml', due:{every:true},
     paths:[...STAGED_FALLBACK, ...STAGES, 'scripts/maintain-data-workflows.mjs', 'scripts/timetable-frequency.mjs', 'scripts/timetable-frequency-version.mjs',
       'scripts/timetable-operator-bindings.mjs', 'scripts/timetable-operator-bindings.json', 'scripts/timetable-feed-bindings.mjs', 'scripts/timetable-feed-bindings.json', 'scripts/service-acquisition-trigger.mjs',
@@ -68,7 +68,7 @@ export const OSM_UPDATES = Object.freeze([
   {id:'polar', workflow:'polar-caps.yml', pilot:true, paths:[]},
   {id:'traction', workflow:'traction-facilities.yml', due:{every:true},
     paths:[...PROVIDER_DATES, 'scripts/build-power-facilities.mjs', 'scripts/power-facility-data.mjs', 'scripts/build-power-methods.mjs',
-      'scripts/power-method-data.mjs', 'scripts/staged-overpass.mjs', 'scripts/overpass/staged-overpass.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs', 'scripts/osm-geometry.mjs',
+      'scripts/power-method-data.mjs', 'styles/supply-list.mjs', 'scripts/staged-overpass.mjs', 'scripts/overpass/staged-overpass.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs', 'scripts/osm-geometry.mjs',
       'scripts/build-signals.mjs', 'scripts/signals-data.mjs', 'scripts/crossing-data.mjs', 'scripts/crossing-rows.mjs', 'scripts/electricity-signal-data.mjs',
       'scripts/build-electricity-signals.mjs', 'styles/power-facilities.mjs', 'styles/han-region.mjs', 'styles/pbf-utf8.mjs']},
   // The gap tiles of the extract pipeline (#330): the parts no Geofabrik

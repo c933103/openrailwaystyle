@@ -7,7 +7,8 @@ import {powerMethodLayers} from '../scripts/style/layers/power-methods.mjs';
 import {featureFilter,validateStyleMin} from '@maplibre/maplibre-gl-style-spec';
 import {layerVisibility,annotateLayers} from '../styles/layer-semantics.mjs';
 import {osmObject} from '../styles/map-model.mjs';
-import {powerSupplyRows} from '../styles/feature-inspector.mjs';
+import {powerSupplyRows, trackSupplyRows} from '../styles/feature-inspector.mjs';
+import {railwayThemeProperties} from '../scripts/branch-lines.mjs';
 const prefixes=['','construction:','proposed:','disused:','abandoned:','razed:','demolished:','removed:'];
 const geometry=[{lon:135,lat:34},{lon:135.001,lat:34.001}];
 const way=(tags,id=12)=>({type:'way',id,tags,geometry});
@@ -251,4 +252,26 @@ test('dual voltage frequency pairs retain source positions and unknown values',(
  const paired=get('750;25000','0;50');assert.equal(paired.voltage,750);assert.equal(paired.voltage_secondary,25000);assert.equal(paired.frequency,0);assert.equal(paired.frequency_secondary,50);
  const duplicate=get('750;750;25000','0;0;50');assert.equal(duplicate.frequency_secondary,50);
  const unknown=get('750;25000','0;50;60');assert.equal(unknown.frequency_secondary,undefined);
+});
+
+test('overview and detailed power lists agree on duplicates, missing positions, zero and invalid values', () => {
+  for (const [voltage,frequency,first,second] of [
+    ['15000;15000;750','16.7;16.7;0','15000 V AC 16.7 Hz','750 V DC'],
+    ['15000;15000;750','16.7;50;0','15000 V, current type unknown','750 V DC'],
+    ['0;750','0','0 V DC','750 V DC'],
+    [' 750 ; 15000 ','0;16.7','750 V DC','15000 V AC 16.7 Hz'],
+    ['600;750','perennial','600 V, current type unknown','750 V, current type unknown'],
+    ['750;15000;3000','0;;50','750 V DC','15000 V, current type unknown'],
+    ['750;15000;3000','0;50','750 V, current type unknown','15000 V, current type unknown'],
+    ['600;750',undefined,'600 V, current type unknown','750 V, current type unknown'],
+  ]) {
+    const tags = {railway:'rail',electrified:'contact_line',voltage,frequency};
+    const p = powerMethodsGeoJSON({elements:[way(tags)]},{expanded:true}).features[0].properties;
+    const overview = railwayThemeProperties(tags);
+    for (const rows of [trackSupplyRows(overview),powerSupplyRows(p)]) {
+      const byName = Object.fromEntries(rows);
+      assert.equal(byName['First supply'],first);
+      assert.equal(byName['Second supply'],second);
+    }
+  }
 });

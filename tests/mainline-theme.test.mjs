@@ -6,6 +6,7 @@ import Pbf from 'pbf';
 import {normalizeMainlineWay, mainlineTiles, MAINLINE_LAYER, MAINLINE_THEME_FIELDS} from '../scripts/mainline-overview.mjs';
 import {mainlineChains} from '../scripts/mainline-chains.mjs';
 import {ownerColor, trackGauges, trainProtectionEvidence, trainProtectionStages} from '../styles/map-model.mjs';
+import {trackSupplyRows} from '../styles/feature-inspector.mjs';
 import {railwayThemeProperties, toFeatures, buildTiles, LAYER} from '../scripts/branch-lines.mjs';
 const way=(id,tags={})=>({type:'way',id,version:1,nodes:[id,id+1],tags:{railway:'rail',usage:'main',...tags},geometry:[{lon:id,lat:0},{lon:id+1,lat:0}]});
 const thematic={maxspeed:'60 mph',electrified:'contact_line',voltage:'25000',frequency:'50',gauge:'1435;1000',loading_gauge:'GC','railway:etcs':'2','railway:pzb':'yes',operator:'Example operator',owner:'Infrastructure owner'};
@@ -248,4 +249,69 @@ test('legacy and provider tiles have independent construction evidence even besi
     assert.deepEqual(trainProtectionStages(p).map(r => [r.stage,r.systems]), [['construction',['etcs_2','lzb']]]);
   }
   assert.deepEqual(trainProtectionStages({train_protection_construction:'none'})[0].systems, []);
+});
+
+test('Atlas overviews retain the whole electrical list and separate chains even with identical primary colours', () => {
+  const tags = {electrified:'contact_line;rail', voltage:'25000;750', frequency:'50;0'};
+  const first = normalizeMainlineWay(way(1,tags));
+  for (const change of [{voltage:'25000;1500'}, {frequency:'50;60'}, {voltage:'25000',frequency:'50'}]) {
+    assert.equal(mainlineChains([first,normalizeMainlineWay(way(2,{...tags,...change}))]).features.length,2);
+  }
+  const {features} = mainlineChains([first,normalizeMainlineWay(way(2,tags))]);
+  assert.equal(features.length,1);
+  const {tiles} = mainlineTiles(features,{allowChains:true});
+  const main = new VectorTile(new Pbf(gunzipSync(tiles.get('0/0/0')))).layers[MAINLINE_LAYER].feature(0).properties;
+  const snapshots = ['rail','subway'].map(railway => {
+    const lines = toFeatures({elements:[way(1,{...tags,railway,usage:'branch'})]});
+    const bytes = [...buildTiles(lines).values()][0];
+    return new VectorTile(new Pbf(bytes)).layers[LAYER].feature(0).properties;
+  });
+  for (const p of [main, ...snapshots]) {
+    assert.equal(p.voltage,25000);
+    assert.equal(p.frequency,50);
+    assert.deepEqual(Object.fromEntries(trackSupplyRows(p)),{
+      'First supply':'25000 V AC 50 Hz', 'Second supply':'750 V DC',
+      'Voltage tag':'25000;750', 'Frequency tag':'50;0',
+    });
+  }
+});
+
+test('supply lists stay with their electrification stage and never infer that a track is powered', () => {
+  const bare = {voltage:'1200;1500',frequency:'0'};
+  for (const electrified of [undefined,'no','unknown']) {
+    const p = railwayThemeProperties({electrified,...bare});
+    assert.equal(p.voltage,undefined);assert.equal(p.supply_voltage,undefined);
+    assert.equal(p.frequency,undefined);assert.equal(p.supply_frequency,undefined);
+  }
+  for (const [stage,label] of [['proposed','Proposed'],['construction','Construction']]) {
+    const tags = {electrified:'no',...bare,[stage+':electrified']:'contact_line',
+      [stage+':voltage']:'15000;25000',[stage+':frequency']:'16.7;50'};
+    const p = railwayThemeProperties(tags);
+    assert.equal(p.electrification_state,stage);
+    assert.equal(p.voltage,undefined);assert.equal(p.frequency,undefined);
+    assert.equal(p.future_voltage,15000);assert.equal(p.future_frequency,16.7);
+    const rows = Object.fromEntries(trackSupplyRows(p));
+    assert.equal(rows[label+' first supply'],'15000 V AC 16.7 Hz');
+    assert.equal(rows[label+' second supply'],'25000 V AC 50 Hz');
+    assert.equal(rows['First supply'],undefined);assert.equal(rows.Current,undefined);
+    const live = railwayThemeProperties({...tags,electrified:'rail'});
+    const now = Object.fromEntries(trackSupplyRows(live));
+    assert.equal(now['First supply'],'1200 V DC');assert.equal(now['Second supply'],'1500 V DC');
+    assert.equal(now[label+' second supply'],undefined);
+  }
+  const old = Object.fromEntries(trackSupplyRows({voltage:750,frequency:0}));
+  assert.equal(old.Current,'750 V DC');
+  assert.equal(old['Second supply'],undefined);
+});
+
+test('an unequal frequency list cannot paint a false current or lose unpaired details', () => {
+  const p = railwayThemeProperties({electrified:'contact_line;rail',frequency:'25;0'});
+  assert.equal(p.frequency,undefined);
+  assert.deepEqual(trackSupplyRows(p),[['Frequency tag','25;0']]);
+  const longer = railwayThemeProperties({electrified:'rail',voltage:'0;750',frequency:'50;0;60'});
+  assert.equal(longer.voltage,0);assert.equal(longer.frequency,undefined);
+  assert.deepEqual(Object.fromEntries(trackSupplyRows(longer)),{
+    'First supply':'0 V, current type unknown','Second supply':'750 V, current type unknown',
+    'Voltage tag':'0;750','Frequency tag':'50;0;60',
+  });
 });
