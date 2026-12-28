@@ -53,7 +53,8 @@ const pick = ({type, id, tags, geometry}) => ({type, id, tags, geometry});
 // The answer to regionQuery over the world (`out tags geom`).
 const OVERPASS = {elements: ELEMENTS.filter(e => SELECTED.includes(e.id)).map(pick)};
 
-const fakeRead = (pool = ELEMENTS) => async (pbf, {keep, onElement}) => {
+const fakeRead = (pool = ELEMENTS) => async (pbf, {keep, onElement, onWayTags}) => {
+  for (const e of pool) if (e.type === 'way') onWayTags?.(e.id, e.version, e.tags);
   const kept = pool.filter(e => keep({type: e.type, id: e.id, tags: e.tags}));
   for (const e of kept) await onElement(structuredClone(e));
   return {read: pool.length, kept: kept.length, withoutGeometry: 0};
@@ -345,7 +346,7 @@ test('the regression line is required; a bad report is refused; a rebuild leaves
   assert.equal(partial.complete, false);
   await writeFile(join(dir, 'c', 'snapshot', 'stale.pmtiles'), 'old');
   await buildExtractLifecycle('x', report(), join(dir, 'c'), {read: fakeRead()});
-  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'tiles.jsonl']);
+  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'speed-tags', 'tiles.jsonl']);
 });
 
 test('the Overpass build writes through the same writer', async t => {

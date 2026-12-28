@@ -1,9 +1,9 @@
 // This reader accepts only a verified Atlas generation. An absent index,
 // unavailable tile or corrupt payload is an ERROR, never an empty railway.
-import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261228-recorded-gauge';
+import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261228-speed-conditions';
 
-import {decompressReference} from './reference-decode.mjs?v=20261228-recorded-gauge';
-import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261228-recorded-gauge';
+import {decompressReference} from './reference-decode.mjs?v=20261228-speed-conditions';
+import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261228-speed-conditions';
 export {decompressReference};
 
 const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;

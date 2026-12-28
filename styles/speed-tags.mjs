@@ -1,0 +1,109 @@
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-speed-conditions';
+
+// An optional record of the original way, separate from the value used
+// for colour. A covered way without a tag still has an ID and a version.
+// Partition by ID so a selection needs one small file, never a world index.
+export const SPEED_PARTS = 64, SPEED_BYTES = 4 * 1024 * 1024;
+export const isSpeedKey = key => /(^|:)maxspeed(:|$)/.test(key);
+const positive = n => Number.isSafeInteger(n) && n > 0;
+const utc = date => typeof date === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(date) && Number.isFinite(Date.parse(date));
+
+export function readSpeedPart(data, part) {
+  const {schema, parts, index, complete, oldest, newest, count, dictionary, ways} = data;
+  if (schema !== 1 || parts !== SPEED_PARTS || data.part !== part || !Number.isInteger(part) ||
+      part < 0 || part >= parts || typeof index !== 'string' || !index ||
+      typeof complete !== 'boolean' || !utc(oldest) || !utc(newest) || Date.parse(newest) < Date.parse(oldest) ||
+      !Array.isArray(dictionary) || !Array.isArray(ways) || ways.length !== count * 3 || !Number.isSafeInteger(count)) {
+    throw new Error('Invalid way speed index');
+  }
+  for (const tags of dictionary) {
+    if (!Array.isArray(tags) || tags[0]?.[0] !== 'railway' || tags.some(pair =>
+      !Array.isArray(pair) || pair.length !== 2 || pair.some(value => typeof value !== 'string')) ||
+      new Set(tags.map(([key]) => key)).size !== tags.length) throw new Error('Invalid way speed tags');
+  }
+  // In-place expansion. The first field is a positive difference from
+  // the previous ID, the other two are the OSM version and dictionary slot.
+  let id = 0;
+  for (let i = 0; i < ways.length; i += 3) {
+    const [delta, version, slot] = [ways[i], ways[i+1], ways[i+2]];
+    id += delta;
+    if (!positive(delta) || !positive(id) || id % parts !== part || !positive(version) ||
+        !Number.isInteger(slot) || slot < 0 || slot >= dictionary.length) throw new Error('Invalid way speed record');
+    ways[i] = id;
+  }
+  return way => {
+    if (!positive(way) || way % parts !== part) throw new Error('Wrong way speed partition');
+    let lo = 0, hi = count;
+    while (lo < hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (ways[mid * 3] < way) lo = mid + 1;
+      else hi = mid;
+    }
+    const at = lo * 3;
+    const match = ways[at] === way && {version: ways[at+1], tags: dictionary[ways[at+2]]};
+    return {way, index, complete, oldest, newest, ...match};
+  };
+}
+
+// A chain or a rendered feature number is not evidence of a single OSM
+// object. Accept the explicit IDs used by detailed tiles and branch lines.
+export function speedWay(feature) {
+  const p = feature?.properties;
+  if (!p || !['railway', 'speed', 'branchLines'].includes(feature.source) ||
+      (p.state && p.state !== 'present') || (p.osm_type && p.osm_type !== 'way') ||
+      p.osm_way_count != null) return;
+  const ids = [p.osm_id, p.id].filter(raw => raw != null).map(raw =>
+    Number(/^(?:way-)?([1-9]\d*)(?:-\d+)?$/.exec(String(raw))?.[1]));
+  if (positive(ids[0]) && ids.every(id => id === ids[0])) return ids[0];
+}
+
+const labels = new Map(Object.entries({forward: 'Forward', backward: 'Backward', freight: 'Freight',
+  tilting: 'Tilting trains', designed: 'Design speed', operational: 'Operational'}));
+function label(key) {
+  if (!key.startsWith('maxspeed:')) return key === 'maxspeed' ? 'General' : 'Related tag';
+  if (key.split(':').includes('conditional')) return 'Condition';
+  return labels.get(key.slice(9)) || 'Related tag';
+}
+
+export function speedRows({way, complete, oldest, newest, version, tags}, tileVersion) {
+  const range = [...new Set([oldest.slice(0, 10), newest.slice(0, 10)])].join(' to ');
+  const rows = [['OSM snapshot', (complete ? 'Source dates ' : 'Partial coverage · source dates ') + range]];
+  if (!tags) return [...rows, ['Speed tags', 'Way ' + way + ' has no match in this track snapshot']];
+  const values = Object.fromEntries(tags);
+  rows.push(['OSM way', way + ' v' + version + ' · railway=' + values.railway]);
+  if (tileVersion != null && Number(tileVersion) !== version)
+    rows.push(['Version', 'The map and these tags refer to different versions of the way.']);
+  if (Object.hasOwn(values, 'highway')) rows.push(['Shared way', 'highway=' + values.highway + ' · A general limit may apply to road traffic.']);
+  const speeds = [];
+  for (const [key, value] of tags) {
+    if (key === 'highway' || key === 'railway') continue;
+    if (isSpeedKey(key)) speeds.push([label(key), key + '=' + value]);
+    else if (key === 'railway:preferred_direction') rows.push(['Way direction', key + '=' + value]);
+    else rows.push(['Status flag', key + '=' + value + ' · Operating status uncertain']);
+  }
+  if (speeds.length) rows.push(['Speed tags', 'As mapped. Conditions and train classes are not evaluated. The map may use a different source date.'], ...speeds);
+  else rows.push(['Speed tags', 'No maxspeed key on this version of the way']);
+  return rows;
+}
+
+// Cache one completed partition, share pending reads and retry failures.
+// Bound the wire and decoded bodies. Some servers decode gzip on the way.
+export function speedLookup(request = fetch, timeout = 15000) {
+  const read = createAssetCache(1);
+  return async (way, tileVersion) => {
+    if (!positive(way)) throw new Error('Invalid OSM way');
+    const part = way % SPEED_PARTS;
+    const get = await read(part, () => withAssetDeadline(timeout, async signal => {
+      const response = await request('data/speed-tags/' + part + '.json.gz', {cache: 'no-cache', redirect: 'error', signal});
+      if (response.status !== 200) {
+        response.body?.cancel().catch(() => {});
+        throw new Error('Way speeds unavailable');
+      }
+      const raw = await readAssetBytes(response.body, SPEED_BYTES);
+      const bytes = raw[0] === 0x1f && raw[1] === 0x8b
+        ? await readAssetBytes(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip')), SPEED_BYTES) : raw;
+      return readSpeedPart(JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes)), part);
+    }));
+    return speedRows(get(way), tileVersion);
+  };
+}
