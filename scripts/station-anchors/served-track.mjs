@@ -56,8 +56,13 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
  // string per stop bounds the additional map, rather than one Set per stop.
  const firstOwnerByStop = new Map();
  for(const area of areas) {
-  const memberIds=[...new Set(area.members.filter(m=>['','station'].includes(m.role)).map(m=>m.type+'-'+m.ref).filter(id=>inventory.has(id)))];
-  const unknownMember=memberIds.some(id=>!railModes.includes(inventory.get(id).station));
+  const unknownMember=area.members.some(m=>{
+   if(!['','station'].includes(m.role))return false;
+   const station=inventory.get(m.type+'-'+m.ref);
+   // An explicit station member may be clipped out of a regional inventory.
+   // Keep the claim incomplete until every named station is accounted for.
+   return station ? !railModes.includes(station.station) : m.role==='station';
+  });
   for(const m of area.members) {
    const stationId=m.type+'-'+m.ref;
    if(!['','station'].includes(m.role)||!inventory.has(stationId))continue;

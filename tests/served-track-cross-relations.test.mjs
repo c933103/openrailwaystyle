@@ -110,3 +110,19 @@ test('explicit canonical competing claim still blocks a different anchor if comp
  assert.equal(result.withheld.get(s1.id),'shared-stop-conflict');
  assert.equal(result.withheld.get(s2.id),'not-explicit-in-all-matching-regions');
 });
+
+test('clipped station-role member withholds a regional claim through assembly',async()=>{
+ const shared={...a1,members:[...a1.members,a2.members[0]]};
+ const first=await resolve([s1],[shared]);
+ const second=await resolve([s2],[shared],[]);
+ assert.deepEqual(states(first),{'node-101':'incomplete'});
+ assert.deepEqual(states(second),{'way-102':'incomplete'});
+ assert.ok([...first,...second].every(r=>!('stopId' in r)));
+ const combined=assemble([regional('a',first),regional('b',second)]);
+ assert.equal(combined.anchors.size,0);
+ assertConflict(await resolve([s1,s2],[shared]));
+});
+test('unclassified empty-role member does not suppress a known station and stop',async()=>{
+ const shared={...a1,members:[...a1.members,{type:'way',ref:999,role:''}]};
+ assert.deepEqual(states(await resolve([s1],[shared])),{'node-101':'explicit'});
+});
