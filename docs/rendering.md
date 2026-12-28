@@ -435,6 +435,14 @@ of the stored speed.
 
 ## Station hierarchy
 
+For station tiles a feature keeps the translation returned on that feature.
+Another language response can supply a missing name only when the same ID
+identifies one feature in each response within the same source layer.
+Provider IDs retain their type and cluster suffix. Numeric vector feature IDs
+are a separate fallback for features without a provider ID. At zoom 6, copies
+from neighbouring zoom 7 tiles share a label when their IDs and positions
+agree. Points without usable IDs keep their own names and positions.
+
 The provider’s station size is based on OSM route importance, not passenger numbers. Major stations have first choice of label placement: each importance tier is its own map layer — heavy rail (large, normal, small, then halts), metro, light rail, people movers, monorail, funicular and tram, then former and planned stations from zoom 12 — because MapLibre orders labels by sort key only within a tile, but places layers top-down across all tiles; less complete route mapping can understate station importance. Marker diameter follows the shared line-width rule above rather than station importance.
 
 Zooms 3–6 give reviewed station candidates in `styles/data-src/major-stations.json` priority, with eligibility based on passenger-network role and regional coverage. Zoom 3 preserves its 550 km globe separation and 14-pixel label padding. Regional bands use minimum Mercator separations of 78, 68 and 56 pixels at zooms 4, 5 and 6, and padding of 14, 12 and 10 pixels. Provider stations fill remaining space from zoom 4, so the curated list never caps the worldwide regional inventory. The selection wraps the date line and clamps the poles; globe collision placement still applies. Only one principal station per metro/country enters zooms 3–4. Earlier selections persist, and regional round-robin selection prevents the first region in the file taking all the available space. Additional terminals such as Shinjuku and Grand Central remain deferred when they are too close to Tokyo or New York Penn.

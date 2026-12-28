@@ -20,6 +20,10 @@ Some stations have names only in specific languages. When a search result
 has no primary or preferred name, Atlas shows the full recorded spelling
 that matched your search. A station code stays in the details.
 
+On the map, a station can keep its local name if a translation is missing
+or if Atlas cannot tell which station a translated name belongs to. The
+station marker can still appear when its label has no room.
+
 Atlas searches current alternative, official, short, local, regional,
 national and international station names when these are recorded in the
 station data. A match can lead to a station with a different display name.
