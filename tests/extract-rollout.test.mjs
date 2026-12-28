@@ -108,7 +108,7 @@ test('an older triggering push still reads its exact request from a shallow chec
  }finally{rmSync(home,{recursive:true,force:true});}
 });
 
-for(const [reason,asset] of [[330,'index-20261128T173522Z-46156258959.json'],[134,'index-20261223T121403Z-51311169920.json']]){
+for(const [reason,asset] of [[330,'index-20261128T173522Z-46156258959.json'],[134,'index-20261223T121403Z-51311169920.json'],[126,'index-20261223T121403Z-51311169920.json']]){
  test('one-shot recovery for #'+reason+' dispatches only the reviewed current working-copy index',()=>{
   const home=mkdtempSync(join(tmpdir(),'atlas-pinned-assembly-'));
   try{
