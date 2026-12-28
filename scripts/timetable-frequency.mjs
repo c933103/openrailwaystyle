@@ -234,7 +234,9 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings,fe
       const group=candidatesCovered.length===1?candidatesCovered[0]:null;
       const decision=group&&metadataMatch(group.route,route,agency,feed.source,operatorBinding,feedBinding);
       const review=decision?.operatorBinding?.service;
-      const changed=review&&(group.route.ref!==review.ref||serviceGroupDigest(table,group.route)!==review.group_sha256);
+      const changed=review&&(group.route.ref!==review.ref||
+        !review.through_relations.every(id=>group.route.relations.includes(id))||
+        serviceGroupDigest(table,group.route)!==review.group_sha256);
       if(!group||changed){
         summary[candidatesCovered.length>1?'ambiguousRoutes':'unmatchedRoutes']++;
         const reason=!pathEdges.length?'no_usable_path_segments':pathMetres<500?'path_below_spatial_threshold':
@@ -256,7 +258,12 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings,fe
         const value=record(feed,route,agency,s,decision),key=hash(value);if(!intern.has(key))intern.set(key,value);
         return edges([s.geometry]).map(e=>({...e,record:intern.get(key)}));
       }),lookup=spatial(indexed);
+      // Short workings may diverge onto separate terminal tracks close
+      // enough to pass the spatial checks. Only the reviewed through paths
+      // can carry the combined rate. Keep all OSM ways for Equal width.
+      const through=review&&new Set(review.through_relations.map(id=>'r'+id));
       for(const way of group.ways){
+        if(through&&!wayRoutes(way,table.routes).some(key=>through.has(key)))continue;
         const lines=geometryLines(drawnGeometry(way)),binding=sectionBinding(way,group.route,service,table.routes);
         for(let line=0;line<lines.length;line++)for(let edge=0;edge<lines[line].length-1;edge++){
           const result=select({geometry:lines[line].slice(edge,edge+2)},lookup);if(!result)continue;

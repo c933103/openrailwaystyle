@@ -42,11 +42,14 @@ export function operatorBindingIndex(data={schema:1,bindings:[]}){
       if(!Object.prototype.propertyIsEnumerable.call(b,'services')||!dense(b.services,64))fail();
       services=new Map();
       for(const s of b.services){
-        const keys=['route_id','ref','group_sha256'];
+        const keys=['route_id','ref','group_sha256','through_relations'];
         if(!record(s)||Object.keys(s).length!==keys.length||
-          !keys.every(k=>Object.prototype.propertyIsEnumerable.call(s,k)&&string(s[k]))||
-          !/^[a-f0-9]{64}$/.test(s.group_sha256)||services.has(s.route_id))fail();
-        services.set(s.route_id,{...s});
+          !keys.every(k=>Object.prototype.propertyIsEnumerable.call(s,k))||
+          !string(s.route_id)||!string(s.ref)||!string(s.group_sha256)||
+          !/^[a-f0-9]{64}$/.test(s.group_sha256)||services.has(s.route_id)||
+          !dense(s.through_relations,64)||s.through_relations.some(id=>!Number.isSafeInteger(id)||id<1)||
+          new Set(s.through_relations).size!==s.through_relations.length)fail();
+        services.set(s.route_id,{...s,through_relations:[...s.through_relations]});
       }
     }
     ids.add(b.id);index.set(key,{...b,services,osm_operators:[...b.osm_operators],evidence:[...b.evidence],checkedMillis:checked,untilMillis:until});

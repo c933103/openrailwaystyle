@@ -59,6 +59,7 @@
       "services": [{
         "route_id": "JR-East.KeihinTohokuNegishi",
         "ref": "JK",
+        "through_relations": [5195691, 5195692],
         "group_sha256": "56854da9cf7c148f04bb112d719c90ebc5e3136f0727655b21cac89f47e4d28e"
       }],
       "checked": "2026-12-28",
