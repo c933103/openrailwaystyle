@@ -1131,11 +1131,11 @@ test('controls work while the map is still loading, and settings take effect onc
     assert.match(map.options.style.sources.stations.url,/atlasstation:\/\/zh-Hans\//);
     assert.equal(map.options.style.sources.railway.url,'atlasrail://https://openrailwaymap.app/railway_line_high','railway tiles gain track counts');
     assert.match(map.options.localIdeographFontFamily,/SC/,'Simplified Chinese labels use one Simplified Chinese font');
-    assert.match(map.options.style.sources.contours.tiles[0],/\/ft\//);
+    assert.match(map.options.style.sources.contours.tiles[0],/multiplier=3\.28084/);
     // Relief and every contour source share one elevation loader.
     assert.deepEqual(maps.dems.map(d => d.id), ['atlas']);
-    assert.match(map.options.style.sources.seabedContours.tiles[0],/^atlas-contour:\/\/ft\//);
-    assert.match(map.options.style.sources.seabedContoursClose.tiles[0],/^atlas-contour:\/\/ft\//);
+    assert.match(map.options.style.sources.seabedContours.tiles[0],/^atlas-contour:\/\/\{z\}\/\{x\}\/\{y\}\?.*multiplier=3\.28084/);
+    assert.match(map.options.style.sources.seabedContoursClose.tiles[0],/^atlas-contour:\/\/\{z\}\/\{x\}\/\{y\}\?.*multiplier=3\.28084/);
     assert.match(maps.scale.textContent,/mi$/);
     assert.deepEqual(maps.controls.slice(0,2).map(c=>[c.showZoom,c.showCompass]),[[false,true],[undefined,false]],'compass above the zoom buttons');
     map.handlers['style.load']();
