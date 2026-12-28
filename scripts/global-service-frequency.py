@@ -1531,6 +1531,9 @@ def catalogue_provenance(report_path, catalogue_hash, catalogue_entries, local, 
             raise ValueError('Catalogue report has invalid reference input state')
         reference_provenance = {'transitland_ref': ref, 'transitland_state': state, 'transitland_reason': reason}
     hashes = report.get('input_sha256')
+    with_jp = report['schema'] == 4 and isinstance(hashes, dict) and 'gtfs_jp_feeds' in hashes
+    if with_jp:
+        sources.append(registry.GTFS_JP_FEEDS)
     if (report.get('sources') != sources or not isinstance(hashes, dict)
             or any(not isinstance(hashes.get(key), str) or not re.fullmatch(r'[a-f0-9]{64}', hashes[key])
                    for key in ('transitous_licences', 'transitous_feeds', 'mobility_csv'))):
@@ -1543,6 +1546,14 @@ def catalogue_provenance(report_path, catalogue_hash, catalogue_entries, local, 
                 or (reference_provenance['transitland_state'] == 'unavailable' and digest is not None)):
             raise ValueError('Catalogue report has invalid reference input identity')
         keys.append('transitland_feeds')
+    if with_jp:
+        unavailable = report['counts'].get('gtfs_jp_unavailable')
+        digest = hashes['gtfs_jp_feeds']
+        if (type(unavailable) is not int or unavailable not in (0, 1)
+                or (unavailable and digest is not None)
+                or (not unavailable and (not isinstance(digest, str) or not re.fullmatch('[a-f0-9]{64}', digest)))):
+            raise ValueError('Catalogue report has invalid gtfs-data.jp input identity')
+        keys.append('gtfs_jp_feeds')
     # Copy only the public provenance schema, not arbitrary report metadata.
     return {'schema': 2 if report['schema'] >= 3 else 1, 'kind': 'reconciled', 'transitous_ref': report['transitous_ref'],
             'sources': sources, 'input_sha256': {key: hashes[key] for key in keys}, **reference_provenance}
