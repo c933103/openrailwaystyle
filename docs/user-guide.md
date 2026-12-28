@@ -224,4 +224,9 @@ The information button at the bottom right identifies the page's build and links
 
 See [Axle load](axle-load.md) for the new view, national class distinctions, source references and the 28-day snapshot refresh.
 
+In Owner view, a repeated colour can represent different recorded owner
+names. The legend marks shared colours and lists names separately. Select
+a track for the original owner and operator fields. An unknown owner can
+reflect missing information in the layer, even on an operating railway.
+
 The Axle load button follows Service and Owner. Metric keeps mapped tonnes or kilograms; Imperial keeps mapped US short tons or pounds. A converted value is added only when the mapped unit belongs to the other system.

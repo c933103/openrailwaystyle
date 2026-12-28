@@ -896,6 +896,23 @@ test('close infrastructure details follow the mode, labels and background on the
  }finally{dom.window.close();}
 });
 
+test('an operator on a selected track is separate from an absent or shared owner name',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=owner&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=owner=>{
+   map.rendered=[{source:'ownerRail',sourceLayer:'railway_line_high',layer:{id:'owner-tracks'},
+    properties:{state:'present',operator:'Transit',owner},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  for(const value of [undefined,'',' '])assert.match(inspect(value),/OperatorTransitOwnerNot recorded in this layer/);
+  assert.match(inspect('County A; City B'),/OperatorTransitOwnerCounty A; City B/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('Axle load inspection retains raw capacity and limit and explains unusable measurements',async()=>{
  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
  try{

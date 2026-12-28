@@ -939,6 +939,23 @@ test('legend groups values drawn in the same colour and summarises the rest', as
   assert.deepEqual(rows, [['#a', 'GB1, GA · 4.32 m high'], ['#b', 'GC · 4.65 m high'], ['transparent', '1 less common value in view; zoom in for them', 'empty']]);
 });
 
+test('the owner legend preserves exact names across palette collisions and counts omitted names', async () => {
+  const {ownerColor, legendRows} = await import('../styles/map-model.mjs');
+  const a='CSX Transportation', b='State of South Dakota', c=ownerColor(a);
+  assert.equal(c,ownerColor(b),'ways 21739744 and 172388329 share this colour');
+  const entries = [{row:[c,a,0],n:2},{row:[c,b,0],n:3},{row:[c,a,0],n:5},
+    {row:['#abc','Port, Terminal and Rail',0],n:9}];
+  assert.deepEqual(legendRows(entries,12,'owner'),[
+    [c,a,'shared-owner-colour'],[c,b,'shared-owner-colour'],['#abc','Port, Terminal and Rail'],
+  ]);
+  const dense=['D','E','F','G'].map(name=>({row:[c,name,0],n:1}));
+  const capped=legendRows([...entries,...dense],1,'owner');
+  assert.deepEqual(capped.slice(0,4),[a,b,'D','E'].map(name=>[c,name,'shared-owner-colour']));
+  assert.deepEqual(capped[4],['transparent','3 more owner names in view. Zoom in for details.','empty']);
+  assert.equal(legendRows(entries,1,'owner')[2][1],'1 more owner name in view. Zoom in for details.');
+  assert.deepEqual(legendRows([{row:[c,'A;B',0],n:3}],12,'owner'),[[c,'A;B']]);
+});
+
 test('loading legend keeps different dimensions visible when profiles share a colour', async () => {
   const {loadingGauge, loadingDimensions, legendRows} = await import('../styles/map-model.mjs');
   const entries = ['FS', 'EBV 1', 'EBV 2', 'EBV 3', 'EBV 4', 'deep-tube', 'subsurface', 'Kleinprofil', 'Großprofil'].map(code => {

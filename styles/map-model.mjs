@@ -1,10 +1,10 @@
-import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-station-access';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-station-access';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-station-access';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-station-access';
+import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-owner-legend-names';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-owner-legend-names';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-owner-legend-names';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-owner-legend-names';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-station-access';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-station-access';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-owner-legend-names';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-owner-legend-names';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -674,7 +674,7 @@ export function loadingGauge(value, track = {}) {
 // GA and GB). Different dimensions must remain visible even if colours match.
 // The most common groups are listed, in order of size; the rest are
 // summarised in a last row.
-export function legendRows(entries, limit = 12) {
+export function legendRows(entries, limit = 12, mode) {
   const groups = new Map();
   for (const {row: [color, name, sort, detail], n} of entries) {
     const key = JSON.stringify([color, detail || '']);
@@ -686,12 +686,21 @@ export function legendRows(entries, limit = 12) {
   }
   const all = [...groups.values()].sort((a, b) => b.n - a.n);
   const shown = all.slice(0, limit).sort((a, b) => a.sort === undefined || b.sort === undefined ? 0 : a.sort - b.sort);
-  const rows = shown.map(g => {
+  const rows = shown.flatMap(g => {
     const names = [...g.names].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+    // The palette is finite. Preserve the colour ranking and the four
+    // visible names per colour, but never join unrelated owner strings.
+    if (mode === 'owner') return names.slice(0,4).map(name =>
+      names.length > 1 ? [g.color, name, 'shared-owner-colour'] : [g.color, name]);
     const listed = names.length > 4 ? `${names.slice(0, 4).join(', ')} +${names.length - 4} more` : names.join(', ');
     const detail = g.details.size === 1 ? [...g.details][0] : '';
-    return [g.color, detail ? `${listed} · ${detail}` : listed];
+    return [[g.color, detail ? `${listed} · ${detail}` : listed]];
   });
+  if (mode === 'owner') {
+    const omitted = all.reduce((count,g)=>count+g.names.size,0) - rows.length;
+    if (omitted) rows.push(['transparent', `${omitted} more owner name${omitted===1?'':'s'} in view. Zoom in for details.`, 'empty']);
+    return rows;
+  }
   const hidden = all.length - shown.length;
   if (hidden > 0) rows.push(['transparent', `${hidden} less common value${hidden > 1 ? 's' : ''} in view; zoom in for them`, 'empty']);
   return rows;
@@ -710,11 +719,11 @@ export function loadingDimensions(g, units = 'metric') {
 // Whether the upper-cased tag lists a British gauge: alone, in a list ('in'
 // on "W6A," tokens avoids W6 matching inside W6A) or starred.
 const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['any', ['==', upper, c], ['in', `${c},`, ['concat', upper, ',']], ['in', `${c}*`, upper]]; };
-// Owner view: each infrastructure owner (OSM owner=*) gets its own colour,
-// made from its name, so it is the same wherever and whenever it is drawn.
+// The same recorded owner name gets a consistent colour. Different names
+// can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-station-access';
+export {ownerColor} from './owner-color.mjs?v=20261228-owner-legend-names';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the

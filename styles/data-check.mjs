@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261228-station-access';
+import {SEARCH_API} from './map-model.mjs?v=20261228-owner-legend-names';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
