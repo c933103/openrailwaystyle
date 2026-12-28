@@ -48,7 +48,7 @@ export async function extractAxleRows(pbf, finland, {read = readElements} = {}) 
   const rows = [], finnish = new Set();
   const counts = await read(pbf, {keep: isAxleWay, onElement: ({id, tags, geometry}) => {
     const [capacity, maximum, category] = KEYS.map(key => tags[key]?.trim() ?? '');
-    rows.push([id, capacity, maximum, category]);
+    rows.push([id, capacity, maximum, category, tags.highway?.trim() ?? '']);
     if (tags['railway:track_class'] !== undefined && geometry.some(({lon, lat}) => inPolygons(finland, lon, lat))) finnish.add(id);
   }});
   return {rows, finnish, counts: {read: counts.read, kept: counts.kept, waysWithoutGeometry: counts.withoutGeometry}};
