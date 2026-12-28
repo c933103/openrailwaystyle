@@ -8,6 +8,7 @@ import {gunzipSync} from 'node:zlib';
 import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {readServiceFromGit, SERVICE_FILE} from './service-table-parts.mjs';
 
 export const RELEASE = 'odbl-tables';
 export const TABLES = [
@@ -28,6 +29,7 @@ export function readTable({file, branch, parts}, run = git) {
   catch (error) { if (error.status === 2) return null; throw error; }
   run(['fetch', '--depth=1', 'origin', branch], {stdio: 'ignore'});
   const commit = String(run(['rev-parse', 'FETCH_HEAD'])).trim();
+  if (file === SERVICE_FILE) return {bytes: readServiceFromGit(run), commit};
   const names = String(run(['ls-tree', '--name-only', 'FETCH_HEAD'])).split('\n').filter(Boolean);
   const chosen = parts ? names.filter(name => name.startsWith(parts)).sort() : names.filter(name => name === file);
   if (!chosen.length) throw new Error(`${branch} has no ${file}`);
