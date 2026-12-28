@@ -193,11 +193,19 @@ jobs:
           fi
           curl --fail --retry 3 --retry-all-errors --retry-max-time 900 --location --max-time 300 \
             https://files.mobilitydatabase.org/feeds_v2.csv --output catalogue/mobility.csv
+          # Terms metadata only. An outage must remain visible without
+          # disabling compilation or retaining an incomplete response.
+          if ! curl --fail --max-time 45 --max-filesize 4194304 \
+              https://api.gtfs-data.jp/v2/feeds --output catalogue/gtfs-jp.json; then
+            rm -f catalogue/gtfs-jp.json
+            echo 'GTFS Japan terms registry unavailable. Existing source evidence retained.'
+          fi
           python3 scripts/frequency_catalogue.py \
             --licences catalogue/transitous/website/data/license.json \
             --feeds-directory catalogue/transitous/feeds \
             --transitous-ref "$transitous_ref" \
             --mobility-csv catalogue/mobility.csv \
+            --gtfs-jp-feeds catalogue/gtfs-jp.json \
             --transitland-feeds-directory "$transitland_feeds" --transitland-ref "$transitland_ref" \
             --output catalogue/catalogue.json --report catalogue/catalogue-report.json --publication-index catalogue/publication-index.json
       - name: Inventory eligibility without downloading public GTFS archives

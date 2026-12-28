@@ -174,11 +174,30 @@ and comparison fixtures are offline-tested.
 
 ## Worldwide discovery and updates
 
-The source registry is assembled from **three independently credited inputs**:
+The source registry starts with three independent discovery inputs.
 
 - Transitous's [licence inventory](https://github.com/public-transport/transitous/blob/main/website/data/license.json), which is **not** the full Transitous source catalogue.
 - All Transitous [`feeds/*.json` regional source definitions](https://github.com/public-transport/transitous/tree/main/feeds), pinned to one Git commit. These recover entries missing from the licence inventory, including `jp_japan-rail`.
 - The [Mobility Database feed CSV](https://files.mobilitydatabase.org/feeds_v2.csv), pinned as the input to each catalogue generation. Transitous `mdb-id` references reconcile with Mobility Database IDs; an exactly matching original feed URL also reconciles entries. The pipeline does **not** merge feeds just because their operators, names, or geographic areas look similar.
+
+The [Japanese GTFS registry](https://api.gtfs-data.jp/v2/feeds) supplies
+additional publisher evidence. The catalogue job makes one HTTPS request
+with a 45-second timeout and a 4 MiB limit. It matches a selected
+`api.gtfs-data.jp/v2/organizations/{organization_id}/feeds/{feed_id}/files/feed.zip`
+by both case-sensitive path components. The optional revision query stays
+on the download address. It does not change the feed-level licence lookup.
+The licence URL and known SPDX identifier accompany existing evidence.
+Versionless CC-BY with a terms URL remains a link without an inferred version.
+Conflicting identifiers remain visible, and a duplicate registry key with
+inconsistent evidence stays ambiguous. Only projected rights metadata and
+the original input digest enter artifacts. The API supplies no new download
+addresses. New feeds still require a schedule declaration.
+
+For these matching addresses, `gtfs_jp_terms` distinguishes `matched`,
+`unmatched`, `terms_missing`, `ambiguous` and `unverified`. A missing or
+unusable response sets `gtfs_jp_unavailable` to 1 and leaves a null digest.
+The catalogue retains prior evidence and the ordinary source eligibility
+rules in all five cases. Older reports without this enrichment can be replayed.
 
 The [normalizer](../scripts/frequency_catalogue.py) emits the complete catalogue,
 lineage entries and a reconciliation report. The report binds the exact combined
@@ -273,13 +292,10 @@ timetables are **not yet necessarily applied to OSM Service routes**.
 The source inventory remains incomplete where source registries omit
 providers, URLs require inaccessible credentials, original publishers do not
 identify their actual terms, or public feeds have stale dates, 404s, invalid
-GTFS, or valid large input beyond current parsing/memory limits. The
-[gtfs-data.jp](https://gtfs-data.jp/) repository publishes source-specific
-licences; the CSV crosswalk and Transitous metadata do **not** yet implement a
-complete authoritative gtfs-data.jp API enrichment, and this remains open
-under #110. Likewise, a successful eligibility inventory is not evidence
-of improved compilations or country coverage: these need a verified full
-run. Current tests cover positive and negative rights cases, URL-only terms,
+GTFS, or valid large input beyond current parsing/memory limits.
+Some older GTFS Japan addresses no longer appear in the public registry.
+Eligibility, successful compilation and geographical coverage require
+separate evidence. Current tests cover positive and negative rights cases, URL-only terms,
 missing metadata, overlapping source identities, new Japanese source
 discovery, provenance, and distinct pipeline failure classifications.
 
@@ -605,6 +621,7 @@ python3 scripts/frequency_catalogue.py \
   --feeds-directory /path/to/transitous/feeds \
   --transitous-ref PINNED_GIT_SHA \
   --mobility-csv /path/to/feeds_v2.csv \
+  --gtfs-jp-feeds /path/to/gtfs-jp-v2-feeds.json \
   --output /path/to/catalogue.json \
   --report /path/to/catalogue-report.json
 
