@@ -58,17 +58,33 @@ test('composition preserves every source contract, including embedded station da
 const providerStationTiers = ['mover','light-rail','metro','halt','small','normal','large'];
 const retiredStationLabels = new Set(providerStationTiers.map(tier => `station-stations-${tier}-names`));
 const stableStationLabels = new Set(providerStationTiers.map(tier => `station-detail-${tier}-names`));
-// Reverse only the new second-gauge predicate, at every original width,
-// offset and filter site. The six prior layer digests remain authoritative.
+// The full current gauge layers are pinned below. Reverse the additional
+// width reader, label and second-gauge predicate before comparing every
+// original layer against its unchanged migration digest.
 const dualGaugeSites = new Map([
   ['gauge-branch-overview', 4], ['gauge-branch-dual', 5],
   ['gauge-tracks', 10], ['gauge-dual', 5],
   ['gauge-metro-overview', 10], ['gauge-metro-dual', 5],
 ]);
 function priorGaugeLayer(layer) {
+  const prior = structuredClone(layer);
+  if (layer.id === 'gauge-labels') {
+    prior.filter[prior.filter.length-1] = ['>', ['to-number', ['coalesce', ['get','gaugeint0'], 0], 0], 0];
+    prior.layout['text-field'] = ['concat', ['get','gauge0'],
+      ['case',['has','gauge1'],['concat',' / ',['get','gauge1']],''], ' mm'];
+    return prior;
+  }
+  const colour = prior.paint['line-color'];
+  assert.deepEqual(colour.slice(0,2), ['let','width']);
+  const key = layer.id.endsWith('-dual') ? 'gaugeint1' : 'gaugeint0';
+  const width = ['to-number',['coalesce',['get',key],-1],-1];
+  const stops = JSON.stringify(colour[3]).split(JSON.stringify(['var','width']));
+  assert.equal(stops.length,3,`gauge colour sites in ${layer.id}`);
+  prior.paint['line-color'] = JSON.parse(stops.join(JSON.stringify(width)));
+  if (layer.id === 'gauge-overview') return prior;
   const numeric = ['>', ['to-number', ['coalesce', ['get','gaugeint1'], 0], 0], 0];
   const dual = ['any', numeric, ['!=', ['coalesce', ['get','gauge1'], ''], '']];
-  const parts = JSON.stringify(layer).split(JSON.stringify(dual));
+  const parts = JSON.stringify(prior).split(JSON.stringify(dual));
   assert.equal(parts.length - 1, dualGaugeSites.get(layer.id), `dual-gauge predicates in ${layer.id}`);
   return JSON.parse(parts.join(JSON.stringify(numeric)));
 }
@@ -103,6 +119,8 @@ const controlDigests = {
   "control-labels": ["1aa172919e46ead8e7899bf7ea1d6bfe930b8a8273a6586a45e778f48c6d0543", "9a8f0a2a334ba8ebfc488f7ed636a6690e2a807c2924d334321db5579be4e9e1"],
 };
 test('composition preserves every retained layer definition and its rendering order', () => {
+  assert.equal(digest(style.layers.filter(l=>l.id.startsWith('gauge-'))),
+    '7c695af2d4d68865157329f66bd701a39f92d7c332975bf5f49001d1cf9fb460','gauge layers');
   assert.equal(digest(style.layers.filter(l=>l.id.startsWith('control-'))),
     'ca756f77e5e40e533756ce3446d3ce4cafc834ad7f29c32c974935353e228df1','control layers');
   const poi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
@@ -152,7 +170,7 @@ test('composition preserves every retained layer definition and its rendering or
       assert.equal(json.split(after).length,2,expected.id);
       const prior = JSON.parse(json.replace(after,before));
       assert.equal(digest(prior),expected.sha256,`unapproved change to ${expected.id}`);
-    } else if (dualGaugeSites.has(expected.id)) {
+    } else if (dualGaugeSites.has(expected.id) || ['gauge-overview','gauge-labels'].includes(expected.id)) {
       assert.equal(digest(priorGaugeLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
     } else {
       assert.equal(digest(actual), expected.sha256, `layer ${expected.id} differs from the reviewed migration baseline`);
