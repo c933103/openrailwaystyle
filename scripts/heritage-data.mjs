@@ -15,6 +15,8 @@ import {regionDepth, tilesWorld, worldRegions} from './world-regions.mjs';
 
 export const HERITAGE_MIN_ZOOM = 10;
 export const HERITAGE_MAX_ZOOM = 12;
+// A separate, sparse source for footprints too small for the z12 grid.
+export const HERITAGE_DETAIL_ZOOM = 18;
 // Tiles are published in bundles of one zoom-8 tile each (tile-bundles.mjs):
 // about 3,100 files for the world rather than about 140,000 single tiles.
 export const HERITAGE_BUNDLE_ZOOM = 8;
@@ -170,9 +172,9 @@ function detailPolygon(feature) {
   return {...feature,geometry};
 }
 
-const indexAreas = (features,extent) => geojsonvt({type:'FeatureCollection',features}, {
-  maxZoom:HERITAGE_MAX_ZOOM, indexMaxZoom:HERITAGE_MAX_ZOOM, indexMaxPoints:0,
-  tolerance:2, extent, buffer:extent/64,
+const indexAreas = (features,extent,zoom=HERITAGE_MAX_ZOOM,tolerance=2) => geojsonvt({type:'FeatureCollection',features}, {
+  maxZoom:zoom, indexMaxZoom:zoom, indexMaxPoints:0,
+  tolerance, extent, buffer:extent/64,
 });
 const encodeTile = (features,extent) => Buffer.from(vtpbf.fromGeojsonVt({[HERITAGE_LAYER]:{features}}, {version:2,extent}));
 
@@ -213,6 +215,22 @@ export function heritageTiles(features, precision = {}) {
   }
   if (missing.size) Object.assign(precision, {zoom:HERITAGE_MAX_ZOOM,extent:FINE,
     recoveredAreas:recovered.size, unresolvedAreas:missing.size-recovered.size});
+  // Overzooming a collapsed shell never restores it. Project only IDs
+  // absent from the entire z12 result, directly from the input polygons.
+  // Keep the old tiles and the ordinary source's overzoom unchanged.
+  const small = detailed.filter(f => !recovered.has(f.properties.id));
+  if (small.length) {
+    const close = indexAreas(small,FINE,HERITAGE_DETAIL_ZOOM,0);
+    const visible = new Set();
+    for (const {z,x,y} of close.tileCoords) if (z === HERITAGE_DETAIL_ZOOM) {
+      const add = (close.getTile(z,x,y)?.features || []).map(detailPolygon).filter(Boolean);
+      if (!add.length) continue;
+      for (const f of add) visible.add(f.tags.id);
+      tiles.set(`${z}/${x}/${y}`,encodeTile(add,FINE));
+    }
+    precision.detail = {zoom:HERITAGE_DETAIL_ZOOM, extent:FINE, recoveredAreas:visible.size,
+      unresolvedAreas:precision.unresolvedAreas-visible.size};
+  }
   return tiles;
 }
 

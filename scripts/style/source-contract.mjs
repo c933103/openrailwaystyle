@@ -50,6 +50,7 @@ export const SOURCE_CONTRACTS = {
   conveying:{conveying:['arrows', 'kind', 'maxspeed', 'owner_color']},
   aerialways:{aerialways:[...LABEL, 'kind', 'maxspeed', 'owner_color']},
   heritageAreas:{heritage:[...LABEL, 'kind']},
+  heritageDetail:{heritage:[...LABEL, 'kind']},
   trackCounts:{atlas_track_counts:['partial', 'station', 'tracks', 'tunnel']},
   platforms:{standard_railway_platforms:[]},
   platformEdges:{standard_railway_platform_edges:[]},
