@@ -181,6 +181,15 @@ function frontier(route, parts) {
 export function acceptedRelation(route) {
   return route.evidence || frontier(route, route.stages);
 }
+// A retained contradiction can belong to an older declaration. Only the
+// exact accepted revision can support the identity of a trip pair.
+function currentUrbanEvidence(e) {
+  if (!e.snapshot) return false;
+  const key = declarationKey(e);
+  const revision = e.supplemental?.revisions.find(r => r.relation === e.view.relation &&
+    r.version === e.version && r.timestamp === e.timestamp && r.declaration === key);
+  return revision?.conflict === false && revision.variants.length === 1;
+}
 // Pairing is derived only from the accepted table. A saved peer on a
 // downloaded row is never trusted on read. Rebuild it after the entire input,
 // not every compressed chunk. Keep raw declarations and pending stages intact.
@@ -193,7 +202,7 @@ export function refreshLineEvidence({routes, ways}) {
     if ((choice?.version === selectionVersion ||
         (choice?.version === previousTrainVersion && choice.kind === 'rail' && !choice.direction?.urban)) &&
         choice.reason === 'unconfirmed_line_code' && choice.direction &&
-        (!choice.direction.urban || (e.snapshot && !e.supplemental?.revisions.some(r => r.conflict))) &&
+        (!choice.direction.urban || currentUrbanEvidence(e)) &&
         e.complete && e.timestamp && e.version && e.sourceSnapshot && e.members?.length &&
         relationStatus(e).status !== 'conflict' && Object.keys(route.stages).length &&
         // A watermark can survive the retirement of its last accepted

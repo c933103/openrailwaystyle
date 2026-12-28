@@ -85,6 +85,28 @@ test('urban corroboration requires accepted versions and expires when the other 
   assert.equal(serviceRoutes(future).size,0);
 });
 
+test('a new verified urban direction can supersede a retained conflict but a pending one cannot', async () => {
+  const data=observe(city(1),city(2));
+  addResult(data,source([city(2,{via:'Diversion'})]),'other');
+  commitStage(data,'other');
+  assert.equal(serviceRoutes(data).size,0);
+  const update={...city(2),version:3,timestamp:'2026-10-04T00:00:00Z'};
+  addResult(data,source([update],'2026-10-05T00:00:00Z'),'other');
+  assert.equal(serviceRoutes(data).size,0);
+  commitStage(data,'other');
+  for (const copy of [data,readTable(writeTable(data)), await readServiceTable(gzipSync(writeTable(data)))]) {
+    const item=copy.routes.get('r2').evidence;
+    assert.deepEqual(item.supplemental.revisions.map(r=>[r.version,r.conflict]),[[3,false],[2,true]]);
+    assert.equal(serviceRoutes(copy).size,2);
+    assert.equal(view(copy).selection.peer.version,3);
+  }
+  const gone=data.routes.get('r2').evidence;
+  gone.supplemental.revisions=gone.supplemental.revisions.filter(r=>r.version===2);
+  assert.equal(serviceRoutes(readTable(writeTable(data))).size,0);
+  delete gone.supplemental;
+  assert.equal(serviceRoutes(readTable(writeTable(data))).size,0);
+});
+
 test('the exact preceding train proof stays readable without extending old decisions to urban pairs', () => {
   const old=(a,b,version)=>readTable(writeTable(observe(a,b)).replaceAll(selectionVersion,version));
   assert.equal(serviceRoutes(old(route(1),route(2),previousTrainVersion)).size,2);
