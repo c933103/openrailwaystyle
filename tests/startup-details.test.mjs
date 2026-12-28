@@ -921,7 +921,13 @@ test('Axle load inspection retains raw capacity and limit and explains unusable 
 });
 
 test('signals and entrances inspect their mapped node and avoid track/timetable fields',async()=>{
- const {dom,window,maps,errors}=await start();
+ const lookups=[];
+ const {dom,window,maps,errors}=await start({accessFetcher:async url=>{
+   lookups.push(url);
+   return Response.json({schema:1,part:8,complete:true,extract:'test',
+    oldestSource:'2026-12-04',newestSource:'2026-12-06',
+    rows:[[456,3,'subway',{entrance:'exit',wheelchair:'yes'}]]});
+ }});
  try{
   assert.deepEqual(errors,[]);const map=maps[0];map.handlers['style.load']();map.zoom=19;
   for(const feature of [
@@ -933,6 +939,14 @@ test('signals and entrances inspect their mapped node and avoid track/timetable 
    assert.equal(detail.querySelector(`a[href="https://www.openstreetmap.org/node/${feature.properties.id}"]`)?.textContent,'Open this node on OpenStreetMap ↗');
    assert.doesNotMatch(detail.textContent,/Speed label|Train protection|Departures|Track in shared roadway/);
    if(feature.source==='railwaySignals'){assert.match(detail.textContent,/main, distant/);assert.match(detail.textContent,/Inactive componentsdistant/);assert.match(detail.textContent,/Both directions/);}
+   await tick();
+   if(feature.source==='railwaySignals')assert.deepEqual(lookups,[]);
+   else {
+    assert.deepEqual(lookups,['./data/traction/signals/entrances/08.json']);
+    assert.match(detail.textContent,/Marked as an exit/);
+    assert.match(detail.textContent,/node 456 v3/);
+    assert.match(detail.textContent,/Wheelchairyes/);
+   }
   }
   assert.equal(errors.length,0);
  }finally{dom.window.close();}
