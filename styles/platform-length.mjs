@@ -1,6 +1,6 @@
 // Length of the complete mapped boarding edge, from the provider's feature
 // API. Tile geometry is clipped and cannot supply that length reliably.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261228-platform-identity';
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261228-platform-inspector';
 
 export const PLATFORM_SOURCE='standard_railway_platform_edges';
 // OpenRailwayMap now groups these layer detail endpoints under the
@@ -26,6 +26,33 @@ export function platformLengthLabel(units='metric') {
 export function platformReference(value) {return (Array.isArray(value)?value:[value]).filter(v=>typeof v==='string'||typeof v==='number'&&Number.isFinite(v)).flatMap(v=>String(v).split(';')).map(v=>v.trim()).filter(Boolean).join(' / ');}
 export function platformObjectIdentity(feature) {const match=/^(node|way|relation)-([1-9]\d*)$/.exec(String(feature.properties?.id??feature.id??''));return match?{key:match[0],type:match[1],id:match[2]}:null;}
 export function platformIdentity(feature){const p=feature.properties||{},value=p.id??feature.id;const m=/^(?:way-)?(\d+)$/.exec(String(value??''));return m&&Number(m[1])>0?m[1]:null;}
+// An area, a centreline, a boarding edge and a point can all be called
+// Platform 2. Only describe the selected object and its own evidence.
+export function platformLengthDetails(feature, {units,labels,zoom}) {
+ const p=feature.properties||{},edge=['platformEdges','platformLengths'].includes(feature.source);
+ const object=edge?platformIdentity(feature):platformObjectIdentity(feature);
+ const label=edge?'Boarding edge length':'Platform length';
+ const missing=(value,detail)=>({label:'Measurement',value,detail});
+ if(!object)return missing('Unavailable','The map has no matching object ID for this measurement.');
+ if(object.type==='node')return missing('Point only','A platform point has no path or area to measure.');
+ const length=formatPlatformLength(p.platform_length,units);
+ if(length){
+  if(edge&&p.length_basis==='complete_edge_tile')return {label,value:'≈'+length,
+   detail:'Estimated from the complete mapped edge in the map tiles. Usable boarding length can differ.'};
+  if(edge)return {label,value:length,
+   detail:'The provider measures the mapped boarding edge. Usable boarding length can differ.'};
+  if(p.length_estimated)return {label:'Estimated platform extent',value:'≈'+length,
+   detail:'The long side of a rectangle around the mapped area. Individual boarding edges can have different lengths.'};
+  return {label:'Mapped platform length',value:length,
+   detail:'Length along the mapped platform line. Usable boarding length can differ.'};
+ }
+ if(!labels)return missing('Not shown','Turn on Value labels and zoom to level 19 for platform measurements.');
+ if(zoom<19)return missing('Not shown','Zoom to level 19 for platform measurements.');
+ if(p.identityConflict)return missing('Unavailable','The feature reply identified a different object.');
+ if(!edge&&p.measured)return missing('Unavailable','The map tiles did not provide a complete measurement for this platform.');
+ if(edge&&p.fetched)return missing('Unavailable','No usable length is available for this mapped edge.');
+ return missing('Unavailable','The measurement may still be loading or the source may be incomplete.');
+}
 // Anchor at the midpoint of the longest loaded piece; the API supplies the
 // full length independently of that visible/clipped piece.
 function longestPlatformLine(feature){

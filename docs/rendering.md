@@ -777,6 +777,13 @@ edge response. Feature replies can omit identifiers, but if the source
 specifies a different feature, object type or ID, Atlas retains the tile
 information and ignores the conflicting reply.
 
+The inspector identifies the selected object, source and measurement method.
+A point has no path length. A tile estimate of a complete boarding edge and
+the rectangular extent of an area both carry ≈ on the map and in details.
+Edge lengths from the feature service keep their supplied values. The
+panel describes missing identity, label and zoom settings, and unavailable
+measurements separately. A marker does not establish operating status.
+
 A line or area measurement requires the same typed platform ID in every
 tile reached from the visible fragments. The reader checks each crossing of
 a tile boundary against segments on its far side. A strip of two tile units
