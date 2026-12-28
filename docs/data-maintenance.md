@@ -591,6 +591,29 @@ Storage was measured against [published service-data commit `ba3ffbb`](https://g
 
 Each website build copies the tiles, `index.json` and `manifest.json` into `styles/data/service-routes/` (the ODbL table `service-routes.ndjson.gz` stays in the reviewed site, because the service frequencies and their browser checks are built from it, and is removed by the deploy job before publication; it is offered from the `odbl-tables` release, below); until the first run publishes, the Service view shows the tracks only.
 
+### Transport of the service table
+
+GitHub rejects Git blobs over 100 MiB. Both service publishers keep a single
+`service-routes.ndjson.gz` through 96 MiB. Above that threshold they split the
+compressed bytes in their temporary publication directory into 80 MiB parts
+(`.part-000`, `.part-001`, …, with a possibly smaller last part). The accompanying
+`.parts.json` records schema 1, the total byte length and the complete SHA-256.
+The writer verifies reassembly before dropping the temporary single file.
+The staged refresh, site, timetable and ODbL readers accept either layout,
+reject mixed or incomplete sets, and verify split lengths and checksum before
+use. The reader bounds the total at 1 GiB. A missing table on an existing
+branch stops the refresh. Tiles, table contents, release assets and hashes use
+the original single gzip, without recompression.
+
+To recover a table locally, fetch the intended data branch, then read its
+`FETCH_HEAD` into a fresh directory with the helper from main.
+
+```sh
+git fetch --depth=1 origin service-data
+mkdir service-snapshot
+node scripts/service-table-parts.mjs restore service-snapshot
+```
+
 ### Source-aware relation membership
 
 Relation output is now `.r out meta`, separately from railway-filtered way

@@ -302,7 +302,7 @@ jobs:
           git ls-remote --exit-code --heads origin service-data || status=$?
           if [ "$status" = 0 ]; then
             git fetch --depth=1 origin service-data
-            git show FETCH_HEAD:service-routes.ndjson.gz > osm-services/service-routes.ndjson.gz
+            node scripts/service-table-parts.mjs restore osm-services
           elif [ "$status" = 2 ]; then
             python3 -c "import gzip; gzip.open('osm-services/service-routes.ndjson.gz','wb').close()"
           else
