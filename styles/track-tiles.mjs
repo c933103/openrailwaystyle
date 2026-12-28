@@ -29,6 +29,28 @@ const REPEAT = 200;         // metres: a label repeating a count this near is le
 // Composite bytes are shared, but each input retains its logical layer identity.
 const layersOf = (tile, name) => tile?.layers[name] ? [tile.layers[name]] : [];
 
+// A buffered segment can span the tile without a vertex in it. Check
+// each part separately so a gap between pieces never becomes a track.
+function reachesTile(part, extent) {
+  for (let i = 0; i < part.length; i++) {
+    const [x, y] = part[i];
+    if (x >= 0 && y >= 0 && x < extent && y < extent) return true;
+    if (!i) continue;
+    const [a, b] = part[i - 1];
+    // Top and left belong to this tile, bottom and right to its neighbours.
+    if ((x < 0 && a < 0) || (x >= extent && a >= extent) ||
+        (y < 0 && b < 0) || (y >= extent && b >= extent)) continue;
+    if (x === a || y === b) return true;
+    // Intersect the intervals of the segment parameter inside each axis.
+    // A single point of contact at a corner is not a crossing.
+    const x0 = -a / (x - a), x1 = (extent - a) / (x - a);
+    const y0 = -b / (y - b), y1 = (extent - b) / (y - b);
+    if (Math.max(0, Math.min(x0, x1), Math.min(y0, y1)) <
+        Math.min(1, Math.max(x0, x1), Math.max(y0, y1))) return true;
+  }
+  return false;
+}
+
 // Station areas (rings, and whether they hold a surface station) and the
 // station points outside every area, in the tile's units (extent). areas,
 // stations: the station-area and station tiles of this tile and those around
@@ -134,7 +156,7 @@ export function countTile({tiles, areas = null, stations = null}, y) {
       lines.push(merged);
     });
   }
-  for (const line of lines) line.inside = line.parts.some(part => part.some(([px, py]) => px >= 0 && py >= 0 && px < extent && py < extent));
+  for (const line of lines) line.inside = line.parts.some(part => reachesTile(part, extent));
   const metres = unitMetres(COUNT_ZOOM, y, extent);
   // Crossovers mapped as plain track count neither as running tracks nor at
   // stations, as those tagged service=crossover.

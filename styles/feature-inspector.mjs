@@ -1,9 +1,9 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-platform-inspector';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-platform-inspector';
-import {contextDescription} from './context.mjs?v=20261228-platform-inspector';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-platform-inspector';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-platform-inspector';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-platform-inspector';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-count-crossings';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-count-crossings';
+import {contextDescription} from './context.mjs?v=20261228-count-crossings';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-count-crossings';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-count-crossings';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-count-crossings';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
