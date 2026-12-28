@@ -1,4 +1,4 @@
-name: Atlas terrain repair and shared raster parity
+name: Atlas terrain actual manager-workload contrast
 on:
   push:
     branches: [diagnostic/atlas-588-terrain-repair]
@@ -8,20 +8,21 @@ jobs:
   native:
     if: github.repository == 'c933103/openrailwaystyle' && github.event_name == 'push' && github.ref == 'refs/heads/diagnostic/atlas-588-terrain-repair'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         engine: [webkit, chromium, firefox]
+        probe: ['on', 'off']
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 4
+          fetch-depth: 5
           persist-credentials: false
-      - name: Bind diagnostic to exact PR 705 product candidate
+      - name: Bind exact terrain generation 166 product candidate
         run: |
-          test "$(git rev-parse HEAD~~~)" = 2e56e9d75a7862fd111e724ef5f91e845703a463
-          test "$(git rev-parse HEAD^)" = e2df84910877fbf2ffb0d276b25a0eead43a5c08
+          test "$(git rev-parse HEAD^)" = fa97681f993aa97b110ae6d3b889d835b56cdac4
+          test "$(git rev-parse HEAD~~~~)" = 2e56e9d75a7862fd111e724ef5f91e845703a463
           git diff --exit-code HEAD^ HEAD -- styles tests
       - uses: actions/setup-node@v4
         with:
@@ -32,23 +33,15 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.engine }}
-      - name: Check fully decoded elevations and shared PNGs
+      - name: Compare actual full-map contour recovery and direct native manager fanout
         env:
           ENGINE: ${{ matrix.engine }}
-        run: timeout 120s node scripts/check-terrain-repair-worker-native.mjs
-      - name: Compare default and explicit bitmap decoding
-        if: always()
-        env:
-          ENGINE: ${{ matrix.engine }}
-        run: timeout 120s node scripts/check-terrain-bitmap-contrast-native.mjs
-      - name: Compare sequential and concurrent bitmap admission
-        if: always()
-        env:
-          ENGINE: ${{ matrix.engine }}
-        run: timeout 140s node scripts/check-terrain-bitmap-concurrency-native.mjs
+          PROBE: ${{ matrix.probe }}
+          CASES: new-canvas-fail,new-canvas-off
+        run: timeout 300s node scripts/check-terrain-manager-workload-native.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: atlas588-repair-${{ matrix.engine }}-${{ github.sha }}
-          path: evidence/
+          name: atlas588-manager-${{ matrix.engine }}-probe-${{ matrix.probe }}-${{ github.sha }}
+          path: evidence/terrain-manager-workload/
           if-no-files-found: warn
