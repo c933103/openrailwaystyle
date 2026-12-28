@@ -88,23 +88,23 @@ function priorPoiLayer(layer) {
 // now affect slot assignment, colours, band widths, offsets and text.
 // No other layer or ordering changes. See the expression tests in map.test.
 const controlDigests = {
-  "control-branch-overview": ["7cd4e4d3c4494ed169699f835be3af7985d1c731d314e7bcfff8c0518ce1dd1a", "faa93717551b18a2e2ad73f00df3c24343672d3b4e64f21b818e6acb297b40f2"],
-  "control-branch-overview-system-2": ["6488ee683b80dc62ccdb6957d0f731ff643d1de805e9673be36d66877af74ce3", "6e1d76aa7b5dd6c7a694a6a104117e6c9ec7609cffbdc63e80e94401445b86df"],
-  "control-branch-overview-system-3": ["dc9ce0034ed4fa0d668c7f0d6d705a9e4e32b2d0ac2015a46f0904c83e6dfb6b", "53996475d6248897513c389665cb891912241a38ace7abf5a7303a46bf94435b"],
-  "control-overview": ["3e18fb1e8c19c87578b4e32baca09b37e6f073c2d6bb2c1ad7dd425b01ad49a2", "ab037d051116c7bba3a176a493f106688ab76c3167082f8e98f41a543c6ef951"],
-  "control-overview-system-2": ["297c74b3fb8203c59ee67e7889cc29d2a1daefc217fe414be60bfecf369e8c39", "595e60f91eca0bc4a2d31cd5a0659e46c91eb48fa014af58348e787ea884e8b8"],
-  "control-overview-system-3": ["1ca69a62529e5a0c0ce4adf1ebf57ded0ee07b8de7a8d1e40d697020318a313e", "4abd17efa452a6ae974e6d8ab6c3c3d666f0e7e55ea16004663c23ebcadfd1bf"],
-  "control-tracks": ["9afd11bc4f19a292f7ac54b03e90ffb427f7f3f44a0d9f3ef8bfb308d9c35c07", "cf8ea1e57e3a97b31a9795d1b9f41b2114d3bf2bf1ae918aba7eaebff8b45ed1"],
-  "control-tracks-system-2": ["62fa928b02b332ac8be1fbce1b5e5dd03c511dbbd6a31be764836343bd5cedb1", "c16977c0e7f3db887ffde54a3317b98aa28351b2625996610ce9a3a34a9bb2b3"],
-  "control-tracks-system-3": ["bc153a9e9d8ec8f96140873fc181c41e2e29480c471551c8d5398ae27884bae3", "f4908f1aaaaa72864dc90259098c6dd7c9092188242720b049963b34eeb0a05c"],
-  "control-metro-overview": ["0423c3fd2f9c5dd6af6cdcd85538cd36349c25e9fa83cfa28e5af585a76690f0", "ce515cc8fbebb0175c0a9b8a160a4a7f3d008cfa0262a0f93bf193a3e2f372cc"],
-  "control-metro-overview-system-2": ["9dd3c70d43ec36f4662f4d64855408da272c08fae46f921a162199df86c75744", "8d81a6d7c9c840b5b0ebb5b9290ea31ef9959436b22315b910aa53dbd3bc3352"],
-  "control-metro-overview-system-3": ["99039f9d43ef4d512c9e746551e5b7003421306fc60a46445812ba41a06e7f35", "751fdd54024707a1ee0080aaaa15363faa4d92a1c6a6d8f0b46604e13baf9a2c"],
-  "control-labels": ["1aa172919e46ead8e7899bf7ea1d6bfe930b8a8273a6586a45e778f48c6d0543", "971b4a8adb8230c2c55a80c9a6662dc36d3975f5184897564b9c44cb73c4d10d"],
+  "control-branch-overview": ["7cd4e4d3c4494ed169699f835be3af7985d1c731d314e7bcfff8c0518ce1dd1a", "4dc3377d3f9670ad7fd6d99487fdc31613335f1408e3f52c3aff0eed4f3c4393"],
+  "control-branch-overview-system-2": ["6488ee683b80dc62ccdb6957d0f731ff643d1de805e9673be36d66877af74ce3", "4b4fc85f755f3cd1bbe72d3860e20daa1dbacf716f67f436fe1d3ed9cd11d24f"],
+  "control-branch-overview-system-3": ["dc9ce0034ed4fa0d668c7f0d6d705a9e4e32b2d0ac2015a46f0904c83e6dfb6b", "68d29a727eed8f229dd6c91eae584804c855c36748ebdceed4d974c7721683a5"],
+  "control-overview": ["3e18fb1e8c19c87578b4e32baca09b37e6f073c2d6bb2c1ad7dd425b01ad49a2", "9ea2c3b30ea33057bd362769c545fa2a90d334d493d2443322eec43674c0bd6a"],
+  "control-overview-system-2": ["297c74b3fb8203c59ee67e7889cc29d2a1daefc217fe414be60bfecf369e8c39", "1d80458e7fd12d15348cf40989916a3d51262b56144ee22e01f76c8566b66e27"],
+  "control-overview-system-3": ["1ca69a62529e5a0c0ce4adf1ebf57ded0ee07b8de7a8d1e40d697020318a313e", "3bbbf5e7d742280676138b61a468fddfa5825ea0af602f630a5ffef7bbf23caf"],
+  "control-tracks": ["9afd11bc4f19a292f7ac54b03e90ffb427f7f3f44a0d9f3ef8bfb308d9c35c07", "05367ce31982288fa9ba956948ce0a3cdb70dba0d8a21c28c499cd46ec4f79f6"],
+  "control-tracks-system-2": ["62fa928b02b332ac8be1fbce1b5e5dd03c511dbbd6a31be764836343bd5cedb1", "ebb908ce55c6e9f89fb8388857b20dd70751feb35bf5baff4da67fd01cfd3428"],
+  "control-tracks-system-3": ["bc153a9e9d8ec8f96140873fc181c41e2e29480c471551c8d5398ae27884bae3", "a13906693b76842f83b5b1f0f9d816145cc1f7774228e35dba53432ae33b8231"],
+  "control-metro-overview": ["0423c3fd2f9c5dd6af6cdcd85538cd36349c25e9fa83cfa28e5af585a76690f0", "a650481805ce5ef53739ac2b4ceb6f8a00ab57a4f20e27edfc881a1f8726558d"],
+  "control-metro-overview-system-2": ["9dd3c70d43ec36f4662f4d64855408da272c08fae46f921a162199df86c75744", "cc24927a36a8039501041217475c566053f6417d06f1db6651b7e980172aef90"],
+  "control-metro-overview-system-3": ["99039f9d43ef4d512c9e746551e5b7003421306fc60a46445812ba41a06e7f35", "f3750fa835eeb851e61f25f84996fa37f9e9bc8e016d3475d1481870235b29f7"],
+  "control-labels": ["1aa172919e46ead8e7899bf7ea1d6bfe930b8a8273a6586a45e778f48c6d0543", "9a8f0a2a334ba8ebfc488f7ed636a6690e2a807c2924d334321db5579be4e9e1"],
 };
 test('composition preserves every retained layer definition and its rendering order', () => {
   assert.equal(digest(style.layers.filter(l=>l.id.startsWith('control-'))),
-    'b21e93e150f3221b0fa26b3bee53c1fd5c76b9df4edb13fa35af4e1f505a9841','control layers');
+    'ca756f77e5e40e533756ce3446d3ce4cafc834ad7f29c32c974935353e228df1','control layers');
   const poi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
   assert.equal(digest(poi),'783026cbdd1746c9bb466097c9391d7f9d8468598cf6023fbf6f80f7735fe99e','context POI filters');
   assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
