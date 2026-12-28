@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-control-stages';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-control-stages';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-overview-supplies';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-overview-supplies';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261228-control-stages';
+import {layerVisibility} from './layer-semantics.mjs?v=20261228-overview-supplies';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

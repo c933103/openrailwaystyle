@@ -378,8 +378,19 @@ The extract uses one shared frequency or the frequency at the corresponding
 source position when the lists have equal lengths. Zero Hz denotes DC.
 The inspector marks a missing pairing as unknown and lists further voltages
 separately. A raw tag can contain a list or an unrelated term. It does not
-establish a pairing. The overview and ordinary single-voltage track layers
-can have less detail. Mapped supplies alone cannot establish which is in use.
+establish a pairing. If one voltage repeats with conflicting frequencies,
+the converter leaves its frequency unknown.
+
+Atlas branch, metro and mainline overviews use the first supply for the
+single track colour. Select a line for both supplies and the recorded lists.
+The inspector distinguishes a shared frequency from unmatched lists by
+showing the original values. For example, `750;25000` with `0;50` means
+750 V DC and 25,000 V AC at 50 Hz. With `0;50;60` the pairing is unclear.
+The details keep those three values separately. Construction and proposed
+lists appear with their stage when that stage supplies the overview. They
+do not set the operating colour. Older tiles and detailed provider lines
+can have less information. Mapped supplies alone cannot establish which
+is in use.
 
 Detailed geometry is encoded through zoom 14, with sub-metre quantization at the equator, and bundled at zoom 12. Schema 2 prevents older coarse-only snapshots from passing the client gate. The 350 KB limit is per compressed bundle, not a measured viewport total. Global snapshot acquisition, viewport measurement, and fixture-browser rendering remain required before declaring the worldwide rollout complete.
 

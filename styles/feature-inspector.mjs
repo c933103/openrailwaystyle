@@ -1,9 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-control-stages';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-control-stages';
-import {contextDescription} from './context.mjs?v=20261228-control-stages';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-control-stages';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-control-stages';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-control-stages';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-overview-supplies';
+import {supplyList} from './supply-list.mjs?v=20261228-overview-supplies';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-overview-supplies';
+import {contextDescription} from './context.mjs?v=20261228-overview-supplies';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-overview-supplies';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-overview-supplies';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-overview-supplies';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
@@ -67,6 +68,25 @@ export function powerSupplyRows(p) {
   if (typeof p.voltage === 'string') rows.push(['Voltage tag', p.voltage]);
   if (typeof p.frequency === 'string') rows.push(['Frequency tag', p.frequency]);
   return rows.filter(([,value]) => value !== undefined && value !== null && value !== '');
+}
+
+// A static overview carries the list for the state selected by its
+// converter. Legacy and provider tiles may supply only the primary pair.
+export function trackSupplyRows(p) {
+  const stage = p.electrification_state;
+  const planned = stage === 'construction' || stage === 'proposed';
+  const voltage = p.supply_voltage, frequency = p.supply_frequency;
+  if (!(stage === 'present' || planned) || !(typeof voltage === 'string' || typeof frequency === 'string')) {
+    return [['Current', describeCurrent(p.voltage, p.frequency)],
+      ['Planned current', stage === 'present' ? undefined : describeCurrent(p.future_voltage, p.future_frequency)]];
+  }
+  const rows = powerSupplyRows(supplyList(voltage, frequency))
+    .filter(([key]) => !['Voltage', 'Frequency'].includes(key));
+  if (voltage) rows.push(['Voltage tag', voltage]);
+  if (frequency) rows.push(['Frequency tag', frequency]);
+  if (!planned) return rows;
+  const label = stage === 'proposed' ? 'Proposed' : 'Construction';
+  return rows.map(([key, value]) => [label + ' ' + key.toLowerCase(), value]);
 }
 
 // Only the Atlas detail tile identifies the railway ways sharing a node.
