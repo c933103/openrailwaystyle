@@ -42,6 +42,44 @@ test('service provenance: MVT round-trip keeps segment contributors distinct thr
   assert.deepEqual(variants(features), variants(decode(buildTiles(readTable(writeTable(serviceProvenanceFixture({reverse: true})))))));
 });
 
+test('one name cannot stand for the whole service when workings or translations differ', () => {
+  const build = (rows, reverse = false) => {
+    const relations = rows.map(([name, operator, names], i) => ({type: 'relation', id: i + 10,
+      tags: {route: 'subway', ref: 'K', name, network: 'Metro', operator, ...names},
+      members: [{type: 'way', role: '', ref: 8}]}));
+    const t = {routes: new Map(), ways: new Map()};
+    addResult(t, toTable({elements: [...(reverse ? relations.reverse() : relations),
+      {type: 'way', id: 8, geometry: [{lon: 1, lat: 1}, {lon: 1.02, lat: 1}]}]}), 'fixture');
+    commitStage(t, 'fixture');
+    const service = serviceRoutes(t).get('r10');
+    assert.equal(service.label, rows[0][0], 'the original matching identity stays stable');
+    return decode(buildTiles(t)).map(f => f.properties);
+  };
+  const rows = [
+    ['各駅停車', 'East', {'name:en': 'Local', 'name:fr': 'Omnibus', 'name:de': 'Linie K'}],
+    ['快速', 'West', {'name:en': 'Rapid', 'name:de': 'Linie K'}],
+  ];
+  const first = build(rows);
+  assert.ok(first.length);
+  assert.deepEqual(build(rows, true), first);
+  for (const p of first) {
+    assert.equal(p.id, 'relation-10');
+    assert.equal(p.name, 'K');
+    assert.equal(p.operator, 'East / West');
+    assert.equal(p['name:en'], undefined);
+    assert.equal(p['name:fr'], undefined, 'a translation only one working has cannot describe the other');
+    assert.equal(p['name:de'], 'Linie K');
+    assert.deepEqual(JSON.parse(p.service_member_labels).map(([id, name, names, operator]) =>
+      [id, name, names['name:en'], operator]), [[10, '各駅停車', 'Local', 'East'], [11, '快速', 'Rapid', 'West']]);
+  }
+  const [shared] = build([['Central', 'East', {'name:en': 'Local'}], ['Central', 'East', {'name:en': 'Rapid'}]]);
+  assert.equal(shared.name, 'Central');
+  assert.equal(shared['name:en'], undefined);
+  const [same] = build([['Central', 'East', {'name:de': 'Mitte'}], ['Central', 'East', {}]]);
+  assert.equal(same['name:de'], 'Mitte');
+  assert.equal(same.service_member_labels, undefined, 'ordinary directions keep their compact tile fields');
+});
+
 test('service provenance: rejected or withdrawn memberships never become segment contributors', () => {
   const table = serviceProvenanceFixture();
   // A source-stage row that names an absent relation cannot acquire identity.
