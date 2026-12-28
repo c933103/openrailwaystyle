@@ -69,7 +69,8 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
    const f=findings.get(stationId)??{areas:new Set(),stops:new Map(),incomplete:false};
    findings.set(stationId,f);f.areas.add(area.id);
    const stationMode=inventory.get(stationId).station;
-   if(unknownMember||!railModes.includes(stationMode)){f.incomplete=true;continue;}
+   if(unknownMember)f.incomplete=true;
+   if(!railModes.includes(stationMode)){f.incomplete=true;continue;}
    for(const s of area.members) {
     if(!stopRole(s.role))continue;
     if(s.type!=='node'){f.incomplete=true;continue;}
@@ -96,7 +97,7 @@ export async function buildServedTrack(stations, rawAreas, readStopNodes, readWa
   const station=inventory.get(stationId);
   const base={stationId,sourceCoordinates:[station.lon,station.lat],areaIds:[...f.areas].sort((a,b)=>a-b).map(id=>'relation-'+id)};
   const state=f.incomplete?'incomplete':(f.sharedStop||f.stops.size>1)?'ambiguous':f.stops.size===1?'explicit':'unverified';
-  if(state!=='explicit')return {...base,state};
+  if(state!=='explicit')return {...base,state,stopClaims:[...f.stops.values()].map(s=>s.stopId).sort()};
   return {...base,state,...f.stops.values().next().value};
  });
  return {inventoryCount:inventory.size,inventory:[...inventory.values()].map(s=>({

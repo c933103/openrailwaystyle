@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildServedTrack} from '../scripts/station-anchors/served-track.mjs';
@@ -72,8 +73,8 @@ const canonical=new Map([[s1.id,{sourceCoordinates:[s1.lon,s1.lat],sourceVersion
 function regional(region,claims) {
  const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
  const inventory=claims.map(({stationId,sourceVersion=1})=>({stationId,sourceCoordinates:canonical.get(stationId).sourceCoordinates,sourceVersion}));
- const results=claims.map(({stationId,stopId='node-501',state='explicit'})=>({stationId,sourceCoordinates:canonical.get(stationId).sourceCoordinates,state,
-   ...(state==='explicit'?{stopId,coordinates:[106.8001,47.908],railWayIds:['way-701']}:{})}));
+ const results=claims.map(({stationId,stopId='node-501',state='explicit',stopClaims})=>({stationId,sourceCoordinates:canonical.get(stationId).sourceCoordinates,state,
+   ...(state==='explicit'?{stopId,coordinates:[106.8001,47.908],railWayIds:['way-701']}:{stopClaims:stopClaims??[]})}));
  const sealed=sealRegional(m,{inventory,results});
  return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
 }
@@ -125,4 +126,55 @@ test('clipped station-role member withholds a regional claim through assembly',a
 test('unclassified empty-role member does not suppress a known station and stop',async()=>{
  const shared={...a1,members:[...a1.members,{type:'way',ref:999,role:''}]};
  assert.deepEqual(states(await resolve([s1],[shared])),{'node-101':'explicit'});
+});
+
+
+test('ambiguous regional row retains both evidenced stop claims and blocks a competing anchor',async()=>{
+ const multi={...a2,members:[...a2.members,{type:'node',ref:502,role:'stop'}]};
+ const first=await resolve([s1],[a1]);
+ const second=await resolve([s2],[multi]);
+ assert.deepEqual(states(first),{[s1.id]:'explicit'});
+ assert.deepEqual(states(second),{[s2.id]:'ambiguous'});
+ const merged=assemble([regional('a',first),regional('b',second)]);
+ assert.equal(merged.anchors.size,0);
+ assert.equal(merged.withheld.get(s1.id),'shared-stop-conflict');
+ assertConflict(await resolve([s1,s2],[a1,multi]));
+});
+
+test('incomplete regional row retains independently evidenced stop claims without becoming publishable',async()=>{
+ const partial={...a2,members:[...a2.members,{type:'node',ref:502,role:'stop'}]};
+ const first=await resolve([s1],[a1]);
+ const second=await resolve([s2],[partial],[n1],[t1]);
+ assert.deepEqual(states(second),{[s2.id]:'incomplete'});
+ const merged=assemble([regional('a',first),regional('b',second)]);
+ assert.equal(merged.anchors.size,0);
+ assert.equal(merged.withheld.get(s1.id),'shared-stop-conflict');
+});
+
+test('stale or unrelated nonexplicit claims cannot suppress a current explicit anchor',()=>{
+ const a=regional('a',[{stationId:s1.id}]);
+ const stale=regional('b',[{stationId:s2.id,sourceVersion:2,state:'ambiguous',stopClaims:['node-501','node-502']}]);
+ const separate=regional('b',[{stationId:s2.id,state:'ambiguous',stopClaims:['node-502','node-503']}]);
+ for(const b of [stale,separate])assert.ok(assemble([a,b]).anchors.has(s1.id));
+});
+
+test('schema-1 sidecars with lost ownership evidence are not eligible for assembly',()=>{
+ const [entry,bytes]=regional('a',[{stationId:s1.id}]);
+ const legacy=JSON.parse(bytes);legacy.schema=1;
+ const body=Buffer.from(JSON.stringify(legacy)+'\n');
+ const descriptor={...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}};
+ const merged=assemble([[descriptor,body]]);
+ assert.equal(merged.anchors.size,0);
+ assert.equal(merged.rejected.length,1);
+});
+
+test('invalid or missing nonexplicit claim lists fail closed',()=>{
+ const [entry,bytes]=regional('b',[{stationId:s2.id,state:'ambiguous',stopClaims:['node-501']}]);
+ for(const claims of [undefined,['way-501'],['node-501','node-501']]){
+  const sidecar=JSON.parse(bytes);sidecar.stations[0].stopClaims=claims;
+  const body=Buffer.from(JSON.stringify(sidecar)+'\n');
+  const descriptor={...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}};
+  const merged=assemble([[descriptor,body]]);
+  assert.equal(merged.anchors.size,0);assert.equal(merged.rejected.length,1);
+ }
 });

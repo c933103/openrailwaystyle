@@ -6,6 +6,10 @@ const REGION=/^[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*)*$/;
 const STATION=/^(?:node|way|relation)-[1-9][0-9]*$/;
 const STOP=/^node-[1-9][0-9]*$/;
 const WAY=/^way-[1-9][0-9]*$/;
+// Schema 1 discarded competing stop IDs for withheld rows. Never treat those
+// cached sidecars as complete ownership evidence in the new assembly.
+const REGIONAL_SCHEMA=2;
+const validClaims=cs=>Array.isArray(cs)&&cs.every(id=>STOP.test(id))&&new Set(cs).size===cs.length;
 const goodCoordinates=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90;
 const pairsEqual=(a,b)=>goodCoordinates(a)&&goodCoordinates(b)&&a[0]===b[0]&&a[1]===b[1];
 const version=v=>Number.isSafeInteger(v)&&v>0;
@@ -48,16 +52,19 @@ export function sealRegional(manifest,result) {
   if(row.state==='explicit'&&(!STOP.test(row.stopId??'')||!goodCoordinates(row.coordinates)||
        !Array.isArray(row.railWayIds)||!row.railWayIds.length||!row.railWayIds.every(id=>WAY.test(id))))
     throw Error('Invalid explicit station anchor');
+  if(row.state!=='explicit'&&!validClaims(row.stopClaims))
+    throw Error('Invalid regional stop claims');
   rows.set(row.stationId,row);
  }
  const stations=[...stationInventory.values()].sort((a,b)=>a.stationId.localeCompare(b.stationId)).map(s=>{
   const e=rows.get(s.stationId);
   if(e?.state!=='explicit'||!version(s.sourceVersion))
-    return {...s,state:e?.state==='explicit'?'unverified':(e?.state??'unverified')};
+    return {...s,state:e?.state==='explicit'?'unverified':(e?.state??'unverified'),
+      stopClaims:e?.state==='explicit'?[e.stopId]:[...(e?.stopClaims??[])].sort()};
   return {...s,state:e.state,stopId:e.stopId,coordinates:e.coordinates,
     railWayIds:[...new Set(e.railWayIds)].sort()};
  });
- const bytes=jsonBytes({schema:1,authority:authority(manifest),stations});
+ const bytes=jsonBytes({schema:REGIONAL_SCHEMA,authority:authority(manifest),stations});
  return {bytes,sha256:bytesHash(bytes),count:stations.length};
 }
 export function verifiedRegion(indexEntry,sidecar) {
@@ -66,7 +73,7 @@ export function verifiedRegion(indexEntry,sidecar) {
  if(!Buffer.isBuffer(sidecar)||!SHA256.test(hash??'')||!timingSafeEqual(Buffer.from(hash),Buffer.from(bytesHash(sidecar))))
    throw Error('Missing or unverified anchor sidecar');
  const p=JSON.parse(sidecar.toString('utf8'));
- if(p?.schema!==1||fields.some(f=>p.authority?.[f]!==want[f])||!Array.isArray(p.stations))
+ if(p?.schema!==REGIONAL_SCHEMA||fields.some(f=>p.authority?.[f]!==want[f])||!Array.isArray(p.stations))
    throw Error('Anchor sidecar comes from another regional generation');
  const seen=new Set();
  for(const s of p.stations){
@@ -76,6 +83,7 @@ export function verifiedRegion(indexEntry,sidecar) {
   if(s.state==='explicit'&&(!version(s.sourceVersion)||!STOP.test(s.stopId??'')||!goodCoordinates(s.coordinates)||
       !Array.isArray(s.railWayIds)||!s.railWayIds.length||!s.railWayIds.every(id=>WAY.test(id))))
       throw Error('Invalid explicit anchor row');
+  if(s.state!=='explicit'&&!validClaims(s.stopClaims))throw Error('Invalid or missing regional stop claims');
   seen.add(s.stationId);
  }
  return p.stations;
@@ -102,7 +110,7 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
    } catch(error) {rejected.push({region:e?.region??null,reason:error.message});}
  }
  // Region clipping and independently generated sidecars can hide a distinct
- // typed owner from regional extraction. Count canonical-matching explicit
+ // typed owner from regional extraction. Count canonical-matching evidenced
  // claims across all verified regions before deciding which anchors survive.
  // A competitor that is withheld for another reason still exposes ambiguity;
  // stale station revisions and unverified sidecars do not establish a claim.
@@ -111,10 +119,12 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   const c=canonical.get(stationId);
   if(!c||!version(c.sourceVersion))continue;
   for(const row of rows){
-   if(row.state!=='explicit'||row.sourceVersion!==c.sourceVersion||!pairsEqual(row.sourceCoordinates,c.sourceCoordinates))continue;
-   const first=firstOwnerByStop.get(row.stopId);
-   if(first===undefined)firstOwnerByStop.set(row.stopId,stationId);
-   else if(first!==stationId)sharedStops.add(row.stopId);
+   if(row.sourceVersion!==c.sourceVersion||!pairsEqual(row.sourceCoordinates,c.sourceCoordinates))continue;
+   for(const stopId of row.state==='explicit'?[row.stopId]:row.stopClaims){
+    const first=firstOwnerByStop.get(stopId);
+    if(first===undefined)firstOwnerByStop.set(stopId,stationId);
+    else if(first!==stationId)sharedStops.add(stopId);
+   }
   }
  }
  const anchors=new Map(),withheld=new Map(), unavailable=new Set([...pending,...rejected.map(x=>x.region)]);
