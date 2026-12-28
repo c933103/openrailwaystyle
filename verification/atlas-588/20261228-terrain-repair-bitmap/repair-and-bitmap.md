@@ -1,0 +1,7 @@
+# Terrain repair and worker bitmap decode contrast
+
+Exact product 2e56e9d75a7862fd111e724ef5f91e845703a463, diagnostic commits cd424c9b5b247293148892285270bddbba023ed7 and e2df84910877fbf2ffb0d276b25a0eead43a5c08 change only diagnostic scripts/workflow. [Three-engine run](https://github.com/c933103/openrailwaystyle/actions/runs/52233906876). The archive holds original three workflow ZIPs and SHA-256 manifest.
+
+All 12 actual worker cases (sound/faulty × z3/z8 × three engines) returned correct parsed elevations and shared raster PNG values, 1,572,864 comparisons, no differences. Below repair threshold at z3, missing pit −14,840 and groove −738 retained; z8 repaired to 140 and 187, full 65,536 pixel arrays match sound tile; exactly four requests per engine, no page errors. Raw expected values use exact existing repair function with separate native pixel conversion in both paths.
+
+Dedicated real HTTP worker: three fixtures × original/re-encoded PNG × default/explicit color-space and premultiply options × three engines, all 36 decode attempts succeed with same RGBA hashes per fixture, including WebKit. Actual full-app WebKit previously used 21 fallback RPCs per case to succeed, so this disproves an unconditional browser limitation or per-image option-only explanation. Investigate actual workload/concurrency; no new production runtime change. [Issue 588 comment](https://github.com/c933103/openrailwaystyle/issues/588#issuecomment-8140636769).
