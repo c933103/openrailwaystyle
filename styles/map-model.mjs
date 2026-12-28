@@ -1,11 +1,11 @@
-export {speedLookup, speedWay} from './speed-tags.mjs?v=20261228-boarding-location';
-import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-boarding-location';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-boarding-location';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-boarding-location';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-boarding-location';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261228-control-stages';
+import {protectionDeclaration, resolveProtectionCodes, unprotected, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261228-control-stages';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-control-stages';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-control-stages';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-control-stages';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-boarding-location';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-boarding-location';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-control-stages';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-control-stages';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -448,6 +448,32 @@ export function trainProtectionEvidence(properties = {}) {
 }
 export const trainProtectionSystems = properties => trainProtectionEvidence(properties).systems;
 
+// Atlas stores the staged tags. The detailed provider can supply just a
+// construction code. Neither representation participates in current bands.
+export function trainProtectionStages(properties = {}) {
+  let entries = [];
+  if (typeof properties.train_protection_stages === 'string') {
+    try { entries = protectionStageEntries(JSON.parse(properties.train_protection_stages)); }
+    catch { /* A malformed optional field must not hide the provider code. */ }
+  }
+  const rows = [];
+  for (const stage of protectionStages) {
+    const tags = entries.filter(([key]) => key.startsWith(stage + ':'))
+      .map(([key, value]) => [key.slice(stage.length + 1), value]);
+    if (tags.length) {
+      const {codes, extra} = protectionDetails(Object.fromEntries(tags));
+      const {systems, conflicts} = trainProtectionEvidence({...extra, train_protection: codes});
+      rows.push({stage, systems: systems.filter(code => code !== 'none'), conflicts,
+        recorded: tags.map(([key, value]) => key + '=' + value).join(' · ')});
+    } else if (stage === 'construction' && properties.train_protection_construction) {
+      const {systems, conflicts} = trainProtectionEvidence({train_protection: properties.train_protection_construction});
+      rows.push({stage, systems: systems.filter(code => code !== 'none'), conflicts,
+        recorded: systems.includes('none') ? String(properties.train_protection_construction) : undefined});
+    }
+  }
+  return rows;
+}
+
 function controlPropertiesExpression(result) {
   // MapLibre evaluates a let binding at every reference. Check for global
   // declarations once per expression, outside the repeated slot comparisons.
@@ -772,7 +798,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-boarding-location';
+export {ownerColor} from './owner-color.mjs?v=20261228-control-stages';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
