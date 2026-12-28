@@ -722,6 +722,16 @@ The Transport and Destinations display options are enabled by default, remembere
 
 Coverage and first appearance depend on the provider's source zooms (most detailed POIs are available at zoom 14). OpenMapTiles land-use polygons often contain only a class, without a name; available named POIs supply the labels. Government/community/historic facilities without polygon geometry receive point symbols. Absence in these tiles does not prove that no facility exists. These layers describe potential trip destinations, not measured passenger numbers.
 
+The nearby list and timetable lookup compare local WGS 84 distances from
+the selected point before rounding. At these short ranges the viewer uses
+the Earth-centred chord with a correction for surface curvature. A one
+micrometre margin keeps points on the boundary after coordinate conversion.
+Street access, altitude and platform geometry do not enter either test.
+The timetable request encloses the 400 m circle using the smallest WGS 84
+radius of curvature, with a margin for decimal rounding. A box crossing a
+pole or the date line keeps the single point lookup. The 500 m transport
+list uses only loaded points and shows up to eight entries, terminals first.
+
 ## Roads, buildings and planning context
 
 The subdued base network includes ordinary roads, cycling paths and hiking / walking trails. Local bus stops, taxi stands and bicycle rentals enter at zoom 15, bicycle parking at 17. The station panel lists mapped nearby terminals first, then local facilities; straight-line proximity does not verify a walking connection.
