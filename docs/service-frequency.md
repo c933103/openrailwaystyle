@@ -389,6 +389,14 @@ grace. Mobility CSV retrieval has a 300-second per-transfer timeout, three
 retries and a 900-second retry window. Failure stops dependent compilation,
 assembly and publication; it leaves the last valid published release intact.
 
+If a regional Transitous file cannot be decoded or has no source list,
+the catalogue error identifies the pinned revision, ordinary region filename
+and SHA-256 of the rejected bytes. JSON syntax errors include the line and
+column. An unusual filename is suppressed. To investigate, compare the
+digest with the file in that revision under `feeds/`. Retry the complete
+catalogue when a valid revision is available. Skipping a region or editing
+its bytes would break the link to the pinned snapshot.
+
 Production retains eight deterministic compile shards with 180-minute job
 ceilings. Per-feed limits remain 600 MB downloaded, 3 GB process address space,
 600 seconds for geometry compilation plus a 600-second stop-pair fallback, and

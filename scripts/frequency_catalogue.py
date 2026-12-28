@@ -455,7 +455,25 @@ def build_catalogue(licences, feed_sources, mobility_rows, transitous_ref=None, 
     return prepared, dict(counts)
 
 
+def read_source_list(data, ref, filename, digest):
+    """Identify a rejected revision without including registry text or local paths."""
+    safe_name = filename if re.fullmatch(r'[A-Za-z0-9_.-]{1,96}\.json', filename) else '[unnamed]'
+    source = f'Invalid Transitous source list {ref}/feeds/{safe_name} SHA-256 {digest}'
+    try:
+        obj = json.loads(data)
+    except json.JSONDecodeError as error:
+        raise ValueError(f'{source} invalid JSON at line {error.lineno} column {error.colno}') from None
+    except UnicodeDecodeError as error:
+        raise ValueError(f'{source} invalid encoding at byte offset {error.start}') from None
+    except (ValueError, RecursionError):
+        raise ValueError(f'{source} JSON decoder limit') from None
+    if not isinstance(obj, dict) or not isinstance(obj.get("sources"), list):
+        raise ValueError(f'{source} expected an array of sources')
+    return obj['sources']
+
+
 def read_transitous(directory, ref, input_hashes=None, definition_metadata=None):
+    catalogue_sources(ref)
     paths = []
     for scanned, path in enumerate(Path(directory).iterdir(), 1):
         if scanned > references.MAX_FILES:
@@ -473,16 +491,15 @@ def read_transitous(directory, ref, input_hashes=None, definition_metadata=None)
         total += len(data)
         if len(data) > references.MAX_FILE_BYTES or total > references.MAX_TOTAL_BYTES:
             raise ValueError('Transitous metadata byte limit')
+        digest = hashlib.sha256(data).hexdigest()
+        entries = read_source_list(data, ref, path.name, digest)
         if input_hashes is not None:
-            input_hashes[path.name] = hashlib.sha256(data).hexdigest()
-        obj = json.loads(data)
-        if not isinstance(obj, dict) or not isinstance(obj.get("sources"), list):
-            raise ValueError("Invalid Transitous source list: " + str(path))
+            input_hashes[path.name] = digest
         url = "https://github.com/public-transport/transitous/blob/" + ref + "/feeds/" + path.name
         if definition_metadata is not None:
-            definition_metadata[url] = {'file_sha256': hashlib.sha256(data).hexdigest(),
+            definition_metadata[url] = {'file_sha256': digest,
                 'blob_sha': hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()}
-        for entry in obj["sources"]:
+        for entry in entries:
             records += 1
             if records > references.MAX_RECORDS or len(json.dumps(entry, ensure_ascii=False).encode()) > references.MAX_RECORD_BYTES:
                 raise ValueError('Transitous metadata record limit')
