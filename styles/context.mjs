@@ -1,5 +1,7 @@
 // Facilities and planning context use the basemap archive. Local stops are
 // distinguished from interchanges and enter only at street zoom.
+import {localMetres as distanceMetres, withinRadius} from './local-distance.mjs?v=20261228-station-distance';
+export {distanceMetres};
 export const CONTEXT_CATEGORIES = [
   {id:'airport', group:'transport', label:'Airport', color:'#52639a', icon:'plane'},
   {id:'bus', group:'transport', label:'Bus / coach interchange', color:'#007b83', icon:'bus', values:['bus_station']},
@@ -65,18 +67,13 @@ export function contextDescription(properties, sourceLayer) {
   if (sourceLayer === 'transportation' && properties.class === 'ferry') return {group:'transport',label:'Mapped ferry route'};
   return null;
 }
-export function distanceMetres(a,b) {
-  const rad = Math.PI/180, dLat = (b[1]-a[1])*rad, dLon = (b[0]-a[0])*rad;
-  const h = Math.sin(dLat/2)**2 + Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(dLon/2)**2;
-  return 12742000*Math.asin(Math.min(1,Math.sqrt(h)));
-}
 export function nearbyTransport(origin, features, radius=500, zoom=20) {
   const result = [], seen = new Set();
   for (const f of features) {
     const category = contextCategory(f.properties, f.sourceLayer);
     if (f.geometry?.type !== 'Point' || category?.group !== 'transport' || category.id === 'port' || (category.local && zoom < category.zoom)) continue;
     const distance = distanceMetres(origin,f.geometry.coordinates);
-    if (distance > radius) continue;
+    if (!withinRadius(distance, radius)) continue;
     // Tile buffers repeat the same feature. Do not merge different terminals
     // just because their name is identical.
     const key = `${category.id}:${f.id ?? f.geometry.coordinates.map(n=>n.toFixed(5)).join(',')}`;

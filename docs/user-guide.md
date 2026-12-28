@@ -28,11 +28,16 @@ place providers have their own search rules. For common terms, try the
 full name in the local language, including accents. A warning identifies
 crowded searches that may omit matches.
 
-Nearby timetable stops and duplicate station-search results use the short longitude
-distance across the ±180° meridian. Stops on opposite sides of that meridian
-can therefore belong to the same nearby station. The existing distance limits,
-name matching and two-board request limit still apply; this does not expand
-provider coverage.
+The station panel measures from the mapped station point on the WGS 84
+ellipsoid, including across the date line. A timetable stop exactly 400 m
+away qualifies for matching. Name matching and the two-board limit still
+apply. A single search near a pole or the date line can return fewer candidates.
+Duplicate station-search results also use the short way across the date line.
+
+From zoom 14, nearby transport lists up to eight facilities within 500 m
+from the loaded map data. Interchanges take priority over local stops.
+The cutoff uses the distance before rounding. Points in a large station
+can be far from its entrances. Check actual walking routes separately.
 
 Repeated observations within one timetable board are combined only when their
 trip and route identifiers, boarding stop, arrival/departure event, explicit
