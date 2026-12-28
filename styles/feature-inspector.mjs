@@ -1,8 +1,8 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-station-current-names';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-station-current-names';
-import {contextDescription} from './context.mjs?v=20261228-station-current-names';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-station-current-names';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-station-current-names';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-directional-speed-units';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-directional-speed-units';
+import {contextDescription} from './context.mjs?v=20261228-directional-speed-units';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-directional-speed-units';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-directional-speed-units';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
