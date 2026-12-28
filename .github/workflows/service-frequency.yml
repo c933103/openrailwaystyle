@@ -25,7 +25,9 @@ on:
       - scripts/timetable-operator-bindings.mjs
       - scripts/timetable-operator-bindings.json
       - scripts/gtfs-service.mjs
+      - scripts/service-line-index.json
       - scripts/service-routes.mjs
+      - scripts/service-selection.mjs
       - styles/pbf-utf8.mjs
       - styles/service-frequency.mjs
       - styles/data-src/frequency-source-rules.json
@@ -72,7 +74,9 @@ on:
       - scripts/timetable-operator-bindings.mjs
       - scripts/timetable-operator-bindings.json
       - scripts/gtfs-service.mjs
+      - scripts/service-line-index.json
       - scripts/service-routes.mjs
+      - scripts/service-selection.mjs
       - styles/pbf-utf8.mjs
       - styles/service-frequency.mjs
       - styles/data-src/frequency-source-rules.json

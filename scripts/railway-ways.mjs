@@ -12,6 +12,7 @@
 import {partSelection} from './download-stages.mjs';
 import {branchSelect} from './branch-lines.mjs';
 import {serviceSelect, SERVICE_TRACKS} from './service-routes.mjs';
+import {isServiceCandidate} from './service-selection.mjs';
 import {powerMethodSelection} from './power-method-data.mjs';
 
 // Element metadata (version, timestamp) as the service routes need, and as a
@@ -60,7 +61,7 @@ export function storedOutputs(region) {
   let split = Number.isSafeInteger(region.relations) ? region.relations : elements.findIndex(e => e.type !== 'relation');
   if (split < 0) {
     const seen = new Set();
-    split = elements.findIndex(e => !isServiceRoute(e) || seen.has(e.id) || !seen.add(e.id));
+    split = elements.findIndex(e => !isServiceCandidate(e) || seen.has(e.id) || !seen.add(e.id));
     if (split < 0) split = elements.length;
   }
   return {relations: elements.slice(0, split), ways: elements.slice(split)};
@@ -73,12 +74,9 @@ export function isBranchWay(element) {
   return element.type === 'way' && !('service' in tags)
     && (/^(rail|narrow_gauge)$/.test(tags.railway ?? '') && tags.usage === 'branch' || tags.railway === 'subway');
 }
-// The service-route selection (SERVICE_SELECTS), element by element.
-export function isServiceRoute(element) {
-  const tags = tagsOf(element);
-  return element.type === 'relation' && tags.type === 'route'
-    && (/^(subway|light_rail|tram|monorail)$/.test(tags.route ?? '') || tags.route === 'train' && /^(commuter|urban)$/.test(tags.service ?? ''));
-}
+// Preserve the original public predicate as the acquisition test. A retained
+// candidate (including an unnamed revision) need not be a drawable service.
+export const isServiceRoute = isServiceCandidate;
 const serviceTrack = new RegExp(SERVICE_TRACKS);
 
 function elementsOf(json) {
@@ -92,7 +90,7 @@ export const branchView = json => view(json, elementsOf(json).filter(isBranchWay
 // What the service-route query returns: the routes, then those of their
 // member ways that are tracks.
 export function serviceView(json) {
-  const elements = elementsOf(json), routes = elements.filter(isServiceRoute);
+  const elements = elementsOf(json), routes = elements.filter(isServiceCandidate);
   const members = new Set(routes.flatMap(route => (route.members || []).filter(m => m.type === 'way').map(m => m.ref)));
   return view(json, [...routes, ...elements.filter(e => e.type === 'way' && members.has(e.id) && serviceTrack.test(tagsOf(e).railway ?? ''))]);
 }
@@ -100,4 +98,4 @@ export function serviceView(json) {
 // track ways with a means of power delivery, propulsion or traction and
 // railway chargers, which the merged selection always includes. Route
 // relations, which the power-method query never returns, are left out.
-export const powerView = json => view(json, elementsOf(json).filter(element => !isServiceRoute(element)));
+export const powerView = json => view(json, elementsOf(json).filter(element => !isServiceCandidate(element)));
