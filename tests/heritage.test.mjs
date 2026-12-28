@@ -174,3 +174,63 @@ test('a failing Overpass server is retried, then the run fails; only a query too
   assert.equal(heritageFailure('Cannot read properties of undefined', 3, 0), 'fail');
   assert.ok(HERITAGE_RETRY_DELAYS.reduce((a, b) => a + b) >= 180000, 'a busy server gets minutes, not seconds, before the region is split');
 });
+
+const site = (outers, holes) => ({
+  type: 'relation', id: 21, tags: {historic: 'archaeological_site'},
+  members: [...outers.map(coords => ({...way(1, coords), role: 'outer'})), ...holes.map(coords => ({...way(2, coords), role: 'inner'}))],
+});
+
+test('a point contact can start an inner ring in either direction', () => {
+  const shell = square(0, 0, 6), hole = [[6, 3], [4, 4], [4, 2], [6, 3]];
+  for (const ring of [hole, hole.toReversed(), [hole[1], hole[2], hole[0], hole[1]]]) {
+    assert.deepEqual(heritageGeometry(site([shell], [ring])).coordinates, [shell, ring]);
+  }
+});
+
+test('an island owns its inner ring regardless of winding, member order or larger enclosing shells', () => {
+  const land = square(0, 0, 12), lake = square(2, 2, 8), island = square(4, 4, 4), pond = square(5, 5, 1);
+  for (const order of [[land, island], [island, land]]) {
+    const geometry = heritageGeometry(site(order, [pond, lake.toReversed()]));
+    assert.equal(geometry.type, 'MultiPolygon');
+    assert.deepEqual(geometry.coordinates, order.map(outer => [outer, outer === land ? lake.toReversed() : pond]));
+  }
+});
+
+test('a concave shell cannot claim a ring that crosses outside between interior vertices', () => {
+  const concave = [[0,0],[6,0],[6,6],[4,6],[4,2],[2,2],[2,6],[0,6],[0,0]];
+  const across = [[1,3],[5,3],[5,5],[1,5],[1,3]];
+  const [f] = heritageFeatures({elements: [site([concave], [across, square(6, 1, 2), square(.5, .5, .25)])]});
+  assert.equal(f.unassignedInnerRings, 2);
+  assert.deepEqual(f.geometry.coordinates, [concave, square(.5, .5, .25)]);
+  assert.equal(f.properties.unassignedInnerRings, undefined);
+});
+
+test('a shared boundary becomes an indentation instead of an interior overlapping the edge', () => {
+  const shell = square(0, 0, 5), notch = square(3, 1, 2);
+  const f = heritageGeometry(site([shell], [notch]));
+  assert.equal(f.type, 'Polygon');
+  assert.deepEqual(f.coordinates, [[[0,0],[5,0],[5,1],[3,1],[3,3],[5,3],[5,5],[0,5],[0,0]]]);
+});
+
+test('a hole and its shell may start on opposite sides of the antimeridian', () => {
+  const shell = [[179,0],[-179,0],[-179,2],[179,2],[179,0]];
+  const hole = [[-179.5,.5],[179.5,.5],[179.5,1.5],[-179.5,1.5],[-179.5,.5]];
+  const f = heritageGeometry(site([shell], [hole]));
+  assert.deepEqual(f.coordinates[1], [[180.5,.5],[179.5,.5],[179.5,1.5],[180.5,1.5],[180.5,.5]]);
+});
+
+test('the publication counts unassigned closed holes on selected areas and leaves feature labels alone', async () => {
+  const {writeHeritageSnapshot} = await import('../scripts/heritage-files.mjs');
+  const features = heritageFeatures({elements: [
+    site([square(12, 43, .01)], [square(13, 43, .01), square(14, 43, .01)]),
+    site([], [square(12, 44, .01)]),
+  ]});
+  assert.equal(features.length, 1);
+  const files = new Map();
+  const result = await writeHeritageSnapshot('out', features, {head: {}, tail: {}}, {
+    mkdir: async () => {}, rm: async () => {}, writeFile: async (path, data) => files.set(path, data),
+  });
+  assert.equal(result.areas, 1);
+  assert.equal(JSON.parse(files.get('out/manifest.json')).unassignedInnerRings, 2);
+  assert.deepEqual(features[0].properties, {id:'r21', kind:'archaeological_site'});
+});

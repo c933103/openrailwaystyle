@@ -4,6 +4,7 @@
 // districts, cultural protected areas (protect_class=22) and World Heritage
 // areas come from this snapshot. Visitors read static tiles, never Overpass.
 import geojsonvt from 'geojson-vt';
+import polygonClipping from 'polygon-clipping';
 import {gzipSync} from 'node:zlib';
 import vtpbf from 'vt-pbf';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
@@ -55,26 +56,70 @@ function unwrap(ring) {
   return out;
 }
 
-// Outer rings each own the inner rings that lie inside them; inner rings
-// that fit no outer ring are dropped rather than drawn as filled areas.
+// Keep complete rings in a common longitude window. Bounding boxes let us
+// eliminate unrelated islands and avoid clipping a large coastline per hole.
+function ringInfo(ring) {
+  let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity, area = 0;
+  const [x0, y0] = ring[0];
+  for (let i = 1; i < ring.length; i++) {
+    const [x, y] = ring[i], [u, v] = ring[i - 1];
+    west = Math.min(west, x); south = Math.min(south, y);
+    east = Math.max(east, x); north = Math.max(north, y);
+    area += (x - x0) * (v - y0) - (u - x0) * (y - y0);
+  }
+  return {ring, west, south, east, north, area: Math.abs(area)};
+}
+
+function fitHole(shell, hole) {
+  if (!hole.area || hole.area >= shell.area || hole.south < shell.south || hole.north > shell.north) return;
+  const shift = 360 * Math.round((shell.west - hole.west + shell.east - hole.east) / 720);
+  const west = hole.west + shift, east = hole.east + shift;
+  if (west < shell.west || east > shell.east) return;
+  const ring = shift ? hole.ring.map(([x, y]) => [x + shift, y]) : hole.ring;
+  for (let i = 1; i < shell.ring.length; i++) {
+    const [x, y] = shell.ring[i], [u, v] = shell.ring[i - 1];
+    if (Math.max(x, u) < west || Math.min(x, u) > east ||
+        Math.max(y, v) < hole.south || Math.min(y, v) > hole.north) continue;
+    // A point contact is valid. Crossing the boundary is not. When a
+    // strip of the edge is shared the subtraction becomes an indentation.
+    if (polygonClipping.difference([ring], [shell.ring]).length) return;
+    const cut = polygonClipping.difference([shell.ring], [ring]);
+    return {ring, cut: cut.length !== 1 || cut[0].length !== 2};
+  }
+  // No edge enters the box, so the whole ring is on the same side.
+  if (inside(ring[0], shell.ring)) return {ring, cut: false};
+}
+
+// Use the smallest enclosing shell. A hole on an island inside another
+// hole must follow its own island even when the large shell comes first.
 // A relation can also point to a label, a protected building or a subarea.
 // Exclude these before joining segments. A blank role retains the historic
 // outer-ring fallback for unqualified ways in either input format.
 const outerWay = m => m.type === 'way' && (m.role === 'outer' || m.role === '' || m.role == null);
-export function heritageGeometry(element) {
+export function heritageGeometry(element, counts = {}) {
   const outer = element.type === 'way'
     ? closedRings([element])
     : closedRings((element.members || []).filter(outerWay));
   if (!outer.length) return null;
   const inner = element.type === 'way' ? [] : closedRings((element.members || []).filter(m => m.type === 'way' && m.role === 'inner'));
-  const polygons = outer.map(unwrap).map(ring => [ring]);
+  const shells = outer.map(unwrap).map(ring => ({...ringInfo(ring), holes: [], cuts: []}));
+  const byArea = shells.toSorted((a, b) => a.area - b.area);
   for (const ring of inner.map(unwrap)) {
-    const owner = polygons.find(([shell]) => inside(ring[0], shell) || inside([ring[0][0] + 360, ring[0][1]], shell) || inside([ring[0][0] - 360, ring[0][1]], shell));
-    if (owner) {
-      const shift = 360 * Math.round((owner[0][0][0] - ring[0][0]) / 360);
-      owner.push(shift ? ring.map(([lon, lat]) => [lon + shift, lat]) : ring);
+    const hole = ringInfo(ring);
+    let found = false;
+    for (const shell of byArea) {
+      const fit = fitHole(shell, hole);
+      if (!fit) continue;
+      (fit.cut ? shell.cuts : shell.holes).push(fit.ring);
+      found = true;
+      break;
     }
+    if (!found) counts.unassigned = (counts.unassigned || 0) + 1;
   }
+  const polygons = shells.flatMap(({ring, holes, cuts}) => cuts.length
+    ? polygonClipping.difference([ring, ...holes], ...cuts.map(cut => [cut]))
+    : [[ring, ...holes]]);
+  if (!polygons.length) return null;
   return polygons.length === 1 ? {type:'Polygon', coordinates:polygons[0]} : {type:'MultiPolygon', coordinates:polygons};
 }
 
@@ -85,14 +130,15 @@ export function heritageFeatures(json) {
   for (const element of json.elements) {
     if (!['way','relation'].includes(element.type) || !element.tags) continue;
     if (element.type === 'way' && !(element.geometry?.length >= 4 && same([element.geometry[0].lon, element.geometry[0].lat], [element.geometry.at(-1).lon, element.geometry.at(-1).lat]))) continue;
-    const geometry = heritageGeometry(element);
+    const counts = {};
+    const geometry = heritageGeometry(element, counts);
     if (!geometry) continue;
     const id = `${element.type[0]}${element.id}`, tags = element.tags;
     const properties = {id, kind:heritageKind(tags)};
     if (tags.heritage === '1') properties.world_heritage = true;
     for (const key of NAME_KEYS) if (tags[key]) properties[key] = tags[key];
     // The OSM id stays a property: vector tile feature ids must be integers.
-    features.push({type:'Feature', properties, geometry});
+    features.push({type:'Feature', properties, geometry, ...(counts.unassigned ? {unassignedInnerRings:counts.unassigned} : {})});
   }
   return features;
 }
