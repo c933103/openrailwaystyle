@@ -690,7 +690,10 @@ coverage limits.
   and matching mode, reference, colour, operator and network names and IDs,
   feed and GTFS route ID. Where given, line IDs must also match. No GTFS
   schedule or shape enters this check. The original trip decisions stay
-  inactive until the pair is verified. The derived selection records the
+  inactive until the pair is verified. Each accepted revision needs a
+  single consistent supplemental observation. An earlier conflict stays
+  in the evidence history and cannot veto a verified newer revision.
+  The derived selection records the
   peer revision as `reciprocal_urban_route`. Recompute it when reading or
   changing the table. Older version 2 reciprocal train evidence stays usable
   under its existing criteria. It cannot establish an urban trip pair.
