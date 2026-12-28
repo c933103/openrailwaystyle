@@ -74,6 +74,7 @@ on:
       - scripts/service-geometry-health.mjs
       - scripts/service-geometry.mjs
       - scripts/service-line-index.json
+      - scripts/service-line-pairs.mjs
       - scripts/service-routes.mjs
       - scripts/service-selection.mjs
       - scripts/signals-data.mjs
@@ -84,6 +85,8 @@ on:
       - scripts/station-overview.mjs
       - scripts/station-point.mjs
       - scripts/street-running-files.mjs
+      - scripts/timetable-feed-bindings.json
+      - scripts/timetable-feed-bindings.mjs
       - scripts/timetable-frequency-version.mjs
       - scripts/timetable-frequency.mjs
       - scripts/timetable-operator-bindings.json

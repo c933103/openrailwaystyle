@@ -15,6 +15,67 @@ spec.loader.exec_module(catalogue)
 
 
 class FrequencyCatalogue(unittest.TestCase):
+    def test_registry_errors_identify_the_pinned_input_without_dumping_content(self):
+        ref = 'a' * 40
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'gb-sct.json'
+            for data, reason in [
+                    (b'{"sources": [\n{"name":"private"}.\n{}]}', 'line 2 column 19'),
+                    (b'{"sources": ["private"]}\xff', 'byte offset 24'),
+                    (b'{"sources": "private"}', 'expected an array of sources'),
+                    (b'["private"]', 'expected an array of sources')]:
+                with self.subTest(reason=reason):
+                    path.write_bytes(data)
+                    with self.assertRaises(ValueError) as caught:
+                        list(catalogue.read_transitous(directory, ref))
+                    failure = str(caught.exception)
+                    self.assertIn(ref + '/feeds/gb-sct.json', failure)
+                    self.assertIn(hashlib.sha256(data).hexdigest(), failure)
+                    self.assertIn(reason, failure)
+                    self.assertNotIn('private', failure)
+                    self.assertNotIn(directory, failure)
+            path.rename(Path(directory) / 'x\n::warning::private.json')
+            with self.assertRaises(ValueError) as caught:
+                list(catalogue.read_transitous(directory, ref))
+            self.assertNotIn('private', str(caught.exception))
+            self.assertNotIn('\n', str(caught.exception))
+
+    def test_registry_decoder_limits_never_surface_raw_messages(self):
+        from unittest.mock import patch
+        data = b'{"sources":[]}'
+        for error in (ValueError, RecursionError):
+            with patch.object(catalogue.json, 'loads', side_effect=error('private')):
+                with self.assertRaisesRegex(ValueError, 'JSON decoder limit') as caught:
+                    catalogue.read_source_list(data, 'a'*40, 'be.json', hashlib.sha256(data).hexdigest())
+                self.assertNotIn('private', str(caught.exception))
+
+    def test_failed_region_stops_catalogue_publication_and_a_new_pin_recovers(self):
+        import sys
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            feeds = root / 'feeds'
+            feeds.mkdir()
+            (root/'license.json').write_text('[]')
+            (root/'mobility.csv').write_text('id,data_type\n')
+            valid = b'{"sources":[{"name":"line","type":"http","url":"https://example.test/feed.zip"}]}'
+            (feeds/'aa.json').write_bytes(valid)
+            (feeds/'zz.json').write_bytes(b'{"sources":[{}.{ }]}')
+            def build(ref):
+                with patch.object(sys,'argv',['frequency_catalogue.py',
+                        '--licences',str(root/'license.json'),'--feeds-directory',str(feeds),
+                        '--mobility-csv',str(root/'mobility.csv'),'--transitous-ref',ref,
+                        '--output',str(root/'combined.json'),'--report',str(root/'report.json')]):
+                    catalogue.main()
+            with self.assertRaisesRegex(ValueError, 'zz.json'):
+                build('b'*40)
+            for name in ('combined.json','report.json','publication-index.json'):
+                self.assertFalse((root/name).exists())
+            (feeds/'zz.json').write_bytes(valid.replace(b'line',b'rail').replace(b'feed.zip',b'other.zip'))
+            build('c'*40)
+            self.assertEqual(len(json.loads((root/'combined.json').read_bytes())), 2)
+            self.assertEqual(json.loads((root/'report.json').read_bytes())['transitous_ref'], 'c'*40)
+
     def test_staging_pauses_signed_schedule_sources_but_retains_ordinary_queries(self):
         signed='https://fixture.blob.core.windows.net/feed.zip?sv=fixture-version&se=fixture-expiry&sp=rl&sr=c&sig=fixture-signature'
         ordinary='https://operator.test/feed.zip?token=public-selector&rid=ordinary-feed'

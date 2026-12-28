@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "bindings": [
+    {
+      "id": "adelaide-metro-20261228",
+      "feed": "au-sa_Adelaide-Metro",
+      "osm_feed": "AU-SA-Adelaide-Metro",
+      "source_sha256": "ed9c76f5ee9189f7cfc4cdcc8cb5cf76840cbbf7ff822da010e03138c759ebc4",
+      "publisher_url": "https://gtfs.adelaidemetro.com.au/v1/static/latest/google_transit.zip",
+      "checked": "2026-12-28",
+      "expires": "2027-01-27",
+      "evidence": [
+        "https://wiki.openstreetmap.org/wiki/Special:PermanentLink/3130821",
+        "https://www.adelaidemetro.com.au/developer-info"
+      ]
+    }
+  ]
+}

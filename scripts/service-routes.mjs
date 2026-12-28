@@ -3,7 +3,7 @@
 // route along the tracks it runs on, for the Service view. Fetched region by
 // region in the stages of the branch lines (branch-lines.mjs).
 // Pure functions; scripts/build-service-routes.mjs does the I/O.
-import {observeRelation, legacyRelation, reconcileRelations, mergeRelationParts, acceptedRelation, drawnRelation, relationAllows, relationSummary} from './service-relations.mjs';
+import {observeRelation, legacyRelation, reconcileRelations, mergeRelationParts, acceptedRelation, drawnRelation, relationAllows, relationSummary, refreshLineEvidence} from './service-relations.mjs';
 import {classifyNoDrawableRoutes} from './service-nested-coverage.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
@@ -56,9 +56,13 @@ function timetableTags(t){
   const operators=Object.entries(t).filter(([k])=>/^(operator|network):(?:[a-z]{2,3}(?:-[A-Za-z]{2,4})?|short|full)$/.test(k)&&!/:((ref)|(url))$/.test(k)).map(([,v])=>v);
   return feed||routeIds.length||operators.length?{feed,routeIds,operators}:null;
 }
-export function routeOf(rel, decision = selectService(rel)) {
+export function routeOf(rel) {
+  const decision = selectService(rel);
+  return decision.state === 'included' ? identityOf(rel, decision) : null;
+}
+function identityOf(rel, decision) {
   const t = rel.tags || {};
-  if (decision.state !== 'included') return null;
+  if (decision.state !== 'included' && !decision.direction) return null;
   const label = routeLabel(t.name) || t.ref || '', ref = t.ref || '';
   if (!label) return null;
   const names = Object.fromEntries(Object.entries(t).filter(([k]) => NAME_KEY.test(k)).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, routeLabel(v)]).filter(([, v]) => v));
@@ -68,7 +72,8 @@ export function routeOf(rel, decision = selectService(rel)) {
   const scope = t.network || t.operator || '';
   // A line item identifies a named service across direction and branch
   // variants. Keep different items distinct even on the same operator/ref.
-  const group = kind === 'rail' ? [kind, 'line', t.wikidata] : [kind, scope, ref, colour(t.colour), ref && scope ? '' : label];
+  const group = decision.direction ? ['rail', 'code', decision.direction.operator, decision.direction.network, ref, colour(t.colour)] :
+    kind === 'rail' ? [kind, 'line', t.wikidata] : [kind, scope, ref, colour(t.colour), ref && scope ? '' : label];
   return {key: group.join('|'), kind,
     ref, label, colour: colour(t.colour), network: t.network || '', operator: t.operator || '', relation: rel.id, names, ...(timetableTags(t)?{timetable:timetableTags(t)}:{})};
 }
@@ -93,10 +98,11 @@ export function tableBuilder(json, source = {}) {
       geometry.set(el.id, reconcileGeometry(geometry.get(el.id), observeGeometry(el, json, source)));
     },
     addRelation(el) {
-      const decision = selectService(el), route = routeOf(el, decision), key = `r${el.id}`;
+      const decision = selectService(el), route = identityOf(el, decision), key = `r${el.id}`;
       // Retain a current unnamed declaration too: loss of its display tags
       // must not resurrect an older drawable identity.
       const view = route ? {...route, group: route.key, key} : {key, relation: el.id, active: false, label: '', ref: '', names: {}};
+      if (decision.direction) view.active = false;
       view.selection = selectionEvidence(el.tags || {}, decision);
       const membership = observeRelation(el, json, source, view, trackWays);
       routes.set(key, mergeRelationParts(routes.get(key), {...view, membership}));
@@ -202,6 +208,7 @@ function settle(table, stage, commit) {
     delete item.next[stage];
     if (!Object.keys(part).length && !Object.keys(item.next).length) map.delete(item[key]);
   }
+  refreshLineEvidence(table);
 }
 export const commitStage = (table, stage) => settle(table, stage, true);
 export const discardStage = (table, stage) => settle(table, stage, false);
@@ -252,6 +259,7 @@ export function migrateServiceDownloads(state, table) {
     way.geometry = accepted || adopted;
     if (way.geometry) way.lines = geometryLines(way.geometry);
   }
+  refreshLineEvidence(table);
   return state;
 }
 
@@ -277,6 +285,7 @@ export function retireServiceEurope(state, table) {
     commitStage(table, fallback);
   }
   delete state.legacyEurope;
+  refreshLineEvidence(table);
 }
 
 // What the tiles draw: positive observed rows filtered by one relation frontier.
@@ -313,7 +322,7 @@ export function* tableRows({routes, ways}) {
   if (!routes.size && !ways.size) yield '\n';
 }
 export const writeTable = table => [...tableRows(table)].join('');
-export function readTable(text, {routes = new Map(), ways = new Map()} = {}) {
+export function readTable(text, {routes = new Map(), ways = new Map()} = {}, complete = true) {
   for (const line of text.split('\n')) if (line) {
     const {type, ...item} = JSON.parse(line);
     if (type === 'route') routes.set(item.key, item);
@@ -325,6 +334,7 @@ export function readTable(text, {routes = new Map(), ways = new Map()} = {}) {
       ways.set(item.id, item);
     }
   }
+  if (complete) refreshLineEvidence({routes, ways});
   return {routes, ways};
 }
 
