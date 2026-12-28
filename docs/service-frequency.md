@@ -515,6 +515,14 @@ The ordinary row limit still bounds the trip table and thus the set of
 service IDs. Non-rail exceptions cannot extend a rail timetable's validity.
 The isolated worker memory limit and timeout still apply to the full scan.
 
+The stop-time scan discards non-rail rows before allocation. It stores only
+stop ID, sequence, departure time, shape distance, pickup and drop-off type.
+All rows count towards the expanded input byte limit. The retained rail
+index has a 1 GB budget within the 3 GB isolated worker, measured from the
+records, shared strings, per-trip lists and dictionaries. A bounded pool
+reuses repeated text. The 10,000-stop limit per trip still applies. A limit
+failure rejects the feed for retry without silently truncating a trip.
+
 If geometry compilation exceeds its budget, a separately bounded timetable-only
 pass retains the source frequencies with an explicit geometry timeout audit.
 Unmatched routes retain their computed parent-station-pair frequency data and

@@ -303,6 +303,62 @@ class GTFSFrequency(unittest.TestCase):
             with patch.object(compiler, 'MAX_TABLE_ROWS', 1), self.assertRaisesRegex(ValueError,'retained service budget'):
                 compiler.CalendarExceptions(z, date, {}, {'W','X'})
 
+    def test_stop_index_keeps_rail_evidence_past_unrelated_rows(self):
+        from unittest.mock import patch
+        body = ('trip_id,stop_id,stop_sequence,departure_time,shape_dist_traveled,pickup_type,drop_off_type,other\n'
+                + 'bus,Z,1,08:00:00,12,0,0,x\n'*20
+                + 'r,C,12, 25:01:00 ,9.1,2,0,"x,y"\nr,A,1,,0,0,1,z\n')
+        raw = io.BytesIO()
+        with zipfile.ZipFile(raw, 'w') as z:
+            z.writestr('stop_times.txt',body)
+        with zipfile.ZipFile(raw) as z, patch.object(compiler, 'MAX_TABLE_ROWS', 4):
+            with self.assertRaisesRegex(ValueError, 'row budget'):
+                list(compiler.read(z, 'stop_times.txt'))
+            indexed = compiler.stop_index(z, {'r'})
+            self.assertEqual(list(indexed), ['r'])
+            first, second = indexed['r']
+            self.assertEqual((first['stop_id'], first['stop_sequence'], first.get('departure_time')),
+                             ('C','12',' 25:01:00 '))
+            self.assertEqual(first.get('shape_dist_traveled'), '9.1')
+            self.assertEqual(first.get('pickup_type'), '2')
+            self.assertEqual(second.get('drop_off_type'), '1')
+            self.assertEqual(second.get('departure_time'), '')
+            self.assertIsNone(first.get('other'))
+            with patch.object(compiler, 'MAX_STOP_INDEX_BYTES', 1), self.assertRaisesRegex(ValueError,'byte budget'):
+                compiler.stop_index(z, {'r'})
+            with patch.object(compiler, 'MAX_TABLE_BYTES', 1), self.assertRaisesRegex(ValueError,'byte budget'):
+                compiler.stop_index(z, {'r'})
+
+    def test_long_stop_table_keeps_every_call_and_interleaved_trip(self):
+        from unittest.mock import patch
+        trips = {'first':[('A','07:50:00'),('B','08:10:00'),('C','08:20:00')],
+                 'second':[('C','08:00:00'),('B','08:10:00'),('A','08:20:00')]}
+        path = self.feed(trips,trips)
+        with zipfile.ZipFile(path) as z:
+            files = {name: z.read(name) for name in z.namelist()}
+        header, *rows = files['stop_times.txt'].splitlines(keepends=True)
+        files['stop_times.txt'] = header + b''.join(rows[i] for i in (0,3,2,5,1,4))
+        with zipfile.ZipFile(path, 'w') as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+
+        def full_rows(z, retained):
+            indexed = defaultdict(list)
+            for row in compiler.read(z, 'stop_times.txt'):
+                if row['trip_id'] in retained:
+                    indexed[row['trip_id']].append(row)
+            return indexed
+
+        with patch.object(compiler, 'stop_index', full_rows):
+            expected = compiler.compile_feed(path,CONFIG,'2026-10-05',matching_evidence=True)
+        with patch.object(compiler,'MAX_TABLE_ROWS',4):
+            actual = compiler.compile_feed(path,CONFIG,'2026-10-05',matching_evidence=True)
+        self.assertEqual(actual,expected)
+        self.assertEqual(len(actual['segments']),2)
+        for segment in actual['segments']:
+            self.assertEqual(segment['expected_directions'], [0,1])
+            self.assertEqual(segment['profiles']['am']['display_tph'], .5)
+
     def test_compressed_row_bomb_fails_in_isolation_and_next_feed_compiles(self):
         import http.server
         import threading
