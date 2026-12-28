@@ -546,6 +546,17 @@ stops in the internal matching cache, with no map geometry. If any active trip i
 route remains unmapped, the route's mapped frequency is unknown, avoiding an
 undercount from its successfully matched subset.
 
+The worldwide compiler counts these pairs from the same validated rail calls
+and calendars, independently of shape withholding. Invalid active sequences
+still withhold their timetable counts. Small and standalone audits keep
+`unmapped_segments`. Above 32,768 rows, worldwide workers store the internal
+`stop-pairs-v1` representation. Each ordered group records route, agency,
+expiry and pair indexes. Each pair records both stops, required directions
+and a full profile index. `unmapped_rows` recovers the original ordered
+records and `unmapped_count` counts occurrences including shared pairs.
+This also applies to the timetable-only timeout pass. These internal audits
+provide neither map paths nor evidence of a matching OSM section.
+
 Calendar/direction route IDs are consolidated only with the same agency,
 reference/name, mode and colour **and connected served stations**. Disconnected
 networks with the same name stay separate. Original IDs remain in metadata.

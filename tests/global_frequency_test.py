@@ -1336,11 +1336,20 @@ class GlobalFrequency(unittest.TestCase):
             paused=pipeline.compile_entry(entry,cache,output,'2026-10-05',None,1_000_000,pipeline.PROFILES)
             self.assertTrue(paused['source']['offline_cached'])
             count=len(held['requests'])
+            with gzip.open(output/paused['output'], 'rt') as source:
+                baseline = json.load(source)
             with patch.object(pipeline,'file_hash',return_value='new-compiler-signature'), \
                  patch.object(pipeline.compiler,'compile_feed',wraps=pipeline.compiler.compile_feed) as compile_feed:
                 again=pipeline.compile_entry(entry,cache,output,'2026-10-05',None,1_000_000,pipeline.PROFILES)
-            self.assertEqual([call.kwargs.get('geometry') for call in compile_feed.call_args_list],[True,False],
-                             'the fixture recompiles geometry, then its existing unmatched-pair audit')
+            self.assertEqual([call.kwargs.get('geometry') for call in compile_feed.call_args_list],[True],
+                             'the geometry pass now computes both outputs from the same validated calls')
+            with gzip.open(output/again['output'], 'rt') as source:
+                rebuilt = json.load(source)
+            self.assertNotEqual(rebuilt['source']['input_signature'], baseline['source']['input_signature'])
+            self.assertGreater(again['unmapped_segments'], 0)
+            self.assertEqual(again['unmapped_segments'], first['unmapped_segments'])
+            self.assertEqual(list(pipeline.compiler.unmapped_rows(rebuilt)), list(pipeline.compiler.unmapped_rows(baseline)))
+            self.assertEqual(rebuilt['unmapped_stops'], baseline['unmapped_stops'])
             self.assertEqual(len(held['requests']),count)
             self.assertEqual(again['status'],'compiled')
             self.assertEqual(again['source']['checked'],first['source']['checked'])
@@ -2582,6 +2591,38 @@ class GlobalFrequency(unittest.TestCase):
         self.assertEqual(feed['unmapped_segments'][0]['profiles']['am']['display_tph'],.5)
         self.assertIn('time budget',feed['source']['geometry_audit']['reason'])
         self.assertEqual(len(feed['unmapped_stops']),2)
+
+    def test_indexed_audit_counts_survive_timeout_and_compiled_cache_reuse(self):
+        import gzip
+        cache, output = self.root/'cache', self.root/'out'
+        cache.mkdir()
+        row = {'filename':'eg_rail.gtfs.zip', 'source':'https://example.org/feed.zip',
+               'country_code':'EG', 'spdx_license_identifier':'CC-BY-4.0'}
+        entry = pipeline.discover([row], {})[0]
+        entry['processed_url'], _ = self.server(self.archive())
+        args = (entry, cache, output, '2026-10-05', None, 1_000_000, pipeline.PROFILES)
+        original = pipeline.compiler.compile_feed
+        def bounded(path, config, date, geometry=False):
+            if geometry:
+                raise TimeoutError('geometry budget')
+            return original(path, config, date, geometry)
+        with patch.object(pipeline.compiler, 'PLAIN_AUDIT_ROWS', 0), patch.object(
+                pipeline.compiler, 'compile_feed', side_effect=bounded):
+            first = pipeline.compile_entry(*args)
+        with patch.object(pipeline.compiler, 'compile_feed', side_effect=AssertionError('unexpected recompile')):
+            second = pipeline.compile_entry(*args)
+        self.assertEqual(first['unmapped_segments'], 1)
+        self.assertEqual(second['unmapped_segments'], first['unmapped_segments'])
+        self.assertEqual(second['acquisition_metrics']['compiled_cache_hits'], 1)
+        with gzip.open(output/second['output'], 'rt') as file:
+            feed = json.load(file)
+        self.assertEqual(feed['segments'], [])
+        self.assertEqual(feed['stops'], [])
+        self.assertEqual(len(feed['unmapped_stops']), 2)
+        self.assertNotIn('unmapped_segments', feed)
+        pairs = list(pipeline.compiler.unmapped_rows(feed))
+        self.assertEqual(pairs[0]['profiles']['am']['display_tph'], .5)
+        self.assertNotIn('geometry', pairs[0])
 
 
 class PublicAcquisition(unittest.TestCase):
