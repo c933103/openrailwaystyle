@@ -412,7 +412,9 @@ for (const times of [[], [observation]]) test(`late partial ${times.length ? 'ro
     const currentPromise = [...view.departureBoards.values()][1].promise;
     await currentPromise; await new Promise(resolve => setImmediate(resolve));
     const currentSection = view.panel.firstChild, currentText = view.panel.textContent;
-    assert.match(currentText, /No rail departures in the published timetable soon/);
+    assert.equal(currentSection.querySelector('h3').textContent, 'Nearby departures');
+    assert.match(currentText, /No stop name matched/);
+    assert.match(currentText, /No upcoming rail departures in the timetables checked/);
     assert.equal(detached.isConnected, false);
     release(); await previousPromise; await view.settle();
     assert.equal(view.panel.firstChild, currentSection);
@@ -528,6 +530,72 @@ const unmatchedLookups = [
   ]],
 ];
 const unmatchedMessage = 'No matching rail timetable stop was found within 400 m.';
+for (const times of [[], [observation]]) test('a distance-only board discloses its stops and keeps journey links on the map point, rows=' + times.length, async () => {
+  const candidates = [{...stop('a'),name:'Bishop Auckland',lat:54.6572212,lon:-1.6779534}];
+  const feed = {current:fixture({candidates, times})}, view = boardDom(feed);
+  const props = {id:'node-1001411887',name:'Bishop Auckland West','name:ja':'別の駅'};
+  const location = {geometry:{coordinates:[-1.6816425,54.6571184]}};
+  try {
+    for (const language of ['en','ja']) {
+      view.language(language); view.show(props,location); await view.settle();
+      assert.equal(view.panel.querySelector('h3').textContent, 'Nearby departures');
+      assert.match(view.panel.textContent,/No stop name matched/);
+      assert.equal(view.panel.querySelector('.departure-stops').textContent, 'Bishop Auckland (238 m)');
+      assert.equal(view.panel.querySelectorAll('.departure-list > li').length,times.length);
+      if (!times.length) assert.match(view.panel.textContent,/No upcoming rail departures in the timetables checked/);
+      assert.doesNotMatch(view.panel.textContent,/No rail departures in the published timetable soon/);
+      for (const [i,direction] of ['from','to'].entries()) {
+        const anchor=view.panel.querySelectorAll('.departure-links a')[i];
+        assert.equal(new URL(anchor.href).searchParams.get(direction+'Place'),'54.6571184,-1.6816425');
+      }
+      assert.equal(view.departureStopMatches.size,0);
+      assert.equal(feed.current.calls.length,2);
+    }
+    view.advance(61_000);
+    view.show(props,location); await view.settle();
+    assert.equal(feed.current.calls.length,4,'look up proximity-only choices again');
+  } finally {view.dom.window.close();}
+});
+
+test('the cap is counted after ID and name selection, survives a warm match and distinguishes an empty subset', async () => {
+  const candidates = [stop('a'),stop('a'),{...stop('other'),name:'Central Park'},
+    {...stop('b'),lat:.001},{...stop('c'),lat:.002}, {...stop('far'),lat:.005}];
+  const feed={current:fixture({candidates})}, view=boardDom(feed);
+  try {
+    for (let i=0;i<2;i++) {
+      view.show(); await view.settle();
+      assert.equal(view.panel.querySelector('h3').textContent, 'Departures');
+      assert.match(view.panel.textContent, /2 of 3 name-matched timetable stops/);
+      assert.match(view.panel.textContent, /No upcoming rail departures in the timetables checked/);
+      assert.doesNotMatch(view.panel.textContent,/No stop name matched|No rail departures in the published timetable soon/);
+      assert.equal(new URL(view.panel.querySelector('.departure-links a').href).searchParams.get('fromPlace'),'a');
+      view.advance(61_000);
+    }
+    assert.equal(feed.current.calls.length,5);
+    assert.deepEqual(feed.current.calls.slice(1).map(({url})=>url.searchParams.get('stopId')),['a','b','a','b']);
+  } finally {view.dom.window.close();}
+});
+
+test('the distance-only notice stays with provisional and partially failed boards, including unnamed stations', async () => {
+  const candidates=[{...stop('a'),name:'<img src=x>'},{...stop('b'),name:''}, stop('c')];
+  const feed=fixture({candidates,failed:['b'],times:[observation]});
+  const events=[];
+  const result = await stationDepartures({...station,names:[]},{fetch:feed.fetch,onProgress:p=>events.push(p),
+    onNamedStops:()=>assert.fail('no named match')});
+  assert.ok(events.length);
+  for (const value of [...events,result])
+    assert.deepEqual(value.selection,{nearby:true,eligible:3,distances:[0,0]});
+  const view=boardDom({current:feed});
+  try {
+    view.show({id:'node-1'}); await view.settle();
+    assert.match(view.panel.textContent,/2 of 3 nearby timetable stops/);
+    assert.match(view.panel.textContent,/Unnamed stop/);
+    assert.match(view.panel.textContent,/<img src=x>/);
+    assert.equal(view.panel.querySelector('img'),null);
+    assert.equal(view.panel.querySelector('.departure-warning').textContent,partialMessage);
+    assert.equal(view.panel.querySelectorAll('.departure-list > li').length,1);
+  } finally {view.dom.window.close();}
+});
 for (const [label, candidates] of unmatchedLookups) test(`successful ${label} lookup returns no matched stops with one request`, async () => {
   const feed = fixture({candidates}), before = structuredClone(candidates), signal = new AbortController().signal;
   assert.deepEqual(await stationDepartures(station, {fetch: feed.fetch, signal}), {stops: [], rows: [], stopResults: []});
