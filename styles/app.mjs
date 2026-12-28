@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-control-evidence';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-control-evidence';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-control-evidence';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-control-evidence';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-control-evidence';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-control-evidence';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-control-evidence';
-import {renderLegendUI} from './legend-ui.mjs?v=20261228-control-evidence';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-control-evidence';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-nearest-inspection';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-nearest-inspection';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-nearest-inspection';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-nearest-inspection';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-nearest-inspection';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-nearest-inspection';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-nearest-inspection';
+import {renderLegendUI} from './legend-ui.mjs?v=20261228-nearest-inspection';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-nearest-inspection';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-control-evidence';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-control-evidence';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-control-evidence';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-control-evidence';
-import {createWorldFonts} from './world-font.mjs?v=20261228-control-evidence';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-control-evidence';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-nearest-inspection';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-nearest-inspection';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-nearest-inspection';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-nearest-inspection';
+import {createWorldFonts} from './world-font.mjs?v=20261228-nearest-inspection';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-nearest-inspection';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-control-evidence';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-control-evidence';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-nearest-inspection';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-nearest-inspection';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-control-evidence';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-control-evidence';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-control-evidence';
-import {departureItem} from './departures-ui.mjs?v=20261228-control-evidence';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-control-evidence';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-control-evidence';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-control-evidence';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-control-evidence';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-control-evidence';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-control-evidence';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-control-evidence';
-import {installWatchGesture} from './watch-map.mjs?v=20261228-control-evidence';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-control-evidence';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-control-evidence';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-control-evidence';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-control-evidence';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-control-evidence';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261228-control-evidence';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-control-evidence';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-control-evidence';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-control-evidence';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-control-evidence';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-control-evidence';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-nearest-inspection';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-nearest-inspection';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-nearest-inspection';
+import {departureItem} from './departures-ui.mjs?v=20261228-nearest-inspection';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-nearest-inspection';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-nearest-inspection';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-nearest-inspection';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-nearest-inspection';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-nearest-inspection';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-nearest-inspection';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-nearest-inspection';
+import {installWatchGesture} from './watch-map.mjs?v=20261228-nearest-inspection';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-nearest-inspection';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-nearest-inspection';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-nearest-inspection';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-nearest-inspection';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-nearest-inspection';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261228-nearest-inspection';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-nearest-inspection';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-nearest-inspection';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-nearest-inspection';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-nearest-inspection';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-nearest-inspection';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-control-evidence';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-nearest-inspection';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -3052,9 +3052,17 @@ async function initialize() {
     const drawn = lines.length && map.queryRenderedFeatures([[p.x - 5, p.y - 5], [p.x + 5, p.y + 5]], {layers: lines}).find(f => f.geometry.type === 'LineString');
     const line = drawn && drawing.features.find(f => f.id === drawn.properties.drawing);
     if (line) { showProfile(line); return; }
+    const priority=(a,b)=>featurePickRank(a)-featurePickRank(b)||stationRank(a.properties)-stationRank(b.properties);
     const features = map.queryRenderedFeatures([[p.x - 7, p.y - 7], [p.x + 7, p.y + 7]], {layers: clickable})
-      .sort((a,b) => featurePickRank(a)-featurePickRank(b) || stationRank(a.properties)-stationRank(b.properties));
+      .sort(priority);
     if (!features[0]) return;
+    const distance=f=>{
+      const [lng,lat]=f.geometry.coordinates??[];
+      if(!Number.isFinite(lng)||!Number.isFinite(lat)||Math.abs(lat)>90)return Infinity;
+      const near=lng+360*Math.round((event.lngLat.lng-lng)/360);
+      const point=map.project([near,lat]);
+      return (p.x-point.x)**2+(p.y-point.y)**2;
+    };
     // A station's label can extend across a neighboring station's marker.
     // At a real marker hit, prefer that station to a different label box;
     // label-only clicks retain the existing ranking. Choose the closest
@@ -3062,13 +3070,20 @@ async function initialize() {
     if(featurePickRank(features[0])===0){
       const markers=clickable.filter(id=>id.startsWith('station-')&&map.getLayer(id)?.type==='circle');
       const exact=markers.length?map.queryRenderedFeatures([p.x,p.y],{layers:markers}).filter(f=>featurePickRank(f)===0&&f.geometry?.type==='Point'):[];
-      const distance=f=>{
-        const [lng,lat]=f.geometry.coordinates, near=lng+360*Math.round((event.lngLat.lng-lng)/360);
-        const point=map.project([near,lat]);
-        return (p.x-point.x)**2+(p.y-point.y)**2;
-      };
       exact.sort((a,b)=>distance(a)-distance(b)||stationRank(a.properties)-stationRank(b.properties));
       if(exact.length)features.unshift(exact[0]);
+    } else if(features[0].geometry?.type==='Point'){
+      // A neighbouring symbol can precede the point under the cursor in
+      // tile order. Prefer actual hits (including offset text) to padding,
+      // then the closest anchor in the clicked world copy. Keep ties stable.
+      const peer=f=>priority(f,features[0])===0&&f.geometry?.type==='Point';
+      const points=features.filter(peer);
+      if(points.length>1){
+        const layers=[...new Set(points.map(f=>f.layer.id))];
+        const exact=map.queryRenderedFeatures([p.x,p.y],{layers}).filter(peer);
+        const [nearest]=(exact.length?exact:points).sort((a,b)=>distance(a)-distance(b));
+        if(nearest!==features[0])features.unshift(nearest);
+      }
     }
     // Services sharing a track are drawn side by side a few pixels apart:
     // the one whose drawn line is nearest the click.

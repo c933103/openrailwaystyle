@@ -274,6 +274,14 @@ Station circles paint above crossing dots and × marks. Accepted city,
 settlement and state labels still paint above those circles, while crossings
 retain their former symbol-collision priority over place labels.
 
+Map clicks use a seven-pixel search radius along each axis. When two
+non-station points share the highest inspection priority, a direct hit
+on a marker or its label wins over a hit in the surrounding padding.
+Among direct hits (or among nearby points if there are no direct hits)
+the nearest projected anchor in the clicked world copy wins. Exact
+ties keep the renderer's order. Station circles still take precedence
+over neighbouring station labels, and track selection is unchanged.
+
 The pinned MapLibre 5.24 renderer separates these requirements through
 identical-layout place-label twins. A zero-opacity placement representative
 comes before crossings; the original visible label comes after station dots.
