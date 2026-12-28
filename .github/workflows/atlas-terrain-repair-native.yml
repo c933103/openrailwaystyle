@@ -1,4 +1,4 @@
-name: Atlas terrain native byte-backed worker discriminator
+name: Atlas minimal native WebKit Blob-routing discriminator
 on:
   push:
     branches: [diagnostic/atlas-588-terrain-repair]
@@ -8,27 +8,21 @@ jobs:
   native:
     if: github.repository == 'c933103/openrailwaystyle' && github.event_name == 'push' && github.ref == 'refs/heads/diagnostic/atlas-588-terrain-repair'
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {engine: webkit, routing: clean-csp, input: response, cases: 'new-canvas-fail,new-canvas-off'}
-          - {engine: webkit, routing: clean-csp, input: byte-backed, cases: 'new-canvas-fail,new-canvas-off'}
-          - {engine: webkit, routing: external-tagged, input: byte-backed, cases: 'new-canvas-fail,new-canvas-off'}
-          - {engine: chromium, routing: clean-csp, input: byte-backed, cases: 'new-canvas-fail,new-canvas-off,new-webgl-fail,new-webgl-off'}
-          - {engine: firefox, routing: clean-csp, input: byte-backed, cases: 'new-canvas-fail,new-canvas-off,new-webgl-fail,new-webgl-off'}
+        engine: [webkit, chromium, firefox]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 10
           persist-credentials: false
-      - name: Bind exact original production terrain and fixture-only transform
+      - name: Bind exact diagnostic baseline, no product changes
         run: |
-          test "$(git rev-parse HEAD^)" = 0511bea07582c40d93b8e0ce0be496acdb990c2e
-          git merge-base --is-ancestor 2e56e9d75a7862fd111e724ef5f91e845703a463 HEAD
+          test "$(git rev-parse HEAD^)" = c2325223d5e1b3ae3dc138daaeb58d0d96c4cacf
           git diff --exit-code HEAD^ HEAD -- styles tests
-          node --check scripts/check-terrain-byte-backed-native.mjs
+          node --check scripts/check-webkit-loopback-blob-routing.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -36,19 +30,14 @@ jobs:
       - name: Verify Node 26 security baseline
         run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.engine }}
-      - name: Compare full-map actual native terrain worker with source-bound bytes
+      - name: Independent minimal loopback worker, six interception controls
         env:
           ENGINE: ${{ matrix.engine }}
-          PROBE: 'on'
-          ROUTING: ${{ matrix.routing }}
-          BLOB_INPUT: ${{ matrix.input }}
-          CASES: ${{ matrix.cases }}
-        run: timeout 480s node scripts/check-terrain-byte-backed-native.mjs
+        run: timeout 150s node scripts/check-webkit-loopback-blob-routing.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: atlas588-byte-backed-${{ matrix.engine }}-${{ matrix.routing }}-${{ matrix.input }}-${{ github.sha }}
-          path: evidence/terrain-byte-backed-workload/
+          name: atlas588-minimal-blob-${{ matrix.engine }}-${{ github.sha }}
+          path: evidence/webkit-loopback-blob-routing/
           if-no-files-found: warn
