@@ -577,6 +577,53 @@ test('station inspection finds nearby interchanges and facility inspection avoid
   } finally {dom.window.close();}
 });
 
+test('parallel tracks use actual line hits, then the nearest segment in the clicked world copy',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=0'});
+  try {
+    const map=maps[0];map.handlers['style.load']();map.zoom=15;
+    const id='infrastructure-street-running';
+    const street=(osm_id,coordinates,type='LineString')=>({source:'streetRunning',sourceLayer:'street_running',
+      layer:{id},properties:{osm_id,evidence:'Shared roadway'},geometry:{type,coordinates}});
+    const line=x=>[[x,0],[x,2]], a=street(10,line(179.9997)),b=street(20,line(-179.9999));
+    // The second part is nearest. Do not join separate fragments across
+    // the click, extend a clipped line past its endpoint or measure vertices alone.
+    const multi=street(30,[line(179.9995),line(-179.9998)],'MultiLineString');
+    const gap=street(40,[[[-179.9999,0],[-179.9999,0.999]], [[-179.9999,1.001],[-179.9999,2]]],'MultiLineString');
+    const tie=street(50,line(-179.9999)), degenerate=street(60,[[-179.9999,1],[-179.9999,1]]);
+    const event={point:{x:500,y:400},lngLat:{lng:180.0001,lat:1}};
+    map.project=([lng,lat])=>({x:500+(lng-180.0001)*10000,y:400+(lat-1)*10000});
+    const query=map.queryRenderedFeatures.bind(map);
+    let exact,exactCalls=0;
+    map.queryRenderedFeatures=(p,options)=>{
+      if(p?.[0]===500&&p[1]===400&&options.layers.includes(id)){
+        assert.deepEqual([...options.layers],[id]);exactCalls++;return exact;
+      }
+      return query(p,options);
+    };
+    const select=(hits,underCursor,way)=>{
+      map.rendered=hits;exact=underCursor;
+      map.handlers.click(event);
+      assert.equal(window.document.querySelector('#detail-content a').href,'https://www.openstreetmap.org/way/'+way);
+    };
+    select([a,b],[a,b],20);
+    select([a,b],[],20);
+    select([b,a],[a],10);
+    select([a,multi],[a,multi],30);
+    select([gap,degenerate,a],[],10);
+    select([b,tie],[b,tie],20);
+    select([tie,b],[tie,b],50);
+    const other={...b,layer:{id:'infrastructure-tracks'},source:'railway'};
+    select([a,other],[other],10);
+    select([a],[],10);
+    for(const property of ['line-offset','line-translate']){
+      map.getPaintProperty=(_,key)=>key===property?5:undefined;
+      select([a,b],[a,b],10);
+    }
+    assert.equal(exactCalls,7,'other layers, single hits and displaced strokes do not need an extra query');
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('overlapping crossing markers select the clicked node before padded neighbours in each world copy',async()=>{
   const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=0'});
   try {

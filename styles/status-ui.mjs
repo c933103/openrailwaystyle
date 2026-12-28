@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-shared-railway-state';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-shared-railway-state';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-parallel-track-selection';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-parallel-track-selection';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261228-shared-railway-state';
+import {layerVisibility} from './layer-semantics.mjs?v=20261228-parallel-track-selection';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale
