@@ -1,4 +1,4 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-inactive-line-names';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-gauge-entries';
 
 // The detailed provider sends a node ID and an optional label. Access
 // observations come from a separate extract, never a nearby station.

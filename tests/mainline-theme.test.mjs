@@ -157,6 +157,21 @@ test('track details read full provider lists and fall back to individual slots',
   assert.deepEqual(trackGauges({}),[]);
 });
 
+test('track details preserve punctuation inside individual provider gauge fields', () => {
+  for (const entry of ['610,1067','1435,_1067','2½",3½",5",7"','610, 1067']) {
+    assert.deepEqual(trackGauges({gauges:entry,gauge0:entry}),[entry]);
+    assert.deepEqual(trackGauges({gauges:'1435, '+entry+', 1520, 1676',gauge0:'1435',gauge1:entry,gauge2:'1520'}),
+      ['1435',entry,'1520','1676']);
+    assert.deepEqual(trackGauges({gauges:'600, 762, '+entry,gauge0:'600',gauge1:'762',gauge2:entry}),
+      ['600','762',entry]);
+    assert.deepEqual(trackGauges({gauges:entry+';1435;1520',gauge0:entry,gauge1:'1435'}),
+      [entry,'1435','1520']);
+  }
+  assert.deepEqual(trackGauges({gauges:' 600,762, 1435 ',gauge0:'600',gauge1:'762'}),['600','762','1435']);
+  assert.deepEqual(trackGauges({gauges:'600, 762',gauge0:'60',gauge1:'1000'}),['600','762']);
+  assert.deepEqual(trackGauges({gauges:'600, 762',gauge0:'600',gauge1:'1000'}),['600','762']);
+});
+
 test('a control conflict is inspectable on both tile paths and separates otherwise identical chains',()=>{
  const disputed = {'railway:pzb':'yes','railway:lzb':'yes; no'};
  const feature = normalizeMainlineWay(way(1,disputed));

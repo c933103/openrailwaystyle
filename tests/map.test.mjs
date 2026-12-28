@@ -871,6 +871,8 @@ test('regional loading profile references preserve identity and only flag explic
   const note=p=>loadingGauge('AF4.0-EP',p).note;
   assert.match(note({gaugeint0:1668}),/Check track gauge.+1435 mm/);
   assert.match(note({gauge0:'1668'}),/Check track gauge/);
+  assert.doesNotMatch(note({gauges:'610,1067',gauge0:'610,1067'}),/Check track gauge/);
+  assert.match(note({gauges:'610, 1067',gauge0:'610',gauge1:'1067'}),/Check track gauge/);
   for (const track of [{},{gauge0:'broad'},{gauge0:'1435'},{gaugeint0:1668,gaugeint1:1435},{gauges:'1668;1000;1435'}])
     assert.doesNotMatch(note(track),/Check track gauge/);
   assert.match(loadingGauge('GEE10',{gaugeint0:1435}).note,/Check track gauge.+1000 mm/);

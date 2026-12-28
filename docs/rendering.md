@@ -541,7 +541,14 @@ For a longer list, the map draws the first two entries in source order.
 The track details show every entry supplied by the tile. Atlas keeps the full
 semicolon-separated list in `gauges` so adjacent ways that differ only in
 later entries remain separate when building mainline chains. Detailed tiles
-may supply a comma-separated list or individual slots. A tile with missing
+may supply a comma-separated list or individual slots. The detailed
+[provider view](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/tile_views.sql#L48-L54)
+also includes the first three entries separately. When those fields match
+the list, Atlas preserves punctuation inside each entry. For example,
+`610,1067` in one field stays verbatim. The panel cannot establish two
+measured widths from that punctuation. Separate entries appear with
+semicolons in this case. For a comma-separated list without matching
+fields, the original boundaries may be ambiguous. A tile with missing
 entries cannot recover them without a source refresh.
 
 ## Railway structures and track counts
