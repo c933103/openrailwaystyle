@@ -2625,6 +2625,93 @@ class GlobalFrequency(unittest.TestCase):
         self.assertNotIn('geometry', pairs[0])
 
 
+class CompiledFeedReuse(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name)/'cached.json.gz'
+        self.source = dict(id='jp_example', service_date='2026-12-28', sha256='a'*64,
+                           input_signature='b'*64, checked='2026-12-27', retrieved='2026-12-22')
+        self.meta = dict(checked='2026-12-28', download_url='https://example.org/feed',
+                         download_url_sha256='c'*64, offline_cached=True)
+        # Place the source last. Cache identity must be checked before replacement
+        # even if reading all other records has already succeeded.
+        self.data = dict(segments=[{'id':'one'}], agencies=[{'agency_id':'A'}],
+                         routes=[{'route_id':'https://example.org/route?token=identity',
+                                  'route_url':'https://example.org/display?token=private'}],
+                         unmapped_groups=[['R','A','2027-01-01',[0,0]]],
+                         unmapped_pairs=[['A','B',[0,1],0]], unmapped_profiles=[{'am':{'display_tph':2}}],
+                         unmapped_format='stop-pairs-v1', source=self.source)
+
+    def reuse(self):
+        return pipeline.reuse_feed(self.path, 'jp_example', 'a'*64, '2026-12-28', 'b'*64, self.meta)
+
+    def test_stream_records_across_chunk_boundaries_keep_identity_and_refresh_only_metadata(self):
+        self.data['segments'] = [{'name':'鉄道', 'sequence':i} for i in range(4000)]
+        initial = json.dumps(self.data, ensure_ascii=False).encode()
+        self.assertGreater(len(initial), 131072)
+        self.path.write_bytes(gzip.compress(initial))
+        original = gzip.open
+        def bounded(*args, **kwargs):
+            source = original(*args, **kwargs)
+            read = source.read
+            def chunk(size=-1):
+                self.assertTrue(0 < size <= 64*1024)
+                return read(size)
+            source.read = chunk
+            return source
+        with patch.object(pipeline.gzip, 'open', side_effect=bounded):
+            summary = self.reuse()
+        self.assertEqual(summary['mapped_segments'], 4000)
+        self.assertEqual(summary['rail_routes'], 1)
+        self.assertEqual(summary['unmapped_segments'], 2)
+        output = json.loads(gzip.decompress(self.path.read_bytes()))
+        self.assertEqual(output['segments'], self.data['segments'])
+        self.assertEqual(output['source'], summary['source'])
+        self.assertEqual(output['source']['checked'], self.meta['checked'])
+        self.assertEqual(output['source']['retrieved'], self.source['retrieved'])
+        self.assertTrue(output['source']['offline_cached'])
+        self.assertEqual(output['routes'][0]['route_id'], self.data['routes'][0]['route_id'])
+        self.assertNotIn('private', output['routes'][0]['route_url'])
+        self.assertEqual(list(pipeline.compiler.unmapped_rows(output)), list(pipeline.compiler.unmapped_rows(self.data)))
+        previous = self.path.read_bytes()
+        self.assertEqual(self.reuse(), summary)
+        self.assertEqual(self.path.read_bytes(), previous)
+
+    def test_identity_misses_leave_stale_file_unchanged(self):
+        for field in ('id','sha256','service_date','input_signature'):
+            with self.subTest(field=field):
+                data = {**self.data, 'source': {**self.source, field:'another'}}
+                before = gzip.compress(json.dumps(data).encode())
+                self.path.write_bytes(before)
+                self.assertIsNone(self.reuse())
+                self.assertEqual(self.path.read_bytes(), before)
+                self.assertFalse(self.path.with_suffix('.tmp').exists())
+
+    def test_bad_trailer_json_or_indexes_never_commit_partial_rewrites(self):
+        encode = lambda data: gzip.compress(json.dumps(data).encode())
+        cases = [
+            encode(self.data)[:-4],
+            gzip.compress((json.dumps(self.data)[:-1]+',"segments":[]}').encode()),
+            encode({**self.data, 'segments':[float('nan')]}),
+            encode({**self.data, 'agencies':[None]}),
+            encode({**self.data, 'unmapped_pairs':[['A','B',[0],1]]}),
+            encode({**self.data, 'unmapped_groups':[['R','A','2027-01-01',[True]]]}),
+            encode({**self.data, 'unmapped_groups':[['R','A','2027-01-01',[-1]]]}),
+            encode({**self.data, 'unmapped_groups':[['R','A','2027-01-01',[1]]]}),
+            encode({**self.data, 'unmapped_format':'stop-pairs-v2'}),
+            encode({**self.data, 'unmapped_segments':[]}),
+            encode({k:v for k,v in self.data.items() if k != 'unmapped_profiles'}),
+        ]
+        for i, before in enumerate(cases):
+            with self.subTest(i=i):
+                self.path.write_bytes(before)
+                with self.assertRaises((EOFError, ValueError)):
+                    self.reuse()
+                self.assertEqual(self.path.read_bytes(), before)
+                self.assertFalse(self.path.with_suffix('.tmp').exists())
+
+
 class PublicAcquisition(unittest.TestCase):
     """Run the real HTTP client against fake sockets; there is no real egress."""
     def setUp(self):
