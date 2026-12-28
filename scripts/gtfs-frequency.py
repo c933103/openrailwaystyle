@@ -363,6 +363,21 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         exceptions.apply(offset, ids)
         active[day] = ids
     del exceptions
+
+    # These depend on the feed, local date and agency, never the trip. Keep
+    # both caches local to this compilation, shared by selection and counting.
+    boundaries, origins = {}, {}
+
+    def windows_for_agency(agency_id, timezone):
+        if agency_id not in boundaries:
+            windows = {key: (local_boundary(date, p["start"], timezone),
+                             local_boundary(date, p["end"], timezone))
+                       for key, p in config["profiles"].items()}
+            if any(end <= start for start, end in windows.values()):
+                raise ValueError("Reference windows must have positive duration")
+            boundaries[agency_id] = windows
+        return boundaries[agency_id]
+
     def contributor(trip_id, trip, sequence, timezone, windows):
         first = seconds(sequence[0].get("departure_time"))
         contributions = {}
@@ -375,7 +390,9 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
             for day in service_days:
                 if trip["service_id"] not in active[day]:
                     continue
-                origin = service_start(day, timezone)
+                if (day, timezone) not in origins:
+                    origins[day, timezone] = service_start(day, timezone)
+                origin = origins[day, timezone]
                 if departure is None or (frequencies[trip_id] and first is None):
                     unknown.update(windows)
                     continue
@@ -416,7 +433,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     # Reconciliation uses only workings which can contribute to the selected
     # windows, including extended-hour departures from prior service days.
     # Reuse the counting function rather than a second calendar approximation.
-    boundaries, eligible = {}, set()
+    eligible = set()
     if geometry:
         for trip_id, trip in trips.items():
             if trip['_calendar_expired'] or trip['_calendar_future']:
@@ -424,7 +441,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
             route = routes[trip['route_id']]
             agency_id = route.get('agency_id') or (next(iter(agencies)) if len(agencies) == 1 else None)
             timezone = ZoneInfo(agencies[agency_id]['agency_timezone'])
-            windows = boundaries.setdefault(agency_id, {key: (local_boundary(date, p['start'], timezone), local_boundary(date, p['end'], timezone)) for key, p in config['profiles'].items()})
+            windows = windows_for_agency(agency_id, timezone)
             sequence = sorted(times.get(trip_id, []), key=lambda row: int(row['stop_sequence']))
             known_times = [seconds(row.get('departure_time')) for row in sequence if row.get('departure_time')]
             if len(sequence) < 2 or len({r['stop_sequence'] for r in sequence}) != len(sequence) or any(b < a for a, b in zip(known_times, known_times[1:])):
@@ -463,9 +480,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         if agency_id not in agencies:
             raise ValueError("Ambiguous route agency")
         timezone = ZoneInfo(agencies[agency_id]["agency_timezone"])
-        windows = boundaries.setdefault(agency_id, {key: (local_boundary(date, p["start"], timezone), local_boundary(date, p["end"], timezone)) for key, p in config["profiles"].items()})
-        if any(end <= start for start, end in windows.values()):
-            raise ValueError("Reference windows must have positive duration")
+        windows = windows_for_agency(agency_id, timezone)
         sequence = sorted(times.get(trip_id, []), key=lambda row: int(row["stop_sequence"]))
         known_times=[seconds(row.get('departure_time')) for row in sequence if row.get('departure_time')]
         if len(sequence) < 2 or len({r["stop_sequence"] for r in sequence}) != len(sequence) or any(b<a for a,b in zip(known_times,known_times[1:])):
@@ -487,21 +502,31 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         # Calendar variants may share track with a currently applicable trip.
         # Keep inactive-only branches auditable without contaminating current
         # counts, expiry or expected directions on shared segments.
-        target_segments = inactive_segments if trip['_calendar_expired'] or trip['_calendar_future'] else segments
+        inactive = trip['_calendar_expired'] or trip['_calendar_future']
+        target_segments = inactive_segments if inactive else segments
+        preceding = None
         for key, direction, upstream, coordinates in mapped:
-            segment = target_segments.setdefault(key, {"route_id": route_id, "agency_id": agency_id,
-                     "valid_until": trip['_calendar_until'],
-                     "geometry": coordinates, "stops": list(key[1:]), "expected_directions": set(),
-                     "counts": {p: [0.0, 0.0] for p in windows},
-                     "unknown": {p: [False, False] for p in windows},
-                     "estimated": {p: False for p in windows}})
+            segment = target_segments.get(key)
+            if segment is None:
+                segment = target_segments[key] = {
+                    "route_id": route_id, "agency_id": agency_id, "valid_until": trip['_calendar_until'],
+                    "geometry": coordinates, "stops": list(key[1:]), "expected_directions": set(),
+                    "counts": {p: [0.0, 0.0] for p in windows},
+                    "unknown": {p: [False, False] for p in windows},
+                    "estimated": {p: False for p in windows}}
             segment["expected_directions"].add(direction)
             segment['valid_until']=min(segment['valid_until'],trip['_calendar_until'])
-            counts, unknown, estimated = contribution(seconds(upstream.get("departure_time")))
-            for profile in windows:
-                segment["counts"][profile][direction] += counts[profile]
-                segment["unknown"][profile][direction] |= profile in unknown or trip['_calendar_expired'] or trip['_calendar_future']
-                segment["estimated"][profile] |= profile in estimated
+            # Many contiguous shape edges share one departure. Update
+            # each traversal, including unknown and expired observations.
+            if preceding is not upstream:
+                preceding = upstream
+                counts, unknown, estimated = contribution(seconds(upstream.get("departure_time")))
+                updates = [(p, counts[p], inactive or p in unknown, p in estimated)
+                           for p in windows if counts[p] or inactive or p in unknown or p in estimated]
+            for profile, count, missing, estimate in updates:
+                segment["counts"][profile][direction] += count
+                segment["unknown"][profile][direction] |= missing
+                segment["estimated"][profile] |= estimate
 
     segments.update({key: value for key, value in inactive_segments.items() if key not in segments})
     incomplete = set(invalid_active)
