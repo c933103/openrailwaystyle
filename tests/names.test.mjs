@@ -504,3 +504,23 @@ test('traditional Mongolian station fallback preserves local geometry if the scr
     } finally { adapter.dispose(); }
   }
 });
+
+test('inactive line names refer to the railway even when the same way names a road or trail',async()=>{
+  const {TRACKS,STATES} = await import('../scripts/lifecycle.mjs');
+  const {LANGUAGES} = await import('../styles/map-model.mjs');
+  const road = {name:'South Main Street','name:ja':'本通り','name:railway':'Hudson Valley Railway'};
+  for(const feature of TRACKS) for(const state of STATES) for(const [language] of LANGUAGES) {
+    const p = {...road,feature,state,atlas_han:'cjkv'};
+    assert.equal(chooseName(p,language),'Hudson Valley Railway');
+    assert.equal(chooseName({...p,'name:railway':'','name:railroad':'Rail line'},language),'Rail line');
+    assert.equal(chooseName({...p,name:'',ref:'Other'},language),'Hudson Valley Railway');
+  }
+  const p = {...road,feature:'rail',state:'abandoned'};
+  assert.equal(chooseName({...p,'name:railroad':' Hudson Valley Railway '},'ja'),'Hudson Valley Railway');
+  assert.equal(chooseName({...p,'name:railway':'天北線','name:railroad':'Conflicting',atlas_han:'cjkv','name:ja':''},'ja'),road.name);
+  assert.equal(chooseName({...p,'name:railway':road.name},'ja'),road['name:ja']);
+  assert.equal(chooseName({...p,'name:railway':'  '},'ja'),road['name:ja']);
+  assert.equal(chooseName({...p,feature:'station'},'ja'),road['name:ja']);
+  assert.equal(chooseName({...p,state:'present'},'ja'),road['name:ja']);
+  assert.equal(chooseName({...p,state:null},'ja'),road['name:ja']);
+});
