@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-terrain-worker-recovery';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-terrain-worker-recovery';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-terrain-worker-recovery';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-terrain-worker-recovery';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-terrain-worker-recovery';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-terrain-worker-recovery';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-terrain-worker-recovery';
-import {renderLegendUI} from './legend-ui.mjs?v=20261228-terrain-worker-recovery';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-terrain-worker-recovery';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-gauge-entries';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-gauge-entries';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-gauge-entries';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-gauge-entries';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-gauge-entries';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-gauge-entries';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-gauge-entries';
+import {renderLegendUI} from './legend-ui.mjs?v=20261228-gauge-entries';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-gauge-entries';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-terrain-worker-recovery';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-terrain-worker-recovery';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-terrain-worker-recovery';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-terrain-worker-recovery';
-import {createWorldFonts} from './world-font.mjs?v=20261228-terrain-worker-recovery';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-terrain-worker-recovery';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-gauge-entries';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-gauge-entries';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-gauge-entries';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-gauge-entries';
+import {createWorldFonts} from './world-font.mjs?v=20261228-gauge-entries';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-gauge-entries';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-terrain-worker-recovery';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-terrain-worker-recovery';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-gauge-entries';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-gauge-entries';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-terrain-worker-recovery';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-terrain-worker-recovery';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-terrain-worker-recovery';
-import {departureItem} from './departures-ui.mjs?v=20261228-terrain-worker-recovery';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-terrain-worker-recovery';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-terrain-worker-recovery';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-terrain-worker-recovery';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-terrain-worker-recovery';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-terrain-worker-recovery';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-terrain-worker-recovery';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-terrain-worker-recovery';
-import {installWatchGesture} from './watch-map.mjs?v=20261228-terrain-worker-recovery';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-terrain-worker-recovery';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-terrain-worker-recovery';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-terrain-worker-recovery';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-terrain-worker-recovery';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-terrain-worker-recovery';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261228-terrain-worker-recovery';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-terrain-worker-recovery';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-terrain-worker-recovery';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-terrain-worker-recovery';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-terrain-worker-recovery';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-terrain-worker-recovery';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-gauge-entries';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-gauge-entries';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-gauge-entries';
+import {departureItem} from './departures-ui.mjs?v=20261228-gauge-entries';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-gauge-entries';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-gauge-entries';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-gauge-entries';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-gauge-entries';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-gauge-entries';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-gauge-entries';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-gauge-entries';
+import {installWatchGesture} from './watch-map.mjs?v=20261228-gauge-entries';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-gauge-entries';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-gauge-entries';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-gauge-entries';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-gauge-entries';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-gauge-entries';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261228-gauge-entries';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-gauge-entries';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-gauge-entries';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-gauge-entries';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-gauge-entries';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-gauge-entries';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-terrain-worker-recovery';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-gauge-entries';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -638,9 +638,9 @@ function updateInView() {
   }
   const rows = settings.mode === 'control'
     ? [...counts.values()].sort((a,b) => b.n-a.n).slice(0,12).sort((a,b) => a.row[2]-b.row[2]).map(({row}) => [row[0],row[1],`control-${row[3]}`])
-    : legendRows([...counts.values()]);
+    : legendRows([...counts.values()],12,settings.mode);
   if (settings.mode === 'control' && counts.size > 12) rows.push(['transparent',`${counts.size-12} less common systems in view; zoom in for them`,'empty']);
-  if (rows.join() !== inView.join()) { inView = rows; renderLegend(); }
+  if (JSON.stringify(rows) !== JSON.stringify(inView)) { inView = rows; renderLegend(); }
 }
 // The same pictogram and tile as on the map: filled when operating, light
 // with a dashed edge when planned or former.
@@ -1070,6 +1070,18 @@ function inspectHits(hits, lngLat) {
   }
   showDetails(hits[0]);
 }
+let loadingEvidence;
+async function addLoadingEvidence(dl, feature) {
+  const way = osmObject(feature);
+  if (settings.mode !== 'loading' || way?.type !== 'way' ||
+      !['loadingLow','railway','branchLines'].includes(feature.source)) return;
+  let rows;
+  try { rows = await loadingEvidence?.(Number(way.id), feature.properties?.loading_gauge); }
+  catch { /* An unreadable supplement must not hide the ordinary profile. */ }
+  if (currentFeature !== feature || !dl.isConnected || settings.mode !== 'loading') return;
+  if (!rows) row(dl, 'Loading-gauge evidence', 'Supplementary way tags unavailable in this snapshot');
+  else for (const [label, value] of rows) row(dl, label, value);
+}
 function showDetails(feature) {
   cancelSelectionRestore?.();
   cancelProfile();
@@ -1113,14 +1125,13 @@ function showDetails(feature) {
   }));
   const dl = document.createElement('dl');
   row(dl, 'Type', p.feature || (isBasemapStation ? p.subclass : p.railway) || (isStation ? 'station' : undefined));
-  row(dl, 'Status', p.state || (isBasemapStation ? 'Not verified by this source' : 'present'));
-  row(dl, 'Reference', p.label || p.ref || p.railway_ref || p['railway:ref']);
+  row(dl, 'Status', p.state || (isPlatform ? 'Not recorded in this layer' : isBasemapStation ? 'Not verified by this source' : 'present'));
+  row(dl, 'Reference', (isPlatform && p.ref) || p.label || p.ref || p.railway_ref || p['railway:ref']);
   if(isPlatform){
-    const edge=p.feature==='platform_edge',tileEdge=edge&&p.length_basis==='complete_edge_tile';
-    const length=formatPlatformLength(Number(p.platform_length),settings.units);
-    row(dl,edge?'Boarding edge length':p.length_estimated?'Estimated platform extent':'Mapped platform length',tileEdge&&length?`≈${length}`:length);
-    if(p.length_estimated)panel.append(textNode('p',tileEdge?'Approximate length of the complete mapped edge from the map tile.':'Approximate longitudinal extent of the complete mapped platform area; usable boarding length can differ.','small'));
-    row(dl,'Platform',p.ref);
+    const zoom=useFlat?flatSourceContext?.getZoom():map?.getZoom();
+    const measurement=platformLengthDetails(feature,{units:settings.units,labels:settings.labels,zoom});
+    row(dl,measurement.label,measurement.value);
+    panel.append(textNode('p',measurement.detail,'small'));
   }
   else if (isStation) {
     row(dl, 'Station type', p.station || (isBasemapStation ? p.subclass : undefined));
@@ -1129,6 +1140,9 @@ function showDetails(feature) {
     if(p.curated){row(dl,'Selection',p.basis);row(dl,'Mapped object',p.mapped_feature);}else if(!p.curated) row(dl, 'Mapped size', p.station_size);
     if (p.station_size&&!p.curated) panel.append(textNode('p', 'Size follows mapped route importance, not passenger numbers.', 'small'));
   } else {
+    const railwayNames = inactiveRailwayNames(p);
+    if (railwayNames.length === 1 && railwayNames[0] !== p.name) row(dl, 'General name on way', p.name);
+    if (railwayNames.length > 1) row(dl, 'Conflicting railway names', railwayNames.join(' · '));
     const speed = formatSpeed(p, settings.units);
     if (!p.state || p.state === 'present') {
       panel.append(textNode('p', speed.mapped, 'speed-value'));
@@ -1145,28 +1159,40 @@ function showDetails(feature) {
     // rack=* from the provider: the rack system (abt, strub, riggenbach…) or yes.
     row(dl, 'Rack', p.rack && String(p.rack).toLowerCase() !== 'no' ? p.rack : undefined);
     row(dl, 'Planned current', p.electrification_state === 'present' ? undefined : describeCurrent(p.future_voltage, p.future_frequency));
-    controlSystemRow(dl, 'Train protection', trainProtectionSystems(p));
+    const protection = trainProtectionEvidence(p);
+    controlSystemRow(dl, 'Train protection', protection.systems);
+    row(dl, 'Conflicting protection tags', protection.conflicts.map(trainProtectionShort).join(', '));
     row(dl, 'Recorded ETCS levels', p.etcs_levels);
     row(dl, 'Recorded CTCS levels', p.ctcs_levels);
     controlSystemRow(dl, 'Protection being built', trainProtectionSystems({train_protection: p.train_protection_construction}));
     const gauges = trackGauges(p);
-    row(dl, 'Gauge', gauges.length ? gauges.map(gauge).join(', ') : undefined);
+    const embeddedComma = gauges.some(value => String(value).includes(','));
+    row(dl, 'Gauge', gauges.length ? gauges.map(gauge).join(embeddedComma ? '; ' : ', ') : undefined);
+    if (embeddedComma) row(dl, 'Gauge notation', 'A comma within one mapped entry is shown as recorded. Its meaning is uncertain.');
     // Other views have no country annotation from the axle lookup. Their
     // explicit load tags remain usable; their national class codes do not.
     const axle = axleLoad({...p,axle_system:p.axle_system || (feature.source?.startsWith('axle') ? undefined : 'unknown')});
     row(dl,'Axle load',axle ? formatAxleLoad(axle,settings.units) : undefined);
     row(dl,'Mapped axle capacity',p.axle_load);
     row(dl,'Legal axle limit',p.maxaxleload);
+    const axleNotes=[];
+    for(const [title,raw,numeric] of [['Capacity',p.axle_load,axle?.physical],['Legal limit',p.maxaxleload,axle?.legal]]){
+      if(raw==null||raw==='')continue;
+      if(numeric==null)axleNotes.push(title+' could not be interpreted');
+      else if(String(raw).includes(','))axleNotes.push(title+' uses a decimal comma');
+    }
+    if(axleNotes.length)row(dl,'Axle-load interpretation',axleNotes.join('. '));
     row(dl,'Track class',p['railway:track_class'] || p.track_class);
     if(!axle && (p.track_class || p['railway:track_class'])) row(dl,'Class interpretation',p.axle_system==='fi' ? 'Finnish superstructure class; axle load not inferred' : 'Axle load not established from this class');
-    const loading = loadingGauge(p.loading_gauge);
+    const loading = loadingGauge(p.loading_gauge, p);
     row(dl, 'Loading gauge', loading ? [loading.name, loadingDimensions(loading, settings.units), loading.note].filter(Boolean).join(' · ') + (p.loading_gauge !== loading.code ? ` (tagged: ${p.loading_gauge})` : '') : undefined);
+    void addLoadingEvidence(dl, feature);
     row(dl, 'Tunnel', p.tunnel === true ? 'Yes' : undefined);
     row(dl, 'Bridge', p.bridge === true ? 'Yes' : undefined);
     if (!p.state || p.state === 'present') panel.append(textNode('p', 'Colour uses the preferred direction’s limit if available, otherwise the highest available limit. In the source label, forward / backward follows the OSM way. Bare numbers are km/h.', 'small'));
   }
   row(dl, 'Operator', Array.isArray(p.operator) ? p.operator.join(', ') : p.primary_operator || p.operator);
-  row(dl, 'Owner', p.owner);
+  row(dl, 'Owner', settings.mode === 'owner' && !isStation && !String(p.owner ?? '').trim() ? 'Not recorded in this layer' : p.owner);
   panel.append(dl);
   if (!isStation && map?.getZoom() < 7) panel.append(textNode('p', 'This is a generalized overview. Zoom in for individual tracks and full details.', 'small'));
   osmLink(panel, feature);
@@ -1426,7 +1452,7 @@ function updateNearbyTransport() {
     item.append(button,textNode('span',`${category.label} · ${settings.units === 'imperial' ? Math.round(distance*3.28084/50)*50+' ft' : Math.round(distance/10)*10+' m'}`,'small'));
     list.append(item);
   }
-  target.append(list,textNode('p','Within 500 m in a straight line. Walking access and interchange connections are not verified.','small'));
+  target.append(list,textNode('p','Within 500 m in a straight line. Up to eight from the loaded map, terminals first. Walking access and interchange connections are not verified.','small'));
 }
 let nearbyTimer;
 function scheduleNearbyTransport() {
@@ -1535,6 +1561,8 @@ function localizeStyle(style) {
   style.sources.aerialways.tiles = [`aerialwaytiles://{z}/{x}/{y}?lang=${settings.language}`];
   style.sources.inactiveRegional.tiles = [`railtiles://{z}/{x}/{y}?lang=${settings.language}`];
   style.sources.heritageAreas.tiles = [`heritagetiles://{z}/{x}/{y}?lang=${settings.language}`];
+  // The previous style can still be served during a cache transition.
+  if(style.sources.heritageDetail)style.sources.heritageDetail.tiles = [...style.sources.heritageAreas.tiles];
   style.sources.railway.url = `atlasrail://${unwrap(style.sources.railway.url)}`;
   style.sources.loadingLow.url = `atlaslg://${unwrap(style.sources.loadingLow.url)}`;
   style.sources.ownerLow.url = `atlasowner://${unwrap(style.sources.ownerLow.url)}`;
@@ -2085,6 +2113,7 @@ async function initialize() {
   let isFlatMoving=()=>false;
   const labelProtocols = installLabelProtocols(tileProtocols,protocol,fetch,{dataRoot:new URL('./data/', import.meta.url), basemapArchive, rareGlyphs:rareHanFonts.ensure, glyphFallback: worldGlyphFallback,
     onRequestChange:requestRefresh.notify, isMoving:() => useFlat?isFlatMoving():Boolean(map?.isMoving() || map?.isZooming())});
+  loadingEvidence = labelProtocols.loadingEvidence;
   const reference=createReferenceReader({root:new URL('./data/mainline-reference/',import.meta.url)});
   tileProtocols.addProtocol('mainlinetiles',async(params,controller)=>({
     data:await reference.tile(params.url.slice('mainlinetiles://'.length),controller.signal),
@@ -2572,8 +2601,8 @@ async function initialize() {
       onPlatform:id=>{
         if(['platforms','platformNumbers'].includes(currentFeature?.source)&&String(currentFeature.properties.id)===id)showDetails(currentFeature);
       },
-      onLength:(id,length)=>{
-        if(length>0&&['platformEdges','platformLengths'].includes(currentFeature?.source)&&
+      onLength:id=>{
+        if(['platformEdges','platformLengths'].includes(currentFeature?.source)&&
           String(osmObject(currentFeature)?.id)===id)showDetails(currentFeature);
       },
     });
@@ -3009,7 +3038,7 @@ async function initialize() {
   // Cached tiles can re-enter the inventory after moveend without a source
   // event. Recheck retry demand once that render has settled, as well as status.
   map.on('idle', wakeRailRecovery);
-  platformLengths=createPlatformLengths(map,{edgeGeometry:edgeGeometryFor(()=>map.getSource('platformEdges')?.tiles?.[0]),geometry:createPlatformTileGeometry({tileURL:()=>{const url=map.getSource('platforms')?.tiles?.[0];return url&&unwrap(url);},decode:async data=>(await labels).platformTilePieces(data,'standard_railway_platforms')}),active:()=>ready&&settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',onLength:(id,length)=>{if(length>0&&['platformEdges','platformLengths'].includes(currentFeature?.source)&&String(osmObject(currentFeature)?.id)===id)showDetails(currentFeature);},onPlatform:(id)=>{if(['platforms','platformNumbers'].includes(currentFeature?.source)&&String(currentFeature.properties.id)===id)showDetails(currentFeature);}});
+  platformLengths=createPlatformLengths(map,{edgeGeometry:edgeGeometryFor(()=>map.getSource('platformEdges')?.tiles?.[0]),geometry:createPlatformTileGeometry({tileURL:()=>{const url=map.getSource('platforms')?.tiles?.[0];return url&&unwrap(url);},decode:async data=>(await labels).platformTilePieces(data,'standard_railway_platforms')}),active:()=>ready&&settings.mode==='infrastructure'&&settings.labels&&settings.background!=='satellite',onLength:id=>{if(['platformEdges','platformLengths'].includes(currentFeature?.source)&&String(osmObject(currentFeature)?.id)===id)showDetails(currentFeature);},onPlatform:(id)=>{if(['platforms','platformNumbers'].includes(currentFeature?.source)&&String(currentFeature.properties.id)===id)showDetails(currentFeature);}});
   map.on('moveend',()=>platformLengths.update());
   map.on('remove',()=>platformLengths.destroy());
   let platformFramePending=false;
@@ -3050,9 +3079,19 @@ async function initialize() {
     const drawn = lines.length && map.queryRenderedFeatures([[p.x - 5, p.y - 5], [p.x + 5, p.y + 5]], {layers: lines}).find(f => f.geometry.type === 'LineString');
     const line = drawn && drawing.features.find(f => f.id === drawn.properties.drawing);
     if (line) { showProfile(line); return; }
+    const priority=(a,b)=>featurePickRank(a)-featurePickRank(b)||stationRank(a.properties)-stationRank(b.properties);
     const features = map.queryRenderedFeatures([[p.x - 7, p.y - 7], [p.x + 7, p.y + 7]], {layers: clickable})
-      .sort((a,b) => featurePickRank(a)-featurePickRank(b) || stationRank(a.properties)-stationRank(b.properties));
+      .sort(priority);
     if (!features[0]) return;
+    const projectNear=([lng,lat])=>{
+      if(!Number.isFinite(lng)||!Number.isFinite(lat)||Math.abs(lat)>90)return {x:Infinity,y:Infinity};
+      const near=lng+360*Math.round((event.lngLat.lng-lng)/360);
+      return map.project([near,lat]);
+    };
+    const distance=f=>{
+      const point=projectNear(f.geometry.coordinates??[]);
+      return (p.x-point.x)**2+(p.y-point.y)**2;
+    };
     // A station's label can extend across a neighboring station's marker.
     // At a real marker hit, prefer that station to a different label box;
     // label-only clicks retain the existing ranking. Choose the closest
@@ -3060,13 +3099,32 @@ async function initialize() {
     if(featurePickRank(features[0])===0){
       const markers=clickable.filter(id=>id.startsWith('station-')&&map.getLayer(id)?.type==='circle');
       const exact=markers.length?map.queryRenderedFeatures([p.x,p.y],{layers:markers}).filter(f=>featurePickRank(f)===0&&f.geometry?.type==='Point'):[];
-      const distance=f=>{
-        const [lng,lat]=f.geometry.coordinates, near=lng+360*Math.round((event.lngLat.lng-lng)/360);
-        const point=map.project([near,lat]);
-        return (p.x-point.x)**2+(p.y-point.y)**2;
-      };
       exact.sort((a,b)=>distance(a)-distance(b)||stationRank(a.properties)-stationRank(b.properties));
       if(exact.length)features.unshift(exact[0]);
+    } else if(features[0].geometry?.type==='Point'){
+      // A neighbouring symbol can precede the point under the cursor in
+      // tile order. Prefer actual hits (including offset text) to padding,
+      // then the closest anchor in the clicked world copy. Keep ties stable.
+      const peer=f=>priority(f,features[0])===0&&f.geometry?.type==='Point';
+      const points=features.filter(peer);
+      if(points.length>1){
+        const layers=[...new Set(points.map(f=>f.layer.id))];
+        const exact=map.queryRenderedFeatures([p.x,p.y],{layers}).filter(peer);
+        const [nearest]=(exact.length?exact:points).sort((a,b)=>distance(a)-distance(b));
+        if(nearest!==features[0])features.unshift(nearest);
+      }
+    } else if(features[0].layer.id!=='service-routes'&&map.getLayer(features[0].layer.id)?.type==='line'){
+      // Compare tracks within the winning layer. Its casing may overlap a
+      // nearby track. Offset strokes do not follow their source centreline.
+      const id=features[0].layer.id;
+      const peer=f=>f.layer.id===id&&priority(f,features[0])===0&&
+        (f.geometry?.type==='LineString'||f.geometry?.type==='MultiLineString');
+      const lines=features.filter(peer);
+      if(lines.length>1&&!map.getPaintProperty?.(id,'line-offset')&&!map.getPaintProperty?.(id,'line-translate')){
+        const exact=map.queryRenderedFeatures([p.x,p.y],{layers:[id]}).filter(peer);
+        const nearest=nearestLineFeature(exact.length?exact:lines,p,projectNear);
+        if(nearest!==features[0])features.unshift(nearest);
+      }
     }
     // Services sharing a track are drawn side by side a few pixels apart:
     // the one whose drawn line is nearest the click.
@@ -3596,7 +3654,7 @@ $('search-form').addEventListener('submit', async e => {
     const count = rail.length + other.length;
     const unavailable = [facilities.status === 'rejected' && 'station search', places.status === 'rejected' && 'place search'].filter(Boolean);
     const invalid = [facilities.value?.invalid && 'station search', places.value?.invalid && 'place search'].filter(Boolean);
-    const incomplete = [unavailable.length && `${unavailable.join(' and ')} unavailable`, ...invalid.map(source => `${source} returned invalid results`), index?.status==='limited' && 'some accent variants are missing for this common spelling. Try a longer name or include accents', index?.status==='broad' && (index.features.length ? 'Atlas shows exact-name matches only for this crowded prefix' : 'too many Atlas stations for this prefix; try the full station name or a different part of it'), index?.status==='unavailable' && 'Atlas station index unavailable'].filter(Boolean);
+    const incomplete = [unavailable.length && `${unavailable.join(' and ')} unavailable`, ...invalid.map(source => `${source} returned invalid results`), index?.status==='limited' && 'some alternative names or accent variants may be missing for this common spelling. Try the full name with accents', index?.status==='broad' && (index.features.length ? 'Atlas shows exact-name matches only for this crowded prefix' : 'too many Atlas stations for this prefix; try the full station name or a different part of it'), index?.status==='unavailable' && 'Atlas station index unavailable'].filter(Boolean);
     // An empty healthy sibling does not establish a completed no-match search.
     // Keep usable rows, but make their incomplete source coverage explicit too.
     $('search-status').textContent = (count ? `${rail.length} railway ${rail.length === 1 ? 'result' : 'results'}, ${other.length} ${other.length === 1 ? 'place' : 'places'}`

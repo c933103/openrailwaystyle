@@ -9,7 +9,9 @@ import csv
 from collections import defaultdict
 import datetime as dt
 import hashlib
+from functools import lru_cache
 import io
+from itertools import chain, groupby, islice
 import json
 from pathlib import Path
 import re
@@ -220,6 +222,111 @@ def local_boundary(date, value, timezone):
     if len(candidates) != 1:
         raise ValueError("Reference window has an ambiguous or nonexistent DST boundary")
     return candidates.pop()
+
+
+# This changes only the representation of an internal audit, never which
+# workings are counted. Keep small feeds and standalone compilations readable.
+PLAIN_AUDIT_ROWS = 32768
+
+
+def collect_stop_pairs(segments, compact):
+    """Losslessly index repeated stop pairs in the internal worldwide shards."""
+    rows = iter(segments)
+    plain = list(islice(rows, PLAIN_AUDIT_ROWS + 1)) if compact else list(rows)
+    if len(plain) <= PLAIN_AUDIT_ROWS or not compact:
+        return {'unmapped_segments': plain}
+    tables, pairs, groups = [], [], []
+    profile_ids, pair_ids = {}, {}
+    current = None
+    for row in chain(plain, rows):
+        # Tables are finalized before admission. Retaining each referenced
+        # table keeps its object identity live even after a cache eviction.
+        table = row['profiles']
+        table_id = profile_ids.get(id(table))
+        if table_id is None:
+            table_id = profile_ids[id(table)] = len(tables)
+            tables.append(table)
+        lo, hi = row['stops']
+        directions = tuple(row['expected_directions'])
+        key = lo, hi, directions, table_id
+        pair_id = pair_ids.get(key)
+        if pair_id is None:
+            pair_id = pair_ids[key] = len(pairs)
+            pairs.append([lo, hi, list(directions), table_id])
+        group = row['route_id'], row['agency_id'], row['valid_until']
+        if group != current:
+            current = group
+            groups.append([*group, []])
+        groups[-1][3].append(pair_id)
+    return {'unmapped_format': 'stop-pairs-v1', 'unmapped_groups': groups,
+            'unmapped_pairs': pairs, 'unmapped_profiles': tables}
+
+
+def unmapped_count(feed):
+    if 'unmapped_format' not in feed:
+        return len(feed.get('unmapped_segments', []))
+    if feed['unmapped_format'] != 'stop-pairs-v1' or 'unmapped_segments' in feed:
+        raise ValueError('Invalid unmapped audit format')
+    return sum(len(group[3]) for group in feed['unmapped_groups'])
+
+
+class AuditCounts:
+    """Bounded cache summary. Index arrays and their targets may arrive in any order."""
+    def __init__(self):
+        self.format = None
+        self.rows = 0
+        self.max_pair = self.max_profile = -1
+
+    @staticmethod
+    def index(value):
+        if type(value) is not int or value < 0:
+            raise ValueError('Invalid unmapped audit index')
+        return value
+
+    def observe(self, key, value):
+        if key == 'unmapped_format':
+            if value != 'stop-pairs-v1':
+                raise ValueError('Invalid unmapped audit format')
+            self.format = value
+        if key == 'unmapped_groups':
+            if not isinstance(value, list) or len(value) != 4 or not isinstance(value[3], list):
+                raise ValueError('Invalid unmapped group')
+            for index in value[3]:
+                self.max_pair = max(self.max_pair, self.index(index))
+            self.rows += len(value[3])
+        if key == 'unmapped_pairs':
+            if not isinstance(value, list) or len(value) != 4:
+                raise ValueError('Invalid unmapped pair')
+            self.max_profile = max(self.max_profile, self.index(value[3]))
+
+    def count(self, lengths):
+        required = {'unmapped_groups', 'unmapped_pairs', 'unmapped_profiles'}
+        if 'unmapped_format' in lengths:
+            raise ValueError('Invalid unmapped audit format')
+        if self.format is None and required.isdisjoint(lengths):
+            return lengths.get('unmapped_segments', 0)
+        if self.format is None or not required <= lengths.keys() or 'unmapped_segments' in lengths:
+            raise ValueError('Invalid unmapped audit format')
+        if self.max_pair >= lengths['unmapped_pairs'] or self.max_profile >= lengths['unmapped_profiles']:
+            raise ValueError('Invalid unmapped audit index')
+        return self.rows
+
+
+def unmapped_rows(feed):
+    """Recover the ordinary ordered audit without turning it into map geometry."""
+    if 'unmapped_format' not in feed:
+        yield from feed.get('unmapped_segments', ())
+        return
+    unmapped_count(feed)  # Reject ambiguous versions before decoding.
+    def read(values, index):
+        if type(index) is not int or not 0 <= index < len(values):
+            raise ValueError('Invalid unmapped audit index')
+        return values[index]
+    for route, agency, expiry, indices in feed['unmapped_groups']:
+        for index in indices:
+            lo, hi, directions, table = read(feed['unmapped_pairs'], index)
+            yield {'route_id':route, 'agency_id':agency, 'stops':[lo,hi], 'valid_until':expiry,
+                   'expected_directions':directions, 'profiles':read(feed['unmapped_profiles'], table)}
 
 
 def compile_feed(path, config, date, geometry=False, matching_evidence=False):
@@ -461,8 +568,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         spec.loader.exec_module(module)
         paths = module.ShapePaths(read(z, "shapes.txt"), trips, times, stops,
                                   {**config, 'eligible_trip_ids': eligible, 'rail_route_types': {key: value['route_type'] for key, value in routes.items()}})
-    segments, inactive_segments = {}, {}
-    invalid_sequences, invalid_active = 0, set()
+    invalid_sequences, incomplete = 0, set()
 
     def station(stop_id):
         if stop_id not in stops:
@@ -473,87 +579,125 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
             raise ValueError("Stop references an absent parent station")
         return parent or stop_id
 
-    for trip_id, trip in sorted(trips.items()):
-        route_id = trip["route_id"]
-        route = routes[route_id]
-        agency_id = route.get("agency_id") or (next(iter(agencies)) if len(agencies) == 1 else None)
-        if agency_id not in agencies:
-            raise ValueError("Ambiguous route agency")
-        timezone = ZoneInfo(agencies[agency_id]["agency_timezone"])
-        windows = windows_for_agency(agency_id, timezone)
-        sequence = sorted(times.get(trip_id, []), key=lambda row: int(row["stop_sequence"]))
-        known_times=[seconds(row.get('departure_time')) for row in sequence if row.get('departure_time')]
-        if len(sequence) < 2 or len({r["stop_sequence"] for r in sequence}) != len(sequence) or any(b<a for a,b in zip(known_times,known_times[1:])):
-            invalid_sequences += 1
-            if any(trip['service_id'] in ids for ids in active.values()):
-                invalid_active.add(route_id)
-            continue
-        contribution = contributor(trip_id, trip, sequence, timezone, windows)
-
-        mapped = []
-        if paths:
-            mapped = paths.segments(trip, sequence)
-        else:
-            for upstream, downstream in zip(sequence, sequence[1:]):
-                a, b = station(upstream["stop_id"]), station(downstream["stop_id"])
-                if a != b:
-                    lo, hi = sorted((a, b))
-                    mapped.append(((route_id, lo, hi), 0 if a == lo else 1, upstream, None))
-        # Calendar variants may share track with a currently applicable trip.
-        # Keep inactive-only branches auditable without contaminating current
-        # counts, expiry or expected directions on shared segments.
-        inactive = trip['_calendar_expired'] or trip['_calendar_future']
-        target_segments = inactive_segments if inactive else segments
-        preceding = None
-        for key, direction, upstream, coordinates in mapped:
-            segment = target_segments.get(key)
-            if segment is None:
-                segment = target_segments[key] = {
-                    "route_id": route_id, "agency_id": agency_id, "valid_until": trip['_calendar_until'],
-                    "geometry": coordinates, "stops": list(key[1:]), "expected_directions": set(),
-                    "counts": {p: [0.0, 0.0] for p in windows},
-                    "unknown": {p: [False, False] for p in windows},
-                    "estimated": {p: False for p in windows}}
-            segment["expected_directions"].add(direction)
-            segment['valid_until']=min(segment['valid_until'],trip['_calendar_until'])
-            # Many contiguous shape edges share one departure. Update
-            # each traversal, including unknown and expired observations.
-            if preceding is not upstream:
-                preceding = upstream
-                counts, unknown, estimated = contribution(seconds(upstream.get("departure_time")))
-                updates = [(p, counts[p], inactive or p in unknown, p in estimated)
-                           for p in windows if counts[p] or inactive or p in unknown or p in estimated]
-            for profile, count, missing, estimate in updates:
-                segment["counts"][profile][direction] += count
-                segment["unknown"][profile][direction] |= missing
-                segment["estimated"][profile] |= estimate
-
-    segments.update({key: value for key, value in inactive_segments.items() if key not in segments})
-    incomplete = set(invalid_active)
-    ambiguous_active = 0
-    if paths:
-        for trip_id,trip in trips.items():
-            sequence = sorted(times[trip_id],key=lambda r:int(r['stop_sequence']))
-            key = paths.pattern_key(trip,sequence)
-            ambiguous = trip_id in eligible and key in paths.ambiguous_patterns
-            if any(trip['service_id'] in ids for ids in active.values()) and (paths.patterns.get(key) is None or ambiguous):
-                incomplete.add(trip['route_id'])
-                ambiguous_active += int(ambiguous)
-        if ambiguous_active:
-            paths.rejected['ambiguous_shared_geometry'] = ambiguous_active
-    output = []
-    for key, segment in sorted(segments.items()):
+    # A national feed can contain millions of sparse segments, but each
+    # key belongs to one canonical route. Finish that route's decisions
+    # before emitting any of its segments, including the effect of a late
+    # invalid or unresolved trip on earlier valid workings.
+    @lru_cache(maxsize=2048)
+    def profile_table(agency_id, directions, withheld, observations):
+        # Final profile values are read-only. Only identical observations,
+        # windows and required directions may reuse a completed table.
+        seen = dict(observations)
         profiles = {}
-        for profile, (start, end) in boundaries[segment["agency_id"]].items():
-            rates = [None if d not in segment["expected_directions"] or (segment["unknown"][profile][d] or segment["route_id"] in incomplete) else round(segment["counts"][profile][d] * 3600 / (end-start), 6) for d in (0, 1)]
-            required = [rates[d] for d in segment["expected_directions"]]
+        for profile, (start, end) in boundaries[agency_id].items():
+            values = seen.get(profile, (0.0, 0.0, False, False, False))
+            rates = [None if d not in directions or values[2+d] or withheld
+                     else round(values[d] * 3600 / (end-start), 6) for d in (0, 1)]
+            required = [rates[d] for d in directions]
             display = None if None in required else min(required)
             profiles[profile] = {"forward_tph": rates[0], "backward_tph": rates[1], "display_tph": display,
-                                 "quality": "unknown" if display is None else "headway_estimate" if segment["estimated"][profile] else "scheduled"}
-        output.append({"route_id": segment["route_id"], "agency_id": segment["agency_id"], "stops": segment["stops"],
-                       "valid_until": segment['valid_until'],
-                       "expected_directions": sorted(segment["expected_directions"]), "profiles": profiles,
-                       **({"geometry": segment["geometry"]} if geometry else {})})
+                                 "quality": "unknown" if display is None else "headway_estimate" if values[4] else "scheduled"}
+        return profiles
+
+    ambiguous_active = 0
+    ordered = sorted(trips.items(), key=lambda item: (item[1]['route_id'], item[0]))
+    stop_ids = set()
+
+    def segments_for(path_index, withheld, selected=None):
+        nonlocal invalid_sequences, ambiguous_active
+        for route_id, members in groupby(ordered, key=lambda item: item[1]['route_id']):
+            segments, inactive_segments = {}, {}
+            for trip_id, trip in members:
+                route = routes[route_id]
+                agency_id = route.get("agency_id") or (next(iter(agencies)) if len(agencies) == 1 else None)
+                if agency_id not in agencies:
+                    raise ValueError("Ambiguous route agency")
+                timezone = ZoneInfo(agencies[agency_id]["agency_timezone"])
+                windows = windows_for_agency(agency_id, timezone)
+                sequence = sorted(times.get(trip_id, []), key=lambda row: int(row["stop_sequence"]))
+                if path_index and any(trip['service_id'] in ids for ids in active.values()):
+                    key = path_index.pattern_key(trip, sequence)
+                    ambiguous = trip_id in eligible and key in path_index.ambiguous_patterns
+                    if path_index.patterns.get(key) is None or ambiguous:
+                        withheld.add(route_id)
+                        ambiguous_active += int(ambiguous)
+                known_times=[seconds(row.get('departure_time')) for row in sequence if row.get('departure_time')]
+                if len(sequence) < 2 or len({r["stop_sequence"] for r in sequence}) != len(sequence) or any(b<a for a,b in zip(known_times,known_times[1:])):
+                    if selected is None:
+                        invalid_sequences += 1
+                    if any(trip['service_id'] in ids for ids in active.values()):
+                        withheld.add(route_id)
+                    continue
+                contribution = contributor(trip_id, trip, sequence, timezone, windows)
+
+                mapped = []
+                if path_index:
+                    mapped = path_index.segments(trip, sequence)
+                else:
+                    for upstream, downstream in zip(sequence, sequence[1:]):
+                        a, b = station(upstream["stop_id"]), station(downstream["stop_id"])
+                        if a != b:
+                            stop_ids.update((a, b))
+                            lo, hi = sorted((a, b))
+                            mapped.append(((route_id, lo, hi), 0 if a == lo else 1, upstream, None))
+                if selected is not None and route_id not in selected:
+                    continue
+                # Calendar variants may share track with a currently applicable trip.
+                # Keep inactive-only branches auditable without contaminating current
+                # counts, expiry or expected directions on shared segments.
+                inactive = trip['_calendar_expired'] or trip['_calendar_future']
+                target_segments = inactive_segments if inactive else segments
+                preceding = None
+                for key, direction, upstream, coordinates in mapped:
+                    segment = target_segments.get(key)
+                    if segment is None:
+                        segment = target_segments[key] = {
+                            "route_id": route_id, "agency_id": agency_id, "valid_until": trip['_calendar_until'],
+                            "geometry": coordinates, "stops": list(key[1:]), "expected_directions": set(),
+                            "observations": {}}
+                    segment["expected_directions"].add(direction)
+                    segment['valid_until']=min(segment['valid_until'],trip['_calendar_until'])
+                    # Many contiguous shape edges share one departure. Update
+                    # each traversal, including unknown and expired observations.
+                    if preceding is not upstream:
+                        preceding = upstream
+                        counts, unknown, estimated = contribution(seconds(upstream.get("departure_time")))
+                        updates = [(p, counts[p], inactive or p in unknown, p in estimated)
+                                   for p in windows if counts[p] or inactive or p in unknown or p in estimated]
+                    for profile, count, missing, estimate in updates:
+                        observations = segment["observations"]
+                        if profile not in observations:
+                            observations[profile] = [0.0, 0.0, False, False, False]
+                        values = observations[profile]
+                        values[direction] += count
+                        values[2+direction] |= missing
+                        values[4] |= estimate
+
+            segments.update({key: value for key, value in inactive_segments.items() if key not in segments})
+            for key, segment in sorted(segments.items()):
+                directions = tuple(sorted(segment["expected_directions"]))
+                observations = tuple((name, tuple(values)) for name, values in segment["observations"].items())
+                profiles = profile_table(segment["agency_id"], directions, route_id in withheld, observations)
+                yield {"route_id": route_id, "agency_id": segment["agency_id"], "stops": segment["stops"],
+                               "valid_until": segment['valid_until'],
+                               "expected_directions": list(directions), "profiles": profiles,
+                               **({"geometry": segment["geometry"]} if path_index else {})}
+
+    def stop_catalogue():
+        return [{"id": key, "name": stops[key]["stop_name"], "lat": float(stops[key]["stop_lat"]),
+                 "lon": float(stops[key]["stop_lon"])} for key in sorted(stop_ids)]
+
+    compact = config.get('compact_unmapped', False)
+    primary = segments_for(paths, incomplete)
+    extra = {}
+    if not geometry and compact:
+        # The worldwide worker can retry a timed-out graph pass as stop pairs.
+        extra = collect_stop_pairs(primary, True)
+        output = extra.pop('unmapped_segments', [])
+    else:
+        output = list(primary)
+    if ambiguous_active:
+        paths.rejected['ambiguous_shared_geometry'] = ambiguous_active
     digest = hashlib.sha256()
     with Path(path).open("rb") as file:
         while chunk := file.read(1_048_576):
@@ -570,20 +714,20 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     source['valid_until']=max(route['valid_until'] for route in routes.values() if 'valid_until' in route)
     result = {"schema": 1, "source": source, "profiles": config["profiles"],
             "agencies": list(agencies.values()), "routes": [routes[key] for key in sorted(routes)],
-            "stops": [] if geometry else [{"id": key, "name": stops[key]["stop_name"], "lat": float(stops[key]["stop_lat"]), "lon": float(stops[key]["stop_lon"])} for key in sorted({s for row in output for s in row["stops"]})],
-            "segments": output}
+            "stops": [] if geometry else stop_catalogue(), "segments": output, **extra}
     if evidence_module:
         result['matching_evidence'] = evidence_module.build_evidence(source, matching_identity, trips, times, stops, frequencies, active, agencies, seconds, identity_audit_reason)
     if geometry and getattr(paths, 'rail_patterns', {}):
         source['geometry_license'] = 'ODbL-1.0'
         source['geometry_attribution'] = '© OpenStreetMap contributors; matched against an already published branch/metro railway snapshot'
     if geometry and config.get('include_unmapped') and incomplete:
-        # Do not hold two national stop-time/graph datasets during the audit
-        # pass. The mapped result and its provenance are already finalized.
-        del times, frequencies, trips, stops, paths
-        audit = compile_feed(path, {**config, 'include_unmapped': False}, date.isoformat(), geometry=False)
-        result['unmapped_segments'] = [s for s in audit['segments'] if s['route_id'] in incomplete]
-        result['unmapped_stops'] = audit['stops']
+        # The stop-pair audit has no shape withholding. A missing shape
+        # can still carry known timetable counts. Validate the same calls
+        # and retain the full stop catalogue, even for other routes.
+        del paths
+        result.update(collect_stop_pairs(segments_for(None, set(), incomplete), compact))
+        result['unmapped_stops'] = stop_catalogue()
+    profile_table.cache_clear()
     z.close()
     return result
 

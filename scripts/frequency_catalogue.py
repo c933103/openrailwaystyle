@@ -19,6 +19,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 TRANSITOUS_LICENSES = "https://github.com/public-transport/transitous/blob/main/website/data/license.json"
 TRANSITOUS_FEEDS = "https://github.com/public-transport/transitous/tree/main/feeds"
 MOBILITY_CSV = "https://files.mobilitydatabase.org/feeds_v2.csv"
+GTFS_JP_FEEDS = "https://api.gtfs-data.jp/v2/feeds"
+GTFS_JP_LIMIT = 4 * 1024 * 1024
 
 _reference_spec = importlib.util.spec_from_file_location('frequency_references', Path(__file__).with_name('frequency_references.py'))
 references = importlib.util.module_from_spec(_reference_spec)
@@ -187,6 +189,94 @@ def licence_evidence(value, origin, ref):
         return None
     return {"origin": origin, "reference": ref, "spdx": spdx or "",
             "terms_url": url or "", "restrictions": restrictions}
+
+
+def gtfs_jp_key(source):
+    """Match a publisher and feed, never a name, country, or Mobility ID."""
+    if not isinstance(source, str) or any(ord(c) <= 32 for c in source):
+        return None
+    try:
+        parts = urlsplit(source)
+    except ValueError:
+        return None
+    if parts.scheme != 'https' or parts.netloc.lower() != 'api.gtfs-data.jp':
+        return None
+    match = re.fullmatch(r'/v2/organizations/([A-Za-z0-9._-]{1,200})/feeds/([A-Za-z0-9._-]{1,200})/files/feed\.zip', parts.path)
+    if match and not any(s in ('.', '..') for s in match.groups()):
+        return match.groups()
+    return None
+
+
+def gtfs_jp_terms(path):
+    """Project only feed-bound licence fields from the public registry."""
+    try:
+        with path.open('rb') as f:
+            data = f.read(GTFS_JP_LIMIT + 1)
+        if len(data) > GTFS_JP_LIMIT:
+            return None, None
+        payload = json.loads(data)
+    except (OSError, ValueError, RecursionError):
+        return None, None
+    if (not isinstance(payload, dict) or payload.get('code') != 200
+            or not isinstance(payload.get('body'), list) or not payload['body']):
+        return None, None
+    # Each ID is case-sensitive and scoped to its organisation. A duplicate
+    # cannot silently replace the publisher's earlier declaration.
+    result = {}
+    for record in payload['body']:
+        if not isinstance(record, dict):
+            continue
+        key = (record.get('organization_id'), record.get('feed_id'))
+        if not all(isinstance(s, str) and re.fullmatch(r'[A-Za-z0-9._-]{1,200}', s)
+                   and s not in ('.', '..') for s in key):
+            continue
+        licence = record.get('feed_license')
+        spdx = {'CC BY 4.0':'CC-BY-4.0', 'CC BY 2.1 JP':'CC-BY-2.1-JP',
+                'CC0 1.0':'CC0-1.0'}.get(licence, '') if isinstance(licence, str) else ''
+        url = record.get('feed_license_url')
+        # This is a credit link only. No acquisition endpoints, contact
+        # information, queries or free-form text from this API are copied.
+        if (not isinstance(url, str) or len(url) > 2048
+                or not re.fullmatch(r'https://[A-Za-z0-9.-]+(?:/[^?#\\\s]*)?', url)):
+            url = ''
+        evidence = licence_evidence({'spdx_identifier':spdx, 'terms_url':url},
+                                    'gtfs-data.jp', GTFS_JP_FEEDS)
+        if key in result and result[key] != evidence:
+            result[key] = False
+        else:
+            result[key] = evidence
+    return (result, hashlib.sha256(data).hexdigest()) if result else (None, None)
+
+
+def add_gtfs_jp_terms(rows, path, counts):
+    entries, digest = gtfs_jp_terms(path)
+    counters = Counter(gtfs_jp_unavailable=int(entries is None),
+                       gtfs_jp_registry_feeds=len(entries or {}))
+    for row in rows:
+        key = gtfs_jp_key(row.get('source'))
+        if not key:
+            continue
+        if entries is None:
+            state = 'unverified'
+        elif key not in entries:
+            state = 'unmatched'
+        elif entries[key] is False:
+            state = 'ambiguous'
+        elif entries[key] is None:
+            state = 'terms_missing'
+        else:
+            state = 'matched'
+            if not row.get('rights_evidence'):
+                row['rights_evidence'] = usage_rights(row)['evidence']
+            rights = row['rights_evidence']
+            if entries[key] not in rights:
+                rights.append(entries[key])
+        counters['gtfs_jp_' + state] += 1
+        row['gtfs_jp_terms'] = state
+    counts.update(counters)
+    counts['with_terms_evidence'] = sum(bool(row.get('rights_evidence')) for row in rows)
+    counts['without_terms_evidence'] = len(rows) - counts['with_terms_evidence']
+    return digest
 
 
 def is_no(value):
@@ -365,7 +455,25 @@ def build_catalogue(licences, feed_sources, mobility_rows, transitous_ref=None, 
     return prepared, dict(counts)
 
 
+def read_source_list(data, ref, filename, digest):
+    """Identify a rejected revision without including registry text or local paths."""
+    safe_name = filename if re.fullmatch(r'[A-Za-z0-9_.-]{1,96}\.json', filename) else '[unnamed]'
+    source = f'Invalid Transitous source list {ref}/feeds/{safe_name} SHA-256 {digest}'
+    try:
+        obj = json.loads(data)
+    except json.JSONDecodeError as error:
+        raise ValueError(f'{source} invalid JSON at line {error.lineno} column {error.colno}') from None
+    except UnicodeDecodeError as error:
+        raise ValueError(f'{source} invalid encoding at byte offset {error.start}') from None
+    except (ValueError, RecursionError):
+        raise ValueError(f'{source} JSON decoder limit') from None
+    if not isinstance(obj, dict) or not isinstance(obj.get("sources"), list):
+        raise ValueError(f'{source} expected an array of sources')
+    return obj['sources']
+
+
 def read_transitous(directory, ref, input_hashes=None, definition_metadata=None):
+    catalogue_sources(ref)
     paths = []
     for scanned, path in enumerate(Path(directory).iterdir(), 1):
         if scanned > references.MAX_FILES:
@@ -383,16 +491,15 @@ def read_transitous(directory, ref, input_hashes=None, definition_metadata=None)
         total += len(data)
         if len(data) > references.MAX_FILE_BYTES or total > references.MAX_TOTAL_BYTES:
             raise ValueError('Transitous metadata byte limit')
+        digest = hashlib.sha256(data).hexdigest()
+        entries = read_source_list(data, ref, path.name, digest)
         if input_hashes is not None:
-            input_hashes[path.name] = hashlib.sha256(data).hexdigest()
-        obj = json.loads(data)
-        if not isinstance(obj, dict) or not isinstance(obj.get("sources"), list):
-            raise ValueError("Invalid Transitous source list: " + str(path))
+            input_hashes[path.name] = digest
         url = "https://github.com/public-transport/transitous/blob/" + ref + "/feeds/" + path.name
         if definition_metadata is not None:
-            definition_metadata[url] = {'file_sha256': hashlib.sha256(data).hexdigest(),
+            definition_metadata[url] = {'file_sha256': digest,
                 'blob_sha': hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()}
-        for entry in obj["sources"]:
+        for entry in entries:
             records += 1
             if records > references.MAX_RECORDS or len(json.dumps(entry, ensure_ascii=False).encode()) > references.MAX_RECORD_BYTES:
                 raise ValueError('Transitous metadata record limit')
@@ -405,6 +512,7 @@ def main():
     parser.add_argument("--feeds-directory", type=Path, required=True)
     parser.add_argument("--transitous-ref", required=True)
     parser.add_argument("--mobility-csv", type=Path, required=True)
+    parser.add_argument("--gtfs-jp-feeds", type=Path, help="Public /v2/feeds response for feed-specific terms")
     parser.add_argument("--transitland-feeds-directory", type=Path)
     parser.add_argument("--transitland-ref")
     parser.add_argument("--output", type=Path, required=True)
@@ -433,6 +541,10 @@ def main():
     feed_hashes, definition_metadata = {}, {}
     rows, counts = build_catalogue(json.loads(licence_data),
         read_transitous(args.feeds_directory, args.transitous_ref, feed_hashes, definition_metadata), mobility, args.transitous_ref, reference_index, definition_metadata, publication_context)
+    extra_hashes = {}
+    if args.gtfs_jp_feeds:
+        sources.append(GTFS_JP_FEEDS)
+        extra_hashes['gtfs_jp_feeds'] = add_gtfs_jp_terms(rows, args.gtfs_jp_feeds, counts)
     # Exact parsed feed files: SHA-256 of the sorted compact filename -> SHA-256
     # JSON map (UTF-8 with JSON's default ASCII escaping), not the mutable branch.
     feeds_digest = hashlib.sha256(json.dumps(feed_hashes, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
@@ -450,7 +562,7 @@ def main():
         "input_sha256": {"transitous_licences": hashlib.sha256(licence_data).hexdigest(),
                          "transitous_feeds": feeds_digest,
                          "mobility_csv": hashlib.sha256(mobility_data).hexdigest(),
-                         "transitland_feeds": reference_index["sha256"]},
+                         "transitland_feeds": reference_index["sha256"], **extra_hashes},
         "counts": counts,
         "note": "Metadata and overlaps only; legal eligibility and rail schedules are assessed downstream."}
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")

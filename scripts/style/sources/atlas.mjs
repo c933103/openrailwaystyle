@@ -1,6 +1,6 @@
 import {OVERVIEW_ZOOM, DETAIL_ZOOM} from '../../crossing-data.mjs';
 import {SIGNAL_OVERVIEW_ZOOM, SIGNAL_ZOOM} from '../../signals-data.mjs';
-import {HERITAGE_MIN_ZOOM, HERITAGE_MAX_ZOOM} from '../../heritage-data.mjs';
+import {HERITAGE_MIN_ZOOM, HERITAGE_MAX_ZOOM, HERITAGE_DETAIL_ZOOM} from '../../heritage-data.mjs';
 import {CONVEYING_ZOOM, AERIALWAY_ZOOM} from '../../conveying-data.mjs';
 
 const ATTRIBUTION = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>';
@@ -38,5 +38,6 @@ export function atlasSources(majorStationData) {
     aerialways: snapshot('aerialwaytiles', AERIALWAY_ZOOM, AERIALWAY_ZOOM),
     // Historic areas the basemap's park layer does not hold (heritage-data.mjs).
     heritageAreas: snapshot('heritagetiles', HERITAGE_MIN_ZOOM, HERITAGE_MAX_ZOOM),
+    heritageDetail: snapshot('heritagetiles', HERITAGE_DETAIL_ZOOM, HERITAGE_DETAIL_ZOOM),
   };
 }

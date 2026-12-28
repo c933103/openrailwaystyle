@@ -1,5 +1,6 @@
 """Source catalogue tests: no public feed download or API credentials needed."""
 import csv
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -14,6 +15,67 @@ spec.loader.exec_module(catalogue)
 
 
 class FrequencyCatalogue(unittest.TestCase):
+    def test_registry_errors_identify_the_pinned_input_without_dumping_content(self):
+        ref = 'a' * 40
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'gb-sct.json'
+            for data, reason in [
+                    (b'{"sources": [\n{"name":"private"}.\n{}]}', 'line 2 column 19'),
+                    (b'{"sources": ["private"]}\xff', 'byte offset 24'),
+                    (b'{"sources": "private"}', 'expected an array of sources'),
+                    (b'["private"]', 'expected an array of sources')]:
+                with self.subTest(reason=reason):
+                    path.write_bytes(data)
+                    with self.assertRaises(ValueError) as caught:
+                        list(catalogue.read_transitous(directory, ref))
+                    failure = str(caught.exception)
+                    self.assertIn(ref + '/feeds/gb-sct.json', failure)
+                    self.assertIn(hashlib.sha256(data).hexdigest(), failure)
+                    self.assertIn(reason, failure)
+                    self.assertNotIn('private', failure)
+                    self.assertNotIn(directory, failure)
+            path.rename(Path(directory) / 'x\n::warning::private.json')
+            with self.assertRaises(ValueError) as caught:
+                list(catalogue.read_transitous(directory, ref))
+            self.assertNotIn('private', str(caught.exception))
+            self.assertNotIn('\n', str(caught.exception))
+
+    def test_registry_decoder_limits_never_surface_raw_messages(self):
+        from unittest.mock import patch
+        data = b'{"sources":[]}'
+        for error in (ValueError, RecursionError):
+            with patch.object(catalogue.json, 'loads', side_effect=error('private')):
+                with self.assertRaisesRegex(ValueError, 'JSON decoder limit') as caught:
+                    catalogue.read_source_list(data, 'a'*40, 'be.json', hashlib.sha256(data).hexdigest())
+                self.assertNotIn('private', str(caught.exception))
+
+    def test_failed_region_stops_catalogue_publication_and_a_new_pin_recovers(self):
+        import sys
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            feeds = root / 'feeds'
+            feeds.mkdir()
+            (root/'license.json').write_text('[]')
+            (root/'mobility.csv').write_text('id,data_type\n')
+            valid = b'{"sources":[{"name":"line","type":"http","url":"https://example.test/feed.zip"}]}'
+            (feeds/'aa.json').write_bytes(valid)
+            (feeds/'zz.json').write_bytes(b'{"sources":[{}.{ }]}')
+            def build(ref):
+                with patch.object(sys,'argv',['frequency_catalogue.py',
+                        '--licences',str(root/'license.json'),'--feeds-directory',str(feeds),
+                        '--mobility-csv',str(root/'mobility.csv'),'--transitous-ref',ref,
+                        '--output',str(root/'combined.json'),'--report',str(root/'report.json')]):
+                    catalogue.main()
+            with self.assertRaisesRegex(ValueError, 'zz.json'):
+                build('b'*40)
+            for name in ('combined.json','report.json','publication-index.json'):
+                self.assertFalse((root/name).exists())
+            (feeds/'zz.json').write_bytes(valid.replace(b'line',b'rail').replace(b'feed.zip',b'other.zip'))
+            build('c'*40)
+            self.assertEqual(len(json.loads((root/'combined.json').read_bytes())), 2)
+            self.assertEqual(json.loads((root/'report.json').read_bytes())['transitous_ref'], 'c'*40)
+
     def test_staging_pauses_signed_schedule_sources_but_retains_ordinary_queries(self):
         signed='https://fixture.blob.core.windows.net/feed.zip?sv=fixture-version&se=fixture-expiry&sp=rl&sr=c&sig=fixture-signature'
         ordinary='https://operator.test/feed.zip?token=public-selector&rid=ordinary-feed'
@@ -201,6 +263,85 @@ class FrequencyCatalogue(unittest.TestCase):
             self.assertEqual(got[1]['delivery'],'direct')
 
 
+
+
+class GTFSJapanTerms(unittest.TestCase):
+    source = 'https://api.gtfs-data.jp/v2/organizations/Example/feeds/F-1/files/feed.zip'
+    record = {'organization_id':'Example', 'feed_id':'F-1', 'feed_license':'CC BY 4.0',
+              'feed_license_url':'https://creativecommons.org/licenses/by/4.0/deed.ja'}
+
+    def test_same_name_or_id_never_matches_another_producer(self):
+        key = catalogue.gtfs_jp_key
+        self.assertEqual(key(self.source+'?rid=123'), ('Example','F-1'))
+        self.assertEqual(key(self.source.replace('Example','example')), ('example','F-1'))
+        for url in (None, 43, self.source.replace('https:', 'http:'),
+                    self.source.replace('/Example/', '/../'), self.source.replace('F-1','F%2F1'),
+                    self.source.replace('api.', 'name@api.'), self.source.replace('.jp/', '.jp.example.org/'),
+                    self.source.replace('/files/feed.zip','/realtime'), self.source+'/other'):
+            self.assertIsNone(key(url))
+
+    def test_publisher_evidence_is_independent_of_body_order_and_preserves_contradictions(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'registry'
+            path.write_text(json.dumps({'code':200,'body':[
+                {**self.record,'feed_memo':'not-public','organization_email':'not-public',
+                 'feed_src_gtfs_current_url':'https://not-public.invalid/never'},
+                {**self.record,'organization_id':'Other','feed_license':'CC0 1.0',
+                 'feed_license_url':'https://creativecommons.org/publicdomain/zero/1.0/deed.ja'}]}))
+            rows=[{'source':self.source+'?rid=1', 'rights_evidence':[
+                catalogue.licence_evidence({'spdx_identifier':'CC0-1.0'}, 'fixture','https://example.org')]},
+                {'source':self.source.replace('Example','Other')},
+                {'source':self.source.replace('Example','Missing')},
+                {'source':'https://example.org/F-1','lineage':[{'source':self.source}]}]
+            counts={}
+            self.assertEqual(catalogue.add_gtfs_jp_terms(rows,path,counts),hashlib.sha256(path.read_bytes()).hexdigest())
+            self.assertEqual(counts['gtfs_jp_matched'],2)
+            self.assertEqual(counts['gtfs_jp_unmatched'],1)
+            self.assertEqual(counts['with_terms_evidence'],2)
+            self.assertNotIn('gtfs_jp_terms', rows[3])
+            self.assertNotIn('not-public',json.dumps(rows))
+            first=catalogue.usage_rights(rows[0])
+            self.assertTrue(first['conflicting_spdx'])
+            self.assertEqual(first['prohibitions'],[])
+            self.assertEqual(first['evidence'][1]['origin'],'gtfs-data.jp')
+            self.assertEqual(first['evidence'][1]['reference'],'https://api.gtfs-data.jp/v2/feeds')
+            self.assertEqual(first['terms_urls'],[self.record['feed_license_url']])
+            self.assertEqual(catalogue.usage_rights(rows[1])['spdx_identifiers'],['CC0-1.0'])
+            self.assertEqual(catalogue.usage_rights(rows[2])['state'],'not_provided')
+
+    def test_conflicts_and_missing_or_unsafe_terms_do_not_invent_a_version_or_an_exclusion(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'registry'
+            for records,state,spdx in [
+                ([self.record,{**self.record,'feed_license':'CC0 1.0'}], 'ambiguous', []),
+                ([{**self.record,'feed_license':'CC-BY','feed_license_url':'https://city.test/terms'}], 'matched', []),
+                ([{**self.record,'feed_license':'CC BY 2.1 JP','feed_license_url':None}], 'matched', ['CC-BY-2.1-JP']),
+                ([{**self.record,'feed_license':{},'feed_license_url':'https://name@example.test/'}], 'terms_missing', []),
+                ([{**self.record,'feed_license':None,'feed_license_url':'https://city.test/t?k=value'}], 'terms_missing', [])]:
+                for order in (records, list(reversed(records))):
+                    path.write_text(json.dumps({'code':200,'body':order}))
+                    row={'source':self.source}
+                    catalogue.add_gtfs_jp_terms([row],path,{})
+                    self.assertEqual(row['gtfs_jp_terms'],state)
+                    rights=catalogue.usage_rights(row)
+                    self.assertEqual(rights['spdx_identifiers'],spdx)
+                    self.assertEqual(rights['prohibitions'],[])
+                    self.assertNotIn('example.test', json.dumps(row))
+                    if state=='matched' and not spdx:self.assertEqual(rights['terms_urls'],['https://city.test/terms'])
+
+    def test_outage_and_invalid_or_oversize_metadata_keep_existing_rights_and_acquisition(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'missing'
+            for data in (None,b'{',b'[]',b'{"code":429}',b'{"code":200,"body":[]}',
+                         b'{"code":200,"body":[null,{}]}',b' '*(catalogue.GTFS_JP_LIMIT+1)):
+                if data is not None:path.write_bytes(data)
+                row={'source':self.source,'license_url':'https://publisher.test/terms'}
+                counts={}
+                self.assertIsNone(catalogue.add_gtfs_jp_terms([row],path,counts))
+                self.assertEqual(counts['gtfs_jp_unavailable'],1)
+                self.assertEqual(row['gtfs_jp_terms'],'unverified')
+                self.assertEqual(row['source'],self.source)
+                self.assertEqual(catalogue.usage_rights(row)['terms_urls'],[row['license_url']])
 
 
 class ReferenceResolution(unittest.TestCase):

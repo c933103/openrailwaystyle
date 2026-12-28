@@ -27,7 +27,8 @@ import {lifecycleDetail} from './lifecycle-tile.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {checkPolarFiles} from './polar-publication.mjs';
 import {AXLE_RAILWAYS} from './axle-load-lookup.mjs';
-import {encodeLoadingGauges} from '../styles/loading-gauge-list.mjs';
+import {LOADING_KEYS} from '../styles/loading-gauge-list.mjs';
+import {addLoadingTags, encodeEvidence} from './loading-gauge-evidence.mjs';
 
 // build-snapshot.mjs's `tracks`, the values a <state>:railway tag may take.
 export const LIFECYCLE_TRACKS = TRACKS;
@@ -35,19 +36,19 @@ export const isLifecycleWay = ({type, tags = {}}) => type === 'way'
   && (STATES.includes(tags.railway) || STATES.some(state => TRACKS.includes(tags[`${state}:railway`])) ||
     flaggedTrackState(tags) !== undefined);
 
-// build-loading-gauge-list.mjs's way[railway~"^(...)$"][loading_gauge]: the
-// same railway values as the axle-load lookup's.
+// Same union and railway values as the Overpass loading-gauge list.
 const GAUGE_RAILWAYS = new Set(AXLE_RAILWAYS);
-export const isGaugeWay = ({type, tags = {}}) => type === 'way' && GAUGE_RAILWAYS.has(tags.railway) && tags.loading_gauge !== undefined;
+export const isGaugeWay = ({type, tags = {}}) => type === 'way' && GAUGE_RAILWAYS.has(tags.railway) &&
+  (tags.loading_gauge !== undefined || LOADING_KEYS.some(key => tags[key] !== undefined));
 
 // Each way is converted as it is read (toGeoJSON, one way at a time, as
 // `out tags geom` gives it), so only the features are held, never every
 // way's tags and geometry as well: the world did not fit a 6 GB heap with
 // both. Features in way id order.
 // One read gives both: the loading-gauge rows are [way id, value trimmed],
-// as parseCsv makes them from the Overpass CSV.
+// plus a separate set of supplementary records keyed by the same way IDs.
 export async function lifecycleFeatures(pbf, {read = readElements} = {}) {
-  const features = [], gauges = [];
+  const features = [], gauges = [], qualifiers = [];
   let flaggedTracks = 0, ambiguousFlags = 0;
   const counts = await read(pbf, {keep: e => isLifecycleWay(e) || isGaugeWay(e), onElement: ({type, id, tags, geometry}) => {
     // A loading-gauge way with no lifecycle tag would give no feature; not
@@ -58,9 +59,9 @@ export async function lifecycleFeatures(pbf, {read = readElements} = {}) {
       if (state === null) ambiguousFlags++;
       features.push(...toGeoJSON({elements: [{type, id, tags, geometry}]}).features);
     }
-    if (isGaugeWay({type, tags})) gauges.push([id, tags.loading_gauge.trim()]);
+    if (isGaugeWay({type, tags})) addLoadingTags(gauges, qualifiers, id, tags);
   }});
-  return {features: features.sort((a, b) => a.id - b.id), gauges,
+  return {features: features.sort((a, b) => a.id - b.id), gauges, qualifiers,
     counts: {read: counts.read, kept: counts.kept, waysWithoutGeometry: counts.withoutGeometry,
       ...(flaggedTracks && {flaggedTracks, ambiguousFlags})}};
 }
@@ -80,7 +81,7 @@ export async function buildExtractLifecycle(pbf, report, out, {read = readElemen
   checkAssembly(report);
   const polarCount = polar ? await checkPolar(polar.dir, polar.commit) : 0;
   const complete = coversWorld(report);
-  const {features, gauges, counts} = await lifecycleFeatures(pbf, {read});
+  const {features, gauges, qualifiers, counts} = await lifecycleFeatures(pbf, {read});
   const data = {type: 'FeatureCollection', features};
   // The Overpass build's check: the Korean regression line present and
   // whole (south-korea has a file in every assembly that has run).
@@ -88,6 +89,7 @@ export async function buildExtractLifecycle(pbf, report, out, {read = readElemen
   const manifest = {coverage: 'world', built: now().toISOString(), source: 'OpenStreetMap via the Geofabrik extracts', licence: 'ODbL-1.0',
     parts: [{bbox: [-90, -180, 90, 180], timestamp: report.oldestTimestamp, features: data.features.length}],
     features: data.features.length, states: stateCounts(data.features), regression, loadingGauges: gauges.length,
+    loadingGaugeQualifications: qualifiers.length,
     complete, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp,
     extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, ...counts},
     ...(polar ? {polar: {from: 'rail-data', commit: polar.commit, files: polarCount, copied: now().toISOString()}} : {})};
@@ -95,7 +97,7 @@ export async function buildExtractLifecycle(pbf, report, out, {read = readElemen
   await mkdir(out, {recursive: true});
   const detail = lifecycleDetail(data);
   const tiles = await writeLifecycleSnapshot(join(out, 'snapshot'), data, manifest, detail);
-  await writeFile(join(out, 'snapshot', 'loading-gauge.json'), JSON.stringify(encodeLoadingGauges(gauges)));
+  await writeFile(join(out, 'snapshot', 'loading-gauge.json'), JSON.stringify(encodeEvidence(gauges, qualifiers)));
   if (polar) await cp(polar.dir, join(out, 'snapshot', 'polar'), {recursive: true});
   const marker = polar ? {complete} : {complete: false, missing: MISSING_PARTS};
   await writeFile(join(out, 'source.json'), `${JSON.stringify({schema: 1, dataset: 'lifecycle', source: 'extract', ...marker, osmTimestamp: report.oldestTimestamp})}\n`);

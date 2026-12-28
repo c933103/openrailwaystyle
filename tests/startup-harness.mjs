@@ -2,6 +2,7 @@ import * as mongolianLineFeatures from '../styles/mongolian-line-labels.mjs';
 import * as viewportModule from '../styles/viewport-settle.mjs';
 import * as modeTileModule from '../styles/mode-tile-cache.mjs';
 import * as inspectorUiModule from '../styles/feature-inspector.mjs';
+import {createAccessReader} from '../styles/station-access.mjs';
 import * as legendUiModule from '../styles/legend-ui.mjs';
 import * as statusUiModule from '../styles/status-ui.mjs';
 import * as globeModule from '../styles/globe-drag.mjs';
@@ -75,7 +76,7 @@ const legacyDistributions=await Promise.all(BROWSER_LIBRARIES.map(async library=
   patchedBody:library.sourceSha256?Buffer.from(await controlFunctions.backportMapLibre524(library.body,webcrypto.subtle)):null,
 }))));
 
-async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayContour = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, stationSearchFetcher, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rollbackEntry=false, noAbortTimeout=false, startupTimers, earlyStyle=false } = {}) {
+async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayContour = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, stationSearchFetcher, accessFetcher, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rollbackEntry=false, noAbortTimeout=false, startupTimers, earlyStyle=false } = {}) {
   const entry = rollbackEntry ? rollbackHtml : html;
   const dom = new JSDOM(entry, {url:`https://example.org/openrailwaystyle/${search}`, runScripts:'outside-only'});
   if (cookie) dom.window.document.cookie = `${cookie}; path=/`;
@@ -405,7 +406,12 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
   const performanceModule=new vm.SyntheticModule(Object.keys(performanceFeatures),function(){for(const [key,value] of Object.entries(performanceFeatures))this.setExport(key,value);},{context});
   const statusUiModuleExports = new vm.SyntheticModule(Object.keys(statusUiModule),function(){for(const [key,value] of Object.entries(statusUiModule))this.setExport(key,value);},{context});
   const legendUiModuleExports = new vm.SyntheticModule(Object.keys(legendUiModule),function(){for(const [key,value] of Object.entries(legendUiModule))this.setExport(key,value);},{context});
-  const inspectorUiModuleExports = new vm.SyntheticModule(Object.keys(inspectorUiModule),function(){for(const [key,value] of Object.entries(inspectorUiModule))this.setExport(key,value);},{context});
+  const inspectorUiModuleExports = new vm.SyntheticModule(Object.keys(inspectorUiModule),function(){
+    for(const [key,value] of Object.entries(inspectorUiModule))this.setExport(key,
+      key==='createFeatureInspector'?options=>value({...options,
+        readAccess:createAccessReader(accessFetcher??(async()=>new Response(null,{status:404})))
+      }):value);
+  },{context});
   const trackCoverage = new vm.SourceTextModule(await readFile(new URL('../styles/track-coverage-recovery.mjs', import.meta.url), 'utf8'), {context});
   const tileProtocols = new vm.SourceTextModule(await readFile(new URL('../styles/shared-tile-protocols.mjs', import.meta.url), 'utf8'), {context});
   const requests = new vm.SourceTextModule(await readFile(new URL('../styles/asset-request.mjs', import.meta.url), 'utf8'), {context});

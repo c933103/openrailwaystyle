@@ -38,7 +38,7 @@ export async function buildExtractStreetRunning(pbf, report, out, {read = readEl
   const manifest = await writeStreetSnapshot(out, {elements, features,
     head: {generated: now().toISOString(), osmBase: report.oldestTimestamp, update: 'full'},
     tail: {source: 'OpenStreetMap via the Geofabrik extracts', query: STREET_QUERY, license: 'ODbL-1.0',
-      description: 'Explicit OSM embedded / embedded_rails tags. Not inferred from tram type or proximity. Missing tags imply unknown coverage.',
+      description: 'Explicit shared roadway evidence from OSM embedded or embedded_rails tags. withheldInactive counts otherwise qualifying ways with contradictory railway states. Missing tags imply unknown coverage.',
       complete, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp,
       extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, ...counts}}});
   await writeFile(join(out, 'source.json'), `${JSON.stringify({schema: 1, dataset: 'street-running', source: 'extract', complete, osmTimestamp: report.oldestTimestamp})}\n`);

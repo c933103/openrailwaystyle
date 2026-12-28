@@ -6,6 +6,7 @@ import Pbf from 'pbf';
 import {heritageQuery, heritageFeatures, heritageGeometry, heritageKind, heritageTiles, heritageBundles, heritageFailure, HERITAGE_RETRY_DELAYS, NAME_KEYS, HERITAGE_LAYER, HERITAGE_BUNDLE_ZOOM} from '../scripts/heritage-data.mjs';
 import {gunzipSync} from 'node:zlib';
 import {decodeBundle, bundleKey} from '../styles/tile-bundles.mjs';
+import {writeHeritageSnapshot} from '../scripts/heritage-files.mjs';
 
 const way = (id, coordinates, tags) => ({type:'way', id, tags, geometry:coordinates.map(([lon, lat]) => ({lon, lat}))});
 const square = (west, south, size) => [[west, south], [west + size, south], [west + size, south + size], [west, south + size], [west, south]];
@@ -145,11 +146,48 @@ test('the fine grid rejects collapsed or pinched rings and preserves eligible is
     geometry:{type:'MultiPolygon',coordinates:[[positions(square(.1,.1,.3),240)],[positions(pinched,270)]]}};
   const precision = {};
   const layer = decode(heritageTiles([...heritageFeatures({elements:[unavailable,tiny(5,pinched)]}),islands],precision));
-  assert.deepEqual(precision,{zoom:12,extent:8192,recoveredAreas:1,unresolvedAreas:2});
+  assert.deepEqual(precision,{zoom:12,extent:8192,recoveredAreas:1,unresolvedAreas:2,
+    detail:{zoom:18,extent:8192,recoveredAreas:1,unresolvedAreas:1}});
   assert.equal(layer.length,1);
   assert.equal(layer.feature(0).properties.id,'r7');
   assert.equal(xy(layer,0).length,1);
   assert.equal(xy(layer,0)[0].length,5);
+});
+
+test('close tiles retain the original small polygon, holes and names without duplicating overzoomed areas', async () => {
+  const footprint = {type:'Feature',properties:{id:'r3',kind:'archaeological_site',name:'Site','name:de':'Stätte'},
+    geometry:{type:'Polygon',coordinates:[positions(square(.02,.02,.19)),positions(square(.07,.07,.06))]}};
+  const unresolved = tiny(6,square(.02,.02,.00001),230);
+  const previous = heritageFeatures({elements:[tiny(7,square(.1,.1,.3),240),tiny(8,square(.1,.1,10),300)]});
+  const features = [...previous,footprint,...heritageFeatures({elements:[unresolved]})];
+  const files = new Map();
+  const manifest = await writeHeritageSnapshot('out',features,{head:{complete:true},tail:{}},
+    {mkdir:async()=>{},rm:async()=>{},writeFile:async(path,data)=>files.set(path,data)});
+  const index = JSON.parse(files.get('out/index.json'));
+  const [key] = index.detailTiles;
+  assert.deepEqual(index.detailTiles,['18/131075/131075']);
+  assert.equal(manifest.maxzoom,18);
+  assert.equal(index.maxzoom,18);
+  assert.deepEqual(manifest.precision.detail,{zoom:18,extent:8192,recoveredAreas:1,unresolvedAreas:1});
+  const tiles = new Map(decodeBundle(gunzipSync(files.get('out/8/128/128.bundle.gz'))));
+  for (const [k,data] of heritageTiles(previous)) assert.deepEqual(Buffer.from(tiles.get(k)),data,k);
+  const layer = decode(tiles,key);
+  assert.equal(layer.length,1);
+  assert.equal(layer.extent,8192);
+  assert.deepEqual(layer.feature(0).properties,footprint.properties);
+  assert.equal(layer.feature(0).toGeoJSON(131075,131075,18).geometry.coordinates.length,2);
+  assert.deepEqual(xy(layer,0).map(r=>r.length),[5,5]);
+});
+
+test('the detailed source and its layers preserve ordinary placement, settings, filters and paint', async () => {
+  const style = JSON.parse(await readFile(new URL('../styles/world.style.json', import.meta.url), 'utf8'));
+  assert.deepEqual(style.sources.heritageDetail,{...style.sources.heritageAreas,minzoom:18,maxzoom:18});
+  const ordinary = style.layers.filter(layer => layer.source === 'heritageAreas');
+  const detail = style.layers.filter(layer => layer.source === 'heritageDetail');
+  assert.deepEqual(detail,ordinary.map(layer=>({...layer,source:'heritageDetail',minzoom:18,
+    id:layer.id.replace('heritage-','heritage-detail-')})));
+  assert.deepEqual(detail.map(layer=>style.layers[style.layers.indexOf(layer)-1].id),[
+    'context-constraints-religious-area','context-constraints-religious-edge','context-constraints-indigenous-area-label']);
 });
 
 test('the map reads the snapshot through its own tile protocol, localized and drawn with the basemap', async () => {

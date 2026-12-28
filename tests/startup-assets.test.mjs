@@ -57,6 +57,23 @@ const fixture = (requests,{styleBody,imageryBody,styleStatus=200}={}) => async i
   throw new Error(`Unexpected startup fixture request: ${url}`);
 };
 
+for(const current of [false,true])
+test(`heritage styles ${current?'with':'without'} close areas load during a shell transition`,async()=>{
+  const styleBody=structuredClone(style);
+  if(!current){
+    delete styleBody.sources.heritageDetail;
+    styleBody.layers=styleBody.layers.filter(layer=>layer.source!=='heritageDetail');
+  }
+  const app=await start({search:'?language=en',fetcher:fixture([],{styleBody})});
+  try {
+    assert.deepEqual(app.errors,[]);
+    const {sources}=app.maps[0].getStyle();
+    assert.equal(sources.heritageAreas.tiles[0],'heritagetiles://{z}/{x}/{y}?lang=en');
+    if(current)assert.equal(sources.heritageDetail.tiles[0],sources.heritageAreas.tiles[0]);
+    else assert.equal(sources.heritageDetail,undefined);
+  } finally {await close(app);}
+});
+
 test('terrain worker startup can time out without holding or failing the railway map', async () => {
   const state = await start({delayLabels:true});
   const {window, maps} = state;

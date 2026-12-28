@@ -1336,11 +1336,20 @@ class GlobalFrequency(unittest.TestCase):
             paused=pipeline.compile_entry(entry,cache,output,'2026-10-05',None,1_000_000,pipeline.PROFILES)
             self.assertTrue(paused['source']['offline_cached'])
             count=len(held['requests'])
+            with gzip.open(output/paused['output'], 'rt') as source:
+                baseline = json.load(source)
             with patch.object(pipeline,'file_hash',return_value='new-compiler-signature'), \
                  patch.object(pipeline.compiler,'compile_feed',wraps=pipeline.compiler.compile_feed) as compile_feed:
                 again=pipeline.compile_entry(entry,cache,output,'2026-10-05',None,1_000_000,pipeline.PROFILES)
-            self.assertEqual([call.kwargs.get('geometry') for call in compile_feed.call_args_list],[True,False],
-                             'the fixture recompiles geometry, then its existing unmatched-pair audit')
+            self.assertEqual([call.kwargs.get('geometry') for call in compile_feed.call_args_list],[True],
+                             'the geometry pass now computes both outputs from the same validated calls')
+            with gzip.open(output/again['output'], 'rt') as source:
+                rebuilt = json.load(source)
+            self.assertNotEqual(rebuilt['source']['input_signature'], baseline['source']['input_signature'])
+            self.assertGreater(again['unmapped_segments'], 0)
+            self.assertEqual(again['unmapped_segments'], first['unmapped_segments'])
+            self.assertEqual(list(pipeline.compiler.unmapped_rows(rebuilt)), list(pipeline.compiler.unmapped_rows(baseline)))
+            self.assertEqual(rebuilt['unmapped_stops'], baseline['unmapped_stops'])
             self.assertEqual(len(held['requests']),count)
             self.assertEqual(again['status'],'compiled')
             self.assertEqual(again['source']['checked'],first['source']['checked'])
@@ -2000,6 +2009,21 @@ class GlobalFrequency(unittest.TestCase):
         entry['catalogue']['country_code'] = 'RU'
         self.assertEqual(pipeline.source_candidates(entry), [])
 
+    def test_adelaide_credit_and_terms_are_scoped_to_the_reviewed_publisher(self):
+        rules = json.loads((Path(__file__).parents[1] / 'styles/data-src/frequency-source-rules.json').read_text())
+        row = {'filename': 'au-sa_Adelaide-Metro.gtfs.zip', 'country_code': 'AU',
+               'source': 'https://gtfs.adelaidemetro.com.au/v1/static/latest/google_transit.zip'}
+        entry = pipeline.discover([row], rules)[0]
+        self.assertEqual(entry['status'], 'pending')
+        self.assertIn('CC-BY-4.0', entry['terms']['spdx_identifiers'])
+        self.assertIn('https://www.adelaidemetro.com.au/developer-info', entry['terms']['terms_urls'])
+        self.assertIn('Adelaide Metro – Department for Infrastructure and Transport, South Australia',
+                      entry['catalogue']['attribution_text'])
+        for variant in [{**row, 'source': row['source'] + '.new'}, {**row, 'filename': 'other.gtfs.zip'}]:
+            alternate = pipeline.discover([variant], rules)[0]
+            self.assertNotIn('CC-BY-4.0', alternate['terms']['spdx_identifiers'])
+            self.assertNotIn('attribution_text', alternate['catalogue'])
+
     def test_new_source_rule_prevents_conditional_or_offline_cache_reuse(self):
         from urllib.error import HTTPError
         url, held = self.server(self.archive())
@@ -2582,6 +2606,125 @@ class GlobalFrequency(unittest.TestCase):
         self.assertEqual(feed['unmapped_segments'][0]['profiles']['am']['display_tph'],.5)
         self.assertIn('time budget',feed['source']['geometry_audit']['reason'])
         self.assertEqual(len(feed['unmapped_stops']),2)
+
+    def test_indexed_audit_counts_survive_timeout_and_compiled_cache_reuse(self):
+        import gzip
+        cache, output = self.root/'cache', self.root/'out'
+        cache.mkdir()
+        row = {'filename':'eg_rail.gtfs.zip', 'source':'https://example.org/feed.zip',
+               'country_code':'EG', 'spdx_license_identifier':'CC-BY-4.0'}
+        entry = pipeline.discover([row], {})[0]
+        entry['processed_url'], _ = self.server(self.archive())
+        args = (entry, cache, output, '2026-10-05', None, 1_000_000, pipeline.PROFILES)
+        original = pipeline.compiler.compile_feed
+        def bounded(path, config, date, geometry=False):
+            if geometry:
+                raise TimeoutError('geometry budget')
+            return original(path, config, date, geometry)
+        with patch.object(pipeline.compiler, 'PLAIN_AUDIT_ROWS', 0), patch.object(
+                pipeline.compiler, 'compile_feed', side_effect=bounded):
+            first = pipeline.compile_entry(*args)
+        with patch.object(pipeline.compiler, 'compile_feed', side_effect=AssertionError('unexpected recompile')):
+            second = pipeline.compile_entry(*args)
+        self.assertEqual(first['unmapped_segments'], 1)
+        self.assertEqual(second['unmapped_segments'], first['unmapped_segments'])
+        self.assertEqual(second['acquisition_metrics']['compiled_cache_hits'], 1)
+        with gzip.open(output/second['output'], 'rt') as file:
+            feed = json.load(file)
+        self.assertEqual(feed['segments'], [])
+        self.assertEqual(feed['stops'], [])
+        self.assertEqual(len(feed['unmapped_stops']), 2)
+        self.assertNotIn('unmapped_segments', feed)
+        pairs = list(pipeline.compiler.unmapped_rows(feed))
+        self.assertEqual(pairs[0]['profiles']['am']['display_tph'], .5)
+        self.assertNotIn('geometry', pairs[0])
+
+
+class CompiledFeedReuse(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name)/'cached.json.gz'
+        self.source = dict(id='jp_example', service_date='2026-12-28', sha256='a'*64,
+                           input_signature='b'*64, checked='2026-12-27', retrieved='2026-12-22')
+        self.meta = dict(checked='2026-12-28', download_url='https://example.org/feed',
+                         download_url_sha256='c'*64, offline_cached=True)
+        # Place the source last. Cache identity must be checked before replacement
+        # even if reading all other records has already succeeded.
+        self.data = dict(segments=[{'id':'one'}], agencies=[{'agency_id':'A'}],
+                         routes=[{'route_id':'https://example.org/route?token=identity',
+                                  'route_url':'https://example.org/display?token=private'}],
+                         unmapped_groups=[['R','A','2027-01-01',[0,0]]],
+                         unmapped_pairs=[['A','B',[0,1],0]], unmapped_profiles=[{'am':{'display_tph':2}}],
+                         unmapped_format='stop-pairs-v1', source=self.source)
+
+    def reuse(self):
+        return pipeline.reuse_feed(self.path, 'jp_example', 'a'*64, '2026-12-28', 'b'*64, self.meta)
+
+    def test_stream_records_across_chunk_boundaries_keep_identity_and_refresh_only_metadata(self):
+        self.data['segments'] = [{'name':'鉄道', 'sequence':i} for i in range(4000)]
+        initial = json.dumps(self.data, ensure_ascii=False).encode()
+        self.assertGreater(len(initial), 131072)
+        self.path.write_bytes(gzip.compress(initial))
+        original = gzip.open
+        def bounded(*args, **kwargs):
+            source = original(*args, **kwargs)
+            read = source.read
+            def chunk(size=-1):
+                self.assertTrue(0 < size <= 64*1024)
+                return read(size)
+            source.read = chunk
+            return source
+        with patch.object(pipeline.gzip, 'open', side_effect=bounded):
+            summary = self.reuse()
+        self.assertEqual(summary['mapped_segments'], 4000)
+        self.assertEqual(summary['rail_routes'], 1)
+        self.assertEqual(summary['unmapped_segments'], 2)
+        output = json.loads(gzip.decompress(self.path.read_bytes()))
+        self.assertEqual(output['segments'], self.data['segments'])
+        self.assertEqual(output['source'], summary['source'])
+        self.assertEqual(output['source']['checked'], self.meta['checked'])
+        self.assertEqual(output['source']['retrieved'], self.source['retrieved'])
+        self.assertTrue(output['source']['offline_cached'])
+        self.assertEqual(output['routes'][0]['route_id'], self.data['routes'][0]['route_id'])
+        self.assertNotIn('private', output['routes'][0]['route_url'])
+        self.assertEqual(list(pipeline.compiler.unmapped_rows(output)), list(pipeline.compiler.unmapped_rows(self.data)))
+        previous = self.path.read_bytes()
+        self.assertEqual(self.reuse(), summary)
+        self.assertEqual(self.path.read_bytes(), previous)
+
+    def test_identity_misses_leave_stale_file_unchanged(self):
+        for field in ('id','sha256','service_date','input_signature'):
+            with self.subTest(field=field):
+                data = {**self.data, 'source': {**self.source, field:'another'}}
+                before = gzip.compress(json.dumps(data).encode())
+                self.path.write_bytes(before)
+                self.assertIsNone(self.reuse())
+                self.assertEqual(self.path.read_bytes(), before)
+                self.assertFalse(self.path.with_suffix('.tmp').exists())
+
+    def test_bad_trailer_json_or_indexes_never_commit_partial_rewrites(self):
+        encode = lambda data: gzip.compress(json.dumps(data).encode())
+        cases = [
+            encode(self.data)[:-4],
+            gzip.compress((json.dumps(self.data)[:-1]+',"segments":[]}').encode()),
+            encode({**self.data, 'segments':[float('nan')]}),
+            encode({**self.data, 'agencies':[None]}),
+            encode({**self.data, 'unmapped_pairs':[['A','B',[0],1]]}),
+            encode({**self.data, 'unmapped_groups':[['R','A','2027-01-01',[True]]]}),
+            encode({**self.data, 'unmapped_groups':[['R','A','2027-01-01',[-1]]]}),
+            encode({**self.data, 'unmapped_groups':[['R','A','2027-01-01',[1]]]}),
+            encode({**self.data, 'unmapped_format':'stop-pairs-v2'}),
+            encode({**self.data, 'unmapped_segments':[]}),
+            encode({k:v for k,v in self.data.items() if k != 'unmapped_profiles'}),
+        ]
+        for i, before in enumerate(cases):
+            with self.subTest(i=i):
+                self.path.write_bytes(before)
+                with self.assertRaises((EOFError, ValueError)):
+                    self.reuse()
+                self.assertEqual(self.path.read_bytes(), before)
+                self.assertFalse(self.path.with_suffix('.tmp').exists())
 
 
 class PublicAcquisition(unittest.TestCase):

@@ -108,6 +108,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 /* Explicitly restore native selection in the details panel, including the
    clickable departure summary and Safari's prefixed selection property. */
 #detail-content, #detail-content * { -webkit-user-select:text; user-select:text; }
+.crossing-tags dd { white-space:pre-wrap; }
 .trip-schedule h4 { margin:10px 0 4px; }
 .trip-stops { width:100%; border-collapse:collapse; table-layout:fixed; font-size:11px; }
 .trip-stops caption { text-align:left; font-weight:650; margin:8px 0; overflow-wrap:anywhere; }

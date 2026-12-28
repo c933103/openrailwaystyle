@@ -1,18 +1,17 @@
 // Maintenance build only: way ID → loading gauge for every railway track
-// with one, from Overpass as CSV (about 4 MB). The map colours its zoom 0–6
+// with a profile or qualification, from Overpass CSV. The map colours its zoom 0–6
 // overview with it (styles/loading-gauge-list.mjs). If Overpass fails, the
 // previous list in .snapshot-cache is kept.
 import {retryAfterMs} from './retry-after.mjs';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
-import {encodeLoadingGauges, parseCsv} from '../styles/loading-gauge-list.mjs';
+import {loadingQuery as query, loadingRows, encodeEvidence} from './loading-gauge-evidence.mjs';
 const api = 'https://overpass-api.de/api/interpreter';
 const cache = '.snapshot-cache/loading-gauge.csv';
-const query = '[out:csv(::id,loading_gauge;false)][timeout:240];way[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular)$"][loading_gauge];out;';
 await mkdir('.snapshot-cache', {recursive: true});
 await mkdir('snapshot', {recursive: true});
-let text, retryNotBefore = 0;
+let rows, retryNotBefore = 0;
 const MAX_PROVIDER_WAIT_MS = 15 * 60_000;
-for (let attempt = 0; attempt < 3 && !text; attempt++) {
+for (let attempt = 0; attempt < 3 && !rows; attempt++) {
   // Provider and baseline waits use elapsed time after the header is observed.
   const earliest = Math.max(performance.now() + (attempt ? 60000 : 5000), retryNotBefore);
   do { await new Promise(r => setTimeout(r, Math.max(0, earliest - performance.now()))); }
@@ -32,8 +31,9 @@ for (let attempt = 0; attempt < 3 && !text; attempt++) {
     }
     const body = await response.text();
     // A failed CSV query returns an HTML or XML error page, not rows.
-    if (!/^\d+\t/.test(body)) throw new Error(`Unexpected response: ${body.slice(0, 200)}`);
-    text = body; await writeFile(cache, body);
+    if (!/^\d+[\t,]/.test(body)) throw new Error(`Unexpected response: ${body.slice(0, 200)}`);
+    rows = loadingRows(body);
+    await writeFile(cache, body);
     console.log('Loading gauge list downloaded:', Buffer.byteLength(body), 'bytes');
   } catch (error) {
     console.warn('Loading gauge list:', error.message);
@@ -41,10 +41,9 @@ for (let attempt = 0; attempt < 3 && !text; attempt++) {
     if (terminal || pauseTooLong) break;
   }
 }
-if (!text) {
-  try { text = await readFile(cache, 'utf8'); console.log('Using the previous loading gauge list'); }
+if (!rows) {
+  try { rows = loadingRows(await readFile(cache, 'utf8')); console.log('Using the previous loading gauge list'); }
   catch { console.log('No loading gauge list available'); process.exit(0); }
 }
-const rows = parseCsv(text);
-await writeFile('snapshot/loading-gauge.json', JSON.stringify(encodeLoadingGauges(rows)));
-console.log('Loading gauges for', rows.length, 'ways');
+await writeFile('snapshot/loading-gauge.json', JSON.stringify(encodeEvidence(rows.gauges, rows.qualifiers)));
+console.log('Loading gauges for', rows.gauges.length, 'ways, supplementary fields on', rows.qualifiers.length);

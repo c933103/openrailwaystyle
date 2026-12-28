@@ -37,7 +37,8 @@ test('reconciled catalogue fixtures run inside the isolated PR test process',()=
   const push=workflow.split('  push:\n')[1].split('  workflow_dispatch:')[0];
   const pr=workflow.split('  pull_request:\n')[1].split('permissions:')[0];
   for(const trigger of [push,pr]){
-    for(const source of ['scripts/frequency_catalogue.py','scripts/frequency_retry.py','scripts/frequency_references.py','scripts/frequency_publication.py','scripts/frequency-reference-schema.json','scripts/frequency-reference-metadata.mjs','scripts/timetable-operator-bindings.mjs','scripts/timetable-operator-bindings.json'])assert.ok(trigger.includes(source));
+    for(const source of ['scripts/timetable-feed-bindings.mjs','scripts/timetable-feed-bindings.json'])assert.ok(trigger.includes(source));
+    for(const source of ['scripts/frequency_catalogue.py','scripts/frequency_retry.py','scripts/frequency_feed.py','scripts/frequency_references.py','scripts/frequency_publication.py','scripts/frequency-reference-schema.json','scripts/frequency-reference-metadata.mjs','scripts/timetable-operator-bindings.mjs','scripts/timetable-operator-bindings.json'])assert.ok(trigger.includes(source));
   }
   assert.ok(pr.includes("'tests/*frequency*'"));
   assert.ok(pr.includes('docs/service-frequency.md'));
@@ -66,6 +67,14 @@ test('catalogue acquisition has explicit time ceilings and fails closed before p
   assert.match(job('compile'),/needs: catalogue/);
   assert.match(job('assemble'),/needs: \[catalogue, compile\]/);
   assert.match(job('publish'),/needs: assemble/);
+});
+
+test('only the catalogue job downloads bounded GTFS Japan terms and stages projected evidence',()=>{
+  const catalogue=job('catalogue');
+  assert.match(catalogue,/if ! curl --fail --max-time 45 --max-filesize 4194304 \\\s+https:\/\/api\.gtfs-data\.jp\/v2\/feeds --output catalogue\/gtfs-jp\.json; then\s+rm -f catalogue\/gtfs-jp\.json/);
+  assert.match(catalogue,/--gtfs-jp-feeds catalogue\/gtfs-jp\.json/);
+  assert.doesNotMatch(catalogue.split('actions/upload-artifact@')[1],/gtfs-jp\.json/);
+  for(const name of ['compile','assemble','publish','validate-pr'])assert.doesNotMatch(job(name),/api\.gtfs-data\.jp/);
 });
 
 test('PR and push frequency validation execute immutable code without retained credentials',()=>{

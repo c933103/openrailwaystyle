@@ -87,3 +87,33 @@ test('valid projection limits never silently clamp a polar station to a false po
  assert.throws(()=>mercatorLocation(0,89,3),/Invalid/);
  assert.throws(()=>mercatorLocation(NaN,0,3),/Invalid/);
 });
+test('mode flags cannot reactivate a planned, former or historic station from public transport alone',()=>{
+ const tags={public_transport:'station',train:'yes',light_rail:'yes',name:'Interchange'};
+ const inactive=[];
+ for (const phase of ['disused','abandoned','demolished','razed','removed','construction','proposed','dismantled']) {
+   inactive.push({[phase+':public_transport']:'station'},{[phase]:'yes'},{railway:phase});
+   for(const kind of ['station','halt','tram_stop'])inactive.push(
+     {[phase+':railway']:kind},{[phase]:kind},{railway:phase+'_'+kind}
+   );
+ }
+ inactive.push({'historic:railway':'halt'},{railway:'dismantled'});
+ for(const fields of inactive) {
+   const source=node(1,1,1,{...tags,...fields});
+   assert.equal(stationPoint(source),null,JSON.stringify(fields));
+   assert.deepEqual(parseStationRegion({elements:[source]}),[]);
+ }
+});
+
+test('station phase evidence is specific to its subject and preserves direct active rail tags',()=>{
+ const pt={public_transport:'station',subway:'yes',name:'Existing'};
+ for(const other of [{},{'disused:railway':'rail'},{'abandoned:railway':'facility'},
+   {'proposed:public_transport':'platform'},{'construction:building':'station'},
+   {construction:'no'},{historic:'yes'},{'not:railway':'station'}]) {
+   assert.equal(stationPoint(node(1,1,1,{...pt,...other})).station,'subway');
+ }
+ for(const railway of ['station','halt','tram_stop']) {
+   const active={...pt,railway,'proposed:railway':'station','disused:railway':'halt'};
+   assert.equal(stationPoint(node(1,1,1,active)).feature,railway);
+   assert.equal(stationPoint(node(1,1,1,{...active,disused:'yes'})),null);
+ }
+});
