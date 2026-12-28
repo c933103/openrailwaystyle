@@ -34,8 +34,8 @@
   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
-  <link rel="modulepreload" href="app.mjs?v=20261228-directional-speed-units">
-  <script id="startup-style" data-style-url="world.style.json?v=20261228-directional-speed-units">
+  <link rel="modulepreload" href="app.mjs?v=20261228-station-access">
+  <script id="startup-style" data-style-url="world.style.json?v=20261228-station-access">
     // WebKit can fetch a preload again when the entry calls fetch. Give
     // the entry this exact response, including a failure it may need to retry.
     (() => {
@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
-  <script id="startup-terrain-preload" data-href="vendor/maplibre-contour.js?v=20261228-directional-speed-units">
+  <script id="startup-terrain-preload" data-href="vendor/maplibre-contour.js?v=20261228-station-access">
     // Preserve the default relief-on critical-path hint, but don't download
     // an optional script merely to open a relief-disabled map. The entry
     // uses the same URL override and remembered boolean via readSettings().
@@ -87,7 +87,7 @@
       }));
     }
   </script>
-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261228-directional-speed-units">
+  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261228-station-access">
   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
        TLS/connection setup overlaps the library and style downloads instead
        of starting only when MapLibre first requests TileJSON or glyphs.
@@ -95,9 +95,9 @@
   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
-  <link href="vendor/flat-controls.css?v=20261228-directional-speed-units" rel="stylesheet">
+  <link href="vendor/flat-controls.css?v=20261228-station-access" rel="stylesheet">
   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
-  <link href="app.css?v=20261228-directional-speed-units" rel="stylesheet">
+  <link href="app.css?v=20261228-station-access" rel="stylesheet">
 </head>
 <body>
   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
@@ -301,7 +301,7 @@
     <p>From zoom 14, Infrastructure shows boxed counts of mapped tracks. A question mark beside a number means some track or station data failed to load. The count may change when the data arrives. An area without a box can have tracks.</p>
     <p>Infrastructure view uses dark brown for road crossings and light brown for pedestrian crossings. Select a crossing to see its mapped equipment. Where available, the railway link shows whether mapped track shares that exact OpenStreetMap node. A crossing marker cannot confirm active service or safe passage. See the <a href="data/level-crossings/manifest.json">snapshot date and counts</a>; <a data-odbl-table="crossings.tsv.gz" href="https://github.com/c933103/openrailwaystyle/releases/tag/odbl-tables">download the ODbL table</a>. An ochre roadbed marks explicitly mapped street running. Tracks tagged as former, proposed or under construction are excluded. This marking gives no assurance of train service or public vehicle access. Street running is refreshed weekly from OSM: <a href="data/street-running/manifest.json">snapshot date and query</a>; <a href="data/street-running/street-running.geojson.gz">download the ODbL extract</a>. It is not inferred from every tramway or a nearby road.</p>
     <p>Every view draws aerial cableways and lifts (with ticks) and escalators, moving walkways and elevators mapped as OSM ways (with arrows for a mapped direction). Infrastructure and Power show their type; the other views colour them by that view's own value from their tags, such as owner or maximum speed, or as unknown. They are refreshed weekly from OSM: escalators <a href="data/conveying/manifest.json">snapshot date and query</a>, <a href="data/conveying/conveying.geojson.gz">ODbL extract</a>; aerialways <a href="data/aerialways/manifest.json">snapshot date and query</a>, <a href="data/aerialways/aerialways.geojson.gz">ODbL extract</a>.</p>
-    <p>Zoom in on Infrastructure view for platforms and their boarding edges. Platform numbers and edge references appear from zoom 17; from zoom 19 an edge label pairs its reference with the length of the complete mapped boarding edge, in metres or feet. Platform numbers and lengths can take a moment to load. Signals (purple) appear from zoom 13 in Infrastructure and Train control, with references from zoom 16. Mapped train or subway station entrances (teal) appear from zoom 16; click them for mapped details and an OpenStreetMap link. Signal markers identify their location, not their current aspect. Coverage depends on the provider’s mapped data. Value labels hides their text while keeping the mapped shapes and markers.</p>
+    <p>Zoom in on Infrastructure view for platforms and their boarding edges. Platform numbers and edge references appear from zoom 17; from zoom 19 an edge label pairs its reference with the length of the complete mapped boarding edge, in metres or feet. Platform numbers and lengths can take a moment to load. Signals (purple) appear from zoom 13 in Infrastructure and Train control, with references from zoom 16. Mapped train or subway station entrances (teal) appear from zoom 16; select one for its OpenStreetMap link and access details when available. A marker may be an exit, an emergency access point or a restricted door. Wheelchair tags apply to the point and cannot establish a step-free route. Signal markers identify their location, not their current aspect. Coverage depends on the provider’s mapped data. Value labels hides their text while keeping the mapped shapes and markers.</p>
     <p>Soviet topo shows historical General Staff sheets from <a href="https://github.com/ramSeraph/russian_world_topo_maps">Indian Open Maps</a>. Detail varies by location. Printed routes and names reflect the sheet date. The Atlas basemap and seabed show through gaps, with current railways and station labels above the scans.</p>
     <p>Carto background: <a href="https://www.openstreetmap.org/">OpenStreetMap Standard</a>, under the <a href="https://operations.osmfoundation.org/policies/tiles/">OSMF tile usage policy</a>. <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a>.</p>
     <h3 id="help-sources" tabindex="-1">Sources</h3><p>Service frequencies: <a href="frequency-credits.html">source credits and coverage</a>. Detailed/thematic railway tiles: <a href="https://openrailwaymap.app/">OpenRailwayMap vector</a>. When those station tiles fail, the map can show rail POIs from the independently hosted En Liberté basemap and vetted hub points; neither fallback is a complete inventory. The neutral dashed railway backbone at zooms 4–6 uses generalized <a href="https://www.naturalearthdata.com/">Natural Earth</a> transport data hosted by <a href="https://papers.reearth.land/attribution">Re:Earth Papers</a>; it does not establish current operating status. Station search: <a href="https://www.openrailwaymap.org/">OpenRailwayMap public API</a>; place search: <a href="https://nominatim.org/">Nominatim</a> (OpenStreetMap data). Departures and journey planning: <a href="https://transitous.org">Transitous</a> (<a href="https://transitous.org/sources/">timetable sources and licences</a>). Regional planned, construction and former lines: <a href="data/manifest.json">published OSM snapshot</a>, extracted with <a href="https://overpass-api.de/">Overpass (FOSSGIS)</a>; <a data-odbl-table="lifecycle.geojson.gz" href="https://github.com/c933103/openrailwaystyle/releases/tag/odbl-tables">download the ODbL database</a>; <a data-odbl-manifest href="https://github.com/c933103/openrailwaystyle/releases/tag/odbl-tables">all ODbL download tables (manifest)</a> (lifecycle, level crossings, branch lines, urban rail services). Relief: <a href="terrain-credits.html">Mapzen Terrain Tiles / AWS, including NOAA ETOPO1 seabed data</a>. Base map: <a href="https://tuiles.enliberte.fr/">En Liberté</a>. Satellite imagery: <a href="https://cloudless.eox.at">EOxCloudless https://cloudless.eox.at</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Map data: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>. Name regions: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, <a href="https://github.com/evansiroky/timezone-boundary-builder">timezone-boundary-builder</a> (OSM, ODbL) and OSM boundary relations and <a href="https://www.geoboundaries.org/">geoBoundaries</a> (Myanmar Analytics Project, CC BY 4.0; Royal Thai Survey Department / OCHA ROAP, CC BY 3.0 IGO). Renderer: <a href="https://maplibre.org/">MapLibre</a>.</p>
@@ -374,6 +374,6 @@
     }
   </script>
   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
-  <script type="module" src="app.mjs?v=20261228-directional-speed-units"></script>
+  <script type="module" src="app.mjs?v=20261228-station-access"></script>
 </body>
 </html>

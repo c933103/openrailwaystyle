@@ -769,6 +769,28 @@ Mapped railway signals appear from zoom 13 in Infrastructure and Train control, 
 
 These layers are independent of the original demo styles and remain visible over Hybrid/Carto backgrounds; Satellite hides overlays. Entrances follow the provider's import of `railway=subway_entrance` and `train_station_entrance`. Its direction-table join omits undirected signals, which the Atlas supplement supplies from all worldwide extraction regions. The supplement uses zoom-12 overview and zoom-16 precise point tiles; both overzoom to the marker range and share the provider markers' paint and inspection. Other entrance tags and unmapped facilities remain outside this coverage. The verified source schemas are [tile views](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/sql/tile_views.sql), [signal processing](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/sql/signal_features.sql.mjs) and [entrance import tests](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/test/test_import_entrance.lua).
 
+### Station access points
+
+The [detailed point tile](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/tile_views.sql#L461-L501)
+contains a node ID and an optional label. Opening the inspector requests
+one same-origin partition from the Atlas extract. It matches the exact
+node. A [subway access point](https://wiki.openstreetmap.org/wiki/Tag:railway%3Dsubway_entrance)
+can lead out of a station, and its name can refer to the exit itself.
+Atlas does not choose a station by name or nearest point. The node version
+and date range refer to the Atlas snapshot. The detailed provider may
+use another version.
+
+Keep [exit](https://wiki.openstreetmap.org/wiki/Tag:entrance%3Dexit),
+[entry](https://wiki.openstreetmap.org/wiki/Tag:entrance%3Dentrance),
+emergency access, general permission, foot access and wheelchair information
+separate. For example, [E2](https://www.openstreetmap.org/node/141388025/history/6)
+has both `entrance=exit` and `wheelchair=yes`. On [node 789402894](https://www.openstreetmap.org/node/789402894/history/19)
+`foot=yes` accompanies `access=no`. The inspector preserves both fields.
+Atlas does not evaluate schedules or conditional restrictions, infer linked
+walkway directions or certify access from the street to a platform.
+Missing details, a missing node and an unavailable lookup are distinct.
+
+
 ### Carto background
 
 Carto uses the OSMF Standard raster tiles, with visible attribution and normal browser caching; the service worker never handles these tiles. The drawn basemap and its duplicate place/context labels are hidden, while railway overlays and optional relief/contours remain. Beyond the Mercator limit the custom polar layer uses Carto land, water and ice colours, restored finer contour bands and tiled OSM roads/paths, waterways, airport details, buildings and facility labels. Map, Carto and Hybrid share the visible fine contour bands and prepared detail tiles. Satellite and Hybrid use shaded terrain as a polar fallback; Satellite releases detailed meshes. Older snapshots containing only the coarsest band remain compatible. See [polar data and resolution](data-maintenance.md#polar-caps). The tile URL is centralized as `CARTO_TILES` in `map-model.mjs`. See the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/).

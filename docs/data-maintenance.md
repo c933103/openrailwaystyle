@@ -952,6 +952,19 @@ Curated hubs carry no names: the client names them from the provider's station t
 
 ## Railway signals and traction supplies
 
+The Geofabrik traction build also reads station access nodes during its
+signal pass. In a worldwide assembly the optional `signals/entrances/`
+directory contains 64 JSON partitions by OSM node ID modulo 64. Each
+partition records the assembly and its source date range. The build and
+reader check the same schema, node type, version, partition and 384 KiB
+limit. The signal manifest counts these records separately. Signal counts
+and the two signal selections are unchanged. See the [access fields and
+limits](rendering.md#station-access-points).
+
+Older snapshots, incomplete builds and the Overpass fallback have no
+access lookup. Never copy partitions from another generation into those
+outputs. The independent entrance marker and OSM link still work.
+
 The manual or code-change-triggered `traction-facilities.yml` workflow prepares
 worldwide railway energy supply facilities, conductor rails and battery train
 charging, electrification signals, and the railway signals omitted by the
