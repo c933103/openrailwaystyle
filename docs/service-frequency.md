@@ -559,6 +559,26 @@ or matching headway, the tile builder reuses default widths and offsets for
 that bundle size. Reuse is scoped to a build, with distinct feature groups for
 each zoom range, route, position and set of contributors.
 
+Nearby lines can use the same badge and colour. After the geographic joins,
+separate them only when every member has a current, complete PTv2 declaration
+and an independently declared reverse direction with the same line item,
+label, scope and timetable identity. A reverse can corroborate a line across
+different colour values without merging those display groups. Each line
+must have a distinct stable label, line item and disjoint terminals, stop
+and platform objects and way memberships. If timetable IDs are supplied,
+require distinct single route IDs in one feed. Even an unreturned way can
+veto separation. It cannot become drawable from this evidence. Pending or
+conflicting declarations cannot prove a line. Older tables without the exact
+supplemental revision keep geographic grouping. This rule can still group
+unrelated one-way lines or lines with sparse tags or shared stations.
+
+For example, the [MTA subway map](https://www.mta.info/document/9531)
+shows separate 42nd Street and Franklin Avenue shuttles. Both use S. See
+[Manhattan](https://www.openstreetmap.org/relation/9699093/history/23)
+and [Brooklyn](https://www.openstreetmap.org/relation/366809/history/51).
+Matcher revision 8 refreshes the grouping used for timetable assignment.
+Geometry and membership remain OSM-only.
+
 OSM service grouping retains the lowest relation ID as its canonical display
 identity and a sorted, deduplicated `relations` list in the grouped model.
 Service vector tiles serialize `group_relation_ids` and `segment_relation_ids`
