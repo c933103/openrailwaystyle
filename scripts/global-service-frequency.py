@@ -57,6 +57,9 @@ retry_spec.loader.exec_module(retry)
 metadata_spec = importlib.util.spec_from_file_location('frequency_publication_metadata', ROOT/'scripts/frequency_publication_metadata.py')
 publication_metadata = importlib.util.module_from_spec(metadata_spec)
 metadata_spec.loader.exec_module(publication_metadata)
+feed_spec = importlib.util.spec_from_file_location('frequency_feed', ROOT/'scripts/frequency_feed.py')
+feed_stream = importlib.util.module_from_spec(feed_spec)
+feed_spec.loader.exec_module(feed_stream)
 
 
 def atomic_json(path, value):
@@ -1190,6 +1193,44 @@ def write_feed(path, value):
     temporary.replace(path)
 
 
+def reuse_feed(destination, ident, digest, date, signature, meta):
+    """Revalidate a compiled cache hit without loading a national feed into RAM."""
+    class StaleFeed(Exception):
+        pass
+
+    def refresh(source):
+        if (source.get('id') != ident or source.get('sha256') != digest or
+                source.get('service_date') != date or source.get('input_signature') != signature):
+            raise StaleFeed
+        return published_metadata({**source, 'checked': meta['checked'], 'download_url': meta['download_url'],
+            'download_url_sha256': meta['download_url_sha256'], 'offline_cached': bool(meta.get('offline_cached')),
+            'recovered_source_errors': meta.get('recovered_source_errors', [])})
+
+    summary = {}
+    audit = compiler.AuditCounts()
+
+    def observe(key, value):
+        if key == 'source':
+            summary['source'] = value
+        elif key.startswith('unmapped_'):
+            audit.observe(key, value)
+
+    # The source may occur after any array. Commit neither metadata nor data
+    # until identity, every record, the gzip trailer and audit indexes pass.
+    temporary = destination.with_suffix('.tmp')
+    try:
+        with gzip.open(destination, 'rt', encoding='utf-8') as source:
+            lengths = feed_stream.rewrite(source, temporary, refresh, public_url_columns, observe=observe)
+        summary.update(rail_routes=lengths['routes'], mapped_segments=lengths['segments'],
+                       unmapped_segments=audit.count(lengths))
+        temporary.replace(destination)
+        return summary
+    except StaleFeed:
+        return None
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
 @lru_cache(maxsize=8)
 def file_hash(path):
     digest=hashlib.sha256()
@@ -1342,25 +1383,14 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     signature=hashlib.sha256(json.dumps({'catalogue':row,'profiles':profiles,'denied_source_urls':entry.get('denied_source_urls', []),
         'graph':file_hash(str(graph)) if graph else None,
-        'compiler':[file_hash(str(ROOT/'scripts'/name)) for name in ['global-service-frequency.py','frequency_catalogue.py','frequency_references.py','frequency_publication.py','frequency_publication_metadata.py','frequency-publication-lineage-schema.json','frequency-reference-schema.json','gtfs-frequency.py','gtfs-shapes.py','gtfs-rail-paths.py']]},sort_keys=True).encode()).hexdigest()
+        'compiler':[file_hash(str(ROOT/'scripts'/name)) for name in ['global-service-frequency.py','frequency_feed.py','frequency_catalogue.py','frequency_references.py','frequency_publication.py','frequency_publication_metadata.py','frequency-publication-lineage-schema.json','frequency-reference-schema.json','gtfs-frequency.py','gtfs-shapes.py','gtfs-rail-paths.py']]},sort_keys=True).encode()).hexdigest()
     destination = output/'feeds'/(ident+'.json.gz')
     if destination.exists():
-        with gzip.open(destination, 'rt') as file:
-            previous = json.load(file)
-        if previous['source']['sha256'] == digest and previous['source']['service_date'] == date and previous['source'].get('input_signature') == signature:
+        previous = reuse_feed(destination, ident, digest, date, signature, meta)
+        if previous is not None:
             retry_state.metrics['compiled_cache_hits'] += 1
-            previous['source'] = published_metadata(previous['source'])
-            previous['source']['checked'] = meta['checked']
-            previous['source']['download_url'] = meta['download_url']
-            previous['source']['download_url_sha256'] = meta['download_url_sha256']
-            previous['source']['offline_cached'] = bool(meta.get('offline_cached'))
-            previous['source']['recovered_source_errors'] = meta.get('recovered_source_errors', [])
-            write_feed(destination, previous)
             return {**entry, 'status': 'compiled', 'output': 'feeds/'+destination.name, 'sha256': digest,
-                    'rail_routes': len(previous['routes']), 'mapped_segments': len(previous['segments']),
-                    'unmapped_segments': len(previous.get('unmapped_segments', [])), 'source': previous['source'],
-                    'acquisition_metrics': dict(retry_state.metrics)}
-        del previous  # stale national output must not coexist with recompilation.
+                    **previous, 'acquisition_metrics': dict(retry_state.metrics)}
     publisher = row.get('publisher') if isinstance(row.get('publisher'), dict) else {}
     rights = entry.get('terms') or registry.usage_rights(row)
     spdx = row.get('spdx_license_identifier') or (rights['spdx_identifiers'][0] if len(rights['spdx_identifiers']) == 1 else '')
@@ -1381,7 +1411,7 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
                'country': entry['country'], 'region': row.get('country_name', entry['country']),
                'review_after_days': 30, 'compiler_version': 2, 'input_signature': signature,
                'note': 'Configured AM/PM/daytime windows in each agency timezone. Scheduled service, not live departures.'},
-              'profiles': profiles, 'canonical_routes': True, 'include_unmapped': True,
+              'profiles': profiles, 'canonical_routes': True, 'include_unmapped': True, 'compact_unmapped': True,
               'rail_graph': str(graph) if graph else None, 'exclude_platform_codes': ['R-Bus']}
     def timeout(*_):
         raise TimeoutError('Feed exceeded compilation time budget')
@@ -1396,7 +1426,8 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
             # the same explicit time budget and no invented map geometry.
             signal.alarm(max_seconds)
             result = compiler.compile_feed(path, {**config, 'include_unmapped': False, 'rail_graph': None}, date, geometry=False)
-            result['unmapped_segments'] = result.pop('segments')
+            if 'unmapped_format' not in result:
+                result['unmapped_segments'] = result.pop('segments')
             result['unmapped_stops'] = result.pop('stops')
             result['segments'], result['stops'] = [], []
             result['source']['geometry_audit'] = {'reason': 'Geometry compilation exceeded time budget; frequencies retained as unmatched stop pairs'}
@@ -1408,7 +1439,7 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
     write_feed(destination, result)
     return {**entry, 'status': 'compiled', 'output': 'feeds/'+destination.name, 'sha256': digest,
             'rail_routes': len(result['routes']), 'mapped_segments': len(result['segments']),
-            'unmapped_segments': len(result.get('unmapped_segments', [])), 'source': source,
+            'unmapped_segments': compiler.unmapped_count(result), 'source': source,
             'acquisition_metrics': dict(retry_state.metrics)}
 
 
@@ -1531,6 +1562,9 @@ def catalogue_provenance(report_path, catalogue_hash, catalogue_entries, local, 
             raise ValueError('Catalogue report has invalid reference input state')
         reference_provenance = {'transitland_ref': ref, 'transitland_state': state, 'transitland_reason': reason}
     hashes = report.get('input_sha256')
+    with_jp = report['schema'] == 4 and isinstance(hashes, dict) and 'gtfs_jp_feeds' in hashes
+    if with_jp:
+        sources.append(registry.GTFS_JP_FEEDS)
     if (report.get('sources') != sources or not isinstance(hashes, dict)
             or any(not isinstance(hashes.get(key), str) or not re.fullmatch(r'[a-f0-9]{64}', hashes[key])
                    for key in ('transitous_licences', 'transitous_feeds', 'mobility_csv'))):
@@ -1543,6 +1577,14 @@ def catalogue_provenance(report_path, catalogue_hash, catalogue_entries, local, 
                 or (reference_provenance['transitland_state'] == 'unavailable' and digest is not None)):
             raise ValueError('Catalogue report has invalid reference input identity')
         keys.append('transitland_feeds')
+    if with_jp:
+        unavailable = report['counts'].get('gtfs_jp_unavailable')
+        digest = hashes['gtfs_jp_feeds']
+        if (type(unavailable) is not int or unavailable not in (0, 1)
+                or (unavailable and digest is not None)
+                or (not unavailable and (not isinstance(digest, str) or not re.fullmatch('[a-f0-9]{64}', digest)))):
+            raise ValueError('Catalogue report has invalid gtfs-data.jp input identity')
+        keys.append('gtfs_jp_feeds')
     # Copy only the public provenance schema, not arbitrary report metadata.
     return {'schema': 2 if report['schema'] >= 3 else 1, 'kind': 'reconciled', 'transitous_ref': report['transitous_ref'],
             'sources': sources, 'input_sha256': {key: hashes[key] for key in keys}, **reference_provenance}

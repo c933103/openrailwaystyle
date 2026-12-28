@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
-import {TABLES, RELEASE, releaseUrl, readTable, stage, changed, describe, publish, currentGeneration, latestManifest, pinSite, githubClient, validateManifest} from '../scripts/odbl-tables.mjs';
+import {TABLES, RELEASE, releaseUrl, readTable, stage, changed, describe, publish, currentGeneration, latestManifest, pinSite, githubClient, validateManifest, publishSite, selectedTables} from '../scripts/odbl-tables.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 async function dir(t) { const d = await mkdtemp(join(tmpdir(), 'odbl-')); t.after(() => rm(d, {recursive: true, force: true})); return d; }
@@ -291,7 +291,7 @@ test('workflow gate precedes removal and Pages upload without weakening existing
   assert.ok(deploy.indexOf('Verify Node 26 security baseline') < gate);
   const serviceRemoval = deploy.indexOf('rm -f styles/data/service-routes/service-routes.ndjson.gz');
   assert.ok(gate > 0 && gate < serviceRemoval && serviceRemoval < deploy.indexOf('actions/upload-pages-artifact'));
-  assert.match(deploy, /needs: \[validate, browser-checks\]/);
+  assert.match(deploy, /needs: \[validate, browser-checks, publish-site-tables\]/);
   assert.doesNotMatch(deploy.slice(0, serviceRemoval), /continue-on-error/);
   assert.ok(!site.slice(0, site.indexOf('\n  deploy:')).includes('rm -f styles/data/service-routes/service-routes.ndjson.gz'));
 });
@@ -348,4 +348,131 @@ if (args[0] === 'api' && args[1].endsWith('/tags/odbl-tables')) {
   assert.ok((await readFile(html, 'utf8')).includes(releaseUrl('o/r', generation.pointer)));
   const calls = (await readFile(join(out, 'calls.jsonl'), 'utf8')).trim().split('\n').map(line => JSON.parse(line));
   assert.ok(calls.every(args => args[0] === 'api' || (args[0] === 'release' && args[1] === 'download')), 'deploy gate is read-only');
+});
+
+async function siteInputs(t) {
+  const root = await dir(t), env = {}, commits = {};
+  const folders = ['lifecycle-data', 'styles/data/level-crossings', 'styles/data/branch-lines', 'styles/data/service-routes'];
+  const ids = ['lifecycle', 'crossings', 'branch-lines', 'service-routes'];
+  for (const [i, table] of TABLES.entries()) {
+    const folder = join(root, folders[i]);
+    await mkdir(folder, {recursive: true});
+    const commit = String(5 + i).repeat(40);
+    const bytes = sampleRead(i === 3 ? 1 : 2)(table).bytes;
+    const key = 'DATA_BRANCH_' + ids[i].toUpperCase().replaceAll('-', '_');
+    env[key] = i === 3 ? table.branch : ids[i] + '-extract-data';
+    env['ODBL_' + key] = commit;
+    const files = table.parts ? {[table.parts + '001']: bytes.subarray(9), [table.parts + '000']: bytes.subarray(0, 9)}
+      : {[table.file]: bytes};
+    for (const [name, data] of Object.entries(files)) await writeFile(join(folder, name), data);
+    commits[commit] = {commit, files};
+  }
+  return {root, env, commits, tables: await selectedTables(root, env)};
+}
+
+test('Pages commits the actual mix of extracts and fallback last, independently of the scheduled pointer', async t => {
+  const {root, tables, commits} = await siteInputs(t);
+  const f = releaseFixture(), old = await publish(root, f.client, options(1));
+  const previous = new Map(f.files);
+  // Only commit IDs are fetchable. The branch tips moved after validation.
+  delete commits[tables[3].commit]; // byte-identical fallback needs no fetch
+  const site = await publishSite(root, f.client, tables, fakeGit(commits));
+  assert.equal(site.manifest.schema, 3);
+  assert.deepEqual(site.manifest.tables.map(e => e.branch), [
+    'lifecycle-extract-data', 'crossings-extract-data', 'branch-lines-extract-data', 'service-data']);
+  assert.equal(site.pointer, sha(f.files.get(site.pointer)) + '-odbl-site-tables.json');
+  assert.deepEqual(f.calls.filter(c => c[0] === 'upload').slice(5).map(c => c[1]),
+    [...tables.slice(0, 3).map(entry => entry.asset), site.pointer]);
+  assert.equal((await currentGeneration(f.client)).pointer, old.pointer);
+  for (const [name, bytes] of previous) assert.deepEqual(f.files.get(name), bytes);
+  assert.deepEqual(await publishSite(root, f.client, tables, () => assert.fail('unexpected fetch')), site);
+  assert.equal(f.files.size, 9);
+  const path = join(root, 'index.html');
+  await writeFile(path, sourceHtml());
+  await publish(root, f.client, options(3)); // publisher advanced during the build
+  assert.deepEqual(await pinSite(path, f.client, 'o/r', tables), site);
+  const pinned = await readFile(path, 'utf8');
+  for (const name of [site.pointer, tables[0].asset, tables[1].asset])
+    assert.ok(pinned.includes(releaseUrl('o/r', name)));
+  assert.ok(!pinned.includes(old.pointer));
+  const newSource = structuredClone(tables);
+  newSource[3].commit = 'f'.repeat(40);
+  await assert.rejects(pinSite(path, f.client, 'o/r', newSource), /not verified/);
+  const another = await publishSite(root, f.client, newSource, () => assert.fail('unexpected fetch'));
+  assert.notEqual(another.pointer, site.pointer, 'equal bytes still name the actual selected commit');
+  assert.deepEqual(await pinSite(path, f.client, 'o/r', tables), site, 'a newer site cannot change a pinned generation');
+});
+
+test('invalid, incomplete or swapped site selections cannot reach git, uploads or pinning', async t => {
+  const {root, tables, env} = await siteInputs(t);
+  const f = releaseFixture();
+  await publish(root, f.client, options(1));
+  const path = join(root, 'index.html');
+  await writeFile(path, sourceHtml());
+  for (const mutate of [
+    entries => entries.pop(), entries => entries.reverse(), entries => entries[0] = entries[1],
+    entries => entries[0].branch = 'crossings-extract-data', entries => entries[2].branch = 'main',
+    entries => entries[2].file = '../state.json', entries => entries[3].asset = 'extra.gz',
+    entries => entries[3].bytes = 0, entries => entries[0].sha256 = '0',
+    entries => entries[0].commit = '--help', entries => entries[0].secret = 'unknown',
+  ]) {
+    const invalid = structuredClone(tables);
+    mutate(invalid);
+    await assert.rejects(publishSite(root, f.client, invalid, () => assert.fail('unexpected fetch')), /site table/);
+    await assert.rejects(pinSite(path, f.client, 'o/r', invalid), /site table/);
+  }
+  await assert.rejects(selectedTables(root, {...env, ODBL_DATA_BRANCH_CROSSINGS: ''}), /site table/);
+  await rm(join(root, 'lifecycle-data', TABLES[0].parts + '000'));
+  await assert.rejects(selectedTables(root, env), /lifecycle parts/);
+  assert.equal(await readFile(path, 'utf8'), sourceHtml());
+  assert.equal(f.files.size, 5);
+});
+
+test('wrong commits, mutated bytes, failed publication or corrupt assets leave the deployed URLs intact', async t => {
+  const {root, tables, commits} = await siteInputs(t);
+  const f = releaseFixture(), old = await publish(root, f.client, options(1));
+  const path = join(root, 'index.html');
+  await writeFile(path, sourceHtml());
+  const original = commits[tables[0].commit];
+  original.commit = 'f'.repeat(40);
+  await assert.rejects(publishSite(root, f.client, tables, fakeGit(commits)), /Wrong source commit/);
+  original.commit = tables[0].commit;
+  const files = original.files;
+  original.files = {[TABLES[0].parts + '000']: gzipSync('wrong')};
+  await assert.rejects(publishSite(root, f.client, tables, fakeGit(commits)), /table changed/);
+  original.files = files;
+  f.fail = name => name.endsWith('-odbl-site-tables.json') ? 'starter' : null;
+  await assert.rejects(publishSite(root, f.client, tables, fakeGit(commits)), /starter/);
+  await assert.rejects(pinSite(path, f.client, 'o/r', tables), /not verified/);
+  assert.equal((await currentGeneration(f.client)).pointer, old.pointer);
+  f.fail = null;
+  const site = await publishSite(root, f.client, tables, fakeGit(commits));
+  const bytes = f.files.get(site.pointer);
+  f.files.set(site.pointer, Buffer.from('{}'));
+  await assert.rejects(pinSite(path, f.client, 'o/r', tables), /does not match/);
+  f.files.set(site.pointer, bytes);
+  f.assets.find(a => a.name === tables[2].asset).size++;
+  await assert.rejects(pinSite(path, f.client, 'o/r', tables), /not verified/);
+  await assert.rejects(publishSite(root, f.client, tables, fakeGit(commits)), /not verified/);
+  assert.equal(await readFile(path, 'utf8'), sourceHtml());
+  assert.equal((await currentGeneration(f.client)).pointer, old.pointer);
+});
+
+test('only isolated trusted main code publishes downloads and read-only pinning uses the same validated selection', () => {
+  const site = readFileSync(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8');
+  const publishJob = site.split('\n  publish-site-tables:\n')[1].split('\n  deploy:\n')[0];
+  const deploy = site.split('\n  deploy:\n')[1];
+  assert.match(publishJob, /needs: \[validate, browser-checks\]/);
+  assert.match(publishJob, /permissions:\n      contents: write\n    concurrency:\n      group: odbl-tables\n      cancel-in-progress: false/);
+  assert.match(publishJob, /persist-credentials: false/);
+  assert.doesNotMatch(publishJob, /npm |download-artifact|continue-on-error|pages: write/);
+  assert.match(publishJob, /node scripts\/odbl-tables\.mjs publish-site/);
+  assert.match(deploy, /contents: read/);
+  assert.doesNotMatch(deploy, /contents: write/);
+  for (const job of [publishJob, deploy]) assert.ok(job.includes('EXPECTED_SITE_TABLES: ${{ needs.validate.outputs.odbl_tables }}'));
+  assert.ok(deploy.indexOf('test -n "$EXPECTED_SITE_TABLES"') > 0);
+  const bind = site.indexOf('node scripts/odbl-tables.mjs select');
+  assert.ok(site.indexOf('service-table-parts.mjs restore') < bind && bind < site.indexOf('rm -f styles/data/level-crossings/'));
+  for (const key of ['LIFECYCLE', 'CROSSINGS', 'BRANCH_LINES', 'SERVICE_ROUTES'])
+    assert.ok(site.slice(0, bind).includes('ODBL_DATA_BRANCH_' + key + '=$(git '));
 });

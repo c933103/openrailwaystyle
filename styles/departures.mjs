@@ -5,6 +5,7 @@
 // sources and stay light on its resources: one stop search and at most two
 // departure boards per station opened, and one trip request when a train is
 // expanded; nothing while panning.
+import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261228-gauge-entries';
 export const TRANSITOUS_API = 'https://api.transitous.org/api/v1';
 export const TRANSITOUS_PLANNER = 'https://api.transitous.org/';
 export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';
@@ -13,7 +14,6 @@ export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';
 // buses do not use up the requested number of departures.
 export const RAIL_MODES = new Set(['HIGHSPEED_RAIL', 'LONG_DISTANCE', 'NIGHT_RAIL', 'REGIONAL_FAST_RAIL', 'REGIONAL_RAIL', 'SUBURBAN', 'RAIL', 'METRO', 'SUBWAY', 'TRAM', 'FUNICULAR', 'CABLE_CAR']);
 const RADIUS_M = 400;
-const EARTH_RADIUS_M = 6371000;
 const RAIL_STOP_MODES = ['RAIL', 'TRAM', 'FUNICULAR', 'CABLE_CAR'];
 const MAP_STOPS = 'https://api.transitous.org/api/v6/map/stops';
 const REVERSE_STOPS = `${TRANSITOUS_API}/reverse-geocode`;
@@ -25,7 +25,9 @@ function stopLookup({lat, lon}) {
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90) throw new Error('Invalid station coordinates');
   if (lon<-180 || lon>180) lon=((lon%360)+540)%360-180;
   const degrees=180/Math.PI;
-  const dy=RADIUS_M/EARTH_RADIUS_M*degrees+0.00002;
+  // Bound both angular spans using the smallest radius on WGS 84.
+  // Include a margin for rounding the outgoing coordinates to 7 decimals.
+  const dy=RADIUS_M/MIN_RADIUS*degrees+0.00002;
   const maxAbsLat=Math.abs(lat)+dy;
   const dx=dy/Math.cos(maxAbsLat/degrees);
   if (maxAbsLat>=90 || lon-dx<=-180 || lon+dx>=180) {
@@ -51,12 +53,6 @@ function stopCandidates(body, regional) {
     modes:modes.map(m=>m==='AERIAL_LIFT'?'CABLE_CAR':m)}));
 }
 
-const metres = (a, b) => {
-  // Use the short arc at the antimeridian, as for ordinary nearby stops.
-  const dx = ((b.lon - a.lon) % 360 + 540) % 360 - 180;
-  const r = Math.PI / 180, x = dx * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r;
-  return Math.hypot(x, y) * EARTH_RADIUS_M;
-};
 const stationWords = /\b(station|bahnhof|hbf|gare|estación|stazione)\b|駅|站|역/g;
 const simplify = name => name.replace(stationWords, '').replace(/[\s\-‐–—()（）.,'’]/g, '');
 
@@ -108,9 +104,9 @@ export function pickStops(candidates, station, limit = 2) {
   const scored = candidates
     .filter(c => c.type === 'STOP' && (c.modes || []).some(m => RAIL_MODES.has(m)) && Number.isFinite(c.lat) && Number.isFinite(c.lon))
     .map(c => {
-      return {stop: c, distance: metres(station, c), named:hasStopName(c,names,suppliedAliases)};
+      return {stop: c, distance: localMetres([station.lon,station.lat], [c.lon,c.lat]), named:hasStopName(c,names,suppliedAliases)};
     })
-    .filter(c => c.distance <= RADIUS_M)
+    .filter(c => withinRadius(c.distance,RADIUS_M))
     .sort((a, b) => (b.named - a.named) || a.distance - b.distance);
   const picked = scored.some(c => c.named) ? scored.filter(c => c.named) : scored;
   return picked.slice(0, limit).map(c => c.stop);

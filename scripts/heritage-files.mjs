@@ -3,7 +3,7 @@
 // (build-extract-heritage.mjs): the tile bundles, index.json and
 // manifest.json. The Overpass build adds its per-region elements/ folder.
 import {mkdir, rm, writeFile} from 'node:fs/promises';
-import {heritageTiles, heritageBundles, HERITAGE_MIN_ZOOM, HERITAGE_MAX_ZOOM, HERITAGE_BUNDLE_ZOOM} from './heritage-data.mjs';
+import {heritageTiles, heritageBundles, HERITAGE_MIN_ZOOM, HERITAGE_MAX_ZOOM, HERITAGE_BUNDLE_ZOOM, HERITAGE_DETAIL_ZOOM} from './heritage-data.mjs';
 import {BUNDLE_FORMAT} from '../styles/tile-bundles.mjs';
 
 export const HERITAGE_SELECTION = 'Areas tagged historic=archaeological_site, historic=battlefield or historic=district, protect_class=22, or heritage=1.';
@@ -29,9 +29,12 @@ export async function writeHeritageSnapshot(output, features, {head, tail}, {mkd
   const counts = {};
   for (const feature of features) counts[feature.properties.kind] = (counts[feature.properties.kind] || 0) + 1;
   const unassignedInnerRings = features.reduce((sum, f) => sum + (f.unassignedInnerRings || 0), 0);
-  await writeFile(`${output}/index.json`, JSON.stringify({format:BUNDLE_FORMAT, zoom:HERITAGE_BUNDLE_ZOOM, minzoom:HERITAGE_MIN_ZOOM, maxzoom:HERITAGE_MAX_ZOOM,
+  const detailTiles = [...tiles.keys()].filter(key => key.startsWith(HERITAGE_DETAIL_ZOOM+'/')).sort();
+  const maxzoom = detailTiles.length ? HERITAGE_DETAIL_ZOOM : HERITAGE_MAX_ZOOM;
+  await writeFile(`${output}/index.json`, JSON.stringify({format:BUNDLE_FORMAT, zoom:HERITAGE_BUNDLE_ZOOM, minzoom:HERITAGE_MIN_ZOOM, maxzoom,
+    ...(detailTiles.length ? {detailTiles} : {}),
     bundles:[...bundles.keys()].map(path => path.slice(path.indexOf('/') + 1))}));
-  const manifest = {...head, format:BUNDLE_FORMAT, minzoom:HERITAGE_MIN_ZOOM, maxzoom:HERITAGE_MAX_ZOOM, bundleZoom:HERITAGE_BUNDLE_ZOOM,
+  const manifest = {...head, format:BUNDLE_FORMAT, minzoom:HERITAGE_MIN_ZOOM, maxzoom, bundleZoom:HERITAGE_BUNDLE_ZOOM,
     areas:features.length, counts, ...(unassignedInnerRings ? {unassignedInnerRings} : {}),
     ...(precision.zoom ? {precision} : {}), tiles:tiles.size, bundles:bundles.size, bytes, ...tail};
   await writeFile(`${output}/manifest.json`, JSON.stringify(manifest, null, 2) + '\n');

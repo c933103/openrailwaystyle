@@ -6,13 +6,13 @@ import {VectorTile} from '@mapbox/vector-tile';
 import {formatSpeed, ownerColor} from '../styles/map-model.mjs';
 import {STAGES, BRANCH_DATA_VERSION, migrateBranchState, buildTiles, partQuery, quarters, readTable, simplify, toFeatures, trainProtection, trainProtections, writeTable} from '../scripts/branch-lines.mjs';
 
-for (const version of [2, 3, 4, 5, 6, 7]) test(`branch schema v${version} migration requeues all regions without losing completion safeguards or daily budget history`, () => {
+for (const version of [2, 3, 4, 5, 6, 7, 8]) test(`branch schema v${version} migration requeues all regions without losing completion safeguards or daily budget history`, () => {
   const completed = '2026-10-03T00:00:00Z', runs = [{at: completed, bytes: 12345678}];
   const state = {version, stages:Object.fromEntries(STAGES.map((stage,i) => [stage.name, {
     completed, pending:i === 1 ? [{part:0,box:[1,2,3,4]}] : null, seen:[201,202], lines:321,
   }])), runs};
   assert.equal(migrateBranchState(state), state);
-  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 8);
+  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 9);
   assert.equal(state.runs, runs, 'a migration retains download budget history');
   for (const stage of Object.values(state.stages)) {
     assert.equal(stage.completed, null, 'all regions will be fetched in existing order');
@@ -214,4 +214,36 @@ test('branch and metro overview tiles preserve mapped owners independently of op
     }
   }
   assert.equal(seen.size, elements.length * 3);
+});
+
+test('presence, denial and conflicting declarations cannot create extra control systems', async()=>{
+  const {railwayThemeProperties} = await import('../scripts/branch-lines.mjs');
+  const props = tags => railwayThemeProperties(tags);
+  for (const no of ['NO',' No ','none','no train protection']) {
+    assert.deepEqual(trainProtections({'railway:etms':no}), []);
+    assert.deepEqual(trainProtections({'railway:etms':no,'railway:aws':'yes'}), ['aws']);
+    assert.deepEqual(trainProtections({'railway:train_protection':no}), ['none']);
+    assert.deepEqual(trainProtections({'railway:train_protection':no,'railway:pzb':'yes'}), []);
+    assert.equal(props({'railway:train_protection':no,'railway:pzb':'yes'}).train_protection_conflicts,'pzb');
+  }
+  for (const method of ['TWC','TCB','twc','tCb']) {
+    for (const value of [method,'no;'+method, method+';NONE']) {
+      const tags = {'railway:train_protection':value};
+      assert.deepEqual(trainProtections(tags), [method.toLowerCase()]);
+      assert.equal(props(tags).train_protection_conflicts,undefined);
+    }
+  }
+  assert.deepEqual(trainProtections({'railway:etcs':'no','railway:train_protection':'ETCS_2;CTCS_0'}),['ctcs_0']);
+  assert.equal(props({'railway:etcs':'no','railway:train_protection':'ETCS_2'}).train_protection_conflicts,'etcs');
+  assert.deepEqual(trainProtections({'railway:ctcs':'0','railway:pzb':'   '}),['ctcs_0']);
+  assert.deepEqual(trainProtections({'railway:train_protection':'Yes'}),['yes']);
+  assert.deepEqual(trainProtections({'railway:train_protection':'Yes;no'}),[]);
+  assert.deepEqual(trainProtections({'railway:atc':'yes','railway:atp':'yes','railway:train_protection':'yes'}),['atc','atp']);
+  const disputed = {'railway:lzb':' yes; NO ','railway:pzb':'no','railway:train_protection':'PZB;ETCS;Custom:ATP;AWS;SHP'};
+  assert.deepEqual(trainProtections(disputed),['etcs','Custom:ATP','aws','shp']);
+  assert.equal(props(disputed).train_protection_conflicts,'lzb;pzb');
+  assert.equal(props(disputed).train_protection,'etcs;Custom:ATP;aws;shp');
+  assert.equal(props({'railway:pzb':'no','railway:train_protection':'pzb'}).train_protection0,undefined);
+  assert.equal(props({'railway:etcs':'2;no'}).train_protection_conflicts,'etcs');
+  assert.equal(props({'railway:etcs':'2;no'}).etcs_levels,undefined);
 });

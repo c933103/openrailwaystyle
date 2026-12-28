@@ -13,6 +13,25 @@ import {stationOverviewData} from '../scripts/station-overview.mjs';
 import {stationSearchSource, STATION_SEARCH_SOURCE_FILE} from '../scripts/station-search-source.mjs';
 import {checkMarker} from '../scripts/data-source.mjs';
 
+test('mixed station phases stay in the raw acquisition but cannot repopulate the active search source',()=>{
+  const base={public_transport:'station',train:'yes',name:'Central','name:de':'Zentrum'};
+  const elements=[
+    {type:'node',id:22,version:1,lat:2,lon:3,tags:{...base,'proposed:railway':'station'}},
+    {type:'way',id:22,version:2,center:{lat:2,lon:3},tags:{...base,railway:'station','proposed:railway':'station'}},
+    {type:'relation',id:22,version:3,center:{lat:2,lon:3},tags:{...base,'disused:railway':'halt'}},
+  ];
+  assert.ok(elements.every(isStationElement));
+  const retained=elements.map(e=>stationElement(e));
+  assert.deepEqual(retained.map(e=>e.tags),elements.map(e=>e.tags));
+  const records=stationRecords(retained);
+  assert.deepEqual(records.map(r=>r.id),['way-22']);
+  assert.deepEqual(stationSearchSource(records,retained).stations.map(s=>s.id),['way-22']);
+  const updated=structuredClone(retained);
+  updated[0].version++;
+  delete updated[0].tags['proposed:railway'];
+  assert.deepEqual(stationRecords(updated).map(r=>r.id),['node-22','way-22']);
+});
+
 const report = (extra = {}) => ({schema: 1, index: '20261110T023604Z-42630187750', regions: 163, oldestTimestamp: '2026-11-03T21:24:23Z', newestTimestamp: '2026-11-09T15:06:50Z', missingNodeRefs: 0, missingRegions: [], ...extra});
 const meta = {version: 4, timestamp: '2026-10-01T00:00:00Z'};
 const node = (id, lat, lon, tags) => ({type: 'node', id, ...meta, lat, lon, ...(tags ? {tags} : {})});

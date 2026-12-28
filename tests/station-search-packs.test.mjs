@@ -17,10 +17,10 @@ const manifest={schema:1,complete:true,source:'OpenStreetMap via the Geofabrik e
 const origin={storageHash,index:'source-A'};
 const source=[{id:'node-1',version:1,labels:{'name:en':'Taoyuan'},context:{operator:'TRA'}},{id:'way-1',version:1,labels:{'name:en':'Taoyuan HSR'},context:{operator:'THSR'}},{id:'node-3',version:1,labels:{'name:en':'Tokyo'}}];
 const input=(out,extra={})=>({out,manifest,recordsBytes,sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations:source})),...extra});
-async function dir(root,info,q) {
+async function dir(root,info,q,specific=false) {
   const key=stationQueryKey(q), pack=stationKeyPack(key), base=join(root,info.generation,pack);
   const d=JSON.parse(await readFile(base+'.json','utf8')); assert.equal(d.generation,info.generation);
-  const entry=d.entries[key];
+  const entry=d.entries[specific?stationExactKey(q):key];
   if(!entry)return entry;
   const [offset,length,count]=entry;
   const bytes=(await readFile(base+'.pack')).subarray(offset,offset+length);
@@ -91,6 +91,79 @@ test('station packs include plain Latin spellings without changing labels, dupli
   } finally {await rm(root,{recursive:true,force:true});}
 });
 
+test('current station aliases respect typed versions, multilingual labels, escaped lists and status',async t=>{
+  const {stationSearchSource}=await import('../scripts/station-search-source.mjs');
+  const {stationAliases}=await import('../styles/station-search-keys.mjs');
+  const root=await mkdtemp(join(tmpdir(),'station-current-aliases-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const labels={alt_name:'中環; Victoria; X;;Y; Z\\;W','official_name:fr':'Gare de l’Est',short_name:'Hŏffên',
+    'loc_name:zh-Hant':'東站',int_name:'International',reg_name:'Regional',nat_name:'National'};
+  const ignored={old_name:'Earlier',nameplate:'Wrong','alt_name:etymology':'History',proposed_name:'Future'};
+  const records=[r1,r2,r3,r4];
+  const elements=[
+    {type:'node',id:1,version:1,tags:{...labels,...ignored}},
+    {type:'way',id:1,version:2,tags:{alt_name:'Stale'}},
+    {type:'node',id:2,version:1,tags:{alt_name:'Closed'}},
+    {type:'node',id:3,version:1,tags:{official_name:'Hoffen'}},
+  ];
+  const side=stationSearchSource(records,elements);
+  assert.deepEqual(side.stations[0].labels,labels);
+  assert.deepEqual(stationAliases({alt_name:labels.alt_name}),['中環','Victoria','X;Y','Z;W']);
+  const info=await buildStationSearchPacks(input(root,{sourceBytes:gzipSync(JSON.stringify({...side,origin}))}));
+  for(const q of ['Victoria','東站','Gare de','National','Regional','International','中環','X;Y','Z;W','Hŏffên'])
+    assert.deepEqual((await dir(root,info,q)).map(row=>row[0]),['node-1'],q);
+  assert.deepEqual((await dir(root,info,'Hoffen')).map(row=>row[0]),['node-1','node-3']);
+  for (const q of [...Object.values(ignored),'Closed','Stale'])assert.equal(await dir(root,info,q),undefined,q);
+});
+test('additional station names cannot displace a primary or its accent fallback in a crowded range',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'station-current-limit-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const stations=[{id:'node-1',version:1,labels:{'name:en':'São Paulo'}},
+    {id:'way-1',version:1,labels:{'name:en':'Sao Miguel'}},
+    {id:'node-3',version:1,labels:{alt_name:'Sao '+Array.from({length:90},(_,i)=>i).join('')}}];
+  const info=await buildStationSearchPacks(input(root,{cap:250,sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations}))}));
+  const key=stationQueryKey('Sao');
+  const d=JSON.parse(await readFile(join(root,info.generation,stationKeyPack(key)+'.json')));
+  assert.deepEqual((await dir(root,info,'Sao')).map(r=>r[0]),['way-1','node-1']);
+  assert.equal(d.limited[key],true);
+});
+test('one narrower range keeps longer matches when a new full alternative cannot fit a prefix',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'station-current-narrow-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const stations=[{id:'node-1',version:1,labels:{'name:en':'São Paulo Centro'}},
+    {id:'way-1',version:1,labels:{'name:en':'Sao Miguel'},context:{operator:'Railway'}},
+    {id:'node-3',version:1,labels:{alt_name:'Sao Paulo'}}];
+  const info=await buildStationSearchPacks(input(root,{cap:236,sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations}))}));
+  assert.deepEqual((await dir(root,info,'Sao')).map(r=>r[0]),['way-1','node-1']);
+  const narrow=await dir(root,info,'Sao Paulo',true);
+  assert.deepEqual(narrow.map(r=>r[0]),['node-1','node-3']);
+  assert.equal(narrow[1][6].alt_name,'Sao Paulo');
+  assert.equal(await dir(root,info,'Sao Pau',true),undefined);
+});
+test('many partial alternatives do not hide a full name or prior main matches',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'station-current-generic-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const stations=[{id:'node-1',version:1,labels:{'name:en':'East Railway Station'}},
+    {id:'way-1',version:1,labels:{alt_name:'Railway Station '+Array.from({length:95},(_,i)=>i).join('')}},
+    {id:'node-3',version:1,labels:{short_name:'Railway Station'}}];
+  const info=await buildStationSearchPacks(input(root,{cap:250,sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations}))}));
+  assert.deepEqual((await dir(root,info,'Railway')).map(r=>r[0]),['node-1']);
+  const exact=await dir(root,info,'Railway Station',true);
+  assert.deepEqual(exact.map(r=>r[0]),['node-1','node-3']);
+  assert.equal(exact[1][6].short_name,'Railway Station');
+});
+test('short full names remain available in broad prefixes in the same directory',async t=>{
+  const root=await mkdtemp(join(tmpdir(),'station-current-short-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const stations=[{id:'node-1',version:1,labels:{'name:uk':'НАУ Станція'},context:{operator:'Railway operator'}},
+    {id:'way-1',version:1,labels:{'short_name:uk':'НАУ','name:uk':'НА Схід'}},
+    {id:'node-3',version:1,labels:{alt_name:'НА'}}];
+  const info=await buildStationSearchPacks(input(root,{cap:219,sourceBytes:gzipSync(JSON.stringify({schema:1,origin,stations}))}));
+  assert.equal(await dir(root,info,'НА'),null);
+  for(const [q,id] of [['нау','way-1'],['НА','node-3']])
+    assert.deepEqual((await dir(root,info,q,true)).map(r=>r[0]),[id]);
+  assert.equal(stationExactKey('Н'),null);
+});
 test('a fallback spelling cannot crowd a direct prefix out of a bounded range',async()=>{
   const root=await mkdtemp(join(tmpdir(),'station-alias-cap-'));
   try {

@@ -577,6 +577,111 @@ test('station inspection finds nearby interchanges and facility inspection avoid
   } finally {dom.window.close();}
 });
 
+test('parallel tracks use actual line hits, then the nearest segment in the clicked world copy',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=0'});
+  try {
+    const map=maps[0];map.handlers['style.load']();map.zoom=15;
+    const id='infrastructure-street-running';
+    const street=(osm_id,coordinates,type='LineString')=>({source:'streetRunning',sourceLayer:'street_running',
+      layer:{id},properties:{osm_id,evidence:'Shared roadway'},geometry:{type,coordinates}});
+    const line=x=>[[x,0],[x,2]], a=street(10,line(179.9997)),b=street(20,line(-179.9999));
+    // The second part is nearest. Do not join separate fragments across
+    // the click, extend a clipped line past its endpoint or measure vertices alone.
+    const multi=street(30,[line(179.9995),line(-179.9998)],'MultiLineString');
+    const gap=street(40,[[[-179.9999,0],[-179.9999,0.999]], [[-179.9999,1.001],[-179.9999,2]]],'MultiLineString');
+    const tie=street(50,line(-179.9999)), degenerate=street(60,[[-179.9999,1],[-179.9999,1]]);
+    const event={point:{x:500,y:400},lngLat:{lng:180.0001,lat:1}};
+    map.project=([lng,lat])=>({x:500+(lng-180.0001)*10000,y:400+(lat-1)*10000});
+    const query=map.queryRenderedFeatures.bind(map);
+    let exact,exactCalls=0;
+    map.queryRenderedFeatures=(p,options)=>{
+      if(p?.[0]===500&&p[1]===400&&options.layers.includes(id)){
+        assert.deepEqual([...options.layers],[id]);exactCalls++;return exact;
+      }
+      return query(p,options);
+    };
+    const select=(hits,underCursor,way)=>{
+      map.rendered=hits;exact=underCursor;
+      map.handlers.click(event);
+      assert.equal(window.document.querySelector('#detail-content a').href,'https://www.openstreetmap.org/way/'+way);
+    };
+    select([a,b],[a,b],20);
+    select([a,b],[],20);
+    select([b,a],[a],10);
+    select([a,multi],[a,multi],30);
+    select([gap,degenerate,a],[],10);
+    select([b,tie],[b,tie],20);
+    select([tie,b],[tie,b],50);
+    const other={...b,layer:{id:'infrastructure-tracks'},source:'railway'};
+    select([a,other],[other],10);
+    select([a],[],10);
+    for(const property of ['line-offset','line-translate']){
+      map.getPaintProperty=(_,key)=>key===property?5:undefined;
+      select([a,b],[a,b],10);
+    }
+    assert.equal(exactCalls,7,'other layers, single hits and displaced strokes do not need an extra query');
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
+test('overlapping crossing markers select the clicked node before padded neighbours in each world copy',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=0'});
+  try {
+    const map=maps[0];map.handlers['style.load']();map.zoom=13;
+    const crossing=(id,x,kind='road')=>({source:'crossingsDetail',sourceLayer:'level_crossings',
+      layer:{id:'infrastructure-crossing-marks'},id,properties:{kind,ref:String(id)},
+      geometry:{type:'Point',coordinates:[x,1]}});
+    const a=crossing(10,179.9998), b=crossing(20,-179.9999,'foot'), d=crossing(30,-179.9999);
+    const event={point:{x:500,y:400},lngLat:{lng:180.0001,lat:1}};
+    map.project=([lng,lat])=>({x:500+(lng-180.0001)*10000,y:400+(lat-1)*10000});
+    const query=map.queryRenderedFeatures.bind(map);
+    let exact,exactCalls=0;
+    map.queryRenderedFeatures=(p,options)=>{
+      if(p?.[0]===500&&p[1]===400&&options.layers.includes('infrastructure-crossing-marks')){
+        exactCalls++;return exact;
+      }
+      return query(p,options);
+    };
+    const select=(hits,underCursor,id)=>{
+      map.rendered=hits;exact=underCursor;
+      map.handlers.click(event);
+      const panel=window.document.querySelector('#detail-content');
+      assert.equal(panel.querySelector('a').href,'https://www.openstreetmap.org/node/'+id);
+    };
+    select([a,b],[a,b],20);
+    select([a,b],[],20);
+    select([b,a],[a],10);
+    select([b,d],[b,d],20);
+    select([d,b],[d,b],30);
+    select([a],[],10);
+    assert.equal(exactCalls,5,'a single point needs no extra hit query');
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
+test('nearer equal-priority signals and exits win while station and infrastructure priorities hold',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=1'});
+  try {
+    const map=maps[0];map.handlers['style.load']();map.zoom=19;
+    const node=(source,sourceLayer,id,properties,x)=>({source,sourceLayer,layer:{id},properties,geometry:{type:'Point',coordinates:[x,0]}});
+    const signal=node('railwaySignals','railway_signals','infrastructure-signal-points',{id:123,railway:'signal',ref:'S12'},0.00004);
+    const exit=node('stationEntrances','standard_station_entrances','infrastructure-entrance-points',{id:456,label:'Exit A8'},0.00001);
+    const station=node('stations','standard_railway_text_stations','station-detail-large-names',{name:'Central',station_size:'large',state:'present'},0);
+    const context=node('openmaptiles','poi','context-transport-bus-label',{name:'Nearby bus',class:'bus',subclass:'bus_station'},0);
+    const pick=(x,features)=>{
+      map.project=([lng])=>({x:500+(lng-x)*100000,y:400});
+      map.rendered=features;
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:x,lat:0}});
+      return window.document.querySelector('#detail-content h2').textContent;
+    };
+    assert.match(pick(0,[signal,exit,station]),/Exit A8/);
+    assert.match(pick(0.00004,[exit,station,signal]),/Signal S12/);
+    assert.match(pick(0,[context,station]),/Central/);
+    assert.match(pick(0,[context,station,signal]),/Signal S12/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('museum and theatre context does not offer a pointer or intercept railway inspection',async()=>{
   const {dom,window,maps}=await start();
   try {
@@ -628,6 +733,20 @@ test('concurrent train-control systems use compact names with complete hover and
         summary.click();assert.equal(label.open,false);
       }
     }
+    const inspect = properties => {
+      map.rendered=[{...feature,properties:{name:'Evidence test',state:'present',...properties}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return window.document.getElementById('detail-content');
+    };
+    let detail=inspect({train_protection0:'atc',train_protection1:'atp',train_protection2:'yes',train_protection_conflicts:'lzb'});
+    assert.deepEqual([...detail.querySelectorAll('details.system-label summary')].map(el=>el.textContent),['ATC','ATP']);
+    assert.match(detail.textContent,/Conflicting protection tagsLZB/);
+    detail=inspect({train_protection0:'Yes'});
+    assert.equal(detail.querySelector('details.system-label summary').textContent,'System unspecified');
+    assert.match(detail.textContent,/without naming a system/);
+    detail=inspect({train_protection0:'NO',train_protection1:'pzb'});
+    assert.match(detail.textContent,/Conflicting protection tagsPZB/);
+    assert.equal(detail.querySelectorAll('details.system-label').length,0);
     assert.equal(errors.length,0);
   } finally {dom.window.close();}
 });
@@ -777,8 +896,78 @@ test('close infrastructure details follow the mode, labels and background on the
  }finally{dom.window.close();}
 });
 
+test('platform inspection distinguishes point, shape, edge, source and missing length',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&units=metric&labels=1'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=19;
+  const inspect=(source,id,properties={})=>{
+   const layer={platforms:'platform-points',platformNumbers:'platform-numbers',platformLengths:'platform-lengths'}[source];
+   map.rendered=[{source,layer:{id:layer},properties:{id,ref:'A',...properties},geometry:{type:'Point',coordinates:[0,0]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content');
+  };
+  const point=inspect('platforms','node-8');
+  assert.match(point.textContent,/Point only/);
+  assert.doesNotMatch(point.textContent,/Statuspresent/);
+  assert.ok(point.querySelector('a[href="https://www.openstreetmap.org/node/8"]'));
+  assert.match(inspect('platformNumbers','way-8',{platform_length:123,length_basis:'mapped_line'}).textContent,/Mapped platform length123 m/);
+  assert.match(inspect('platformNumbers','relation-8',{platform_length:123,length_basis:'mapped_extent',length_estimated:true}).textContent,/Estimated platform extent≈123 m/);
+  assert.match(inspect('platformLengths','way-8',{platform_length:123,length_basis:'complete_edge_tile',length_estimated:true}).textContent,/Boarding edge length≈123 m/);
+  map.zoom=18;
+  assert.match(inspect('platforms','way-8').textContent,/Zoom to level 19/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
+test('an operator on a selected track is separate from an absent or shared owner name',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=owner&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=owner=>{
+   map.rendered=[{source:'ownerRail',sourceLayer:'railway_line_high',layer:{id:'owner-tracks'},
+    properties:{state:'present',operator:'Transit',owner},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  for(const value of [undefined,'',' '])assert.match(inspect(value),/OperatorTransitOwnerNot recorded in this layer/);
+  assert.match(inspect('County A; City B'),/OperatorTransitOwnerCounty A; City B/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
+test('Axle load inspection retains raw capacity and limit and explains unusable measurements',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=(axle_load,maxaxleload)=>{
+   map.rendered=[{source:'axleRail',sourceLayer:'railway_line_high',layer:{id:'axle-tracks'},
+    properties:{state:'present',axle_load,maxaxleload},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  const both=inspect('32,5','22,5');
+  assert.match(both,/Axle load22\.5 t/);
+  assert.match(both,/Mapped axle capacity32,5/);
+  assert.match(both,/Legal axle limit22,5/);
+  assert.match(both,/Capacity uses a decimal comma\. Legal limit uses a decimal comma/);
+  const ambiguous=inspect('32,500 kg','20');
+  assert.match(ambiguous,/Axle load20 t/);
+  assert.match(ambiguous,/Capacity could not be interpreted/);
+  assert.doesNotMatch(inspect('32.5','20'),/Axle-load interpretation/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('signals and entrances inspect their mapped node and avoid track/timetable fields',async()=>{
- const {dom,window,maps,errors}=await start();
+ const lookups=[];
+ const {dom,window,maps,errors}=await start({accessFetcher:async url=>{
+   lookups.push(url);
+   return Response.json({schema:1,part:8,complete:true,extract:'test',
+    oldestSource:'2026-12-04',newestSource:'2026-12-06',
+    rows:[[456,3,'subway',{entrance:'exit',wheelchair:'yes'}]]});
+ }});
  try{
   assert.deepEqual(errors,[]);const map=maps[0];map.handlers['style.load']();map.zoom=19;
   for(const feature of [
@@ -790,6 +979,14 @@ test('signals and entrances inspect their mapped node and avoid track/timetable 
    assert.equal(detail.querySelector(`a[href="https://www.openstreetmap.org/node/${feature.properties.id}"]`)?.textContent,'Open this node on OpenStreetMap ↗');
    assert.doesNotMatch(detail.textContent,/Speed label|Train protection|Departures|Track in shared roadway/);
    if(feature.source==='railwaySignals'){assert.match(detail.textContent,/main, distant/);assert.match(detail.textContent,/Inactive componentsdistant/);assert.match(detail.textContent,/Both directions/);}
+   await tick();
+   if(feature.source==='railwaySignals')assert.deepEqual(lookups,[]);
+   else {
+    assert.deepEqual(lookups,['./data/traction/signals/entrances/08.json']);
+    assert.match(detail.textContent,/Marked as an exit/);
+    assert.match(detail.textContent,/node 456 v3/);
+    assert.match(detail.textContent,/Wheelchairyes/);
+   }
   }
   assert.equal(errors.length,0);
  }finally{dom.window.close();}
@@ -845,4 +1042,28 @@ test('Power map clicks select energy context and each new method stroke',async()
    assert.ok(text.includes(method),id);
   }
  }finally{dom.window.close();}
+});
+
+test('selecting an inactive way distinguishes its railway name from the name of a shared path',async()=>{
+  const {dom,window,maps}=await start({search:'?mode=infrastructure&inactive=1&language=en'});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=10;
+    function inspect(tags) {
+      map.rendered=[{source:'inactiveRegional',sourceLayer:'lifecycle',layer:{id:'inactive-regional-former'},
+        properties:{id:7,feature:'rail',state:'abandoned',...tags}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return window.document.getElementById('detail-content');
+    }
+    const p={name:'Rail Trail','name:railroad':'Chautauqua Branch'};
+    let panel=inspect(p);
+    assert.equal(panel.querySelector('h2').textContent,'Chautauqua Branch');
+    assert.match(panel.textContent,/General name on wayRail Trail/);
+    panel=inspect({...p,'name:railway':'Other line'});
+    assert.equal(panel.querySelector('h2').textContent,'Rail Trail');
+    assert.match(panel.textContent,/Conflicting railway namesOther line · Chautauqua Branch/);
+    panel=inspect({name:'Only name'});
+    assert.equal(panel.querySelector('h2').textContent,'Only name');
+    assert.doesNotMatch(panel.textContent,/General name on way|Conflicting railway names/);
+  } finally {dom.window.close();}
 });

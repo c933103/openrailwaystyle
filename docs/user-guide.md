@@ -16,15 +16,37 @@ means some nearby track or station data failed to load. Both the number and
 the type of box can change when data arrives. Hidden labels, a missing map
 tile or insufficient geometry can leave a location without a box.
 
+An inactive railway can share a path with a road or trail. If the source
+gives the railway its own name, Atlas uses it on the line. Select the line
+to see a different general name on the same way or conflicting railway names.
+The available names can change with the data source at zoom 12.
+
 Some stations have names only in specific languages. When a search result
 has no primary or preferred name, Atlas shows the full recorded spelling
 that matched your search. A station code stays in the details.
 
-Nearby timetable stops and duplicate station-search results use the short longitude
-distance across the ±180° meridian. Stops on opposite sides of that meridian
-can therefore belong to the same nearby station. The existing distance limits,
-name matching and two-board request limit still apply; this does not expand
-provider coverage.
+On the map, a station can keep its local name if a translation is missing
+or if Atlas cannot tell which station a translated name belongs to. The
+station marker can still appear when its label has no room.
+
+Atlas searches current alternative, official, short, local, regional,
+national and international station names when these are recorded in the
+station data. A match can lead to a station with a different display name.
+Former names are excluded from this Atlas index. Railway facility and
+place providers have their own search rules. For common terms, try the
+full name in the local language, including accents. A warning identifies
+crowded searches that may omit matches.
+
+The station panel measures from the mapped station point on the WGS 84
+ellipsoid, including across the date line. A timetable stop exactly 400 m
+away qualifies for matching. Name matching and the two-board limit still
+apply. A single search near a pole or the date line can return fewer candidates.
+Duplicate station-search results also use the short way across the date line.
+
+From zoom 14, nearby transport lists up to eight facilities within 500 m
+from the loaded map data. Interchanges take priority over local stops.
+The cutoff uses the distance before rounding. Points in a large station
+can be far from its entrances. Check actual walking routes separately.
 
 Repeated observations within one timetable board are combined only when their
 trip and route identifiers, boarding stop, arrival/departure event, explicit
@@ -177,11 +199,11 @@ those stretches blank. Its statistics cover only the available samples; ascent,
 descent and steepest gradient never bridge a missing sample. A gradient is
 unavailable when no connected stretch has enough height samples. Hovering a gap
 reports that its height is unavailable.
-Heights come from the terrain tiles (ground or seabed, not track level on
-bridges or in tunnels). The tiles' known faults (isolated pixels far below the
-ground around them, and a band along 120° E in the Taiwan Strait) are repaired
-from the surrounding ground, or from the same place at the next zoom where that
-zoom has no such fault, before they are shaded, contoured or measured.
+Heights describe the ground or seabed. Track level can differ on bridges or in
+tunnels. Atlas uses neighbouring ground and other zoom levels to repair
+isolated pits and a faulty band along 120° E in the Taiwan Strait. A repair can
+fail or time out. A measurement stays blank wherever it would mix a missing or
+out-of-range pixel into the surrounding heights. Other heights remain available.
 
 In either tool, drag a point to move it or click to select it. In the drawing
 tools, the small dot in the middle of each segment adds a point there (click it,
@@ -194,7 +216,7 @@ progress; accepting leaves the chosen drawing tool ready for a new drawing.
 
 ## Understand the limits
 
-In Max speed, select a track to see the mapped infrastructure limit and its source label. In the Atlas overview, an override applies only to its own direction. A general limit of 70 mph with a backward limit of 50 mph reads **70 mph / 50 mph** in the direction of the OSM way. The colour follows the preferred direction when that limit is available, otherwise the highest available limit. Detailed tiles use the provider’s values. These limits cannot predict train running speeds. Atlas does not apply conditional restrictions.
+In Max speed, select a track to see the mapped infrastructure limit and its source label. In the Atlas overview, an override applies only to its own direction. A general limit of 70 mph with a backward limit of 50 mph reads **70 mph / 50 mph** in the direction of the OSM way. The colour follows the preferred direction when that limit is available, otherwise the highest available limit. Detailed tiles use the provider’s values. Imperial track labels retain both sides of a pair and round each converted limit separately. The inspector also shows the source label with units for mixed values. These limits cannot predict train running speeds. Atlas does not apply conditional restrictions.
 
 Nearby facilities are straight-line context, not verified walking connections. Planning areas are mapped context, not legal boundary determinations or permission to build. Worldwide coverage does not guarantee that every feature is mapped.
 
@@ -204,9 +226,13 @@ If either search service fails or returns invalid rows, usable results stay visi
 
 For sources and credits, use the map’s **?** help page or the [data and attribution reference](data-maintenance.md#sources-and-attribution).
 
-Metric/imperial units are directly below Language. They apply to speed, dimensions, axle loads and platform lengths. Separately mapped boarding edges show their complete length. Platforms mapped as areas show approximate longitudinal extent with **≈**; platforms mapped as lines show complete path length. These describe complete mapped geometry and are not a guarantee of usable train length.
+Metric/imperial units are directly below Language. They apply to speed, dimensions, axle loads and platform lengths. Select a platform or boarding edge in Infrastructure view to check which object the length describes.
 
-Infrastructure and Train control show mapped railway signals from zoom 13, with references from zoom 16. Infrastructure also shows train or subway station entrances from zoom 16. Platform numbers and boarding-edge references appear from zoom 17, with platform and complete edge lengths added from zoom 19. Click these objects for their mapped details and OpenStreetMap link. The **Value labels** setting hides their text; the platform shapes, edges and point markers remain visible. Signal markers show mapped locations, not current aspects.
+- A platform point has no length. A line follows its mapped path. An area shows the long side of a rectangle fitted around it, marked **≈**.
+- A boarding edge has its own length. If Atlas estimates the complete mapped edge from tiles, the label and the panel both show **≈**. The provider may supply an edge length directly.
+- For measurements, turn on Value labels and zoom to level 19. A reference can appear earlier or without a usable measurement. Missing or inconsistent source geometry can leave a length unavailable. Check usable boarding lengths with the operator.
+
+Infrastructure and Train control show mapped railway signals from zoom 13, with references from zoom 16. Infrastructure also shows train or subway station access points from zoom 16. Select a teal marker to see the linked OpenStreetMap node. When available, a separate Atlas snapshot identifies recorded exits, emergency access, restrictions, wheelchair tags and level information. An absent label or missing access information leaves the marker visible. Check local signs for permitted directions and step-free routes. Platform numbers and boarding-edge references appear from zoom 17, with platform and complete edge lengths added from zoom 19. Click these objects for their mapped details and OpenStreetMap link. The **Value labels** setting hides their text; the platform shapes, edges and point markers remain visible. Signal markers show mapped locations, not current aspects.
 
 The **Carto** background shows OpenStreetMap Standard beneath the railways. Railway colours, station labels and the legend follow your settings. Carto provides its own place labels; the terrain and contour toggle still applies. Carto tiles are for online viewing and are not saved for offline use.
 
@@ -215,5 +241,10 @@ On phones and short landscape screens, the controls start as a floating app icon
 The information button at the bottom right identifies the page's build and links to its source commit. This identifies the code running in your current page, including a saved installed-app version.
 
 See [Axle load](axle-load.md) for the new view, national class distinctions, source references and the 28-day snapshot refresh.
+
+In Owner view, a repeated colour can represent different recorded owner
+names. The legend marks shared colours and lists names separately. Select
+a track for the original owner and operator fields. An unknown owner can
+reflect missing information in the layer, even on an operating railway.
 
 The Axle load button follows Service and Owner. Metric keeps mapped tonnes or kilograms; Imperial keeps mapped US short tons or pounds. A converted value is added only when the mapped unit belongs to the other system.

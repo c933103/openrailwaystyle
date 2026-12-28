@@ -18,6 +18,7 @@ on:
     paths:
       - .github/workflows/service-frequency.yml
       - scripts/acquire-gap-tiles.mjs
+      - scripts/axle-load-lookup.mjs
       - scripts/branch-lines.mjs
       - scripts/build-aerialways.mjs
       - scripts/build-branch-lines.mjs
@@ -47,6 +48,7 @@ on:
       - scripts/heritage-data.mjs
       - scripts/heritage-files.mjs
       - scripts/lifecycle.mjs
+      - scripts/loading-gauge-evidence.mjs
       - scripts/maintain-data-workflows.mjs
       - scripts/osm-geometry.mjs
       - scripts/overpass-adiff.mjs
@@ -83,11 +85,14 @@ on:
       - scripts/station-overview.mjs
       - scripts/station-point.mjs
       - scripts/street-running-files.mjs
+      - scripts/timetable-feed-bindings.json
+      - scripts/timetable-feed-bindings.mjs
       - scripts/timetable-frequency-version.mjs
       - scripts/timetable-frequency.mjs
       - scripts/timetable-operator-bindings.json
       - scripts/timetable-operator-bindings.mjs
       - styles/bathymetry.mjs
+      - styles/control-evidence.mjs
       - styles/conveying.mjs
       - styles/crossing-tags.mjs
       - styles/han-region.mjs

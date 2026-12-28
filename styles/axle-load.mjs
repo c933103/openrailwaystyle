@@ -17,10 +17,13 @@ export function axleColour(tonnes) {
   return '#'+[1,3,5].map(k=>Math.round(parseInt(ca.slice(k,k+2),16)*(1-t)+parseInt(cb.slice(k,k+2),16)*t).toString(16).padStart(2,'0')).join('');
 }
 function parsedAxleLoad(value) {
-  const match=/^([0-9]+(?:\.[0-9]+)?)\s*(t|tonnes?|st|short tons?|lbs?|pounds?|kg)?$/i.exec(String(value??'').trim());
+  if(typeof value!=='string'&&typeof value!=='number')return null;
+  // A three-digit group such as 22,500 could mean 22.5 or 22500.
+  // Accept one decimal separator within a single scalar measurement.
+  const match=/^([0-9]+(?:\.[0-9]+|,[0-9]{1,2})?)\s*(t|tonnes?|st|short tons?|lbs?|pounds?|kg)?$/i.exec(String(value).trim());
   if(!match) return null;
   const taggedUnit=(match[2]||'t').toLowerCase(),unit=/^(st|short)/.test(taggedUnit)?'short tons':/^(lb|pound)/.test(taggedUnit)?'lb':taggedUnit==='kg'?'kg':'t';
-  const multiplier=unit==='short tons'?SHORT_TON:unit==='lb'?0.00045359237:unit==='kg'?0.001:1,amount=Number(match[1]),tonnes=amount*multiplier;
+  const multiplier=unit==='short tons'?SHORT_TON:unit==='lb'?0.00045359237:unit==='kg'?0.001:1,amount=Number(match[1].replace(',','.')),tonnes=amount*multiplier;
   return tonnes>0&&Number.isFinite(tonnes)?{tonnes,units:['lb','short tons'].includes(unit)?'imperial':'metric',label:`${amount.toLocaleString('en-US',{maximumFractionDigits:20})} ${unit}`}:null;
 }
 export function explicitAxleLoad(value) {
