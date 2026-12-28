@@ -554,6 +554,15 @@ Calendar exceptions, all relevant prior service days (including GTFS times beyon
 applied. Exact templates expand once; non-exact headways are labelled estimates.
 Missing times stay unknown. Broken references, overlapping frequency intervals,
 invalid dates and ambiguous/nonexistent DST boundaries fail explicitly.
+One feed compilation resolves each agency's profile boundaries once for the
+selected date. Geometry selection and counting share these windows and the
+GTFS service-day origins for each local time zone and service date. A new
+compilation resolves them again, including all daylight-saving checks.
+Repeated workings can reuse up to 131,072 reconciled edges per feed.
+Each cached pattern is scoped to the route, shape and ordered stops with
+their shape distances. An edge stores the index of its preceding stop.
+Every traversal still uses its own trip's departure, service days, direction
+and validity. Oversized paths are traversed in full without caching.
 A reference beyond every retained rail calendar's horizon fails explicitly
 instead of becoming a future zero-frequency profile. Unrelated bus calendars
 and feed-wide metadata cannot extend that horizon. Within a current feed,
