@@ -72,6 +72,7 @@ on:
       - scripts/service-geometry-health.mjs
       - scripts/service-geometry.mjs
       - scripts/service-line-index.json
+      - scripts/service-line-pairs.mjs
       - scripts/service-routes.mjs
       - scripts/service-selection.mjs
       - scripts/signals-data.mjs
