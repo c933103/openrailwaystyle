@@ -2,7 +2,7 @@ import {STATION_GROWTH_LAYERS,GROWTH_HALO,stationGrowthIdentity,viewportStationG
 import {latest, normalizePropertyExpression} from '@maplibre/maplibre-gl-style-spec';
 import {drawFlatRasterLayer} from './flat-raster.mjs';
 import {flatReliefPaint} from './flat-relief.mjs';
-import {compileFlatGeometryStyle,flatGeometryOrder} from './flat-style.mjs';
+import {compileFlatGeometryStyle,createFlatFrameGeometryOrder} from './flat-style.mjs';
 import {drawFlatVectorTile,flatLineIntersectsViewport} from './flat-vector.mjs';
 import {compileFlatTextLabel,flatLabelPriority,drawFlatTextLabels,flatLabelCandidates} from './flat-labels.mjs';
 
@@ -37,12 +37,22 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
     if (type==='symbol') compiled.label=compileFlatTextLabel(layer);
     return compiled;
   });
+  // Reuse sort evaluation/order only where two enabled style layers can
+  // share the same source expression. No unshared order occupies the cache.
+  const sortCounts=new Map();
+  for(const {geometry} of ordered){
+    if(geometry?.sortKey==null)continue;
+    const key=JSON.stringify([geometry.source,geometry.sourceLayer,geometry.sortKey]);
+    sortCounts.set(key,(sortCounts.get(key)??0)+1);
+  }
+  const sharedSortKeys=new Set([...sortCounts].filter(([,count])=>count>1).map(([key])=>key));
   let priorDensity;
   return function draw(context, camera, exactSources, {featureState = () => undefined,getIcon,getMongolianFont,getCjkFont,overviewLanguage,onSymbol,allowFeature,layerClip,legendLayers,onLegendFeature,prepareSources,onDecodedFrame,stationPaint,stationCoverage,stationLayerSelected,stationGrowthFrame,styleZoom=camera.zoom} = {}) {
     const unsupported = [];
     // Keep paint and layout sizes on the ground camera. A style filter
     // determines feature membership at the same zoom as its layer.
     const global = {zoom:camera.zoom}, filterGlobal = {zoom:styleZoom};
+    const geometryOrder=createFlatFrameGeometryOrder(global,sharedSortKeys);
     const layerDraws = new Map(), labels=[];
     // Shared within one frame so repeated layers reuse the MVT decoding
     // for each canonical source layer and all its wrapped copies.
@@ -142,7 +152,7 @@ export function compileFlatFrame(layers, {compileGeometry = compileFlatGeometryS
               const resolve=geometry.prepare?.(global,canonical,filterGlobal) ??
                 ((feature,state)=>geometry.resolve(global,feature,state,canonical,filterGlobal));
               drawFlatVectorTile(context,camera,tile,drawFeature=>{
-                for (const feature of flatGeometryOrder(geometry,features,global,canonical)) {
+                for (const feature of geometryOrder(geometry,features,canonical)) {
                   if(allowFeature&&!allowFeature(id,feature,tile))continue;
                   const paint = resolve(feature,featureState(source,name,feature.id) ?? {});
                   if (!paint)continue;

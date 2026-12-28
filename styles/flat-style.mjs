@@ -31,6 +31,8 @@ export function compileFlatGeometryStyle(layer) {
     sourceLayer: layer['source-layer'],
     needGeometry,
     sort,
+    // Identical raw expressions use the same Style Specification and inputs.
+    sortKey:sort?JSON.stringify(sortValue):null,
     includes: (global,feature,canonical)=>filter(global,feature,canonical),
     visibleAt(zoom) {
       return layer.layout?.visibility !== 'none' &&
@@ -88,4 +90,19 @@ export function flatGeometryOrder(style,features,global,canonical,topFirst=false
   }).sort((a,b)=>a.key-b.key);
   if(topFirst)ranked.reverse();
   return ranked.map(({feature})=>feature);
+}
+
+// This cache is strictly frame-local. The decoded feature array and canonical
+// tile identify the data; the caller provides one immutable global zoom
+// context for this frame. No additional references survive a tile eviction.
+export function createFlatFrameGeometryOrder(global, sharedKeys) {
+  const cached=new Map();
+  return (geometry,features,canonical)=>{
+    const key=geometry.sortKey==null?null:JSON.stringify([geometry.source,geometry.sourceLayer,geometry.sortKey]);
+    if(!geometry.sort||!sharedKeys.has(key))return flatGeometryOrder(geometry,features,global,canonical);
+    if(!cached.has(features))cached.set(features,new Map());
+    const groups=cached.get(features),identity=JSON.stringify([key,canonical?.z,canonical?.x,canonical?.y]);
+    if(!groups.has(identity))groups.set(identity,flatGeometryOrder(geometry,features,global,canonical));
+    return groups.get(identity);
+  };
 }
