@@ -93,7 +93,22 @@ function completeStage(stage, current) {
 }
 
 // Writes the table, its tiles, state and manifest for publication.
-async function publish({run, redeploy, source = api}) {
+// The shared store can have a completed snapshot and a pending refresh at
+// the same time. Older store versions labelled partial change passes as
+// acquired. Derive progress from both queues, keeping the completed date.
+function stageProgress(name, stored) {
+  const current = info(name), shared = stored?.[name];
+  const inProgress = Boolean(current.pending?.length || shared?.pending?.length || shared?.changePass);
+  const attempt = shared?.lastAttempt;
+  if (!attempt || !Number.isFinite(Date.parse(attempt.at)) ||
+      Date.parse(current.lastAttempt?.at) > Date.parse(attempt.at))
+    return {inProgress, lastAttempt: current.lastAttempt || null};
+  const status = shared.changePass || shared.pending?.length
+    ? attempt.fetchedBoxes > 0 ? 'partial' : 'deferred'
+    : attempt.status;
+  return {inProgress, lastAttempt: {at: attempt.at, status}};
+}
+async function publish({run, redeploy, source = api, stored}) {
   retireServiceEurope(state, table);
   refreshRelationDependencyHealth(state, table, now);
   await rm(out, {recursive: true, force: true});
@@ -101,7 +116,7 @@ async function publish({run, redeploy, source = api}) {
   const {tiles, tileBytes} = await writeServiceFiles(out, table);
   await writeFile(new URL('state.json', out), JSON.stringify(state));
   const manifest = {geometry: geometrySummary(table), generated: new Date().toISOString(), routes: [...table.routes.values()].filter(r => routeView(r).active !== false).length, retainedRelations: table.routes.size, ways: table.ways.size, tiles, tileBytes, zooms: [MIN_ZOOM, MAX_ZOOM],
-    stages: STAGES.map(s => ({name: s.name, label: s.label, completed: info(s.name).completed, inProgress: Boolean(info(s.name).pending?.length), lastAttempt: info(s.name).lastAttempt || null, geometry: info(s.name).geometry || null,
+    stages: STAGES.map(s => ({name: s.name, label: s.label, completed: info(s.name).completed, ...stageProgress(s.name, stored), geometry: info(s.name).geometry || null,
       routes: [...table.routes.values()].filter(r => routeStages(r).includes(s.name) && routeView(r).active !== false).length,
       retainedRelations: [...table.routes.values()].filter(r => routeStages(r).includes(s.name)).length})),
     run, source,
@@ -140,7 +155,7 @@ if (process.env.RAILWAY_WAYS_STORE) {
     completeStage(stage, current);
     Object.assign(current, {completed: stored[stage.name].completed, storeCompleted: stored[stage.name].completed, source: 'railway-ways'});
   }
-  await publish({run: {source: 'railway-ways', stages: applied}, redeploy: applied.length > 0, source: 'railway-ways-data'});
+  await publish({run: {source: 'railway-ways', stages: applied}, redeploy: applied.length > 0, source: 'railway-ways-data', stored});
   process.exit(0);
 }
 

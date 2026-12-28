@@ -55,4 +55,17 @@ test('service routes, given the store, are built from it without any Overpass re
   assert.deepEqual(second.manifest.run.stages, []);
   assert.equal(second.output, 'publish=true\nredeploy=false\n');
   assert.deepEqual([...second.table.routes.keys()], ['r100']);
+  // Legacy in-place passes could be labelled acquired despite outstanding work.
+  for (const [fetchedBoxes, status] of [[2, 'partial'], [0, 'deferred']]) {
+    const lastAttempt = {at: '2026-11-01T00:00:00Z', status: 'acquired', fetchedBoxes, reason: 'provider detail'};
+    const stage = {completed: '2026-10-31T00:00:00Z', changePass: {done: ['a']}, lastAttempt};
+    await writeFile(join(root, 'store', 'state.json'), JSON.stringify({version: 1, stages: {japan: stage}, runs: []}));
+    const held = await run(previous);
+    const item = held.manifest.stages.find(s => s.name === 'japan');
+    assert.equal(item.inProgress, true);
+    assert.equal(item.completed, stage.completed);
+    assert.deepEqual(item.lastAttempt, {at: lastAttempt.at, status});
+    assert.deepEqual(held.manifest.run.stages, []);
+    assert.deepEqual(await readFile(join(held.out, 'service-routes.ndjson.gz')), await readFile(join(previous, 'service-routes.ndjson.gz')));
+  }
 });
