@@ -43,7 +43,7 @@ export const EXTRACT_FILTERS = Object.freeze([
   // lifecycle, branch lines, service-route tracks, crossings (and the ways
   // through them), signals, stations, the loading-gauge list, power supplies
   // and chargers on railway land.
-  ['nwr/railway', 'lifecycle, branch lines, railway ways, crossings, signals, stations, loading gauges, power facilities'],
+  ['nwr/railway', 'lifecycle, branch lines, railway ways, crossings, signals, stations, loading gauges, speed tags, power facilities'],
   ['nwr/*:railway', 'lifecycle (state:railway), power facilities'],
   ['nwr/railway:*', 'signals (railway:signal:*), power facilities (railway:electricity)'],
   ['nwr/*:railway:electricity', 'power facilities (state:railway:electricity)'],
@@ -93,6 +93,7 @@ export const REFINEMENTS = Object.freeze({
   man_made: 'power facilities and chargers: only with a railway hint, all selected above',
   amenity: 'chargers: only with a railway or vehicle hint, all selected above',
   loading_gauge: 'loading gauges: on railway ways',
+  maxspeed: 'speed and associated tags on railway ways, including conditional and directional keys',
   ...Object.fromEntries(['ref','maxwidth','maxheight','combined_traffic','combined_traffic:2','combined_traffic:3']
     .map(suffix => ['loading_gauge:' + suffix, 'loading-gauge observations on railway ways'])),
   train: 'selected above', tram: 'selected above', light_rail: 'selected above', subway: 'selected above',

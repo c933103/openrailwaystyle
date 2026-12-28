@@ -221,6 +221,18 @@ How the choice is made:
 - **Checked against `axle-data` of 2026-11-07.** The world assembled from the 2026-11-10 index took 105 s and 0.35 GB locally: 425,841 ways identical, none different, and the same 8,278 Finnish ways. 30 are only in the extract, all new ways whose versions date from 2026-11-07 04:18 to 19:42, after the Overpass lookup (00:44). 7 are only in Overpass: old way ids that the assembly no longer holds as `railway` ways.
 
 **Planned, construction and former railways (lifecycle).** Then `scripts/build-extract-lifecycle.mjs` builds them, `scripts/pack-snapshot.py` packs the tiles, and, on `main`, the result is published to `lifecycle-extract-data`, in the `rail-data` layout (`manifest.json`, `loading-gauge.json`, and the archive and table in 80 MB parts).
+
+The same pass builds `speed-tags/0.json.gz` through `speed-tags/63.json.gz`
+from versioned track ways before lifecycle or geometry filtering.
+`manifest.json` records the partition and way counts under `speedTags`.
+Each JSON partition identifies its extract index, coverage and source dates.
+The triples are positive way ID differences, OSM versions and zero-based
+indexes into a dictionary of tag pairs. Select the file by way ID modulo 64.
+Atlas distributes these files with the site under ODbL 1.0, © OpenStreetMap
+contributors via Geofabrik and the assembly's Overpass gap coverage.
+Older releases and the separate Overpass lifecycle branch can omit them.
+Keep them with their original snapshot. The [Max speed contract](rendering.md)
+describes the limits of this comparison with the line layer.
 - The extract and new regional queries select ways with a lifecycle state in `railway`, a track type in `<state>:railway`, or a supported railway type with `<state>=yes`. The [lifecycle projection](#railway-lifecycle-snapshot) resolves these candidates. Each way is converted by `toGeoJSON` as it is read to bound memory.
 - **Same files.** Both builds write with `writeLifecycleSnapshot` and check the 남부내륙선 regression with `lifecycleRegression` (`scripts/lifecycle-files.mjs`). The manifest's one part is the world at the assembly's oldest region time; `oldestSource` is the date Help shows.
 - **Loading-gauge list.** The same read selects the six railway values used by the axle-load lookup. A trimmed `loading_gauge` goes into the original profile stream. Local references, dimensions and combined-traffic codes can occur by themselves. Encode them in a separate optional `qualifiers` stream keyed by way ID. The manifest reports the two counts separately, with overlap. See [loading-gauge evidence](loading-gauges.md#way-tags) for the fields, inspection limits and a comparison of both builders. Checked against `rail-data` of 2026-11-17: 209,274 of 209,675 ways identical; 400 only in the extract, all edited from 2026-10-30 on (the Overpass list is older); 1 differs, edited on 2026-11-03; of the 16 only in Overpass, 15 are no longer in the assembly and one became `razed:railway` on 2026-11-01.

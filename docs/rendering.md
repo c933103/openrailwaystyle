@@ -433,6 +433,25 @@ For a mixed label without a unit field it only shows an additional conversion
 when the chosen number identifies a single source unit within the precision
 of the stored speed.
 
+In Max speed the inspector can also show the verbatim speed tags from a
+versioned way in the independent extract snapshot. Compare only unambiguous
+single-way IDs on present track. A chain, feature number, nearby way or
+station cannot identify that track. This comparison does not change colour
+or labels. Coverage of the indexed ways cannot establish whether the line
+provider drew all of them or uses the same date.
+
+Include every `railway` way tagged rail, narrow_gauge, light_rail, subway,
+tram, monorail, funicular or preserved, even without a numeric limit or with
+an explicit lifecycle flag. Keep every tag with a colon-delimited component
+equal to `maxspeed` and show the exact key, including notes, vehicle classes,
+directions, alternative namespaces, conditions and lifecycle prefixes.
+Display the recorded highway, preferred direction and positive lifecycle
+flags alongside them. A road limit or proposed value must not be inferred
+to apply to a train. Do not evaluate conditions, convert free text, derive
+operating speeds or use a way with no match as evidence of absent tags.
+State when a partition is unavailable, coverage is partial, a known version
+differs, or the matched version has no speed key.
+
 ## Station hierarchy
 
 For station tiles a feature keeps the translation returned on that feature.
