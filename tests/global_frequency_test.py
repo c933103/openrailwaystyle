@@ -1336,11 +1336,20 @@ class GlobalFrequency(unittest.TestCase):
             paused=pipeline.compile_entry(entry,cache,output,'2026-10-05',None,1_000_000,pipeline.PROFILES)
             self.assertTrue(paused['source']['offline_cached'])
             count=len(held['requests'])
+            with gzip.open(output/paused['output'], 'rt') as source:
+                baseline = json.load(source)
             with patch.object(pipeline,'file_hash',return_value='new-compiler-signature'), \
                  patch.object(pipeline.compiler,'compile_feed',wraps=pipeline.compiler.compile_feed) as compile_feed:
                 again=pipeline.compile_entry(entry,cache,output,'2026-10-05',None,1_000_000,pipeline.PROFILES)
-            self.assertEqual([call.kwargs.get('geometry') for call in compile_feed.call_args_list],[True,False],
-                             'the fixture recompiles geometry, then its existing unmatched-pair audit')
+            self.assertEqual([call.kwargs.get('geometry') for call in compile_feed.call_args_list],[True],
+                             'the geometry pass now computes both outputs from the same validated calls')
+            with gzip.open(output/again['output'], 'rt') as source:
+                rebuilt = json.load(source)
+            self.assertNotEqual(rebuilt['source']['input_signature'], baseline['source']['input_signature'])
+            self.assertGreater(again['unmapped_segments'], 0)
+            self.assertEqual(again['unmapped_segments'], first['unmapped_segments'])
+            self.assertEqual(list(pipeline.compiler.unmapped_rows(rebuilt)), list(pipeline.compiler.unmapped_rows(baseline)))
+            self.assertEqual(rebuilt['unmapped_stops'], baseline['unmapped_stops'])
             self.assertEqual(len(held['requests']),count)
             self.assertEqual(again['status'],'compiled')
             self.assertEqual(again['source']['checked'],first['source']['checked'])
