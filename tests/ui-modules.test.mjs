@@ -81,6 +81,33 @@ test('legend redraw preserves displayed disclosures before queued toggle events'
   } finally { f.dom.window.close(); }
 });
 
+test('snapshot crossing text distinguishes CSV escaping, literal punctuation and equipment lists',async()=>{
+  const f=ui();
+  try{
+    const inspector=createFeatureInspector({...f,settings:{language:'en'},osmLink:()=>{},
+      signalSources:()=>[],getCurrentFeature:()=>null,crossingDataHasTags:async()=>true});
+    const panel=f.$('detail-content');
+    const inspect=properties=>{
+      inspector.showInfrastructureContext({id:42,sourceLayer:'level_crossings',properties:{kind:'road',...properties}});
+      return Object.fromEntries([...panel.querySelectorAll('dt')].map(dt=>[dt.textContent,dt.nextElementSibling.textContent]));
+    };
+    const first=inspect({ref:'"km 18,145"',name:'"St ""Anne""_1; 東"',description:'"a,\nb; c_1 <em>plain</em>"',
+      'crossing:barrier':'half;double_half','crossing:light':'"red,amber"'});
+    assert.equal(first.Reference,'km 18,145');
+    assert.equal(first.Name,'St "Anne"_1; 東');
+    assert.equal(first.Description,'a,\nb; c_1 <em>plain</em>');
+    assert.equal(panel.querySelector('em'),null);
+    assert.equal(first.Barriers,'half, double half');
+    assert.equal(first.Lights,'red,amber');
+    assert.equal(inspect({ref:'"""3,5"""'}).Reference,'"3,5"','decode just one field layer');
+    assert.equal(inspect({name:'"literal"'}).Name,'"literal"');
+    assert.equal(inspect({name:'"a,"b"'}).Name,'"a,"b"');
+    assert.equal(inspect({name:'"a,b'}).Name,'"a,b');
+    assert.equal(inspect({name:'Bridge_Lane;West'}).Name,'Bridge_Lane;West');
+    assert.equal(inspect({ref:123}).Reference,undefined);
+  }finally{f.dom.window.close();}
+});
+
 test('crossing associations are independent of display zoom, equipment and provider symbols', async () => {
   const f=ui();
   try {

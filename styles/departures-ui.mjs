@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-axle-measurements';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-axle-measurements';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-crossing-text';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-crossing-text';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
