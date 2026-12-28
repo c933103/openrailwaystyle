@@ -96,6 +96,7 @@ try {
     }
     await inside.waitFor({timeout:1500});
     assert.doesNotMatch(await panel.innerText(),/Estimated platform extent/);
+    assert.match(await panel.innerText(),/Zoom to level 19 for platform measurements/);
     assert.equal(measurementTiles,0,'Do not measure full extent below zoom 19');
     if(mixedMode){
       const until=Date.now()+7000;
@@ -104,9 +105,10 @@ try {
     }
     await canvas.press('+');
     await page.waitForFunction(()=>JSON.parse(localStorage.getItem('atlas_view')).z===19);
-    await page.waitForFunction(()=>/Estimated platform extent\s*\d+ m/.test(document.querySelector('#detail-content').innerText),null,{timeout:10000});
+    await page.waitForFunction(()=>/Estimated platform extent\s*≈\d+ m/.test(document.querySelector('#detail-content').innerText),null,{timeout:10000});
     const content=await panel.innerText();
-    const metres=Number(content.match(/Estimated platform extent\s*(\d+) m/)[1]);
+    const metres=Number(content.match(/Estimated platform extent\s*≈(\d+) m/)[1]);
+    assert.match(content,/rectangle around the mapped area/);
     assert.ok(metres>=88&&metres<=97,content);
     assert.equal(await inside.count(),1);
     assert.ok(measurementTiles>0&&measurementTiles<=9);
@@ -137,6 +139,7 @@ try {
   }
   await link.waitFor({timeout:1500});
   assert.doesNotMatch(await panel.innerText(),/Boarding edge length/);
+  assert.match(await panel.innerText(),/Zoom to level 19 for platform measurements/);
   assert.equal(requests,0);
   assert.equal(measurementTiles,0);
   await page.waitForFunction(()=>window.platformLabels.includes('1'),null,{timeout:7000});

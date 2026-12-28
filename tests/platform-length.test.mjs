@@ -133,6 +133,33 @@ test('platform lengths convert m/ft and anchor on line geometry without measurin
  assert.equal(platformIdentity(edge()),'1');assert.equal(platformIdentity(edge('way-99')),'99');assert.equal(platformIdentity(edge('node-99')),null);
  assert.deepEqual(platformAnchor(edge()),[.0005,0]);assert.match(JSON.stringify(platformLengthLabel('imperial')),/ ft/);
 });
+test('the selected platform explains its own length, source and visibility limits',async()=>{
+ const {platformLengthDetails}=await import('../styles/platform-length.mjs');
+ const info=(source,id,p={},options={})=>platformLengthDetails({source,properties:{id,...p}},{units:'metric',zoom:19,labels:true,...options});
+ for(const source of ['platforms','platformNumbers']){
+  assert.match(info(source,'node-8').value,/Point only/);
+  assert.match(info(source,8).detail,/object ID/);
+  assert.match(info(source,'way-8',{}, {labels:false}).detail,/Value labels/);
+  assert.match(info(source,'way-8',{}, {zoom:18}).detail,/level 19/);
+  assert.match(info(source,'way-8',{measured:true}).detail,/complete measurement/);
+  assert.match(info(source,'way-8').detail,/loading/);
+  const area=info(source,'relation-8',{platform_length:125.4,length_estimated:true,length_basis:'mapped_extent'});
+  assert.equal(area.value,'≈125 m');assert.match(area.detail,/rectangle/);
+  const path=info(source,'way-8',{platform_length:125.4,length_basis:'mapped_line'});
+  assert.equal(path.value,'125 m');assert.match(path.detail,/line/);
+ }
+ for(const source of ['platformEdges','platformLengths']){
+  const measured=info(source,8,{platform_length:30.48},{units:'imperial'});
+  assert.equal(measured.value,'100 ft');assert.match(measured.detail,/provider/);
+  const fallback=info(source,'way-8',{platform_length:30.48,length_estimated:true,length_basis:'complete_edge_tile'},{units:'imperial'});
+  assert.equal(fallback.value,'≈100 ft');assert.match(fallback.detail,/map tiles/);
+  assert.match(info(source,8,{fetched:true}).detail,/No usable length/);
+  assert.match(info(source,8,{fetched:true,identityConflict:true}).detail,/different object/);
+  assert.equal(info(source,8,{platform_length:true}).value,'Unavailable');
+  assert.equal(info(source,8,{platform_length:Infinity}).value,'Unavailable');
+ }
+});
+
 test('an untyped platform cannot inherit the identically numbered cached boarding edge',async()=>{
  const selected={...edge(83),source:'platformEdges'},done=Promise.withResolvers();
  const map={getZoom:()=>19,queryRenderedFeatures:({layers})=>layers.includes('platform-edges')?[selected]:[],getSource:()=>null};

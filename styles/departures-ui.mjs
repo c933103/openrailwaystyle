@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-platform-identity';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-platform-identity';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-platform-inspector';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-platform-inspector';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
