@@ -438,21 +438,25 @@ export function trainProtectionEvidence(properties = {}) {
 export const trainProtectionSystems = properties => trainProtectionEvidence(properties).systems;
 
 function controlPropertiesExpression(result) {
-  const slots = [0,1,2], values = slots.map(i => ['var','v'+i]);
-  const bindings = slots.flatMap(i => {
-    const raw = ['to-string', ['coalesce', ['get', 'train_protection'+i], '']], lower = ['downcase', raw];
-    return ['v'+i, ['case', ['in', lower, ['literal', ['no','no train protection']]], 'none', ['in', lower, ['var','known']], lower, raw]];
-  });
-  // Keep provider and older Atlas slots in step with resolveProtectionCodes.
-  // A binding can only read enclosing lets.
-  const absence = ['any', ...values.map(v => ['==', v, 'none'])];
-  const named = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', 'yes', 'none']]]])];
-  const positive = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', 'none', ...unprotected]]]])];
+  // MapLibre evaluates a let binding at every reference. Check for global
+  // declarations once per expression, outside the repeated slot comparisons.
+  const slots = [0, 1, 2];
+  const raw = slots.map(i => ['to-string', ['coalesce', ['get', 'train_protection'+i], '']]);
+  const lower = raw.map(v => ['downcase', v]);
+  const exceptional = ['any', ...lower.map(v => ['in', v, ['literal', ['yes','no','none','no train protection']]])];
+  const bindings = slots.flatMap(i => ['p'+i, ['case', ['in', lower[i], ['var','known']], lower[i], raw[i]]]);
+  const values = slots.map(i => ['var','p'+i]);
+  const negative = ['no','none','no train protection'];
+  const absence = ['any', ...values.map(v => ['in', v, ['literal', negative]])];
+  const named = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', 'yes', ...negative]]]])];
+  const positive = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', ...negative, ...unprotected]]]])];
   const projected = values.flatMap((v,i) => ['p'+i, ['case',
-    ['all', ['var','absent'], ['var','positive'], ['!', ['in', v, ['literal', unprotected]]]], '',
-    ['all', ['var','named'], ['in', v, ['literal', ['yes','none']]]], '', v]]);
-  return ['let', 'known', ['literal', [...TRAIN_PROTECTION.map(([code]) => code), 'yes']],
-    ['let', ...bindings, ['let', 'absent', absence, 'positive', positive, 'named', named, ['let', ...projected, result]]]];
+    ['in', v, ['literal', unprotected]], v,
+    ['var','absent'], ['case', ['any',['var','positive'],['var','named']], '', 'none'],
+    ['all', ['var','named'], ['==', v, 'yes']], '', v]]);
+  const special = ['let', 'absent', absence, 'positive', positive, 'named', named, ['let', ...projected, result]];
+  return ['let', 'known', ['literal', [...TRAIN_PROTECTION.map(([code]) => code), 'yes', 'no', 'no train protection']],
+    ['let', ...bindings, ['case', exceptional, special, result]]];
 }
 function controlSlotsExpression(result) {
   const p0 = ['var','p0'], p1 = ['var','p1'], p2 = ['var','p2'], a = ['var','a'], b = ['var','b'];
