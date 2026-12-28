@@ -1,4 +1,4 @@
-import {decompressReference} from './vendor/reference-gzip.js?v=20261228-platform-inspector';
+import {decompressReference} from './vendor/reference-gzip.js?v=20261228-count-crossings';
 self.onmessage=async ({data})=>{
  try{
   if(!Number.isSafeInteger(data?.id)||!(data.bytes instanceof ArrayBuffer)||data.bytes.byteLength>2*1024**2||

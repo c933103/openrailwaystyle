@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261228-platform-inspector';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261228-count-crossings';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
