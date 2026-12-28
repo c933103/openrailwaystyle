@@ -68,11 +68,31 @@ or the review boundary. Changed source/declaration pins and future/expired revie
 cannot establish an alias. Direct declared identities remain independent.
 The bounded local registry makes no visitor/provider requests. Updating it
 requires reviewing the new source pins and incrementing
-`TIMETABLE_MATCHER_REVISION`; revision 3 requests the existing automatic refresh.
+`TIMETABLE_MATCHER_REVISION` so the existing maintenance job can refresh the aggregate.
 The October 15 Toei assertion adds Arakawa to the held Tokyo input: 15 → 16
 matched services, with 60 additional sections. Its four subway services already
 matched through declared network names. JR rapid/local identity remains unresolved.
 See the [source replay and acceptance receipt](https://github.com/c933103/openrailwaystyle/blob/74a135663a96c07397adaaaa9e1eb6b98e2e77c0/docs/investigations/reviewed-operator-frequency-20261015.md).
+
+Revision 5 covers two December reviews of the publisher declarations.
+The [Tokyo bureau](https://www.kotsu.metro.tokyo.jp/about/service/toden.html)
+also operates the Arakawa Line. Its earlier review expired and the Tokyo
+Rail archive changed, so the new assertion has separate dates and a new
+source hash. [MVG](https://www.mvg.de/mvg/impressum) and
+[Stadtwerke München](https://www.swm.de/unternehmen/mvg) identify the
+operator behind the Munich feed's `Münchner Verkehrsgesellschaft (SWM)`
+declaration. The full name remains in the input. Parentheses and suffixes
+are significant for every other agency.
+
+Some GTFS files record an HTTP agency address as a text identifier.
+All registry URLs and evidence links still require HTTPS. The optional
+`http_declaration_sha256` pins only the HTTP spelling of the same host
+and path, including the trailing slash. If present, that exact declaration
+must match instead of the HTTPS spelling. No redirect, request or link
+uses the HTTP identifier. A different scheme, path, original fingerprint,
+archive, operator declaration or time outside the review defeats the
+assertion. Never add a pin from a similar name alone. Verify the publisher,
+operator, routes and section changes on the exact source archive.
 
 Rates attach separately to each original OSM edge. Every sampled interior point,
 including midpoints between supplied interval boundaries, and both ends must
