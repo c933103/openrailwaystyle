@@ -1,8 +1,9 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-directional-speed-units';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-directional-speed-units';
-import {contextDescription} from './context.mjs?v=20261228-directional-speed-units';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-directional-speed-units';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-directional-speed-units';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-station-access';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-station-access';
+import {contextDescription} from './context.mjs?v=20261228-station-access';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-station-access';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-station-access';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-station-access';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
@@ -103,7 +104,7 @@ function controlSystemRow(dl, label, codes) {
 }
 
 export function createFeatureInspector({document, $, textNode, row, settings, osmLink,
-  signalSources, getCurrentFeature, nearestCrossing, crossingDataHasTags}) {
+  signalSources, getCurrentFeature, nearestCrossing, crossingDataHasTags, readAccess=createAccessReader()}) {
 function showAerialwayDetails(feature) {
   const p = feature.properties, panel = $('detail-content'), dl = document.createElement('dl');
   panel.replaceChildren(textNode('div', 'AERIALWAY', 'eyebrow'), textNode('h2', displayName(p, settings.language) || 'Unnamed aerialway'));
@@ -116,10 +117,34 @@ function showAerialwayDetails(feature) {
   $('details').hidden = false;
 }
 
+async function entranceDetails(feature, dl, message) {
+  const object = osmObject(feature);
+  if (object?.type !== 'node') {
+    message.textContent='No entrance node ID available for this marker.';
+    return;
+  }
+  const stillSelected = () => getCurrentFeature() === feature && $('detail-content').contains(dl);
+  try {
+    const {node,oldest,newest} = await readAccess(Number(object.id));
+    if (!stillSelected()) return;
+    const dates = [...new Set([oldest,newest].map(s=>s.slice(0,10)))].join(' to ');
+    row(dl,'Atlas source dates',dates);
+    if (!node) {
+      message.textContent='No matching entrance node in the Atlas snapshot. The marker may be from another date.';
+      return;
+    }
+    const {version,kind,tags} = node;
+    message.textContent=accessDescription(tags);
+    row(dl,'Atlas record',`${kind === 'subway' ? 'Subway' : 'Train station'} · node ${object.id} v${version}`);
+    for (const [key,label] of Object.entries(ACCESS_TAGS)) row(dl,label,tags[key]);
+  } catch {
+    if (stillSelected()) message.textContent='Atlas access details unavailable. Check the linked OpenStreetMap node.';
+  }
+}
 function showRailwayPointDetails(feature) {
   const p=feature.properties,signal=signalSources().includes(feature.source),panel=$('detail-content');
-  panel.replaceChildren(textNode('div',signal?'RAILWAY SIGNAL':'STATION ENTRANCE','eyebrow'));
-  panel.append(textNode('h2',signal?(p.ref?`Signal ${p.ref}`:'Railway signal'):(p.label||'Station entrance')));
+  panel.replaceChildren(textNode('div',signal?'RAILWAY SIGNAL':'STATION ACCESS','eyebrow'));
+  panel.append(textNode('h2',signal?(p.ref?`Signal ${p.ref}`:'Railway signal'):(p.label||'Station access point')));
   const dl=document.createElement('dl');
   row(dl,signal?'Reference':'Entrance label',signal?p.ref:p.label);
   if(signal){
@@ -130,7 +155,13 @@ function showRailwayPointDetails(feature) {
     row(dl,'Inactive components',inactive.map(v=>String(v).replaceAll('_',' ')).join(', '));
     row(dl,'Facing',p.direction_both===true?'Both directions':typeof p.azimuth==='number'&&Number.isFinite(p.azimuth)?`${Math.round(((p.azimuth%360)+360)%360)}° clockwise from north`:undefined);
   }
-  panel.append(dl,textNode('p',signal?'A mapped signal location and its recorded functions. The marker does not show a live signal aspect.':'A station entrance recorded in OpenStreetMap.','small'));
+  if (!signal) {
+    const message=textNode('p','Checking the Atlas entrance snapshot…','small');
+    message.setAttribute('role','status');
+    panel.append(message);
+    void entranceDetails(feature,dl,message);
+  }
+  panel.append(dl,textNode('p',signal?'A mapped signal location and its recorded functions. The marker does not show a live signal aspect.':'The marker and access details can have different dates. Check local signs for permitted directions, opening times and step-free routes.','small'));
   osmLink(panel,feature);$('details').hidden=false;
 }
 function showPowerFacilityDetails(feature) {
