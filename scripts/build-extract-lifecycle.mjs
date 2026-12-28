@@ -23,6 +23,7 @@ import {pathToFileURL} from 'node:url';
 import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
 import {STATES, TRACKS, flaggedTrackState, toGeoJSON} from './lifecycle.mjs';
+import {lifecycleDetail} from './lifecycle-tile.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {checkPolarFiles} from './polar-publication.mjs';
 import {AXLE_RAILWAYS} from './axle-load-lookup.mjs';
@@ -92,12 +93,13 @@ export async function buildExtractLifecycle(pbf, report, out, {read = readElemen
     ...(polar ? {polar: {from: 'rail-data', commit: polar.commit, files: polarCount, copied: now().toISOString()}} : {})};
   await rm(out, {recursive: true, force: true});
   await mkdir(out, {recursive: true});
-  const tiles = await writeLifecycleSnapshot(join(out, 'snapshot'), data, manifest);
+  const detail = lifecycleDetail(data);
+  const tiles = await writeLifecycleSnapshot(join(out, 'snapshot'), data, manifest, detail);
   await writeFile(join(out, 'snapshot', 'loading-gauge.json'), JSON.stringify(encodeLoadingGauges(gauges)));
   if (polar) await cp(polar.dir, join(out, 'snapshot', 'polar'), {recursive: true});
   const marker = polar ? {complete} : {complete: false, missing: MISSING_PARTS};
   await writeFile(join(out, 'source.json'), `${JSON.stringify({schema: 1, dataset: 'lifecycle', source: 'extract', ...marker, osmTimestamp: report.oldestTimestamp})}\n`);
-  return {...manifest, tiles};
+  return {...manifest, ...detail.metadata, tiles};
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
