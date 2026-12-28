@@ -1,8 +1,8 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-axle-measurements';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-axle-measurements';
-import {contextDescription} from './context.mjs?v=20261228-axle-measurements';
-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261228-axle-measurements';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-axle-measurements';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-crossing-text';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-crossing-text';
+import {contextDescription} from './context.mjs?v=20261228-crossing-text';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-crossing-text';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-crossing-text';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
@@ -168,7 +168,8 @@ function showInfrastructureContext(feature) {
       if(link)panel.append(textNode('p','Track here means a mapped track type without a flag for planned, unfinished or former use. A shared node cannot confirm train service or safe passage.','small'));
       // The crossing snapshot's detail tiles carry the tags themselves.
       const dl=document.createElement('dl');
-      for(const [key,label] of CROSSING_TAGS) row(dl,label,typeof p[key]==='string'?p[key].replaceAll('_',' ').replaceAll(';',', '):undefined);
+      dl.className='crossing-tags';
+      for(const [key,label] of CROSSING_TAGS) row(dl,label,crossingTagValue(key,p[key]));
       if(p.tags_unreadable) panel.append(textNode('p','This crossing\'s tags could not be read into the map data; the crossing on OpenStreetMap shows them.','small'));
       else if(dl.children.length) panel.append(dl,textNode('p','From the crossing\'s OpenStreetMap tags; absence of a tag does not prove absence of equipment.','small'));
       else {
