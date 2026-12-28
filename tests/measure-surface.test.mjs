@@ -59,6 +59,32 @@ test('surface elevations use real land depression and coarse seabed, not fine DE
     'unrepresentable polar and malformed coordinates cannot be invented');
 });
 
+for (const ocean of [false, true]) test('a repair timeout keeps a gap within a usable ' + (ocean ? 'seabed' : 'land') + ' tile', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const zoom = ocean ? 10 : 14, centre = 2 ** (zoom - 1);
+  const height = ocean ? -50 : 20, fine = tiles(height);
+  fine.data.set([0, 0, 0, 255], 4 * (99 * 256 + 69));
+  const calls = [];
+  const surface = createSurfaceElevation('https://fixture/{z}/{x}/{y}.png', {
+    waterTile: async () => ({data:new Uint8Array([1]).buffer}),
+    readTile: () => ocean ? polygonFixture(polygon([[0,0],[256,0],[256,256],[0,256],[0,0]])) : polygonFixture(),
+    load: async url => {
+      const z = Number(new URL(url).pathname.split('/')[1]);
+      calls.push(z);
+      return z === zoom ? fine : new Promise(() => {});
+    },
+    repairTimeoutMs: 100,
+  });
+  const points = [60,70,80].map(px => pointAt(zoom,centre,centre,px,100));
+  const result = surface.heights(points);
+  await new Promise(setImmediate);
+  assert.deepEqual(calls,[zoom,zoom - 2]);
+  t.mock.timers.tick(100);
+  assert.deepEqual(await result,[height,null,height]);
+  assert.deepEqual(await surface.heights(points),[height,null,height]);
+  assert.deepEqual(calls,[zoom,zoom - 2]);
+});
+
 test('failed/coastline tiles keep gaps and a successful coarse sea height does not need fine DEM', async () => {
   const sea = polygon([[0,0],[128,0],[128,256],[0,256],[0,0]]);
   const kwargs = {

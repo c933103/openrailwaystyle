@@ -593,6 +593,13 @@ surface, while shallow and index contours retain more weight. All three follow
 the Terrain, seabed and contours setting; satellite
 and hybrid retain their imagery.
 
+The measurement and profile reader checks each contributing Terrarium pixel
+before interpolation, including when the optional repair times out. A fully
+transparent pixel or a height outside −11,500 to 9,000 m leaves a gap. A
+neighbour with zero weight cannot create a gap. Land can be below sea level.
+The ocean mask selects the coarser depth source and a final positive ocean
+height is unavailable.
+
 Depth tiles reuse the existing repaired DEM cache and stop at source zoom 10,
 because finer Mapzen tiles lose the seabed values. The basemap's ocean polygons
 mask the colour through zoom 14, keeping island holes, lakes and dry land clear.
