@@ -419,7 +419,8 @@ jobs:
           { echo '# Planned, construction and former railways from the extract'; echo; echo '```json'; node -e 'const {parts, regression, ...m} = JSON.parse(require("fs").readFileSync("lifecycle-extract/snapshot/manifest.json", "utf8")); console.log(JSON.stringify({...m, regressionWays: regression.ways}, null, 2))'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Publish lifecycle-extract-data
         if: github.ref == 'refs/heads/main'
-        # The rail-data layout: manifest.json, the loading-gauge list, and
+        # The rail-data layout plus the speed-tag partitions. Also publish
+        # manifest.json, the loading-gauge list, and
         # the archive and table in 80 MB parts (Git blobs stay under the
         # hosting limit), with source.json, and the polar caps from rail-data
         # when they were found (otherwise source.json says not complete).
@@ -436,6 +437,8 @@ jobs:
           split -b 80M -d -a 3 "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/lifecycle.pmtiles" lifecycle.pmtiles.part-
           split -b 80M -d -a 3 "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/lifecycle.geojson.gz" lifecycle.geojson.gz.part-
           git add manifest.json loading-gauge.json source.json lifecycle.pmtiles.part-* lifecycle.geojson.gz.part-*
+          cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/speed-tags" speed-tags
+          git add speed-tags
           if [ -d "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/polar" ]; then
             cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/polar" polar
             git add polar
