@@ -157,6 +157,7 @@ jobs:
       key: ${{ steps.key.outputs.key }}
       reused: ${{ steps.reuse.outputs.reused }}
       extract_generation: ${{ steps.extract_check.outputs.generation }}
+      odbl_tables: ${{ steps.odbl.outputs.tables }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -229,6 +230,7 @@ jobs:
         run: |
           mkdir -p styles/data
           cp lifecycle-data/manifest.json styles/data/
+          echo "ODBL_DATA_BRANCH_LIFECYCLE=$(git -C lifecycle-data rev-parse HEAD)" >> "$GITHUB_ENV"
           # Loading gauge by way ID for the zoom 0–6 overview (optional).
           if [ -f lifecycle-data/loading-gauge.json ]; then cp lifecycle-data/loading-gauge.json styles/data/; fi
           # Resolve both caps from one immutable input; never merge generations.
@@ -259,7 +261,7 @@ jobs:
             node scripts/extract-pages-handoff.mjs staged lifecycle "$(git -C lifecycle-data rev-parse HEAD)"
           fi
           # The ODbL lifecycle table is offered from the odbl-tables release
-          # (odbl-tables.yml), not deployed with the site.
+          # at the exact site revision. Keep its parts outside the site.
       - name: Load and verify the complete independently acquired railway reference
         if: needs.reference.outputs.sha != ''
         env:
@@ -433,6 +435,7 @@ jobs:
           mkdir -p styles/data/level-crossings
           if git ls-remote --exit-code --heads origin "$DATA_BRANCH_CROSSINGS"; then
             git fetch --depth=1 origin "$DATA_BRANCH_CROSSINGS"
+            echo "ODBL_DATA_BRANCH_CROSSINGS=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
             # Tiles, index, manifest and the ODbL table (crossings.tsv.gz).
             set -o pipefail
             git archive FETCH_HEAD | tar -x -C styles/data/level-crossings --exclude=regions.json
@@ -508,6 +511,7 @@ jobs:
           git ls-remote --exit-code --heads origin "$DATA_BRANCH_BRANCH_LINES" || status=$?
           if [ "$status" = 0 ]; then
             git fetch --depth=1 origin "$DATA_BRANCH_BRANCH_LINES"
+            echo "ODBL_DATA_BRANCH_BRANCH_LINES=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
             set -o pipefail
             git archive FETCH_HEAD | tar -x -C styles/data/branch-lines --exclude=state.json
             if [ -n "$EXPECTED_EXTRACT_GENERATION" ]; then
@@ -528,6 +532,7 @@ jobs:
           git ls-remote --exit-code --heads origin "$DATA_BRANCH_SERVICE_ROUTES" || status=$?
           if [ "$status" = 0 ]; then
             git fetch --depth=1 origin "$DATA_BRANCH_SERVICE_ROUTES"
+            echo "ODBL_DATA_BRANCH_SERVICE_ROUTES=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
             set -o pipefail
             git archive FETCH_HEAD | tar -x -C styles/data/service-routes --exclude=state.json --exclude='service-routes.ndjson.gz*'
             node scripts/service-table-parts.mjs restore styles/data/service-routes
@@ -540,6 +545,9 @@ jobs:
             echo "Could not look up the $DATA_BRANCH_SERVICE_ROUTES snapshot (git exit $status)"
             exit 1
           fi
+      - name: Bind the four download tables to the actual site inputs
+        id: odbl
+        run: node scripts/odbl-tables.mjs select
       - name: Apply matched timetable counts and headways to the OSM service tiles
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -550,7 +558,7 @@ jobs:
           # archives and standalone timetable tiles are not website assets.
           rm -rf styles/data/service-frequency/feeds styles/data/service-frequency/tiles
       # The ODbL download tables are offered from the odbl-tables release
-      # (odbl-tables.yml), not deployed with the site. The service-route
+      # for this selection. The service-route
       # table stays in the reviewed site until the deploy job, because the
       # frequency browser checks rebuild the service tiles from it.
       - name: Keep the ODbL download tables out of the site
@@ -768,11 +776,38 @@ jobs:
         run: |
           curl -fsS -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H 'Accept: application/vnd.github+json' "$URL" \
             -d "{\"state\":\"success\",\"context\":\"site/browser-checks\",\"description\":\"$KEY\",\"target_url\":\"$RUN\"}"
+  # No PR artifacts, package installation, provider traffic or Pages rights.
+  # Serialize writes with the existing publisher and preserve its generations.
+  publish-site-tables:
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.validate.result == 'success' && needs.browser-checks.result == 'success' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[hold-pages]'))
+    needs: [validate, browser-checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: odbl-tables
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - name: Publish immutable downloads for this site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SITE_TABLES: ${{ needs.validate.outputs.odbl_tables }}
+        run: node scripts/odbl-tables.mjs publish-site "$RUNNER_TEMP/odbl-site"
   # A maintainer can land a collector before its first manual production run.
   # Keep all checks. Only hold Pages for that explicitly marked push.
   deploy:
-    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.validate.result == 'success' && needs.browser-checks.result == 'success' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[hold-pages]'))
-    needs: [validate, browser-checks]
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.validate.result == 'success' && needs.browser-checks.result == 'success' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[hold-pages]')) && needs.publish-site-tables.result == 'success'
+    needs: [validate, browser-checks, publish-site-tables]
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -814,7 +849,10 @@ jobs:
       - name: Require complete ODbL release and pin immutable download links
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/odbl-tables.mjs pin styles/index.html "$RUNNER_TEMP/odbl-pin"
+          EXPECTED_SITE_TABLES: ${{ needs.validate.outputs.odbl_tables }}
+        run: |
+          test -n "$EXPECTED_SITE_TABLES"
+          node scripts/odbl-tables.mjs pin styles/index.html "$RUNNER_TEMP/odbl-pin"
       # Offered from the verified release generation instead.
       - name: Keep the service-route ODbL table out of the published site
         run: rm -f styles/data/service-routes/service-routes.ndjson.gz
