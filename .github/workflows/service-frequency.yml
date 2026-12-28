@@ -11,6 +11,7 @@ on:
       - scripts/frequency-publication-metadata.mjs
       - scripts/frequency-publication-lineage-schema.json
       - scripts/stage-frequency-artifact.py
+      - scripts/frequency_feed.py
       - scripts/stage-applied-frequency.mjs
       - scripts/frequency-reference-schema.json
       - scripts/frequency-reference-metadata.mjs
@@ -18,6 +19,10 @@ on:
       - scripts/gtfs-frequency.py
       - scripts/gtfs-shapes.py
       - scripts/gtfs-rail-paths.py
+      - scripts/frequency-osm-snapshot.mjs
+      - scripts/data-source.mjs
+      - scripts/data-sources.json
+      - scripts/service-table-parts.mjs
       - scripts/assemble-global-frequency.mjs
       - scripts/read-frequency-feed.mjs
       - scripts/timetable-frequency.mjs
@@ -25,7 +30,9 @@ on:
       - scripts/timetable-operator-bindings.mjs
       - scripts/timetable-operator-bindings.json
       - scripts/gtfs-service.mjs
+      - scripts/service-line-index.json
       - scripts/service-routes.mjs
+      - scripts/service-selection.mjs
       - styles/pbf-utf8.mjs
       - styles/service-frequency.mjs
       - styles/data-src/frequency-source-rules.json
@@ -58,6 +65,7 @@ on:
       - scripts/frequency-publication-metadata.mjs
       - scripts/frequency-publication-lineage-schema.json
       - scripts/stage-frequency-artifact.py
+      - scripts/frequency_feed.py
       - scripts/stage-applied-frequency.mjs
       - scripts/frequency-reference-schema.json
       - scripts/frequency-reference-metadata.mjs
@@ -65,6 +73,10 @@ on:
       - scripts/gtfs-frequency.py
       - scripts/gtfs-shapes.py
       - scripts/gtfs-rail-paths.py
+      - scripts/frequency-osm-snapshot.mjs
+      - scripts/data-source.mjs
+      - scripts/data-sources.json
+      - scripts/service-table-parts.mjs
       - scripts/assemble-global-frequency.mjs
       - scripts/read-frequency-feed.mjs
       - scripts/timetable-frequency.mjs
@@ -72,7 +84,9 @@ on:
       - scripts/timetable-operator-bindings.mjs
       - scripts/timetable-operator-bindings.json
       - scripts/gtfs-service.mjs
+      - scripts/service-line-index.json
       - scripts/service-routes.mjs
+      - scripts/service-selection.mjs
       - styles/pbf-utf8.mjs
       - styles/service-frequency.mjs
       - styles/data-src/frequency-source-rules.json
@@ -117,6 +131,7 @@ jobs:
               tests/read-frequency-feed.test.mjs \
               tests/pbf-utf8.test.mjs \
               tests/service-frequency.test.mjs \
+              tests/frequency-osm-snapshot.test.mjs \
               tests/timetable-frequency.test.mjs \
               tests/service-routes.test.mjs \
               tests/frequency-credits.test.mjs \
@@ -128,6 +143,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       service_date: ${{ steps.date.outputs.value }}
+      rail_graph: ${{ steps.graph.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -189,11 +205,19 @@ jobs:
           fi
           curl --fail --retry 3 --retry-all-errors --retry-max-time 900 --location --max-time 300 \
             https://files.mobilitydatabase.org/feeds_v2.csv --output catalogue/mobility.csv
+          # Terms metadata only. An outage must remain visible without
+          # disabling compilation or retaining an incomplete response.
+          if ! curl --fail --max-time 45 --max-filesize 4194304 \
+              https://api.gtfs-data.jp/v2/feeds --output catalogue/gtfs-jp.json; then
+            rm -f catalogue/gtfs-jp.json
+            echo 'GTFS Japan terms registry unavailable. Existing source evidence retained.'
+          fi
           python3 scripts/frequency_catalogue.py \
             --licences catalogue/transitous/website/data/license.json \
             --feeds-directory catalogue/transitous/feeds \
             --transitous-ref "$transitous_ref" \
             --mobility-csv catalogue/mobility.csv \
+            --gtfs-jp-feeds catalogue/gtfs-jp.json \
             --transitland-feeds-directory "$transitland_feeds" --transitland-ref "$transitland_ref" \
             --output catalogue/catalogue.json --report catalogue/catalogue-report.json --publication-index catalogue/publication-index.json
       - name: Inventory eligibility without downloading public GTFS archives
@@ -206,6 +230,19 @@ jobs:
             'statuses':inventory['counts'],
             'reasons':dict(collections.Counter((e['reason_code'] or 'none') for e in inventory['entries']))}))
           PY
+      - name: Select one Pages branch and metro graph for all eight shards
+        id: graph
+        env:
+          DATA_SOURCES: ${{ vars.DATA_SOURCES }}
+        run: node scripts/frequency-osm-snapshot.mjs branch-lines railway-graph
+      - uses: actions/upload-artifact@v4
+        if: steps.graph.outputs.digest != 'unavailable'
+        with:
+          name: worldwide-frequency-rail-graph
+          path: railway-graph/branch-lines.ndjson.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: worldwide-frequency-catalogue
@@ -230,13 +267,11 @@ jobs:
         with:
           name: worldwide-frequency-catalogue
           path: catalogue
-      - name: Load existing published branch and metro geometry
-        run: |
-          mkdir -p railway-graph
-          if git ls-remote --exit-code --heads origin branch-data; then
-            git fetch --depth=1 origin branch-data
-            git show FETCH_HEAD:branch-lines.ndjson.gz > railway-graph/branch-lines.ndjson.gz
-          fi
+      - uses: actions/download-artifact@v4
+        if: needs.catalogue.outputs.rail_graph != 'unavailable'
+        with:
+          name: worldwide-frequency-rail-graph
+          path: railway-graph
       - uses: actions/cache@v4
         with:
           path: |
@@ -246,9 +281,16 @@ jobs:
           restore-keys: worldwide-gtfs-${{ matrix.shard }}-
       - name: Compile every eligible feed in this worldwide shard
         id: compile
+        env:
+          RAIL_GRAPH: ${{ needs.catalogue.outputs.rail_graph }}
         run: |
+          set -euo pipefail
           graph=()
-          if [ -f railway-graph/branch-lines.ndjson.gz ]; then graph=(--rail-graph railway-graph/branch-lines.ndjson.gz); fi
+          if [ "$RAIL_GRAPH" != unavailable ]; then
+            [[ "$RAIL_GRAPH" =~ ^[a-f0-9]{64}$ ]]
+            printf '%s  railway-graph/branch-lines.ndjson.gz\n' "$RAIL_GRAPH" | sha256sum --check --strict
+            graph=(--rail-graph railway-graph/branch-lines.ndjson.gz)
+          fi
           python3 scripts/global-service-frequency.py --catalogue catalogue/catalogue.json --catalogue-report catalogue/catalogue-report.json --publication-index catalogue/publication-index.json --cache frequency-cache --output frequency-output --date '${{ needs.catalogue.outputs.service_date }}' --shards 8 --shard '${{ matrix.shard }}' "${graph[@]}"
       - name: Stage a complete shard or bounded failure diagnostics
         id: stage
@@ -295,19 +337,10 @@ jobs:
       - name: Validate separate shard receipts before flattening
         run: |
           python3 scripts/stage-frequency-artifact.py --mode assembly-input --producer-outcome success --input frequency-shards --output frequency-output --diagnostics frequency-merge-diagnostics --catalogue catalogue/catalogue.json --catalogue-report catalogue/catalogue-report.json --publication-index catalogue/publication-index.json --date '${{ needs.catalogue.outputs.service_date }}' --shards 8
-      - name: Load the published OSM service snapshot for timetable matching
-        run: |
-          mkdir -p osm-services
-          status=0
-          git ls-remote --exit-code --heads origin service-data || status=$?
-          if [ "$status" = 0 ]; then
-            git fetch --depth=1 origin service-data
-            git show FETCH_HEAD:service-routes.ndjson.gz > osm-services/service-routes.ndjson.gz
-          elif [ "$status" = 2 ]; then
-            python3 -c "import gzip; gzip.open('osm-services/service-routes.ndjson.gz','wb').close()"
-          else
-            exit "$status"
-          fi
+      - name: Load the Pages-selected OSM service snapshot for timetable matching
+        env:
+          DATA_SOURCES: ${{ vars.DATA_SOURCES }}
+        run: node scripts/frequency-osm-snapshot.mjs service-routes osm-services
       - name: Validate complete inventory and assemble bounded tile batches
         id: assemble
         run: node --max-old-space-size=5500 scripts/assemble-global-frequency.mjs frequency-output osm-services/service-routes.ndjson.gz

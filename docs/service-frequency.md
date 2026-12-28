@@ -13,14 +13,14 @@ persist in shared links. Unknown is not zero.
 
 ## Which routes can appear
 
-The map aims to distinguish passenger service routes from infrastructure
-lines and individual departures. Its current acquisition filter accepts OSM
-`type=route` relations for subway, light rail, tram and monorail, plus
-`route=train` with `service=commuter` or `service=urban`. This misses named
-services represented differently, including those recorded only as
-`route=railway`. A name or reference and usable member track geometry are
-also needed for display. Completing a geographic download cannot remove
-these selection limits. Timetables cannot fill gaps in route geometry.
+The map distinguishes urban and named passenger lines from track
+infrastructure and individual departures. [Passenger line selection](data-maintenance.md#passenger-line-selection)
+uses OSM declarations, stop and track membership and, for some named
+lines, linked public line classes. A name or reference and drawable OSM
+track geometry are needed. Selection varies by the query actually used for
+each stage. Missing tags, ambiguous numbers, conflicting identities or
+missing geometry can leave a service absent even in an acquired area.
+Timetable matching cannot supply missing route geometry.
 
 ## Station departures and frequency coverage
 
@@ -174,11 +174,30 @@ and comparison fixtures are offline-tested.
 
 ## Worldwide discovery and updates
 
-The source registry is assembled from **three independently credited inputs**:
+The source registry starts with three independent discovery inputs.
 
 - Transitous's [licence inventory](https://github.com/public-transport/transitous/blob/main/website/data/license.json), which is **not** the full Transitous source catalogue.
 - All Transitous [`feeds/*.json` regional source definitions](https://github.com/public-transport/transitous/tree/main/feeds), pinned to one Git commit. These recover entries missing from the licence inventory, including `jp_japan-rail`.
 - The [Mobility Database feed CSV](https://files.mobilitydatabase.org/feeds_v2.csv), pinned as the input to each catalogue generation. Transitous `mdb-id` references reconcile with Mobility Database IDs; an exactly matching original feed URL also reconciles entries. The pipeline does **not** merge feeds just because their operators, names, or geographic areas look similar.
+
+The [Japanese GTFS registry](https://api.gtfs-data.jp/v2/feeds) supplies
+additional publisher evidence. The catalogue job makes one HTTPS request
+with a 45-second timeout and a 4 MiB limit. It matches a selected
+`api.gtfs-data.jp/v2/organizations/{organization_id}/feeds/{feed_id}/files/feed.zip`
+by both case-sensitive path components. The optional revision query stays
+on the download address. It does not change the feed-level licence lookup.
+The licence URL and known SPDX identifier accompany existing evidence.
+Versionless CC-BY with a terms URL remains a link without an inferred version.
+Conflicting identifiers remain visible, and a duplicate registry key with
+inconsistent evidence stays ambiguous. Only projected rights metadata and
+the original input digest enter artifacts. The API supplies no new download
+addresses. New feeds still require a schedule declaration.
+
+For these matching addresses, `gtfs_jp_terms` distinguishes `matched`,
+`unmatched`, `terms_missing`, `ambiguous` and `unverified`. A missing or
+unusable response sets `gtfs_jp_unavailable` to 1 and leaves a null digest.
+The catalogue retains prior evidence and the ordinary source eligibility
+rules in all five cases. Older reports without this enrichment can be replayed.
 
 The [normalizer](../scripts/frequency_catalogue.py) emits the complete catalogue,
 lineage entries and a reconciliation report. The report binds the exact combined
@@ -273,13 +292,10 @@ timetables are **not yet necessarily applied to OSM Service routes**.
 The source inventory remains incomplete where source registries omit
 providers, URLs require inaccessible credentials, original publishers do not
 identify their actual terms, or public feeds have stale dates, 404s, invalid
-GTFS, or valid large input beyond current parsing/memory limits. The
-[gtfs-data.jp](https://gtfs-data.jp/) repository publishes source-specific
-licences; the CSV crosswalk and Transitous metadata do **not** yet implement a
-complete authoritative gtfs-data.jp API enrichment, and this remains open
-under #110. Likewise, a successful eligibility inventory is not evidence
-of improved compilations or country coverage: these need a verified full
-run. Current tests cover positive and negative rights cases, URL-only terms,
+GTFS, or valid large input beyond current parsing/memory limits.
+Some older GTFS Japan addresses no longer appear in the public registry.
+Eligibility, successful compilation and geographical coverage require
+separate evidence. Current tests cover positive and negative rights cases, URL-only terms,
 missing metadata, overlapping source identities, new Japanese source
 discovery, provenance, and distinct pipeline failure classifications.
 
@@ -465,6 +481,23 @@ is needed to reconstruct them from the retained relation/way table.
 The compiled geometry below is kept for matching timetable routes to
 OpenStreetMap routes; it is never drawn as a Service route.
 
+The catalogue job picks one branch/metro graph for the entire scan. It
+uses the Pages source settings in `scripts/data-sources.json`, including
+the repository's `DATA_SOURCES` overrides. Each of the eight shards
+verifies the same compressed SHA-256 before compilation. A missing or
+changed artifact stops the shard. The digest remains in the feed input
+signature and the source's `rail_graph_sha256`.
+
+At assembly the same policy selects the Service table. Each selection
+reads an extract's completion marker and table at a single Git commit.
+An absent or unusable extract selects its Overpass fallback. When the
+baseline itself is absent, the run reports that input as unavailable.
+Without the graph only supplied shapes can match. Without the Service
+table no timetable can attach to a service. A baseline lookup error,
+invalid table or incomplete split table stops processing. Each job
+records its branch, commit and digest. If the map advances between jobs,
+the existing OSM section checks still determine which counts apply.
+
 Supplied GTFS shapes are clipped to served stops and split at station projections
 and source vertices. Collinear vertices within 15 cm are reconciled; differently
 densified express/reverse paths can therefore share atomic intervals. Adjacent
@@ -505,12 +538,49 @@ equal counts.
 Shape distances and snap searches use local latitude, so unrelated equatorial
 and northern shapes cannot alter each other's 200 m acceptance threshold.
 
+Calendar exceptions are streamed under the expanded table and archive byte
+limits. The compiler retains the first and last added dates for each rail
+service, even outside the processing window. For the selected day and up to
+366 previous days it retains two bits per service and day, recording whether
+an override was present and which action applied last. This keeps memory
+proportional to the retained services. A removal alone cannot extend validity.
+The ordinary row limit still bounds the trip table and thus the set of
+service IDs. Non-rail exceptions cannot extend a rail timetable's validity.
+The isolated worker memory limit and timeout still apply to the full scan.
+
+The stop-time scan discards non-rail rows before allocation. It stores only
+stop ID, sequence, departure time, shape distance, pickup and drop-off type.
+All rows count towards the expanded input byte limit. The retained rail
+index has a 1 GB budget within the 3 GB isolated worker, measured from the
+records, shared strings, per-trip lists and dictionaries. A bounded pool
+reuses repeated text. The 10,000-stop limit per trip still applies. A limit
+failure rejects the feed for retry without silently truncating a trip.
+
 If geometry compilation exceeds its budget, a separately bounded timetable-only
 pass retains the source frequencies with an explicit geometry timeout audit.
 Unmatched routes retain their computed parent-station-pair frequency data and
 stops in the internal matching cache, with no map geometry. If any active trip in a
 route remains unmapped, the route's mapped frequency is unknown, avoiding an
 undercount from its successfully matched subset.
+
+The worldwide compiler counts these pairs from the same validated rail calls
+and calendars, independently of shape withholding. Invalid active sequences
+still withhold their timetable counts. Small and standalone audits keep
+`unmapped_segments`. Above 32,768 rows, worldwide workers store the internal
+`stop-pairs-v1` representation. Each ordered group records route, agency,
+expiry and pair indexes. Each pair records both stops, required directions
+and a full profile index. `unmapped_rows` recovers the original ordered
+records and `unmapped_count` counts occurrences including shared pairs.
+This also applies to the timetable-only timeout pass. These internal audits
+provide neither map paths nor evidence of a matching OSM section.
+
+Reusing a compiled feed requires the same catalogue ID, ZIP hash, service
+date and compiler input signature. Cache reuse and artifact staging share
+the strict JSON reader. Each top-level array is read one record at a time.
+The cache writer updates source checks and sanitizes URL columns in a
+temporary gzip. It validates the end of the stream and the pair and profile
+indexes before replacing the cache. A stale identity instead requires a
+fresh compile. An interrupted or invalid rewrite leaves the prior file in place.
 
 Calendar/direction route IDs are consolidated only with the same agency,
 reference/name, mode and colour **and connected served stations**. Disconnected
@@ -536,6 +606,23 @@ Calendar exceptions, all relevant prior service days (including GTFS times beyon
 applied. Exact templates expand once; non-exact headways are labelled estimates.
 Missing times stay unknown. Broken references, overlapping frequency intervals,
 invalid dates and ambiguous/nonexistent DST boundaries fail explicitly.
+One feed compilation resolves each agency's profile boundaries once for the
+selected date. Geometry selection and counting share these windows and the
+GTFS service-day origins for each local time zone and service date. A new
+compilation resolves them again, including all daylight-saving checks.
+Counting finishes one canonical route at a time, in trip ID order within
+that route. Segment accumulators retain only nonzero, estimated or unknown
+observations. A missing window in a valid required direction contributes
+zero. An absent direction or an incomplete active route stays unknown.
+Up to 2,048 completed profile tables can be reused within the feed when the
+agency, required directions, withholding state and observations match.
+Every segment still carries its own stops, geometry, expiry and complete
+set of windows in the serialized result.
+Repeated workings can reuse up to 131,072 reconciled edges per feed.
+Each cached pattern is scoped to the route, shape and ordered stops with
+their shape distances. An edge stores the index of its preceding stop.
+Every traversal still uses its own trip's departure, service days, direction
+and validity. Oversized paths are traversed in full without caching.
 A reference beyond every retained rail calendar's horizon fails explicitly
 instead of becoming a future zero-frequency profile. Unrelated bus calendars
 and feed-wide metadata cannot extend that horizon. Within a current feed,
@@ -578,6 +665,7 @@ python3 scripts/frequency_catalogue.py \
   --feeds-directory /path/to/transitous/feeds \
   --transitous-ref PINNED_GIT_SHA \
   --mobility-csv /path/to/feeds_v2.csv \
+  --gtfs-jp-feeds /path/to/gtfs-jp-v2-feeds.json \
   --output /path/to/catalogue.json \
   --report /path/to/catalogue-report.json
 

@@ -9,10 +9,13 @@ import csv
 from collections import defaultdict
 import datetime as dt
 import hashlib
+from functools import lru_cache
 import io
+from itertools import chain, groupby, islice
 import json
 from pathlib import Path
 import re
+import sys
 import zipfile
 from zoneinfo import ZoneInfo
 
@@ -21,6 +24,10 @@ MAX_EXPANDED_BYTES = 2_000_000_000
 MAX_TABLE_BYTES = 512_000_000
 MAX_TABLE_ROWS = 3_000_000
 MAX_TRIP_STOP_ROWS = 10_000
+# The stop index may occupy up to one third of the isolated 3 GB worker.
+# Count the actual retained records, strings, lists and dictionaries.
+MAX_STOP_INDEX_BYTES = 1_000_000_000
+MAX_PRIOR_DAYS = 366
 
 
 def seconds(value):
@@ -33,16 +40,123 @@ def seconds(value):
     return int(match[1]) * 3600 + int(match[2]) * 60 + int(match[3])
 
 
-def read(z, name):
+def _scan(z, name):
     if name not in z.namelist():
         return []
     if z.getinfo(name).file_size > MAX_TABLE_BYTES:
         raise ValueError(f"GTFS table {name} exceeds expanded byte budget")
     with z.open(name) as file:
-        for number, row in enumerate(csv.DictReader(io.TextIOWrapper(file, encoding="utf-8-sig", newline="")), 1):
-            if number > MAX_TABLE_ROWS:
-                raise ValueError(f"GTFS table {name} exceeds row budget")
-            yield row
+        yield from csv.DictReader(io.TextIOWrapper(file, encoding="utf-8-sig", newline=""))
+
+
+def read(z, name):
+    for number, row in enumerate(_scan(z, name), 1):
+        if number > MAX_TABLE_ROWS:
+            raise ValueError(f"GTFS table {name} exceeds row budget")
+        yield row
+
+
+class CalendarExceptions:
+    """Project a dated feed onto the services and days its trips can use.
+
+    Keep each service's full validity range but only the overrides in the
+    maximum departure window. A bit represents the selected day or one of
+    its predecessors. The last explicit override still wins, in file order.
+    """
+    def __init__(self, z, date, calendar, services):
+        if len(services) > MAX_TABLE_ROWS:
+            raise ValueError("GTFS calendar exceeds retained service budget")
+        days = {(date-dt.timedelta(days=i)).strftime('%Y%m%d'): 1 << i
+                for i in range(min(date.toordinal(), MAX_PRIOR_DAYS+1))}
+        self.bounds = {}
+        self.overrides = {}
+        self.invalid = 0
+        missing = services.difference(calendar)
+        found = False
+        # The ordinary row bound applies to tables retained as rows. Here
+        # the byte limit remains in force and no input rows are retained.
+        for row in _scan(z, 'calendar_dates.txt'):
+            found = True
+            key, day, kind = row['service_id'], row['date'], row['exception_type']
+            flag = days.get(day, 0)
+            if kind not in ('1', '2'):
+                self.invalid |= flag
+            if key not in services:
+                continue
+            missing.discard(key)
+            if kind == '1':
+                limits = self.bounds.get(key)
+                if limits is None:
+                    self.bounds[key] = [day, day]
+                elif day < limits[0]:
+                    limits[0] = day
+                elif day > limits[1]:
+                    limits[1] = day
+            if flag:
+                specified, active = self.overrides.get(key, (0, 0))
+                self.overrides[key] = (specified | flag, active | flag if kind == '1' else active & ~flag)
+        if not calendar and not found:
+            raise ValueError("No service calendar")
+        if missing:
+            raise ValueError("Trip references an absent service calendar")
+
+    def apply(self, prior_days, ids):
+        flag = 1 << prior_days
+        if self.invalid & flag:
+            raise ValueError("Invalid calendar exception")
+        for key, (specified, active) in self.overrides.items():
+            if active & flag:
+                ids.add(key)
+            elif specified & flag:
+                ids.discard(key)
+
+
+class StopTime:
+    """Only the stop fields used by profiles, geometry and matching evidence."""
+    __slots__ = ('stop_id', 'stop_sequence', 'departure_time',
+                 'shape_dist_traveled', 'pickup_type', 'drop_off_type')
+
+    def __getitem__(self, name):
+        return getattr(self, name)
+
+    def get(self, name, default=None):
+        return getattr(self, name, default)
+
+
+def stop_index(z, trips):
+    times = defaultdict(list)
+    strings = {}
+    size = 0
+
+    def shared(value):
+        nonlocal size
+        if value is None or value in strings:
+            return strings.get(value)
+        size += sys.getsizeof(value)
+        # Bound the deduplication index even if every value is distinct.
+        if len(strings) < 65_536:
+            strings[value] = value
+        return value
+
+    for row in _scan(z, 'stop_times.txt'):
+        trip_id = row['trip_id']
+        if trip_id not in trips:
+            continue
+        seq = times[trip_id]
+        if not seq:
+            size += sys.getsizeof(trip_id) + sys.getsizeof(seq)
+        if len(seq) >= MAX_TRIP_STOP_ROWS:
+            raise ValueError("GTFS trip exceeds retained stop-row budget")
+        stop = StopTime()
+        for field in StopTime.__slots__:
+            if field in row:
+                setattr(stop, field, shared(row[field]))
+        previous = sys.getsizeof(seq)
+        seq.append(stop)
+        size += sys.getsizeof(stop) + sys.getsizeof(seq) - previous
+        if size + sys.getsizeof(times) + sys.getsizeof(strings) > MAX_STOP_INDEX_BYTES:
+            raise ValueError("GTFS retained stop index exceeds byte budget")
+    return times
 
 
 def rail_type(value):
@@ -110,6 +224,111 @@ def local_boundary(date, value, timezone):
     return candidates.pop()
 
 
+# This changes only the representation of an internal audit, never which
+# workings are counted. Keep small feeds and standalone compilations readable.
+PLAIN_AUDIT_ROWS = 32768
+
+
+def collect_stop_pairs(segments, compact):
+    """Losslessly index repeated stop pairs in the internal worldwide shards."""
+    rows = iter(segments)
+    plain = list(islice(rows, PLAIN_AUDIT_ROWS + 1)) if compact else list(rows)
+    if len(plain) <= PLAIN_AUDIT_ROWS or not compact:
+        return {'unmapped_segments': plain}
+    tables, pairs, groups = [], [], []
+    profile_ids, pair_ids = {}, {}
+    current = None
+    for row in chain(plain, rows):
+        # Tables are finalized before admission. Retaining each referenced
+        # table keeps its object identity live even after a cache eviction.
+        table = row['profiles']
+        table_id = profile_ids.get(id(table))
+        if table_id is None:
+            table_id = profile_ids[id(table)] = len(tables)
+            tables.append(table)
+        lo, hi = row['stops']
+        directions = tuple(row['expected_directions'])
+        key = lo, hi, directions, table_id
+        pair_id = pair_ids.get(key)
+        if pair_id is None:
+            pair_id = pair_ids[key] = len(pairs)
+            pairs.append([lo, hi, list(directions), table_id])
+        group = row['route_id'], row['agency_id'], row['valid_until']
+        if group != current:
+            current = group
+            groups.append([*group, []])
+        groups[-1][3].append(pair_id)
+    return {'unmapped_format': 'stop-pairs-v1', 'unmapped_groups': groups,
+            'unmapped_pairs': pairs, 'unmapped_profiles': tables}
+
+
+def unmapped_count(feed):
+    if 'unmapped_format' not in feed:
+        return len(feed.get('unmapped_segments', []))
+    if feed['unmapped_format'] != 'stop-pairs-v1' or 'unmapped_segments' in feed:
+        raise ValueError('Invalid unmapped audit format')
+    return sum(len(group[3]) for group in feed['unmapped_groups'])
+
+
+class AuditCounts:
+    """Bounded cache summary. Index arrays and their targets may arrive in any order."""
+    def __init__(self):
+        self.format = None
+        self.rows = 0
+        self.max_pair = self.max_profile = -1
+
+    @staticmethod
+    def index(value):
+        if type(value) is not int or value < 0:
+            raise ValueError('Invalid unmapped audit index')
+        return value
+
+    def observe(self, key, value):
+        if key == 'unmapped_format':
+            if value != 'stop-pairs-v1':
+                raise ValueError('Invalid unmapped audit format')
+            self.format = value
+        if key == 'unmapped_groups':
+            if not isinstance(value, list) or len(value) != 4 or not isinstance(value[3], list):
+                raise ValueError('Invalid unmapped group')
+            for index in value[3]:
+                self.max_pair = max(self.max_pair, self.index(index))
+            self.rows += len(value[3])
+        if key == 'unmapped_pairs':
+            if not isinstance(value, list) or len(value) != 4:
+                raise ValueError('Invalid unmapped pair')
+            self.max_profile = max(self.max_profile, self.index(value[3]))
+
+    def count(self, lengths):
+        required = {'unmapped_groups', 'unmapped_pairs', 'unmapped_profiles'}
+        if 'unmapped_format' in lengths:
+            raise ValueError('Invalid unmapped audit format')
+        if self.format is None and required.isdisjoint(lengths):
+            return lengths.get('unmapped_segments', 0)
+        if self.format is None or not required <= lengths.keys() or 'unmapped_segments' in lengths:
+            raise ValueError('Invalid unmapped audit format')
+        if self.max_pair >= lengths['unmapped_pairs'] or self.max_profile >= lengths['unmapped_profiles']:
+            raise ValueError('Invalid unmapped audit index')
+        return self.rows
+
+
+def unmapped_rows(feed):
+    """Recover the ordinary ordered audit without turning it into map geometry."""
+    if 'unmapped_format' not in feed:
+        yield from feed.get('unmapped_segments', ())
+        return
+    unmapped_count(feed)  # Reject ambiguous versions before decoding.
+    def read(values, index):
+        if type(index) is not int or not 0 <= index < len(values):
+            raise ValueError('Invalid unmapped audit index')
+        return values[index]
+    for route, agency, expiry, indices in feed['unmapped_groups']:
+        for index in indices:
+            lo, hi, directions, table = read(feed['unmapped_pairs'], index)
+            yield {'route_id':route, 'agency_id':agency, 'stops':[lo,hi], 'valid_until':expiry,
+                   'expected_directions':directions, 'profiles':read(feed['unmapped_profiles'], table)}
+
+
 def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     date = dt.date.fromisoformat(date)
     # Explicit offline opt-in, never enabled by provider/catalogue metadata.
@@ -167,21 +386,10 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     trips = keyed(read(z, "trips.txt"), "trip_id", lambda r: r["route_id"] in routes)
     stops = keyed(read(z, "stops.txt"), "stop_id")
     calendar = keyed(read(z, "calendar.txt"), "service_id")
-    exceptions = list(read(z, "calendar_dates.txt"))
-    if not calendar and not exceptions:
-        raise ValueError("No service calendar")
-    known_services = set(calendar) | {r["service_id"] for r in exceptions}
-    if any(t["service_id"] not in known_services for t in trips.values()):
-        raise ValueError("Trip references an absent service calendar")
+    exceptions = CalendarExceptions(z, date, calendar, {t['service_id'] for t in trips.values()})
 
     days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-    times = defaultdict(list)
-    # Stream the full table; retain rail trips only, not the bus timetable.
-    for row in read(z, "stop_times.txt"):
-        if row["trip_id"] in trips:
-            if len(times[row["trip_id"]]) >= MAX_TRIP_STOP_ROWS:
-                raise ValueError("GTFS trip exceeds retained stop-row budget")
-            times[row["trip_id"]].append(row)
+    times = stop_index(z, trips)
     frequencies = defaultdict(list)
     for row in read(z, "frequencies.txt"):
         if row["trip_id"] in trips:
@@ -190,7 +398,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     trips = {key: value for key,value in trips.items() if key not in excluded}
     rail_services = {trip['service_id'] for trip in trips.values()}
     horizons = [row['end_date'] for key,row in calendar.items() if key in rail_services]
-    horizons += [row['date'] for row in exceptions if row['service_id'] in rail_services and row['exception_type']=='1']
+    horizons += [bounds[1] for key,bounds in exceptions.bounds.items() if key in rail_services]
     if not horizons:
         raise ValueError('No retained rail service calendar horizon')
     # Unrelated bus calendars and feed-wide metadata cannot make an obsolete
@@ -210,18 +418,17 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         trips[key]['_max_time']=trip_time
     max_time=max(route_times.values(),default=0)
     prior_days = max(1, max_time//86400+1)
-    if prior_days > 366:
+    if prior_days > MAX_PRIOR_DAYS:
         raise ValueError('Service time exceeds one-year processing budget')
     last_calendar_day=dt.datetime.strptime(min(hi,horizon) if hi else horizon,'%Y%m%d').date()
     if date>last_calendar_day+dt.timedelta(days=max_time//86400):
         raise ValueError("Selected date is outside the feed's validity (beyond the service calendar horizon)" if hi else "Selected date is beyond the declared service calendar horizon")
     service_starts={key:row['start_date'] for key,row in calendar.items() if key in rail_services}
     service_ends={key:row['end_date'] for key,row in calendar.items() if key in rail_services}
-    for row in exceptions:
-        key=row['service_id']
-        if key in rail_services and row['exception_type']=='1':
-            service_starts[key]=min(service_starts.get(key,row['date']),row['date'])
-            service_ends[key]=max(service_ends.get(key,row['date']),row['date'])
+    for key,(first,last) in exceptions.bounds.items():
+        if key in rail_services:
+            service_starts[key]=min(service_starts.get(key,first),first)
+            service_ends[key]=max(service_ends.get(key,last),last)
     service_days_start={key:dt.datetime.strptime(max(lo,start) if lo else start,'%Y%m%d').date() for key,start in service_starts.items()}
     service_days_end={key:dt.datetime.strptime(min(hi,end) if hi else end,'%Y%m%d').date() for key,end in service_ends.items()}
     expired_routes={trip['route_id'] for trip in trips.values()}
@@ -254,21 +461,30 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         routes = canonical_routes(routes, trips, times, stops)
     service_days = [date-dt.timedelta(days=i) for i in range(prior_days+1)]
     active = {}
-    for day in service_days:
+    for offset,day in enumerate(service_days):
         value = day.strftime('%Y%m%d')
         if (lo and value < lo) or (hi and value > hi):
             active[day] = set()
             continue
         ids = {key for key, row in calendar.items() if row['start_date'] <= value <= row['end_date'] and row[days[day.weekday()]] == '1'}
-        for row in exceptions:
-            if row['date'] == value:
-                if row['exception_type'] == '1':
-                    ids.add(row['service_id'])
-                elif row['exception_type'] == '2':
-                    ids.discard(row['service_id'])
-                else:
-                    raise ValueError('Invalid calendar exception')
+        exceptions.apply(offset, ids)
         active[day] = ids
+    del exceptions
+
+    # These depend on the feed, local date and agency, never the trip. Keep
+    # both caches local to this compilation, shared by selection and counting.
+    boundaries, origins = {}, {}
+
+    def windows_for_agency(agency_id, timezone):
+        if agency_id not in boundaries:
+            windows = {key: (local_boundary(date, p["start"], timezone),
+                             local_boundary(date, p["end"], timezone))
+                       for key, p in config["profiles"].items()}
+            if any(end <= start for start, end in windows.values()):
+                raise ValueError("Reference windows must have positive duration")
+            boundaries[agency_id] = windows
+        return boundaries[agency_id]
+
     def contributor(trip_id, trip, sequence, timezone, windows):
         first = seconds(sequence[0].get("departure_time"))
         contributions = {}
@@ -281,7 +497,9 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
             for day in service_days:
                 if trip["service_id"] not in active[day]:
                     continue
-                origin = service_start(day, timezone)
+                if (day, timezone) not in origins:
+                    origins[day, timezone] = service_start(day, timezone)
+                origin = origins[day, timezone]
                 if departure is None or (frequencies[trip_id] and first is None):
                     unknown.update(windows)
                     continue
@@ -322,7 +540,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     # Reconciliation uses only workings which can contribute to the selected
     # windows, including extended-hour departures from prior service days.
     # Reuse the counting function rather than a second calendar approximation.
-    boundaries, eligible = {}, set()
+    eligible = set()
     if geometry:
         for trip_id, trip in trips.items():
             if trip['_calendar_expired'] or trip['_calendar_future']:
@@ -330,7 +548,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
             route = routes[trip['route_id']]
             agency_id = route.get('agency_id') or (next(iter(agencies)) if len(agencies) == 1 else None)
             timezone = ZoneInfo(agencies[agency_id]['agency_timezone'])
-            windows = boundaries.setdefault(agency_id, {key: (local_boundary(date, p['start'], timezone), local_boundary(date, p['end'], timezone)) for key, p in config['profiles'].items()})
+            windows = windows_for_agency(agency_id, timezone)
             sequence = sorted(times.get(trip_id, []), key=lambda row: int(row['stop_sequence']))
             known_times = [seconds(row.get('departure_time')) for row in sequence if row.get('departure_time')]
             if len(sequence) < 2 or len({r['stop_sequence'] for r in sequence}) != len(sequence) or any(b < a for a, b in zip(known_times, known_times[1:])):
@@ -350,8 +568,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         spec.loader.exec_module(module)
         paths = module.ShapePaths(read(z, "shapes.txt"), trips, times, stops,
                                   {**config, 'eligible_trip_ids': eligible, 'rail_route_types': {key: value['route_type'] for key, value in routes.items()}})
-    segments, inactive_segments = {}, {}
-    invalid_sequences, invalid_active = 0, set()
+    invalid_sequences, incomplete = 0, set()
 
     def station(stop_id):
         if stop_id not in stops:
@@ -362,79 +579,125 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
             raise ValueError("Stop references an absent parent station")
         return parent or stop_id
 
-    for trip_id, trip in sorted(trips.items()):
-        route_id = trip["route_id"]
-        route = routes[route_id]
-        agency_id = route.get("agency_id") or (next(iter(agencies)) if len(agencies) == 1 else None)
-        if agency_id not in agencies:
-            raise ValueError("Ambiguous route agency")
-        timezone = ZoneInfo(agencies[agency_id]["agency_timezone"])
-        windows = boundaries.setdefault(agency_id, {key: (local_boundary(date, p["start"], timezone), local_boundary(date, p["end"], timezone)) for key, p in config["profiles"].items()})
-        if any(end <= start for start, end in windows.values()):
-            raise ValueError("Reference windows must have positive duration")
-        sequence = sorted(times.get(trip_id, []), key=lambda row: int(row["stop_sequence"]))
-        known_times=[seconds(row.get('departure_time')) for row in sequence if row.get('departure_time')]
-        if len(sequence) < 2 or len({r["stop_sequence"] for r in sequence}) != len(sequence) or any(b<a for a,b in zip(known_times,known_times[1:])):
-            invalid_sequences += 1
-            if any(trip['service_id'] in ids for ids in active.values()):
-                invalid_active.add(route_id)
-            continue
-        contribution = contributor(trip_id, trip, sequence, timezone, windows)
-
-        mapped = []
-        if paths:
-            mapped = paths.segments(trip, sequence)
-        else:
-            for upstream, downstream in zip(sequence, sequence[1:]):
-                a, b = station(upstream["stop_id"]), station(downstream["stop_id"])
-                if a != b:
-                    lo, hi = sorted((a, b))
-                    mapped.append(((route_id, lo, hi), 0 if a == lo else 1, upstream, None))
-        # Calendar variants may share track with a currently applicable trip.
-        # Keep inactive-only branches auditable without contaminating current
-        # counts, expiry or expected directions on shared segments.
-        target_segments = inactive_segments if trip['_calendar_expired'] or trip['_calendar_future'] else segments
-        for key, direction, upstream, coordinates in mapped:
-            segment = target_segments.setdefault(key, {"route_id": route_id, "agency_id": agency_id,
-                     "valid_until": trip['_calendar_until'],
-                     "geometry": coordinates, "stops": list(key[1:]), "expected_directions": set(),
-                     "counts": {p: [0.0, 0.0] for p in windows},
-                     "unknown": {p: [False, False] for p in windows},
-                     "estimated": {p: False for p in windows}})
-            segment["expected_directions"].add(direction)
-            segment['valid_until']=min(segment['valid_until'],trip['_calendar_until'])
-            counts, unknown, estimated = contribution(seconds(upstream.get("departure_time")))
-            for profile in windows:
-                segment["counts"][profile][direction] += counts[profile]
-                segment["unknown"][profile][direction] |= profile in unknown or trip['_calendar_expired'] or trip['_calendar_future']
-                segment["estimated"][profile] |= profile in estimated
-
-    segments.update({key: value for key, value in inactive_segments.items() if key not in segments})
-    incomplete = set(invalid_active)
-    ambiguous_active = 0
-    if paths:
-        for trip_id,trip in trips.items():
-            sequence = sorted(times[trip_id],key=lambda r:int(r['stop_sequence']))
-            key = paths.pattern_key(trip,sequence)
-            ambiguous = trip_id in eligible and key in paths.ambiguous_patterns
-            if any(trip['service_id'] in ids for ids in active.values()) and (paths.patterns.get(key) is None or ambiguous):
-                incomplete.add(trip['route_id'])
-                ambiguous_active += int(ambiguous)
-        if ambiguous_active:
-            paths.rejected['ambiguous_shared_geometry'] = ambiguous_active
-    output = []
-    for key, segment in sorted(segments.items()):
+    # A national feed can contain millions of sparse segments, but each
+    # key belongs to one canonical route. Finish that route's decisions
+    # before emitting any of its segments, including the effect of a late
+    # invalid or unresolved trip on earlier valid workings.
+    @lru_cache(maxsize=2048)
+    def profile_table(agency_id, directions, withheld, observations):
+        # Final profile values are read-only. Only identical observations,
+        # windows and required directions may reuse a completed table.
+        seen = dict(observations)
         profiles = {}
-        for profile, (start, end) in boundaries[segment["agency_id"]].items():
-            rates = [None if d not in segment["expected_directions"] or (segment["unknown"][profile][d] or segment["route_id"] in incomplete) else round(segment["counts"][profile][d] * 3600 / (end-start), 6) for d in (0, 1)]
-            required = [rates[d] for d in segment["expected_directions"]]
+        for profile, (start, end) in boundaries[agency_id].items():
+            values = seen.get(profile, (0.0, 0.0, False, False, False))
+            rates = [None if d not in directions or values[2+d] or withheld
+                     else round(values[d] * 3600 / (end-start), 6) for d in (0, 1)]
+            required = [rates[d] for d in directions]
             display = None if None in required else min(required)
             profiles[profile] = {"forward_tph": rates[0], "backward_tph": rates[1], "display_tph": display,
-                                 "quality": "unknown" if display is None else "headway_estimate" if segment["estimated"][profile] else "scheduled"}
-        output.append({"route_id": segment["route_id"], "agency_id": segment["agency_id"], "stops": segment["stops"],
-                       "valid_until": segment['valid_until'],
-                       "expected_directions": sorted(segment["expected_directions"]), "profiles": profiles,
-                       **({"geometry": segment["geometry"]} if geometry else {})})
+                                 "quality": "unknown" if display is None else "headway_estimate" if values[4] else "scheduled"}
+        return profiles
+
+    ambiguous_active = 0
+    ordered = sorted(trips.items(), key=lambda item: (item[1]['route_id'], item[0]))
+    stop_ids = set()
+
+    def segments_for(path_index, withheld, selected=None):
+        nonlocal invalid_sequences, ambiguous_active
+        for route_id, members in groupby(ordered, key=lambda item: item[1]['route_id']):
+            segments, inactive_segments = {}, {}
+            for trip_id, trip in members:
+                route = routes[route_id]
+                agency_id = route.get("agency_id") or (next(iter(agencies)) if len(agencies) == 1 else None)
+                if agency_id not in agencies:
+                    raise ValueError("Ambiguous route agency")
+                timezone = ZoneInfo(agencies[agency_id]["agency_timezone"])
+                windows = windows_for_agency(agency_id, timezone)
+                sequence = sorted(times.get(trip_id, []), key=lambda row: int(row["stop_sequence"]))
+                if path_index and any(trip['service_id'] in ids for ids in active.values()):
+                    key = path_index.pattern_key(trip, sequence)
+                    ambiguous = trip_id in eligible and key in path_index.ambiguous_patterns
+                    if path_index.patterns.get(key) is None or ambiguous:
+                        withheld.add(route_id)
+                        ambiguous_active += int(ambiguous)
+                known_times=[seconds(row.get('departure_time')) for row in sequence if row.get('departure_time')]
+                if len(sequence) < 2 or len({r["stop_sequence"] for r in sequence}) != len(sequence) or any(b<a for a,b in zip(known_times,known_times[1:])):
+                    if selected is None:
+                        invalid_sequences += 1
+                    if any(trip['service_id'] in ids for ids in active.values()):
+                        withheld.add(route_id)
+                    continue
+                contribution = contributor(trip_id, trip, sequence, timezone, windows)
+
+                mapped = []
+                if path_index:
+                    mapped = path_index.segments(trip, sequence)
+                else:
+                    for upstream, downstream in zip(sequence, sequence[1:]):
+                        a, b = station(upstream["stop_id"]), station(downstream["stop_id"])
+                        if a != b:
+                            stop_ids.update((a, b))
+                            lo, hi = sorted((a, b))
+                            mapped.append(((route_id, lo, hi), 0 if a == lo else 1, upstream, None))
+                if selected is not None and route_id not in selected:
+                    continue
+                # Calendar variants may share track with a currently applicable trip.
+                # Keep inactive-only branches auditable without contaminating current
+                # counts, expiry or expected directions on shared segments.
+                inactive = trip['_calendar_expired'] or trip['_calendar_future']
+                target_segments = inactive_segments if inactive else segments
+                preceding = None
+                for key, direction, upstream, coordinates in mapped:
+                    segment = target_segments.get(key)
+                    if segment is None:
+                        segment = target_segments[key] = {
+                            "route_id": route_id, "agency_id": agency_id, "valid_until": trip['_calendar_until'],
+                            "geometry": coordinates, "stops": list(key[1:]), "expected_directions": set(),
+                            "observations": {}}
+                    segment["expected_directions"].add(direction)
+                    segment['valid_until']=min(segment['valid_until'],trip['_calendar_until'])
+                    # Many contiguous shape edges share one departure. Update
+                    # each traversal, including unknown and expired observations.
+                    if preceding is not upstream:
+                        preceding = upstream
+                        counts, unknown, estimated = contribution(seconds(upstream.get("departure_time")))
+                        updates = [(p, counts[p], inactive or p in unknown, p in estimated)
+                                   for p in windows if counts[p] or inactive or p in unknown or p in estimated]
+                    for profile, count, missing, estimate in updates:
+                        observations = segment["observations"]
+                        if profile not in observations:
+                            observations[profile] = [0.0, 0.0, False, False, False]
+                        values = observations[profile]
+                        values[direction] += count
+                        values[2+direction] |= missing
+                        values[4] |= estimate
+
+            segments.update({key: value for key, value in inactive_segments.items() if key not in segments})
+            for key, segment in sorted(segments.items()):
+                directions = tuple(sorted(segment["expected_directions"]))
+                observations = tuple((name, tuple(values)) for name, values in segment["observations"].items())
+                profiles = profile_table(segment["agency_id"], directions, route_id in withheld, observations)
+                yield {"route_id": route_id, "agency_id": segment["agency_id"], "stops": segment["stops"],
+                               "valid_until": segment['valid_until'],
+                               "expected_directions": list(directions), "profiles": profiles,
+                               **({"geometry": segment["geometry"]} if path_index else {})}
+
+    def stop_catalogue():
+        return [{"id": key, "name": stops[key]["stop_name"], "lat": float(stops[key]["stop_lat"]),
+                 "lon": float(stops[key]["stop_lon"])} for key in sorted(stop_ids)]
+
+    compact = config.get('compact_unmapped', False)
+    primary = segments_for(paths, incomplete)
+    extra = {}
+    if not geometry and compact:
+        # The worldwide worker can retry a timed-out graph pass as stop pairs.
+        extra = collect_stop_pairs(primary, True)
+        output = extra.pop('unmapped_segments', [])
+    else:
+        output = list(primary)
+    if ambiguous_active:
+        paths.rejected['ambiguous_shared_geometry'] = ambiguous_active
     digest = hashlib.sha256()
     with Path(path).open("rb") as file:
         while chunk := file.read(1_048_576):
@@ -451,20 +714,20 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     source['valid_until']=max(route['valid_until'] for route in routes.values() if 'valid_until' in route)
     result = {"schema": 1, "source": source, "profiles": config["profiles"],
             "agencies": list(agencies.values()), "routes": [routes[key] for key in sorted(routes)],
-            "stops": [] if geometry else [{"id": key, "name": stops[key]["stop_name"], "lat": float(stops[key]["stop_lat"]), "lon": float(stops[key]["stop_lon"])} for key in sorted({s for row in output for s in row["stops"]})],
-            "segments": output}
+            "stops": [] if geometry else stop_catalogue(), "segments": output, **extra}
     if evidence_module:
         result['matching_evidence'] = evidence_module.build_evidence(source, matching_identity, trips, times, stops, frequencies, active, agencies, seconds, identity_audit_reason)
     if geometry and getattr(paths, 'rail_patterns', {}):
         source['geometry_license'] = 'ODbL-1.0'
         source['geometry_attribution'] = '© OpenStreetMap contributors; matched against an already published branch/metro railway snapshot'
     if geometry and config.get('include_unmapped') and incomplete:
-        # Do not hold two national stop-time/graph datasets during the audit
-        # pass. The mapped result and its provenance are already finalized.
-        del times, frequencies, trips, stops, paths
-        audit = compile_feed(path, {**config, 'include_unmapped': False}, date.isoformat(), geometry=False)
-        result['unmapped_segments'] = [s for s in audit['segments'] if s['route_id'] in incomplete]
-        result['unmapped_stops'] = audit['stops']
+        # The stop-pair audit has no shape withholding. A missing shape
+        # can still carry known timetable counts. Validate the same calls
+        # and retain the full stop catalogue, even for other routes.
+        del paths
+        result.update(collect_stop_pairs(segments_for(None, set(), incomplete), compact))
+        result['unmapped_stops'] = stop_catalogue()
+    profile_table.cache_clear()
     z.close()
     return result
 

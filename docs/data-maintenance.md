@@ -428,8 +428,18 @@ The basemap's `park` layer holds only national parks, protected areas and nature
 - Each run starts from the regions the published snapshot covered (`coverage` in its `manifest.json`): a region split last month is asked for in its parts, with their split depth, not whole again. A run that fails keeps the regions it completed, downloaded in full or brought up to date by their changes, in the Actions cache, under a key for the published snapshot it started from (`heritage-regions-v2-<snapshot commit>-<run>-<attempt>`). The next run, or re-run, from the same snapshot reuses them (each only for the same query), so a retry asks only for what is missing. On 2026-11-04 four failed runs downloaded 105 MB, each starting again from the first region. There is no age limit. Once a newer snapshot is published, the key changes, so older responses are never used over newer published data. A run that could not read the snapshot shares its cache only with its own re-runs. A successful run saves nothing; the next run starts from the published elements. Coverage that does not tile the world exactly, or a missing snapshot, falls back to the 45° squares. A rejected query (other 4xx) still fails the run.
 - The snapshot also keeps each region's elements (`elements/`, with the region's query and database time), which the site does not deploy. A region with them takes only its changes since that time, an Overpass augmented diff, however long ago; when its query changed, only the difference (`updateElements` in `scripts/overpass-adiff.mjs`). Only a region without stored elements, or whose change request fails, is downloaded in full, and `HERITAGE_REFRESH=1` forces that. A changed way without geometry is refused rather than dropped from the map. Change requests count towards the 1.5 GB cap.
 - A response with an Overpass remark (partial data) is rejected. An empty world is not published.
-- Both regional and extract builds join multipolygon and boundary relations from `outer` and `inner` ways. An empty or absent role retains the outer-ring fallback. Other roles such as `label` and `subarea` cannot form a separate footprint or close an incomplete boundary. A member mapped separately as a historic area remains eligible in its own right. Each hole goes to the outer ring around it, and holes outside every outer ring are dropped. An area crossing the antimeridian is kept as one shape.
+- Both regional and extract builds join multipolygon and boundary relations from `outer` and `inner` ways. An empty or absent role retains the outer-ring fallback. Other roles such as `label` and `subarea` cannot form a separate footprint or close an incomplete boundary. A member mapped separately as a historic area remains eligible in its own right. The smallest enclosing outer ring owns each hole, including a pond on an island inside a larger lake. Rings spanning the antimeridian share a longitude window. The builder checks the complete inner boundary where an outer edge reaches its bounding box. A point contact can form a hole. A shared edge becomes an indentation. A crossing or stray ring remains unassigned.
+- When present, `unassignedInnerRings` in the manifest counts closed inner rings without an enclosing part among the selected areas. This count excludes unclosed fragments and relations without any closed outer way. It does not certify the validity of all source polygons. The original regional elements retain member roles.
 - Each area keeps its OSM id, its kind and the `name` keys the label languages read; other tags are dropped.
+- At native zoom 12, an area needs at least one exterior ring with positive
+  signed area after rounding in tile coordinates. If none survives anywhere,
+  both builders retry its polygons at extent 8192, the renderer's internal
+  precision. Reject collapsed, pinched or intersecting results. Keep existing
+  drawable areas in their original positions, doubling their integer
+  coordinates in shared tiles. Zooms 10 and 11 keep their existing
+  simplification. The optional manifest field `precision` counts unique
+  area IDs recovered on the finer grid and those still unresolved. A visible
+  part does not establish that every island, clipped copy or hole survived.
 - The run is monthly (the 3rd, from 21:23 UTC, started by the scheduler above), on a manual run, and when the builder changes on `main`. The 1.5 GB per-run cap counts consumed response-body bytes as they arrive, including failed or interrupted full and change requests. The final transport chunk can cross the cap and is counted in full; consumption then stops and cancels the stream without awaiting cleanup. Exhaustion prevents another delay, request or full-download fallback. The previous publication and completed-region cache remain intact. This is a per-run limit, not a shared daily provider allowance.
 
 The tiles are published in bundles (`styles/tile-bundles.mjs`): one file per zoom-8 tile, holding every zoom 10–12 tile under it, gzip-compressed together.
@@ -463,10 +473,24 @@ same time, since Overpass documents augmented diffs for one output), applied
 to its stored elements (`updateElements` in `scripts/overpass-adiff.mjs`).
 When the query changed, each part also takes only the difference: the new
 query's ids at that time, with the newly selected elements downloaded by id.
-A stopped pass keeps every region as it was and resumes with the rest; when
-every region is done the stage's `completed` time advances, so the datasets
-built from the store take it again. Only a stored region whose query cannot
-be compared with the current one needs a full pass.
+Both incremental and full passes write to `next/<stage>/`. A stopped
+incremental pass leaves the accepted archive intact. When resuming an older
+in-place pass, the builder carries over completed rows whose queries still
+match. It cannot recover previous bytes already replaced by the old builder.
+Before applying changes, it verifies that the stored boxes cover every
+latitude band of each part without gaps or overlaps. Invalid layouts and
+incomparable queries require a full pass. If a query changed mid-pass, the
+old query's rows lose completion credit until refreshed.
+
+Unstarted stages and due or interrupted passes take turns in order of their
+latest attempt or completion, whichever is later. After a failed region the
+next change pass starts with another pending region and returns to the
+failed one. A stop after some progress is partial. An attempt with no
+progress is deferred. The service manifest distinguishes those attempts
+from the retained completion date, including older stores that labelled a
+stopped change pass acquired. Only a complete pass advances the date and
+replaces the accepted regions. An empty successful response still counts
+as a queried region.
 
 - Only the server's own report that a query ran out of time or memory splits a
   region. Gateway errors, a busy server and stalled or cut-off transfers retry
@@ -570,9 +594,83 @@ Each website build copies the tiles, `index.json` and `manifest.json` (stages, c
 
 ## Urban rail services
 
-The Service view draws metro, light rail, tram, monorail and commuter rail services along the tracks they run on; no tile provider carries them. The workflow [service-routes.yml](../.github/workflows/service-routes.yml) keeps a worldwide table of OpenStreetMap route relations (`type=route` with `route=subway`, `light_rail`, `tram` or `monorail`, or `route=train` with `service=commuter` or `urban`; never other trains) and the track ways they list, and publishes it with tiles (z7–12, light rail, trams and monorails from z10) to `service-data`, one commit replaced each time (`scripts/service-routes.mjs`, `scripts/build-service-routes.mjs`).
+The Service view follows mapped passenger services along their member tracks.
+The [service workflow](../.github/workflows/service-routes.yml) publishes a
+regional OpenStreetMap table and tiles at z7–12 to `service-data`. Light rail,
+trams, monorails and funiculars start at z10. The extract builder uses the
+same classifier. An infrastructure line can carry more than one service.
+A single named or numbered departure does not establish a line.
 
-- Both directions and variants of a service are one route: the same kind, network, reference and colour (and name, without a reference), in the same place. Relations with that key that share a track or lie within about 10 km of each other are grouped when the tiles are made, from every relation any box or stage found, so two cities' "Metro" line 1 stay apart and a line whose branch was found in another box is still drawn once. Its name drops the direction ("(Southbound)", ": A → B"); it links to its lowest relation id.
+### Passenger line selection
+
+[`service-selection.mjs`](../scripts/service-selection.mjs) separates the
+candidate query from the decision to display a route. Both the shared
+railway store and the standalone query fetch route declarations before
+their filtered track ways. The extract input includes train, railway and
+funicular relations in addition to the established urban modes. Only
+`type=route` is considered. The following are evidence rules, with known
+coverage limits.
+
+- Metro, light rail, tram and monorail routes and trains explicitly tagged
+  commuter or urban retain the direct route path. A name or ref is needed.
+- For other representations require an itinerary with a candidate track
+  member and at least two distinct stop nodes or two distinct platforms.
+  One stop with its platform supplies only one observation.
+- Trains can show urban use by service or passenger class. A metro-network
+  tag additionally needs a line code scoped by an operator or network.
+  Funiculars need a public transport declaration plus urban or network
+  evidence. Tourism alone cannot establish urban use.
+- A train linked to an independently classified passenger line needs a
+  name, operator or network scope, and a code or public transport version.
+  A railway relation needs a name and public transport version as well as
+  linked line evidence. For a high-speed line whose independent class does
+  not distinguish service from infrastructure, also require a named OSM
+  operator. This is weaker evidence than a direct passenger-route class.
+- Reject freight and explicit non-passenger evidence. Hold trip identifiers,
+  possible train numbers and contradictory decisions out of the display.
+  A long numeric reference can be ambiguous even on an urban service.
+  A network, GTFS route ID, colour or service name on its own does not
+  settle the classification. No GTFS shape supplies missing geometry.
+
+The classification and its relevant inputs are retained with the source
+view. `manifest.selection` counts decisions on observed declarations and
+records older rows as unassessed. A regional `selection` marker applies only
+when all contributing region queries were current and the pass was
+accepted. A null marker means that the wider query is unverified. A
+completed stage can still omit services. This candidate query does not
+inventory every train or unlinked named service worldwide.
+
+[The class index](../scripts/service-line-index.json) is a Wikidata CC0
+projection. Its global query asks for direct instances of public transport
+routes, cross-city routes, passenger train services or high-speed lines
+with an operator and a line colour. It does not match place names. Incomplete
+Wikidata statements and missing or ambiguous OSM links limit coverage.
+To refresh, run the recorded query at the recorded endpoint, save the JSON
+response and date, then run
+`node scripts/build-service-line-index.mjs results.json "$DATE" > candidate.json`.
+Review changes in class counts, selection, request sizes, data coverage and
+query digests before replacing the checked-in snapshot. Do not redirect
+output over the input file. Application and CI builds make no Wikidata
+requests.
+
+[Regression tag projections](../tests/fixtures/passenger-services.json)
+carry the OSM relation IDs and revisions from the 23 December 2026 working
+copies and the OSM API (1860557 v88 and 5361845 v110). © OpenStreetMap
+contributors, ODbL. Tests supply synthetic track geometry. Check the
+[Yamagata](https://www.jreast.co.jp/en/multi/routemaps/yamagatashinkansen.html)
+and [Jōetsu](https://www.jreast.co.jp/en/multi/routemaps/joetsushinkansen.html)
+lines and [metropolitan routes](https://www.jreast.co.jp/e/routemaps/pdf/map_a4ol.pdf)
+against JR East's published maps.
+
+### Variants and source geometry
+
+Named rail lines group by their linked item. Other variants group by mode,
+network or operator, code and colour. When a code or its scope is absent,
+the name without its direction also participates. Grouping requires shared
+track or geographic proximity (about 10 km). The lowest relation supplies
+the displayed identity. The ordered contributor IDs on each segment can
+be a subset of the group's relations.
+
 - A stage's pass stages everything it finds (memberships, route details, geometry) and commits it only when complete; a rejected refresh changes nothing.
 - Memberships of explicitly returned track ways survive missing coordinates. Unreturned members and platform/stop roles are never promoted to track eligibility. The railway-filtered query now requests `out meta geom qt`; transformation retains OSM dataset time, way version/timestamp, ordered node IDs, raw coordinate slots, and bounded acquisition references before simplification. Contributor names/IDs and changesets are not retained. A way version alone cannot date geometry, because moving a member node does not change the way version.
 - Geometry reconciliation uses the newest verified OSM dataset snapshot, including an authoritative empty/partial result. It never fills newer gaps with old coordinates or prefers a longer path. At the same snapshot/revision/node sequence, agreeing raw slots can fill each other; conflicting slots remain quarantined even after a repeated observation. Incompatible topology or a source/revision regression quarantines the way. Every resulting segment follows adjacent source node positions. A later consistent source revision can replace the conflict.
@@ -595,6 +693,29 @@ Storage was measured against [published service-data commit `ba3ffbb`](https://g
   incomplete JSON still use bounded spatial subdivision.
 
 Each website build copies the tiles, `index.json` and `manifest.json` into `styles/data/service-routes/` (the ODbL table `service-routes.ndjson.gz` stays in the reviewed site, because the service frequencies and their browser checks are built from it, and is removed by the deploy job before publication; it is offered from the `odbl-tables` release, below); until the first run publishes, the Service view shows the tracks only.
+
+### Transport of the service table
+
+GitHub rejects Git blobs over 100 MiB. Both service publishers keep a single
+`service-routes.ndjson.gz` through 96 MiB. Above that threshold they split the
+compressed bytes in their temporary publication directory into 80 MiB parts
+(`.part-000`, `.part-001`, …, with a possibly smaller last part). The accompanying
+`.parts.json` records schema 1, the total byte length and the complete SHA-256.
+The writer verifies reassembly before dropping the temporary single file.
+The staged refresh, site, timetable and ODbL readers accept either layout,
+reject mixed or incomplete sets, and verify split lengths and checksum before
+use. The reader bounds the total at 1 GiB. A missing table on an existing
+branch stops the refresh. Tiles, table contents, release assets and hashes use
+the original single gzip, without recompression.
+
+To recover a table locally, fetch the intended data branch, then read its
+`FETCH_HEAD` into a fresh directory with the helper from main.
+
+```sh
+git fetch --depth=1 origin service-data
+mkdir service-snapshot
+node scripts/service-table-parts.mjs restore service-snapshot
+```
 
 ### Source-aware relation membership
 
@@ -691,7 +812,7 @@ under #112. No merge, deployment or fresh worldwide extraction is implied.
 
 ## ODbL download tables
 
-The four large ODbL tables are not deployed with the website, because GitHub Pages publishes at most 1 GB and the tables are about 193 MB of it:
+GitHub Pages has a 1 GB site limit. Four large ODbL downloads use a separate public release. The scheduled publisher keeps these Overpass sources available.
 - `lifecycle.geojson.gz` (from `rail-data`, joined from its parts);
 - `crossings.tsv.gz` (`crossing-data`);
 - `branch-lines.ndjson.gz` (`branch-data`);
@@ -703,15 +824,17 @@ The four large ODbL tables are not deployed with the website, because GitHub Pag
 
 1. Validate gzip and record the byte count, SHA-256, data branch and exact source commit. Every asset is named `SHA256-filename`; an uploaded asset is never renamed, overwritten or deleted by this workflow.
 2. Reuse matching uploaded assets. Upload changed tables first and require GitHub's `state: uploaded`, `size` and `digest: sha256:…` metadata to match the locally staged bytes. Missing or mismatched metadata fails closed. See the [release-asset API contract](https://docs.github.com/en/rest/releases/assets#get-a-release-asset).
-3. Commit a complete generation by uploading its `SHA256-odbl-tables.json` manifest **last**. The newest uploaded manifest by asset ID is the generation pointer. All four table entries, their source/asset bindings and the manifest's own hash are required. Paginate the asset list; never assume the first page contains the current generation. A corrupt newest committed manifest is an error, not permission to silently fall back.
+3. Commit a complete generation by uploading its `SHA256-odbl-tables.json` manifest **last**. The newest uploaded manifest with this suffix by asset ID is the scheduled generation pointer. All four table entries, their source/asset bindings and the manifest's own hash are required. Paginate the asset list; never assume the first page contains the current generation. A corrupt newest committed manifest is an error, not permission to silently fall back.
 4. The existing `odbl-tables` workflow concurrency group serializes publishers. The publisher also checks for a competing committed manifest before and after its commit. Do not run independent manual publishers outside this group; the GitHub upload API does not provide a multi-asset transaction or compare-and-swap across these checks.
-5. The Pages deploy job independently reads the complete generation and pins Help's downloads and manifest link to its immutable URLs in the deploying repository. Only then does it remove the service-route table and upload Pages. The service table still stays in the reviewed artifact for the existing frequency/browser checks. Release metadata and the small manifest are verified; this is not a second download of the large tables.
+5. Pages resolves each layer independently. It can use the corresponding `lifecycle-extract-data`, `crossings-extract-data`, `branch-lines-extract-data` or `service-routes-extract-data` commit. Validation records each actual checkout or fetch and hashes the four gzip files before removal. It joins lifecycle parts in order and reads the restored Service table. That table remains in the reviewed artifact for the frequency and browser checks. Missing or malformed inputs fail validation.
+6. After validation and browser checks, `publish-site-tables` runs only for deployable main builds. Pull requests and pushes marked `[hold-pages]` skip publication. This job has release write access, checks out the trusted source commit without persisted credentials and consumes only the four validated descriptors. It reuses verified assets, reads any missing table at its **exact commit**, verifies the selected bytes and publishes a deterministic schema 3 `SHA256-odbl-site-tables.json` manifest last. It shares the scheduled publisher’s concurrency group. The distinct suffix preserves the scheduled pointer.
+7. The Pages deploy job retains read-only repository access. It still verifies the scheduled generation and independently reconstructs the site pointer from the validation output. It checks the exact site manifest bytes and all four remote table digests and sizes. Only then does it pin the Help links, remove the local Service table and upload Pages. Later branch changes or new releases cannot substitute a different set of files.
 
 **First cutover:** before the first complete generation exists, the deploy gate fails and the previously deployed site remains live, with its existing local downloads. After the initial publisher succeeds, rerun **Validate and deploy world railway map** if its gate ran first. Do not bypass this gate or manually remove the old published downloads. Pull-request checks are fixture-only for this gate and do not create a release.
 
-**Failures and recovery:** a failed table or manifest upload leaves earlier uploaded assets and their URLs intact. A manifest upload left in `starter` state is not committed. A retry may remove only a zero-byte `starter` at the exact expected hash-name, then upload it again; it cannot delete an uploaded version. If an upload response is lost, read and verify its metadata before deciding whether it failed. A missing data branch retains its last verified entry; an initial missing branch prevents a complete generation. Other git/API failures stop the run. If a newest uploaded manifest or table is corrupt, investigate that generation before rerunning; do not treat it as absent or weaken the checks.
+**Failures and recovery:** a failed table or manifest upload leaves earlier uploaded assets and their URLs intact. A manifest upload left in `starter` state is not committed. A retry may remove only a zero-byte `starter` at the exact expected hash-name, then upload it again; it cannot delete an uploaded version. If an upload response is lost, read and verify its metadata before deciding whether it failed. In the scheduled publisher a missing data branch retains its last verified entry; an initial missing branch prevents a complete generation. Other git/API failures stop the run. If a newest uploaded manifest or table is corrupt, investigate that generation before rerunning; do not treat it as absent or weaken the checks.
 
-**Retention and costs:** previous uploaded versions remain available so older deployed/cached HTML does not acquire broken links. Identical table hashes are reused, and a run with no changed table hashes adds no manifest. Each changed table adds its compressed bytes, plus a small manifest for the new generation. This increases release storage/asset count over time; no automatic cleanup is introduced. Any retention change needs a separate reviewed migration that preserves consumers. Each metadata listing costs one release request plus one request per 100 assets. Deployment downloads only the current manifest (at most 64 KiB), not approximately 193 MB of tables; publication reads the same existing data branches and uploads only missing hash-named bytes.
+**Retention and costs:** previous uploaded versions remain available so older deployed/cached HTML does not acquire broken links. Identical table hashes are reused. The scheduled publisher adds a manifest when table content changes. A site adds one small manifest for each distinct combination of input hashes, branches and commits. Each changed table adds its compressed bytes, plus a small manifest for the new generation. This increases release storage/asset count over time; no automatic cleanup is introduced. Any retention change needs a separate reviewed migration that preserves consumers. Each metadata listing costs one release request plus one request per 100 assets. Deployment downloads only the two small manifests. Publication reads the existing data branches and uploads only missing hash-named bytes.
 
 The data branches keep their copies, because other workflows read them. The original ODbL attribution and licence remain in the Help panel, manifest and release notes.
 

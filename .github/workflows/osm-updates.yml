@@ -71,7 +71,9 @@ on:
       - scripts/service-acquisition-trigger.mjs
       - scripts/service-geometry-health.mjs
       - scripts/service-geometry.mjs
+      - scripts/service-line-index.json
       - scripts/service-routes.mjs
+      - scripts/service-selection.mjs
       - scripts/signals-data.mjs
       - scripts/snapshot-delta.mjs
       - scripts/staged-overpass.mjs
@@ -85,6 +87,7 @@ on:
       - scripts/timetable-operator-bindings.json
       - scripts/timetable-operator-bindings.mjs
       - styles/bathymetry.mjs
+      - styles/control-evidence.mjs
       - styles/conveying.mjs
       - styles/crossing-tags.mjs
       - styles/han-region.mjs

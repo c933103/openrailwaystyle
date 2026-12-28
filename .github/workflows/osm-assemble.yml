@@ -184,6 +184,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -q --orphan service-routes-extract-data
           cp -r "$GITHUB_WORKSPACE/service-routes-extract/." .
+          node "$GITHUB_WORKSPACE/scripts/service-table-parts.mjs" split .
           git add .
           node "$GITHUB_WORKSPACE/scripts/extract-pages-handoff.mjs" stamp "$GITHUB_WORKSPACE/index.json"
           git add source.json
