@@ -217,7 +217,11 @@ If either search service fails or returns invalid rows, usable results stay visi
 
 For sources and credits, use the map’s **?** help page or the [data and attribution reference](data-maintenance.md#sources-and-attribution).
 
-Metric/imperial units are directly below Language. They apply to speed, dimensions, axle loads and platform lengths. A boarding edge can have its own length. Platform areas show approximate longitudinal extent with **≈**. A platform line shows its mapped path length. If a neighbouring tile is missing or the pieces do not meet, the reference can appear without a length. These figures describe the mapped shapes. Check usable boarding lengths with the operator.
+Metric/imperial units are directly below Language. They apply to speed, dimensions, axle loads and platform lengths. Select a platform or boarding edge in Infrastructure view to check which object the length describes.
+
+- A platform point has no length. A line follows its mapped path. An area shows the long side of a rectangle fitted around it, marked **≈**.
+- A boarding edge has its own length. If Atlas estimates the complete mapped edge from tiles, the label and the panel both show **≈**. The provider may supply an edge length directly.
+- For measurements, turn on Value labels and zoom to level 19. A reference can appear earlier or without a usable measurement. Missing or inconsistent source geometry can leave a length unavailable. Check usable boarding lengths with the operator.
 
 Infrastructure and Train control show mapped railway signals from zoom 13, with references from zoom 16. Infrastructure also shows train or subway station access points from zoom 16. Select a teal marker to see the linked OpenStreetMap node. When available, a separate Atlas snapshot identifies recorded exits, emergency access, restrictions, wheelchair tags and level information. An absent label or missing access information leaves the marker visible. Check local signs for permitted directions and step-free routes. Platform numbers and boarding-edge references appear from zoom 17, with platform and complete edge lengths added from zoom 19. Click these objects for their mapped details and OpenStreetMap link. The **Value labels** setting hides their text; the platform shapes, edges and point markers remain visible. Signal markers show mapped locations, not current aspects.
 
