@@ -14,6 +14,7 @@ import {startRegions} from './crossing-data.mjs';
 import {signalFeatures, signalFiles} from './signals-data.mjs';
 import {electricitySignalsGeoJSON} from './electricity-signal-data.mjs';
 import {publishElectricitySignals} from './build-electricity-signals.mjs';
+import {ACCESS_BYTES, ACCESS_PARTS, ACCESS_TAGS, accessFile, accessIndex, accessPart} from '../styles/station-access.mjs';
 
 const SOURCE = 'OpenStreetMap via the Geofabrik extracts';
 
@@ -30,10 +31,40 @@ export function isSignalElement({type, tags = {}}) {
 // both boxes (the features themselves are by OSM id, once).
 const inside = ([s, w, n, e], {lat, lon}) => lat >= s && lat <= n && lon >= w && lon <= e;
 
+function isStationEntrance(e) {
+  return e.type === 'node' && ['subway_entrance','train_station_entrance'].includes(e.tags?.railway);
+}
+
+// One optional, bounded file per ID partition. A present empty partition
+// means no matching node. A missing partition is an unavailable snapshot.
+export async function writeStationAccess(dir, parts, report) {
+  const {index:extract, oldestTimestamp:oldestSource, newestTimestamp:newestSource} = report;
+  await rm(join(dir,'entrances'), {recursive:true,force:true});
+  if (!coversWorld(report) || !parts.some(rows => rows.length)) return;
+  await mkdir(join(dir,'entrances'), {recursive:true});
+  let nodes = 0, bytes = 0;
+  for (const [part, rows] of parts.entries()) {
+    const data = {schema:1,complete:true,extract,oldestSource,newestSource,part,rows:rows.sort((a,b)=>a[0]-b[0])};
+    accessIndex(data,part);
+    const raw = JSON.stringify(data) + '\n', size = Buffer.byteLength(raw);
+    if (size > ACCESS_BYTES) throw new Error('Station entrance part exceeds its reader budget');
+    await writeFile(join(dir,accessFile(part)),raw);
+    nodes += rows.length;
+    bytes += size;
+  }
+  return {schema:1,nodes,parts:ACCESS_PARTS,bytes};
+}
+
 export async function buildExtractSignals(pbf, report, out, {read = readElements, now = () => new Date()} = {}) {
   checkAssembly(report);
   const elements = [];
-  const counts = await read(pbf, {keep: isSignalElement, onElement: element => { elements.push(element); }});
+  const entrances = Array.from({length:ACCESS_PARTS},()=>[]);
+  await read(pbf, {keep: e=>isSignalElement(e)||isStationEntrance(e), onElement: e=>{
+    if (!isStationEntrance(e)) {elements.push(e);return;}
+    const tags = Object.fromEntries(Object.keys(ACCESS_TAGS).filter(k=>e.tags[k]?.trim()).map(k=>[k,e.tags[k]]));
+    const kind = e.tags.railway === 'subway_entrance' ? 'subway' : 'train';
+    entrances[accessPart(e.id)].push([e.id,e.version,kind,tags]);
+  }});
   const features = signalFeatures({elements}).sort((a, b) => a.id - b.id);
   if (!features.length) throw new Error('Empty worldwide railway signal supplement');
   const electric = electricitySignalsGeoJSON({elements});
@@ -54,7 +85,9 @@ export async function buildExtractSignals(pbf, report, out, {read = readElements
   const manifest = {complete, generated: now().toISOString(), signals: features.length, tiles, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp,
     source: SOURCE, license: 'ODbL-1.0',
     description: 'Worldwide OSM railway=signal nodes without railway:signal:direction, supplementing the direction-dependent OpenRailwayMap signal source.',
-    extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, read: counts.kept}};
+    extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, read: elements.length}};
+  const access = await writeStationAccess(signalsOut,entrances,report);
+  if (access) manifest.stationAccess = access;
   await writeFile(join(signalsOut, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   // The electricity snapshot's writer certifies a complete world (complete:
   // true, a full coverage partition), so it is published only from an

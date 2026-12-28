@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join, relative} from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {buildExtractSignals, isSignalElement} from '../scripts/build-extract-signals.mjs';
+import {accessFile, accessIndex, ACCESS_PARTS} from '../styles/station-access.mjs';
 import {signalFeatures, signalFiles} from '../scripts/signals-data.mjs';
 import {electricitySignalsGeoJSON} from '../scripts/electricity-signal-data.mjs';
 import {validateElectricitySignalsSnapshot} from '../scripts/build-electricity-signals.mjs';
@@ -33,6 +34,44 @@ const ELEMENTS = [
 // is on the edge of (the builder merges by id).
 const OVERPASS = ELEMENTS.filter(e => e.type === 'node' && [1, 3, 4, 6, 7, 9].includes(e.id)).map(({type, id, lat, lon, tags}) => ({type, id, lat, lon, tags}));
 const reads = [];
+test('complete assemblies keep entrance node details separately in the existing signal pass', async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'access-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const entrances=[
+    node(130,1,2,{railway:'train_station_entrance',entrance:'exit',wheelchair:'yes',name:'Platform',access:'private',foot:'yes'}),
+    node(66,3,4,{railway:'subway_entrance',opening_hours:'24/7','foot:conditional':'no @ (Mo)'}),
+    node(67,3,4,{railway:'subway_entrance',note:'irrelevant'}),
+    node(68,3,4,{railway:'station',entrance:'main'}),
+    {type:'way',id:66,tags:{railway:'train_station_entrance'}},
+  ];
+  const collection=[...ELEMENTS,...entrances];
+  let calls=0;
+  const read=async (path,{keep,onElement})=>{
+    calls++;
+    const hits=collection.filter(keep);
+    for(const e of hits)await onElement(e);
+    return {read:collection.length,kept:hits.length,withoutGeometry:0};
+  };
+  const {signals}=await buildExtractSignals('world',report(),dir,{read});
+  assert.equal(calls,1);
+  assert.equal(signals.signals,3);
+  assert.equal(signals.extract.read,OVERPASS.length);
+  assert.equal(signals.stationAccess.nodes,3);
+  assert.equal(signals.stationAccess.parts,ACCESS_PARTS);
+  const part=n=>readFile(join(dir,'signals',accessFile(n)),'utf8').then(JSON.parse);
+  const two=await part(2);
+  assert.equal(two.extract,report().index);
+  assert.deepEqual(two.rows,[
+    [66,3,'subway',{opening_hours:'24/7','foot:conditional':'no @ (Mo)'}],
+    [130,3,'train',{entrance:'exit',wheelchair:'yes',access:'private',foot:'yes'}],
+  ]);
+  assert.equal(accessIndex(two,2).nodes.get(130).tags.wheelchair,'yes');
+  assert.deepEqual((await part(3)).rows,[[67,3,'subway',{}]]);
+  assert.deepEqual((await part(4)).rows,[]);
+  const partial=await buildExtractSignals('partial',report({missingRegions:['gap/0_0_45_45']}),dir,{read});
+  assert.equal(partial.signals.stationAccess,undefined);
+  await assert.rejects(part(2),{code:'ENOENT'});
+});
 const fakeRead = async (pbf, {keep, onElement}) => {
   reads.push(pbf);
   const kept = ELEMENTS.filter(e => (e.type !== 'node' || e.tags) && keep({type: e.type, id: e.id, tags: e.tags}));
