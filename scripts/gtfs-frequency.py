@@ -21,6 +21,7 @@ MAX_EXPANDED_BYTES = 2_000_000_000
 MAX_TABLE_BYTES = 512_000_000
 MAX_TABLE_ROWS = 3_000_000
 MAX_TRIP_STOP_ROWS = 10_000
+MAX_PRIOR_DAYS = 366
 
 
 def seconds(value):
@@ -33,16 +34,75 @@ def seconds(value):
     return int(match[1]) * 3600 + int(match[2]) * 60 + int(match[3])
 
 
-def read(z, name):
+def _scan(z, name):
     if name not in z.namelist():
         return []
     if z.getinfo(name).file_size > MAX_TABLE_BYTES:
         raise ValueError(f"GTFS table {name} exceeds expanded byte budget")
     with z.open(name) as file:
-        for number, row in enumerate(csv.DictReader(io.TextIOWrapper(file, encoding="utf-8-sig", newline="")), 1):
-            if number > MAX_TABLE_ROWS:
-                raise ValueError(f"GTFS table {name} exceeds row budget")
-            yield row
+        yield from csv.DictReader(io.TextIOWrapper(file, encoding="utf-8-sig", newline=""))
+
+
+def read(z, name):
+    for number, row in enumerate(_scan(z, name), 1):
+        if number > MAX_TABLE_ROWS:
+            raise ValueError(f"GTFS table {name} exceeds row budget")
+        yield row
+
+
+class CalendarExceptions:
+    """Project a dated feed onto the services and days its trips can use.
+
+    Keep each service's full validity range but only the overrides in the
+    maximum departure window. A bit represents the selected day or one of
+    its predecessors. The last explicit override still wins, in file order.
+    """
+    def __init__(self, z, date, calendar, services):
+        if len(services) > MAX_TABLE_ROWS:
+            raise ValueError("GTFS calendar exceeds retained service budget")
+        days = {(date-dt.timedelta(days=i)).strftime('%Y%m%d'): 1 << i
+                for i in range(min(date.toordinal(), MAX_PRIOR_DAYS+1))}
+        self.bounds = {}
+        self.overrides = {}
+        self.invalid = 0
+        missing = services.difference(calendar)
+        found = False
+        # The ordinary row bound applies to tables retained as rows. Here
+        # the byte limit remains in force and no input rows are retained.
+        for row in _scan(z, 'calendar_dates.txt'):
+            found = True
+            key, day, kind = row['service_id'], row['date'], row['exception_type']
+            flag = days.get(day, 0)
+            if kind not in ('1', '2'):
+                self.invalid |= flag
+            if key not in services:
+                continue
+            missing.discard(key)
+            if kind == '1':
+                limits = self.bounds.get(key)
+                if limits is None:
+                    self.bounds[key] = [day, day]
+                elif day < limits[0]:
+                    limits[0] = day
+                elif day > limits[1]:
+                    limits[1] = day
+            if flag:
+                specified, active = self.overrides.get(key, (0, 0))
+                self.overrides[key] = (specified | flag, active | flag if kind == '1' else active & ~flag)
+        if not calendar and not found:
+            raise ValueError("No service calendar")
+        if missing:
+            raise ValueError("Trip references an absent service calendar")
+
+    def apply(self, prior_days, ids):
+        flag = 1 << prior_days
+        if self.invalid & flag:
+            raise ValueError("Invalid calendar exception")
+        for key, (specified, active) in self.overrides.items():
+            if active & flag:
+                ids.add(key)
+            elif specified & flag:
+                ids.discard(key)
 
 
 def rail_type(value):
@@ -167,12 +227,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     trips = keyed(read(z, "trips.txt"), "trip_id", lambda r: r["route_id"] in routes)
     stops = keyed(read(z, "stops.txt"), "stop_id")
     calendar = keyed(read(z, "calendar.txt"), "service_id")
-    exceptions = list(read(z, "calendar_dates.txt"))
-    if not calendar and not exceptions:
-        raise ValueError("No service calendar")
-    known_services = set(calendar) | {r["service_id"] for r in exceptions}
-    if any(t["service_id"] not in known_services for t in trips.values()):
-        raise ValueError("Trip references an absent service calendar")
+    exceptions = CalendarExceptions(z, date, calendar, {t['service_id'] for t in trips.values()})
 
     days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
     times = defaultdict(list)
@@ -190,7 +245,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     trips = {key: value for key,value in trips.items() if key not in excluded}
     rail_services = {trip['service_id'] for trip in trips.values()}
     horizons = [row['end_date'] for key,row in calendar.items() if key in rail_services]
-    horizons += [row['date'] for row in exceptions if row['service_id'] in rail_services and row['exception_type']=='1']
+    horizons += [bounds[1] for key,bounds in exceptions.bounds.items() if key in rail_services]
     if not horizons:
         raise ValueError('No retained rail service calendar horizon')
     # Unrelated bus calendars and feed-wide metadata cannot make an obsolete
@@ -210,18 +265,17 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         trips[key]['_max_time']=trip_time
     max_time=max(route_times.values(),default=0)
     prior_days = max(1, max_time//86400+1)
-    if prior_days > 366:
+    if prior_days > MAX_PRIOR_DAYS:
         raise ValueError('Service time exceeds one-year processing budget')
     last_calendar_day=dt.datetime.strptime(min(hi,horizon) if hi else horizon,'%Y%m%d').date()
     if date>last_calendar_day+dt.timedelta(days=max_time//86400):
         raise ValueError("Selected date is outside the feed's validity (beyond the service calendar horizon)" if hi else "Selected date is beyond the declared service calendar horizon")
     service_starts={key:row['start_date'] for key,row in calendar.items() if key in rail_services}
     service_ends={key:row['end_date'] for key,row in calendar.items() if key in rail_services}
-    for row in exceptions:
-        key=row['service_id']
-        if key in rail_services and row['exception_type']=='1':
-            service_starts[key]=min(service_starts.get(key,row['date']),row['date'])
-            service_ends[key]=max(service_ends.get(key,row['date']),row['date'])
+    for key,(first,last) in exceptions.bounds.items():
+        if key in rail_services:
+            service_starts[key]=min(service_starts.get(key,first),first)
+            service_ends[key]=max(service_ends.get(key,last),last)
     service_days_start={key:dt.datetime.strptime(max(lo,start) if lo else start,'%Y%m%d').date() for key,start in service_starts.items()}
     service_days_end={key:dt.datetime.strptime(min(hi,end) if hi else end,'%Y%m%d').date() for key,end in service_ends.items()}
     expired_routes={trip['route_id'] for trip in trips.values()}
@@ -254,21 +308,15 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         routes = canonical_routes(routes, trips, times, stops)
     service_days = [date-dt.timedelta(days=i) for i in range(prior_days+1)]
     active = {}
-    for day in service_days:
+    for offset,day in enumerate(service_days):
         value = day.strftime('%Y%m%d')
         if (lo and value < lo) or (hi and value > hi):
             active[day] = set()
             continue
         ids = {key for key, row in calendar.items() if row['start_date'] <= value <= row['end_date'] and row[days[day.weekday()]] == '1'}
-        for row in exceptions:
-            if row['date'] == value:
-                if row['exception_type'] == '1':
-                    ids.add(row['service_id'])
-                elif row['exception_type'] == '2':
-                    ids.discard(row['service_id'])
-                else:
-                    raise ValueError('Invalid calendar exception')
+        exceptions.apply(offset, ids)
         active[day] = ids
+    del exceptions
     def contributor(trip_id, trip, sequence, timezone, windows):
         first = seconds(sequence[0].get("departure_time"))
         contributions = {}
