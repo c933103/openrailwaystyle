@@ -2,7 +2,7 @@
 // Keep returned railway eligibility separate: a declared, unreturned member
 // never becomes drawable just because some other route has its geometry.
 import {confirmedDirections} from './service-line-pairs.mjs';
-import {selectionVersion, trackMember} from './service-selection.mjs';
+import {selectionVersion, previousTrainVersion, trackMember} from './service-selection.mjs';
 export {trackMember};
 import {createHash} from 'node:crypto';
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -189,8 +189,11 @@ export function refreshLineEvidence({routes, ways}) {
   for (const route of routes.values()) {
     delete route.linePeer;
     const e = acceptedRelation(route);
-    if (e?.view.selection?.version === selectionVersion &&
-        e.view.selection.reason === 'unconfirmed_line_code' && e.view.selection.direction &&
+    const choice = e?.view.selection;
+    if ((choice?.version === selectionVersion ||
+        (choice?.version === previousTrainVersion && choice.kind === 'rail' && !choice.direction?.urban)) &&
+        choice.reason === 'unconfirmed_line_code' && choice.direction &&
+        (!choice.direction.urban || (e.snapshot && !e.supplemental?.revisions.some(r => r.conflict))) &&
         e.complete && e.timestamp && e.version && e.sourceSnapshot && e.members?.length &&
         relationStatus(e).status !== 'conflict' && Object.keys(route.stages).length &&
         // A watermark can survive the retirement of its last accepted
@@ -208,7 +211,8 @@ export function drawnRelation(route) {
     if (!route.linePeer || e?.view.selection?.reason !== 'unconfirmed_line_code') return e;
     const cache = confirmedViews.get(route);
     if (cache?.source === e && cache.peer === route.linePeer) return cache.value;
-    const selection = {...e.view.selection, reason: 'reciprocal_line_code', state: 'included', peer: route.linePeer};
+    const reason = e.view.selection.direction.urban ? 'reciprocal_urban_route' : 'reciprocal_line_code';
+    const selection = {...e.view.selection, reason, state: 'included', peer: route.linePeer};
     const value = {...e, view: {...e.view, selection, active: true}};
     confirmedViews.set(route, {source: e, peer: route.linePeer, value});
     return value;
