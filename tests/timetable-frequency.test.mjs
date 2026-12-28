@@ -68,6 +68,36 @@ test('operator context works across scripts and does not infer translations or s
   operatorBindings.bindings[0].osm_operators=['Transit'];const negative=createTimetableMatcher(t,{now,operatorBindings});negative.addFeed(f);assert.equal(negative.finish().sections.length,0);
  }
 });
+test('a separately pinned legacy agency declaration binds exactly one URL and never becomes evidence',()=>{
+ const digest=v=>createHash('sha256').update(v).digest('hex');
+ const {f,operatorBindings}=operatorFixture();
+ const legacy='http://operator.example.test/',secure='https://operator.example.test/';
+ const b=operatorBindings.bindings[0],agency=f.agencies[0];
+ const applyBinding=()=>{
+  const matcher=createTimetableMatcher(table(),{now,operatorBindings});matcher.addFeed(f);return matcher.finish();
+ };
+ agency.agency_url=legacy;
+ assert.equal(applyBinding().sections.length,0,'no implicit scheme equivalence');
+ b.http_declaration_sha256=digest(legacy);
+ let result=applyBinding();
+ assert.equal(result.sections.length,3);
+ assert.deepEqual(JSON.parse(result.records[0].properties.frequency_operator_evidence),['https://operator.example.test/about/']);
+ assert.ok(!JSON.stringify(result.records).includes(legacy));
+ agency.agency_url_sha256=digest(legacy);
+ assert.equal(applyBinding().sections.length,3);
+ for(const other of [secure,legacy+'path',legacy+'?query',legacy+'#fragment','http://other.example.test/']){
+   agency.agency_url=other;agency.agency_url_sha256=digest(other);
+   assert.equal(applyBinding().sections.length,0);
+ }
+ agency.agency_url=legacy;agency.agency_url_sha256=digest(secure);
+ assert.equal(applyBinding().sections.length,0,'the original declaration hash must agree too');
+ for(const change of [x=>x.http_declaration_sha256=digest(secure),x=>x.http_declaration_sha256=null,
+    x=>x.agency_url=legacy,x=>x.agency_url=secure+'different',x=>x.evidence=[legacy],
+    x=>Object.defineProperty(x,'http_declaration_sha256',{enumerable:false})]){
+   const form=structuredClone(operatorBindings);change(form.bindings[0]);
+   assert.throws(()=>operatorBindingIndex(form),/Invalid reviewed/);
+ }
+});
 test('malformed, duplicate, oversized or unbounded operator assertions fail before matching',()=>{
  const changes=[d=>d.schema=2,d=>d.extra=true,d=>d.bindings[0].extra=true,d=>d.bindings[0].source_sha256='bad',d=>d.bindings[0].expires='2026-02-30',
   d=>d.bindings[0].checked='2026-13-01',d=>d.bindings[0].expires='2026-10-08',d=>d.bindings[0].expires='2030-10-01',
