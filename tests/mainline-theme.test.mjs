@@ -5,7 +5,7 @@ import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import {normalizeMainlineWay, mainlineTiles, MAINLINE_LAYER, MAINLINE_THEME_FIELDS} from '../scripts/mainline-overview.mjs';
 import {mainlineChains} from '../scripts/mainline-chains.mjs';
-import {ownerColor, trackGauges} from '../styles/map-model.mjs';
+import {ownerColor, trackGauges, trainProtectionEvidence, trainProtectionStages} from '../styles/map-model.mjs';
 import {railwayThemeProperties, toFeatures, buildTiles, LAYER} from '../scripts/branch-lines.mjs';
 const way=(id,tags={})=>({type:'way',id,version:1,nodes:[id,id+1],tags:{railway:'rail',usage:'main',...tags},geometry:[{lon:id,lat:0},{lon:id+1,lat:0}]});
 const thematic={maxspeed:'60 mph',electrified:'contact_line',voltage:'25000',frequency:'50',gauge:'1435;1000',loading_gauge:'GC','railway:etcs':'2','railway:pzb':'yes',operator:'Example operator',owner:'Infrastructure owner'};
@@ -189,4 +189,63 @@ test('a control conflict is inspectable on both tile paths and separates otherwi
   assert.equal(p.train_protection1,undefined);
   assert.equal(p.train_protection_conflicts,'lzb');
  }
+});
+
+test('planned, proposed, former and construction evidence survive chains and all three Atlas tile paths', () => {
+  const tags = {
+    'railway:etcs':'no', 'railway:aws':'yes', 'construction:railway:etcs':'2',
+    'construction:railway:cbtc':'sto', 'proposed:railway:train_protection':'ETCS;DE:ZBS',
+    'proposed:railway:train_protection:ETCS':'1', 'planned:railway:etcs':'3',
+    'disused:railway:lzb':'no', 'disused:railway:pzb':'yes',
+  };
+  const first = normalizeMainlineWay(way(1, tags));
+  const swapped = Object.fromEntries(Object.entries(tags).reverse());
+  const joined = mainlineChains([first, normalizeMainlineWay(way(2, swapped))]);
+  assert.equal(joined.features.length, 1);
+  for (const changed of [{'construction:railway:etcs':'1'}, {'construction:railway:cbtc':'IL'},
+      {'planned:railway:etcs':''}, {'disused:railway:lzb':'yes'}]) {
+    assert.equal(mainlineChains([first, normalizeMainlineWay(way(2, {...tags,...changed}))]).features.length, 2);
+  }
+  const {tiles} = mainlineTiles(joined.features, {allowChains:true});
+  const main = new VectorTile(new Pbf(gunzipSync(tiles.get('0/0/0')))).layers[MAINLINE_LAYER].feature(0).properties;
+  const snapshots = ['rail','subway'].map(railway => {
+    const features = toFeatures({elements:[way(1,{...tags,railway,usage:'branch'})]});
+    const tile = [...buildTiles(features).values()][0];
+    return new VectorTile(new Pbf(tile)).layers[LAYER].feature(0).properties;
+  });
+  for (const p of [main, ...snapshots]) {
+    assert.deepEqual(trainProtectionEvidence(p), {systems:['aws'], conflicts:[]});
+    assert.deepEqual(JSON.parse(p.train_protection_stages),
+      Object.fromEntries(Object.entries(tags).filter(([key]) => !key.startsWith('railway:'))));
+    assert.deepEqual(trainProtectionStages(p).map(r => [r.stage,r.systems,r.conflicts]), [
+      ['construction',['etcs_2','cbtc'],[]], ['planned',['etcs_3'],[]],
+      ['proposed',['etcs_1','DE:ZBS'],[]], ['disused',['pzb'],[]],
+    ]);
+  }
+});
+
+test('a staged denial, conflict or qualification cannot change current evidence or certify an installation', () => {
+  const p = railwayThemeProperties({'construction:railway:train_protection':'none',
+    'planned:railway:pzb':'no', 'proposed:railway:pzb':'no', 'proposed:railway:train_protection':'PZB;CTCS_0',
+    'removed:railway:etcs':'1;2', 'abandoned:railway:train_protection:etcs':'2',
+    'demolished:railway:atc':'yes', 'razed:railway:atp':'no'});
+  assert.deepEqual(trainProtectionEvidence(p), {systems:[],conflicts:[]});
+  assert.deepEqual(trainProtectionStages(p).map(r => [r.stage,r.systems,r.conflicts]), [
+    ['construction',[],[]], ['planned',[],[]], ['proposed',['ctcs_0'],['pzb']],
+    ['abandoned',[],[]], ['removed',['etcs'],[]], ['razed',[],[]], ['demolished',['atc'],[]],
+  ]);
+  assert.equal(trainProtectionStages(p)[4].recorded, 'railway:etcs=1;2');
+  for (const key of ['source:construction:railway:etcs','note:railway:pzb','construction:railway:etcs:source',
+    'proposed:railway:line','proposed:railway','operator:railway:etcs','planned:railway:__proto__']) {
+    assert.equal(railwayThemeProperties({[key]:'yes'}).train_protection_stages, undefined);
+  }
+});
+
+test('legacy and provider tiles have independent construction evidence even beside invalid optional properties', () => {
+  assert.deepEqual(trainProtectionStages({train_protection0:'etcs_1'}), []);
+  for (const staged of [undefined,'[','null','42','[]','{"construction:railway:etcs":{}}']) {
+    const p = {train_protection_construction:'etcs_2;LZB',train_protection_stages:staged};
+    assert.deepEqual(trainProtectionStages(p).map(r => [r.stage,r.systems]), [['construction',['etcs_2','lzb']]]);
+  }
+  assert.deepEqual(trainProtectionStages({train_protection_construction:'none'})[0].systems, []);
 });

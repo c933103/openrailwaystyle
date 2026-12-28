@@ -747,6 +747,20 @@ test('concurrent train-control systems use compact names with complete hover and
     detail=inspect({train_protection0:'NO',train_protection1:'pzb'});
     assert.match(detail.textContent,/Conflicting protection tagsPZB/);
     assert.equal(detail.querySelectorAll('details.system-label').length,0);
+    detail=inspect({train_protection0:'aws',train_protection_stages:JSON.stringify({
+      'construction:railway:etcs':'2','proposed:railway:lzb':'no;yes','planned:railway:cbtc':'sto',
+      'disused:railway:train_protection':'<b>test</b>',
+    })});
+    assert.match(detail.textContent,/Train protectionAWS/);
+    assert.match(detail.textContent,/Protection being builtETCS L2/);
+    assert.match(detail.textContent,/Construction tagsrailway:etcs=2/);
+    assert.match(detail.textContent,/Planned protectionCBTC/);
+    assert.match(detail.textContent,/Proposed conflictsLZB/);
+    assert.match(detail.textContent,/Disused tagsrailway:train_protection=<b>test<\/b>/);
+    assert.equal(detail.querySelector('.system-label b'),null);
+    detail=inspect({train_protection_construction:'etcs_2'});
+    assert.match(detail.textContent,/Protection being builtETCS L2/);
+    assert.doesNotMatch(detail.textContent,/Disused tags/);
     assert.equal(errors.length,0);
   } finally {dom.window.close();}
 });
