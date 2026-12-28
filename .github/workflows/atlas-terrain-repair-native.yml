@@ -1,0 +1,43 @@
+name: Atlas terrain repair and shared raster parity
+on:
+  push:
+    branches: [diagnostic/atlas-588-terrain-repair]
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.repository == 'c933103/openrailwaystyle' && github.event_name == 'push' && github.ref == 'refs/heads/diagnostic/atlas-588-terrain-repair'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, chromium, firefox]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Bind diagnostic to exact PR 705 product candidate
+        run: |
+          test "$(git rev-parse HEAD^)" = 2e56e9d75a7862fd111e724ef5f91e845703a463
+          git diff --exit-code HEAD^ HEAD -- styles tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Check fully decoded elevations and shared PNGs
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: timeout 120s node scripts/check-terrain-repair-worker-native.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas588-repair-${{ matrix.engine }}-${{ github.sha }}
+          path: evidence/terrain-repair/
+          if-no-files-found: warn
