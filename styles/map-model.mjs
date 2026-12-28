@@ -1,10 +1,10 @@
-import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-station-current-names';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-station-current-names';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-station-current-names';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-station-current-names';
+import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-directional-speed-units';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-directional-speed-units';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-directional-speed-units';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-directional-speed-units';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-station-current-names';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-station-current-names';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-directional-speed-units';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-directional-speed-units';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -714,7 +714,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-station-current-names';
+export {ownerColor} from './owner-color.mjs?v=20261228-directional-speed-units';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
@@ -1039,18 +1039,42 @@ export function speedColor(value) {
   const speed = numericSpeed(value);
   return speed === null ? UNKNOWN_COLOR : SPEED_BANDS.findLast(b => speed >= b.min).color;
 }
+// A provider label can record two different units without a speed_unit
+// field. An mph suffix on the other direction is not the selected unit.
+function speedSource(raw, kmh) {
+  const parts = raw.split(/(\s+\/\s+|[();])/);
+  const limits = new Map();
+  for (const [i, part] of parts.entries()) {
+    const m = /^(\d+(?:\.\d+)?)\s*(mph|km\/h|knots)?$/i.exec(part.trim());
+    if (!m) continue;
+    const unit = m[2]?.toLowerCase() || 'km/h';
+    limits.set(i, {unit, explicit:!!m[2], value:Number(m[1]) * (unit === 'mph' ? MPH : unit === 'knots' ? 1.852 : 1)});
+  }
+  const distinct = new Set([...limits.values()].map(l=>l.unit));
+  if (distinct.size < 2) return {
+    unit:distinct.values().next().value || 'km/h',
+    tagged:raw ? raw + (/mph|km\/h|knots/i.test(raw) || !limits.size ? '' : ' km/h') : 'Not recorded',
+  };
+  // Atlas rounds to three decimals. If the supplied numeric field cannot
+  // identify a single unit, avoid inventing a second converted value.
+  const matching = new Set();
+  for (const [i, limit] of limits) {
+    if (!limit.explicit) parts[i] = parts[i].replace(/\d(?=\s*$)/, '$& km/h');
+    if (kmh !== null && Math.abs(limit.value - kmh) <= 0.000501) matching.add(limit.unit);
+  }
+  return {unit:matching.size === 1 ? matching.values().next().value : null, tagged:parts.join('')};
+}
 export function formatSpeed(properties, units = 'metric') {
   const n = numericSpeed(properties.maxspeed);
-  const raw = properties.speed_label;
+  const {unit, tagged} = speedSource(String(properties.speed_label ?? ''), n);
   const kmh = n === null ? '' : `${Number(n.toFixed(1))} km/h`, mph = n === null ? '' : `${Number((n / MPH).toFixed(1))} mph`;
   // In the chosen units; the mapped value follows in brackets only when it
   // was in the other unit (converted), as a label in mph is.
-  // The source unit when the feature records it (branch lines), else from the label.
-  const inMph = properties.speed_unit ? properties.speed_unit === 'mph' : /mph/.test(raw || ''), shown = units === 'imperial' ? mph : kmh;
-  const source = properties.speed_unit === 'knots' && n !== null ? `${Number((n / 1.852).toFixed(1))} knots` : inMph ? mph : kmh;
+  const selected = properties.speed_unit || unit, shown = units === 'imperial' ? mph : kmh;
+  const source = selected === 'knots' && n !== null ? `${Number((n / 1.852).toFixed(1))} knots` : selected === 'mph' ? mph : selected === 'km/h' ? kmh : shown;
   return {
     mapped: n === null ? 'Not recorded / not numeric' : shown === source ? shown : `${shown} (${source})`,
-    tagged: raw ? `${raw}${/mph|km\/h|knots/.test(raw) ? '' : ' km/h'}` : 'Not recorded',
+    tagged,
   };
 }
 // Display settings live in a cookie; a link can still carry them (the app
@@ -1211,10 +1235,27 @@ export function speedPaint(units) {
     ['step', speed, bands[0].color, ...bands.slice(1).flatMap(b => [b.kmh ?? b.min, b.color])]];
 }
 // Metric keeps the tagged label (bare numbers are km/h, mph explicit).
-// Imperial keeps labels already in mph and converts the rest.
+// Imperial labels retain both sides of a pair. The numeric colour value
+// describes only one side and cannot reconstruct the other.
 export function speedLabel(units) {
-  const label = ['coalesce', ['get', 'speed_label'], ''];
   if (units !== 'imperial') return ['get', 'speed_label'];
   const speed = ['to-number', ['coalesce', ['get', 'maxspeed'], -1], -1];
-  return ['case', ['in', 'mph', label], label, ['>=', speed, 0], ['concat', ['to-string', ['round', ['/', speed, MPH]]], ' mph'], label];
+  const label = ['var','label'], slash = ['var','slash'], bracket = ['var','bracket'];
+  const end = ['-', ['length',label], 1];
+  const mph = n => ['concat', ['to-string', ['round', ['/', n, MPH]]], ' mph'];
+  const part = ['var','part'], value = ['var','value'];
+  // Convert canonical bare numbers only. Keep mph, dashes, lists and
+  // other source text verbatim. In particular an empty token is not zero.
+  const side = slice => ['let','part',['to-string',slice],
+    ['let','value',['to-number',part,-1],
+      ['case',['all',['>=',value,0],['==',part,['to-string',value]]],mph(value),part]]];
+  return ['let','label',['to-string',['coalesce',['get','speed_label'],'']],
+    ['let','slash',['index-of',' / ',label],'bracket',['index-of',' (',label],
+      ['case',
+        ['<',speed,0],label,
+        ['>',slash,0],['concat',side(['slice',label,0,slash]),' / ',side(['slice',label,['+',slash,3]])],
+        ['all',['>',bracket,0],['==',['index-of',')',label],end]],
+          ['concat',side(['slice',label,0,bracket]),' (',side(['slice',label,['+',bracket,2],end]),')'],
+        ['any',['in','mph',['downcase',label]],['in',';',label]],label,
+        mph(speed)]]];
 }
