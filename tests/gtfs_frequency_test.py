@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 spec = importlib.util.spec_from_file_location('gtfs_frequency',Path(__file__).parent.parent/'scripts/gtfs-frequency.py')
@@ -1152,6 +1153,53 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertEqual(result['source']['geometry_audit']['routes_with_incomplete_active_geometry'],['R'])
         self.assertTrue(all(s['profiles']['am']['display_tph'] is None for s in result['segments']))
 
+    def test_stop_pair_audit_matches_independent_pass_without_inheriting_shape_withholding(self):
+        path = self.shape_feed(missing=True)
+        config = {**CONFIG, 'include_unmapped': True}
+        plain = compiler.compile_feed(path, config, '2026-10-05', geometry=True)
+        separate = compiler.compile_feed(path, CONFIG, '2026-10-05')
+        self.assertEqual(plain['unmapped_stops'], separate['stops'])
+        self.assertEqual(plain['unmapped_segments'], separate['segments'])
+        self.assertTrue(any(row['profiles']['am']['display_tph'] for row in separate['segments']))
+        self.assertTrue(all(row['profiles']['am']['display_tph'] is None for row in plain['segments']))
+        with patch.object(compiler, 'PLAIN_AUDIT_ROWS', 1):
+            compact = compiler.compile_feed(path, {**config, 'compact_unmapped': True}, '2026-10-05', geometry=True)
+            # No change to standalone output, even above the internal threshold.
+            self.assertEqual(compiler.compile_feed(path, config, '2026-10-05', geometry=True), plain)
+        self.assertNotIn('unmapped_segments', compact)
+        self.assertEqual(compact['unmapped_format'], 'stop-pairs-v1')
+        self.assertEqual(compiler.unmapped_count(compact), len(separate['segments']))
+        restored = json.loads(json.dumps(compact))
+        self.assertEqual(list(compiler.unmapped_rows(restored)), separate['segments'])
+        for key in set(plain) - {'unmapped_segments'}:
+            self.assertEqual(compact[key], plain[key], key)
+            self.assertEqual(restored[key], json.loads(json.dumps(plain[key])), key)
+
+    def test_compact_audit_shares_only_complete_pairs_and_preserves_order_and_metadata(self):
+        base = {'route_id': '1', 'agency_id': 'company', 'valid_until': '2026-12-30',
+                'stops': ['A', 'B'], 'expected_directions': [0], 'profiles': {'am': {'display_tph': .5}}}
+        rows = [base, {**base, 'route_id': '2'}, {**base, 'agency_id': 'other'},
+                {**base, 'valid_until': '2027-01-01'}, {**base, 'expected_directions': [0, 1]},
+                {**base, 'stops': ['A', 'C']}, {**base, 'profiles': {'am': {'display_tph': None}}}, base]
+        with patch.object(compiler, 'PLAIN_AUDIT_ROWS', len(rows) - 1):
+            plain = compiler.collect_stop_pairs(iter(rows[:-1]), True)
+            self.assertEqual(plain, {'unmapped_segments': rows[:-1]})
+            audit = compiler.collect_stop_pairs(iter(rows), True)
+        self.assertEqual(len(audit['unmapped_pairs']), 4)
+        self.assertEqual(len(audit['unmapped_profiles']), 2)
+        self.assertEqual(compiler.unmapped_count(audit), len(rows))
+        self.assertEqual(list(compiler.unmapped_rows(audit)), rows)
+        self.assertEqual(list(compiler.unmapped_rows(plain)), rows[:-1])
+        for bad in [{**audit, 'unmapped_format': 'unknown'}, {**audit, 'unmapped_segments': []}]:
+            with self.assertRaisesRegex(ValueError, 'audit format'):
+                list(compiler.unmapped_rows(bad))
+        for invalid in (-1, True, '0', 10):
+            for target in ('unmapped_groups', 'unmapped_pairs'):
+                bad = json.loads(json.dumps(audit))
+                bad[target][0][3] = [invalid] if target == 'unmapped_groups' else invalid
+                with self.assertRaisesRegex(ValueError, 'audit index'):
+                    list(compiler.unmapped_rows(bad))
+
     def test_shapeless_feed_follows_existing_curved_tracks_and_keeps_unmapped_rates(self):
         path=self.shape_feed()
         with zipfile.ZipFile(path) as z:files={n:z.read(n) for n in z.namelist() if n!='shapes.txt'}
@@ -1319,6 +1367,11 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
             self.assertEqual(list(rows),list('TUVWXY'))
             self.assertEqual(rows['X']['expected_directions'],[0,1])
             self.assertEqual(rows['V']['expected_directions'],[0])
+            with patch.object(compiler, 'PLAIN_AUDIT_ROWS', 1):
+                audit = compiler.compile_feed(path, {**CONFIG, 'include_unmapped': True, 'compact_unmapped': True},
+                                              '2026-10-05', geometry=True)
+            self.assertEqual(list(compiler.unmapped_rows(audit)), result['segments'])
+            self.assertEqual(audit['unmapped_stops'], result['stops'])
             morning={r:d['profiles']['am'] for r,d in rows.items()}
             self.assertEqual([v['display_tph'] for v in morning.values()],[None,.5,.5,.5,.5,None])
             self.assertEqual(morning['U']['quality'],'headway_estimate')

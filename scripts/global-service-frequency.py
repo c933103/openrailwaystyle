@@ -1358,7 +1358,7 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
             write_feed(destination, previous)
             return {**entry, 'status': 'compiled', 'output': 'feeds/'+destination.name, 'sha256': digest,
                     'rail_routes': len(previous['routes']), 'mapped_segments': len(previous['segments']),
-                    'unmapped_segments': len(previous.get('unmapped_segments', [])), 'source': previous['source'],
+                    'unmapped_segments': compiler.unmapped_count(previous), 'source': previous['source'],
                     'acquisition_metrics': dict(retry_state.metrics)}
         del previous  # stale national output must not coexist with recompilation.
     publisher = row.get('publisher') if isinstance(row.get('publisher'), dict) else {}
@@ -1381,7 +1381,7 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
                'country': entry['country'], 'region': row.get('country_name', entry['country']),
                'review_after_days': 30, 'compiler_version': 2, 'input_signature': signature,
                'note': 'Configured AM/PM/daytime windows in each agency timezone. Scheduled service, not live departures.'},
-              'profiles': profiles, 'canonical_routes': True, 'include_unmapped': True,
+              'profiles': profiles, 'canonical_routes': True, 'include_unmapped': True, 'compact_unmapped': True,
               'rail_graph': str(graph) if graph else None, 'exclude_platform_codes': ['R-Bus']}
     def timeout(*_):
         raise TimeoutError('Feed exceeded compilation time budget')
@@ -1396,7 +1396,8 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
             # the same explicit time budget and no invented map geometry.
             signal.alarm(max_seconds)
             result = compiler.compile_feed(path, {**config, 'include_unmapped': False, 'rail_graph': None}, date, geometry=False)
-            result['unmapped_segments'] = result.pop('segments')
+            if 'unmapped_format' not in result:
+                result['unmapped_segments'] = result.pop('segments')
             result['unmapped_stops'] = result.pop('stops')
             result['segments'], result['stops'] = [], []
             result['source']['geometry_audit'] = {'reason': 'Geometry compilation exceeded time budget; frequencies retained as unmatched stop pairs'}
@@ -1408,7 +1409,7 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
     write_feed(destination, result)
     return {**entry, 'status': 'compiled', 'output': 'feeds/'+destination.name, 'sha256': digest,
             'rail_routes': len(result['routes']), 'mapped_segments': len(result['segments']),
-            'unmapped_segments': len(result.get('unmapped_segments', [])), 'source': source,
+            'unmapped_segments': compiler.unmapped_count(result), 'source': source,
             'acquisition_metrics': dict(retry_state.metrics)}
 
 

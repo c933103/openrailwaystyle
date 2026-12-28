@@ -2583,6 +2583,38 @@ class GlobalFrequency(unittest.TestCase):
         self.assertIn('time budget',feed['source']['geometry_audit']['reason'])
         self.assertEqual(len(feed['unmapped_stops']),2)
 
+    def test_indexed_audit_counts_survive_timeout_and_compiled_cache_reuse(self):
+        import gzip
+        cache, output = self.root/'cache', self.root/'out'
+        cache.mkdir()
+        row = {'filename':'eg_rail.gtfs.zip', 'source':'https://example.org/feed.zip',
+               'country_code':'EG', 'spdx_license_identifier':'CC-BY-4.0'}
+        entry = pipeline.discover([row], {})[0]
+        entry['processed_url'], _ = self.server(self.archive())
+        args = (entry, cache, output, '2026-10-05', None, 1_000_000, pipeline.PROFILES)
+        original = pipeline.compiler.compile_feed
+        def bounded(path, config, date, geometry=False):
+            if geometry:
+                raise TimeoutError('geometry budget')
+            return original(path, config, date, geometry)
+        with patch.object(pipeline.compiler, 'PLAIN_AUDIT_ROWS', 0), patch.object(
+                pipeline.compiler, 'compile_feed', side_effect=bounded):
+            first = pipeline.compile_entry(*args)
+        with patch.object(pipeline.compiler, 'compile_feed', side_effect=AssertionError('unexpected recompile')):
+            second = pipeline.compile_entry(*args)
+        self.assertEqual(first['unmapped_segments'], 1)
+        self.assertEqual(second['unmapped_segments'], first['unmapped_segments'])
+        self.assertEqual(second['acquisition_metrics']['compiled_cache_hits'], 1)
+        with gzip.open(output/second['output'], 'rt') as file:
+            feed = json.load(file)
+        self.assertEqual(feed['segments'], [])
+        self.assertEqual(feed['stops'], [])
+        self.assertEqual(len(feed['unmapped_stops']), 2)
+        self.assertNotIn('unmapped_segments', feed)
+        pairs = list(pipeline.compiler.unmapped_rows(feed))
+        self.assertEqual(pairs[0]['profiles']['am']['display_tph'], .5)
+        self.assertNotIn('geometry', pairs[0])
+
 
 class PublicAcquisition(unittest.TestCase):
     """Run the real HTTP client against fake sockets; there is no real egress."""
