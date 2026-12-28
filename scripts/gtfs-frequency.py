@@ -270,6 +270,48 @@ def unmapped_count(feed):
     return sum(len(group[3]) for group in feed['unmapped_groups'])
 
 
+class AuditCounts:
+    """Bounded cache summary. Index arrays and their targets may arrive in any order."""
+    def __init__(self):
+        self.format = None
+        self.rows = 0
+        self.max_pair = self.max_profile = -1
+
+    @staticmethod
+    def index(value):
+        if type(value) is not int or value < 0:
+            raise ValueError('Invalid unmapped audit index')
+        return value
+
+    def observe(self, key, value):
+        if key == 'unmapped_format':
+            if value != 'stop-pairs-v1':
+                raise ValueError('Invalid unmapped audit format')
+            self.format = value
+        if key == 'unmapped_groups':
+            if not isinstance(value, list) or len(value) != 4 or not isinstance(value[3], list):
+                raise ValueError('Invalid unmapped group')
+            for index in value[3]:
+                self.max_pair = max(self.max_pair, self.index(index))
+            self.rows += len(value[3])
+        if key == 'unmapped_pairs':
+            if not isinstance(value, list) or len(value) != 4:
+                raise ValueError('Invalid unmapped pair')
+            self.max_profile = max(self.max_profile, self.index(value[3]))
+
+    def count(self, lengths):
+        required = {'unmapped_groups', 'unmapped_pairs', 'unmapped_profiles'}
+        if 'unmapped_format' in lengths:
+            raise ValueError('Invalid unmapped audit format')
+        if self.format is None and required.isdisjoint(lengths):
+            return lengths.get('unmapped_segments', 0)
+        if self.format is None or not required <= lengths.keys() or 'unmapped_segments' in lengths:
+            raise ValueError('Invalid unmapped audit format')
+        if self.max_pair >= lengths['unmapped_pairs'] or self.max_profile >= lengths['unmapped_profiles']:
+            raise ValueError('Invalid unmapped audit index')
+        return self.rows
+
+
 def unmapped_rows(feed):
     """Recover the ordinary ordered audit without turning it into map geometry."""
     if 'unmapped_format' not in feed:
