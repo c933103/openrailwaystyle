@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-close-historic-areas';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-close-historic-areas';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-axle-measurements';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-axle-measurements';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

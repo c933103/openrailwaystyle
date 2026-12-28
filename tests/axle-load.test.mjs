@@ -32,6 +32,41 @@ test('explicit limits take precedence, units convert and malformed values stay u
  assert.match(formatAxleLoad(axleLoad({maxaxleload:'25 st'}),'imperial'),/^25 short tons/);
  assert.equal(axlePaint()[0],'case');assert.equal(axleLabel('imperial').at(-1),'');
 });
+test('a single decimal comma is consistent across source fields, conversion and class fallback',()=>{
+ for(const [raw,expected] of [['22,5','22.5'],['32,50 t','32.5 t'],['21,25 tonnes','21.25 tonnes'],
+    ['25,5 st','25.5 st'],['22500,5 kg','22500.5 kg'],['50000,25 lb','50000.25 lb']]){
+   for(const key of ['axle_load','maxaxleload']){
+     assert.deepEqual(axleLoad({[key]:raw}),axleLoad({[key]:expected}));
+   }
+ }
+ for(const input of ['22,500 kg','50,000 lb','22, 5','32,5;22,5','22,5,20','1.000,5','1,000.5',
+   '22,5-25','22,','22,5 tons','0,00','-22,5',[22,5],{},'22,5000'])
+   assert.equal(explicitAxleLoad(input),null);
+ const both=axleLoad({axle_load:'32,5',maxaxleload:'22,5',track_class:'A'});
+ assert.equal(both.physical,32.5);
+ assert.equal(both.legal,22.5);
+ assert.equal(both.tonnes,22.5);
+ assert.equal(axleLoad({axle_load:'22,500 kg',maxaxleload:'32,5'}).tonnes,32.5);
+ assert.equal(axleLoad({axle_load:'22,500 kg',track_class:'A'}).tonnes,16);
+ assert.equal(axleLoad({axle_load:'22,500 kg',track_class:'A',axle_system:'fi'}),null);
+});
+test('decimal capacity and limits survive the joined railway tiles with raw values intact',async()=>{
+ const tags=[{axle_load:'32,5'},{maxaxleload:'32,5'}, {axle_load:'22,5',maxaxleload:'22,500 kg'}, {maxaxleload:'22,500 kg'}];
+ const ids=[554706192,1454738394,345788632,4];
+ const rows=tags.map((tag,i)=>[ids[i],JSON.stringify({...tag,axle_system:'en'})]);
+ const list=encodeLoadingGauges(rows.sort((a,b)=>a[0]-b[0]));
+ const {axleTile}=installLabelProtocols({addProtocol(){}},{},async()=>({ok:true,json:async()=>list}),{dataRoot:new URL('https://example.org/data/')});
+ for(const source of ['railway_line_high','railway_line_low','branch_lines']){
+   const bytes=encode.fromGeojsonVt({[source]:{features:ids.map(id=>({type:2,geometry:[[[0,0],[50,50]]],tags:{id:id+'-0'}}))}},{version:2,extent:4096});
+   const f=readTile(await axleTile(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))).layers[source];
+   for(let i=0;i<ids.length;i++){
+     const p=f.feature(i).properties;
+     for(const [key,value] of Object.entries(tags[i]))assert.equal(p[key],value);
+     assert.equal(p.axle_tonnes,[32.5,32.5,22.5,undefined][i]);
+     assert.equal(p.axle_native,['32.5 t','32.5 t','22.5 t',undefined][i]);
+   }
+ }
+});
 test('axle lookup is lazy, annotates detailed and overview tiles and is shared with branch tiles',async()=>{
  const protocols={},requests=[],signal=new AbortController().signal;
  const bytes=encode.fromGeojsonVt({railway_line_high:{features:[{type:2,geometry:[[[0,0],[50,50]]],tags:{id:'123-0',track_class:'C2'}}]}},{version:2,extent:4096});
