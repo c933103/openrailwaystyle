@@ -3,7 +3,7 @@
 // route along the tracks it runs on, for the Service view. Fetched region by
 // region in the stages of the branch lines (branch-lines.mjs).
 // Pure functions; scripts/build-service-routes.mjs does the I/O.
-import {observeRelation, legacyRelation, reconcileRelations, mergeRelationParts, acceptedRelation, drawnRelation, relationAllows, relationSummary, refreshLineEvidence} from './service-relations.mjs';
+import {observeRelation, legacyRelation, reconcileRelations, mergeRelationParts, acceptedRelation, drawnRelation, relationAllows, relationSummary, refreshLineEvidence, currentServiceTags, relationStatus} from './service-relations.mjs';
 import {classifyNoDrawableRoutes} from './service-nested-coverage.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
@@ -378,6 +378,60 @@ export function geometrySummary({routes, ways}) {
     routeRelationsWithoutGeometry: relationIds([...routes.keys()].filter(key => routeView(routes.get(key)).active !== false && !drawable.has(key))),
     routeRelationsWithPartialGeometry: relationIds([...missing].filter(key => drawable.has(key))), details, relations, noDrawableClassification};
 }
+// Two distinct lines can share a badge, colour and neighbourhood. Only
+// separate them with positive evidence for *every* member of an existing
+// component. Do this after the proximity joins so a third relation cannot
+// silently bridge two confirmed identities.
+function* distinctLines(components, views, routes, ways) {
+  const declarations = new Map(), directions = new Set();
+  const single = s => typeof s === 'string' && s && s === s.trim() && !s.includes(';');
+  const item = s => /^Q[1-9]\d*$/.test(s);
+  for (const [key, view] of views) {
+    const route = routes.get(key), e = acceptedRelation(route);
+    // A complete declaration may contain non-operating ways outside the
+    // track query. They cannot draw, but still veto disjointness below.
+    if (!e?.snapshot || !e.complete || !e.eligible.length || !Object.keys(route.stages || {}).length ||
+        !view.ref || !e.tags?.name || view.label === view.ref || relationStatus(e).status === 'conflict') continue;
+    const s = currentServiceTags(e);
+    if (!s || s['public_transport:version'] !== '2' || !item(s.wikidata) || !item(s['network:wikidata']) ||
+        (s['operator:wikidata'] !== undefined && !item(s['operator:wikidata'])) ||
+        ![view.network, view.operator, view.label, view.ref, s.from, s.to].every(single) || s.from === s.to) continue;
+    const feeds = new Set([s['gtfs:feed'], s['gtfs:feed_id'], s['gtfs:source']].filter(v => v !== undefined));
+    const [feed] = feeds, id = s['gtfs:route_id'];
+    if (feeds.size > 1 || ((feeds.size || id !== undefined) && !(single(feed) && single(id)))) continue;
+    if (!e.eligible.every(n => Object.values(ways.get(n)?.routes || {}).some(keys => keys.includes(key)))) continue;
+    // Both directions must identify the same line even when its two OSM
+    // colour values differ. Keep colour boundaries in the display groups.
+    const scope = [view.kind, e.tags.route, view.ref, view.network, s['network:wikidata'], view.operator, s['operator:wikidata'], feed];
+    const direction = (a,b) => JSON.stringify([...scope, s.wikidata, view.label, id, a,b]);
+    directions.add(direction(s.from,s.to));
+    declarations.set(key, {scope:JSON.stringify(scope), line:s.wikidata, reverse:direction(s.to,s.from),
+      label:view.label, id, from:s.from, to:s.to, e});
+  }
+  function split(keys) {
+    const lines = new Map(), owners = new Map();
+    const scope = declarations.get(keys[0])?.scope;
+    for (const key of keys) {
+      const d = declarations.get(key);
+      if (!d || scope !== d.scope || !directions.has(d.reverse)) return;
+      const {line, label, id, from, to, e} = d;
+      if (!lines.has(line)) lines.set(line, {label, id, members:[]});
+      const group = lines.get(line);
+      if (group.label !== label || group.id !== id) return;
+      group.members.push(key);
+      const claims = ['label:' + label, 'end:' + from, 'end:' + to];
+      if (id) claims.push('route:' + id);
+      for (const member of e.members) if (member.type === 'way' || /^(stop|platform)(_|$)/.test(member.role))
+        claims.push(member.type + member.ref);
+      for (const claim of claims) {
+        if (owners.has(claim) && owners.get(claim) !== line) return;
+        owners.set(claim, line);
+      }
+    }
+    if (lines.size > 1) return [...lines.values()].map(group => group.members);
+  }
+  for (const members of components) yield* ((members.length > 1 && split(members)) || [members]);
+}
 // Relations of one service (the same kind, network, reference and colour…)
 // become one route where they share a track or lie within about 10 km of
 // each other (the directions and variants of a line); apart, they are the
@@ -441,7 +495,8 @@ export function serviceRoutes({routes, ways}) {
     cells.clear();
   }
   const out = new Map();
-  for (const members of Map.groupBy(views.keys(), find).values()) {
+  const components = Map.groupBy(views.keys(), find).values();
+  for (const members of distinctLines(components, views, routes, ways)) {
     // The lowest relation gives the identity and matching defaults. Fill
     // missing fields in ID order. serviceLabels handles variant display.
     const [first, ...rest] = members.map(key => views.get(key)).sort((a, b) => a.relation - b.relation);
