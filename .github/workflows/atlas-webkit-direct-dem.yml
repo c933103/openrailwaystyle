@@ -1,0 +1,53 @@
+name: Atlas 588 WebKit direct DEM and retry mechanism test
+on:
+  push:
+    branches: [diagnostic/atlas-588-webkit-direct-dem]
+    paths: [.github/workflows/atlas-webkit-direct-dem.yml,scripts/check-webkit-direct-dem.mjs]
+permissions:
+  contents: read
+jobs:
+  contrast:
+    if: github.repository == 'c933103/openrailwaystyle' && github.event_name == 'push' && github.ref == 'refs/heads/diagnostic/atlas-588-webkit-direct-dem'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [original, retry]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Bind diagnostic to exact candidate
+        run: |
+          test "$(git rev-parse HEAD^)" = 4b15ceca1534030fc95d56211d262fe8d8ec9376
+          cp scripts/check-webkit-direct-dem.mjs "$RUNNER_TEMP/check.mjs"
+      - uses: actions/checkout@v4
+        with:
+          ref: 4b15ceca1534030fc95d56211d262fe8d8ec9376
+          persist-credentials: false
+      - name: Confirm source identity and overlay only diagnostic
+        run: |
+          test "$(git rev-parse HEAD)" = '4b15ceca1534030fc95d56211d262fe8d8ec9376'
+          cp "$RUNNER_TEMP/check.mjs" scripts/check-webkit-direct-dem.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if(major!==26||minor<12||(minor===12&&patch<1))throw new Error("Node 26.12.1+ required")'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit
+      - name: Native WebKit visible relief and worker diagnostic
+        env:
+          ENGINE: webkit
+          ATLAS_DIRECT_DEM: '1'
+          ATLAS_RETRY_PROBE: ${{ matrix.profile == 'retry' && '1' || '0' }}
+        run: timeout 200s node scripts/check-webkit-direct-dem.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas588-webkit-${{ matrix.profile }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
