@@ -81,6 +81,24 @@ export function tileHasFeatures(data) {
 }
 const features = tile => Object.values(tile.layers).flatMap(layer=>Array.from({length:layer.length},(_,i)=>layer.feature(i)));
 const sourceFeatures = (tile, name) => { const layer=tile.layers[name];return layer?Array.from({length:layer.length},(_,i)=>layer.feature(i)):[]; };
+// An MVT feature ID is scoped to a layer. A provider's station ID can
+// include an OSM type and cluster suffix, so keep the entire value.
+function stationLabelKey(layer, feature) {
+  const tagged = feature.properties.id != null;
+  const id = tagged ? feature.properties.id : feature.id;
+  if (typeof id === 'string' ? !id.trim() : !Number.isSafeInteger(id)) return null;
+  return JSON.stringify([layer, tagged, String(id)]);
+}
+function stationTranslations(tile, sourceLayer) {
+  const unique = new Map();
+  for (const name of sourceLayer ? [sourceLayer] : Object.keys(tile.layers)) {
+    for (const f of sourceFeatures(tile, name)) {
+      const key = stationLabelKey(name, f);
+      if (key !== null) unique.set(key, unique.has(key) ? null : f.properties);
+    }
+  }
+  return unique;
+}
 export const tileCoordinates = url => {
   const match = /\/(\d+)\/(\d+)\/(\d+)(?:\.[a-z.]+)?(?:[?#].*)?$/i.exec(url || '');
   return match && {z:+match[1],x:+match[2],y:+match[3]};
@@ -435,7 +453,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   });
   // A tile below the provider's first zoom, made from its children at that
   // zoom: points only (station tiles), duplicates across child buffers
-  // dropped by id.
+  // dropped by ID and position. Missing IDs never identify duplicates.
   async function childTiles(requestURL, target, signal) {
     const match = /\/(\d+)\/(\d+)\/(\d+)(\.[a-z.]+)?$/i.exec(requestURL.pathname);
     const [z, x, y] = match.slice(1, 4).map(Number), n = 2 ** (target - z);
@@ -450,13 +468,18 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       for (const [name, layer] of Object.entries(tile.layers)) {
         const out = layers[name] ||= {features: []};
         for (let i = 0; i < layer.length; i++) {
-          const f = layer.feature(i), key = `${name}:${f.properties.id ?? f.id}`;
-          if (f.type !== 1 || seen.has(key)) continue;
+          const f = layer.feature(i);
+          if (f.type !== 1) continue;
           const scale = 4096 / f.extent;
           const geometry = f.loadGeometry().flat().map(p => [Math.round((dx*f.extent + p.x)*scale/n), Math.round((dy*f.extent + p.y)*scale/n)])
             .filter(([px, py]) => px >= 0 && px < 4096 && py >= 0 && py < 4096);
           if (!geometry.length) continue;
-          seen.add(key);
+          const key = stationLabelKey(name, f);
+          if (key !== null) {
+            const copy = JSON.stringify([key, geometry]);
+            if (seen.has(copy)) continue;
+            seen.add(copy);
+          }
           out.features.push({type:1, id:f.id, tags:f.properties, geometry});
         }
       }
@@ -491,10 +514,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     // layer. Preserve the existing adapter instead of inferring their schema.
     const stationFeatures = tile => sourceLayer?sourceFeatures(tile,sourceLayer):features(tile);
     const candidates = stationLanguages(lang), fetched = new Set();
-    let primary, primaryData;
+    let primary, primaryData, targets;
     for (;;) {
       // Fetch the first listed language some station could still use.
-      const wanted = primary && new Set(stationFeatures(primary).flatMap(f=>stationPending(f.properties,lang,fetched)));
+      const wanted = primary && new Set([...targets.values()].flatMap(p => p ? stationPending(p,lang,fetched) : []));
       const candidate = primary ? candidates.find(c=>!fetched.has(c) && wanted.has(c)) : candidates[0];
       if (!candidate) break;
       fetched.add(candidate);
@@ -514,9 +537,15 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
         primary=translated; primaryData=data;
         try { locateFeatures(primary,tileCoordinates(url),sourceLayer); }
         catch (error) { console.error('Station labels unavailable:', error?.message || String(error)); }
+        // A feature's own translation needs no join, even without an ID.
+        for (const f of stationFeatures(primary)) mergeStationTranslation(f.properties, f.properties, candidate);
+        targets = stationTranslations(primary, sourceLayer);
+        continue;
       }
-      const byId=new Map(stationFeatures(translated).map(f=>[String(f.properties.id ?? f.id),f.properties]));
-      for(const f of stationFeatures(primary)) mergeStationTranslation(f.properties,byId.get(String(f.properties.id ?? f.id)),candidate);
+      const byId = stationTranslations(translated, sourceLayer);
+      for (const [key, p] of targets) {
+        if (p) mergeStationTranslation(p, byId.get(key), candidate);
+      }
     }
     // Rename ONLY the normalized medium station layer, after localization and
     // geometry processing against its real physical source. Other layers never

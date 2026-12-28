@@ -1,9 +1,9 @@
 // This reader accepts only a verified Atlas generation. An absent index,
 // unavailable tile or corrupt payload is an ERROR, never an empty railway.
-import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261228-elevation-gaps';
+import {withAssetDeadline,waitForSignal} from './asset-request.mjs?v=20261228-station-label-ids';
 
-import {decompressReference} from './reference-decode.mjs?v=20261228-elevation-gaps';
-import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261228-elevation-gaps';
+import {decompressReference} from './reference-decode.mjs?v=20261228-station-label-ids';
+import {createReferenceDecodePool} from './reference-decode-pool.mjs?v=20261228-station-label-ids';
 export {decompressReference};
 
 const MAX_INDEX=5461,MAX_COMPRESSED=2*1024**2,MAX_DECODED=8*1024**2;
