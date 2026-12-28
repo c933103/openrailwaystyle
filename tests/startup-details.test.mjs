@@ -849,6 +849,30 @@ test('close infrastructure details follow the mode, labels and background on the
  }finally{dom.window.close();}
 });
 
+test('Axle load inspection retains raw capacity and limit and explains unusable measurements',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=(axle_load,maxaxleload)=>{
+   map.rendered=[{source:'axleRail',sourceLayer:'railway_line_high',layer:{id:'axle-tracks'},
+    properties:{state:'present',axle_load,maxaxleload},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  const both=inspect('32,5','22,5');
+  assert.match(both,/Axle load22\.5 t/);
+  assert.match(both,/Mapped axle capacity32,5/);
+  assert.match(both,/Legal axle limit22,5/);
+  assert.match(both,/Capacity uses a decimal comma\. Legal limit uses a decimal comma/);
+  const ambiguous=inspect('32,500 kg','20');
+  assert.match(ambiguous,/Axle load20 t/);
+  assert.match(ambiguous,/Capacity could not be interpreted/);
+  assert.doesNotMatch(inspect('32.5','20'),/Axle-load interpretation/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('signals and entrances inspect their mapped node and avoid track/timetable fields',async()=>{
  const {dom,window,maps,errors}=await start();
  try{
