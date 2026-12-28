@@ -1,10 +1,10 @@
-import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-inactive-line-names';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-inactive-line-names';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-inactive-line-names';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-inactive-line-names';
+import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-gauge-entries';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-gauge-entries';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-gauge-entries';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-gauge-entries';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-inactive-line-names';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-inactive-line-names';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-gauge-entries';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-gauge-entries';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -497,11 +497,23 @@ export function controlPaint(index = 0) {
   return ['match', controlSystemExpression(index), ...TRAIN_PROTECTION.flatMap(([code, , family, level]) => [code, controlColor(family, level)]), UNKNOWN_COLOR];
 }
 // Atlas preserves the OSM semicolon delimiter. Detailed railway tiles
-// can provide a comma-separated list or individual gauge slots.
+// join entries with commas, which can also appear inside one source value.
 export function trackGauges(p) {
-  if (!p.gauges) return [p.gauge0, p.gauge1, p.gauge2].filter(Boolean);
-  const list = String(p.gauges);
-  return list.split(list.includes(';') ? ';' : ',').map(value => value.trim()).filter(Boolean);
+  const slots = [p.gauge0, p.gauge1, p.gauge2].filter(Boolean);
+  if (!p.gauges) return slots;
+  let list = String(p.gauges).trim();
+  if (list.includes(';')) return list.split(';').map(value => value.trim()).filter(Boolean);
+  // Consume only whole, matching entries. The list can outlast the slots,
+  // and older tiles can have a partial or inconsistent set of attributes.
+  const entries = [];
+  for (const value of slots) {
+    const slot = String(value).trim();
+    if (list === slot) return [...entries, slot];
+    if (!slot || !list.startsWith(slot + ',')) break;
+    entries.push(slot);
+    list = list.slice(slot.length + 1).trimStart();
+  }
+  return [...entries, ...list.split(',').map(value => value.trim()).filter(Boolean)];
 }
 
 // Track gauge on a continuous scale: gauges a few millimetres apart (1432 and
@@ -723,7 +735,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-inactive-line-names';
+export {ownerColor} from './owner-color.mjs?v=20261228-gauge-entries';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
