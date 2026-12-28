@@ -1,5 +1,4 @@
-// Urban rail services (metro, light rail, tram, monorail and commuter rail
-// routes, never individual long-distance trains), from OpenStreetMap route
+// Urban rail services and named passenger lines from OpenStreetMap route
 // relations, kept as a table and cut into static vector tiles that draw each
 // route along the tracks it runs on, for the Service view. Fetched region by
 // region in the stages of the branch lines (branch-lines.mjs).
@@ -12,12 +11,13 @@ import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
 import {observeGeometry, legacyGeometry, reconcileGeometry, geometryLines, geometryStatus} from './service-geometry.mjs';
 import {STAGES, fallbackStage, legacyEuropeReady, migrateDownloadStages, partSelection} from './download-stages.mjs';
 import {frequencyBundle, matchHeadway} from '../styles/service-frequency.mjs';
+import {SERVICE_SELECTS, selectService, selectionEvidence} from './service-selection.mjs';
 
 export const MIN_ZOOM = 7, LOCAL_MIN_ZOOM = 10, MAX_ZOOM = 12, LAYER = 'service_routes';
 // Light rail, trams and monorails from zoom 10, as in the other views.
 export const LOCAL_KINDS = ['light_rail', 'tram', 'monorail', 'funicular'];
 
-export const SERVICE_SELECTS = ['rel[type=route][route~"^(subway|light_rail|tram|monorail)$"]', 'rel[type=route][route=train][service~"^(commuter|urban)$"]'];
+export {SERVICE_SELECTS};
 export const serviceSelect = filters => SERVICE_SELECTS.map(s => `${s}${filters};`).join('');
 // The member ways of those routes whose geometry is fetched.
 export const SERVICE_TRACKS = '^(rail|light_rail|subway|tram|monorail|narrow_gauge|funicular)$';
@@ -56,16 +56,20 @@ function timetableTags(t){
   const operators=Object.entries(t).filter(([k])=>/^(operator|network):(?:[a-z]{2,3}(?:-[A-Za-z]{2,4})?|short|full)$/.test(k)&&!/:((ref)|(url))$/.test(k)).map(([,v])=>v);
   return feed||routeIds.length||operators.length?{feed,routeIds,operators}:null;
 }
-export function routeOf(rel) {
+export function routeOf(rel, decision = selectService(rel)) {
   const t = rel.tags || {};
+  if (decision.state !== 'included') return null;
   const label = routeLabel(t.name) || t.ref || '', ref = t.ref || '';
   if (!label) return null;
   const names = Object.fromEntries(Object.entries(t).filter(([k]) => NAME_KEY.test(k)).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, routeLabel(v)]).filter(([, v]) => v));
-  const kind = t.route === 'train' ? 'commuter' : t.route;
+  const {kind} = decision;
   // The name stays in the key without a reference or without a network or
   // operator to scope the reference.
   const scope = t.network || t.operator || '';
-  return {key: [kind, scope, ref, colour(t.colour), ref && scope ? '' : label].join('|'), kind,
+  // A line item identifies a named service across direction and branch
+  // variants. Keep different items distinct even on the same operator/ref.
+  const group = kind === 'rail' ? [kind, 'line', t.wikidata] : [kind, scope, ref, colour(t.colour), ref && scope ? '' : label];
+  return {key: group.join('|'), kind,
     ref, label, colour: colour(t.colour), network: t.network || '', operator: t.operator || '', relation: rel.id, names, ...(timetableTags(t)?{timetable:timetableTags(t)}:{})};
 }
 
@@ -89,10 +93,11 @@ export function tableBuilder(json, source = {}) {
       geometry.set(el.id, reconcileGeometry(geometry.get(el.id), observeGeometry(el, json, source)));
     },
     addRelation(el) {
-      const route = routeOf(el), key = `r${el.id}`;
+      const decision = selectService(el), route = routeOf(el, decision), key = `r${el.id}`;
       // Retain a current unnamed declaration too: loss of its display tags
       // must not resurrect an older drawable identity.
       const view = route ? {...route, group: route.key, key} : {key, relation: el.id, active: false, label: '', ref: '', names: {}};
+      view.selection = selectionEvidence(el.tags || {}, decision);
       const membership = observeRelation(el, json, source, view, trackWays);
       routes.set(key, mergeRelationParts(routes.get(key), {...view, membership}));
       for (const id of membership.eligible) {

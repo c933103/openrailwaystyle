@@ -13,14 +13,14 @@ persist in shared links. Unknown is not zero.
 
 ## Which routes can appear
 
-The map aims to distinguish passenger service routes from infrastructure
-lines and individual departures. Its current acquisition filter accepts OSM
-`type=route` relations for subway, light rail, tram and monorail, plus
-`route=train` with `service=commuter` or `service=urban`. This misses named
-services represented differently, including those recorded only as
-`route=railway`. A name or reference and usable member track geometry are
-also needed for display. Completing a geographic download cannot remove
-these selection limits. Timetables cannot fill gaps in route geometry.
+The map distinguishes urban and named passenger lines from track
+infrastructure and individual departures. [Passenger line selection](data-maintenance.md#passenger-line-selection)
+uses OSM declarations, stop and track membership and, for some named
+lines, linked public line classes. A name or reference and drawable OSM
+track geometry are needed. Selection varies by the query actually used for
+each stage. Missing tags, ambiguous numbers, conflicting identities or
+missing geometry can leave a service absent even in an acquired area.
+Timetable matching cannot supply missing route geometry.
 
 ## Station departures and frequency coverage
 

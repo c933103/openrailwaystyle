@@ -594,9 +594,83 @@ Each website build copies the tiles, `index.json` and `manifest.json` (stages, c
 
 ## Urban rail services
 
-The Service view draws metro, light rail, tram, monorail and commuter rail services along the tracks they run on; no tile provider carries them. The workflow [service-routes.yml](../.github/workflows/service-routes.yml) keeps a worldwide table of OpenStreetMap route relations (`type=route` with `route=subway`, `light_rail`, `tram` or `monorail`, or `route=train` with `service=commuter` or `urban`; never other trains) and the track ways they list, and publishes it with tiles (z7–12, light rail, trams and monorails from z10) to `service-data`, one commit replaced each time (`scripts/service-routes.mjs`, `scripts/build-service-routes.mjs`).
+The Service view follows mapped passenger services along their member tracks.
+The [service workflow](../.github/workflows/service-routes.yml) publishes a
+regional OpenStreetMap table and tiles at z7–12 to `service-data`. Light rail,
+trams, monorails and funiculars start at z10. The extract builder uses the
+same classifier. An infrastructure line can carry more than one service.
+A single named or numbered departure does not establish a line.
 
-- Both directions and variants of a service are one route: the same kind, network, reference and colour (and name, without a reference), in the same place. Relations with that key that share a track or lie within about 10 km of each other are grouped when the tiles are made, from every relation any box or stage found, so two cities' "Metro" line 1 stay apart and a line whose branch was found in another box is still drawn once. Its name drops the direction ("(Southbound)", ": A → B"); it links to its lowest relation id.
+### Passenger line selection
+
+[`service-selection.mjs`](../scripts/service-selection.mjs) separates the
+candidate query from the decision to display a route. Both the shared
+railway store and the standalone query fetch route declarations before
+their filtered track ways. The extract input includes train, railway and
+funicular relations in addition to the established urban modes. Only
+`type=route` is considered. The following are evidence rules, with known
+coverage limits.
+
+- Metro, light rail, tram and monorail routes and trains explicitly tagged
+  commuter or urban retain the direct route path. A name or ref is needed.
+- For other representations require an itinerary with a candidate track
+  member and at least two distinct stop nodes or two distinct platforms.
+  One stop with its platform supplies only one observation.
+- Trains can show urban use by service or passenger class. A metro-network
+  tag additionally needs a line code scoped by an operator or network.
+  Funiculars need a public transport declaration plus urban or network
+  evidence. Tourism alone cannot establish urban use.
+- A train linked to an independently classified passenger line needs a
+  name, operator or network scope, and a code or public transport version.
+  A railway relation needs a name and public transport version as well as
+  linked line evidence. For a high-speed line whose independent class does
+  not distinguish service from infrastructure, also require a named OSM
+  operator. This is weaker evidence than a direct passenger-route class.
+- Reject freight and explicit non-passenger evidence. Hold trip identifiers,
+  possible train numbers and contradictory decisions out of the display.
+  A long numeric reference can be ambiguous even on an urban service.
+  A network, GTFS route ID, colour or service name on its own does not
+  settle the classification. No GTFS shape supplies missing geometry.
+
+The classification and its relevant inputs are retained with the source
+view. `manifest.selection` counts decisions on observed declarations and
+records older rows as unassessed. A regional `selection` marker applies only
+when all contributing region queries were current and the pass was
+accepted. A null marker means that the wider query is unverified. A
+completed stage can still omit services. This candidate query does not
+inventory every train or unlinked named service worldwide.
+
+[The class index](../scripts/service-line-index.json) is a Wikidata CC0
+projection. Its global query asks for direct instances of public transport
+routes, cross-city routes, passenger train services or high-speed lines
+with an operator and a line colour. It does not match place names. Incomplete
+Wikidata statements and missing or ambiguous OSM links limit coverage.
+To refresh, run the recorded query at the recorded endpoint, save the JSON
+response and date, then run
+`node scripts/build-service-line-index.mjs results.json "$DATE" > candidate.json`.
+Review changes in class counts, selection, request sizes, data coverage and
+query digests before replacing the checked-in snapshot. Do not redirect
+output over the input file. Application and CI builds make no Wikidata
+requests.
+
+[Regression tag projections](../tests/fixtures/passenger-services.json)
+carry the OSM relation IDs and revisions from the 23 December 2026 working
+copies and the OSM API (1860557 v88 and 5361845 v110). © OpenStreetMap
+contributors, ODbL. Tests supply synthetic track geometry. Check the
+[Yamagata](https://www.jreast.co.jp/en/multi/routemaps/yamagatashinkansen.html)
+and [Jōetsu](https://www.jreast.co.jp/en/multi/routemaps/joetsushinkansen.html)
+lines and [metropolitan routes](https://www.jreast.co.jp/e/routemaps/pdf/map_a4ol.pdf)
+against JR East's published maps.
+
+### Variants and source geometry
+
+Named rail lines group by their linked item. Other variants group by mode,
+network or operator, code and colour. When a code or its scope is absent,
+the name without its direction also participates. Grouping requires shared
+track or geographic proximity (about 10 km). The lowest relation supplies
+the displayed identity. The ordered contributor IDs on each segment can
+be a subset of the group's relations.
+
 - A stage's pass stages everything it finds (memberships, route details, geometry) and commits it only when complete; a rejected refresh changes nothing.
 - Memberships of explicitly returned track ways survive missing coordinates. Unreturned members and platform/stop roles are never promoted to track eligibility. The railway-filtered query now requests `out meta geom qt`; transformation retains OSM dataset time, way version/timestamp, ordered node IDs, raw coordinate slots, and bounded acquisition references before simplification. Contributor names/IDs and changesets are not retained. A way version alone cannot date geometry, because moving a member node does not change the way version.
 - Geometry reconciliation uses the newest verified OSM dataset snapshot, including an authoritative empty/partial result. It never fills newer gaps with old coordinates or prefers a longer path. At the same snapshot/revision/node sequence, agreeing raw slots can fill each other; conflicting slots remain quarantined even after a repeated observation. Incompatible topology or a source/revision regression quarantines the way. Every resulting segment follows adjacent source node positions. A later consistent source revision can replace the conflict.

@@ -80,8 +80,30 @@ export function legacyRelation(view, eligible) {
     tags: null, members: null, eligible: [...new Set(eligible)].sort((a, b) => a - b), fingerprint: hash(view), view, sources: [], conflict: false, legacy: true};
 }
 export function reconcileRelations(a, b) {
-  const evidence = reconcileDeclarations(a, b), supplemental = reconcileSupplemental(a?.supplemental, b?.supplemental);
+  const evidence = reconcileSelections(a, b, reconcileDeclarations(a, b));
+  const supplemental = reconcileSupplemental(a?.supplemental, b?.supplemental);
   return supplemental ? {...evidence, supplemental} : evidence;
+}
+// The original fingerprint intentionally omits supplemental tags. An
+// identical declaration can consequently have contradictory service
+// decisions. Avoid making eligibility depend on response order. Keep the
+// declaration and its provenance intact while withholding that identity.
+function reconcileSelections(a, b, evidence) {
+  if (!a || !b || Boolean(a.snapshot) !== Boolean(b.snapshot) || a.version !== b.version ||
+      a.timestamp !== b.timestamp || a.fingerprint !== b.fingerprint) return evidence;
+  const x = a.view.selection, y = b.view.selection;
+  if (!x && !y) return evidence;
+  if (!x || !y) return {...evidence, view: (x ? a : b).view};
+  if (x.version !== y.version) return evidence;
+  const choice = ({view: v}) => [v.selection.state, v.selection.kind, v.group];
+  if (JSON.stringify(choice(a)) !== JSON.stringify(choice(b)) ||
+      x.reason === 'conflicting_classification' || y.reason === 'conflicting_classification') {
+    const {key, relation} = evidence.view;
+    return {...evidence, view: {key, relation, active: false, label: '', ref: '', names: {},
+      selection: {version: x.version, state: 'unresolved', reason: 'conflicting_classification'}}};
+  }
+  if (a.snapshot !== b.snapshot) return evidence;
+  return {...evidence, view: JSON.stringify(a.view) <= JSON.stringify(b.view) ? a.view : b.view};
 }
 function reconcileDeclarations(a, b) {
   if (!a) return b;
