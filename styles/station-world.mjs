@@ -2,11 +2,11 @@
 // snapshot. Incomplete or missing acquisition never changes live station layers.
 // Built by station-overview.mjs from the selected OSM source and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-canvas-shared-sort';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-canvas-shared-sort';
-import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261228-canvas-shared-sort';
-import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261228-canvas-shared-sort';
-export {nextStationGrowth} from './map-model.mjs?v=20261228-canvas-shared-sort';
+import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-deferred-terrain-relief';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-deferred-terrain-relief';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261228-deferred-terrain-relief';
+import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261228-deferred-terrain-relief';
+export {nextStationGrowth} from './map-model.mjs?v=20261228-deferred-terrain-relief';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';

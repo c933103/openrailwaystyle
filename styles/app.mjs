@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-canvas-shared-sort';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-canvas-shared-sort';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-canvas-shared-sort';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-canvas-shared-sort';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261228-canvas-shared-sort';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-canvas-shared-sort';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-canvas-shared-sort';
-import {renderLegendUI} from './legend-ui.mjs?v=20261228-canvas-shared-sort';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-canvas-shared-sort';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-deferred-terrain-relief';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-deferred-terrain-relief';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-deferred-terrain-relief';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-deferred-terrain-relief';
+import {createDeferredDem} from './viewport-settle.mjs?v=20261228-deferred-terrain-relief';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-deferred-terrain-relief';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-deferred-terrain-relief';
+import {renderLegendUI} from './legend-ui.mjs?v=20261228-deferred-terrain-relief';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-deferred-terrain-relief';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-canvas-shared-sort';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-canvas-shared-sort';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-canvas-shared-sort';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-canvas-shared-sort';
-import {createWorldFonts} from './world-font.mjs?v=20261228-canvas-shared-sort';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-canvas-shared-sort';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-deferred-terrain-relief';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-deferred-terrain-relief';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-deferred-terrain-relief';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-deferred-terrain-relief';
+import {createWorldFonts} from './world-font.mjs?v=20261228-deferred-terrain-relief';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-deferred-terrain-relief';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-canvas-shared-sort';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-canvas-shared-sort';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-deferred-terrain-relief';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-deferred-terrain-relief';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-canvas-shared-sort';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-canvas-shared-sort';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-canvas-shared-sort';
-import {departureItem} from './departures-ui.mjs?v=20261228-canvas-shared-sort';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-canvas-shared-sort';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-canvas-shared-sort';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-canvas-shared-sort';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-canvas-shared-sort';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-canvas-shared-sort';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-canvas-shared-sort';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-canvas-shared-sort';
-import {installWatchGesture} from './watch-map.mjs?v=20261228-canvas-shared-sort';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-canvas-shared-sort';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-canvas-shared-sort';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-canvas-shared-sort';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-canvas-shared-sort';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-canvas-shared-sort';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261228-canvas-shared-sort';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-canvas-shared-sort';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-canvas-shared-sort';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-canvas-shared-sort';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-canvas-shared-sort';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-canvas-shared-sort';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-deferred-terrain-relief';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-deferred-terrain-relief';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-deferred-terrain-relief';
+import {departureItem} from './departures-ui.mjs?v=20261228-deferred-terrain-relief';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-deferred-terrain-relief';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-deferred-terrain-relief';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-deferred-terrain-relief';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-deferred-terrain-relief';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-deferred-terrain-relief';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-deferred-terrain-relief';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-deferred-terrain-relief';
+import {installWatchGesture} from './watch-map.mjs?v=20261228-deferred-terrain-relief';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-deferred-terrain-relief';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-deferred-terrain-relief';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-deferred-terrain-relief';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-deferred-terrain-relief';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-deferred-terrain-relief';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261228-deferred-terrain-relief';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-deferred-terrain-relief';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-deferred-terrain-relief';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-deferred-terrain-relief';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-deferred-terrain-relief';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-deferred-terrain-relief';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-canvas-shared-sort';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-deferred-terrain-relief';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -312,10 +312,10 @@ const canvasModule = useFlat ? loadCanvas() : undefined;
 // Await Canvas only at mount. An existing imagery session can restore its
 // source and theme while the renderer downloads, before the first tile.
 canvasModule?.catch(() => {});
-const libraries = Promise.all([
-  webglLibraries, pmtilesLibrary,
-  loadScript(new URL(`vendor/maplibre-contour.js?v=${assetVersion}`, import.meta.url).href, 'mlcontour'),
-]);
+const libraries = Promise.all([webglLibraries, pmtilesLibrary]);
+const loadContour = () => loadScript(new URL(`vendor/maplibre-contour.js?v=${assetVersion}`, import.meta.url).href, 'mlcontour');
+let contourPreload=settings.relief?loadContour():undefined;
+contourPreload?.catch(()=>{});
 const labels = startupFile(() => loadModule('tile-labels'));
 libraries.catch(() => {}); labels.catch(() => {});
 // Han characters are drawn with local fonts. One font per label language keeps
@@ -2105,13 +2105,18 @@ async function initialize() {
   if(ready)updateMajorStations();
   // The contour worker with the terrain tiles' bad pixels repaired
   // (dem-worker.mjs); relief shading reads its tiles through it too.
-  mlcontour.workerUrl = new URL(`vendor/dem-worker.js?v=${assetVersion}`, import.meta.url).href;
-  dem = new mlcontour.DemSource({url:DEM_URL,encoding:'terrarium',maxzoom:15,worker:true,cacheSize:200,timeoutMs:20000,id:'atlas'});
-  // The contour library sends a separate initialization request, even with
-  // relief off. A navigation can interrupt its reply. Observe that failure
-  // without blocking the map or changing the handling of actual tile errors.
-  dem.manager?.loaded?.catch(error => console.warn('Terrain worker initialization failed:', error?.message ?? error));
-  dem.setupMaplibre(tileProtocols);
+  dem=createDeferredDem({protocols:tileProtocols, load:async()=>{
+    // Adopt the already-discovered download once; retries initiate a fresh
+    // bounded library load without gating railway or basemap construction.
+    const loading=contourPreload||loadContour();
+    contourPreload=undefined;
+    await loading;
+    mlcontour.workerUrl = new URL(`vendor/dem-worker.js?v=${assetVersion}`, import.meta.url).href;
+    const real=new mlcontour.DemSource({url:DEM_URL,encoding:'terrarium',maxzoom:15,worker:true,cacheSize:200,timeoutMs:20000,id:'atlas'});
+    real.manager?.loaded?.catch(error => console.warn('Terrain worker initialization failed:', error?.message ?? error));
+    return real;
+  },onError:error=>console.warn('Terrain library initialization failed:',error?.message??error)});
+  if(settings.relief)void dem.start();
   // Level crossings, branch lines, service routes and signals are served as
   // stored (names not localized); the rare Han in their text still loads.
   // Both branch-line protocols use the same snapshot. Fetch and retain just
@@ -2669,7 +2674,7 @@ async function initialize() {
   installImageryAttribution(map,imageryProtocol,{eoxAttribution,polarImagery:()=>
     ['satellite','hybrid'].includes(settings.background) && Boolean(polarLayer &&
       ['north','south'].some(cap=>polarLayer.visible()[cap] && polarLayer.caps[cap]?.satellite && !polarLayer.caps[cap]?.satelliteFailed))});
-  bindTerrainViewport(map, dem);
+  dem.bindViewport(map);
   installHiddenTileMaskGuard(map);
   const updateStationMarkerSize=()=>{
     if(!ready)return;
