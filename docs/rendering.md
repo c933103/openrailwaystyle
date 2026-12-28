@@ -280,7 +280,16 @@ on a marker or its label wins over a hit in the surrounding padding.
 Among direct hits (or among nearby points if there are no direct hits)
 the nearest projected anchor in the clicked world copy wins. Exact
 ties keep the renderer's order. Station circles still take precedence
-over neighbouring station labels, and track selection is unchanged.
+over neighbouring station labels.
+
+For parallel lines in the same WebGL layer at equal priority, direct
+hits take precedence over padding. Among these candidates the closest
+projected segment wins. Multipart lines are measured part by part,
+including clipped endpoints. This selects the nearest drawn geometry
+at the current zoom. It cannot resolve coincident or missing geometry.
+Layer priority and the list of alternative tracks are preserved. Offset
+and translated strokes retain their render order, with side-by-side
+services measured using their own offsets.
 
 The pinned MapLibre 5.24 renderer separates these requirements through
 identical-layout place-label twins. A zero-opacity placement representative
