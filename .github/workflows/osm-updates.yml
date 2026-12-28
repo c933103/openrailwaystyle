@@ -82,6 +82,8 @@ on:
       - scripts/station-overview.mjs
       - scripts/station-point.mjs
       - scripts/street-running-files.mjs
+      - scripts/timetable-feed-bindings.json
+      - scripts/timetable-feed-bindings.mjs
       - scripts/timetable-frequency-version.mjs
       - scripts/timetable-frequency.mjs
       - scripts/timetable-operator-bindings.json
