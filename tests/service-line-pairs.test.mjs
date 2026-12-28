@@ -4,7 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {addResult, commitStage, discardStage, readTable, routeView, serviceRoutes, toTable, wayRoutes, writeTable} from '../scripts/service-routes.mjs';
 import {readServiceTable} from '../scripts/service-routes-files.mjs';
 import {reconcileRelations, relationStatus} from '../scripts/service-relations.mjs';
-import {isServiceCandidate, selectService} from '../scripts/service-selection.mjs';
+import {isServiceCandidate, selectService, selectionVersion, previousTrainVersion} from '../scripts/service-selection.mjs';
 
 // Small synthetic track and stop data. Operator and network tags model the
 // public ICE 41 relations 382440 v564 and 1311413 v604. See data-maintenance.
@@ -27,6 +27,86 @@ const observe = (...rr) => {
   return table;
 };
 const view = (table, key='r1') => routeView(table.routes.get(key));
+
+// Distinct stop positions on the two tracks. Both PTv2 relations describe
+// the same urban route and identify different trips on that route.
+function city(id, fields = {}, calls = id === 1 ? [101,102,103] : [104,105,106]) {
+  return route(id, {route:'tram', operator:'Urban Transit', network:'City', service:'urban',
+    ref:'N9', name:'Night tram', wikidata:'Q6789', 'gtfs:feed':'local',
+    'gtfs:route_id':'night', 'gtfs:trip_id':'trip-' + id, ...fields}, calls);
+}
+
+test('distinct urban trips require separate evidence for the route in both directions', async () => {
+  for (const fields of [{}, {route:'subway', ref:'9'}, {route:'monorail'}, {route:'light_rail'}]) {
+    const a=city(1,fields), b=city(2,fields);
+    assert.equal(selectService(a).state,'unresolved');
+    assert.equal(serviceRoutes(observe(a)).size,0);
+    const both=observe(a,b);
+    for (const data of [both,observe(b,a), readTable(writeTable(both)), await readServiceTable(gzipSync(writeTable(both)))]) {
+      assert.equal(new Set(serviceRoutes(data).values()).size,1);
+      assert.equal(view(data).kind,a.tags.route);
+      assert.equal(view(data).selection.reason,'reciprocal_urban_route');
+      assert.equal(view(data).selection.peer.relation,2);
+      assert.equal(view(data).selection.inputs['gtfs:trip_id'],'trip-1');
+      assert.equal(data.routes.get('r1').evidence.view.active,false);
+      assert.deepEqual(wayRoutes(data.ways.get(10),data.routes),['r1','r2']);
+    }
+  }
+});
+
+test('shared names, shared stops and timetable codes cannot override a conflicting route identity', () => {
+  for (const changed of [
+    {route:'train'}, {route:'subway'}, {ref:'N8'}, {from:'Other'}, {to:'Other'},
+    {operator:'Other'}, {network:'Other'}, {colour:'blue'}, {'operator:wikidata':'Q1'},
+    {'network:wikidata':'Q2'}, {wikidata:'Q3'}, {wikidata:'Q4;Q5'}, {train_number:'100'},
+    {trip_id:'x'}, {'gtfs:trip_id':'trip-1'}, {'gtfs:trip_id':'2;3'}, {'gtfs:feed':'other'},
+    {'gtfs:feed_id':'contradiction'}, {'gtfs:feed':''}, {'gtfs:route_id':'elsewhere'},
+    {'gtfs:route_id':'night;express'}, {'gtfs:route_id':''}, {'public_transport:version':'1'},
+    {usage:'tourism'}, {service:'special'}, {passenger:'no'}
+  ]) {
+    const data=observe(city(1),city(2,changed,[103,102,101]));
+    assert.equal(serviceRoutes(data).size,0,JSON.stringify(changed));
+  }
+  assert.equal(serviceRoutes(observe(city(1),city(2,{},[103]))).size,0);
+  assert.equal(serviceRoutes(observe(city(1,{route:'train'}),city(2,{route:'train'}))).size,0);
+});
+
+test('urban corroboration requires accepted versions and expires when the other direction retires', () => {
+  const data=observe(city(1));
+  addResult(data,source([city(2)]),'other');
+  assert.equal(serviceRoutes(data).size,0);
+  commitStage(data,'other');
+  assert.equal(serviceRoutes(data).size,2);
+  commitStage(data,'other');
+  assert.equal(serviceRoutes(readTable(writeTable(data))).size,0);
+  const future=readTable('');
+  addResult(future,source([city(1),city(2)],'2026-10-01T00:00:00Z'),'mixed');
+  commitStage(future,'mixed');
+  assert.equal(serviceRoutes(future).size,0);
+});
+
+test('the exact preceding train proof stays readable without extending old decisions to urban pairs', () => {
+  const old=(a,b,version)=>readTable(writeTable(observe(a,b)).replaceAll(selectionVersion,version));
+  assert.equal(serviceRoutes(old(route(1),route(2),previousTrainVersion)).size,2);
+  assert.equal(serviceRoutes(old(route(1),route(2),'other')).size,0);
+  assert.equal(serviceRoutes(old(city(1),city(2),previousTrainVersion)).size,0);
+});
+
+test('contradictory observations of the same urban trip never provide a peer', () => {
+  for (const change of [{'gtfs:route_id':'other'}, {'gtfs:trip_id':'other'}, {via:'Diversion'}]) {
+    const cases = [city(2),city(2,change)];
+    for (const [a,b] of [cases,cases.toReversed()]) {
+      const table=observe(city(1),a);
+      const expected=a.tags['gtfs:route_id']==='night' ? 2 : 0;
+      assert.equal(serviceRoutes(table).size,expected);
+      addResult(table,source([b]),'second');
+      assert.equal(serviceRoutes(table).size,expected);
+      commitStage(table,'second');
+      assert.equal(serviceRoutes(table).size,0);
+      assert.equal(serviceRoutes(readTable(writeTable(table))).size,0);
+    }
+  }
+});
 
 test('stable line codes with opposite calls identify a service, independently of order and language', async () => {
   for (const fields of [{}, {ref: 'Z31', operator: 'Route company', network: 'North', service: 'regional'},
