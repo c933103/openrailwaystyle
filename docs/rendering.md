@@ -549,6 +549,24 @@ separate. The map can draw up to three bands and the inspector can show
 additional codes when supplied. Provider tiles and older snapshots may
 have grouped or omitted levels that the reader cannot reconstruct.
 
+### Protection at other stages
+
+An operating track can carry equipment at several stages. For example,
+`railway:etcs=no` together with `construction:railway:etcs=2` records
+ETCS level 2 under construction. It supplies no current ETCS band. Atlas
+branch, metro and mainline tiles retain direct system tags, the protection
+list and its qualifications under each of `construction:`, `planned:`,
+`proposed:`, `disused:`, `abandoned:`, `removed:`, `razed:` and
+`demolished:`. The inspector groups them under the corresponding heading
+and shows their original values with the common prefix removed. Conflicts
+are checked within each group. A negative alone adds no installation.
+These tags describe the equipment independently of the track's status.
+
+Adjacent mainline segments with different recorded stages stay separate.
+Existing tiles without these details still work. The detailed provider can
+give a construction code without the original tags. A missing row after
+changing zoom does not establish that equipment is absent or work is over.
+
 ## Track gauge in generated overview tiles
 
 Numeric widths are in millimetres. Standard gauge means 1,435 mm. The

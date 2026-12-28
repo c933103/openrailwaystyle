@@ -20,3 +20,79 @@ export function resolveProtectionCodes(values) {
   }
   return {systems: named.length ? named : codes, conflicts: []};
 }
+
+// Train protection in provider-compatible slots, retaining concurrent
+// railway:<system> tags rather than stopping at the first matching system.
+const PROTECTION_ORDER = ['etcs', 'ctcs', 'ktcs', 'ptc', 'etms', 'itcs', 'eatc', 'atacs', 'cbtc', 'saet', 'nexteo', 'atms', 'tmacs',
+  'lzb', 'tvm', 'zsl90', 'kcvb', 'kcvp', 'sacem', 'ouragan', 'octys', 'als', 'acses', 'ases', 'atb', 'ls', 'evm', 'atc',
+  'pzb', 'zub', 'zbs', 'zsi127', 'kvb', 'kvbp', 'tpws', 'ebicab', 'jkv', 'satp', 'tbl', 'asfa', 'scmt', 'ssc', 'atp',
+  'aws', 'caws', 'zst90', 'shp', 'ats'];
+export function protectionDetails(tags) {
+  const systems = [];
+  const levels = new Map();
+  function record(system, value) {
+    systems.push(system);
+    if (system !== 'etcs' && system !== 'ctcs') return;
+    const parts = String(value ?? '').split(';').map(s => s.trim());
+    const allowed = system === 'etcs' ? /^[1-3]$/ : /^[0-3]$/;
+    if (!parts.every(level => allowed.test(level))) return;
+    if (!levels.has(system)) levels.set(system, new Set());
+    for (const level of parts) levels.get(system).add(level);
+  }
+  const denied = new Set();
+  const negative = value => protectionDeclaration(value) === 'none';
+  for (const system of PROTECTION_ORDER) {
+    const value = tags[`railway:${system}`];
+    if (value === undefined) continue;
+    const parts = String(value).split(';').map(v => v.trim()).filter(Boolean);
+    // A denial of one system is local to that system. Keep both sides of
+    // mixed tags until the list and the individual tags have been reconciled.
+    if (parts.some(negative)) denied.add(system);
+    if (parts.some(v => !negative(v))) record(system, value);
+  }
+  // Only known unprefixed codes are folded to provider names. Country and
+  // vendor prefixes remain distinct until an equivalence is established.
+  for (const value of String(tags['railway:train_protection'] || '').split(';').map(v => v.trim()).filter(Boolean)) {
+    const lower = value.toLowerCase();
+    const declaration = protectionDeclaration(value);
+    if (declaration) { systems.push(declaration); continue; }
+    if (/^(?:etcs_[1-3]|ctcs_[0-3])$/.test(lower)) {
+      record(...lower.split('_'));
+      continue;
+    }
+    if (!PROTECTION_ORDER.includes(lower)) { systems.push(value); continue; }
+    const version = tags[`railway:train_protection:${value}`] ?? tags[`railway:train_protection:${lower}`];
+    record(lower, version);
+  }
+  // One band per system. Retain multiple declared levels separately when
+  // the input doesn't establish a single one, including conflicting tags.
+  const extra = {};
+  const evidence = resolveProtectionCodes(systems);
+  const conflicts = new Set([...evidence.conflicts, ...systems.filter(system => denied.has(system))]);
+  if (conflicts.size) extra.train_protection_conflicts = [...conflicts].join(';');
+  const codes = evidence.systems.filter(system => !conflicts.has(system)).map(system => {
+    const values = levels.get(system);
+    if (!values) return system;
+    if (values.size === 1) return system + '_' + [...values][0];
+    extra[system + '_levels'] = [...values].join(';');
+    return system;
+  });
+  return {codes, extra};
+}
+
+export const protectionStages = ['construction','planned','proposed','disused','abandoned','removed','razed','demolished'];
+// Lifecycle prefixes belong to the equipment, independently of the track.
+// Keep only direct system tags, the explicit list and its qualifications.
+// Other namespaced keys (for example source:construction:railway:etcs)
+// must never create a protection system. Sort keys, not list values.
+export function protectionStageEntries(tags) {
+  if (!tags || typeof tags !== 'object' || Array.isArray(tags)) return [];
+  const entries = [];
+  for (const key of Object.keys(tags)) {
+    const match = /^([^:]+):railway:(.+)$/.exec(key);
+    if (!match || !protectionStages.includes(match[1])) continue;
+    if (!PROTECTION_ORDER.includes(match[2]) && !/^train_protection(?::.+)?$/.test(match[2])) continue;
+    if (typeof tags[key] === 'string' && tags[key].trim()) entries.push([key, tags[key]]);
+  }
+  return entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+}
