@@ -93,6 +93,8 @@ export const REFINEMENTS = Object.freeze({
   man_made: 'power facilities and chargers: only with a railway hint, all selected above',
   amenity: 'chargers: only with a railway or vehicle hint, all selected above',
   loading_gauge: 'loading gauges: on railway ways',
+  ...Object.fromEntries(['ref','maxwidth','maxheight','combined_traffic','combined_traffic:2','combined_traffic:3']
+    .map(suffix => ['loading_gauge:' + suffix, 'loading-gauge observations on railway ways'])),
   train: 'selected above', tram: 'selected above', light_rail: 'selected above', subway: 'selected above',
   monorail: 'stations: on public_transport=station', funicular: 'stations: on public_transport=station',
   ...Object.fromEntries(STATES.map(state => [state, 'crossings: lifecycle mode tags on railway ways'])),
