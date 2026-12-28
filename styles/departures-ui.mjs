@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-nearest-inspection';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-nearest-inspection';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-crossing-links';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-crossing-links';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
