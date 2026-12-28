@@ -1,0 +1,59 @@
+name: Atlas 588 native deferred relief qualification
+on:
+  push:
+    branches: [diagnostic/atlas-588-terrain-native-engines]
+    paths: [.github/workflows/atlas-relief-588-native.yml, scripts/check-terrain-relief-588-browser.mjs, scripts/check-webgl-relief-offline-588.mjs]
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.repository == 'c933103/openrailwaystyle' && github.event_name == 'push' && github.ref == 'refs/heads/diagnostic/atlas-588-terrain-native-engines'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact candidate parent, with only diagnostic files added
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^)" = 4b15ceca1534030fc95d56211d262fe8d8ec9376
+          test "$(git rev-parse HEAD^{tree})" != e75fec7e4379e362ff23b4e8f4888e784dd8a74c
+          test "$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/atlas-relief-588-native.yml scripts/check-terrain-relief-588-browser.mjs scripts/check-webgl-relief-offline-588.mjs | LC_ALL=C sort)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Native Canvas disabled relief and automatic stationary recovery
+        if: matrix.engine != 'chromium'
+        env:
+          ENGINE: ${{ matrix.engine }}
+          CASES: new-canvas-off,new-canvas-fail
+        run: timeout 150s node scripts/check-terrain-relief-588-browser.mjs
+      - name: Native Chromium Canvas and WebGL disabled relief and automatic stationary recovery
+        if: matrix.engine == 'chromium'
+        env:
+          ENGINE: chromium
+          CASES: new-canvas-off,new-canvas-fail,new-webgl-off,new-webgl-fail
+        run: timeout 240s node scripts/check-terrain-relief-588-browser.mjs
+      - name: Actual HTTPS Service Worker native WebGL reopen and offline cached contour initialization
+        if: matrix.engine == 'chromium'
+        run: |
+          set -o pipefail
+          timeout 120s node scripts/check-webgl-relief-offline-588.mjs | tee evidence/webgl-offline.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas588-native-${{ matrix.engine }}-${{ github.sha }}
+          path: evidence/
+          if-no-files-found: warn
