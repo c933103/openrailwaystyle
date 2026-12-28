@@ -141,6 +141,25 @@ How the choice is made:
 
 **Station points.** Then `scripts/build-extract-station-points.mjs` builds them and, on `main`, publishes them to `station-points-extract-data`.
 - **Same selection, records and tiles.** The selection is the Overpass query's: `railway=station|halt|tram_stop`, or `public_transport=station` with a rail mode. The kept elements (`stationElement`), the records (`stationRecords`) and the tiles (`stationOverviewData`) are the Overpass build's.
+- **Current stations.** The raw candidate set includes future and former
+  stops so later changes can reactivate them. In the absence of a direct
+  active railway station, halt or tram stop, public transport mode flags
+  alone cannot override a station-specific lifecycle declaration. This
+  includes historical rail stops, old values such as `disused_halt`,
+  `railway=dismantled`, and prefixes such as `construction:railway=station`
+  and `razed:public_transport=station`. An inactive track, a proposed
+  platform or a historic building alone cannot exclude an active stop.
+  This filter is applied before making the active station overview and
+  search source. The map may also use independent detailed tiles and
+  external search results.
+
+  For example, [Glassboro](https://www.openstreetmap.org/node/9884243024/history/3)
+  includes both mode flags and `proposed:railway=station`. The
+  [project FAQ](https://glassborocamdenline.com/frequently-asked-questions/)
+  also identifies the proposed line. [Sayarlı](https://www.openstreetmap.org/node/130194636/history/10)
+  has [disused station evidence](https://wiki.openstreetmap.org/wiki/Tag:disused:railway%3Dstation).
+  These rules describe operating status as mapped. They do not verify
+  service at every station.
 - **Centres.** Overpass gives a way or relation its `out center`. `scripts/osm-centre.mjs` computes it the same way:
   - the middle of the bounding box of a way's nodes, or of a relation's node and way members (member relations have no effect, as the Overpass QL documentation says);
   - latitudes held as whole 1e-7 degrees offset by 91, the two edges averaged as doubles, printed to 7 decimals.
