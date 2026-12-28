@@ -437,6 +437,41 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertIsNone(paths.patterns[paths.pattern_key(trips['equator'],times['equator'])])
         self.assertAlmostEqual(paths.distance((0,80),(.01,80)),193.305,places=2)
 
+    def test_repeated_shapes_bind_each_train_to_its_own_calls_even_after_eviction(self):
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location('shape_paths', Path(compiler.__file__).with_name('gtfs-shapes.py'))
+        shapes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shapes)
+        points = {'a': (179.9, 10), 'b': (-179.9, 10)}
+        rows = [{'shape_id': 's', 'shape_pt_sequence': i, 'shape_pt_lon': x, 'shape_pt_lat': y}
+                for i, (x, y) in enumerate(points.values())]
+        trips = {name: {'route_id': name[0], 'shape_id': 's'} for name in ('A1','A2','B1','B2','C1')}
+        stops = {k: {'stop_lon': x, 'stop_lat': y} for k, (x, y) in points.items()}
+        times = {name: [{'stop_id': k, 'stop_sequence': i, 'departure_time': hour+':00:00'}
+                        for i, k in enumerate(points)] for name, hour in zip(trips, ('08','15','09','25','13'))}
+        for limit in (0, 1, 2, 4):
+            with self.subTest(limit=limit), patch.object(shapes, 'MAX_CACHED_EDGES', limit):
+                paths = shapes.ShapePaths(rows, trips, times, stops, {})
+                def edges(name):
+                    result = paths.segments(trips[name], times[name])
+                    self.assertEqual(len(result), 2)
+                    for edge, _, stop, _ in result:
+                        self.assertIs(stop, times[name][0])
+                        self.assertEqual(edge[0], name[0])
+                    self.assertLessEqual(paths.cached_edges, limit)
+                    return [(key, direction, geom) for key, direction, _, geom in result]
+                first = edges('A1')
+                self.assertEqual(paths.cached_edges, 2 if limit >= 2 else 0)
+                with patch.object(paths, 'normalized', wraps=paths.normalized) as normalize:
+                    self.assertEqual(edges('A2'), first)
+                    self.assertEqual(normalize.called, limit < 2)
+                second = edges('B1')
+                self.assertEqual(edges('B2'), second)
+                self.assertEqual(paths.cached_edges, min(limit//2*2, 4))
+                edges('C1')
+                self.assertFalse(any(key[0] == 'C' for key in paths.edge_cache))
+                self.assertEqual(edges('A1'), first)
+
     def test_antimeridian_shapes_are_short_and_split_at_the_dateline(self):
         spec=importlib.util.spec_from_file_location('shape_paths',Path(__file__).parent.parent/'scripts/gtfs-shapes.py')
         shapes=importlib.util.module_from_spec(spec);spec.loader.exec_module(shapes)
@@ -1139,6 +1174,48 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertEqual(result['segments'],[])
         self.assertTrue(result['unmapped_segments'])
         self.assertTrue(any(s['profiles']['am']['display_tph'] is not None for s in result['unmapped_segments']))
+
+    def test_reference_windows_are_resolved_once_per_agency_and_compilation(self):
+        from unittest.mock import patch
+        path = self.shape_feed()
+        with zipfile.ZipFile(path) as z:
+            files = {name: z.read(name) for name in z.namelist()}
+        files['agency.txt'] += b'B,Second,America/New_York\n'
+        files['routes.txt'] += b'S,1,B,S\n'
+        for trip in (b't2', b't4'):
+            files['trips.txt'] = files['trips.txt'].replace(trip+b',R,', trip+b',S,')
+        with zipfile.ZipFile(path, 'w') as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+        for geometry in (False, True):
+            with self.subTest(geometry=geometry), \
+                 patch.object(compiler, 'local_boundary', wraps=compiler.local_boundary) as boundary, \
+                 patch.object(compiler, 'service_start', wraps=compiler.service_start) as start:
+                for day in ('2026-10-05', '2026-10-06'):
+                    result = compiler.compile_feed(path, CONFIG, day, geometry=geometry)
+                    self.assertEqual({s['agency_id'] for s in result['segments']}, {'A', 'B'})
+                    for zone in ('Europe/Helsinki', 'America/New_York'):
+                        calls = [str(c.args[0]) for c in boundary.call_args_list if c.args[2].key == zone]
+                        self.assertEqual(calls, [day] * (2 * len(CONFIG['profiles'])))
+                        origins = [str(c.args[0]) for c in start.call_args_list if c.args[1].key == zone]
+                        self.assertEqual(origins.count(day), 1)
+                    for agency in ('A', 'B'):
+                        self.assertTrue(any(s['profiles']['am']['display_tph'] for s in result['segments']
+                                            if s['agency_id'] == agency))
+                    boundary.reset_mock()
+                    start.reset_mock()
+
+    def test_reused_windows_still_reject_invalid_local_times(self):
+        path = self.shape_feed()
+        for geometry in (False, True):
+            for day, start, end, error in (
+                ('2026-03-29', '03:15:00', '04:30:00', 'nonexistent DST'),
+                ('2026-10-25', '02:45:00', '03:30:00', 'ambiguous'),
+                ('2026-10-05', '08:00:00', '08:00:00', 'positive duration'),
+            ):
+                config = {**CONFIG, 'profiles': {'test': {'start': start, 'end': end}}}
+                with self.subTest(geometry=geometry, day=day), self.assertRaisesRegex(ValueError, error):
+                    compiler.compile_feed(path, config, day, geometry=geometry)
 
     def test_hourly_and_overnight_profiles_use_local_time_and_prior_service_days(self):
         patterns={name:[('A',start),('B',end)] for name,start,end in [
