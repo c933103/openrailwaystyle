@@ -709,6 +709,12 @@ Ordinary building footprints appear faintly from zoom 13, with outlines from zoo
 
 Protected areas, military grounds, religious institutions and heritage sites have a separate display control. Indigenous territories tagged `boundary=aboriginal_lands` are purple, separate from administrative borders and conservation boundaries. These are mapped planning context, not a determination of legal boundaries or permission to build. Coverage depends on the source tiles.
 
+The Atlas historic areas layer uses its ordinary polygons through zoom 12
+and keeps them visible at larger scales. Some sites are too small to
+survive the zoom-12 grid. Where the original footprint can be represented
+at zoom 18, a second source adds it under the same control. The name,
+fill, outline and placement rules match the ordinary polygons.
+
 ## Rail-road interfaces
 
 Infrastructure view adds level crossings and ochre roadbeds for explicitly mapped street-running tracks (zoom 13+). Only `embedded=yes` or road `embedded_rails` tags qualify; trams and adjacent roads do not imply sharing. See [street-running snapshots](data-maintenance.md#street-running-snapshot) for publication and refresh behaviour.

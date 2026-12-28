@@ -5234,6 +5234,15 @@
       "maxzoom": 12,
       "attribution": "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors, ODbL</a>"
     },
+    "heritageDetail": {
+      "type": "vector",
+      "tiles": [
+        "heritagetiles://{z}/{x}/{y}"
+      ],
+      "minzoom": 18,
+      "maxzoom": 18,
+      "attribution": "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors, ODbL</a>"
+    },
     "contours": {
       "type": "vector",
       "tiles": [
@@ -6357,6 +6366,47 @@
         "atlas:background": null,
         "atlas:hide-backgrounds": [],
         "atlas:localize": false
+      }
+    },
+    {
+      "id": "context-constraints-heritage-detail-area",
+      "type": "fill",
+      "source": "heritageDetail",
+      "source-layer": "heritage",
+      "minzoom": 18,
+      "filter": [
+        "all",
+        [
+          "has",
+          "kind"
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ]
+      ],
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "context",
+        "atlas:category": "constraints",
+        "atlas:views": [],
+        "atlas:settings": [
+          "constraints"
+        ],
+        "atlas:initial-hidden": false,
+        "atlas:base-map": true,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "paint": {
+        "fill-color": "#956837",
+        "fill-opacity": 0.1
       }
     },
     {
@@ -8903,6 +8953,64 @@
         "atlas:background": null,
         "atlas:hide-backgrounds": [],
         "atlas:localize": false
+      }
+    },
+    {
+      "id": "context-constraints-heritage-detail-edge",
+      "type": "line",
+      "source": "heritageDetail",
+      "source-layer": "heritage",
+      "minzoom": 18,
+      "filter": [
+        "all",
+        [
+          "has",
+          "kind"
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ]
+      ],
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "context",
+        "atlas:category": "constraints",
+        "atlas:views": [],
+        "atlas:settings": [
+          "constraints"
+        ],
+        "atlas:initial-hidden": false,
+        "atlas:base-map": true,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "paint": {
+        "line-color": "#956837",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          0.8,
+          14,
+          1.5
+        ],
+        "line-opacity": 0.8,
+        "line-dasharray": [
+          6,
+          2
+        ]
       }
     },
     {
@@ -97356,6 +97464,166 @@
         "atlas:background": null,
         "atlas:hide-backgrounds": [],
         "atlas:localize": true
+      }
+    },
+    {
+      "id": "context-constraints-heritage-detail-area-label",
+      "type": "symbol",
+      "source": "heritageDetail",
+      "source-layer": "heritage",
+      "minzoom": 18,
+      "filter": [
+        "has",
+        "kind"
+      ],
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "context",
+        "atlas:category": "constraints",
+        "atlas:views": [],
+        "atlas:settings": [
+          "constraints"
+        ],
+        "atlas:initial-hidden": false,
+        "atlas:base-map": true,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": true
+      },
+      "layout": {
+        "text-field": [
+          "case",
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "atlas_name"
+              ],
+              ""
+            ],
+            ""
+          ],
+          [
+            "to-string",
+            [
+              "get",
+              "atlas_name"
+            ]
+          ],
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "name"
+              ],
+              ""
+            ],
+            ""
+          ],
+          [
+            "to-string",
+            [
+              "get",
+              "name"
+            ]
+          ],
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "name:nonlatin"
+              ],
+              ""
+            ],
+            ""
+          ],
+          [
+            "to-string",
+            [
+              "get",
+              "name:nonlatin"
+            ]
+          ],
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "name:latin"
+              ],
+              ""
+            ],
+            ""
+          ],
+          [
+            "to-string",
+            [
+              "get",
+              "name:latin"
+            ]
+          ],
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "label"
+              ],
+              ""
+            ],
+            ""
+          ],
+          [
+            "to-string",
+            [
+              "get",
+              "label"
+            ]
+          ],
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "ref"
+              ],
+              ""
+            ],
+            ""
+          ],
+          [
+            "to-string",
+            [
+              "get",
+              "ref"
+            ]
+          ],
+          ""
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": 11,
+        "text-padding": 8,
+        "text-max-width": 12,
+        "symbol-placement": "point",
+        "symbol-spacing": 500
+      },
+      "paint": {
+        "text-color": "#956837",
+        "text-halo-color": "#fffef8",
+        "text-halo-width": 1.5
       }
     },
     {
