@@ -11,6 +11,7 @@ on:
       - scripts/frequency-publication-metadata.mjs
       - scripts/frequency-publication-lineage-schema.json
       - scripts/stage-frequency-artifact.py
+      - scripts/frequency_feed.py
       - scripts/stage-applied-frequency.mjs
       - scripts/frequency-reference-schema.json
       - scripts/frequency-reference-metadata.mjs
@@ -64,6 +65,7 @@ on:
       - scripts/frequency-publication-metadata.mjs
       - scripts/frequency-publication-lineage-schema.json
       - scripts/stage-frequency-artifact.py
+      - scripts/frequency_feed.py
       - scripts/stage-applied-frequency.mjs
       - scripts/frequency-reference-schema.json
       - scripts/frequency-reference-metadata.mjs

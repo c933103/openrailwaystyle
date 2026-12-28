@@ -574,6 +574,14 @@ records and `unmapped_count` counts occurrences including shared pairs.
 This also applies to the timetable-only timeout pass. These internal audits
 provide neither map paths nor evidence of a matching OSM section.
 
+Reusing a compiled feed requires the same catalogue ID, ZIP hash, service
+date and compiler input signature. Cache reuse and artifact staging share
+the strict JSON reader. Each top-level array is read one record at a time.
+The cache writer updates source checks and sanitizes URL columns in a
+temporary gzip. It validates the end of the stream and the pair and profile
+indexes before replacing the cache. A stale identity instead requires a
+fresh compile. An interrupted or invalid rewrite leaves the prior file in place.
+
 Calendar/direction route IDs are consolidated only with the same agency,
 reference/name, mode and colour **and connected served stations**. Disconnected
 networks with the same name stay separate. Original IDs remain in metadata.
