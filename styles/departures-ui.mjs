@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-elevation-gaps';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-elevation-gaps';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-station-label-ids';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-station-label-ids';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
