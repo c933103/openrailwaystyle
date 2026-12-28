@@ -8,7 +8,7 @@ import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
 import {CROSSING_TAGS} from '../styles/crossing-tags.mjs';
 import {parseAdiff, extractionVersion} from './overpass-adiff.mjs';
 import {quarters, worldRegions} from './world-regions.mjs';
-import {KINDS, inBox, SEP, parseRows, replaceRegion, applyChanges, writeTable, readTable} from './crossing-rows.mjs';
+import {KINDS, inBox, SEP, TRACK_GROUPS, parseRows, replaceRegion, applyChanges, writeTable, readTable} from './crossing-rows.mjs';
 export {KINDS, inBox, SEP, replaceRegion, applyChanges, writeTable, readTable};
 
 export const TAG_KEYS = CROSSING_TAGS.map(([key]) => key);
@@ -35,13 +35,27 @@ export {quarters};
 // scripts/lifecycle.mjs reads them). A crossing is minor when every railway
 // through it is one.
 const MINOR_KINDS = '"^(tram|light_rail|funicular|miniature)$"';
-const LIFECYCLE_KEYS = '"^(proposed|construction|disused|abandoned|razed|demolished|removed)(:railway)?$"';
-const ACTIVE = '"^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature)$"';
+const states = 'proposed|construction|disused|abandoned|razed|demolished|removed';
+const flags = states.split('|');
+const LIFECYCLE_KEYS = `"^(${states})(:railway)?$"`;
+const modes = /^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature)$/;
+const ACTIVE = `"${modes.source}"`;
+// A plain track mode without a positive lifecycle flag is evidence for
+// the link, never proof of service, access, equipment or operation.
+export const unflaggedMode = tags => modes.test(tags.railway) && !flags.some(key => tags[key] === 'yes');
 export const MINOR_TRACKS = `(way.w[railway~${MINOR_KINDS}];way.w[railway!~${ACTIVE}][~${LIFECYCLE_KEYS}~${MINOR_KINDS}];way.w[service];way.w[embedded=yes];)`;
-// From the crossing set .c: the major crossings, the "minor" marker row, the
-// minor crossings (only on minor tracks), then the end marker row.
-const CROSSING_ROWS = `->.c;way(bn.c)[railway]->.w;${MINOR_TRACKS}->.mw;(.w; - .mw;)->.jw;node.c(w.mw)->.m;node.c(w.jw)->.j;(.m; - .j;)->.minor;(.c; - .minor;)->.major;`
-  + '.major out qt;make split railway="minor";out;.minor out qt;make complete railway="end";out;';
+// Partition the same nodes twice. First preserve the original zoom rule.
+// Then distinguish shared railway ways by their mode and lifecycle flags.
+// A node can belong to several ways. Keep that evidence even when mixed.
+const CROSSING_ROWS = `->.c;way(bn.c)[railway]->.w;${MINOR_TRACKS}->.mw;(.w; - .mw;)->.jw;node.c(w.mw)->.m;node.c(w.jw)->.j;(.m; - .j;)->.minor;`
+  + `(way.w[railway~${ACTIVE}]; - way.w[~"^(${states})$"~"^yes$"];)->.tw;(.w; - .tw;)->.ow;`
+  + 'node.c(w.tw)->.t;node.c(w.ow)->.o;(.t; - .o;)->.track;(.o; - .t;)->.other;(.t; - .track;)->.mixed;'
+  + '(.t;.o;)->.linked;(.c; - .linked;)->.unlinked;'
+  + TRACK_GROUPS.map(group => {
+    const [link, minor] = group.split('_');
+    const nodes = minor ? `(.${link}; - .standard;);` : `(.${link}; - .minor;)->.standard;.standard`;
+    return `make split railway="${group}";out;${nodes} out qt;`;
+  }).join('') + 'make complete railway="end";out;';
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/;
 // The data of one database time (`at`, optional): every request of a run is
 // pinned to the time saved as the regions' watermark, so the stored table
@@ -50,8 +64,8 @@ const dated = at => { if (at === undefined) return ''; if (!TIME.test(at)) throw
 // A region in full, as CSV. Its changes come from crossingChangesQuery.
 export function regionQuery(box, at) {
   // CSV output carries no error remarks: a final marker row, written only
-  // when the query ran to the end, shows the response is complete. A marker
-  // row (railway "minor") separates the major crossings from the minor ones.
+  // when the query ran to the end, shows the response is complete. Marker
+  // rows separate the track evidence and zoom groups.
   const columns = ['::id', '::lat', '::lon', 'railway', ...TAG_KEYS.map(key => `"${key}"`)].join(',');
   return `[out:csv(${columns};false;"${SEP}")][timeout:180]${dated(at)};(node[railway=level_crossing](${box.join(',')});node[railway=crossing](${box.join(',')});)` +
     CROSSING_ROWS;
@@ -159,7 +173,7 @@ function morton(x, y) {
 }
 // Returns Map 'z/x/y' → encoded tile bytes (layer level_crossings; property
 // kind: road or foot; minor: true on minor tracks only; detail tiles also
-// carry the node id and its TAG_KEYS tags, or tags_unreadable).
+// carry the node id, track evidence when available, and its tags or tags_unreadable).
 export function buildTiles(table, z, {detail = false} = {}) {
   const n = 2 ** z, tiles = new Map();
   const add = (x, y, point) => {
@@ -169,11 +183,11 @@ export function buildTiles(table, z, {detail = false} = {}) {
     if (!tiles.has(key)) tiles.set(key, []);
     tiles.get(key).push(point);
   };
-  for (const [id, [lat, lon, kind, minor, tags]] of table) {
+  for (const [id, [lat, lon, kind, minor, tags, link]] of table) {
     const [fx, fy] = tilePosition(lat, lon, z), tx = Math.floor(fx), ty = Math.floor(fy);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
       const x = Math.round((fx - tx - dx) * EXTENT), y = Math.round((fy - ty - dy) * EXTENT);
-      if (x >= -BUFFER && x <= EXTENT + BUFFER && y >= -BUFFER && y <= EXTENT + BUFFER) add(tx + dx, ty + dy, {id, kind, minor, tags, x, y});
+      if (x >= -BUFFER && x <= EXTENT + BUFFER && y >= -BUFFER && y <= EXTENT + BUFFER) add(tx + dx, ty + dy, {id, kind, minor, tags, link, x, y});
     }
   }
   const out = new Map();
@@ -181,7 +195,8 @@ export function buildTiles(table, z, {detail = false} = {}) {
     let features;
     if (detail) {
       features = points.sort((a, b) => morton(a.x + BUFFER, a.y + BUFFER) - morton(b.x + BUFFER, b.y + BUFFER))
-        .map(p => ({type: 1, id: p.id, geometry: [[p.x, p.y]], tags: {...(p.tags === null ? {tags_unreadable: true} : p.tags), kind: p.kind, ...(p.minor ? {minor: true} : {})}}));
+        .map(p => ({type: 1, id: p.id, geometry: [[p.x, p.y]], tags: {...(p.tags === null ? {tags_unreadable: true} : p.tags),
+          kind: p.kind, ...(p.minor ? {minor: true} : {}), ...(p.link ? {track_link: p.link} : {})}}));
     } else {
       features = [];
       for (const kind of ['road', 'foot']) for (const minor of [false, true]) {
@@ -214,7 +229,11 @@ export function crossingFiles(table) {
     }
   }
   files.set('index.json', JSON.stringify({tiles: index.sort()}));
-  const counts = {road: 0, foot: 0, minor: 0};
-  for (const [, [, , kind, minor]] of table) { counts[kind]++; if (minor) counts.minor++; }
+  const counts = {road: 0, foot: 0, minor: 0, trackLinks: {track: 0, mixed: 0, other: 0, unlinked: 0, unknown: 0}};
+  for (const [, [, , kind, minor, , link]] of table) {
+    counts[kind]++;
+    if (minor) counts.minor++;
+    counts.trackLinks[link ?? 'unknown']++;
+  }
   return {files, tiles: index.length, tileBytes, counts};
 }
