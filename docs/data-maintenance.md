@@ -343,6 +343,15 @@ The pilot pins and checks the current `polar-data` pair first. If both the Actio
 
 The workflow [street-running.yml](../.github/workflows/street-running.yml) runs weekly on Sunday, started by the scheduler above, and can be run manually. It builds a validated worldwide Overpass extract of explicitly mapped shared roadway, then publishes the complete tiles atomically to `street-data`. `street-data` also keeps `elements.json.gz`, the OSM elements the features are made from, which the site does not copy. A run asks only for their changes since their `osmBase`, however old, and for the difference when the query changed (`scripts/overpass-adiff.mjs`, `updateElements`); the change requests share six minutes. The features are converted from all elements on every run, so changed conversion code needs no download. The full download is the fallback. Failed refreshes retain the last published snapshot.
 
+The two builders keep all source elements for future change detection. The
+current shared-roadway projection excludes `railway=disused`, `abandoned`,
+`razed`, `removed`, `demolished`, `proposed` and `construction`, even
+when a road retains a positive `embedded_rails` tag. A positive way-level
+flag for any of these states also conflicts with an active rail mode.
+A prefixed historical tag alone does not settle current use. The manifest
+reports otherwise qualifying ways excluded for these conflicts in
+`withheldInactive`. Missing counts in older snapshots mean unknown.
+
 Street-running requests carry provider `Retry-After` pauses across successful
 headers, interrupted bodies, selection changes and full fallback. Seconds and
 HTTP-date pauses begin at header receipt and use monotonic elapsed time. Existing

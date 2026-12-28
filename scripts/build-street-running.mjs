@@ -86,5 +86,5 @@ const features=toFeatures(elements);
 if(features.length<100) throw new Error(`Suspiciously small worldwide extract: ${features.length}`);
 const manifest=await writeStreetSnapshot(fileURLToPath(new URL('../street-data/',import.meta.url)),{elements,features,
  head:{generated:new Date().toISOString(),osmBase:update?update.osmBase:data.osm3s?.timestamp_osm_base,update:update?{changesSince:update.since,upserts:update.upserts,deletes:update.deletes,added:update.added,dropped:update.dropped}:'full'},
- tail:{source:'https://overpass-api.de/api/interpreter',query,license:'ODbL-1.0',description:'Explicit OSM embedded / embedded_rails tags. Not inferred from tram type or proximity. Missing tags imply unknown coverage.'}});
+ tail:{source:'https://overpass-api.de/api/interpreter',query,license:'ODbL-1.0',description:'Explicit shared roadway evidence from OSM embedded or embedded_rails tags. withheldInactive counts otherwise qualifying ways with contradictory railway states. Missing tags imply unknown coverage.'}});
 console.log(JSON.stringify(manifest));

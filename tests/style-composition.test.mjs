@@ -130,6 +130,15 @@ test('composition preserves every retained layer definition and its rendering or
         ['concat',count,['case',['==',['get','partial'],true],'?','']]);
       prior.layout['text-field'] = count;
       assert.equal(digest(prior), expected.sha256, `unapproved change to ${expected.id}`);
+    } else if (expected.id === 'infrastructure-street-running') {
+      const prior = structuredClone(actual);
+      const inactive = ['proposed','construction','disused','abandoned','razed','demolished','removed'];
+      assert.deepEqual(prior.filter, ['all',
+        ['!', ['in', ['get','railway'], ['literal', inactive]]],
+        ['any', ['!', ['in', ['get','railway'], ['literal', ['rail','tram','light_rail','narrow_gauge']]]],
+          ['all', ...inactive.map(state => ['!=', ['get',state], 'yes'])]]]);
+      delete prior.filter;
+      assert.equal(digest(prior), expected.sha256, 'preserve all other street-running layer properties');
     } else if (expected.id.startsWith('control-')) {
       assert.deepEqual([expected.sha256, digest(actual)], controlDigests[expected.id], `unapproved change to ${expected.id}`);
     } else if (poiLabels.has(expected.id)) {
