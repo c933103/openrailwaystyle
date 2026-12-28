@@ -148,7 +148,9 @@ export function tileStations(features, query, centre, found = [], limit = 8) {
     const {rank, spellings} = best;
     const object = /^(node|way|relation)-(\d+)/.exec(String(p.id ?? ''));
     const [longitude, latitude] = coordinates, key = object ? object[0] : `${p.name}@${longitude.toFixed(4)},${latitude.toFixed(4)}`;
-    if (matches.has(key)) continue;
+    // A drawn copy can lack indexed aliases. Keep the best match for
+    // each identity before applying the limit, preserving the first on ties.
+    if (matches.get(key)?.rank >= rank) continue;
     const item = {...p, latitude, longitude, railway: kind, ...(object && {osm_type: object[1], osm_id: Number(object[2])})};
     if (found.some(r => stationAlreadyPresent(r, item,
       () => namesOf(r).some(n => names.some(m => samePlaceName(n, m)))))) continue;

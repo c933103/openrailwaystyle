@@ -47,6 +47,24 @@ test('current alternatives find stations, without replacing their primary langua
   assert.equal(railwaySearchRows(folded,r=>r.name)[0].title,'Plzeň');
   assert.equal(folded[0].name,null);
 });
+test('an exact indexed alias outranks a partial drawn copy before the result limit',async()=>{
+  const {tileStations}=await import('../styles/map-model.mjs');
+  const point=(id,name,x,extra={})=>({properties:{id,name,...extra},geometry:{type:'Point',coordinates:[x,0]}});
+  const drawn=point('node-123','Central East',1);
+  const indexed=point('node-123','Central East',1,{alt_name:'Central'});
+  const nearby=Array.from({length:33},(_,i)=>point('node-'+(200+i),'Central Park '+i,i/100));
+  for(const copies of [[drawn,indexed],[indexed,drawn]]){
+    const results=tileStations([...nearby,...copies],'Central',[0,0],[],32);
+    assert.equal(results.length,32);
+    assert.equal(results[0].osm_id,123);
+    assert.equal(results[0].name,'Central East');
+    assert.equal(results[0].alt_name,'Central');
+    assert.equal(results[1].osm_id,200);
+    assert.equal(tileStations(copies,'Central',[0,0]).length,1);
+  }
+  const first=point('node-123','Central East',1,{ref:'drawn'});
+  assert.equal(tileStations([first,indexed],'Central East',[0,0])[0].ref,'drawn');
+});
 test('station index reads only the selected range and preserves typed station fields',async()=>{
  const f=setup();assert.equal(f.calls.length,0);
  const result=await f.reader('Taoyuan');
