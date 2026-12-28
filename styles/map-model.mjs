@@ -1,3 +1,4 @@
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261228-speed-conditions';
 import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-speed-conditions';
 import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-speed-conditions';
 export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-speed-conditions';
