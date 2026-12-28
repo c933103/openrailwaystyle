@@ -120,8 +120,9 @@ operator, routes and section changes on the exact source archive.
 ### Reviews limited to one or more services
 
 Revision 7 adds optional `services` to an operator review. Each entry needs
-an exact source route ID, the same route ref in the feed and OSM, and the
-digest of a reviewed OSM group. Only an unconsolidated source route with
+an exact source route ID, the same route ref in the feed and OSM, the
+digest of a reviewed OSM group and a list of reviewed through relations.
+Only an unconsolidated source route with
 that explicit agency can use the review. A competing corroborated path
 still makes the result ambiguous. A missing or changed group produces
 `reviewed_service_group_changed` instead of supplying a frequency.
@@ -156,6 +157,10 @@ rapids. Only the group can receive these section counts. They measure
 scheduled trains traversing each section, including local and rapid trains.
 They cannot establish how many stop at a particular station or provide a
 separate rapid frequency. A rapid-only OSM group receives no such match.
+Only ways used by a reviewed through relation can carry the combined
+section rate. This excludes the two terminal sidings at Minami-Urawa
+used solely by short workings. Their original OSM geometry remains
+visible. A branch-specific frequency needs separate evidence.
 
 ### Applying a matched timetable
 
