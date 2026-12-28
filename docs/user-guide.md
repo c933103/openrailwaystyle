@@ -259,4 +259,9 @@ names. The legend marks shared colours and lists names separately. Select
 a track for the original owner and operator fields. An unknown owner can
 reflect missing information in the layer, even on an operating railway.
 
+On a shared road and rail way, a weight restriction may be for road vehicles.
+Open the line for the original restriction and its treatment. The map can
+still show independent rail capacity or a reference class. Older data may
+lack road information. No displayed load establishes permission for a train.
+
 The Axle load button follows Service and Owner. Metric keeps mapped tonnes or kilograms; Imperial keeps mapped US short tons or pounds. A converted value is added only when the mapped unit belongs to the other system.
