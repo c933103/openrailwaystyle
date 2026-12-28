@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       extract_generation:
-        description: Expected input identity from successful main extract assembly; leave blank for ordinary deployments.
+        description: Expected input identity from successful main extract assembly; leave blank to pin the complete extract generation selected by an ordinary main deployment.
         required: false
         default: ''
       polar_generation:
@@ -156,6 +156,7 @@ jobs:
     outputs:
       key: ${{ steps.key.outputs.key }}
       reused: ${{ steps.reuse.outputs.reused }}
+      extract_generation: ${{ steps.extract_check.outputs.generation }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -172,7 +173,7 @@ jobs:
       # variable DATA_SOURCES overrides the file for the datasets it names;
       # the drill input exercises the fallback.
       - name: Pin the requested complete extract inputs
-        if: inputs.extract_generation != ''
+        if: inputs.extract_generation != '' || (github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.drill == '')
         env:
           GH_TOKEN: ${{ github.token }}
           DATA_SOURCES: ${{ vars.DATA_SOURCES }}
@@ -648,11 +649,11 @@ jobs:
       - name: Check the site size
         run: node scripts/check-site-size.mjs styles
       - name: Verify the selected extract refs stayed fixed through staging
-        if: inputs.extract_generation != ''
+        id: extract_check
+        if: inputs.extract_generation != '' || (github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.drill == '')
         env:
           GH_TOKEN: ${{ github.token }}
           DATA_SOURCES: ${{ vars.DATA_SOURCES }}
-          EXPECTED_EXTRACT_GENERATION: ${{ inputs.extract_generation }}
         run: node scripts/extract-pages-handoff.mjs check
       # Already-compressed tiles: zipping them again only costs time.
       - name: Save reviewable site
@@ -937,9 +938,9 @@ jobs:
         env:
           MAP_BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/check-orm-fixture-browser.mjs
-      - name: Retain verified extract generation ${{ inputs.extract_generation }}
-        if: inputs.extract_generation != ''
-        run: echo 'The requested extract generation passed the deployed Pages checks.'
+      - name: Retain verified extract generation ${{ needs.validate.outputs.extract_generation }}
+        if: needs.validate.outputs.extract_generation != ''
+        run: echo 'The selected extract generation passed the deployed Pages checks.'
       - name: Station deployment receipt ${{ steps.station-readback.outputs.digest }}
         run: test -s "$RUNNER_TEMP/station-receipt/receipt.json"
       - name: Upload verified station deployment receipt
