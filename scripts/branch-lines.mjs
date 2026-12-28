@@ -5,6 +5,7 @@
 // vanished below zoom 7; its z7+ tiles hold main and branch lines, but metro
 // only from z10.
 // Pure functions; scripts/build-branch-lines.mjs does the I/O.
+import {resolveProtectionCodes} from '../styles/map-model.mjs';
 import {ownerColor} from '../styles/owner-color.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
@@ -14,7 +15,7 @@ import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, mig
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 8;
+export const BRANCH_DATA_VERSION = 9;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until
@@ -84,19 +85,23 @@ function protectionDetails(tags) {
     if (!levels.has(system)) levels.set(system, new Set());
     for (const level of parts) levels.get(system).add(level);
   }
-  let explicitlyAbsent = false;
+  const denied = new Set();
+  const negative = value => ['no', 'none', 'no train protection'].includes(value.toLowerCase());
   for (const system of PROTECTION_ORDER) {
     const value = tags[`railway:${system}`];
-    // Absence of one named system says nothing about other systems.
-    if (value === undefined || value === 'no' || value === '') continue;
-    record(system, value);
+    if (value === undefined) continue;
+    const parts = String(value).split(';').map(v => v.trim()).filter(Boolean);
+    // A denial of one system is local to that system. Keep both sides of
+    // mixed tags until the list and the individual tags have been reconciled.
+    if (parts.some(negative)) denied.add(system);
+    if (parts.some(v => !negative(v))) record(system, value);
   }
-  // The proposed list tag is already present in OSM. Only unprefixed codes
-  // known to this importer are folded to provider names: country/vendor
-  // prefixes and unfamiliar values stay distinct and use the unknown colour.
+  // Only known unprefixed codes are folded to provider names. Country and
+  // vendor prefixes remain distinct until an equivalence is established.
   for (const value of String(tags['railway:train_protection'] || '').split(';').map(v => v.trim()).filter(Boolean)) {
     const lower = value.toLowerCase();
-    if (lower === 'no') { explicitlyAbsent = true; continue; }
+    if (negative(value)) { systems.push('none'); continue; }
+    if (lower === 'yes') { systems.push('yes'); continue; }
     if (!PROTECTION_ORDER.includes(lower)) { systems.push(value); continue; }
     const version = tags[`railway:train_protection:${value}`] ?? tags[`railway:train_protection:${lower}`];
     record(lower, version);
@@ -104,14 +109,17 @@ function protectionDetails(tags) {
   // One band per system. Retain multiple declared levels separately when
   // the input doesn't establish a single one, including conflicting tags.
   const extra = {};
-  const codes = systems.map(system => {
+  const evidence = resolveProtectionCodes(systems);
+  const conflicts = new Set([...evidence.conflicts, ...systems.filter(system => denied.has(system))]);
+  if (conflicts.size) extra.train_protection_conflicts = [...conflicts].join(';');
+  const codes = evidence.systems.filter(system => !conflicts.has(system)).map(system => {
     const values = levels.get(system);
     if (!values) return system;
     if (values.size === 1) return system + '_' + [...values][0];
     extra[system + '_levels'] = [...values].join(';');
     return system;
   });
-  return {codes: codes.length ? [...new Set(codes)] : explicitlyAbsent ? ['none'] : [], extra};
+  return {codes, extra};
 }
 export function trainProtections(tags) { return protectionDetails(tags).codes; }
 // Kept for existing callers that need the primary provider-style system.

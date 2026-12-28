@@ -156,3 +156,21 @@ test('track details read full provider lists and fall back to individual slots',
   assert.deepEqual(trackGauges({gauge0:'narrow',gauge1:'1435'}),['narrow','1435']);
   assert.deepEqual(trackGauges({}),[]);
 });
+
+test('a control conflict is inspectable on both tile paths and separates otherwise identical chains',()=>{
+ const disputed = {'railway:pzb':'yes','railway:lzb':'yes; no'};
+ const feature = normalizeMainlineWay(way(1,disputed));
+ const adjacent = normalizeMainlineWay(way(2,{'railway:pzb':'yes'}));
+ assert.equal(mainlineChains([feature,adjacent]).features.length,2);
+ const {features} = mainlineChains([feature]);
+ const {tiles} = mainlineTiles(features,{allowChains:true});
+ const main = new VectorTile(new Pbf(gunzipSync(tiles.get('0/0/0')))).layers[MAINLINE_LAYER].feature(0).properties;
+ const branch = toFeatures({elements:[way(1,{...disputed,usage:'branch'})]});
+ const branchTile = [...buildTiles(branch).values()][0];
+ const mapped = new VectorTile(new Pbf(branchTile)).layers[LAYER].feature(0).properties;
+ for (const p of [main,mapped]) {
+  assert.equal(p.train_protection0,'pzb');
+  assert.equal(p.train_protection1,undefined);
+  assert.equal(p.train_protection_conflicts,'lzb');
+ }
+});
