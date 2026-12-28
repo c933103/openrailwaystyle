@@ -68,6 +68,14 @@ test('catalogue acquisition has explicit time ceilings and fails closed before p
   assert.match(job('publish'),/needs: assemble/);
 });
 
+test('only the catalogue job downloads bounded GTFS Japan terms and stages projected evidence',()=>{
+  const catalogue=job('catalogue');
+  assert.match(catalogue,/if ! curl --fail --max-time 45 --max-filesize 4194304 \\\s+https:\/\/api\.gtfs-data\.jp\/v2\/feeds --output catalogue\/gtfs-jp\.json; then\s+rm -f catalogue\/gtfs-jp\.json/);
+  assert.match(catalogue,/--gtfs-jp-feeds catalogue\/gtfs-jp\.json/);
+  assert.doesNotMatch(catalogue.split('actions/upload-artifact@')[1],/gtfs-jp\.json/);
+  for(const name of ['compile','assemble','publish','validate-pr'])assert.doesNotMatch(job(name),/api\.gtfs-data\.jp/);
+});
+
 test('PR and push frequency validation execute immutable code without retained credentials',()=>{
   const validate=job('validate-pr');
   assert.match(validate,/if: github\.event_name == 'pull_request' \|\| github\.event_name == 'push'/);
