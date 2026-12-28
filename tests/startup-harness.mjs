@@ -75,7 +75,7 @@ const legacyDistributions=await Promise.all(BROWSER_LIBRARIES.map(async library=
   patchedBody:library.sourceSha256?Buffer.from(await controlFunctions.backportMapLibre524(library.body,webcrypto.subtle)):null,
 }))));
 
-async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, stationSearchFetcher, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rollbackEntry=false, noAbortTimeout=false, startupTimers, earlyStyle=false } = {}) {
+async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayContour = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, stationSearchFetcher, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rollbackEntry=false, noAbortTimeout=false, startupTimers, earlyStyle=false } = {}) {
   const entry = rollbackEntry ? rollbackHtml : html;
   const dom = new JSDOM(entry, {url:`https://example.org/openrailwaystyle/${search}`, runScripts:'outside-only'});
   if (cookie) dom.window.document.cookie = `${cookie}; path=/`;
@@ -230,7 +230,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     FetchSource:class { constructor(url){this.url=url;} },
     PMTiles:class { constructor(source){this.source=source;} async getHeader(){} },
   };
-  libraries.mlcontour = {DemSource:class {constructor(options){this.options=options; (maps.dems ||= []).push(options);} setupMaplibre(){} contourProtocolUrl(options){return `${this.options.id}-contour://${options.multiplier ? 'ft' : 'm'}/{z}/{x}/{y}`;} sharedDemProtocolUrl='atlas-shared://{z}/{x}/{y}';}};
+  libraries.mlcontour = {DemSource:class {constructor(options){this.options=options; (maps.dems ||= []).push(options);} setupMaplibre(p){for(const name of ['atlas-shared','atlas-contour'])p.addProtocol(name,async(params,controller)=>({data:new ArrayBuffer(0)}));} contourProtocolUrl(options){return viewportModule.deferredContourURL(options);} sharedDemProtocolUrl='atlas-shared://{z}/{x}/{y}';}};
   // Delayed libraries are provided later by loadLibraries().
   const loadLibraries = () => {
     Object.assign(window, libraries);
@@ -267,7 +267,14 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
         });
       }
     };
-  } else if (!delayLibraries) Object.assign(window, libraries);
+  } else if (!delayLibraries) {
+    Object.assign(window,libraries);
+    if(delayContour) delete window.mlcontour;
+  }
+  const releaseContour=fail=>{
+    const script=[...window.document.head.querySelectorAll('script')].find(s=>s.src.includes('maplibre-contour'));
+    if(fail)script?.onerror?.();else {window.mlcontour=libraries.mlcontour;script?.onload?.();}
+  };
   window.fetch = fetcher || (async input => String(input).includes('/data/traction/power/')?new Response(JSON.stringify({type:'FeatureCollection',features:[]})):({ok:true,json:async()=>structuredClone(style)}));
   if (earlyStyle) {
     window.eval(window.document.getElementById('startup-style').textContent);
@@ -408,7 +415,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
   await app.evaluate();
   if(cacheOnlyLibraries)await Promise.allSettled([app.namespace.__testLibraryLoads,app.namespace.__testLegacyStyle]);
   for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve,0));
-  return {dom,window,maps,errors,loadLibraries,loadLabels,fonts,scriptLoads,revoked};
+  return {dom,window,maps,errors,loadLibraries,loadLabels,fonts,scriptLoads,revoked,releaseContour};
 }
 
 const ALL_PROBES='顿頓嘢冧𨋢俆㜏駅峠畑\uF900\uFA11㐀㙟𠮷';

@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-canvas-frame-style';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-canvas-frame-style';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-terrain-worker-recovery';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-terrain-worker-recovery';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261228-canvas-frame-style';
+import {layerVisibility} from './layer-semantics.mjs?v=20261228-terrain-worker-recovery';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

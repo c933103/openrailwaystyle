@@ -1,4 +1,4 @@
-import {waitForViewport} from './viewport-settle.mjs?v=20261228-canvas-frame-style';
+import {waitForViewport} from './viewport-settle.mjs?v=20261228-terrain-worker-recovery';
 // Colour sea elevations from the existing, repaired terrain cache. ETOPO1
 // bathymetry disappears from the provider's finer tiles, so depth requests
 // stop at zoom 10. Coastlines still use the basemap's detailed water polygons.

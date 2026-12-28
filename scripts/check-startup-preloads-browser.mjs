@@ -20,9 +20,10 @@ const paths = {app:'/app.mjs', style:'/world.style.json', labels:'/vendor/tile-l
 const hintLine = /  <link rel="(?:preload|modulepreload)"[^>]+href="[^"]+">\n/g;
 const rendererHint = /  <script id="startup-renderer-preload">[\s\S]*?<\/script>\n/g;
 const styleHint = /  <script id="startup-style" data-style-url="world\.style\.json\?v=[\w.-]+">[\s\S]*?<\/script>\n/g;
-const control = pageHtml.replace(hintLine,'').replace(rendererHint,'').replace(styleHint,'');
+const terrainHint = /  <script id="startup-terrain-preload" data-href="vendor\/maplibre-contour\.js\?v=[\w.-]+">[\s\S]*?<\/script>\n/g;
+const control = pageHtml.replace(hintLine,'').replace(rendererHint,'').replace(styleHint,'').replace(terrainHint,'');
 assert.equal([...pageHtml.matchAll(styleHint)].length,1,'one early style request');
-assert.equal([...pageHtml.matchAll(hintLine), ...pageHtml.matchAll(styleHint)].length,5,'keep the application and four common inputs discoverable');
+assert.equal([...pageHtml.matchAll(hintLine), ...pageHtml.matchAll(styleHint), ...pageHtml.matchAll(terrainHint)].length,5,'keep the application and four common inputs discoverable');
 assert.equal([...pageHtml.matchAll(rendererHint)].length,1,'keep the conditional renderer hint');
 const canvasEntry=flatEntryFixture(pageHtml).staged;
 const samples = {};
