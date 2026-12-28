@@ -537,6 +537,18 @@ descriptions `narrow` and `broad` cover multiple widths, so the overview
 retains the description for inspection and leaves the width unknown. Each
 gauge of a dual-gauge way is interpreted independently.
 
+The [OSM gauge tag](https://wiki.openstreetmap.org/wiki/Key:gauge)
+uses millimetres without a suffix. The [detailed provider's numeric
+conversion](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/tile_functions.sql#L1-L11)
+only fills the numeric field for whole numbers. Where the text survives,
+Atlas also reads a positive decimal width, an explicit mm suffix or
+`standard`. The text takes precedence over a conflicting derived width.
+Descriptions such as `narrow` and `broad` have no colour for a specific
+width. A label with a known width on one side keeps any description on
+the other, for example `1435 mm / narrow`. Two descriptions alone have
+no numeric label. A tile that only supplies a positive numeric width
+can still show that width in the legend and details.
+
 For a longer list, the map draws the first two entries in source order.
 The track details show every entry supplied by the tile. Atlas keeps the full
 semicolon-separated list in `gauges` so adjacent ways that differ only in

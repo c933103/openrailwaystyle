@@ -1,4 +1,4 @@
-import { MODES, INFRASTRUCTURE, speedPaint as speedColours, speedLabel, electrificationPaint, controlPaint, controlSystemExpression, controlCountExpression, gaugePaint, loadingPaint, ownerPaint, loadingLabel, axlePaint, axleLabel, labelExpression, controlLabelExpression } from '../../../styles/map-model.mjs';
+import { MODES, INFRASTRUCTURE, speedPaint as speedColours, speedLabel, electrificationPaint, controlPaint, controlSystemExpression, controlCountExpression, gaugePaint, gaugeWidthExpression, loadingPaint, ownerPaint, loadingLabel, axlePaint, axleLabel, labelExpression, controlLabelExpression } from '../../../styles/map-model.mjs';
 import {present, notFerry, hasService, byKindZoom, hasRack} from './railway-expressions.mjs';
 import {POWER_METHOD_STROKES} from '../../../styles/power-facilities.mjs';
 import {serviceFrequencyPaint} from '../../../styles/service-frequency.mjs';
@@ -275,8 +275,18 @@ export function createRailwayLayers() {
   valueLabel('electrification-labels', ['>', volts, 0],
     ['case', ['==', hz, 0], ['concat', kv, ' DC'], ['>', hz, 0], ['concat', kv, ' ', ['to-string', ['/', ['round', ['*', hz, 10]], 10]], ' Hz'], kv]);
   valueLabel('control-labels', ['>', controlCountExpression(), 0], controlLabelExpression());
-  valueLabel('gauge-labels', ['>', ['to-number', ['coalesce', ['get', 'gaugeint0'], 0], 0], 0],
-    ['concat', ['get', 'gauge0'], ['case', ['has', 'gauge1'], ['concat', ' / ', ['get', 'gauge1']], ''], ' mm']);
+  // Only measured widths share a unit. A paired description such as
+  // "narrow" is kept on its own side of the slash, without "mm".
+  const first = ['var','firstWidth'], second = ['var','secondWidth'];
+  const known = width => ['>',width,0];
+  const gaugeText = i => ['to-string',['coalesce',['get','gauge'+i],'']];
+  valueLabel('gauge-labels', ['any',known(gaugeWidthExpression(0)),known(gaugeWidthExpression(1))],
+    ['let','firstWidth',gaugeWidthExpression(0),'secondWidth',gaugeWidthExpression(1),
+      ['case',
+        ['all',known(first),known(second)], ['concat',first,' / ',second,' mm'],
+        known(first), ['concat',first,' mm',['case',['!=',gaugeText(1),''],['concat',' / ',gaugeText(1)],'']],
+        known(second), ['concat',['case',['!=',gaugeText(0),''],['concat',gaugeText(0),' / '],''],second,' mm'],
+        '']]);
   valueLabel('loading-labels', ['has', 'loading_gauge'], loadingLabel());
   valueLabel('axle-labels',['>', ['to-number',['get','axle_tonnes'],0],0],axleLabel(), 'axleRail');
   valueLabel('owner-labels', ['has', 'owner'], ['get', 'owner']);
