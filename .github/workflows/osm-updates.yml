@@ -44,6 +44,7 @@ on:
       - scripts/crossing-rows.mjs
       - scripts/download-stages.mjs
       - scripts/electricity-signal-data.mjs
+      - scripts/frequency_catalogue.py
       - scripts/gap-tiles.mjs
       - scripts/heritage-data.mjs
       - scripts/heritage-files.mjs
