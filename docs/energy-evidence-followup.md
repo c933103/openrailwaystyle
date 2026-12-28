@@ -1,12 +1,27 @@
 # Energy relationship evidence follow-up
 
 This builder refinement uses the existing energy extract filter unchanged.
-A present railway loading rack intersecting a mapped site's actual polygon establishes
-recorded servicing evidence; a rack merely nearby, or inside a polygon hole,
-does not. Existing 35 m track adjacency remains separately labelled with its
-connection unverified. Civil plants default to zoom 9; rail-served plants appear
-at zoom 6. A major-plant capacity threshold remains unspecified, so capacity
-alone currently does not promote a civil plant.
+For an energy site to receive a rail-related outline, a mapped, present
+railway siding or spur must extend into its interior. A crossing between
+vertices counts. A single touch, a run along a boundary, a track entirely
+inside a hole or a zero-length segment does not. The check excludes mapped
+bridges, tunnels, nonzero layers, non-surface locations and ambiguous service
+or railway values. A missing grade tag leaves grade separation unknown.
+Trackside servicing features retain their explicit railway evidence.
+
+The builder records geometric contact with other tracks and the existing
+35 m adjacency test separately. It also records a present railway loading
+rack intersecting the site. Neither a rack nor proximity establishes a
+siding. These sites keep civil styling unless a qualifying siding or spur
+also enters. Plants with such a track appear from zoom 6. Other plants
+remain at zoom 9. A major-plant capacity threshold remains unspecified.
+
+The derived `rail_sidings` value identifies one supporting way. The
+`rail_served` flag on a site means mapped siding evidence only. It cannot
+establish a continuous path to the wider railway, compatible rolling stock,
+permission to enter, loading access, commodities carried or current service.
+The inspector retains the qualifier. An absent flag or missing geometry
+cannot establish that a site has no rail access.
 
 Circuit evidence requires a shared OSM node with an explicitly traction-tagged
 facility and matching voltage/frequency pairs, or an explicitly traction-tagged

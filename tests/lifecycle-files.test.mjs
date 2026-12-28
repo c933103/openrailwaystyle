@@ -85,10 +85,10 @@ test('site overview writes MVT v2 from real z5 snapshot tiles and keeps regional
 });
 
 const strictMvt = fileURLToPath(new URL('../scripts',import.meta.url));
-function strictV2(bytes){
+function strictV2(bytes,zoom=5){
   execFileSync('python',['-c',
-    'import sys; sys.path.insert(0, sys.argv[1]); from lifecycle_mvt import normalize; raw=sys.stdin.buffer.read(); assert normalize(raw)==(raw,(0,0,0,0,0))',
-    strictMvt],{input:bytes,stdio:['pipe','pipe','pipe']});
+    'import sys; sys.path.insert(0, sys.argv[1]); from lifecycle_mvt import normalize; raw=sys.stdin.buffer.read(); assert normalize(raw,zoom=int(sys.argv[2]))==(raw,(0,0,0,0,0))',
+    strictMvt,String(zoom)],{input:bytes,stdio:['pipe','pipe','pipe']});
 }
 const namedConstruction = (name, geometry) => ({type:'Feature', id:123,
   properties:{name,state:'construction', osm_id:123},geometry});
@@ -166,4 +166,65 @@ test('overview writer removes new collapses when valid z5 paths are requantized'
   assert.deepEqual(feature.loadGeometry().map(path=>path.map(({x,y})=>[x,y])),[[[17,3548],[22,3548]]]);
   assert.deepEqual(await readFile(target),bytes);
   assert.equal(JSON.parse(await readFile(join(dir,'index.json'),'utf8')).fixture,'keep');
+});
+
+test('detail restores short paths without requantizing existing ones or inventing length', async t=>{
+  const {localizeTile}=await import('../styles/tile-labels.mjs');
+  const {flatVectorTile}=await import('../styles/flat-vector.mjs');
+  const dir=await mkdtemp(join(tmpdir(),'atlas-lifecycle-precision-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  // Coordinates in units of the conventional z10 grid in tile 512/512.
+  const line = (a,b) => [a,b].map(x=>[x*360/(4096*1024),-.01]);
+  const short=line(100.1,100.4), existing=line(101.4,101.6), subgrid=line(200.01,200.02);
+  const feature=(id,coordinates)=>({type:'Feature',id,properties:{name:'Short '+id,osm_id:id,state:'disused'},geometry:{type:'LineString',coordinates}});
+  const mixed={...feature(4,[]),geometry:{type:'MultiLineString',coordinates:[line(300,310),line(400.1,400.4)]}};
+  const data={type:'FeatureCollection',features:[feature(1,short),feature(2,existing),feature(3,subgrid),mixed]};
+  const original=structuredClone(data);
+  await writeLifecycleSnapshot(dir,data,{source:'fixture'});
+  assert.deepEqual(data,original);
+  assert.deepEqual(JSON.parse(gunzipSync(await readFile(join(dir,'lifecycle.geojson.gz')))),original);
+  const manifest=JSON.parse(await readFile(join(dir,'manifest.json')));
+  assert.deepEqual(manifest.regionalPrecision,{zoom:10,finePaths:2,collapsedPaths:1});
+  const rows=(await readFile(join(dir,'tiles.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
+  const bytes=Buffer.from(rows.find(([z,x,y])=>z===10 && x===512 && y===512)[3],'base64');
+  strictV2(bytes,10);
+  const raw=gunzipSync(bytes);
+  const localized=localizeTile(raw,'en',{z:10,x:512,y:512},new Set());
+  for (const source of [raw,localized]) {
+    const layer=new VectorTile(new Pbf(new Uint8Array(source))).layers.lifecycle;
+    assert.equal(layer.extent,8192);
+    assert.equal(layer.version,2);
+    const features=flatVectorTile(source).layer('lifecycle');
+    assert.deepEqual(features.map(f=>f.id).sort(),[1,2,4]);
+    const positions=id=>features.find(f=>f.id===id).paths.map(path=>path.map(p=>p.x));
+    assert.deepEqual(positions(1),[[200,201]],'newly distinct at fine precision');
+    assert.deepEqual(positions(2),[[202,204]],'both vertices would snap to 203 after wholesale requantization');
+    assert.deepEqual(positions(4),[[600,620],[800,801]],'parts are distinct and share one ID');
+    for (const feature of features) {
+      assert.equal(feature.extent,8192);
+      assert.equal(feature.properties.state,'disused');
+      assert.equal(feature.properties.osm_id,feature.id);
+      if(source===localized)assert.equal(feature.properties.atlas_name,'Short '+feature.id);
+    }
+  }
+  for(const [z,,,encoded] of rows)if(z<10) {
+    const layer=new VectorTile(new Pbf(gunzipSync(Buffer.from(encoded,'base64')))).layers.lifecycle;
+    assert.equal(layer.extent,4096);
+  }
+});
+
+test('a recovered way can be alone in its tile and buffered across the antimeridian',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'atlas-lifecycle-fine-only-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const coordinates=[.1,.4].map(x=>[-180+x*360/(4096*1024),25]);
+  await writeLifecycleSnapshot(dir,{type:'FeatureCollection',features:[namedConstruction('seam',{type:'LineString',coordinates})]},{});
+  const rows=(await readFile(join(dir,'tiles.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
+  assert.deepEqual(rows.map(([z,x])=>[z,x]).sort((a,b)=>a[1]-b[1]),[[10,0],[10,1023]]);
+  for(const [,,,encoded] of rows){
+    const [feature]=tileFeatures(Buffer.from(encoded,'base64'));
+    assert.equal(feature.id,123);
+    assert.equal(feature.extent,8192);
+    const [a,b]=feature.loadGeometry()[0];
+    assert.equal(b.x-a.x,1);
+  }
 });

@@ -53,6 +53,18 @@ class LifecycleMvtTest(unittest.TestCase):
         packed = gzip.compress(tile(version=2), compresslevel=3, mtime=123)
         self.assertEqual(normalize(packed), (packed, (0, 0, 0, 0, 0)))
 
+    def test_only_detail_v2_can_use_fine_coordinates(self):
+        packed = gzip.compress(tile(version=2, extent=8192), mtime=123)
+        self.assertEqual(normalize(packed, zoom=10), (packed, (0, 0, 0, 0, 0)))
+        for zoom in (None, 0, 5, 9, 11, 12):
+            with self.subTest(zoom=zoom), self.assertRaises(ValueError):
+                normalize(packed, zoom=zoom)
+        for raw in (tile(extent=8192), tile(version=2, extent=16384),
+                    tile(version=2, extent=8192, name=b'other'),
+                    tile(version=2, extent=8192, geom=b'\x09\x02\x01\x0a\x00\x00')):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                normalize(raw, zoom=10)
+
     def test_unexpected_or_malformed_tiles(self):
         for raw in (b'', tile()[:-1], tile() * 2, tile(version=3), tile(extent=2048),
                     tile(name=b'rail'), tile(kind=3), tile(kind=1), tile(geom=b''),
@@ -98,12 +110,14 @@ class LifecycleMvtTest(unittest.TestCase):
             content = b'{"built":"2026-11-10T13:21:11.250Z","parts":[{"timestamp":"2026-09-22T08:45:51Z"}]}'
             manifest.write_bytes(content)
             current = gzip.compress(tile(version=2), mtime=123)
-            rows = [((5, 13, 6), tile()), ((7, 109, 50), current)]
+            fine = gzip.compress(tile(version=2, extent=8192), mtime=123)
+            rows = [((5, 13, 6), tile()), ((7, 109, 50), current), ((10, 833, 384), fine)]
             unpack_snapshot.unpack_tiles(rows, target)
-            self.assertEqual(json.loads((target / 'index.json').read_bytes()), {'tiles': ['5/13/6', '7/109/50']})
+            self.assertEqual(json.loads((target / 'index.json').read_bytes()), {'tiles': ['5/13/6', '7/109/50', '10/833/384']})
             self.assertEqual(manifest.read_bytes(), content)
             self.assertEqual(gzip.decompress((target / '5/13/6.pbf.gz').read_bytes()), tile(version=2))
             self.assertEqual((target / '7/109/50.pbf.gz').read_bytes(), current)
+            self.assertEqual((target / '10/833/384.pbf.gz').read_bytes(), fine)
 
 
 if __name__ == '__main__':
