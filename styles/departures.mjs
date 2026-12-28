@@ -5,7 +5,7 @@
 // sources and stay light on its resources: one stop search and at most two
 // departure boards per station opened, and one trip request when a train is
 // expanded; nothing while panning.
-import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261228-speed-conditions';
+import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261228-boarding-location';
 export const TRANSITOUS_API = 'https://api.transitous.org/api/v1';
 export const TRANSITOUS_PLANNER = 'https://api.transitous.org/';
 export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';
@@ -93,10 +93,9 @@ function hasStopName(candidate, names, suppliedAliases) {
     (own.aliases.length > 1 && own.aliases.every(alias => suppliedAliases.has(alias)));
 }
 
-// The timetable stops that are this station: rail stops within 400 m, those
-// named like the station first, then the nearest. Several timetables can
-// cover one station (two operators), so up to two are kept.
-export function pickStops(candidates, station, limit = 2) {
+// Separate evidence of a name match from a proximity search. Preserve
+// the reason and the number of distinct eligible stops before the cap.
+function selectStops(candidates, station, limit = 2) {
   const names = (station.names || []).map(stopName);
   // Same-script slash/parenthesized aliases need independent map evidence for
   // every component; otherwise Central (North) could become Central again.
@@ -108,8 +107,22 @@ export function pickStops(candidates, station, limit = 2) {
     })
     .filter(c => withinRadius(c.distance,RADIUS_M))
     .sort((a, b) => (b.named - a.named) || a.distance - b.distance);
-  const picked = scored.some(c => c.named) ? scored.filter(c => c.named) : scored;
-  return picked.slice(0, limit).map(c => c.stop);
+  const named = scored.some(c => c.named);
+  const seen = new Set();
+  const eligible = scored.filter(({stop, named: match}) => {
+    if ((named && !match) || seen.has(stop.id)) return false;
+    seen.add(stop.id);
+    return true;
+  });
+  const picked = eligible.slice(0, limit);
+  const selection = picked.length && (!named || eligible.length > picked.length)
+    ? {nearby: !named, eligible: eligible.length, distances: picked.map(c => Math.round(c.distance))}
+    : undefined;
+  return {stops: picked.map(c => c.stop), selection};
+}
+
+export function pickStops(candidates, station, limit = 2) {
+  return selectStops(candidates, station, limit).stops;
 }
 
 // A route "name" that only repeats the numeric end of its route ID (some
@@ -463,26 +476,23 @@ export function plannerLink(direction, place, name) {
 // Fetch the selected stop boards for a station. Keep only safe per-stop
 // outcomes: fulfilled means that request loaded, not complete area coverage.
 // Empty rows alone do not establish that all selected boards loaded.
-export async function stationDepartures(station, {signal, fetch: get = fetch, onProgress, identifiedStops, onNamedStops} = {}) {
+export async function stationDepartures(station, {signal, fetch: get = fetch, onProgress, identifiedStops, identifiedSelection, onNamedStops} = {}) {
   const json = async url => { const r = await get(url, {signal}); if (!r.ok) throw new Error(`Transitous returned ${r.status}`); return r.json(); };
-  let stops = identifiedStops;
+  let stops = identifiedStops, selection = identifiedSelection;
   if (!stops) {
     const lookup = stopLookup(station);
-    stops = pickStops(stopCandidates(await json(lookup.url), lookup.regional), station);
-    if (stops.length && onNamedStops) {
-      const names = (station.names || []).map(stopName);
-      const suppliedAliases = new Set(names.map(name => name.names[0]).filter(Boolean));
-      if (stops.every(stop=>hasStopName(stop,names,suppliedAliases)))onNamedStops(stops);
-    }
+    ({stops, selection} = selectStops(stopCandidates(await json(lookup.url), lookup.regional), station));
+    if (stops.length && !selection?.nearby) onNamedStops?.(stops, selection);
   }
   if (!stops.length) return {stops, rows: [], stopResults: []};
+  const source = selection ? {stops, selection} : {stops};
   // Publish safe, provisional states without changing final reconciliation.
   // A successful but empty first board is not a quiet combined timetable.
   const settled = new Array(stops.length).fill(null);
   const progress = () => {
     if (!onProgress || settled.every(Boolean)) return;
     const lists = settled.filter(result => result?.status === 'fulfilled').map(result => result.value);
-    onProgress({stops, rows: mergeDepartureRows(lists.flat()), stopResults: stops.map(({id}, i) =>
+    onProgress({...source, rows: mergeDepartureRows(lists.flat()), stopResults: stops.map(({id}, i) =>
       ({stopId: id, status: settled[i]?.status ?? 'pending'}))});
   };
   const record = (index, status, value) => {
@@ -506,5 +516,5 @@ export async function stationDepartures(station, {signal, fetch: get = fetch, on
   const lists = results.filter(r => r.status === 'fulfilled').map(r => r.value);
   if (!lists.length) throw results[0].reason;
   const stopResults = results.map((result, i) => ({stopId: stops[i].id, status: result.status}));
-  return {stops, rows: mergeDepartureRows(lists.flat()), stopResults};
+  return {...source, rows: mergeDepartureRows(lists.flat()), stopResults};
 }
