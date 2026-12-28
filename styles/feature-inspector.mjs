@@ -1,9 +1,9 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-gauge-entries';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-gauge-entries';
-import {contextDescription} from './context.mjs?v=20261228-gauge-entries';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-gauge-entries';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-gauge-entries';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-gauge-entries';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-recorded-gauge';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-recorded-gauge';
+import {contextDescription} from './context.mjs?v=20261228-recorded-gauge';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-recorded-gauge';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-recorded-gauge';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-recorded-gauge';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
