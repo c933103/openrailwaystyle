@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-shared-railway-state';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-shared-railway-state';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-shared-railway-state';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-shared-railway-state';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-shared-railway-state';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-shared-railway-state';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-shared-railway-state';
-import {renderLegendUI} from './legend-ui.mjs?v=20261228-shared-railway-state';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-shared-railway-state';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-parallel-track-selection';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-parallel-track-selection';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-parallel-track-selection';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-parallel-track-selection';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-parallel-track-selection';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-parallel-track-selection';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-parallel-track-selection';
+import {renderLegendUI} from './legend-ui.mjs?v=20261228-parallel-track-selection';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-parallel-track-selection';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-shared-railway-state';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-shared-railway-state';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-shared-railway-state';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-shared-railway-state';
-import {createWorldFonts} from './world-font.mjs?v=20261228-shared-railway-state';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-shared-railway-state';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-parallel-track-selection';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-parallel-track-selection';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-parallel-track-selection';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-parallel-track-selection';
+import {createWorldFonts} from './world-font.mjs?v=20261228-parallel-track-selection';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-parallel-track-selection';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-shared-railway-state';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-shared-railway-state';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-parallel-track-selection';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-parallel-track-selection';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-shared-railway-state';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-shared-railway-state';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-shared-railway-state';
-import {departureItem} from './departures-ui.mjs?v=20261228-shared-railway-state';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-shared-railway-state';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-shared-railway-state';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-shared-railway-state';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-shared-railway-state';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-shared-railway-state';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-shared-railway-state';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-shared-railway-state';
-import {installWatchGesture} from './watch-map.mjs?v=20261228-shared-railway-state';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-shared-railway-state';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-shared-railway-state';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-shared-railway-state';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-shared-railway-state';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-shared-railway-state';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261228-shared-railway-state';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-shared-railway-state';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-shared-railway-state';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-shared-railway-state';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-shared-railway-state';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-shared-railway-state';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-parallel-track-selection';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-parallel-track-selection';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-parallel-track-selection';
+import {departureItem} from './departures-ui.mjs?v=20261228-parallel-track-selection';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-parallel-track-selection';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-parallel-track-selection';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-parallel-track-selection';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-parallel-track-selection';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-parallel-track-selection';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-parallel-track-selection';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-parallel-track-selection';
+import {installWatchGesture} from './watch-map.mjs?v=20261228-parallel-track-selection';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-parallel-track-selection';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-parallel-track-selection';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-parallel-track-selection';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-parallel-track-selection';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-parallel-track-selection';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261228-parallel-track-selection';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-parallel-track-selection';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-parallel-track-selection';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-parallel-track-selection';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-parallel-track-selection';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-parallel-track-selection';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-shared-railway-state';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-parallel-track-selection';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -3065,11 +3065,13 @@ async function initialize() {
     const features = map.queryRenderedFeatures([[p.x - 7, p.y - 7], [p.x + 7, p.y + 7]], {layers: clickable})
       .sort(priority);
     if (!features[0]) return;
-    const distance=f=>{
-      const [lng,lat]=f.geometry.coordinates??[];
-      if(!Number.isFinite(lng)||!Number.isFinite(lat)||Math.abs(lat)>90)return Infinity;
+    const projectNear=([lng,lat])=>{
+      if(!Number.isFinite(lng)||!Number.isFinite(lat)||Math.abs(lat)>90)return {x:Infinity,y:Infinity};
       const near=lng+360*Math.round((event.lngLat.lng-lng)/360);
-      const point=map.project([near,lat]);
+      return map.project([near,lat]);
+    };
+    const distance=f=>{
+      const point=projectNear(f.geometry.coordinates??[]);
       return (p.x-point.x)**2+(p.y-point.y)**2;
     };
     // A station's label can extend across a neighboring station's marker.
@@ -3091,6 +3093,18 @@ async function initialize() {
         const layers=[...new Set(points.map(f=>f.layer.id))];
         const exact=map.queryRenderedFeatures([p.x,p.y],{layers}).filter(peer);
         const [nearest]=(exact.length?exact:points).sort((a,b)=>distance(a)-distance(b));
+        if(nearest!==features[0])features.unshift(nearest);
+      }
+    } else if(features[0].layer.id!=='service-routes'&&map.getLayer(features[0].layer.id)?.type==='line'){
+      // Compare tracks within the winning layer. Its casing may overlap a
+      // nearby track. Offset strokes do not follow their source centreline.
+      const id=features[0].layer.id;
+      const peer=f=>f.layer.id===id&&priority(f,features[0])===0&&
+        (f.geometry?.type==='LineString'||f.geometry?.type==='MultiLineString');
+      const lines=features.filter(peer);
+      if(lines.length>1&&!map.getPaintProperty?.(id,'line-offset')&&!map.getPaintProperty?.(id,'line-translate')){
+        const exact=map.queryRenderedFeatures([p.x,p.y],{layers:[id]}).filter(peer);
+        const nearest=nearestLineFeature(exact.length?exact:lines,p,projectNear);
         if(nearest!==features[0])features.unshift(nearest);
       }
     }

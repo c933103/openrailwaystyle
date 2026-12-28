@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261228-shared-railway-state';
+import {SEARCH_API} from './map-model.mjs?v=20261228-parallel-track-selection';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
