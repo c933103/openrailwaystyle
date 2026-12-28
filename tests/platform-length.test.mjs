@@ -30,6 +30,56 @@ test('platform areas and lines are measured from provider tiles across tile edge
  assert.equal(new Set(requests).size,2,'tiles are cached');
  const text=createExpression(platformLengthLabel()).value.evaluate({zoom:19},{type:1,properties:{ref:'1 / 2',platform_length:444.78,length_estimated:true}});assert.equal(text,'1 / 2 · ≈445 m');
 });
+test('a missing or unrelated continuation cannot supply a short platform length',async()=>{
+ const extent=4096,seeds=[[102,203]];
+ for (const type of [2,3]) for (const axis of [0,1]) for(const direction of [-1,1]) {
+  const ring=(start,end,y)=>{
+   const points=type===2?[[start,y],[end,y]]:[[start,y],[end,y],[end,y+30],[start,y+30],[start,y]];
+   return points.map(([x,y])=>[direction===1?x:extent-x,y]).map(p=>axis?p.reverse():p);
+  };
+  const first={id:'way-8',type,extent,geometry:[ring(3000,4160,2000)]};
+  const other={...first,geometry:[ring(-64,2000,2000)]};
+  const run=async status=>{
+   const calls=[];
+   const reader=createPlatformTileGeometry({tileURL:()=>'{x}/{y}',fetcher:async url=>{
+    calls.push(url);
+    if(calls.length===1)return {ok:true,arrayBuffer:async()=>[first]};
+    return typeof status==='number'?{status}:{ok:true,arrayBuffer:async()=>status};
+   },decode:data=>data});
+   const measured=await reader.measure('way-8',seeds);
+   assert.deepEqual(calls,['102/203',axis?'102/'+(203+direction):(102+direction)+'/203']);
+   return measured;
+  };
+  assert.ok((await run([other])).length>0);
+  assert.ok((await run([{...other,geometry:[ring(-64,2000,2001).reverse()]}])).length>0);
+  for(const missing of [204,404,[],[{...other,id:'relation-8'}],[{...other,geometry:[]}],
+    [{...other,geometry:[ring(-64,0,2000)]}],
+    [{...other,extent:2048}],[{...other,geometry:[ring(-64,2000,2200)]}]])
+   assert.equal(await run(missing),null);
+ }
+});
+test('a platform missing its continuation keeps the reference without a truncated number or inspection length',async()=>{
+ const piece=area('way-83',.0095,.0135);
+ const map={getZoom:()=>19,getLayer:()=>({}),queryRenderedFeatures:({layers})=>layers.includes('platform-areas')?[piece]:[],
+  getSource:id=>id==='platformNumbers'?{setData:value=>{labels=value;}}:null};
+ let labels,finished;
+ const measured=new Promise(resolve=>{finished=resolve;});
+ const geometry=createPlatformTileGeometry({
+  tileURL:()=>'{x}/{y}',fetcher:async key=>key===platformTilesFor([[.0095,.002]])[0].join('/')?
+   {ok:true,arrayBuffer:async()=>null}:{status:204},
+  decode:()=>[{id:'way-83',type:3,extent:4096,geometry:[[[3600,3200],[4160,3200],[4160,3300],[3600,3300],[3600,3200]]]}]
+ });
+ piece.properties.ref='A';
+ const controller=createPlatformLengths(map,{delay:0,geometry,onPlatform:(id,p)=>{if(p.measured)finished();},
+  fetcher:async()=>({ok:true,json:async()=>({properties:{ref:'A'}})})});
+ try{
+  controller.update();
+  await measured;
+  assert.equal(labels.features[0].properties.ref,'A');
+  assert.equal(labels.features[0].properties.platform_length,undefined);
+  assert.equal(controller.enrich(piece).properties.platform_length,undefined);
+ }finally{controller.destroy();}
+});
 test('boarding-edge estimation requires both matching pieces at a tile seam',async()=>{
  const line=(id,west,east)=>({type:'Feature',properties:{id},geometry:{type:'LineString',coordinates:[[west,.002],[east,.002]]}});
  const {geometry,requests}=providerTiles([line(301,.003,.005),line(302,.0095,.0135),line(303,.010984,.010986)]);
