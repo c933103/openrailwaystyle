@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-shared-speeds';
-import {supplyList} from './supply-list.mjs?v=20261228-shared-speeds';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-shared-speeds';
-import {contextDescription} from './context.mjs?v=20261228-shared-speeds';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-shared-speeds';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-shared-speeds';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-shared-speeds';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-power-evidence';
+import {supplyList} from './supply-list.mjs?v=20261228-power-evidence';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261228-power-evidence';
+import {contextDescription} from './context.mjs?v=20261228-power-evidence';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-power-evidence';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-power-evidence';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-power-evidence';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
@@ -186,7 +186,8 @@ function showRailwayPointDetails(feature) {
 }
 function showPowerFacilityDetails(feature) {
   const p=feature.properties, panel=$('detail-content'), label=feature.source?.startsWith('energyNetwork')?String(p.energy_kind||'Energy supply').replaceAll('_',' '):feature.source==='electricSubstations'?'Traction substation':feature.source==='electricCatenary'?(p.feature==='portal'?'Catenary portal':'Catenary mast'):powerFacilityName(p);
-  panel.replaceChildren(textNode('div','RAILWAY ENERGY SUPPLY','eyebrow'),textNode('h2',displayName(p,settings.language)||p.ref||label));
+  const heading=powerFacilityHint(p)?'ELECTRICITY FACILITY':'RAILWAY ENERGY SUPPLY';
+  panel.replaceChildren(textNode('div',heading,'eyebrow'),textNode('h2',displayName(p,settings.language)||p.ref||label));
   const dl=document.createElement('dl');
   row(dl,'Type',label); row(dl,'Status',p.power_state||(feature.source==='electricSubstations'?'Not recorded':'present')); row(dl,'Reference',p.ref);
   row(dl,'Operator',p.operator); row(dl,'Owner',p.owner); row(dl,'Voltage',p.voltage); row(dl,'Frequency',p.frequency!==undefined&&p.frequency!==null&&p.frequency!=='' ? `${p.frequency} Hz` : undefined);
