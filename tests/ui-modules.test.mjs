@@ -81,6 +81,62 @@ test('legend redraw preserves displayed disclosures before queued toggle events'
   } finally { f.dom.window.close(); }
 });
 
+test('crossing associations are independent of display zoom, equipment and provider symbols', async () => {
+  const f=ui();
+  try {
+    const inspector=createFeatureInspector({...f,settings:{language:'en'},osmLink:()=>{},
+      signalSources:()=>[],getCurrentFeature:()=>null,crossingDataHasTags:async()=>true});
+    const panel=f.$('detail-content');
+    for(const [track_link,expected] of [
+      ['track','Shares a node with mapped track'],
+      ['mixed','Shares a node with mapped track and other railway features'],
+      ['other','Only other railway features share this node'],
+      ['unlinked','No railway way shares this node in the snapshot'],
+      [undefined,'Unavailable in this snapshot'],['future','Unavailable in this snapshot'],
+      ['constructor','Unavailable in this snapshot']]){
+      for(const minor of [false,true]){
+        inspector.showInfrastructureContext({id:42,sourceLayer:'level_crossings',
+          properties:{kind:minor?'foot':'road',minor,track_link,'crossing:barrier':'half'}});
+        assert.equal(panel.querySelector('dd').textContent,expected);
+        assert.equal(panel.querySelector('h2').textContent,minor?'Pedestrian level crossing':'Road level crossing');
+        assert.match(panel.textContent,/Barriershalf/);
+        assert.equal(panel.textContent.includes('safe passage'),!expected.includes('Unavailable'));
+      }
+    }
+    inspector.showInfrastructureContext({id:42,sourceLayer:'level_crossings',
+      properties:{kind:'foot',track_link:'mixed',tags_unreadable:true}});
+    assert.match(panel.textContent,/track and other railway features/);
+    assert.match(panel.textContent,/tags could not be read/);
+    inspector.showInfrastructureContext({id:42,sourceLayer:'level_crossings',
+      properties:{kind:'road',track_link:'unlinked'}});
+    await Promise.resolve();
+    assert.match(panel.textContent,/No railway way shares/);
+    assert.match(panel.textContent,/No equipment is tagged/);
+    inspector.showInfrastructureContext({id:42,sourceLayer:'points_of_interest',
+      properties:{feature:'general/light-barrier',track_link:'track'}});
+    assert.match(panel.textContent,/Unavailable in this provider tile/);
+    assert.match(panel.textContent,/Lights and barriers/);
+    assert.doesNotMatch(panel.textContent,/Shares a node/);
+    inspector.showInfrastructureContext({sourceLayer:'level_crossings',properties:{kind:'foot',minor:false}});
+    assert.doesNotMatch(panel.textContent,/Railway link/);
+  } finally { f.dom.window.close(); }
+});
+
+test('an overview dot uses the resolved node for the railway link', async () => {
+  const f=ui();
+  try {
+    const selected={sourceLayer:'level_crossings',properties:{kind:'road'},clickLngLat:{lng:0,lat:0}};
+    const inspector=createFeatureInspector({...f,settings:{language:'en'},osmLink:()=>{},
+      signalSources:()=>[],getCurrentFeature:()=>selected,crossingDataHasTags:async()=>true,
+      nearestCrossing:async()=>({id:12,properties:{kind:'foot',track_link:'other'}})});
+    inspector.showInfrastructureContext(selected);
+    await Promise.resolve();
+    const panel=f.$('detail-content');
+    assert.equal(panel.querySelector('h2').textContent,'Pedestrian level crossing');
+    assert.equal(panel.querySelector('dd').textContent,'Only other railway features share this node');
+  } finally { f.dom.window.close(); }
+});
+
 test('late crossing lookup cannot replace a different selected feature', async () => {
   const f = ui(); let resolve, selected;
   try {
