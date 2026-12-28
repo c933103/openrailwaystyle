@@ -688,8 +688,23 @@ coverage limits.
   a loop with ambiguous calls or a purely numeric reference cannot
   establish a line this way. This will miss some genuine lines with
   platform-specific calls, name variations or sparse tagging.
-- Reject freight and explicit non-passenger evidence. Hold trip identifiers,
-  possible train numbers and contradictory decisions out of the display.
+- A [GTFS trip ID](https://wiki.openstreetmap.org/wiki/Key:gtfs:trip_id)
+  identifies a trip. For subway, tram, light rail and monorail, two different
+  trips may identify a shared route even on separate tracks. Require distinct,
+  accepted public transport version 2 relations. Each needs a track and at
+  least two distinct stop or platform members. Require reversed endpoints
+  and matching mode, reference, colour, operator and network names and IDs,
+  feed and GTFS route ID. Where given, line IDs must also match. No GTFS
+  schedule or shape enters this check. The original trip decisions stay
+  inactive until the pair is verified. Each accepted revision needs a
+  single consistent supplemental observation. An earlier conflict stays
+  in the evidence history and cannot veto a verified newer revision.
+  The derived selection records the
+  peer revision as `reciprocal_urban_route`. Recompute it when reading or
+  changing the table. Older version 2 reciprocal train evidence stays usable
+  under its existing criteria. It cannot establish an urban trip pair.
+- Reject freight and explicit non-passenger evidence. Hold uncorroborated trip
+  identifiers, possible train numbers and contradictory decisions out of the display.
   A long numeric reference can be ambiguous even on an urban service.
   A network, GTFS route ID, colour or service name on its own does not
   settle the classification. No GTFS shape supplies missing geometry.
@@ -732,6 +747,15 @@ contributors, ODbL. Tests supply synthetic track geometry. Check the
 and [Jōetsu](https://www.jreast.co.jp/en/multi/routemaps/joetsushinkansen.html)
 lines and [metropolitan routes](https://www.jreast.co.jp/e/routemaps/pdf/map_a4ol.pdf)
 against JR East's published maps.
+
+In Munich the [outbound](https://www.openstreetmap.org/relation/17356167/history/5)
+and [return](https://www.openstreetmap.org/relation/17356169/history/6)
+night tram relations each identify a different trip. They share one feed,
+one route and reversed termini. Their stop and platform IDs are disjoint.
+MVG publishes [outbound](https://www.mvg.de/aushangfahrplan/N17_H_ROM_6.pdf)
+and [return](https://www.mvg.de/aushangfahrplan/N17_R_HER_2.pdf) timetables.
+This supports the line identity. It gives no guarantee that either OSM trip
+ID is present in the current timetable.
 
 For a line code without a direct passenger-line link, compare
 [382440](https://www.openstreetmap.org/relation/382440/history/564)
