@@ -628,6 +628,20 @@ test('concurrent train-control systems use compact names with complete hover and
         summary.click();assert.equal(label.open,false);
       }
     }
+    const inspect = properties => {
+      map.rendered=[{...feature,properties:{name:'Evidence test',state:'present',...properties}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return window.document.getElementById('detail-content');
+    };
+    let detail=inspect({train_protection0:'atc',train_protection1:'atp',train_protection2:'yes',train_protection_conflicts:'lzb'});
+    assert.deepEqual([...detail.querySelectorAll('details.system-label summary')].map(el=>el.textContent),['ATC','ATP']);
+    assert.match(detail.textContent,/Conflicting protection tagsLZB/);
+    detail=inspect({train_protection0:'Yes'});
+    assert.equal(detail.querySelector('details.system-label summary').textContent,'System unspecified');
+    assert.match(detail.textContent,/without naming a system/);
+    detail=inspect({train_protection0:'NO',train_protection1:'pzb'});
+    assert.match(detail.textContent,/Conflicting protection tagsPZB/);
+    assert.equal(detail.querySelectorAll('details.system-label').length,0);
     assert.equal(errors.length,0);
   } finally {dom.window.close();}
 });

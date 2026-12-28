@@ -87,6 +87,7 @@ on:
       - scripts/timetable-operator-bindings.json
       - scripts/timetable-operator-bindings.mjs
       - styles/bathymetry.mjs
+      - styles/control-evidence.mjs
       - styles/conveying.mjs
       - styles/crossing-tags.mjs
       - styles/han-region.mjs
