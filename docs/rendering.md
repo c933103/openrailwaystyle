@@ -520,6 +520,12 @@ Checked against known track counts in Tokyo, Ōmiya, Takasaki, Nagoya, Hong Kong
 
 The upstream railway tiles exclude planned/construction lines at zoom 7 and former infrastructure until still higher zooms. A **published worldwide lifecycle snapshot** fills that gap without sending viewer requests to Overpass. Railways under construction appear at every zoom, proposed railways from zoom 5, and former (disused, abandoned, razed) lines from zoom 7; metro lines in any state from zoom 7, and light rail, monorail, tram and funicular lines from zoom 10, like operating ones (the snapshot holds no miniature railways). The snapshot tiles start at zoom 5; `scripts/build-overview-tiles.mjs` derives zoom 0–4 tiles holding only construction from them during the site build. The snapshot continues unchanged through zoom 11, and the ordinary detail tiles take over at zoom 12. Full way geometries cross viewport and extraction boundaries without clipping gaps.
 
+Very short portions of an inactive railway can be smaller than a pixel.
+At zooms 10 and 11 newer snapshots use [finer coordinates](data-maintenance.md#railway-lifecycle-snapshot)
+for paths that would otherwise round to one point. Some still round to a
+point on both grids. A short dash may also be hard to see. The source
+download retains the mapped line in these cases.
+
 Lifecycle patterns are shared between style and SVG legend: construction uses long blocks; proposed uses spaced round dots; disused uses dash-dot; abandoned / removed uses sparse paired dashes. The same patterns apply to regional and detailed data, including the speed view.
 
 

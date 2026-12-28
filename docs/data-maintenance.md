@@ -252,9 +252,22 @@ provider may use different observations or lifecycle rules.
 
 Both snapshot builders visit finer tiles even if simplification removes
 all lines from a coarser tile. A short section can first appear at a
-higher zoom. Sections whose vertices round to a single point at zoom 10,
-the finest snapshot grid, can still be absent from the map. Check the
-GeoJSON table separately when comparing source and tile coverage.
+higher zoom. At zoom 10 the builders check each path against the usual
+4,096-unit tile grid and the 8,192-unit grid used internally by MapLibre.
+Only paths that collapse to one point on the usual grid and retain distinct
+vertices on the finer one enter a supplemental index. Both indexes have
+the same geographic buffer. A tile with extra paths uses MVT v2 and
+extent 8,192. Doubling its original integer coordinates preserves all
+existing positions, including those that would coincide if rounded again.
+The publication check accepts that extent only at zoom 10.
+
+When any input path collapses on the usual grid, the snapshot manifest
+includes `regionalPrecision`. It counts paths recovered on the fine grid
+(`finePaths`) and paths that collapse on both (`collapsedPaths`). These
+are path counts before clipping, so tile copies do not inflate them. A way
+split around a missing node can contribute several paths. Older manifests
+without this field do not certify full coverage. The GeoJSON source retains
+the original coordinates, including paths too short to draw on either grid.
 
 The maintenance build (`.github/workflows/snapshot.yml`) extracts disjoint world regions sequentially, subdivides dense regions when necessary, deduplicates OSM way IDs, retains name translations, and produces a PMTiles archive plus an ODbL GeoJSON database. It refuses to publish an incomplete extraction and checks the north–south extent of 남부내륙선.
 
