@@ -885,5 +885,13 @@ operating status for those reference features.
 Owner view reads the infrastructure owner recorded on the railway way.
 Branch lines at zooms 4–6 and metro lines at zooms 7–9 use the same
 owner colour as detailed tiles. An operator alone leaves ownership unknown.
+Colours are computed from trimmed, lowercased owner strings. This finite
+palette can repeat. For instance, [CSX Transportation](https://www.openstreetmap.org/way/21739744)
+and [State of South Dakota](https://www.openstreetmap.org/way/172388329)
+both use the same purple. A viewport spanning two different tiles can show
+both names. The legend ranks up to 12 colour groups by rendered feature
+count, shows up to four exact owner values separately per colour and counts
+omitted names. It does not split compound declarations, merge spelling
+variants into one company, or infer title from an operator or proximity.
 Branch schema 4 refreshes the stored regions without discarding existing
 geometry. Older regional tiles can still lack ownership until refreshed.
