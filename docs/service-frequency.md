@@ -521,6 +521,21 @@ relation memberships contributing to the feature's OSM way/segment. Adjacent
 segments with different contributor sets are not joined into one tile feature.
 The canonical relation need not contribute to the segment being inspected.
 
+Several workings can share a service group. Where their local labels differ,
+the tile uses a common reference if every member supplies it, otherwise it
+lists the distinct labels. A translation must agree wherever supplied. For
+different local labels it must also be present on every member. Distinct
+operators, networks and references are listed in relation ID order.
+
+When labels, translations or those fields disagree, the optional MVT string
+`service_member_labels` contains one JSON row per group member,
+`[relation ID, local label, translations, operator, reference, network]`.
+These are processed service labels, which can omit a direction or destination.
+Details show the names on this segment and any other names in the group.
+They retain the local label and the requested translation beside each source.
+An invalid, repeated or missing row disables this breakdown, leaving valid
+source links intact. Matching and group membership use the original records.
+
 Service details link both sets separately and label the display identity.
 Legacy or malformed provenance falls back to the representative link with an
 explicit unknown-constituents explanation. These identities provide provenance,
