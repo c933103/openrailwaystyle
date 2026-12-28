@@ -950,6 +950,34 @@ test('an operator on a selected track is separate from an absent or shared owner
  }finally{dom.window.close();}
 });
 
+test('Power overview clicks retain both supplies, unresolved positions and an independent planned state',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=electrification&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=6;
+  const inspect=fields=>{
+   map.rendered=[{source:'branchLines',sourceLayer:'branch_lines',layer:{id:'electrification-branch-overview'},
+    properties:{state:'present',feature:'rail',electrification_state:'present',...fields},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  const props={supply_voltage:'25000;750',supply_frequency:'50;0'};
+  const present=inspect({...props,voltage:25000,frequency:50});
+  assert.match(present,/First supply25000 V AC 50 HzSecond supply750 V DC/);
+  assert.match(present,/Voltage tag25000;750Frequency tag50;0/);
+  const planned=inspect({...props,electrification_state:'proposed',future_voltage:25000,future_frequency:50});
+  assert.match(planned,/Proposed first supply25000 V AC 50 HzProposed second supply750 V DC/);
+  assert.doesNotMatch(planned,/Current|Planned current|First supply/);
+  const uncertain=inspect({supply_frequency:'25;0'});
+  assert.match(uncertain,/Frequency tag25;0/);
+  assert.doesNotMatch(uncertain,/AC 25 Hz|First supply|Second supply/);
+  const older=inspect({voltage:750,frequency:0});
+  assert.match(older,/Current750 V DC/);
+  assert.doesNotMatch(older,/Frequency tag|Second supply/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('Gauge details distinguish fractional and standard widths from descriptions and ambiguous entries',async()=>{
  const {dom,window,maps,errors}=await start({search:'?mode=gauge&language=en'});
  try{
