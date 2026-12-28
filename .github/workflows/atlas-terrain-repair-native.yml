@@ -1,4 +1,4 @@
-name: Atlas terrain actual manager-workload contrast
+name: Atlas terrain raw response byte and routing contrast
 on:
   push:
     branches: [diagnostic/atlas-588-terrain-repair]
@@ -12,17 +12,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [webkit, chromium, firefox]
-        probe: ['on', 'off']
+        include:
+          - {engine: webkit, routing: all}
+          - {engine: webkit, routing: external-only}
+          - {engine: chromium, routing: external-only}
+          - {engine: firefox, routing: external-only}
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 5
+          fetch-depth: 8
           persist-credentials: false
       - name: Bind exact terrain generation 166 product candidate
         run: |
-          test "$(git rev-parse HEAD^)" = fa97681f993aa97b110ae6d3b889d835b56cdac4
-          test "$(git rev-parse HEAD~~~~)" = 2e56e9d75a7862fd111e724ef5f91e845703a463
+          test "$(git rev-parse HEAD^)" = c5221c0ecaba27b7e18e0a45dc7b9ef43b7761d3
+          test "$(git rev-parse HEAD~~~~~)" = 2e56e9d75a7862fd111e724ef5f91e845703a463
           git diff --exit-code HEAD^ HEAD -- styles tests
       - uses: actions/setup-node@v4
         with:
@@ -33,15 +36,16 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.engine }}
-      - name: Compare actual full-map contour recovery and direct native manager fanout
+      - name: Compare full-map worker Blob, direct response and independent host bytes
         env:
           ENGINE: ${{ matrix.engine }}
-          PROBE: ${{ matrix.probe }}
+          PROBE: 'on'
+          ROUTING: ${{ matrix.routing }}
           CASES: new-canvas-fail,new-canvas-off
-        run: timeout 300s node scripts/check-terrain-manager-workload-native.mjs
+        run: timeout 300s node scripts/check-terrain-manager-wire-native.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: atlas588-manager-${{ matrix.engine }}-probe-${{ matrix.probe }}-${{ github.sha }}
+          name: atlas588-manager-${{ matrix.engine }}-route-${{ matrix.routing }}-${{ github.sha }}
           path: evidence/terrain-manager-workload/
           if-no-files-found: warn
