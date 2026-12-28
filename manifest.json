@@ -1,17 +1,18 @@
 {
-  "generated": "2026-12-27T10:31:01.004Z",
-  "osmBase": "2026-12-27T10:29:06Z",
+  "generated": "2026-12-28T19:49:00.600Z",
+  "osmBase": "2026-12-28T19:47:08Z",
   "update": {
-    "changesSince": "2026-12-20T10:08:26Z",
-    "upserts": 245,
-    "deletes": 1,
+    "changesSince": "2026-12-27T10:29:06Z",
+    "upserts": 24,
+    "deletes": 2,
     "added": 0,
     "dropped": 0
   },
-  "features": 16296,
-  "tiles": 568,
+  "features": 16280,
+  "tiles": 566,
+  "withheldInactive": 18,
   "source": "https://overpass-api.de/api/interpreter",
   "query": "[out:json][timeout:600][maxsize:536870912];(way[embedded=yes];way[embedded_rails];);out tags geom;",
   "license": "ODbL-1.0",
-  "description": "Explicit OSM embedded / embedded_rails tags. Not inferred from tram type or proximity. Missing tags imply unknown coverage."
+  "description": "Explicit shared roadway evidence from OSM embedded or embedded_rails tags. withheldInactive counts otherwise qualifying ways with contradictory railway states. Missing tags imply unknown coverage."
 }
