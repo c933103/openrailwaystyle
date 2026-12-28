@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-station-current-names';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-station-current-names';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-directional-speed-units';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-directional-speed-units';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261228-station-current-names';
+import {layerVisibility} from './layer-semantics.mjs?v=20261228-directional-speed-units';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

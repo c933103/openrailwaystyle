@@ -419,7 +419,19 @@ Colour uses the numeric limit for `railway:preferred_direction` when available, 
 
 In source labels, bare numbers mean km/h and `mph` and `knots` are explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite and `-` indicates no usable numeric label on that side. These are mapped infrastructure limits. Atlas does not evaluate conditional restrictions or infer timetable or train operating speeds. Old static rows that lost a directional tag require a source refresh. A staged rebuild retains the existing rows until their region is available.
 
-The settings switch between metric and imperial units: imperial colours speeds by round mph bands (< 25 … ≥ 185), shows track labels in mph (labels already tagged in mph are kept as tagged, others are converted from the numeric limit), draws contours at foot intervals and switches the scale bar and detail values.
+The settings switch between metric and imperial units: imperial colours speeds by round mph bands (< 25 … ≥ 185), keeps both sides of a directional speed label, draws contours at foot intervals and switches the scale bar and detail values.
+
+For example, the published provider rules applied to [way 3510929 v33](https://www.openstreetmap.org/way/3510929/history/33)
+produce `300 (270)`. In imperial mode the track reads `186 mph (168 mph)`.
+Where a numeric limit exists, convert canonical bare numbers in these pairs
+individually and preserve explicit units, placeholders and unrecognised text.
+A single speed uses the supplied numeric limit. Existing mph labels and
+speed lists retain their source values. In the absence of a numeric limit,
+keep the source label. The inspector distinguishes a bare km/h side from
+an explicit mph side, as in [way 4081249 v28](https://www.openstreetmap.org/way/4081249/history/28).
+For a mixed label without a unit field it only shows an additional conversion
+when the chosen number identifies a single source unit within the precision
+of the stored speed.
 
 ## Station hierarchy
 

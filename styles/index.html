@@ -34,8 +34,8 @@
   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
-  <link rel="modulepreload" href="app.mjs?v=20261228-station-current-names">
-  <script id="startup-style" data-style-url="world.style.json?v=20261228-station-current-names">
+  <link rel="modulepreload" href="app.mjs?v=20261228-directional-speed-units">
+  <script id="startup-style" data-style-url="world.style.json?v=20261228-directional-speed-units">
     // WebKit can fetch a preload again when the entry calls fetch. Give
     // the entry this exact response, including a failure it may need to retry.
     (() => {
@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
-  <script id="startup-terrain-preload" data-href="vendor/maplibre-contour.js?v=20261228-station-current-names">
+  <script id="startup-terrain-preload" data-href="vendor/maplibre-contour.js?v=20261228-directional-speed-units">
     // Preserve the default relief-on critical-path hint, but don't download
     // an optional script merely to open a relief-disabled map. The entry
     // uses the same URL override and remembered boolean via readSettings().
@@ -87,7 +87,7 @@
       }));
     }
   </script>
-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261228-station-current-names">
+  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261228-directional-speed-units">
   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
        TLS/connection setup overlaps the library and style downloads instead
        of starting only when MapLibre first requests TileJSON or glyphs.
@@ -95,9 +95,9 @@
   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
-  <link href="vendor/flat-controls.css?v=20261228-station-current-names" rel="stylesheet">
+  <link href="vendor/flat-controls.css?v=20261228-directional-speed-units" rel="stylesheet">
   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
-  <link href="app.css?v=20261228-station-current-names" rel="stylesheet">
+  <link href="app.css?v=20261228-directional-speed-units" rel="stylesheet">
 </head>
 <body>
   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
@@ -285,7 +285,7 @@
     <h3 id="help-install" tabindex="-1">Install Railway Atlas</h3>
     <p>The <strong>Install</strong> button at the foot of the controls opens installation options. On iPhone or iPad, use Safari’s <strong>Share</strong> menu, then <strong>Add to Home Screen</strong>; enable <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>. If the action is missing, scroll down to <strong>Edit Actions</strong> and add it. The atlas’s <strong>Copy map link</strong> button only copies a link; it does not open Safari’s Share menu. Other browsers may offer <strong>Install app</strong> in their menu. Safari on Mac (macOS 14 or later) offers <strong>File → Add to Dock</strong>.</p>
     <h3 id="help-reading" tabindex="-1">Reading the map</h3><p>At zooms 3–6, station names follow a manually curated shortlist of principal passenger stations, with provider labels filling remaining space from zoom 4. The independent OSM station-point overlay, when a complete worldwide snapshot has been published, draws all recorded locations from zoom 3 even when their names collide or are deferred. While that snapshot is still incomplete, the existing curated/provider dots remain in use. The shortlist is not a complete world ranking; from zoom 7 the provider station layers take over. Curated priority never overrides a station name: the displayed name and its translations come from OpenRailwayMap’s station data for that station, as for every other station label. Low-zoom station names use one colour by default. Settings can restore the earlier importance colouring: dark teal for stations classified as large and blue for the other displayed stations. In the curated list, the large classification corresponds to the stations reviewed for zoom 3; later curated tiers are normal. Provider ranking still reflects mapped route importance rather than passenger volume, and all coverage depends on the underlying OpenStreetMap data.</p>
-    <p>Speed colours use the preferred direction’s numeric limit when available, otherwise the highest available limit. In Atlas overview data, a directional limit replaces the general limit for that direction only. For example, a 70 mph limit with a 50 mph backward limit reads “70 mph / 50 mph”. The directions follow the OSM way. In the source label, “A / B” means forward / backward, “A (B)” means preferred / opposite and a dash means no usable label for that direction. Bare numbers are km/h. Detailed railway tiles use the provider’s values. Atlas does not evaluate conditional restrictions.</p>
+    <p>Speed colours use the preferred direction’s numeric limit when available, otherwise the highest available limit. In Atlas overview data, a directional limit replaces the general limit for that direction only. For example, a 70 mph limit with a 50 mph backward limit reads “70 mph / 50 mph”. The directions follow the OSM way. In the source label, “A / B” means forward / backward, “A (B)” means preferred / opposite and a dash means no usable label for that direction. Bare numbers are km/h. Imperial labels keep both directions and round each converted value separately. The inspector keeps the source values and identifies mixed units. Detailed railway tiles use the provider’s values. Atlas does not evaluate conditional restrictions.</p>
     <p>Grey means no numeric speed is available. Railways under construction are drawn with long dashes, proposed ones with spaced round dots, disused ones with dash-dot lines, and abandoned or removed ones with sparse pairs of short dashes; they are not presented as operating lines. In the speed view they take the colour of their recorded (planned or former) limit where one is mapped. Bridges (dark edges) and tunnels (pale dashed core or faded line) are marked in every view. Recorded infrastructure limits are not train running speeds or a timetable.</p>
     <p id="help-power">Track strokes: overhead contact line is the track colour alone; Trolley-type overhead contact (outer dots); Rigid overhead contact rail (outer solid); Explicit steam propulsion (brown casing); Magnetic levitation (pink casing); Explicit battery propulsion (teal outer dashes); Explicit hydrogen propulsion (blue outer dash-dot); Third rail (dashed, one side); Fourth rail (dashed, both sides); Ground-level supply (dotted centre); Inductive supply (dash-dot, one side); Linear motor (purple centre line); Rack railway (ladder ticks); Cable traction (long dashes, one side). Small amber dots with a dark outline are electrification signals, such as lower pantograph, main switch off and end of catenary, wherever a signal records railway:signal:electricity; they show mapped locations, not live aspects. Railway power and servicing facilities (substations, power stations, converters, refuelling and charging points, coaling stages, water towers, tanks and cranes) are drawn as they are mapped: outlines for areas, small dots for points and strokes for lines. Snapshot facilities use supply colours. Substation footprints from the detailed map provider are grey. Brown covers both refuelling points and fuel tanks. Blue covers steam engine water and water storage. Select a facility to see its type, name and recorded supplies. A tank can hold railway supplies, but storage alone does not establish a train servicing point. Dashed, faint shapes are planned or former facilities when those are enabled. Planned and former points appear as hollow dots. The whole electricity grid and wider fuel supply chain are not yet covered. Missing facilities do not establish an absence of supplies; mapped facilities do not establish current availability.</p>
     <p>From zoom 10, select a split power stroke to see the first two recorded voltages and their current types where known. Zero Hz means DC. Further voltages and unpaired tags are listed separately. Overview tracks may show just the first supply.</p>
@@ -374,6 +374,6 @@
     }
   </script>
   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
-  <script type="module" src="app.mjs?v=20261228-station-current-names"></script>
+  <script type="module" src="app.mjs?v=20261228-directional-speed-units"></script>
 </body>
 </html>
