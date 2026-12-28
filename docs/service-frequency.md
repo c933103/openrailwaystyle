@@ -481,6 +481,23 @@ is needed to reconstruct them from the retained relation/way table.
 The compiled geometry below is kept for matching timetable routes to
 OpenStreetMap routes; it is never drawn as a Service route.
 
+The catalogue job picks one branch/metro graph for the entire scan. It
+uses the Pages source settings in `scripts/data-sources.json`, including
+the repository's `DATA_SOURCES` overrides. Each of the eight shards
+verifies the same compressed SHA-256 before compilation. A missing or
+changed artifact stops the shard. The digest remains in the feed input
+signature and the source's `rail_graph_sha256`.
+
+At assembly the same policy selects the Service table. Each selection
+reads an extract's completion marker and table at a single Git commit.
+An absent or unusable extract selects its Overpass fallback. When the
+baseline itself is absent, the run reports that input as unavailable.
+Without the graph only supplied shapes can match. Without the Service
+table no timetable can attach to a service. A baseline lookup error,
+invalid table or incomplete split table stops processing. Each job
+records its branch, commit and digest. If the map advances between jobs,
+the existing OSM section checks still determine which counts apply.
+
 Supplied GTFS shapes are clipped to served stops and split at station projections
 and source vertices. Collinear vertices within 15 cm are reconciled; differently
 densified express/reverse paths can therefore share atomic intervals. Adjacent
