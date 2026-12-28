@@ -14,7 +14,7 @@ test('service routes: names without their direction', () => {
   assert.equal(routeLabel('輕鐵705綫 Light Rail 705 (天水圍循環綫 Tin Shui Wai Circular)'), '輕鐵705綫 Light Rail 705 (天水圍循環綫 Tin Shui Wai Circular)');
 });
 
-test('service routes: both directions are one route; urban kinds only in the query', () => {
+test('service routes: both directions are one route and the query does not select all long-distance trains', () => {
   const north = routeOf({id: 11, tags: {route: 'subway', ref: 'A', name: 'Line A (Northbound)', colour: 'F00', network: 'Metro'}});
   const south = routeOf({id: 10, tags: {route: 'subway', ref: 'A', name: 'A line (Southbound)', colour: '#ff0000', network: 'Metro'}});
   assert.equal(north.key, south.key);
