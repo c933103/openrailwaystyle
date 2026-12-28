@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-parallel-track-selection';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-parallel-track-selection';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-parallel-track-selection';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-parallel-track-selection';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-parallel-track-selection';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-parallel-track-selection';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-parallel-track-selection';
-import {renderLegendUI} from './legend-ui.mjs?v=20261228-parallel-track-selection';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-parallel-track-selection';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-loading-gauge-evidence';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-loading-gauge-evidence';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-loading-gauge-evidence';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-loading-gauge-evidence';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-loading-gauge-evidence';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-loading-gauge-evidence';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-loading-gauge-evidence';
+import {renderLegendUI} from './legend-ui.mjs?v=20261228-loading-gauge-evidence';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-loading-gauge-evidence';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-parallel-track-selection';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-parallel-track-selection';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-parallel-track-selection';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-parallel-track-selection';
-import {createWorldFonts} from './world-font.mjs?v=20261228-parallel-track-selection';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-parallel-track-selection';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-loading-gauge-evidence';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-loading-gauge-evidence';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-loading-gauge-evidence';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-loading-gauge-evidence';
+import {createWorldFonts} from './world-font.mjs?v=20261228-loading-gauge-evidence';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-loading-gauge-evidence';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-parallel-track-selection';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-parallel-track-selection';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-loading-gauge-evidence';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-loading-gauge-evidence';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-parallel-track-selection';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-parallel-track-selection';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-parallel-track-selection';
-import {departureItem} from './departures-ui.mjs?v=20261228-parallel-track-selection';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-parallel-track-selection';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-parallel-track-selection';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-parallel-track-selection';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-parallel-track-selection';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-parallel-track-selection';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-parallel-track-selection';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-parallel-track-selection';
-import {installWatchGesture} from './watch-map.mjs?v=20261228-parallel-track-selection';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-parallel-track-selection';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-parallel-track-selection';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-parallel-track-selection';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-parallel-track-selection';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-parallel-track-selection';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261228-parallel-track-selection';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-parallel-track-selection';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-parallel-track-selection';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-parallel-track-selection';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-parallel-track-selection';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-parallel-track-selection';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-loading-gauge-evidence';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-loading-gauge-evidence';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-loading-gauge-evidence';
+import {departureItem} from './departures-ui.mjs?v=20261228-loading-gauge-evidence';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-loading-gauge-evidence';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-loading-gauge-evidence';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-loading-gauge-evidence';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-loading-gauge-evidence';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-loading-gauge-evidence';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-loading-gauge-evidence';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-loading-gauge-evidence';
+import {installWatchGesture} from './watch-map.mjs?v=20261228-loading-gauge-evidence';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-loading-gauge-evidence';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-loading-gauge-evidence';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-loading-gauge-evidence';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-loading-gauge-evidence';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-loading-gauge-evidence';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261228-loading-gauge-evidence';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-loading-gauge-evidence';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-loading-gauge-evidence';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-loading-gauge-evidence';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-loading-gauge-evidence';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-loading-gauge-evidence';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-parallel-track-selection';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-loading-gauge-evidence';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1070,6 +1070,18 @@ function inspectHits(hits, lngLat) {
   }
   showDetails(hits[0]);
 }
+let loadingEvidence;
+async function addLoadingEvidence(dl, feature) {
+  const way = osmObject(feature);
+  if (settings.mode !== 'loading' || way?.type !== 'way' ||
+      !['loadingLow','railway','branchLines'].includes(feature.source)) return;
+  let rows;
+  try { rows = await loadingEvidence?.(Number(way.id), feature.properties?.loading_gauge); }
+  catch { /* An unreadable supplement must not hide the ordinary profile. */ }
+  if (currentFeature !== feature || !dl.isConnected || settings.mode !== 'loading') return;
+  if (!rows) row(dl, 'Loading-gauge evidence', 'Supplementary way tags unavailable in this snapshot');
+  else for (const [label, value] of rows) row(dl, label, value);
+}
 function showDetails(feature) {
   cancelSelectionRestore?.();
   cancelProfile();
@@ -1170,6 +1182,7 @@ function showDetails(feature) {
     if(!axle && (p.track_class || p['railway:track_class'])) row(dl,'Class interpretation',p.axle_system==='fi' ? 'Finnish superstructure class; axle load not inferred' : 'Axle load not established from this class');
     const loading = loadingGauge(p.loading_gauge);
     row(dl, 'Loading gauge', loading ? [loading.name, loadingDimensions(loading, settings.units), loading.note].filter(Boolean).join(' · ') + (p.loading_gauge !== loading.code ? ` (tagged: ${p.loading_gauge})` : '') : undefined);
+    void addLoadingEvidence(dl, feature);
     row(dl, 'Tunnel', p.tunnel === true ? 'Yes' : undefined);
     row(dl, 'Bridge', p.bridge === true ? 'Yes' : undefined);
     if (!p.state || p.state === 'present') panel.append(textNode('p', 'Colour uses the preferred direction’s limit if available, otherwise the highest available limit. In the source label, forward / backward follows the OSM way. Bare numbers are km/h.', 'small'));
@@ -2096,6 +2109,7 @@ async function initialize() {
   let isFlatMoving=()=>false;
   const labelProtocols = installLabelProtocols(tileProtocols,protocol,fetch,{dataRoot:new URL('./data/', import.meta.url), basemapArchive, rareGlyphs:rareHanFonts.ensure, glyphFallback: worldGlyphFallback,
     onRequestChange:requestRefresh.notify, isMoving:() => useFlat?isFlatMoving():Boolean(map?.isMoving() || map?.isZooming())});
+  loadingEvidence = labelProtocols.loadingEvidence;
   const reference=createReferenceReader({root:new URL('./data/mainline-reference/',import.meta.url)});
   tileProtocols.addProtocol('mainlinetiles',async(params,controller)=>({
     data:await reference.tile(params.url.slice('mainlinetiles://'.length),controller.signal),
