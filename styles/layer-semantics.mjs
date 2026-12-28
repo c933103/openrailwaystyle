@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261228-deferred-terrain-relief';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261228-terrain-worker-recovery';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
