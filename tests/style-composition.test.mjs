@@ -143,6 +143,15 @@ test('composition preserves every retained layer definition and its rendering or
       assert.deepEqual([expected.sha256, digest(actual)], controlDigests[expected.id], `unapproved change to ${expected.id}`);
     } else if (poiLabels.has(expected.id)) {
       assert.equal(digest(priorPoiLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
+    } else if (['loading-branch-overview','loading-overview','loading-tracks','loading-metro-overview'].includes(expected.id)) {
+      // Permit exactly one extra G2 spelling with the same colour in
+      // each line expression. Keep every other byte of the prior contract.
+      const before = '"G2","#1e88e5","TSI_GC"';
+      const after = '"G2","#1e88e5","TSI_G2","#1e88e5","TSI_GC"';
+      const json = JSON.stringify(actual);
+      assert.equal(json.split(after).length,2,expected.id);
+      const prior = JSON.parse(json.replace(after,before));
+      assert.equal(digest(prior),expected.sha256,`unapproved change to ${expected.id}`);
     } else if (dualGaugeSites.has(expected.id)) {
       assert.equal(digest(priorGaugeLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
     } else {

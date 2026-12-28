@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-loading-gauge-evidence';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-loading-gauge-evidence';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-loading-profile-references';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-loading-profile-references';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
