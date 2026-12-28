@@ -20,6 +20,14 @@ Some stations have names only in specific languages. When a search result
 has no primary or preferred name, Atlas shows the full recorded spelling
 that matched your search. A station code stays in the details.
 
+Atlas searches current alternative, official, short, local, regional,
+national and international station names when these are recorded in the
+station data. A match can lead to a station with a different display name.
+Former names are excluded from this Atlas index. Railway facility and
+place providers have their own search rules. For common terms, try the
+full name in the local language, including accents. A warning identifies
+crowded searches that may omit matches.
+
 Nearby timetable stops and duplicate station-search results use the short longitude
 distance across the ±180° meridian. Stops on opposite sides of that meridian
 can therefore belong to the same nearby station. The existing distance limits,

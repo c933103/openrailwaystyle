@@ -1,10 +1,10 @@
-import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-loading-profile-references';
-import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261228-loading-profile-references';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-loading-profile-references';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-loading-profile-references';
+import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-station-current-names';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-station-current-names';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-station-current-names';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-station-current-names';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-loading-profile-references';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-loading-profile-references';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-station-current-names';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-station-current-names';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -118,25 +118,34 @@ export function tileStations(features, query, centre, found = [], limit = 8) {
   const q = stationSearchText(String(query));
   const allowPlain = LATIN.test(q) && plainLatinName(q) === q;
   if (q.length < 2) return [];
-  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = LATIN.test(q) ? new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}`, 'iu') : new RegExp(escaped, 'iu');
+  const pattern = stationSearchPattern(q);
   // Names in a language (name:en, name:zh-Hant, name:ja_kana), not name:etymology and the like.
   const namesOf = p => Object.entries(p).filter(([key, value]) => (/^name(:[a-z]{2,3}([-_][A-Za-z0-9]+)*)?$/.test(key) || key === 'localized_name' || key === 'atlas_name') && typeof value === 'string').map(([, value]) => value);
+  function match(names, primary) {
+    const normal = names.map(stationSearchText);
+    const direct = normal.some(n => pattern.test(n));
+    const exact = direct && normal.some(n => samePlaceName(n, q));
+    const plain = allowPlain && !exact ? normal.map(plainLatinName) : [];
+    const fallback = plain.filter(n => pattern.test(n));
+    if (!direct && !fallback.length) return;
+    const plainExact = !exact && fallback.some(n => samePlaceName(n, q));
+    const literal = !plainExact && direct;
+    // Full matches outrank prefixes. Within each, prefer primary names
+    // to alternatives and then literal spelling to accent folding.
+    const rank = (exact||plainExact ? 4 : 0) + (primary ? 2 : 0) + (literal ? 1 : 0);
+    return {rank, names, spellings:literal ? normal : plain};
+  }
   const [cx, cy] = centre || [0, 0], matches = new Map();
   for (const feature of features) {
     const p = feature.properties || {}, coordinates = feature.geometry?.coordinates;
     // The overview tiles leave out the feature field: stations, as the style draws them.
     const kind = p.feature ?? 'station';
     if (feature.geometry?.type !== 'Point' || !STATION_FEATURES.includes(kind) || (p.state ?? 'present') !== 'present') continue;
-    const names = namesOf(p), normal = names.map(stationSearchText);
-    const direct = normal.some(n => pattern.test(n));
-    const exact = direct && normal.some(n => samePlaceName(n, q));
-    const plain = allowPlain && !exact ? normal.map(plainLatinName) : [];
-    const fallback = plain.filter(n => pattern.test(n));
-    if (!direct && !fallback.length) continue;
-    // Preserve literal spellings ahead of accent alternatives within each
-    // match class. Only the supplied names participate in identity checks.
-    const rank = exact ? 3 : fallback.some(n => samePlaceName(n, q)) ? 2 : direct ? 1 : 0;
+    const names = namesOf(p);
+    const primary = match(names,true), alternative = match(stationAliases(p),false);
+    if (!primary && !alternative) continue;
+    const best = !primary || alternative?.rank > primary.rank ? alternative : primary;
+    const {rank, spellings} = best;
     const object = /^(node|way|relation)-(\d+)/.exec(String(p.id ?? ''));
     const [longitude, latitude] = coordinates, key = object ? object[0] : `${p.name}@${longitude.toFixed(4)},${latitude.toFixed(4)}`;
     if (matches.has(key)) continue;
@@ -146,11 +155,10 @@ export function tileStations(features, query, centre, found = [], limit = 8) {
     if (!stationText(p.name)) {
       // Recover the full recorded spelling from the class that matched.
       // A folded query or a partial word is never itself a station title.
-      const spellings = rank === 2 || rank === 0 ? plain : normal;
       let hit = spellings.findIndex(n => n.toLowerCase() === q.toLowerCase());
       if (hit < 0) hit = spellings.findIndex(n => pattern.test(n) && samePlaceName(n, q));
       if (hit < 0) hit = spellings.findIndex(n => pattern.test(n));
-      if (hit >= 0) item[MATCHED_STATION_NAME] = names[hit];
+      if (hit >= 0) item[MATCHED_STATION_NAME] = best.names[hit];
     }
     const dx = ((longitude - cx) % 360 + 540) % 360 - 180, distance = Math.hypot(dx * Math.cos(latitude * Math.PI / 180), latitude - cy);
     matches.set(key, {item, rank, distance});
@@ -704,7 +712,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-loading-profile-references';
+export {ownerColor} from './owner-color.mjs?v=20261228-station-current-names';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
