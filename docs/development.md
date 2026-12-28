@@ -243,6 +243,23 @@ response. The client retains up to 32 ranked Atlas matches, in addition to
 provider matches, and asks for a narrower query when further local matches
 were left out.
 
+Station search joins only the current typed OSM object and version.
+The build reads [current names](https://wiki.openstreetmap.org/wiki/Names)
+from `name`, `alt_name`, `official_name`, `short_name`, `loc_name`, `reg_name`,
+`nat_name` and `int_name` and their supported language variants. Only the
+alternative fields are split into [semicolon lists](https://wiki.openstreetmap.org/wiki/Semi-colon_value_separator).
+These matches do not supply identity evidence or override map labels.
+An older sidecar can supply fewer spellings until rebuilt.
+
+Full names outrank partial matches. Within each group the main names
+come first, with literal spelling ahead of plain Latin fallback within
+each class. Keep all preceding primary and accent postings when a common
+prefix is too large for the single 96 KiB range. Where possible, a full
+alternative spelling then uses one narrower range with all matching
+original rows. A broad prefix with no ordinary range can still offer
+exact names, including two- and three-code-point names. Both cases
+retain the incomplete-coverage warning and the original decoding limits.
+
 Canvas overview station labels give curated hubs first placement. Only a
 current-language curated name with a placed text box suppresses provider
 overview labels for the same typed OSM ID or a declared typed alias in the same
