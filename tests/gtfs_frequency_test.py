@@ -263,6 +263,46 @@ class GTFSFrequency(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'retained stop-row budget'):
                 compiler.compile_feed(path,CONFIG,'2026-10-05')
 
+    def test_calendar_overrides_stream_past_row_limit_and_keep_last_action(self):
+        from unittest.mock import patch
+        patterns = {'t':[('A','56:00:00'),('B','56:10:00')]}
+        exceptions = [{'service_id': 'other', 'date': '20261003', 'exception_type': '1'}]*16
+        for order, expected in [('121', .5), ('212', 0)]:
+            rows = exceptions + [{'service_id': 'W', 'date': '20261003', 'exception_type': k} for k in order]
+            path = self.feed(patterns, patterns, exceptions=rows)
+            with patch.object(compiler, 'MAX_TABLE_ROWS', 5):
+                with zipfile.ZipFile(path) as z, self.assertRaisesRegex(ValueError, 'row budget'):
+                    list(compiler.read(z, 'calendar_dates.txt'))
+                result = compiler.compile_feed(path, CONFIG, '2026-10-05')
+            self.assertEqual(result['segments'][0]['profiles']['am']['display_tph'], expected)
+
+    def test_calendar_projection_keeps_full_bounds_and_only_relevant_day_overrides(self):
+        import datetime as dt
+        from unittest.mock import patch
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, 'w') as z:
+            z.writestr('calendar_dates.txt', 'service_id,date,exception_type\n'
+                       'W,20201201,1\nW,20300501,1\nother,20310101,1\n'
+                       'W,20251004,1\nW,20251003,2\nX,20261005,2\nY,20261004,3\n')
+        date = dt.date(2026,10,5)
+        with zipfile.ZipFile(data) as z:
+            state = compiler.CalendarExceptions(z, date, {}, {'W','X'})
+            self.assertEqual(state.bounds, {'W':['20201201','20300501']})
+            self.assertEqual(set(state.overrides), {'W','X'})
+            ids = {'X'}
+            state.apply(0,ids)
+            self.assertEqual(ids,set())
+            state.apply(366,ids)
+            self.assertEqual(ids,{'W'})
+            with self.assertRaisesRegex(ValueError,'Invalid calendar exception'):
+                state.apply(1,ids)
+            with self.assertRaisesRegex(ValueError,'absent service calendar'):
+                compiler.CalendarExceptions(z, date, {}, {'missing'})
+            with patch.object(compiler, 'MAX_TABLE_BYTES', 1), self.assertRaisesRegex(ValueError,'byte budget'):
+                compiler.CalendarExceptions(z, date, {}, {'W'})
+            with patch.object(compiler, 'MAX_TABLE_ROWS', 1), self.assertRaisesRegex(ValueError,'retained service budget'):
+                compiler.CalendarExceptions(z, date, {}, {'W','X'})
+
     def test_compressed_row_bomb_fails_in_isolation_and_next_feed_compiles(self):
         import http.server
         import threading

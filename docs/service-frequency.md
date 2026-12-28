@@ -505,6 +505,16 @@ equal counts.
 Shape distances and snap searches use local latitude, so unrelated equatorial
 and northern shapes cannot alter each other's 200 m acceptance threshold.
 
+Calendar exceptions are streamed under the expanded table and archive byte
+limits. The compiler retains the first and last added dates for each rail
+service, even outside the processing window. For the selected day and up to
+366 previous days it retains two bits per service and day, recording whether
+an override was present and which action applied last. This keeps memory
+proportional to the retained services. A removal alone cannot extend validity.
+The ordinary row limit still bounds the trip table and thus the set of
+service IDs. Non-rail exceptions cannot extend a rail timetable's validity.
+The isolated worker memory limit and timeout still apply to the full scan.
+
 If geometry compilation exceeds its budget, a separately bounded timetable-only
 pass retains the source frequencies with an explicit geometry timeout audit.
 Unmatched routes retain their computed parent-station-pair frequency data and
