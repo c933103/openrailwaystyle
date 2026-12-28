@@ -143,15 +143,76 @@ export function heritageFeatures(json) {
   return features;
 }
 
-// Tiles for zooms 10–12; the map overzooms the z12 tiles beyond that.
-export function heritageTiles(features) {
-  const index = geojsonvt({type:'FeatureCollection', features}, {maxZoom:HERITAGE_MAX_ZOOM, indexMaxZoom:HERITAGE_MAX_ZOOM, indexMaxPoints:0, tolerance:2, extent:4096, buffer:64});
+const BASE = 4096, FINE = 8192;
+function area2(ring) {
+  let a = 0;
+  for (let i = 1; i < ring.length; i++) {
+    const [x,y] = ring[i-1], [u,v] = ring[i];
+    a += x*v - y*u;
+  }
+  return a;
+}
+// geojson-vt winds before rounding. A thin shell can collapse or even
+// change sign afterwards. Work on one polygon at a time so an interior
+// cannot silently become an exterior. Reject pinches and crossings.
+function detailPolygon(feature) {
+  const geometry = [];
+  for (const ring of feature.geometry) {
+    const r = ring.filter(([x,y],i) => !i || ring[i-1][0] !== x || ring[i-1][1] !== y);
+    const a = area2(r);
+    if (!a || r.at(-1)[0] !== r[0][0] || r.at(-1)[1] !== r[0][1] ||
+        new Set(r.map(p => p.join(','))).size !== r.length-1) return;
+    geometry.push((a > 0) === (geometry.length === 0) ? r : r.reverse());
+  }
+  const checked = polygonClipping.union(geometry);
+  if (checked.length !== 1 || checked[0].length !== geometry.length ||
+      checked[0].some((r,i) => area2(r) !== area2(geometry[i]))) return;
+  return {...feature,geometry};
+}
+
+const indexAreas = (features,extent) => geojsonvt({type:'FeatureCollection',features}, {
+  maxZoom:HERITAGE_MAX_ZOOM, indexMaxZoom:HERITAGE_MAX_ZOOM, indexMaxPoints:0,
+  tolerance:2, extent, buffer:extent/64,
+});
+const encodeTile = (features,extent) => Buffer.from(vtpbf.fromGeojsonVt({[HERITAGE_LAYER]:{features}}, {version:2,extent}));
+
+// Tiles for zooms 10–12. Keep the original grid wherever there is a
+// drawable shell at z12. A different grid can also lose existing shapes.
+export function heritageTiles(features, precision = {}) {
+  const index = indexAreas(features,BASE);
+  const missing = new Set(features.map(f => f.properties.id));
+  for (const {z,x,y} of index.tileCoords) if (z === HERITAGE_MAX_ZOOM) {
+    for (const f of index.getTile(z,x,y)?.features || []) {
+      if (missing.has(f.tags.id) && f.geometry.some(r => area2(r) > 0)) missing.delete(f.tags.id);
+    }
+  }
+  const detailed = features.filter(f => missing.has(f.properties.id)).flatMap(f =>
+    f.geometry.type === 'Polygon' ? [f] :
+      f.geometry.coordinates.map(coordinates => ({...f,geometry:{type:'Polygon',coordinates}})));
+  const fine = detailed.length && indexAreas(detailed,FINE);
+  const recovered = new Set();
   const tiles = new Map();
   for (const {z, x, y} of index.tileCoords) {
     if (z < HERITAGE_MIN_ZOOM) continue;
     const tile = index.getTile(z, x, y);
-    if (tile?.features.length) tiles.set(`${z}/${x}/${y}`, Buffer.from(vtpbf.fromGeojsonVt({[HERITAGE_LAYER]:tile}, {version:2})));
+    if (!tile?.features.length) continue;
+    const key = `${z}/${x}/${y}`;
+    if (z !== HERITAGE_MAX_ZOOM || !tile.features.some(f => missing.has(f.tags.id))) {
+      tiles.set(key,encodeTile(tile.features,BASE));
+      continue;
+    }
+    const keep = tile.features.filter(f => !missing.has(f.tags.id));
+    const add = (fine.getTile(z,x,y)?.features || []).map(detailPolygon).filter(Boolean);
+    if (add.length) {
+      for (const f of add) recovered.add(f.tags.id);
+      // Both grids cover the same buffered tile. Scale existing vertices
+      // exactly rather than projecting neighbouring areas a second time.
+      const scaled = keep.map(f => ({...f,geometry:f.geometry.map(r => r.map(([x,y]) => [2*x,2*y]))}));
+      tiles.set(key,encodeTile([...scaled,...add],FINE));
+    } else if (keep.length) tiles.set(key,encodeTile(keep,BASE));
   }
+  if (missing.size) Object.assign(precision, {zoom:HERITAGE_MAX_ZOOM,extent:FINE,
+    recoveredAreas:recovered.size, unresolvedAreas:missing.size-recovered.size});
   return tiles;
 }
 

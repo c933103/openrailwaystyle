@@ -107,6 +107,51 @@ test('tiles cover zooms 10 to 12 in one named layer with the feature properties'
   assert.equal(layer.feature(0).type, 3);
 });
 
+// Sub-grid offsets within a known z12 tile, in unscaled 4096 units.
+function positions(points, offset = 200) {
+  return points.map(([x,y]) => {
+    const n = 2**12 * 4096;
+    return [360*(offset+x)/n, -180/Math.PI*Math.atan(Math.sinh(2*Math.PI*(offset+y)/n))];
+  });
+}
+const tiny = (id,points,offset) => way(id,positions(points,offset),{historic:'archaeological_site',name:'Site '+id});
+const decode = (tiles,key='12/2048/2048') => new VectorTile(new Pbf(tiles.get(key))).layers[HERITAGE_LAYER];
+const xy = (layer,i) => layer.feature(i).loadGeometry().map(r => r.map(({x,y}) => [x,y]));
+test('restore a rounded-away site without moving a neighbouring site or altering the lower zooms', () => {
+  const site = tiny(1,square(.1,.1,.3));
+  const neighbour = tiny(2,square(.45,.45,.1),220); // valid at 4096, empty at 8192
+  const district = tiny(3,square(50,50,15));
+  const before = heritageTiles(heritageFeatures({elements:[neighbour,district]}));
+  const precision = {};
+  const after = heritageTiles(heritageFeatures({elements:[site,neighbour,district]}),precision);
+  assert.deepEqual(precision,{zoom:12,extent:8192,recoveredAreas:1,unresolvedAreas:0});
+  for (const [key,data] of before) if (!key.startsWith('12/')) assert.deepEqual(after.get(key),data);
+  const a = decode(before), b = decode(after);
+  assert.equal(a.extent,4096);
+  assert.equal(b.extent,8192);
+  assert.equal(b.length,3);
+  for (let i=0; i<a.length; i++) {
+    assert.deepEqual(b.feature(i).properties,a.feature(i).properties);
+    assert.deepEqual(xy(b,i),xy(a,i).map(r => r.map(([x,y]) => [2*x,2*y])));
+  }
+  assert.equal(b.feature(2).properties.id,'w1');
+  assert.deepEqual(xy(b,2),[[[400,400],[401,400],[401,401],[400,401],[400,400]]]);
+});
+
+test('the fine grid rejects collapsed or pinched rings and preserves eligible island parts', () => {
+  const pinched = [[0,0],[.4,0],[.4,.4],[.04,.04],[0,-.4],[0,0]];
+  const unavailable = tiny(4,square(.1,.1,.03));
+  const islands = {type:'Feature',properties:{id:'r7',kind:'battlefield'},
+    geometry:{type:'MultiPolygon',coordinates:[[positions(square(.1,.1,.3),240)],[positions(pinched,270)]]}};
+  const precision = {};
+  const layer = decode(heritageTiles([...heritageFeatures({elements:[unavailable,tiny(5,pinched)]}),islands],precision));
+  assert.deepEqual(precision,{zoom:12,extent:8192,recoveredAreas:1,unresolvedAreas:2});
+  assert.equal(layer.length,1);
+  assert.equal(layer.feature(0).properties.id,'r7');
+  assert.equal(xy(layer,0).length,1);
+  assert.equal(xy(layer,0)[0].length,5);
+});
+
 test('the map reads the snapshot through its own tile protocol, localized and drawn with the basemap', async () => {
   const style = JSON.parse(await readFile(new URL('../styles/world.style.json', import.meta.url), 'utf8'));
   assert.deepEqual(style.sources.heritageAreas.tiles, ['heritagetiles://{z}/{x}/{y}']);
