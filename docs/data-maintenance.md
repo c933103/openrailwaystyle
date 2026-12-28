@@ -464,10 +464,24 @@ same time, since Overpass documents augmented diffs for one output), applied
 to its stored elements (`updateElements` in `scripts/overpass-adiff.mjs`).
 When the query changed, each part also takes only the difference: the new
 query's ids at that time, with the newly selected elements downloaded by id.
-A stopped pass keeps every region as it was and resumes with the rest; when
-every region is done the stage's `completed` time advances, so the datasets
-built from the store take it again. Only a stored region whose query cannot
-be compared with the current one needs a full pass.
+Both incremental and full passes write to `next/<stage>/`. A stopped
+incremental pass leaves the accepted archive intact. When resuming an older
+in-place pass, the builder carries over completed rows whose queries still
+match. It cannot recover previous bytes already replaced by the old builder.
+Before applying changes, it verifies that the stored boxes cover every
+latitude band of each part without gaps or overlaps. Invalid layouts and
+incomparable queries require a full pass. If a query changed mid-pass, the
+old query's rows lose completion credit until refreshed.
+
+Unstarted stages and due or interrupted passes take turns in order of their
+latest attempt or completion, whichever is later. After a failed region the
+next change pass starts with another pending region and returns to the
+failed one. A stop after some progress is partial. An attempt with no
+progress is deferred. The service manifest distinguishes those attempts
+from the retained completion date, including older stores that labelled a
+stopped change pass acquired. Only a complete pass advances the date and
+replaces the accepted regions. An empty successful response still counts
+as a queried region.
 
 - Only the server's own report that a query ran out of time or memory splits a
   region. Gateway errors, a busy server and stalled or cut-off transfers retry
