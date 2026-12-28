@@ -11,6 +11,7 @@ on:
       - scripts/extract-refresh-requests/531.json
       - scripts/extract-refresh-requests/330-assembly.json
       - scripts/extract-refresh-requests/134-assembly.json
+      - scripts/extract-refresh-requests/126-assembly.json
   workflow_run:
     workflows: [Geofabrik region extracts]
     types: [completed]
@@ -73,7 +74,7 @@ jobs:
             git cat-file -e "$sha^{commit}"
           done
           request=
-          for file in scripts/extract-refresh-requests/{330,134}-assembly.json; do
+          for file in scripts/extract-refresh-requests/{330,134,126}-assembly.json; do
             status=0
             git diff --quiet "$PUSH_BEFORE" "$PUSH_AFTER" -- "$file" || status=$?
             if [ "$status" -eq 0 ]; then continue; fi
