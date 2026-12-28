@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261228-elevation-gaps';
+import {SEARCH_API} from './map-model.mjs?v=20261228-station-label-ids';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
