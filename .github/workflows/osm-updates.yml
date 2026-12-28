@@ -18,6 +18,7 @@ on:
     paths:
       - .github/workflows/service-frequency.yml
       - scripts/acquire-gap-tiles.mjs
+      - scripts/axle-load-lookup.mjs
       - scripts/branch-lines.mjs
       - scripts/build-aerialways.mjs
       - scripts/build-branch-lines.mjs
@@ -47,6 +48,7 @@ on:
       - scripts/heritage-data.mjs
       - scripts/heritage-files.mjs
       - scripts/lifecycle.mjs
+      - scripts/loading-gauge-evidence.mjs
       - scripts/maintain-data-workflows.mjs
       - scripts/osm-geometry.mjs
       - scripts/overpass-adiff.mjs
