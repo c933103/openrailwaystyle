@@ -16,11 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Bind diagnostic to exact PR 705 product candidate
         run: |
-          test "$(git rev-parse HEAD^)" = 2e56e9d75a7862fd111e724ef5f91e845703a463
+          test "$(git rev-parse HEAD^^)" = 2e56e9d75a7862fd111e724ef5f91e845703a463
+          test "$(git rev-parse HEAD^)" = cd424c9b5b247293148892285270bddbba023ed7
           git diff --exit-code HEAD^ HEAD -- styles tests
       - uses: actions/setup-node@v4
         with:
@@ -35,9 +36,14 @@ jobs:
         env:
           ENGINE: ${{ matrix.engine }}
         run: timeout 120s node scripts/check-terrain-repair-worker-native.mjs
+      - name: Compare default and explicit bitmap decoding
+        if: always()
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: timeout 120s node scripts/check-terrain-bitmap-contrast-native.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: atlas588-repair-${{ matrix.engine }}-${{ github.sha }}
-          path: evidence/terrain-repair/
+          path: evidence/
           if-no-files-found: warn
