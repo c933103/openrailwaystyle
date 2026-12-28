@@ -577,6 +577,64 @@ test('station inspection finds nearby interchanges and facility inspection avoid
   } finally {dom.window.close();}
 });
 
+test('overlapping crossing markers select the clicked node before padded neighbours in each world copy',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=0'});
+  try {
+    const map=maps[0];map.handlers['style.load']();map.zoom=13;
+    const crossing=(id,x,kind='road')=>({source:'crossingsDetail',sourceLayer:'level_crossings',
+      layer:{id:'infrastructure-crossing-marks'},id,properties:{kind,ref:String(id)},
+      geometry:{type:'Point',coordinates:[x,1]}});
+    const a=crossing(10,179.9998), b=crossing(20,-179.9999,'foot'), d=crossing(30,-179.9999);
+    const event={point:{x:500,y:400},lngLat:{lng:180.0001,lat:1}};
+    map.project=([lng,lat])=>({x:500+(lng-180.0001)*10000,y:400+(lat-1)*10000});
+    const query=map.queryRenderedFeatures.bind(map);
+    let exact,exactCalls=0;
+    map.queryRenderedFeatures=(p,options)=>{
+      if(p?.[0]===500&&p[1]===400&&options.layers.includes('infrastructure-crossing-marks')){
+        exactCalls++;return exact;
+      }
+      return query(p,options);
+    };
+    const select=(hits,underCursor,id)=>{
+      map.rendered=hits;exact=underCursor;
+      map.handlers.click(event);
+      const panel=window.document.querySelector('#detail-content');
+      assert.equal(panel.querySelector('a').href,'https://www.openstreetmap.org/node/'+id);
+    };
+    select([a,b],[a,b],20);
+    select([a,b],[],20);
+    select([b,a],[a],10);
+    select([b,d],[b,d],20);
+    select([d,b],[d,b],30);
+    select([a],[],10);
+    assert.equal(exactCalls,5,'a single point needs no extra hit query');
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
+test('nearer equal-priority signals and exits win while station and infrastructure priorities hold',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&stations=1'});
+  try {
+    const map=maps[0];map.handlers['style.load']();map.zoom=19;
+    const node=(source,sourceLayer,id,properties,x)=>({source,sourceLayer,layer:{id},properties,geometry:{type:'Point',coordinates:[x,0]}});
+    const signal=node('railwaySignals','railway_signals','infrastructure-signal-points',{id:123,railway:'signal',ref:'S12'},0.00004);
+    const exit=node('stationEntrances','standard_station_entrances','infrastructure-entrance-points',{id:456,label:'Exit A8'},0.00001);
+    const station=node('stations','standard_railway_text_stations','station-detail-large-names',{name:'Central',station_size:'large',state:'present'},0);
+    const context=node('openmaptiles','poi','context-transport-bus-label',{name:'Nearby bus',class:'bus',subclass:'bus_station'},0);
+    const pick=(x,features)=>{
+      map.project=([lng])=>({x:500+(lng-x)*100000,y:400});
+      map.rendered=features;
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:x,lat:0}});
+      return window.document.querySelector('#detail-content h2').textContent;
+    };
+    assert.match(pick(0,[signal,exit,station]),/Exit A8/);
+    assert.match(pick(0.00004,[exit,station,signal]),/Signal S12/);
+    assert.match(pick(0,[context,station]),/Central/);
+    assert.match(pick(0,[context,station,signal]),/Signal S12/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('museum and theatre context does not offer a pointer or intercept railway inspection',async()=>{
   const {dom,window,maps}=await start();
   try {
