@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-station-label-ids';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-station-label-ids';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-station-label-ids';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-station-label-ids';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-station-label-ids';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-station-label-ids';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-station-label-ids';
-import {renderLegendUI} from './legend-ui.mjs?v=20261228-station-label-ids';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-station-label-ids';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-inactive-line-names';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-inactive-line-names';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-inactive-line-names';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-inactive-line-names';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-inactive-line-names';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-inactive-line-names';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-inactive-line-names';
+import {renderLegendUI} from './legend-ui.mjs?v=20261228-inactive-line-names';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-inactive-line-names';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-station-label-ids';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-station-label-ids';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-station-label-ids';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-station-label-ids';
-import {createWorldFonts} from './world-font.mjs?v=20261228-station-label-ids';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-station-label-ids';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-inactive-line-names';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-inactive-line-names';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-inactive-line-names';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-inactive-line-names';
+import {createWorldFonts} from './world-font.mjs?v=20261228-inactive-line-names';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-inactive-line-names';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-station-label-ids';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-station-label-ids';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-inactive-line-names';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-inactive-line-names';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-station-label-ids';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-station-label-ids';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-station-label-ids';
-import {departureItem} from './departures-ui.mjs?v=20261228-station-label-ids';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-station-label-ids';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-station-label-ids';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-station-label-ids';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-station-label-ids';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-station-label-ids';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-station-label-ids';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-station-label-ids';
-import {installWatchGesture} from './watch-map.mjs?v=20261228-station-label-ids';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-station-label-ids';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-station-label-ids';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-station-label-ids';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-station-label-ids';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-station-label-ids';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261228-station-label-ids';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-station-label-ids';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-station-label-ids';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-station-label-ids';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-station-label-ids';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-station-label-ids';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-inactive-line-names';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-inactive-line-names';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-inactive-line-names';
+import {departureItem} from './departures-ui.mjs?v=20261228-inactive-line-names';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-inactive-line-names';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-inactive-line-names';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-inactive-line-names';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-inactive-line-names';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-inactive-line-names';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-inactive-line-names';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-inactive-line-names';
+import {installWatchGesture} from './watch-map.mjs?v=20261228-inactive-line-names';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-inactive-line-names';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-inactive-line-names';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-inactive-line-names';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-inactive-line-names';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-inactive-line-names';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261228-inactive-line-names';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-inactive-line-names';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-inactive-line-names';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-inactive-line-names';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-inactive-line-names';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-inactive-line-names';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-station-label-ids';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-inactive-line-names';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1140,6 +1140,9 @@ function showDetails(feature) {
     if(p.curated){row(dl,'Selection',p.basis);row(dl,'Mapped object',p.mapped_feature);}else if(!p.curated) row(dl, 'Mapped size', p.station_size);
     if (p.station_size&&!p.curated) panel.append(textNode('p', 'Size follows mapped route importance, not passenger numbers.', 'small'));
   } else {
+    const railwayNames = inactiveRailwayNames(p);
+    if (railwayNames.length === 1 && railwayNames[0] !== p.name) row(dl, 'General name on way', p.name);
+    if (railwayNames.length > 1) row(dl, 'Conflicting railway names', railwayNames.join(' · '));
     const speed = formatSpeed(p, settings.units);
     if (!p.state || p.state === 'present') {
       panel.append(textNode('p', speed.mapped, 'speed-value'));
