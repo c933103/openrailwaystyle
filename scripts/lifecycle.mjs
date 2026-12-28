@@ -33,23 +33,67 @@ function speedValue(raw) {
 // Resolve limits in the OSM way's orientation before selecting a single
 // speed. Only an absent direction inherits the plain tag. A non-numeric
 // override such as "signals" cannot confirm a numeric limit on that side.
-export function mappedSpeed(tags, state = 'present') {
-  for (const prefix of [`${state}:`, '']) {
-    const key = `${prefix}maxspeed`, base = tags[key];
-    const f = tags[`${key}:forward`], b = tags[`${key}:backward`];
-    if (f == null && b == null) {
-      const direct = speedValue(base);
-      if (direct) return direct;
-      continue;
-    }
-    const forward = speedValue(f ?? base), backward = speedValue(b ?? base);
-    const preferred = tags['railway:preferred_direction'];
-    const chosen = (preferred === 'forward' && forward) || (preferred === 'backward' && backward) ||
-      ((backward?.kmh ?? -1) > (forward?.kmh ?? -1) ? backward : forward);
-    if (!chosen) continue;
-    const label = forward?.label || backward?.label ? `${forward?.label || '-'} / ${backward?.label || '-'}` : undefined;
-    return {...chosen, label};
+function directionalSpeed(base, f, b, preferred) {
+  if (f == null && b == null) return speedValue(base);
+  const forward = speedValue(f ?? base), backward = speedValue(b ?? base);
+  const chosen = (preferred === 'forward' && forward) || (preferred === 'backward' && backward) ||
+    ((backward?.kmh ?? -1) > (forward?.kmh ?? -1) ? backward : forward);
+  if (!chosen) return;
+  const label = forward?.label || backward?.label ? `${forward?.label || '-'} / ${backward?.label || '-'}` : undefined;
+  return {...chosen, label};
+}
+
+// A road, a railway and a former alignment can be the same OSM way.
+// Select the subject before applying directions or comparing numbers.
+// A road's unsuffixed or directional speed is never a railway fallback.
+const sides = ['', ':forward', ':backward'];
+const observed = (tags, bases) => bases.flatMap(base =>
+  sides.map(side => base + side).filter(key => tags[key] != null));
+const describe = (tags, keys) => keys.map(key => key + '=' + tags[key]).join(' · ');
+function railOnly(tags, keys) {
+  const values = [];
+  for (const suffix of sides) {
+    const found = keys.filter(key => suffix ? key.endsWith(suffix) : !/:(forward|backward)$/.test(key));
+    const distinct = new Set(found.map(key => String(tags[key]).trim()));
+    if (distinct.size > 1) return; // Disagreeing aliases have no priority order.
+    values.push(distinct.values().next().value);
   }
+  return directionalSpeed(...values, tags['railway:preferred_direction']);
+}
+
+export function waySpeed(tags, state = 'present') {
+  const preferred = tags['railway:preferred_direction'];
+  const highway = String(tags.highway ?? '').trim();
+  if (!highway) {
+    for (const key of [state + ':maxspeed', 'maxspeed']) {
+      const speed = directionalSpeed(tags[key], tags[key + ':forward'], tags[key + ':backward'], preferred);
+      if (speed) return {speed};
+    }
+    return {};
+  }
+  const general = observed(tags, ['maxspeed']);
+  const inactive = state !== 'present';
+  const kind = inactive ? tags[state + ':railway'] || tags[state] : tags.railway;
+  const names = ['railway:maxspeed', 'maxspeed:railway'];
+  if (TRACKS.includes(kind)) names.push('maxspeed:' + kind);
+  // A stage shared by both modes cannot disambiguate its own speed.
+  // Likewise a railway key without a stage cannot choose between two lines.
+  const staged = observed(tags, names.map(key => state + ':' + key));
+  if (inactive && highway !== state && !tags[state + ':highway']) staged.push(...observed(tags, [state + ':maxspeed']));
+  const multiple = inactive && STATES.some(other => other !== state &&
+    (tags.railway === other || TRACKS.includes(tags[other + ':railway'])));
+  const scoped = staged.length || multiple ? staged : observed(tags, names);
+  if (!general.length && !scoped.length) return {};
+  const speed = railOnly(tags, scoped);
+  return {speed, evidence: {
+    speed_highway: highway,
+    ...(general.length && {speed_unscoped: describe(tags, general)}),
+    ...(scoped.length && {speed_scoped: describe(tags, scoped)}),
+  }};
+}
+
+export function mappedSpeed(tags, state = 'present') {
+  return waySpeed(tags, state).speed;
 }
 
 export function parseMaxspeed(tags, state, exact = false) {
@@ -76,13 +120,13 @@ export function toGeoJSON(json) {
     }
     if (line.length > 1) lines.push(line);
     if (!lines.length) continue;
-    const maxspeed = parseMaxspeed(tags, state);
+    const {speed, evidence} = waySpeed(tags, state);
     features.push({ type: 'Feature', id: way.id, properties: {
       id: way.id, osm_id: way.id, state, feature: TRACKS.includes(kind) ? kind : 'rail',
       name: tags.name || tags['name:en'] || '', ref: tags.ref || '',
       ...Object.fromEntries(Object.entries(tags).filter(([key]) => key.startsWith('name:'))),
       usage: tags.usage || '', service: tags.service || '', operator: tags.operator || '',
-      ...(maxspeed !== undefined && {maxspeed}),
+      ...(speed && {maxspeed: Math.round(speed.kmh)}), ...evidence,
       ...(structure(tags.bridge) && {bridge: true}), ...(structure(tags.tunnel) && {tunnel: true}),
     }, geometry: lines.length === 1 ? { type: 'LineString', coordinates: lines[0] } : { type: 'MultiLineString', coordinates: lines } });
   }

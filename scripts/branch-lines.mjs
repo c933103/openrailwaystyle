@@ -11,7 +11,7 @@ import {ownerColor} from '../styles/owner-color.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
-import {flaggedTrackState, mappedSpeed} from './lifecycle.mjs';
+import {flaggedTrackState, mappedSpeed, waySpeed} from './lifecycle.mjs';
 import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, migrateDownloadStages, partSelection} from './download-stages.mjs';
 export {STAGES} from './download-stages.mjs';
 
@@ -141,12 +141,12 @@ const round = ([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]
 // Shared provider-compatible thematic normalization for branch and mainline tiles.
 export function railwayThemeProperties(tags) {
   const widths = gauges(tags.gauge), [g0, g1] = widths;
-  const {codes: protection, extra} = protectionDetails(tags), speed = mappedSpeed(tags);
+  const {codes: protection, extra} = protectionDetails(tags), {speed, evidence} = waySpeed(tags);
   const staged = protectionStageEntries(tags);
   const preferred = tags['railway:preferred_direction'];
   return {
     ...(speed && {maxspeed: Math.round(speed.kmh * 1000) / 1000, speed_unit: speed.unit}),
-    ...(speed?.label && {speed_label: speed.label}),
+    ...(speed?.label && {speed_label: speed.label}), ...evidence,
     ...(['forward', 'backward', 'both'].includes(preferred) && {preferred_direction: preferred}),
     ...electrification(tags),
     ...(g0 && {gauge0: g0.text, ...(g0.mm && {gaugeint0: g0.mm})}),

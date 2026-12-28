@@ -1119,6 +1119,37 @@ test('Power map clicks select energy context and each new method stroke',async()
  }finally{dom.window.close();}
 });
 
+test('shared roads disclose which speeds can describe current, planned and former railways',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=speed&inactive=1&language=en'});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=10;
+    function inspect(tags) {
+      const present=tags.state==='present';map.zoom=present?6:10;
+      map.rendered=[{source:present?'branchLines':'inactiveRegional',sourceLayer:present?'branch_lines':'lifecycle',
+        layer:{id:present?'speed-branch-overview':'inactive-regional-former'},
+        properties:{id:7,feature:'rail',speed_highway:'primary',speed_unscoped:'maxspeed=60',...tags}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return window.document.getElementById('detail-content').textContent;
+    }
+    const former=inspect({state:'abandoned'});
+    assert.match(former,/Shared alignmenthighway=primary/);
+    assert.match(former,/Unqualified speed tagsmaxspeed=60/);
+    assert.match(former,/No clear numeric rail limit/);
+    assert.doesNotMatch(former,/Former speed|60 km/);
+    for(const state of ['abandoned','proposed']) {
+      const coded=inspect({state,maxspeed:75,speed_scoped:state+':maxspeed=75'});
+      assert.match(coded,state==='proposed'?/Planned speed75/:/Former speed75/);
+      assert.ok(coded.includes(state+':maxspeed=75'));
+      assert.doesNotMatch(coded,/60 km/);
+    }
+    const current=inspect({state:'present',speed_scoped:'maxspeed:railway=40',maxspeed:40,speed_label:'40'});
+    assert.match(current,/maxspeed:railway=40/);
+    assert.match(current,/The road may have a different speed/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('selecting an inactive way distinguishes its railway name from the name of a shared path',async()=>{
   const {dom,window,maps}=await start({search:'?mode=infrastructure&inactive=1&language=en'});
   try {
