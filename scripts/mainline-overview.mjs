@@ -11,7 +11,7 @@ import {ownerColor} from '../styles/owner-color.mjs';
 // Keep chain grouping and projection aligned: differently attributed segments
 // must not inherit the first way's speed, electrification, gauge, owner or operator.
 export const MAINLINE_THEME_FIELDS = ['state','maxspeed','speed_label','speed_unit','preferred_direction',
- 'electrified','electrification_state','voltage','frequency','future_voltage','future_frequency',
+ 'electrified','electrification_state','voltage','frequency','future_voltage','future_frequency','supply_voltage','supply_frequency',
  'gauge0','gaugeint0','gauge1','gaugeint1','gauges','loading_gauge',
  'train_protection0','train_protection1','train_protection2','train_protection','train_protection_conflicts','train_protection_stages','etcs_levels','ctcs_levels','operator','owner','owner_color'];
 
