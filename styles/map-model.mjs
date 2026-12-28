@@ -1,3 +1,4 @@
+import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-control-evidence';
 import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261228-control-evidence';
 export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-control-evidence';
 export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-control-evidence';
@@ -420,29 +421,13 @@ export const controlColor = (family, level) => level === 0 ? NO_PROTECTION : hsl
 export const familyShades = family => [1, 2, 3, 4].map(level => controlColor(family, level));
 export const trainProtection = code => TRAIN_PROTECTION.find(([c]) => c === code);
 export const trainProtectionName = code => trainProtection(code)?.[1] || code;
-// Presence and absence refer to the whole way when used as list values.
-// A generic yes alongside ATC and ATP is not a third system. Explicit
-// absence alongside a named protection system cannot certify either claim.
-const unprotected = ['tcb', 'twc']; // block methods without protection
-export function resolveProtectionCodes(values) {
-  const codes = [...new Set(values.filter(Boolean))];
-  const named = codes.filter(code => code !== 'none' && code !== 'yes');
-  if (codes.includes('none')) {
-    const conflicts = codes.filter(code => code !== 'none' && !unprotected.includes(code));
-    const methods = named.filter(code => unprotected.includes(code));
-    return {systems: conflicts.length || methods.length ? methods : ['none'], conflicts};
-  }
-  return {systems: named.length ? named : codes, conflicts: []};
-}
-
 // The provider publishes three simultaneous systems in both overview and
 // detailed tiles. Atlas can supply a longer list for inspection.
 const protectionList = value => Array.isArray(value) ? value : String(value ?? '').split(';');
 export function trainProtectionEvidence(properties = {}) {
   const normalize = code => {
     const text = String(code ?? '').trim(), lower = text.toLowerCase();
-    if (lower === 'no' || lower === 'no train protection') return 'none';
-    return lower === 'yes' || trainProtection(lower) ? lower : text;
+    return protectionDeclaration(text) ?? (trainProtection(lower) ? lower : text);
   };
   const slots = [0, 1, 2].map(i => properties[`train_protection${i}`]);
   const raw = properties.train_protection ?? properties['railway:train_protection'];

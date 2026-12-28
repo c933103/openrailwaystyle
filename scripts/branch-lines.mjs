@@ -5,7 +5,7 @@
 // vanished below zoom 7; its z7+ tiles hold main and branch lines, but metro
 // only from z10.
 // Pure functions; scripts/build-branch-lines.mjs does the I/O.
-import {resolveProtectionCodes} from '../styles/map-model.mjs';
+import {protectionDeclaration, resolveProtectionCodes} from '../styles/control-evidence.mjs';
 import {ownerColor} from '../styles/owner-color.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
@@ -86,7 +86,7 @@ function protectionDetails(tags) {
     for (const level of parts) levels.get(system).add(level);
   }
   const denied = new Set();
-  const negative = value => ['no', 'none', 'no train protection'].includes(value.toLowerCase());
+  const negative = value => protectionDeclaration(value) === 'none';
   for (const system of PROTECTION_ORDER) {
     const value = tags[`railway:${system}`];
     if (value === undefined) continue;
@@ -100,8 +100,12 @@ function protectionDetails(tags) {
   // vendor prefixes remain distinct until an equivalence is established.
   for (const value of String(tags['railway:train_protection'] || '').split(';').map(v => v.trim()).filter(Boolean)) {
     const lower = value.toLowerCase();
-    if (negative(value)) { systems.push('none'); continue; }
-    if (lower === 'yes') { systems.push('yes'); continue; }
+    const declaration = protectionDeclaration(value);
+    if (declaration) { systems.push(declaration); continue; }
+    if (/^(?:etcs_[1-3]|ctcs_[0-3])$/.test(lower)) {
+      record(...lower.split('_'));
+      continue;
+    }
     if (!PROTECTION_ORDER.includes(lower)) { systems.push(value); continue; }
     const version = tags[`railway:train_protection:${value}`] ?? tags[`railway:train_protection:${lower}`];
     record(lower, version);
