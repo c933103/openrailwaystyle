@@ -13,7 +13,7 @@ import {ownerColor} from '../styles/owner-color.mjs';
 export const MAINLINE_THEME_FIELDS = ['state','maxspeed','speed_label','speed_unit','preferred_direction',
  'electrified','electrification_state','voltage','frequency','future_voltage','future_frequency',
  'gauge0','gaugeint0','gauge1','gaugeint1','gauges','loading_gauge',
- 'train_protection0','train_protection1','train_protection2','train_protection','etcs_levels','ctcs_levels','operator','owner','owner_color'];
+ 'train_protection0','train_protection1','train_protection2','train_protection','train_protection_conflicts','etcs_levels','ctcs_levels','operator','owner','owner_color'];
 
 export const MAINLINE_MIN_ZOOM=0,MAINLINE_MAX_ZOOM=6;
 export const MAINLINE_LAYER='atlas_mainline_overview';

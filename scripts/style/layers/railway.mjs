@@ -1,4 +1,4 @@
-import { MODES, INFRASTRUCTURE, speedPaint as speedColours, speedLabel, electrificationPaint, controlPaint, controlSystemExpression, controlCountExpression, gaugePaint, loadingPaint, ownerPaint, loadingLabel, axlePaint, axleLabel, labelExpression, trainProtectionShort, TRAIN_PROTECTION } from '../../../styles/map-model.mjs';
+import { MODES, INFRASTRUCTURE, speedPaint as speedColours, speedLabel, electrificationPaint, controlPaint, controlSystemExpression, controlCountExpression, gaugePaint, loadingPaint, ownerPaint, loadingLabel, axlePaint, axleLabel, labelExpression, controlLabelExpression } from '../../../styles/map-model.mjs';
 import {present, notFerry, hasService, byKindZoom, hasRack} from './railway-expressions.mjs';
 import {POWER_METHOD_STROKES} from '../../../styles/power-facilities.mjs';
 import {serviceFrequencyPaint} from '../../../styles/service-frequency.mjs';
@@ -274,9 +274,7 @@ export function createRailwayLayers() {
   const kv = ['case', ['>=', volts, 1000], ['concat', ['to-string', ['/', ['round', ['/', volts, 10]], 100]], ' kV'], ['concat', ['to-string', volts], ' V']];
   valueLabel('electrification-labels', ['>', volts, 0],
     ['case', ['==', hz, 0], ['concat', kv, ' DC'], ['>', hz, 0], ['concat', kv, ' ', ['to-string', ['/', ['round', ['*', hz, 10]], 10]], ' Hz'], kv]);
-  const shortName = index => ['match', controlSystemExpression(index), ...TRAIN_PROTECTION.flatMap(([code]) => [code, trainProtectionShort(code)]), controlSystemExpression(index)];
-  valueLabel('control-labels', ['>', controlCountExpression(), 0],
-    ['concat', shortName(0), ...[1, 2].map(index => ['case', ['!=', controlSystemExpression(index), ''], ['concat', ' + ', shortName(index)], ''])]);
+  valueLabel('control-labels', ['>', controlCountExpression(), 0], controlLabelExpression());
   valueLabel('gauge-labels', ['>', ['to-number', ['coalesce', ['get', 'gaugeint0'], 0], 0], 0],
     ['concat', ['get', 'gauge0'], ['case', ['has', 'gauge1'], ['concat', ' / ', ['get', 'gauge1']], ''], ' mm']);
   valueLabel('loading-labels', ['has', 'loading_gauge'], loadingLabel());

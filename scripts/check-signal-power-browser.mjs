@@ -25,7 +25,7 @@ import {conveyingGeoJSON,aerialwaysGeoJSON} from './conveying-data.mjs';
 const feature = (properties, type, coordinates, id) => ({type:'Feature', ...(id === undefined ? {} : {id}), properties, geometry:{type, coordinates}});
 const control = {train_protection0:'atc', train_protection1:'pzb', train_protection2:'etcs_2'};
 const rail = {id:'9200-0', name:'Shared protection test track', feature:'rail', railway:'rail', state:'present', usage:'main', service:'', ...control};
-const detailed = feature(rail, 'LineString', [[-.0002,.0005],[.0016,.0005]]);
+const detailed = feature({...rail,train_protection_conflicts:'lzb'}, 'LineString', [[-.0002,.0005],[.0016,.0005]]);
 // rack=* arrives on the provider's detailed lines (abt, strub, riggenbach…).
 // Funiculars arrive as feature=funicular on the same provider lines.
 const providerFunicular = feature({...rail,id:'9431-0',name:'Provider funicular test line',railway:'funicular',feature:'funicular',usage:''}, 'LineString', [[-.0002,-.00093],[.0016,-.00093]]);
@@ -328,6 +328,7 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
     assert.ok(pixels.every(distance=>distance<55),`${kind}: all three system colors must reach the rendered canvas (${pixels})`);
     await clickCoordinates([.001,.0005]);await page.waitForSelector('#details:not([hidden])');
     assert.deepEqual((await page.locator('#detail-content .system-label summary').allTextContents()).sort(),['ATC','ETCS L2','PZB'].sort());
+    assert.equal(await page.locator('#detail-content dt', {hasText:'Conflicting protection tags'}).locator('+ dd').innerText(),'LZB');
     const atc=page.locator('#detail-content .system-label').filter({has:page.locator('summary',{hasText:/^ATC$/})});
     assert.match(await atc.locator('summary').getAttribute('title'),/Japanese ATC/);
     await page.screenshot({path:`browser-review/signal-power-labels-${kind}.png`});

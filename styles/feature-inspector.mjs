@@ -1,8 +1,8 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-terrain-worker-recovery';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-terrain-worker-recovery';
-import {contextDescription} from './context.mjs?v=20261228-terrain-worker-recovery';
-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261228-terrain-worker-recovery';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-terrain-worker-recovery';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-control-evidence';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-control-evidence';
+import {contextDescription} from './context.mjs?v=20261228-control-evidence';
+import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261228-control-evidence';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-control-evidence';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
@@ -76,7 +76,7 @@ function row(dl, label, value) {
 }
 function controlSystemLabel(code) {
   const system = trainProtection(code), family = system && CONTROL_FAMILIES[system[2]];
-  const description = system
+  const description = code === 'yes' ? 'Train protection is recorded without naming a system.' : system
     ? [system[1], CONTROL_LEVELS[system[3]], code !== 'none' && family?.note].filter(Boolean).join(' · ')
     : `${code} · Recorded system; classification is not available`;
   const details = textNode('details', '', 'system-label');

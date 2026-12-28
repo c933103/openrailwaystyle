@@ -1,9 +1,9 @@
-import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261228-terrain-worker-recovery';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-terrain-worker-recovery';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-terrain-worker-recovery';
+import {stationSearchText, plainLatinName} from './station-search-keys.mjs?v=20261228-control-evidence';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-control-evidence';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-control-evidence';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-terrain-worker-recovery';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-terrain-worker-recovery';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-control-evidence';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-control-evidence';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -420,26 +420,54 @@ export const controlColor = (family, level) => level === 0 ? NO_PROTECTION : hsl
 export const familyShades = family => [1, 2, 3, 4].map(level => controlColor(family, level));
 export const trainProtection = code => TRAIN_PROTECTION.find(([c]) => c === code);
 export const trainProtectionName = code => trainProtection(code)?.[1] || code;
+// Presence and absence refer to the whole way when used as list values.
+// A generic yes alongside ATC and ATP is not a third system. Explicit
+// absence alongside a named protection system cannot certify either claim.
+const unprotected = ['tcb', 'twc']; // block methods without protection
+export function resolveProtectionCodes(values) {
+  const codes = [...new Set(values.filter(Boolean))];
+  const named = codes.filter(code => code !== 'none' && code !== 'yes');
+  if (codes.includes('none')) {
+    const conflicts = codes.filter(code => code !== 'none' && !unprotected.includes(code));
+    const methods = named.filter(code => unprotected.includes(code));
+    return {systems: conflicts.length || methods.length ? methods : ['none'], conflicts};
+  }
+  return {systems: named.length ? named : codes, conflicts: []};
+}
+
 // The provider publishes three simultaneous systems in both overview and
-// detailed tiles (import/sql/tile_views.sql). Keep distinct codes even when
-// their colours coincide, and ignore repeated or empty slots.
-export function trainProtectionSystems(properties = {}) {
+// detailed tiles. Atlas can supply a longer list for inspection.
+const protectionList = value => Array.isArray(value) ? value : String(value ?? '').split(';');
+export function trainProtectionEvidence(properties = {}) {
   const normalize = code => {
     const text = String(code ?? '').trim(), lower = text.toLowerCase();
-    return lower === 'no' ? 'none' : trainProtection(lower) ? lower : text;
+    if (lower === 'no' || lower === 'no train protection') return 'none';
+    return lower === 'yes' || trainProtection(lower) ? lower : text;
   };
   const slots = [0, 1, 2].map(i => properties[`train_protection${i}`]);
   const raw = properties.train_protection ?? properties['railway:train_protection'];
-  const values = [...slots, ...(Array.isArray(raw) ? raw : String(raw ?? '').split(';'))];
-  return [...new Set(values.map(normalize).filter(Boolean))];
+  const {systems, conflicts} = resolveProtectionCodes([...slots, ...protectionList(raw)].map(normalize));
+  const disputed = protectionList(properties.train_protection_conflicts).map(normalize).filter(Boolean);
+  return {systems, conflicts: [...new Set([...conflicts,...disputed])]};
 }
+export const trainProtectionSystems = properties => trainProtectionEvidence(properties).systems;
+
 function controlPropertiesExpression(result) {
-  const bindings = [0, 1, 2].flatMap(i => {
-    const raw = ['to-string', ['coalesce', ['get', `train_protection${i}`], '']], lower = ['downcase', raw];
-    return [`p${i}`, ['case', ['==', lower, 'no'], 'none', ['in', lower, ['var', 'known']], lower, raw]];
+  const slots = [0,1,2], values = slots.map(i => ['var','v'+i]);
+  const bindings = slots.flatMap(i => {
+    const raw = ['to-string', ['coalesce', ['get', 'train_protection'+i], '']], lower = ['downcase', raw];
+    return ['v'+i, ['case', ['in', lower, ['literal', ['no','no train protection']]], 'none', ['in', lower, ['var','known']], lower, raw]];
   });
-  // A binding can read enclosing lets, but not earlier names in its own let.
-  return ['let', 'known', ['literal', TRAIN_PROTECTION.map(([code]) => code)], ['let', ...bindings, result]];
+  // Keep provider and older Atlas slots in step with resolveProtectionCodes.
+  // A binding can only read enclosing lets.
+  const absence = ['any', ...values.map(v => ['==', v, 'none'])];
+  const named = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', 'yes', 'none']]]])];
+  const positive = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', 'none', ...unprotected]]]])];
+  const projected = values.flatMap((v,i) => ['p'+i, ['case',
+    ['all', ['var','absent'], ['var','positive'], ['!', ['in', v, ['literal', unprotected]]]], '',
+    ['all', ['var','named'], ['in', v, ['literal', ['yes','none']]]], '', v]]);
+  return ['let', 'known', ['literal', [...TRAIN_PROTECTION.map(([code]) => code), 'yes']],
+    ['let', ...bindings, ['let', 'absent', absence, 'positive', positive, 'named', named, ['let', ...projected, result]]]];
 }
 function controlSlotsExpression(result) {
   const p0 = ['var','p0'], p1 = ['var','p1'], p2 = ['var','p2'], a = ['var','a'], b = ['var','b'];
@@ -451,6 +479,13 @@ function controlSlotsExpression(result) {
 export function controlSystemExpression(index = 0) {
   if (!Number.isInteger(index) || index < 0 || index > 2) throw new RangeError('Control system slot must be 0, 1 or 2');
   return controlSlotsExpression(['var', ['a','b','c'][index]]);
+}
+// Bind the normalised slots once for all three label segments.
+export function controlLabelExpression() {
+  const name = slot => ['match', ['var', slot], 'yes', trainProtectionShort('yes'),
+    ...TRAIN_PROTECTION.flatMap(([code]) => [code, trainProtectionShort(code)]), ['var', slot]];
+  return controlSlotsExpression(['concat', name('a'), ...['b','c'].map(slot =>
+    ['case', ['!=', ['var', slot], ''], ['concat', ' + ', name(slot)], ''])]);
 }
 export function controlCountExpression() {
   const p0 = ['var','p0'], p1 = ['var','p1'], p2 = ['var','p2'];
@@ -511,9 +546,10 @@ export function electrificationColor(p) {
 }
 export const gaugeColor = mm => mm > 0 ? interpolateColor(GAUGE_STOPS, mm) : UNKNOWN_COLOR;
 // Short system names for labels along the track.
-export const trainProtectionShort = code => ({etcs_3: 'ETCS L3', etcs_2: 'ETCS L2', etcs_1: 'ETCS L1', etcs: 'ETCS', ctcs_3: 'CTCS-3', ctcs_2: 'CTCS-2', ctcs: 'CTCS',
-  tcb: 'TCB', twc: 'TWC', none: 'none', atc: 'ATC', ats: 'ATS', atp: 'ATP', ptc: 'PTC', etms: 'I-ETMS'})[code]
-  || (trainProtection(code)?.[1] || code || '').replace(/ \(.*\)$/, '');
+const shortProtectionNames = {etcs_3: 'ETCS L3', etcs_2: 'ETCS L2', etcs_1: 'ETCS L1', etcs: 'ETCS', ctcs_3: 'CTCS-3', ctcs_2: 'CTCS-2', ctcs: 'CTCS',
+  tcb: 'TCB', twc: 'TWC', yes: 'System unspecified', none: 'none', atc: 'ATC', ats: 'ATS', atp: 'ATP', ptc: 'PTC', etms: 'I-ETMS'};
+export const trainProtectionShort = code => Object.hasOwn(shortProtectionNames, code) ? shortProtectionNames[code]
+  : (trainProtection(code)?.[1] || code || '').replace(/ \(.*\)$/, '');
 // Loading gauge. Names differ by region and are not comparable by name, so
 // colour follows the physical envelope: the maximum height above rail of
 // the static profile, where published (Wikipedia, Loading gauge; UIC 506 /
@@ -638,7 +674,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // made from its name, so it is the same wherever and whenever it is drawn.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-terrain-worker-recovery';
+export {ownerColor} from './owner-color.mjs?v=20261228-control-evidence';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
