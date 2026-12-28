@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-owner-legend-names';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-owner-legend-names';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-station-distance';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-station-distance';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261228-owner-legend-names';
+import {layerVisibility} from './layer-semantics.mjs?v=20261228-station-distance';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale
