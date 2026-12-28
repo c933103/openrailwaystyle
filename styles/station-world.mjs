@@ -2,11 +2,11 @@
 // snapshot. Incomplete or missing acquisition never changes live station layers.
 // Built by station-overview.mjs from the selected OSM source and published only
 // after an exhaustive geographic checkpoint. No public Overpass/ORM tile fanout.
-import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-crossing-text';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-crossing-text';
-import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261228-crossing-text';
-import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261228-crossing-text';
-export {nextStationGrowth} from './map-model.mjs?v=20261228-crossing-text';
+import {readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-shared-railway-state';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-shared-railway-state';
+import {activeWebglSourceTiles} from './station-fallback.mjs?v=20261228-shared-railway-state';
+import {stationMarkerDiameter,STATION_GROWTH_LAYERS,GROWTH_HALO,GROWTH_MAX,stationGrowthIdentity,viewportStationGrowth} from './map-model.mjs?v=20261228-shared-railway-state';
+export {nextStationGrowth} from './map-model.mjs?v=20261228-shared-railway-state';
 
 export const WORLD_STATION_SOURCE = 'stationWorld';
 export const WORLD_STATION_DOTS = 'station-world-dots';

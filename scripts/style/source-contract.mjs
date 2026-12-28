@@ -46,7 +46,7 @@ export const SOURCE_CONTRACTS = {
   branchLines:{branch_lines:['bridge', 'electrification_state', 'feature', 'frequency', 'gauge1', 'gaugeint0', 'gaugeint1', 'highspeed', 'loading_gauge', 'maxspeed', 'owner_color', 'service', 'state', 'train_protection0', 'train_protection1', 'train_protection2', 'tunnel', 'usage', 'voltage']},
   inactiveRegional:{lifecycle:[...LABEL, 'bridge', 'feature', 'maxspeed', 'state', 'tunnel']},
   serviceRoutes:{service_routes:[...LABEL, 'colour', 'i', 'n', 'slot']},
-  streetRunning:{street_running:[]},
+  streetRunning:{street_running:['railway','proposed','construction','disused','abandoned','razed','demolished','removed']},
   conveying:{conveying:['arrows', 'kind', 'maxspeed', 'owner_color']},
   aerialways:{aerialways:[...LABEL, 'kind', 'maxspeed', 'owner_color']},
   heritageAreas:{heritage:[...LABEL, 'kind']},
