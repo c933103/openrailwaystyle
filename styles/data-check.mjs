@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261228-close-historic-areas';
+import {SEARCH_API} from './map-model.mjs?v=20261228-axle-measurements';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
