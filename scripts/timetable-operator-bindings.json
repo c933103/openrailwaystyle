@@ -15,6 +15,38 @@
         "https://www.kotsu.metro.tokyo.jp/",
         "https://www.kotsu.metro.tokyo.jp/toden/"
       ]
+    },
+    {
+      "id": "mvg-munich-20261228",
+      "feed": "mdb_mdb-2333",
+      "source_sha256": "b1fc16bc846e21f3a688ad716638f47f7788bd9e3e6ca00ce56bb90e176489c4",
+      "agency_id": "1",
+      "agency_name": "Münchner Verkehrsgesellschaft (SWM)",
+      "agency_url": "https://www.mvg.de/",
+      "http_declaration_sha256": "8c5ba6dd8dad082ba645dde603861124edb728c38db05079411824c60ccfc873",
+      "osm_operators": ["Münchner Verkehrsgesellschaft"],
+      "checked": "2026-12-28",
+      "expires": "2027-01-27",
+      "evidence": [
+        "https://www.mvg.de/mvg/impressum",
+        "https://www.swm.de/unternehmen/mvg",
+        "https://www.mvg.de/verbindungen/Fahrplandaten.html"
+      ]
+    },
+    {
+      "id": "toei-tokyo-rail-20261228",
+      "feed": "jp_tokyo-rail",
+      "source_sha256": "f2e003f8e9fd3415930376be7cb917e4b3e5b4eeaca451ad48a3b489588f2623",
+      "agency_id": "Toei",
+      "agency_name": "都営地下鉄 Toei Subway",
+      "agency_url": "https://www.kotsu.metro.tokyo.jp/",
+      "osm_operators": ["東京都交通局"],
+      "checked": "2026-12-28",
+      "expires": "2027-01-27",
+      "evidence": [
+        "https://www.kotsu.metro.tokyo.jp/",
+        "https://www.kotsu.metro.tokyo.jp/about/service/toden.html"
+      ]
     }
   ]
 }

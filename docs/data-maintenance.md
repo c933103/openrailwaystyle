@@ -141,6 +141,25 @@ How the choice is made:
 
 **Station points.** Then `scripts/build-extract-station-points.mjs` builds them and, on `main`, publishes them to `station-points-extract-data`.
 - **Same selection, records and tiles.** The selection is the Overpass query's: `railway=station|halt|tram_stop`, or `public_transport=station` with a rail mode. The kept elements (`stationElement`), the records (`stationRecords`) and the tiles (`stationOverviewData`) are the Overpass build's.
+- **Current stations.** The raw candidate set includes future and former
+  stops so later changes can reactivate them. In the absence of a direct
+  active railway station, halt or tram stop, public transport mode flags
+  alone cannot override a station-specific lifecycle declaration. This
+  includes historical rail stops, old values such as `disused_halt`,
+  `railway=dismantled`, and prefixes such as `construction:railway=station`
+  and `razed:public_transport=station`. An inactive track, a proposed
+  platform or a historic building alone cannot exclude an active stop.
+  This filter is applied before making the active station overview and
+  search source. The map may also use independent detailed tiles and
+  external search results.
+
+  For example, [Glassboro](https://www.openstreetmap.org/node/9884243024/history/3)
+  includes both mode flags and `proposed:railway=station`. The
+  [project FAQ](https://glassborocamdenline.com/frequently-asked-questions/)
+  also identifies the proposed line. [Sayarlı](https://www.openstreetmap.org/node/130194636/history/10)
+  has [disused station evidence](https://wiki.openstreetmap.org/wiki/Tag:disused:railway%3Dstation).
+  These rules describe operating status as mapped. They do not verify
+  service at every station.
 - **Centres.** Overpass gives a way or relation its `out center`. `scripts/osm-centre.mjs` computes it the same way:
   - the middle of the bounding box of a way's nodes, or of a relation's node and way members (member relations have no effect, as the Overpass QL documentation says);
   - latitudes held as whole 1e-7 degrees offset by 91, the two edges averaged as doubles, printed to 7 decimals.
@@ -654,6 +673,15 @@ coverage limits.
   linked line evidence. For a high-speed line whose independent class does
   not distinguish service from infrastructure, also require a named OSM
   operator. This is weaker evidence than a direct passenger-route class.
+- A coded train route can also identify a passenger line across two
+  directions. Look for public transport version 2 declarations with a
+  shared letter-and-number code, operator and network (both labels and
+  Wikidata IDs), matching colour and reversed endpoints. Require at least
+  two common non-repeated stops or two common non-repeated platforms
+  in reverse order. Intermediate calls may differ. A single direction,
+  a loop with ambiguous calls or a purely numeric reference cannot
+  establish a line this way. This will miss some genuine lines with
+  platform-specific calls, name variations or sparse tagging.
 - Reject freight and explicit non-passenger evidence. Hold trip identifiers,
   possible train numbers and contradictory decisions out of the display.
   A long numeric reference can be ambiguous even on an urban service.
@@ -667,6 +695,15 @@ when all contributing region queries were current and the pass was
 accepted. A null marker means that the wider query is unverified. A
 completed stage can still omit services. This candidate query does not
 inventory every train or unlinked named service worldwide.
+
+The table recomputes directional support from accepted declarations with
+complete member lists, source times, revisions and retained eligible track.
+Pending observations never supply this support. Each decision keeps the
+peer's relation, revision, timestamp and verified snapshot if available.
+As with other positive observations, mixed-date extracts can show a
+declaration newer than the oldest contributing region. Its chronology
+remains unknown. A conflict or loss of accepted track withdraws the
+support, even when the earlier revision is still retained for reconciliation.
 
 [The class index](../scripts/service-line-index.json) is a Wikidata CC0
 projection. Its global query asks for direct instances of public transport
@@ -689,6 +726,13 @@ contributors, ODbL. Tests supply synthetic track geometry. Check the
 and [Jōetsu](https://www.jreast.co.jp/en/multi/routemaps/joetsushinkansen.html)
 lines and [metropolitan routes](https://www.jreast.co.jp/e/routemaps/pdf/map_a4ol.pdf)
 against JR East's published maps.
+
+For a line code without a direct passenger-line link, compare
+[382440](https://www.openstreetmap.org/relation/382440/history/564)
+and [1311413](https://www.openstreetmap.org/relation/1311413/history/604)
+with the recurring ICE 41 service listed by
+[Deutsche Bahn, page 2](https://assets-ri.extranet.deutschebahn.com/db_fernverkehr/2026-03-18/d486be89-72c1-44e2-8bed-14ef45f72805Details%2BBauarbeiten%2Bzwischen%2BN%25C3%25BCrnberg%2Bund%2BM%25C3%25BCnchen.pdf#page=2).
+The operator confirms the line identity. OSM supplies its tracks and calls.
 
 ### Variants and source geometry
 

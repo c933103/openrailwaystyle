@@ -27,10 +27,13 @@ on:
       - scripts/read-frequency-feed.mjs
       - scripts/timetable-frequency.mjs
       - scripts/timetable-frequency-version.mjs
+      - scripts/timetable-feed-bindings.mjs
+      - scripts/timetable-feed-bindings.json
       - scripts/timetable-operator-bindings.mjs
       - scripts/timetable-operator-bindings.json
       - scripts/gtfs-service.mjs
       - scripts/service-line-index.json
+      - scripts/service-line-pairs.mjs
       - scripts/service-routes.mjs
       - scripts/service-selection.mjs
       - styles/pbf-utf8.mjs
@@ -81,10 +84,13 @@ on:
       - scripts/read-frequency-feed.mjs
       - scripts/timetable-frequency.mjs
       - scripts/timetable-frequency-version.mjs
+      - scripts/timetable-feed-bindings.mjs
+      - scripts/timetable-feed-bindings.json
       - scripts/timetable-operator-bindings.mjs
       - scripts/timetable-operator-bindings.json
       - scripts/gtfs-service.mjs
       - scripts/service-line-index.json
+      - scripts/service-line-pairs.mjs
       - scripts/service-routes.mjs
       - scripts/service-selection.mjs
       - styles/pbf-utf8.mjs

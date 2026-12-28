@@ -41,6 +41,29 @@ reference or name, plus coverage of the supplied timetable path by the OSM
 service. A feed-scoped `gtfs:route_id` can also establish the declared identity.
 Grouped OSM relations retain each relation's localized operator aliases and
 route IDs within their original feed namespace.
+
+The catalogue and OSM can use different names for one timetable feed.
+Revision 6 checks the bounded [feed registry](../scripts/timetable-feed-bindings.json).
+An entry is a reviewed statement about one catalogue ID, exact publisher
+URL and original URL fingerprint, downloaded archive SHA-256, OSM feed
+name and date range. The catalogue ID remains the identity used for
+source counts and attribution. A different archive needs a fresh review.
+No names are inferred from spelling, punctuation or an operator's name.
+Reviewing a feed establishes the scope of its IDs only. Even an exact ID
+still needs the right mode and path and a unique corroborated service.
+Published records that use the review carry its ID and evidence links
+and expire by its UTC end date. Direct catalogue IDs remain independent.
+
+For example, the [OSM feed list at revision 3130821](https://wiki.openstreetmap.org/wiki/Special:PermanentLink/3130821)
+records `AU-SA-Adelaide-Metro` for the exact source of
+`au-sa_Adelaide-Metro`. The [agency](https://www.adelaidemetro.com.au/developer-info)
+credits Adelaide Metro – Department for Infrastructure and Transport,
+South Australia. The [government dataset](https://data.sa.gov.au/data/dataset/https-gtfs-adelaidemetro-com-au)
+specifies [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The map derives scheduled frequencies from the timetable and uses OSM
+service geometry. A matching feed name alone cannot verify a stop,
+direction or individual departure.
+
 Names are normalized for Unicode typography; arbitrary agency IDs are not
 operator names. A spelled-out agency acronym is accepted only when the feed
 uses that exact acronym as its agency ID. Tram/light-rail modes share a compatible
@@ -68,11 +91,31 @@ or the review boundary. Changed source/declaration pins and future/expired revie
 cannot establish an alias. Direct declared identities remain independent.
 The bounded local registry makes no visitor/provider requests. Updating it
 requires reviewing the new source pins and incrementing
-`TIMETABLE_MATCHER_REVISION`; revision 3 requests the existing automatic refresh.
+`TIMETABLE_MATCHER_REVISION` so the existing maintenance job can refresh the aggregate.
 The October 15 Toei assertion adds Arakawa to the held Tokyo input: 15 → 16
 matched services, with 60 additional sections. Its four subway services already
 matched through declared network names. JR rapid/local identity remains unresolved.
 See the [source replay and acceptance receipt](https://github.com/c933103/openrailwaystyle/blob/74a135663a96c07397adaaaa9e1eb6b98e2e77c0/docs/investigations/reviewed-operator-frequency-20261015.md).
+
+Revision 5 covers two December reviews of the publisher declarations.
+The [Tokyo bureau](https://www.kotsu.metro.tokyo.jp/about/service/toden.html)
+also operates the Arakawa Line. Its earlier review expired and the Tokyo
+Rail archive changed, so the new assertion has separate dates and a new
+source hash. [MVG](https://www.mvg.de/mvg/impressum) and
+[Stadtwerke München](https://www.swm.de/unternehmen/mvg) identify the
+operator behind the Munich feed's `Münchner Verkehrsgesellschaft (SWM)`
+declaration. The full name remains in the input. Parentheses and suffixes
+are significant for every other agency.
+
+Some GTFS files record an HTTP agency address as a text identifier.
+All registry URLs and evidence links still require HTTPS. The optional
+`http_declaration_sha256` pins only the HTTP spelling of the same host
+and path, including the trailing slash. If present, that exact declaration
+must match instead of the HTTPS spelling. No redirect, request or link
+uses the HTTP identifier. A different scheme, path, original fingerprint,
+archive, operator declaration or time outside the review defeats the
+assertion. Never add a pin from a similar name alone. Verify the publisher,
+operator, routes and section changes on the exact source archive.
 
 Rates attach separately to each original OSM edge. Every sampled interior point,
 including midpoints between supplied interval boundaries, and both ends must
@@ -345,6 +388,14 @@ sparse materialization each have a 600-second timeout with a 30-second kill
 grace. Mobility CSV retrieval has a 300-second per-transfer timeout, three
 retries and a 900-second retry window. Failure stops dependent compilation,
 assembly and publication; it leaves the last valid published release intact.
+
+If a regional Transitous file cannot be decoded or has no source list,
+the catalogue error identifies the pinned revision, ordinary region filename
+and SHA-256 of the rejected bytes. JSON syntax errors include the line and
+column. An unusual filename is suppressed. To investigate, compare the
+digest with the file in that revision under `feeds/`. Retry the complete
+catalogue when a valid revision is available. Skipping a region or editing
+its bytes would break the link to the pinned snapshot.
 
 Production retains eight deterministic compile shards with 180-minute job
 ceilings. Per-feed limits remain 600 MB downloaded, 3 GB process address space,
