@@ -19,8 +19,8 @@ const style={...originalStyle,layers:[
 ]};
 const rail=vtpbf.fromGeojsonVt({railway_line_high:{features:[{id:901,type:2,tags:{id:'901',feature:'rail',usage:'main',state:'present'},geometry:[[[0,2048],[4096,2048]]]}]}},{version:2});
 const dem=terrariumFixturePng(x=>-1200+Math.min(x,256-x)*23);
-const baseline=false;const direct=process.env.ATLAS_DIRECT_DEM==='1',retry=false;
-const cases=baseline?['new-canvas-off']:['new-canvas-off','new-canvas-fail'];
+const baseline=false;const direct=true;
+const cases=process.env.CASES?.split(',')??['new-canvas-off','new-canvas-fail'];
 assert.ok(cases.length>0&&cases.every(x=>/^new-(canvas|webgl)-(off|fail)$/.test(x)));
 const records={}; const states={};
 const types={'.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
@@ -39,7 +39,7 @@ const server=createServer(async(req,res)=>{
   else if(path.startsWith('/rail/')){result=rail;type='application/x-protobuf'}
   else if(path.startsWith('/dem/')){s.demRequests.push({url:base+path.slice(1),at:Math.round(performance.now()-s.start)});result=dem;type='image/png'}
   else if(path==='/map-model.mjs'&&direct){let original=await readFile(new URL('.'+path,root),'utf8'),needle='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';assert.equal(original.split(needle).length,2);result=original.replace(needle,base+'dem/{z}/{x}/{y}.png')}
-  else if(path==='/app.mjs'&&retry){let original=await readFile(new URL('.'+path,root),'utf8');const needle="const loadContour = () => loadScript(new URL(`vendor/maplibre-contour.js?v=${assetVersion}`, import.meta.url).href, 'mlcontour');";assert.equal(original.split(needle).length,2);result=original.replace(needle,"let contourAttempt=0;\nconst loadContour = () => {const url=new URL(`vendor/maplibre-contour.js?v=${assetVersion}`,import.meta.url);if(contourAttempt)url.searchParams.set('retry',String(contourAttempt));return loadScript(url.href,'mlcontour').catch(e=>{contourAttempt++;throw e;});};");}
+
 
   else if(path.startsWith('/data/')){result=JSON.stringify({tiles:[],features:[],countries:{}});type='application/json'}
   else result=await readFile(new URL('.'+path,root));
@@ -97,16 +97,27 @@ try{
     demRequests.push({url:route.request().url(),at:Math.round(performance.now()-s.start)});return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'image/png',body:dem});
    });
    if(mode.includes('canvas'))await context.addInitScript(()=>localStorage.setItem('atlas_disable_webgl','1'));
-   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());if(m.type()==='warning')warnings.push(m.text())});page.on('requestfailed',r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText}));page.on('worker',w=>workers.push(w.url()));
+   const page=await context.newPage();page.on('pageerror',e=>errors.push({message:e.message,stack:e.stack}));page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());if(m.type()==='warning')warnings.push(m.text())});page.on('requestfailed',r=>failedRequests.push({url:r.url(),error:r.failure()?.errorText}));page.on('worker',w=>workers.push(w.url()));
    const select=mode.includes('canvas')?'canvas.atlas-flat-preview':'canvas.maplibregl-canvas';
    const canvas=page.locator(select);
    const alternate=page.locator(mode.includes('canvas')?'canvas.maplibregl-canvas':'canvas.atlas-flat-preview');
    await page.goto(base+'?relief='+(mode.endsWith('off')?'0':'1')+'&inactive=0&names=0&labels=1&stations=0&trackCounts=0&transport=0#11/0.12/0.12',{waitUntil:'commit'});
+   // In Canvas, read the rendered backing pixels directly instead of
+   // Playwright's screenshot path, which may wait for document resources.
+   // Still retain a real PNG of every captured before/after frame.
+   const capture=async()=>{
+     if(!mode.includes('canvas'))return canvas.screenshot({timeout:8000}).catch(()=>null);
+     const url=await page.evaluate(()=>{
+       const c=document.querySelector('canvas.atlas-flat-preview');
+       return c&&c.width&&c.height?c.toDataURL('image/png'):null;
+     }).catch(()=>null);
+     return url&&url.startsWith('data:image/png;base64,')?Buffer.from(url.slice(22),'base64'):null;
+   };
    let pre=null;
    const until=Date.now()+6500;
    while(Date.now()<until){
     if(await canvas.isVisible().catch(()=>false)){
-     const buf=await canvas.screenshot({timeout:8000}).catch(()=>null);
+     const buf=await capture();
      if(buf&&(pre=await paint(page,buf)).rail>100){await writeFile(new URL(mode+'-held.png',out),buf);break;}
     }
     await delay(150);
@@ -118,7 +129,7 @@ try{
    const finish=async(t=45000)=>{
     let last=null,previous=null,stable=0,lastBuf=null;const end=Date.now()+t;
     while(Date.now()<end){
-     const buf=await canvas.screenshot({timeout:8000}).catch(()=>null);
+     const buf=await capture();
      if(buf){lastBuf=buf;last=await paint(page,buf);const key=last.rail+':'+last.contour;stable=key===previous?stable+1:0;previous=key;if(last.rail>100 && last.contour>150&&stable>=2){await writeFile(new URL(mode+'-recovered.png',out),buf);return last;}}
      await delay(200);
     }
@@ -131,13 +142,24 @@ try{
     if(b>g+22&&g>r+13&&b-r>55)rail++;if(r>g+6&&g>b+9&&r-b>17)contour++;
     const k=[r,g,b].join(',');rgb[k]=(rgb[k]??0)+1;
   }direct={rail,contour,width,height,topColors:Object.entries(rgb).sort((a,b)=>b[1]-a[1]).slice(0,20)};}
-  const url=new URL('dem/11/1024/1024.png',location.href).href; const code=`self.onmessage=async ({data:url})=>{const out={bitmap:typeof createImageBitmap,offscreen:typeof OffscreenCanvas};try{const r=await fetch(url),b=await r.blob();out.status=r.status;out.type=b.type;out.size=b.size;const img=await createImageBitmap(b);out.width=img.width;out.height=img.height;img.close();}catch(e){out.error=String(e)}self.postMessage(JSON.stringify(out))};`;const worker=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));const testURL=url;
-  const capabilities=await new Promise(resolve=>{const t=setTimeout(()=>resolve({timeout:true}),5000);worker.onmessage=e=>{clearTimeout(t);try{resolve(JSON.parse(e.data))}catch{resolve({raw:String(e.data)})}};worker.onerror=e=>{clearTimeout(t);resolve({error:e.message})};worker.postMessage(testURL)});worker.terminate();
+  // Independently exercise the exact packaged worker through its actual
+  // public DemSource API on z3 (below optional tile repair). All 65,536
+  // values must equal the original mathematical PNG fixture.
+  const source=new window.mlcontour.DemSource({url:new URL('dem/{z}/{x}/{y}.png',location.href).href.replaceAll('%7B','{').replaceAll('%7D','}'),encoding:'terrarium',maxzoom:15,worker:true,id:'atlas-decoder-numeric',timeoutMs:20000});
+  await source.manager.loaded;
+  const tile=await source.getDemTile(3,4,4);
+  let differences=0, maxDelta=0;
+  for(let i=0;i<tile.data.length;i++){
+    const x=i%256,expected=-1200+Math.min(x,256-x)*23,delta=Math.abs(tile.data[i]-expected);
+    if(delta!==0)differences++;maxDelta=Math.max(delta,maxDelta);
+  }
+  const capabilities={numeric:{width:tile.width,height:tile.height,length:tile.data.length,differences,maxDelta}};
+
   return {direct,contourGlobal:Boolean(window.mlcontour),capabilities,rendererStatus:document.getElementById('map-status')?.textContent,probe:window.__atlasReliefProbe};
 });
    let after;
    if(mode.endsWith('off')){
-     const frame=await canvas.screenshot();await writeFile(new URL(mode+'-disabled.png',out),frame);
+     const frame=await capture();assert.ok(frame,'disabled backing pixels');await writeFile(new URL(mode+'-disabled.png',out),frame);
      const disabled=await paint(page,frame);const beforeEnable={paint:disabled,scriptRequests:s.scripts,demRequests:demRequests.length};
      assert.equal(disabled.contour,0,mode);
      await page.locator('#settings-open').click();await page.locator('#relief').check();
@@ -153,11 +175,12 @@ try{
    results[mode]={before,after,beforeInteraction,toggled,scriptRequests:s.scripts,demRequests:demRequests.length,uniqueDem:new Set(demRequests.map(r=>r.url)).size,errors,consoleErrors:consoleErrors.slice(-12),warnings:warnings.slice(-30),failedRequests:failedRequests.slice(-30),workers,diagnostic:await inspect()};
    console.log(mode,JSON.stringify(results[mode]));await writeFile(new URL('native-relief-results.json',out),JSON.stringify(results,null,2));
    await writeFile(new URL(mode+'-request-log.json',out),JSON.stringify({requests:records[mode],demRequests},null,2));
-  }finally{release();await context.close();}
+  }finally{release();await context.close();if(results[mode]){console.log(mode+' final page errors',JSON.stringify(errors));await writeFile(new URL('native-relief-results.json',out),JSON.stringify(results,null,2));}}
  }
  // Diagnostic only: log exact observed result; failing original qualification is not converted to green.
  for(const [mode,v] of Object.entries(results)){
   assert.ok(v.after?.rail>100,mode+' actual rail paint needed');assert.ok(v.after?.contour>150,mode+' actual contour paint needed');assert.equal(v.errors.length,0,mode);
+  assert.deepEqual(v.diagnostic.capabilities.numeric,{width:256,height:256,length:65536,differences:0,maxDelta:0},mode+' true decoded terrain values');
   if(!baseline){assert.ok(v.before.paint?.rail>100,mode+' primary paint before relief');assert.equal(v.before.demRequests,0,mode);assert.equal(v.before.contourResponse,0,mode);if(mode.endsWith('fail'))assert.equal(v.scriptRequests,2,mode);else assert.equal(v.beforeEnable.scriptRequests,0,mode);}
  }
 }finally{try{await browser?.close()}finally{server.closeAllConnections();await new Promise(r=>server.close(r))}}

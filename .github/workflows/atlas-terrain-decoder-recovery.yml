@@ -20,7 +20,9 @@ jobs:
           persist-credentials: false
       - name: Bind diagnostic to exact candidate
         run: |
-          test "$(git rev-parse HEAD^)" = 4b15ceca1534030fc95d56211d262fe8d8ec9376
+          test "$(git rev-parse HEAD^)" = d0da1514179bc4a131596df798bdd8f1a6e568ac
+          test "$(git rev-parse HEAD^^)" = 4b15ceca1534030fc95d56211d262fe8d8ec9376
+          git diff --exit-code HEAD^ HEAD -- styles tests
           git diff --stat HEAD^ HEAD
       - uses: actions/setup-node@v4
         with:
