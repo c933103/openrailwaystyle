@@ -1,9 +1,9 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-station-distance';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-station-distance';
-import {contextDescription} from './context.mjs?v=20261228-station-distance';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-station-distance';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-station-distance';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-station-distance';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-platform-continuity';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-platform-continuity';
+import {contextDescription} from './context.mjs?v=20261228-platform-continuity';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-platform-continuity';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-platform-continuity';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-platform-continuity';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
