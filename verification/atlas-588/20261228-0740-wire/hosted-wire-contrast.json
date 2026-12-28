@@ -1,0 +1,530 @@
+[
+  {
+    "artifact": "18031483287",
+    "case": "new-canvas-fail",
+    "routing": "external-only",
+    "rawCount": 49,
+    "rawMismatch": 0,
+    "nativeBitmapFailures": 0,
+    "derivedCount": 40,
+    "serverCount": 75,
+    "serverHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+    "serverBytes": 2129,
+    "rail": 1080,
+    "contour": 4911,
+    "directWorker": [
+      {
+        "method": "response-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-filereader",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      }
+    ],
+    "captures": [
+      {
+        "name": "blob-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      },
+      {
+        "name": "filereader",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      },
+      {
+        "name": "response-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      }
+    ]
+  },
+  {
+    "artifact": "18031483287",
+    "case": "new-canvas-off",
+    "routing": "external-only",
+    "rawCount": 49,
+    "rawMismatch": 0,
+    "nativeBitmapFailures": 0,
+    "derivedCount": 40,
+    "serverCount": 75,
+    "serverHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+    "serverBytes": 2129,
+    "rail": 1080,
+    "contour": 4911,
+    "directWorker": [
+      {
+        "method": "response-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-filereader",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      }
+    ],
+    "captures": [
+      {
+        "name": "blob-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      },
+      {
+        "name": "filereader",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      },
+      {
+        "name": "response-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      }
+    ]
+  },
+  {
+    "artifact": "18031561845",
+    "case": "new-canvas-fail",
+    "routing": "external-only",
+    "rawCount": 81,
+    "rawMismatch": 81,
+    "nativeBitmapFailures": 81,
+    "derivedCount": 0,
+    "serverCount": 75,
+    "serverHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+    "serverBytes": 2129,
+    "rail": 1080,
+    "contour": 3224,
+    "directWorker": [
+      {
+        "method": "response-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-arraybuffer",
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "nodeHash": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "length": 93,
+        "error": null
+      },
+      {
+        "method": "response-blob-filereader",
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "nodeHash": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "length": 93,
+        "error": null
+      }
+    ],
+    "captures": [
+      {
+        "name": "blob-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      },
+      {
+        "name": "filereader",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      },
+      {
+        "name": "response-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      }
+    ]
+  },
+  {
+    "artifact": "18031561845",
+    "case": "new-canvas-off",
+    "routing": "external-only",
+    "rawCount": 81,
+    "rawMismatch": 81,
+    "nativeBitmapFailures": 81,
+    "derivedCount": 0,
+    "serverCount": 75,
+    "serverHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+    "serverBytes": 2129,
+    "rail": 1080,
+    "contour": 3224,
+    "directWorker": [
+      {
+        "method": "response-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-arraybuffer",
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "nodeHash": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "length": 93,
+        "error": null
+      },
+      {
+        "method": "response-blob-filereader",
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "nodeHash": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "length": 93,
+        "error": null
+      }
+    ],
+    "captures": [
+      {
+        "name": "blob-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      },
+      {
+        "name": "filereader",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      },
+      {
+        "name": "response-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      }
+    ]
+  },
+  {
+    "artifact": "18031981677",
+    "case": "new-canvas-fail",
+    "routing": "all",
+    "rawCount": 81,
+    "rawMismatch": 81,
+    "nativeBitmapFailures": 81,
+    "derivedCount": 0,
+    "serverCount": 75,
+    "serverHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+    "serverBytes": 2129,
+    "rail": 1080,
+    "contour": 3224,
+    "directWorker": [
+      {
+        "method": "response-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-arraybuffer",
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "nodeHash": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "length": 93,
+        "error": null
+      },
+      {
+        "method": "response-blob-filereader",
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "nodeHash": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "length": 93,
+        "error": null
+      }
+    ],
+    "captures": [
+      {
+        "name": "blob-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      },
+      {
+        "name": "filereader",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      },
+      {
+        "name": "response-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      }
+    ]
+  },
+  {
+    "artifact": "18031981677",
+    "case": "new-canvas-off",
+    "routing": "all",
+    "rawCount": 82,
+    "rawMismatch": 82,
+    "nativeBitmapFailures": 82,
+    "derivedCount": 0,
+    "serverCount": 75,
+    "serverHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+    "serverBytes": 2129,
+    "rail": 1080,
+    "contour": 3224,
+    "directWorker": [
+      {
+        "method": "response-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-arraybuffer",
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "nodeHash": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "length": 93,
+        "error": null
+      },
+      {
+        "method": "response-blob-filereader",
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "nodeHash": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "length": 93,
+        "error": null
+      }
+    ],
+    "captures": [
+      {
+        "name": "blob-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      },
+      {
+        "name": "filereader",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      },
+      {
+        "name": "response-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 93,
+        "independentByteLength": 93,
+        "sha256": "fac410aed552b539975cd9a7feb13860f5f6d4e65ccbf3ed9dcb9484950ab0b1",
+        "prefix": "7b2274696c656a736f6e223a22332e302e30222c226d696e",
+        "wrongBytes": "{\"tilejson\":\"3.0.0\",\"minzoom\":0,\"maxzoom\":16,\"tiles\":[\"https://fixture.invalid/{z}/{x}/{y}\"]}"
+      }
+    ]
+  },
+  {
+    "artifact": "18030809865",
+    "case": "new-canvas-fail",
+    "routing": "external-only",
+    "rawCount": 49,
+    "rawMismatch": 0,
+    "nativeBitmapFailures": 0,
+    "derivedCount": 40,
+    "serverCount": 75,
+    "serverHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+    "serverBytes": 2129,
+    "rail": 1080,
+    "contour": 5182,
+    "directWorker": [
+      {
+        "method": "response-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-filereader",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      }
+    ],
+    "captures": [
+      {
+        "name": "blob-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      },
+      {
+        "name": "response-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      },
+      {
+        "name": "filereader",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      }
+    ]
+  },
+  {
+    "artifact": "18030809865",
+    "case": "new-canvas-off",
+    "routing": "external-only",
+    "rawCount": 49,
+    "rawMismatch": 0,
+    "nativeBitmapFailures": 0,
+    "derivedCount": 40,
+    "serverCount": 75,
+    "serverHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+    "serverBytes": 2129,
+    "rail": 1080,
+    "contour": 5182,
+    "directWorker": [
+      {
+        "method": "response-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-arraybuffer",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      },
+      {
+        "method": "response-blob-filereader",
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "nodeHash": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "length": 2129,
+        "error": null
+      }
+    ],
+    "captures": [
+      {
+        "name": "blob-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      },
+      {
+        "name": "response-arraybuffer",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      },
+      {
+        "name": "filereader",
+        "reportedBlobSize": 2129,
+        "readSize": 2129,
+        "independentByteLength": 2129,
+        "sha256": "36c5df5c75f6eac6b2ea43a3640dfc5d7dc93fdc40b2a8c0f04cab5a9899f871",
+        "prefix": "89504e470d0a1a0a0000000d494844520000010000000100",
+        "wrongBytes": null
+      }
+    ]
+  }
+]
