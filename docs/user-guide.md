@@ -16,6 +16,11 @@ means some nearby track or station data failed to load. Both the number and
 the type of box can change when data arrives. Hidden labels, a missing map
 tile or insufficient geometry can leave a location without a box.
 
+An inactive railway can share a path with a road or trail. If the source
+gives the railway its own name, Atlas uses it on the line. Select the line
+to see a different general name on the same way or conflicting railway names.
+The available names can change with the data source at zoom 12.
+
 Some stations have names only in specific languages. When a search result
 has no primary or preferred name, Atlas shows the full recorded spelling
 that matched your search. A station code stays in the details.

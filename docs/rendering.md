@@ -568,6 +568,15 @@ Checked against known track counts in Tokyo, Ōmiya, Takasaki, Nagoya, Hong Kong
 
 ## Railway lifecycle
 
+The general name on a way can be the name of a road, trail or bridge sharing
+the railway alignment. For an inactive track with a distinct `name:railway`
+or `name:railroad`, Atlas labels the railway with that recorded name in every
+language. Translations of the general name can describe a different feature.
+If the two railway keys agree with the general name, the normal language
+selection still applies. If they disagree with each other, the panel shows
+both and the ordinary name or reference remains the label. This depends on
+which fields a source supplies at each zoom.
+
 The upstream railway tiles exclude planned/construction lines at zoom 7 and former infrastructure until still higher zooms. A **published worldwide lifecycle snapshot** fills that gap without sending viewer requests to Overpass. Railways under construction appear at every zoom, proposed railways from zoom 5, and former (disused, abandoned, razed) lines from zoom 7; metro lines in any state from zoom 7, and light rail, monorail, tram and funicular lines from zoom 10, like operating ones (the snapshot holds no miniature railways). The snapshot tiles start at zoom 5; `scripts/build-overview-tiles.mjs` derives zoom 0–4 tiles holding only construction from them during the site build. The snapshot continues unchanged through zoom 11, and the ordinary detail tiles take over at zoom 12. Full way geometries cross viewport and extraction boundaries without clipping gaps.
 
 Very short portions of an inactive railway can be smaller than a pixel.
