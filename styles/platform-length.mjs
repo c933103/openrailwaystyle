@@ -1,6 +1,6 @@
 // Length of the complete mapped boarding edge, from the provider's feature
 // API. Tile geometry is clipped and cannot supply that length reliably.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261228-platform-overlap';
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261228-platform-identity';
 
 export const PLATFORM_SOURCE='standard_railway_platform_edges';
 // OpenRailwayMap now groups these layer detail endpoints under the
@@ -348,6 +348,19 @@ function platformTextAnchor(map,coordinates,ref,length){
  const margin=Math.min(container.clientWidth/2,Math.max(60,(ref.length+(length?15:0))*3.5+10)),x=point.x<margin?'left':point.x>container.clientWidth-margin?'right':'',y=point.y<20?'top':point.y>container.clientHeight-20?'bottom':'';
  return [y,x].filter(Boolean).join('-')||'center';
 }
+// Older feature replies can omit identity fields. The URL supplies the
+// requested identity, but any explicit source or object has to agree.
+function matchesPlatform(entry, raw) {
+ const edge=entry.kind==='edge';
+ const object=edge?{type:'way',id:entry.id}:platformObjectIdentity(entry.feature);
+ if(!object)return false;
+ const type=typeof raw.osm_type==='string'?raw.osm_type.toLowerCase():'';
+ const matchesNumber=id=>typeof id==='number'?Number.isSafeInteger(id)&&String(id)===object.id:id===object.id;
+ return (raw.feature==null || raw.feature===(edge?'platform_edge':'platform')) &&
+  (raw.osm_type==null || type===object.type || type===object.type[0]) &&
+  (raw.osm_id==null || matchesNumber(raw.osm_id)) &&
+  (raw.id==null || matchesNumber(raw.id) || raw.id===object.type+'-'+object.id);
+}
 // Platform references and complete boarding-edge lengths use one bounded
 // request queue to the provider's feature API, as on its own site. Platform
 // tiles contain name/id but omit ref; edge tiles contain ref and can label it
@@ -421,7 +434,14 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
    }
    if(!r.ok)throw new Error(`HTTP ${r.status}`);
    const data=await readPlatformResponse(r),entry=requested;if(disposed)return;
-   const raw=data.properties||{},length=Number(raw.length),properties={...cache.get(key),fetched:true,name:raw.name||entry.feature.properties?.name||'',ref:raw.ref??entry.feature.properties?.ref??''};
+   const raw=data.properties||{};
+   if(!matchesPlatform(entry,raw)){
+    const values={...cache.get(key),fetched:true,identityConflict:true};
+    remember(key,values);draw();
+    if(entry.kind==='edge')onLength(entry.id,null);else onPlatform(entry.id,values);
+    return;
+   }
+   const length=Number(raw.length),properties={...cache.get(key),fetched:true,name:raw.name||entry.feature.properties?.name||'',ref:raw.ref??entry.feature.properties?.ref??''};
    if(entry.kind==='edge')properties.length=Number.isFinite(length)&&length>0?length:null;
    remember(key,properties);draw();
    if(entry.kind==='edge')onLength(entry.id,properties.length);else onPlatform(entry.id,properties);
@@ -526,7 +546,8 @@ export function createPlatformLengths(map,{active=()=>true,fetcher=fetch,delay=1
  }
  function destroy(){disposed=true;clearTimeout(timer);clearTimeout(wakeTimer);clearTimeout(measureTimer);controller?.abort(OBSOLETE_REQUEST);measureController?.abort(OBSOLETE_REQUEST);pending.clear();}
  function enrich(feature){
-  const p=feature.properties||{},object=['platforms','platformNumbers'].includes(feature.source)?platformObjectIdentity(feature):null,id=object?.key||platformIdentity(feature);if(!id)return feature;
+  const p=feature.properties||{},platform=['platforms','platformNumbers'].includes(feature.source);
+  const object=platform?platformObjectIdentity(feature):null,id=platform?object?.key:platformIdentity(feature);if(!id)return feature;
   const values=cache.get((object?'platform/':'edge/')+id)||{},length=Number(values.length);
   return {...feature,properties:{...p,...values,ref:platformReference(values.ref??p.ref),osm_type:object?.type||'way',osm_id:object?.id||id,feature:object?'platform':'platform_edge',...(length>0?{platform_length:length}:{})}};
  }

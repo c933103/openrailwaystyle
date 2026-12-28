@@ -771,6 +771,12 @@ shared ways, even when equipment details are present.
 
 Infrastructure view shows platform outlines, platform numbers and boarding-edge references from zoom 17. Platform geometry comes from `standard_railway_platforms`; these tiles contain names and typed OSM IDs but omit references. A separate GeoJSON source adds the references returned by `api/feature/openrailwaymap_platforms/standard_railway_platforms/<node-, way- or relation-ID>`. From zoom 19 each visible platform's label also shows its length, measured from the provider's own platform tiles at zoom 15 (about 1.2 km a tile at the equator), read as the map reads its tiles. A platform that leaves its tile is followed into the neighbouring tiles (at most nine), so the measurement covers the whole mapped object, not the visible fragment; one needing more tiles shows no length rather than a short one. As on upstream OpenRailwayMap, nothing is requested per platform from the OSM editing API or Overpass. Multiple references are shown together; no number is inferred from a platform name or nearby track. Point anchors follow the visible platform fragment, including when the viewport shows only its end. Close-zoom labels can overlap so station-name collision placement does not suppress platform values.
 
+Platform details use the full node, way or relation ID. The boarding-edge
+lookup uses a separate way ID. A bare number on a platform cannot use an
+edge response. Feature replies can omit identifiers, but if the source
+specifies a different feature, object type or ID, Atlas retains the tile
+information and ignores the conflicting reply.
+
 A line or area measurement requires the same typed platform ID in every
 tile reached from the visible fragments. The reader checks each crossing of
 a tile boundary against segments on its far side. A strip of two tile units
