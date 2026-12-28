@@ -78,9 +78,34 @@ test('the writer writes every file the site and the next Overpass run read', asy
   const manifest = await writeStreetSnapshot(join(dir, 's'), {elements: OVERPASS, features, head: {generated: 'g', osmBase: 'o', update: 'full'}, tail: {source: 's', query: 'q'}});
   const index = JSON.parse(await readFile(join(dir, 's', 'index.json'), 'utf8'));
   assert.deepEqual(index.tiles, [...index.tiles].sort());
-  assert.deepEqual(manifest, {generated: 'g', osmBase: 'o', update: 'full', features: features.length, tiles: index.tiles.length, source: 's', query: 'q'});
+  assert.deepEqual(manifest, {generated: 'g', osmBase: 'o', update: 'full', features: features.length, tiles: index.tiles.length, withheldInactive: 0, source: 's', query: 'q'});
   assert.equal(await readFile(join(dir, 's', 'manifest.json'), 'utf8'), JSON.stringify(manifest, null, 2));
   assert.deepEqual(JSON.parse(gunzipSync(await readFile(join(dir, 's', 'elements.json.gz')))), OVERPASS);
+});
+
+test('inactive rail conflicts remain in the source cache but cannot become current roadbeds', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'street-states-'));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  const tags = {highway: 'secondary', embedded_rails: 'tram'};
+  const elements = [tags, {...tags, railway:'razed', 'razed:railway':'tram'}, {...tags, railway:'disused'},
+    {...tags, railway:'tram', disused:'yes'}, {...tags, railway:'disused', access:'no'},
+    {...tags, railway:'tram', 'disused:railway':'tram'}].map((props,i) =>
+      way(i+100, [[4.89, 52.37], [4.891, 52.371]], props));
+  const features = streetFeatures(elements);
+  assert.deepEqual(features.map(f => f.id), [100,105]);
+  const manifest = await writeStreetSnapshot(dir, {elements, features});
+  assert.equal(manifest.withheldInactive, 3, 'exclude already access-ineligible roads from the count');
+  assert.deepEqual(JSON.parse(gunzipSync(await readFile(join(dir, 'elements.json.gz')))), elements);
+  const published = JSON.parse(gunzipSync(await readFile(join(dir, 'street-running.geojson.gz'))));
+  assert.deepEqual(published.features, features);
+  const {tiles} = JSON.parse(await readFile(join(dir, 'index.json'), 'utf8'));
+  const ids = new Set();
+  for (const key of tiles) {
+    const tile = new VectorTile(new Pbf(gunzipSync(await readFile(join(dir, key + '.pbf.gz')))));
+    const layer = tile.layers.street_running;
+    for (let i=0; i<layer.length; i++) ids.add(layer.feature(i).properties.osm_id);
+  }
+  assert.deepEqual(ids, new Set([100,105]));
 });
 
 test('tiles: layer street_running at zoom 12, every point kept, as the site draws them', async t => {
