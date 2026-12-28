@@ -74,6 +74,21 @@ try{
   const demRequests=[],errors=[],consoleErrors=[],warnings=[],failedRequests=[],workers=[];
   try{
    await installEmptyMapProviders(context,base,{firstParty:'network'});
+   await context.addInitScript(()=>{
+    const probe=window.__atlasReliefProbe={scripts:[],worker:[]};
+    const push=(list,data)=>{if(list.length<1000)list.push({...data,t:Math.round(performance.now())});};
+    const append=Element.prototype.append;
+    Element.prototype.append=function(...nodes){for(const node of nodes){
+      if(node?.tagName==='SCRIPT'||node?.tagName==='LINK'){
+       const url=node.src||node.href||'';if(url.includes('/vendor/maplibre-contour.js')){push(probe.scripts,{kind:'append',tag:node.tagName,url});node.addEventListener('load',()=>push(probe.scripts,{kind:'load',tag:node.tagName,url}));node.addEventListener('error',()=>push(probe.scripts,{kind:'error',tag:node.tagName,url}));}
+      }
+    }return append.apply(this,nodes)};
+    const seen=new WeakSet(),post=Worker.prototype.postMessage;
+    Worker.prototype.postMessage=function(message,...rest){
+      if(!seen.has(this)){seen.add(this);this.addEventListener('message',e=>{const m=e.data||{};push(probe.worker,{direction:'in',id:m.id,type:m.type,name:m.name,error:typeof m.error==='string'?m.error.slice(0,300):null,bytes:m.response?.arrayBuffer?.byteLength??m.response?.data?.byteLength??null});});this.addEventListener('error',e=>push(probe.worker,{direction:'error',error:String(e.message).slice(0,300)}));}
+      const m=message||{};push(probe.worker,{direction:'out',id:m.id,type:m.type,name:m.name});return post.call(this,message,...rest);
+    };
+   });
    await context.route('https://s3.amazonaws.com/elevation-tiles-prod/terrarium/**',route=>{
     demRequests.push({url:route.request().url(),at:Math.round(performance.now()-s.start)});return route.fulfill({headers:{'access-control-allow-origin':'*'},contentType:'image/png',body:dem});
    });
@@ -114,7 +129,7 @@ try{
   }direct={rail,contour,width,height,topColors:Object.entries(rgb).sort((a,b)=>b[1]-a[1]).slice(0,20)};}
   const worker=new Worker(URL.createObjectURL(new Blob(["postMessage({bitmap:typeof createImageBitmap,offscreen:typeof OffscreenCanvas,imageDecoder:typeof ImageDecoder});"],{type:'text/javascript'})));
   const capabilities=await new Promise(resolve=>{const t=setTimeout(()=>resolve({timeout:true}),3000);worker.onmessage=e=>{clearTimeout(t);resolve(e.data)};worker.onerror=e=>{clearTimeout(t);resolve({error:e.message})}});worker.terminate();
-  return {direct,contourGlobal:Boolean(window.mlcontour),capabilities,rendererStatus:document.getElementById('map-status')?.textContent};
+  return {direct,contourGlobal:Boolean(window.mlcontour),capabilities,rendererStatus:document.getElementById('map-status')?.textContent,probe:window.__atlasReliefProbe};
 });
    let after;
    if(mode.endsWith('off')){

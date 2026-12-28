@@ -13,15 +13,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [baseline, candidate]
+        profile: [candidate]
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Bind diagnostic to exact candidate
         run: |
-          test "$(git rev-parse HEAD^)" = 4b15ceca1534030fc95d56211d262fe8d8ec9376
+          test "$(git rev-parse HEAD~2)" = 4b15ceca1534030fc95d56211d262fe8d8ec9376
           cp scripts/check-webkit-relief-rootcause.mjs "$RUNNER_TEMP/check.mjs"
       - uses: actions/checkout@v4
         with:
