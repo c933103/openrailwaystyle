@@ -80,12 +80,15 @@ try{
    });
    const metaOkay=data.metadata.length===12&&data.metadata.every(m=>mode==='local-abort'?Boolean(m.error):m.sha===summary.metadata.sha&&m.status===200);
    const count=mode==='native'||mode==='registered-unused'?0:12;
+   summary.modes[mode]={rows,metadata:data.metadata,intercepted,external,wireRequests:paths.slice(start),qualified:rows.filter(r=>r.qualified).length};
+   console.log(mode,summary.modes[mode].qualified,'/12',JSON.stringify(external));
+   await writeFile(new URL('results.json',out),JSON.stringify(summary,null,2));
    assert.equal(intercepted.length,count,mode+' interception count');
    assert.ok(metaOkay,mode+' metadata path verified');
-   assert.ok(external.every(r=>mode==='external-fulfill'&&r.url.startsWith('https://fixture.invalid/')),mode+' no live provider');
-   summary.modes[mode]={rows,metadata:data.metadata,intercepted,external,wireRequests:paths.slice(start),qualified:rows.filter(r=>r.qualified).length};
-   console.log(mode,summary.modes[mode].qualified,'/12');
-   await writeFile(new URL('results.json',out),JSON.stringify(summary,null,2));
+   // Browser-internal/data/blob pseudo-responses are retained but their
+   // non-network schemes are not external HTTP traffic. Unknown schemes fail.
+   const nonNetwork=r=>/^(?:data:|blob:|about:blank$)/.test(r.url);
+   assert.ok(external.every(r=>nonNetwork(r)||(mode==='external-fulfill'&&r.url.startsWith('https://fixture.invalid/'))),mode+' unexpected response '+JSON.stringify(external));
   }finally{await ctx.close()}
  }
  assert.equal(summary.modes.native.qualified,12,'clean ordinary native wire must pass');

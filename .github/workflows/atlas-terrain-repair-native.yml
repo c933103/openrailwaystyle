@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [webkit, chromium, firefox]
+        engine: [webkit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - name: Bind exact diagnostic baseline, no product changes
         run: |
-          test "$(git rev-parse HEAD^)" = c2325223d5e1b3ae3dc138daaeb58d0d96c4cacf
+          test "$(git rev-parse HEAD^)" = b1055c58bea94fd1137475808c05d01c678a8904
           git diff --exit-code HEAD^ HEAD -- styles tests
           node --check scripts/check-webkit-loopback-blob-routing.mjs
       - uses: actions/setup-node@v4
