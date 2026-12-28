@@ -5,7 +5,7 @@
 // vanished below zoom 7; its z7+ tiles hold main and branch lines, but metro
 // only from z10.
 // Pure functions; scripts/build-branch-lines.mjs does the I/O.
-import {protectionDeclaration, resolveProtectionCodes} from '../styles/control-evidence.mjs';
+import {protectionDetails, protectionStageEntries} from '../styles/control-evidence.mjs';
 import {ownerColor} from '../styles/owner-color.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
@@ -15,7 +15,7 @@ import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, mig
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 9;
+export const BRANCH_DATA_VERSION = 10;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until
@@ -67,64 +67,6 @@ export function partQuery(part, box) {
   return `[out:json][timeout:180][maxsize:536870912];${areas}${set};out tags geom qt;`;
 }
 
-// Train protection in provider-compatible slots, retaining concurrent
-// railway:<system> tags rather than stopping at the first matching system.
-const PROTECTION_ORDER = ['etcs', 'ctcs', 'ktcs', 'ptc', 'etms', 'itcs', 'eatc', 'atacs', 'cbtc', 'saet', 'nexteo', 'atms', 'tmacs',
-  'lzb', 'tvm', 'zsl90', 'kcvb', 'kcvp', 'sacem', 'ouragan', 'octys', 'als', 'acses', 'ases', 'atb', 'ls', 'evm', 'atc',
-  'pzb', 'zub', 'zbs', 'zsi127', 'kvb', 'kvbp', 'tpws', 'ebicab', 'jkv', 'satp', 'tbl', 'asfa', 'scmt', 'ssc', 'atp',
-  'aws', 'caws', 'zst90', 'shp', 'ats'];
-function protectionDetails(tags) {
-  const systems = [];
-  const levels = new Map();
-  function record(system, value) {
-    systems.push(system);
-    if (system !== 'etcs' && system !== 'ctcs') return;
-    const parts = String(value ?? '').split(';').map(s => s.trim());
-    const allowed = system === 'etcs' ? /^[1-3]$/ : /^[0-3]$/;
-    if (!parts.every(level => allowed.test(level))) return;
-    if (!levels.has(system)) levels.set(system, new Set());
-    for (const level of parts) levels.get(system).add(level);
-  }
-  const denied = new Set();
-  const negative = value => protectionDeclaration(value) === 'none';
-  for (const system of PROTECTION_ORDER) {
-    const value = tags[`railway:${system}`];
-    if (value === undefined) continue;
-    const parts = String(value).split(';').map(v => v.trim()).filter(Boolean);
-    // A denial of one system is local to that system. Keep both sides of
-    // mixed tags until the list and the individual tags have been reconciled.
-    if (parts.some(negative)) denied.add(system);
-    if (parts.some(v => !negative(v))) record(system, value);
-  }
-  // Only known unprefixed codes are folded to provider names. Country and
-  // vendor prefixes remain distinct until an equivalence is established.
-  for (const value of String(tags['railway:train_protection'] || '').split(';').map(v => v.trim()).filter(Boolean)) {
-    const lower = value.toLowerCase();
-    const declaration = protectionDeclaration(value);
-    if (declaration) { systems.push(declaration); continue; }
-    if (/^(?:etcs_[1-3]|ctcs_[0-3])$/.test(lower)) {
-      record(...lower.split('_'));
-      continue;
-    }
-    if (!PROTECTION_ORDER.includes(lower)) { systems.push(value); continue; }
-    const version = tags[`railway:train_protection:${value}`] ?? tags[`railway:train_protection:${lower}`];
-    record(lower, version);
-  }
-  // One band per system. Retain multiple declared levels separately when
-  // the input doesn't establish a single one, including conflicting tags.
-  const extra = {};
-  const evidence = resolveProtectionCodes(systems);
-  const conflicts = new Set([...evidence.conflicts, ...systems.filter(system => denied.has(system))]);
-  if (conflicts.size) extra.train_protection_conflicts = [...conflicts].join(';');
-  const codes = evidence.systems.filter(system => !conflicts.has(system)).map(system => {
-    const values = levels.get(system);
-    if (!values) return system;
-    if (values.size === 1) return system + '_' + [...values][0];
-    extra[system + '_levels'] = [...values].join(';');
-    return system;
-  });
-  return {codes, extra};
-}
 export function trainProtections(tags) { return protectionDetails(tags).codes; }
 // Kept for existing callers that need the primary provider-style system.
 export const trainProtection = tags => trainProtections(tags)[0];
@@ -190,6 +132,7 @@ const round = ([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]
 export function railwayThemeProperties(tags) {
   const widths = gauges(tags.gauge), [g0, g1] = widths;
   const {codes: protection, extra} = protectionDetails(tags), speed = mappedSpeed(tags);
+  const staged = protectionStageEntries(tags);
   const preferred = tags['railway:preferred_direction'];
   return {
     ...(speed && {maxspeed: Math.round(speed.kmh * 1000) / 1000, speed_unit: speed.unit}),
@@ -203,6 +146,9 @@ export function railwayThemeProperties(tags) {
     ...(widths.length > 2 && {gauges: widths.map(g => g.text).join(';')}),
     ...(tags.loading_gauge && {loading_gauge: tags.loading_gauge}),
     ...extra,
+    // One canonical field keeps the evidence on its own side of a chain
+    // boundary. Resolution in the inspector uses the same rules as above.
+    ...(staged.length && {train_protection_stages: JSON.stringify(Object.fromEntries(staged))}),
     ...Object.fromEntries(protection.slice(0, 3).map((code, i) => [`train_protection${i}`, code])),
     // Tiles follow the provider's three slots; keep an exceptional longer
     // list for the infobox instead of silently discarding its other systems.
