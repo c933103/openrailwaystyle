@@ -896,6 +896,29 @@ test('close infrastructure details follow the mode, labels and background on the
  }finally{dom.window.close();}
 });
 
+test('platform inspection distinguishes point, shape, edge, source and missing length',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&units=metric&labels=1'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=19;
+  const inspect=(source,id,properties={})=>{
+   const layer={platforms:'platform-points',platformNumbers:'platform-numbers',platformLengths:'platform-lengths'}[source];
+   map.rendered=[{source,layer:{id:layer},properties:{id,ref:'A',...properties},geometry:{type:'Point',coordinates:[0,0]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content');
+  };
+  const point=inspect('platforms','node-8');
+  assert.match(point.textContent,/Point only/);
+  assert.doesNotMatch(point.textContent,/Statuspresent/);
+  assert.ok(point.querySelector('a[href="https://www.openstreetmap.org/node/8"]'));
+  assert.match(inspect('platformNumbers','way-8',{platform_length:123,length_basis:'mapped_line'}).textContent,/Mapped platform length123 m/);
+  assert.match(inspect('platformNumbers','relation-8',{platform_length:123,length_basis:'mapped_extent',length_estimated:true}).textContent,/Estimated platform extent≈123 m/);
+  assert.match(inspect('platformLengths','way-8',{platform_length:123,length_basis:'complete_edge_tile',length_estimated:true}).textContent,/Boarding edge length≈123 m/);
+  map.zoom=18;
+  assert.match(inspect('platforms','way-8').textContent,/Zoom to level 19/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('an operator on a selected track is separate from an absent or shared owner name',async()=>{
  const {dom,window,maps,errors}=await start({search:'?mode=owner&language=en'});
  try{
