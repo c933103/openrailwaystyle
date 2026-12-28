@@ -558,6 +558,14 @@ One feed compilation resolves each agency's profile boundaries once for the
 selected date. Geometry selection and counting share these windows and the
 GTFS service-day origins for each local time zone and service date. A new
 compilation resolves them again, including all daylight-saving checks.
+Counting finishes one canonical route at a time, in trip ID order within
+that route. Segment accumulators retain only nonzero, estimated or unknown
+observations. A missing window in a valid required direction contributes
+zero. An absent direction or an incomplete active route stays unknown.
+Up to 2,048 completed profile tables can be reused within the feed when the
+agency, required directions, withholding state and observations match.
+Every segment still carries its own stops, geometry, expiry and complete
+set of windows in the serialized result.
 Repeated workings can reuse up to 131,072 reconciled edges per feed.
 Each cached pattern is scoped to the route, shape and ordered stops with
 their shape distances. An edge stores the index of its preceding stop.
