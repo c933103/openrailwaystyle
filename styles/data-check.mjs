@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261228-nearest-inspection';
+import {SEARCH_API} from './map-model.mjs?v=20261228-crossing-links';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
