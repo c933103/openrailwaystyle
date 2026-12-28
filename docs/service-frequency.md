@@ -94,7 +94,7 @@ requires reviewing the new source pins and incrementing
 `TIMETABLE_MATCHER_REVISION` so the existing maintenance job can refresh the aggregate.
 The October 15 Toei assertion adds Arakawa to the held Tokyo input: 15 → 16
 matched services, with 60 additional sections. Its four subway services already
-matched through declared network names. JR rapid/local identity remains unresolved.
+matched through declared network names. That review did not establish a JR match.
 See the [source replay and acceptance receipt](https://github.com/c933103/openrailwaystyle/blob/74a135663a96c07397adaaaa9e1eb6b98e2e77c0/docs/investigations/reviewed-operator-frequency-20261015.md).
 
 Revision 5 covers two December reviews of the publisher declarations.
@@ -116,6 +116,53 @@ uses the HTTP identifier. A different scheme, path, original fingerprint,
 archive, operator declaration or time outside the review defeats the
 assertion. Never add a pin from a similar name alone. Verify the publisher,
 operator, routes and section changes on the exact source archive.
+
+### Reviews limited to one or more services
+
+Revision 7 adds optional `services` to an operator review. Each entry needs
+an exact source route ID, the same route ref in the feed and OSM, the
+digest of a reviewed OSM group and a list of reviewed through relations.
+Only an unconsolidated source route with
+that explicit agency can use the review. A competing corroborated path
+still makes the result ambiguous. A missing or changed group produces
+`reviewed_service_group_changed` instead of supplying a frequency.
+
+Before adding a service, check the actual calls, including short workings,
+stop order, directions, skipped stops, boarding restrictions and calendar
+variants against the station identities and tracks. Keep the original
+archive private. `serviceGroupDigest` in
+[`timetable-frequency.mjs`](../scripts/timetable-frequency.mjs) uses the
+complete selected group from `serviceRoutes`. It hashes the ordered list of
+relation IDs, versions, route types, refs, operators and every ordered member
+with type, ID and role. It requires explicit stop nodes and complete, current
+membership evidence. A different acquisition time on its own is harmless.
+The digest binds the review to the inputs. It cannot establish the station
+crosswalk on its own or detect a moved stop node if relation membership and
+revision stay unchanged. Recheck source evidence before renewal.
+
+Each affected profile retains `stop_group_sha256`. The section binding
+includes it, even when another copy of the same feed has a shorter lifetime.
+The tile build recalculates the digest across the group. A changed stop or
+revision on a different working invalidates even an unchanged shared edge.
+Ordinary declarations and other reviews retain their existing bindings.
+
+The December JR East review covers the Keihin–Tōhoku and Negishi service
+group (JK). The [operator](https://www.jreast.co.jp/company/about/outline/)
+and [published timetable](https://timetables.jreast.co.jp/2612/train/150/150611.html)
+distinguish services including a Saturday and holiday rapid calling at
+Okachimachi. The ten OSM workings include the full local pair. All 73
+directional stop sequences in the reviewed archive follow their station
+order, including 10 patterns with an extra call compared with the OSM
+rapids. Only the group can receive these section counts. They measure
+scheduled trains traversing each section, including local and rapid trains.
+They cannot establish how many stop at a particular station or provide a
+separate rapid frequency. A rapid-only OSM group receives no such match.
+Only ways used by a reviewed through relation can carry the combined
+section rate. This excludes the two terminal sidings at Minami-Urawa
+used solely by short workings. Their original OSM geometry remains
+visible. A branch-specific frequency needs separate evidence.
+
+### Applying a matched timetable
 
 Rates attach separately to each original OSM edge. Every sampled interior point,
 including midpoints between supplied interval boundaries, and both ends must
@@ -396,6 +443,28 @@ column. An unusual filename is suppressed. To investigate, compare the
 digest with the file in that revision under `feeds/`. Retry the complete
 catalogue when a valid revision is available. Skipping a region or editing
 its bytes would break the link to the pinned snapshot.
+
+There is one reviewed, byte-specific interpretation of a regional source
+list. [Transitous change 09e3a426](https://github.com/public-transport/transitous/commit/09e3a426098c6a39a5c635a8ccd972400b161601)
+inserted two complete California declarations with a period after the
+second one. Ordinary JSON decoding always runs first. Only the exact
+`feeds/us-ca.json` digest in `REVIEWED_INSERT` may take a second path.
+Removing the single 534-byte addition at offset 6,722 must reproduce the
+[parent file](https://github.com/public-transport/transitous/blob/4a3ab8155176535bd3e5b7585965b7cf7fd7dbb9/feeds/us-ca.json)
+byte for byte by SHA-256. The reader separately decodes that parent and
+the two complete JSON objects inside the addition. Both objects must fit
+before source index 32 (zero based). It checks the SHA-256 of all 61 ordered
+definitions serialized as compact JSON with sorted object keys and ASCII
+escaping. The report note and job log record all three digests on use.
+The original file hash, Git blob, checkout revision and source positions
+remain the basis of provenance. Size, discovery, access and rights checks
+still apply to every declaration. Any difference fails this path. A valid
+upstream revision takes the ordinary path with no special handling.
+
+Changes to the catalogue reader also select the existing Service maintenance
+check on main. Its existing matcher version and active-run checks determine
+whether to request a worldwide refresh. The push validation alone never
+publishes schedules.
 
 Production retains eight deterministic compile shards with 180-minute job
 ceilings. Per-feed limits remain 600 MB downloaded, 3 GB process address space,
