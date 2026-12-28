@@ -444,6 +444,28 @@ digest with the file in that revision under `feeds/`. Retry the complete
 catalogue when a valid revision is available. Skipping a region or editing
 its bytes would break the link to the pinned snapshot.
 
+There is one reviewed, byte-specific interpretation of a regional source
+list. [Transitous change 09e3a426](https://github.com/public-transport/transitous/commit/09e3a426098c6a39a5c635a8ccd972400b161601)
+inserted two complete California declarations with a period after the
+second one. Ordinary JSON decoding always runs first. Only the exact
+`feeds/us-ca.json` digest in `REVIEWED_INSERT` may take a second path.
+Removing the single 534-byte addition at offset 6,722 must reproduce the
+[parent file](https://github.com/public-transport/transitous/blob/4a3ab8155176535bd3e5b7585965b7cf7fd7dbb9/feeds/us-ca.json)
+byte for byte by SHA-256. The reader separately decodes that parent and
+the two complete JSON objects inside the addition. Both objects must fit
+before source index 32 (zero based). It checks the SHA-256 of all 61 ordered
+definitions serialized as compact JSON with sorted object keys and ASCII
+escaping. The report note and job log record all three digests on use.
+The original file hash, Git blob, checkout revision and source positions
+remain the basis of provenance. Size, discovery, access and rights checks
+still apply to every declaration. Any difference fails this path. A valid
+upstream revision takes the ordinary path with no special handling.
+
+Changes to the catalogue reader also select the existing Service maintenance
+check on main. Its existing matcher version and active-run checks determine
+whether to request a worldwide refresh. The push validation alone never
+publishes schedules.
+
 Production retains eight deterministic compile shards with 180-minute job
 ceilings. Per-feed limits remain 600 MB downloaded, 3 GB process address space,
 600 seconds for geometry compilation plus a 600-second stop-pair fallback, and
