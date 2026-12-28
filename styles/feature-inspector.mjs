@@ -1,8 +1,8 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-nearest-inspection';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-nearest-inspection';
-import {contextDescription} from './context.mjs?v=20261228-nearest-inspection';
-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261228-nearest-inspection';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-nearest-inspection';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-crossing-links';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-crossing-links';
+import {contextDescription} from './context.mjs?v=20261228-crossing-links';
+import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261228-crossing-links';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-crossing-links';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
@@ -67,6 +67,15 @@ export function powerSupplyRows(p) {
   if (typeof p.frequency === 'string') rows.push(['Frequency tag', p.frequency]);
   return rows.filter(([,value]) => value !== undefined && value !== null && value !== '');
 }
+
+// Only the Atlas detail tile identifies the railway ways sharing a node.
+// The overview's zoom flag and a provider's equipment symbol do not.
+const crossingLinks = new Map([
+  ['track', 'Shares a node with mapped track'],
+  ['mixed', 'Shares a node with mapped track and other railway features'],
+  ['other', 'Only other railway features share this node'],
+  ['unlinked', 'No railway way shares this node in the snapshot'],
+]);
 
 // DOM helpers shared by the feature inspector and train-protection legend.
 export function createInspectorRows(textNode) {
@@ -147,11 +156,16 @@ function showInfrastructureContext(feature) {
     nearestCrossing(feature.clickLngLat).then(found=>{ if(getCurrentFeature()===pending) showInfrastructureContext(found ? {...pending, ...found} : {...pending, clickLngLat: null}); });
     return;
   }
-  // A dot from the worldwide crossing tiles: its kind and OSM node only.
+  // The detail tile can carry a track association without equipment tags.
   if(feature.sourceLayer==='level_crossings') {
     panel.append(textNode('h2',p.kind==='foot'?'Pedestrian level crossing':'Road level crossing'));
     osmLink(panel,feature);
     if(Number.isInteger(feature.id)) {
+      const link=crossingLinks.get(p.track_link);
+      const association=document.createElement('dl');
+      row(association,'Railway link',link||'Unavailable in this snapshot');
+      panel.append(association);
+      if(link)panel.append(textNode('p','Track here means a mapped track type without a flag for planned, unfinished or former use. A shared node cannot confirm train service or safe passage.','small'));
       // The crossing snapshot's detail tiles carry the tags themselves.
       const dl=document.createElement('dl');
       for(const [key,label] of CROSSING_TAGS) row(dl,label,typeof p[key]==='string'?p[key].replaceAll('_',' ').replaceAll(';',', '):undefined);
@@ -168,6 +182,7 @@ function showInfrastructureContext(feature) {
   panel.append(textNode('h2',crossing ? (p.feature==='general/crossing'?'Pedestrian level crossing':'Road level crossing') : 'Track in shared roadway'));
   const dl=document.createElement('dl');row(dl,'Name',displayName(p,settings.language));row(dl,'Reference',p.ref);
   if(crossing) {
+    row(dl,'Railway link','Unavailable in this provider tile');
     row(dl,'Mapped equipment',p.feature?.includes('light-barrier')?'Lights and barriers':p.feature?.includes('barrier')?'Barriers':p.feature?.includes('light')?'Lights':'No equipment specified in the tile');
   } else {row(dl,'Evidence',p.evidence);row(dl,'Access',p.access);row(dl,'Vehicle access',p.motor_vehicle);}
   panel.append(dl,textNode('p',crossing?'Equipment details follow the mapped feature; absence of a tag does not prove absence of equipment.':'Only explicitly mapped shared roadway is highlighted. Untagged street running can be missing.','small'));
