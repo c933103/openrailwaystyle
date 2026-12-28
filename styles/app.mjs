@@ -2,7 +2,7 @@ import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers
 import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-deferred-terrain-relief';
 import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-deferred-terrain-relief';
 import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-deferred-terrain-relief';
-import {createDeferredDem} from './viewport-settle.mjs?v=20261228-deferred-terrain-relief';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-deferred-terrain-relief';
 import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-deferred-terrain-relief';
 import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-deferred-terrain-relief';
 import {renderLegendUI} from './legend-ui.mjs?v=20261228-deferred-terrain-relief';
@@ -313,7 +313,7 @@ const canvasModule = useFlat ? loadCanvas() : undefined;
 // source and theme while the renderer downloads, before the first tile.
 canvasModule?.catch(() => {});
 const libraries = Promise.all([webglLibraries, pmtilesLibrary]);
-const loadContour = () => loadScript(new URL(`vendor/maplibre-contour.js?v=${assetVersion}`, import.meta.url).href, 'mlcontour');
+const loadContour = createRetryingAssetLoad(new URL(`vendor/maplibre-contour.js?v=${assetVersion}`, import.meta.url), url=>loadScript(url, 'mlcontour'));
 let contourPreload=settings.relief?loadContour():undefined;
 contourPreload?.catch(()=>{});
 const labels = startupFile(() => loadModule('tile-labels'));

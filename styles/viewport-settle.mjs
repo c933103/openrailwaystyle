@@ -121,3 +121,20 @@ export function createDeferredDem({load,protocols,onError=()=>{}}) {
     }
   };
 }
+
+// Retry failed script loads under a distinct URL, preserving their exact
+// asset-generation pin. Some engines retain a failed same-URL script load
+// for the document lifetime even when the response was marked no-store.
+export function createRetryingAssetLoad(url,load) {
+  let attempt=0,pending;
+  return () => {
+    if(!pending) {
+      const target=new URL(url);
+      if(attempt)target.searchParams.set('retry',String(attempt));
+      pending=Promise.resolve().then(()=>load(target.href)).catch(error=>{
+        attempt++;pending=undefined;throw error;
+      });
+    }
+    return pending;
+  };
+}
