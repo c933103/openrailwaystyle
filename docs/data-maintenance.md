@@ -899,9 +899,11 @@ gap filters, and every region must be complete and current. Historical assemblie
 without this provenance cannot certify the new dataset. The larger filter's real
 download and storage cost remains to be measured within the existing limits.
 
-The builder preserves raw fuel tags, separates explicit railway servicing from
-polygon intersection and 35 m adjacency, and describes adjacency as an unverified
-connection. Track geometry wholly inside an area's hole is excluded. Its static
+The builder preserves raw fuel tags and separates explicit railway servicing from
+[mapped site access](energy-evidence-followup.md). Only a present siding or spur
+with positive length inside the site can promote an industrial area. Other
+track intersections, 35 m adjacency and loading racks are recorded separately.
+Track geometry wholly inside an area's hole is excluded. Its static
 MVT overview bundles cover z6–7 and include only features visible by z7; separate
 z8 detail bundles retain all feature geometry and zoom thresholds for overzoomed
 display. Closed power circuits and pipelines remain lines. Dateline-crossing
