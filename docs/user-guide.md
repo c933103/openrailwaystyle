@@ -8,7 +8,7 @@ Use station search to locate a place and choose a railway view: infrastructure (
 
 Service coverage is partial. Grey track means no route overlay is visible at this zoom. A route may fall outside the [current selection](service-frequency.md#which-routes-can-appear) or lack usable geometry. A departure can appear at a station even when its route is missing from the map.
 
-A station's panel lists its next rail departures from [Transitous](https://transitous.org), which combines operators' published timetables (GTFS) with their live updates (GTFS-RT) where they publish any: live rows show the expected time and the delay, others the timetabled time, and cancellations are marked. Coverage follows what operators publish. If no rail timetable stop matches within 400 metres, the panel reports that no nearby stop was matched; this does not establish that the station has no published timetable. A malformed or failed stop lookup is reported as a loading failure. “Journey from here” and “Journey to here” open the Transitous journey planner with the station filled in. Only opening a station sends its position to Transitous.
+A station's panel lists rail departures at matching or nearby stops from [Transitous](https://transitous.org), which combines operators' published timetables (GTFS) with their live updates (GTFS-RT) where they publish any: live rows show the expected time and the delay, others the timetabled time, and cancellations are marked. Coverage follows what operators publish. If no rail timetable stop matches within 400 metres, the panel reports that no nearby stop was matched; this does not establish that the station has no published timetable. A malformed or failed stop lookup is reported as a loading failure. “Journey from here” and “Journey to here” open the Transitous journey planner with the station filled in. Only opening a station sends its position to Transitous.
 
 At zoom 14 and above, Infrastructure shows counts of mapped running tracks
 in boxes. Station counts also include sidings. A question mark after a number
@@ -39,8 +39,13 @@ crowded searches that may omit matches.
 
 The station panel measures from the mapped station point on the WGS 84
 ellipsoid, including across the date line. A timetable stop exactly 400 m
-away qualifies for matching. Name matching and the two-board limit still
-apply. A single search near a pole or the date line can return fewer candidates.
+away qualifies for matching. Atlas checks at most two distinct Transitous stop IDs from the returned
+rail stops. Matching names take priority. If no name matches, the panel
+lists the closest stops under Nearby departures with their approximate
+straight-line distances. These stops may serve another station. Journey
+links then start or end at the mapped coordinates. A notice identifies
+when the two-board limit omits other eligible stops returned by the lookup.
+An empty subset says nothing about those other timetables. A single search near a pole or the date line can return fewer candidates.
 Duplicate station-search results also use the short way across the date line.
 
 From zoom 14, nearby transport lists up to eight facilities within 500 m
