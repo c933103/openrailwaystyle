@@ -1,5 +1,6 @@
 // Extract-only energy context. Tags establish the supply domain; geometry
 // establishes a separate rail relationship, never actual supply availability.
+import {entersSite} from './energy-site-tracks.mjs';
 import {tractionCircuitEvidence} from './energy-circuit-evidence.mjs';
 import {HYDROGEN_FUEL_KEYS} from './energy-fuel-tags.mjs';
 import {areaPolygons, lineMeetsPolygon, inside, validPoint, bounds} from './osm-geometry.mjs';
@@ -47,7 +48,17 @@ export function energyNetworkKind(tags={}) {
   return null;
 }
 // Current site evidence excludes planned, removed and inactive track states.
-export const isNetworkTrack=({type,tags={}})=>type==='way'&&!states.some(state=>tags[state]==='yes')&&Boolean(first(tags,'railway',['rail','narrow_gauge','light_rail','tram','subway','monorail','funicular']));
+const trackModes=['rail','narrow_gauge','light_rail','tram','subway','monorail','funicular'];
+export const isNetworkTrack=({type,tags={}})=>type==='way'&&!states.some(state=>values(tags[state]).includes('yes'))&&Boolean(first(tags,'railway',trackModes));
+// Missing or conflicting service, lifecycle and grade evidence may still
+// describe a nearby track. It cannot establish a mapped siding in this area.
+function mappedSiding(tags={}) {
+  const service=values(tags.service);
+  return isNetworkTrack({type:'way',tags})&&values(tags.railway).every(v=>trackModes.includes(v))
+    &&service.length>0&&service.every(v=>v==='siding'||v==='spur')
+    &&['bridge','tunnel','area'].every(key=>values(tags[key]).every(v=>v==='no'))
+    &&values(tags.layer).every(v=>v==='0')&&values(tags.location).every(v=>v==='surface');
+}
 export const isEnergyNetworkElement=e=>Boolean(energyNetworkKind(e.tags))||isNetworkTrack(e);
 const coords=e=>(e.geometry||[]).map(p=>[p.lon,p.lat]);
 const linearNetwork=e=>e.tags?.area==='no'||['line','minor_line','cable','pipeline','coal_conveyor'].includes(energyNetworkKind(e.tags)?.kind);
@@ -108,13 +119,22 @@ export function railRelationship(element,tracks,{adjacencyMetres=35}={}) {
     return runs;
   });
   const datelineUnverified=crossings.some(([a,b])=>polygons.some(({box:[w,s,e,n]})=>Math.max(a[1],b[1])>=s&&Math.min(a[1],b[1])<=n&&(e>=Math.max(a[0],b[0])||w<=Math.min(a[0],b[0]))));
-  for(const track of tracks)for(const polygon of polygons)if(lineMeetsPolygon(track.line,polygon))return {supply_tier:'rail_served',rail_served:true,siding_evidence:'Track intersects mapped site',rail_sidings:track.id};
+  // Prefer stronger evidence across all candidate ways and polygon parts.
+  // Index order (or order in the extract) must not decide the result.
+  tracks.sort((a,b)=>a.id.localeCompare(b.id));
+  let contact;
+  for(const track of tracks)for(const polygon of polygons)if(lineMeetsPolygon(track.line,polygon)){
+    if(mappedSiding(track.tags)&&entersSite(track.line,polygon))
+      return {supply_tier:'rail_served',rail_served:true,siding_evidence:'Mapped siding or spur enters site; servicing unverified',rail_sidings:track.id};
+    contact??=track.id;
+  }
+  if(contact)return {supply_tier:'civil_network',rail_served:false,siding_evidence:'Track intersects mapped site; siding connection unverified',intersecting_track:contact};
   for(const track of tracks)for(const polygon of polygons) {
     // A track wholly within a hole is outside the site's mapped area.
     if(polygon.inners.some(hole=>track.line.every(p=>inside(p,hole))))continue;
     const origin=polygon.outer[0],ring=polygon.outer.map(p=>project(p,origin)),line=track.line.map(p=>project(p,origin));
     for(let i=1;i<line.length;i++)for(let j=1;j<ring.length;j++)if(Math.min(pointSegment(line[i-1],ring[j-1],ring[j]),pointSegment(line[i],ring[j-1],ring[j]),pointSegment(ring[j-1],line[i-1],line[i]),pointSegment(ring[j],line[i-1],line[i]))<=adjacencyMetres)
-      return {supply_tier:'rail_served',rail_served:true,siding_evidence:`Track within ${adjacencyMetres} m; connection unverified`,rail_sidings:track.id};
+      return {supply_tier:'civil_network',rail_served:false,siding_evidence:`Track within ${adjacencyMetres} m; connection unverified`,nearby_track:track.id};
   }
   return {supply_tier:'civil_network',rail_served:false,siding_evidence:datelineUnverified?'Dateline crossing relationship unverified':'Not recorded'};
 }
@@ -129,8 +149,7 @@ function trackIndex(tracks) {
   }
   return element=>{
     const polygons=networkPolygons(element);
-  if(polygons.some(p=>p.box[2]-p.box[0]>180))return {supply_tier:'civil_network',rail_served:false,siding_evidence:'Dateline relationship unverified'};
-  if(!polygons.length)return [];
+    if(!polygons.length||polygons.some(p=>p.box[2]-p.box[0]>180))return [];
     const [w,s,e,n]=bounds(polygons.flatMap(p=>p.outer));
     const dy=35/111195,dx=Math.min(180,dy/Math.max(Number.EPSILON,Math.cos(Math.max(Math.abs(s),Math.abs(n))*Math.PI/180)));
     const box=[Math.floor((w-dx)*10),Math.floor((s-dy)*10),Math.floor((e+dx)*10),Math.floor((n+dy)*10)];
@@ -141,7 +160,7 @@ function trackIndex(tracks) {
   };
 }
 export function energyNetworkGeoJSON(elements) {
-  const tracks=elements.filter(isNetworkTrack).map(e=>{if(!e.geometry||e.geometry.length<2||!e.geometry.every(validPoint))throw new Error(`Incomplete track ${e.id}`);return {id:`way-${e.id}`,line:coords(e)};});
+  const tracks=elements.filter(isNetworkTrack).map(e=>{if(!e.geometry||e.geometry.length<2||!e.geometry.every(validPoint))throw new Error(`Incomplete track ${e.id}`);return {id:`way-${e.id}`,line:coords(e),tags:e.tags};});
   const nearbyTracks=trackIndex(tracks);
   const circuits=tractionCircuitEvidence(elements);
   const racks=elements.filter(e=>{const kind=energyNetworkKind(e.tags);return kind?.kind==='loading_rack'&&kind.state==='present';}).flatMap(e=>{const line=e.type==='node'&&validPoint(e)?[[e.lon,e.lat],[e.lon,e.lat]]:coords(e);return line.length>=2?[{id:`${e.type}-${e.id}`,line}]:[];});
@@ -154,9 +173,18 @@ export function energyNetworkGeoJSON(elements) {
     const tractionBasis=traction?`usage=${traction}`:kind.railwayFrequency?`Mapped frequency=${kind.railwayFrequency} Hz`:undefined;
     const lineStyle=['line','minor_line','cable'].includes(kind.kind)?(tractionBasis?'traction':kind.kind==='cable'?'cable':'grid'):kind.kind==='pipeline'?kind.domain:kind.kind==='coal_conveyor'?'coal':'other';
     let relationship=kind.trackside?{supply_tier:'trackside',rail_served:true,siding_evidence:'Explicit railway servicing tag'}:railRelationship(e,nearbyTracks(e));
-    if(!relationship.rail_served){const rack=railRelationship(e,nearbyRacks(e),{adjacencyMetres:0});if(rack.rail_served)relationship={...rack,siding_evidence:'Mapped railway loading rack intersects site; supply connection unverified'};}
+    if(!kind.trackside&&kind.kind!=='loading_rack'){
+      const rack=railRelationship(e,nearbyRacks(e),{adjacencyMetres:0});
+      if(rack.intersecting_track){
+        const note='Mapped railway loading rack intersects site; supply connection unverified';
+        relationship={...relationship,loading_rack_evidence:rack.intersecting_track,siding_evidence:relationship.siding_evidence==='Not recorded'?note:relationship.siding_evidence+'. '+note};
+      }
+    }
+    // OSM tags named like derived evidence must never fabricate an association.
+    const tags={...e.tags};
+    for(const key of ['rail_sidings','nearby_track','intersecting_track','loading_rack_evidence'])delete tags[key];
     const minzoom=kind.kind==='plant'&&relationship.rail_served?6:kind.minzoom;
-    features.push({type:'Feature',id:`${e.type}-${e.id}`,geometry:geometry(e),properties:{...e.tags,osm_type:e.type,osm_id:String(e.id),energy_kind:kind.kind,energy_domain:kind.domain,energy_minzoom:minzoom,energy_voltage:kind.voltage||0,energy_line_style:lineStyle,...(tractionBasis?{traction_basis:tractionBasis}:{}),...(circuit||{}),power_state:kind.state,...relationship,
+    features.push({type:'Feature',id:`${e.type}-${e.id}`,geometry:geometry(e),properties:{...tags,osm_type:e.type,osm_id:String(e.id),energy_kind:kind.kind,energy_domain:kind.domain,energy_minzoom:minzoom,energy_voltage:kind.voltage||0,energy_line_style:lineStyle,...(tractionBasis?{traction_basis:tractionBasis}:{}),...(circuit||{}),power_state:kind.state,...relationship,
       generation_source:e.tags?.['plant:source']||e.tags?.['generator:source']||'Not recorded',pipeline_substance:kind.substance||'Not recorded'}});
   }
   return {type:'FeatureCollection',features:features.sort((a,b)=>a.id.localeCompare(b.id))};
