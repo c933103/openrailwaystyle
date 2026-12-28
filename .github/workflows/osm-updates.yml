@@ -89,6 +89,7 @@ on:
       - styles/crossing-tags.mjs
       - styles/han-region.mjs
       - styles/loading-gauge-list.mjs
+      - styles/owner-color.mjs
       - styles/pbf-utf8.mjs
       - styles/polar.mjs
       - styles/power-facilities.mjs

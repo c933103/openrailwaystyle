@@ -4,9 +4,21 @@
 
 ## Find and inspect railways
 
-Use station search to locate a place and choose a railway view: infrastructure (the view on a first visit), maximum speed, power, train control, gauge, loading gauge, owner, or service (metro, light rail, tram, monorail and commuter rail lines drawn along the tracks they use, each in its own colour and named; long-distance trains are not shown). Click a railway, station or level crossing to see what is recorded for it, with a link that opens that very object (node, way or relation) on OpenStreetMap.
+Use station search to locate a place and choose a railway view: infrastructure (the view on a first visit), maximum speed, power, train control, gauge, loading gauge, owner, or service (selected passenger routes drawn along the tracks they use). Click a railway, station or level crossing to see what is recorded for it, with a link that opens that very object (node, way or relation) on OpenStreetMap.
+
+Service coverage is partial. Grey track means no route overlay is visible at this zoom. A route may fall outside the [current selection](service-frequency.md#which-routes-can-appear) or lack usable geometry. A departure can appear at a station even when its route is missing from the map.
 
 A station's panel lists its next rail departures from [Transitous](https://transitous.org), which combines operators' published timetables (GTFS) with their live updates (GTFS-RT) where they publish any: live rows show the expected time and the delay, others the timetabled time, and cancellations are marked. Coverage follows what operators publish. If no rail timetable stop matches within 400 metres, the panel reports that no nearby stop was matched; this does not establish that the station has no published timetable. A malformed or failed stop lookup is reported as a loading failure. “Journey from here” and “Journey to here” open the Transitous journey planner with the station filled in. Only opening a station sends its position to Transitous.
+
+At zoom 14 and above, Infrastructure shows counts of mapped running tracks
+in boxes. Station counts also include sidings. A question mark after a number
+means some nearby track or station data failed to load. Both the number and
+the type of box can change when data arrives. Hidden labels, a missing map
+tile or insufficient geometry can leave a location without a box.
+
+Some stations have names only in specific languages. When a search result
+has no primary or preferred name, Atlas shows the full recorded spelling
+that matched your search. A station code stays in the details.
 
 Nearby timetable stops and duplicate station-search results use the short longitude
 distance across the ±180° meridian. Stops on opposite sides of that meridian
@@ -32,7 +44,12 @@ fallback is used. Precision disagreements are not guessed away; they can leave
 duplicate-looking rows until stronger shared identity evidence is available.
 The existing same-minute candidate checks remain in place so this stricter time
 condition cannot choose between previously ambiguous trains. Ambiguous matches
-between different boards remain separate. Different numeric destination components
+between different boards remain separate. An unnamed observation cannot link
+departures with conflicting line names unless every record identifies the same
+dated boarding event. Numeric route references can still distinguish services even
+when hidden as line names. Numbers recognized as internal route IDs do not
+supply that evidence. The map requests up to two boards per station.
+Different numeric destination components
 (for example, Terminal 1 and Terminal 10, or Central and Central 2) also prevent
 the entire candidate group from merging. Bilingual names may repeat the same
 numeric component. Numbers attached to additional service descriptions are not
@@ -177,7 +194,9 @@ progress; accepting leaves the chosen drawing tool ready for a new drawing.
 
 ## Understand the limits
 
-Mapped speed limits are infrastructure information, not train operating speeds, temporary restrictions or timetables. Nearby facilities are straight-line context, not verified walking connections. Planning areas are mapped context, not legal boundary determinations or permission to build. Worldwide coverage does not guarantee that every feature is mapped.
+In Max speed, select a track to see the mapped infrastructure limit and its source label. In the Atlas overview, an override applies only to its own direction. A general limit of 70 mph with a backward limit of 50 mph reads **70 mph / 50 mph** in the direction of the OSM way. The colour follows the preferred direction when that limit is available, otherwise the highest available limit. Detailed tiles use the provider’s values. These limits cannot predict train running speeds. Atlas does not apply conditional restrictions.
+
+Nearby facilities are straight-line context, not verified walking connections. Planning areas are mapped context, not legal boundary determinations or permission to build. Worldwide coverage does not guarantee that every feature is mapped.
 
 Community-hosted external services can be unavailable or change schema. The application shows loading failures rather than replacing missing speeds with guessed values. Station search uses the cross-origin-enabled `https://api.openrailwaymap.org/v2/facility` endpoint, which holds station nodes only, together with OpenStreetMap's Nominatim geocoder (`https://nominatim.openstreetmap.org/search`, one request per submitted search) for stations mapped as areas, such as Hong Kong's Sha Tin, and for ordinary place names, listed under the railway results. Stations already drawn on the map whose name matches part of the search (a word beginning with it, as Sha Tin Wai for “Sha tin”; anywhere in the name for Chinese, Japanese or Korean) join the railway results, nearest first; railway vectors continue to use `openrailwaymap.app`. When a matched Atlas station index is available, an off-screen station can also appear before remote results arrive. Results still use the station name and known translations rather than the map’s current viewport. If the index is unavailable or the name fragment produces too many candidates, the application identifies incomplete coverage and keeps any results from the other sources. Try another part of the name in that case. Search requests are submitted only on demand and have cancellation and timeout handling. No personal location is requested automatically.
 

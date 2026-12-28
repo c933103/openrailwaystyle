@@ -49,3 +49,41 @@ test('ambiguous station labels use a supplied code, network or street, then coor
   }
   assert.equal(railwaySearchRows([examples[2][0]], item=>item.name)[0].detail, 'station');
 });
+
+test('Atlas matches normalised whitespace in names while returning their original spelling',()=>{
+  const feature={type:'Feature',geometry:{type:'Point',coordinates:[121,25]},properties:{id:'way-21',name:'Santa Margarida -  Dromèu'}};
+  for(const q of ['Santa Margarida - Dromèu','Santa   Margarida - Drome\u0300u','Santa Margarida - Dromeu']){
+    assert.deepEqual(tileStations([feature],q,[121,25]).map(r=>r.name),[feature.properties.name]);
+  }
+});
+
+test('plain Latin queries find accent variants as separate results and respect exact names and word boundaries',()=>{
+  const point=(id,name,x=121)=>({type:'Feature',geometry:{type:'Point',coordinates:[x,25]},properties:{id:'node-'+id,name}});
+  const features=[point(10,'Ōji'),point(11,'Oji',122),point(12,'Oji East'),point(13,'Shinōji'),point(14,'Ōji West')];
+  const matches=(q,list=features)=>tileStations(list,q,[121,25]).map(r=>r.osm_id);
+  assert.deepEqual(matches('Oji'),[11,10,12,14]);
+  assert.deepEqual(matches('Ōji'),[10,14]);
+  assert.deepEqual(matches('O\u0304ji'),[10,14]);
+  assert.deepEqual(matches('Rakos',[point(15,'Rákos'),point(16,'Rákospalota')]),[15,16]);
+  assert.deepEqual(matches('うえの',[point(17,'うえの'),point(18,'ゔえの')]),[17]);
+  assert.deepEqual(matches('شمال',[point(19,'شَمَال')]),[]);
+  assert.deepEqual(matches('Oji',[point(20,'Oji 10')]),[20]);
+  assert.deepEqual(matches('Terminal 10',[point(21,'Términal 1')]),[]);
+  assert.deepEqual(matches('O.ji'),[]);
+  assert.deepEqual(matches('Oji',[point(23,'Oji'),point(24,'Ōji')]),[23,24]);
+});
+
+test('a matching translation supplies only a display fallback and cannot merge stations or override a preferred title',()=>{
+  const raw={'name:etymology':'Bridge','name:fr':'Étang Nord','name:es':'Etang','name:it':'Etang Est',feature:'station'};
+  const point=(n,extras={})=>({geometry:{type:'Point',coordinates:[3,42]},properties:{id:'node-'+n,...raw,...extras}});
+  const results=tileStations([point(1),point(2)],'Etang',[3,42]);
+  const rows=railwaySearchRows(searchResults(results,[]).rail,()=>null);
+  assert.deepEqual(rows.map(r=>r.title),['Etang','Etang']);
+  assert.deepEqual(rows.map(r=>r.item.osm_id),[1,2]);
+  assert.equal(rows[0].item.name,undefined);
+  assert.equal(railwaySearchRows(results,()=> 'Local title')[0].title,'Local title');
+  assert.deepEqual(tileStations([point(1)],'Bridge',[3,42]),[]);
+  assert.deepEqual(tileStations([point(1)],'tang',[3,42]),[]);
+  assert.equal(railwaySearchRows([{feature:'halt'}],()=>null)[0].title,'Unnamed facility');
+  assert.equal(railwaySearchRows([{ref:'ST'}],()=>null)[0].title,'ST');
+});

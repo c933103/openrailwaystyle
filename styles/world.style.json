@@ -19497,11 +19497,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -19909,6 +19912,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -19919,6 +19924,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -20033,11 +20042,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -20555,11 +20567,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -21234,11 +21249,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -21663,11 +21681,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -22075,6 +22096,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -22085,6 +22108,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -22199,11 +22226,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -22721,11 +22751,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -23400,11 +23433,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -23829,11 +23865,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -24241,6 +24280,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -24251,6 +24292,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -24365,11 +24410,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -24887,11 +24935,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -25573,11 +25624,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -25985,6 +26039,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -25995,6 +26051,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -26109,11 +26169,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -26631,11 +26694,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -27310,11 +27376,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -27739,11 +27808,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -28151,6 +28223,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -28161,6 +28235,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -28275,11 +28353,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -28797,11 +28878,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -29476,11 +29560,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -29905,11 +29992,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -30317,6 +30407,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -30327,6 +30419,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -30441,11 +30537,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -30963,11 +31062,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -31690,11 +31792,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -32102,6 +32207,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -32112,6 +32219,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -32226,11 +32337,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -32775,11 +32889,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -33471,11 +33588,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -33900,11 +34020,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -34312,6 +34435,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -34322,6 +34447,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -34436,11 +34565,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -34985,11 +35117,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -35681,11 +35816,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -36110,11 +36248,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -36522,6 +36663,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -36532,6 +36675,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -36646,11 +36793,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -37195,11 +37345,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -37857,11 +38010,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -38269,6 +38425,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -38279,6 +38437,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -38393,11 +38555,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -38942,11 +39107,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -39597,11 +39765,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -40026,11 +40197,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -40438,6 +40612,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -40448,6 +40624,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -40562,11 +40742,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -41111,11 +41294,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -41766,11 +41952,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -42195,11 +42384,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -42607,6 +42799,8 @@
               ]
             ]
           ],
+          "etcs_3",
+          "#123e7d",
           "etcs_2",
           "#123e7d",
           "etcs_1",
@@ -42617,6 +42811,10 @@
           "#0e7181",
           "ctcs_2",
           "#15a6bc",
+          "ctcs_1",
+          "#2ccfe8",
+          "ctcs_0",
+          "#2ccfe8",
           "ctcs",
           "#2ccfe8",
           "ktcs",
@@ -42731,11 +42929,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -43280,11 +43481,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -44028,20 +44232,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.575,
             1.15
@@ -44050,20 +44269,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.9,
             1.8
@@ -44081,20 +44315,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -0.2875,
             0
@@ -44103,20 +44352,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -0.45,
             0
@@ -44170,20 +44434,35 @@
           "ferry"
         ],
         [
-          ">",
+          "any",
           [
-            "to-number",
+            ">",
             [
-              "coalesce",
+              "to-number",
               [
-                "get",
-                "gaugeint1"
+                "coalesce",
+                [
+                  "get",
+                  "gaugeint1"
+                ],
+                0
               ],
               0
             ],
             0
           ],
-          0
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "gauge1"
+              ],
+              ""
+            ],
+            ""
+          ]
         ]
       ],
       "layout": {
@@ -44286,20 +44565,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.575,
             1.15
@@ -44308,20 +44602,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.9,
             1.8
@@ -44339,20 +44648,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.2875,
             0
@@ -44361,20 +44685,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.45,
             0
@@ -44726,20 +45065,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.8,
             1.6
@@ -44762,20 +45116,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               0.55,
               1.1
@@ -44783,20 +45152,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               1.4,
               2.8
@@ -44820,20 +45204,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               1,
               2
@@ -44841,20 +45240,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               2.4,
               4.8
@@ -44864,20 +45278,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             3.5,
             7
@@ -44908,20 +45337,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -0.4,
             0
@@ -44930,20 +45374,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -44968,20 +45427,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -45006,20 +45480,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -1.75,
             0
@@ -45173,20 +45662,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.8,
             1.6
@@ -45209,20 +45713,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               0.55,
               1.1
@@ -45230,20 +45749,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               1.4,
               2.8
@@ -45267,20 +45801,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               1,
               2
@@ -45288,20 +45837,35 @@
             [
               "case",
               [
-                ">",
+                "any",
                 [
-                  "to-number",
+                  ">",
                   [
-                    "coalesce",
+                    "to-number",
                     [
-                      "get",
-                      "gaugeint1"
+                      "coalesce",
+                      [
+                        "get",
+                        "gaugeint1"
+                      ],
+                      0
                     ],
                     0
                   ],
                   0
                 ],
-                0
+                [
+                  "!=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "gauge1"
+                    ],
+                    ""
+                  ],
+                  ""
+                ]
               ],
               2.4,
               4.8
@@ -45311,20 +45875,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             3.5,
             7
@@ -45355,20 +45934,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -0.4,
             0
@@ -45377,20 +45971,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -45415,20 +46024,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -45453,20 +46077,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             -1.75,
             0
@@ -51109,20 +51748,35 @@
           true
         ],
         [
-          ">",
+          "any",
           [
-            "to-number",
+            ">",
             [
-              "coalesce",
+              "to-number",
               [
-                "get",
-                "gaugeint1"
+                "coalesce",
+                [
+                  "get",
+                  "gaugeint1"
+                ],
+                0
               ],
               0
             ],
             0
           ],
-          0
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "gauge1"
+              ],
+              ""
+            ],
+            ""
+          ]
         ]
       ],
       "layout": {
@@ -51274,20 +51928,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.4,
             0
@@ -51296,20 +51965,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -51334,20 +52018,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -51372,20 +52071,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             1.75,
             0
@@ -51565,20 +52279,35 @@
           "present"
         ],
         [
-          ">",
+          "any",
           [
-            "to-number",
+            ">",
             [
-              "coalesce",
+              "to-number",
               [
-                "get",
-                "gaugeint1"
+                "coalesce",
+                [
+                  "get",
+                  "gaugeint1"
+                ],
+                0
               ],
               0
             ],
             0
           ],
-          0
+          [
+            "!=",
+            [
+              "coalesce",
+              [
+                "get",
+                "gauge1"
+              ],
+              ""
+            ],
+            ""
+          ]
         ]
       ],
       "layout": {
@@ -51730,20 +52459,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             0.4,
             0
@@ -51752,20 +52496,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -51790,20 +52549,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             [
               "case",
@@ -51828,20 +52602,35 @@
           [
             "case",
             [
-              ">",
+              "any",
               [
-                "to-number",
+                ">",
                 [
-                  "coalesce",
+                  "to-number",
                   [
-                    "get",
-                    "gaugeint1"
+                    "coalesce",
+                    [
+                      "get",
+                      "gaugeint1"
+                    ],
+                    0
                   ],
                   0
                 ],
                 0
               ],
-              0
+              [
+                "!=",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "gauge1"
+                  ],
+                  ""
+                ],
+                ""
+              ]
             ],
             1.75,
             0
@@ -54996,11 +55785,14 @@
             [
               "literal",
               [
+                "etcs_3",
                 "etcs_2",
                 "etcs_1",
                 "etcs",
                 "ctcs_3",
                 "ctcs_2",
+                "ctcs_1",
+                "ctcs_0",
                 "ctcs",
                 "ktcs",
                 "zbs",
@@ -55361,11 +56153,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -55773,6 +56568,8 @@
                 ]
               ]
             ],
+            "etcs_3",
+            "ETCS L3",
             "etcs_2",
             "ETCS L2",
             "etcs_1",
@@ -55783,8 +56580,12 @@
             "CTCS-3",
             "ctcs_2",
             "CTCS-2",
+            "ctcs_1",
+            "CTCS-1",
+            "ctcs_0",
+            "CTCS-0",
             "ctcs",
-            "CTCS-0/1",
+            "CTCS",
             "ktcs",
             "KTCS",
             "zbs",
@@ -55889,11 +56690,14 @@
               [
                 "literal",
                 [
+                  "etcs_3",
                   "etcs_2",
                   "etcs_1",
                   "etcs",
                   "ctcs_3",
                   "ctcs_2",
+                  "ctcs_1",
+                  "ctcs_0",
                   "ctcs",
                   "ktcs",
                   "zbs",
@@ -56312,11 +57116,14 @@
                 [
                   "literal",
                   [
+                    "etcs_3",
                     "etcs_2",
                     "etcs_1",
                     "etcs",
                     "ctcs_3",
                     "ctcs_2",
+                    "ctcs_1",
+                    "ctcs_0",
                     "ctcs",
                     "ktcs",
                     "zbs",
@@ -56737,11 +57544,14 @@
                   [
                     "literal",
                     [
+                      "etcs_3",
                       "etcs_2",
                       "etcs_1",
                       "etcs",
                       "ctcs_3",
                       "ctcs_2",
+                      "ctcs_1",
+                      "ctcs_0",
                       "ctcs",
                       "ktcs",
                       "zbs",
@@ -57149,6 +57959,8 @@
                     ]
                   ]
                 ],
+                "etcs_3",
+                "ETCS L3",
                 "etcs_2",
                 "ETCS L2",
                 "etcs_1",
@@ -57159,8 +57971,12 @@
                 "CTCS-3",
                 "ctcs_2",
                 "CTCS-2",
+                "ctcs_1",
+                "CTCS-1",
+                "ctcs_0",
+                "CTCS-0",
                 "ctcs",
-                "CTCS-0/1",
+                "CTCS",
                 "ktcs",
                 "KTCS",
                 "zbs",
@@ -57265,11 +58081,14 @@
                   [
                     "literal",
                     [
+                      "etcs_3",
                       "etcs_2",
                       "etcs_1",
                       "etcs",
                       "ctcs_3",
                       "ctcs_2",
+                      "ctcs_1",
+                      "ctcs_0",
                       "ctcs",
                       "ktcs",
                       "zbs",
@@ -57691,11 +58510,14 @@
                 [
                   "literal",
                   [
+                    "etcs_3",
                     "etcs_2",
                     "etcs_1",
                     "etcs",
                     "ctcs_3",
                     "ctcs_2",
+                    "ctcs_1",
+                    "ctcs_0",
                     "ctcs",
                     "ktcs",
                     "zbs",
@@ -58116,11 +58938,14 @@
                   [
                     "literal",
                     [
+                      "etcs_3",
                       "etcs_2",
                       "etcs_1",
                       "etcs",
                       "ctcs_3",
                       "ctcs_2",
+                      "ctcs_1",
+                      "ctcs_0",
                       "ctcs",
                       "ktcs",
                       "zbs",
@@ -58528,6 +59353,8 @@
                     ]
                   ]
                 ],
+                "etcs_3",
+                "ETCS L3",
                 "etcs_2",
                 "ETCS L2",
                 "etcs_1",
@@ -58538,8 +59365,12 @@
                 "CTCS-3",
                 "ctcs_2",
                 "CTCS-2",
+                "ctcs_1",
+                "CTCS-1",
+                "ctcs_0",
+                "CTCS-0",
                 "ctcs",
-                "CTCS-0/1",
+                "CTCS",
                 "ktcs",
                 "KTCS",
                 "zbs",
@@ -58644,11 +59475,14 @@
                   [
                     "literal",
                     [
+                      "etcs_3",
                       "etcs_2",
                       "etcs_1",
                       "etcs",
                       "ctcs_3",
                       "ctcs_2",
+                      "ctcs_1",
+                      "ctcs_0",
                       "ctcs",
                       "ktcs",
                       "zbs",
@@ -75489,16 +76323,35 @@
         [
           "match",
           [
-            "coalesce",
+            "case",
             [
-              "get",
-              "subclass"
+              "==",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "subclass"
+                ],
+                ""
+              ],
+              ""
             ],
             [
-              "get",
-              "class"
+              "coalesce",
+              [
+                "get",
+                "class"
+              ],
+              ""
             ],
-            ""
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ]
           ],
           [
             "monastery",
@@ -75508,20 +76361,114 @@
           false
         ],
         [
-          "match",
+          "all",
           [
-            "coalesce",
+            "match",
             [
-              "get",
-              "class"
+              "coalesce",
+              [
+                "get",
+                "class"
+              ],
+              ""
             ],
-            ""
+            [
+              "place_of_worship"
+            ],
+            true,
+            false
           ],
           [
-            "place_of_worship"
-          ],
-          true,
-          false
+            "match",
+            [
+              "case",
+              [
+                "==",
+                [
+                  "coalesce",
+                  [
+                    "get",
+                    "subclass"
+                  ],
+                  ""
+                ],
+                ""
+              ],
+              [
+                "coalesce",
+                [
+                  "get",
+                  "class"
+                ],
+                ""
+              ],
+              [
+                "coalesce",
+                [
+                  "get",
+                  "subclass"
+                ],
+                ""
+              ]
+            ],
+            [
+              "bus_station",
+              "bus_stop",
+              "taxi",
+              "bicycle_rental",
+              "bicycle_parking",
+              "monastery",
+              "place_of_worship",
+              "castle",
+              "monument",
+              "ruins",
+              "archaeological_site",
+              "memorial",
+              "historic",
+              "battlefield",
+              "ferry_terminal",
+              "port",
+              "harbour",
+              "harbor",
+              "marina",
+              "dock",
+              "hospital",
+              "university",
+              "college",
+              "school",
+              "kindergarten",
+              "mall",
+              "department_store",
+              "marketplace",
+              "stadium",
+              "sports_centre",
+              "theme_park",
+              "water_park",
+              "zoo",
+              "aquarium",
+              "attraction",
+              "hotel",
+              "motel",
+              "hostel",
+              "guest_house",
+              "museum",
+              "gallery",
+              "theatre",
+              "arts_centre",
+              "library",
+              "cinema",
+              "government",
+              "townhall",
+              "town_hall",
+              "courthouse",
+              "public_building",
+              "community_centre",
+              "conference_centre",
+              "exhibition_centre"
+            ],
+            false,
+            true
+          ]
         ]
       ],
       "layout": {
@@ -75716,15 +76663,23 @@
       "source-layer": "poi",
       "minzoom": 12,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -75732,17 +76687,25 @@
             ""
           ],
           [
-            "castle",
-            "monument",
-            "ruins",
-            "archaeological_site",
-            "memorial",
-            "historic",
-            "battlefield"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "castle",
+          "monument",
+          "ruins",
+          "archaeological_site",
+          "memorial",
+          "historic",
+          "battlefield"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -75936,15 +76899,23 @@
       "source-layer": "poi",
       "minzoom": 12,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -75952,11 +76923,19 @@
             ""
           ],
           [
-            "hospital"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "hospital"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -76154,15 +77133,23 @@
       "source-layer": "poi",
       "minzoom": 12,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -76170,12 +77157,20 @@
             ""
           ],
           [
-            "university",
-            "college"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "university",
+          "college"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -76373,15 +77368,23 @@
       "source-layer": "poi",
       "minzoom": 14,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -76389,12 +77392,20 @@
             ""
           ],
           [
-            "school",
-            "kindergarten"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "school",
+          "kindergarten"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -76592,15 +77603,23 @@
       "source-layer": "poi",
       "minzoom": 12,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -76608,13 +77627,21 @@
             ""
           ],
           [
-            "mall",
-            "department_store",
-            "marketplace"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "mall",
+          "department_store",
+          "marketplace"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -76812,15 +77839,23 @@
       "source-layer": "poi",
       "minzoom": 12,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -76828,12 +77863,20 @@
             ""
           ],
           [
-            "stadium",
-            "sports_centre"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "stadium",
+          "sports_centre"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -77031,15 +78074,23 @@
       "source-layer": "poi",
       "minzoom": 12,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -77047,15 +78098,23 @@
             ""
           ],
           [
-            "theme_park",
-            "water_park",
-            "zoo",
-            "aquarium",
-            "attraction"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "theme_park",
+          "water_park",
+          "zoo",
+          "aquarium",
+          "attraction"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -77253,15 +78312,23 @@
       "source-layer": "poi",
       "minzoom": 14,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -77269,14 +78336,22 @@
             ""
           ],
           [
-            "hotel",
-            "motel",
-            "hostel",
-            "guest_house"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "hotel",
+          "motel",
+          "hostel",
+          "guest_house"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -77474,15 +78549,23 @@
       "source-layer": "poi",
       "minzoom": 13,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -77490,16 +78573,24 @@
             ""
           ],
           [
-            "museum",
-            "gallery",
-            "theatre",
-            "arts_centre",
-            "library",
-            "cinema"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "museum",
+          "gallery",
+          "theatre",
+          "arts_centre",
+          "library",
+          "cinema"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -77697,15 +78788,23 @@
       "source-layer": "poi",
       "minzoom": 13,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -77713,18 +78812,26 @@
             ""
           ],
           [
-            "government",
-            "townhall",
-            "town_hall",
-            "courthouse",
-            "public_building",
-            "community_centre",
-            "conference_centre",
-            "exhibition_centre"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "government",
+          "townhall",
+          "town_hall",
+          "courthouse",
+          "public_building",
+          "community_centre",
+          "conference_centre",
+          "exhibition_centre"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -77922,15 +79029,23 @@
       "source-layer": "poi",
       "minzoom": 17,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -77938,11 +79053,19 @@
             ""
           ],
           [
-            "bicycle_parking"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "bicycle_parking"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -78136,15 +79259,23 @@
       "source-layer": "poi",
       "minzoom": 15,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -78152,11 +79283,19 @@
             ""
           ],
           [
-            "bus_stop"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "bus_stop"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -78350,15 +79489,23 @@
       "source-layer": "poi",
       "minzoom": 15,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -78366,11 +79513,19 @@
             ""
           ],
           [
-            "taxi"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "taxi"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -78564,15 +79719,23 @@
       "source-layer": "poi",
       "minzoom": 15,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -78580,11 +79743,19 @@
             ""
           ],
           [
-            "bicycle_rental"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "bicycle_rental"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -79030,15 +80201,23 @@
       "source-layer": "poi",
       "minzoom": 12,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -79046,11 +80225,19 @@
             ""
           ],
           [
-            "bus_station"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "bus_station"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -79244,15 +80431,23 @@
       "source-layer": "poi",
       "minzoom": 12,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -79260,11 +80455,19 @@
             ""
           ],
           [
-            "ferry_terminal"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "ferry_terminal"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -79458,7 +80661,7 @@
       "source-layer": "poi",
       "minzoom": 12,
       "filter": [
-        "any",
+        "all",
         [
           "match",
           [
@@ -79474,6 +80677,97 @@
           ],
           true,
           false
+        ],
+        [
+          "match",
+          [
+            "case",
+            [
+              "==",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "subclass"
+                ],
+                ""
+              ],
+              ""
+            ],
+            [
+              "coalesce",
+              [
+                "get",
+                "class"
+              ],
+              ""
+            ],
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ]
+          ],
+          [
+            "bus_station",
+            "bus_stop",
+            "taxi",
+            "bicycle_rental",
+            "bicycle_parking",
+            "monastery",
+            "place_of_worship",
+            "castle",
+            "monument",
+            "ruins",
+            "archaeological_site",
+            "memorial",
+            "historic",
+            "battlefield",
+            "ferry_terminal",
+            "port",
+            "harbour",
+            "harbor",
+            "marina",
+            "dock",
+            "hospital",
+            "university",
+            "college",
+            "school",
+            "kindergarten",
+            "mall",
+            "department_store",
+            "marketplace",
+            "stadium",
+            "sports_centre",
+            "theme_park",
+            "water_park",
+            "zoo",
+            "aquarium",
+            "attraction",
+            "hotel",
+            "motel",
+            "hostel",
+            "guest_house",
+            "museum",
+            "gallery",
+            "theatre",
+            "arts_centre",
+            "library",
+            "cinema",
+            "government",
+            "townhall",
+            "town_hall",
+            "courthouse",
+            "public_building",
+            "community_centre",
+            "conference_centre",
+            "exhibition_centre"
+          ],
+          false,
+          true
         ]
       ],
       "layout": {
@@ -79668,15 +80962,23 @@
       "source-layer": "poi",
       "minzoom": 15,
       "filter": [
-        "any",
+        "match",
         [
-          "match",
+          "case",
+          [
+            "==",
+            [
+              "coalesce",
+              [
+                "get",
+                "subclass"
+              ],
+              ""
+            ],
+            ""
+          ],
           [
             "coalesce",
-            [
-              "get",
-              "subclass"
-            ],
             [
               "get",
               "class"
@@ -79684,15 +80986,23 @@
             ""
           ],
           [
-            "port",
-            "harbour",
-            "harbor",
-            "marina",
-            "dock"
-          ],
-          true,
-          false
-        ]
+            "coalesce",
+            [
+              "get",
+              "subclass"
+            ],
+            ""
+          ]
+        ],
+        [
+          "port",
+          "harbour",
+          "harbor",
+          "marina",
+          "dock"
+        ],
+        true,
+        false
       ],
       "layout": {
         "text-field": [
@@ -81931,10 +83241,26 @@
       ],
       "layout": {
         "text-field": [
-          "to-string",
+          "concat",
           [
-            "get",
-            "tracks"
+            "to-string",
+            [
+              "get",
+              "tracks"
+            ]
+          ],
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "partial"
+              ],
+              true
+            ],
+            "?",
+            ""
           ]
         ],
         "text-font": [
@@ -82056,10 +83382,26 @@
       ],
       "layout": {
         "text-field": [
-          "to-string",
+          "concat",
           [
-            "get",
-            "tracks"
+            "to-string",
+            [
+              "get",
+              "tracks"
+            ]
+          ],
+          [
+            "case",
+            [
+              "==",
+              [
+                "get",
+                "partial"
+              ],
+              true
+            ],
+            "?",
+            ""
           ]
         ],
         "text-font": [

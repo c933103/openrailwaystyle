@@ -218,7 +218,7 @@ How the choice is made:
 - **Checked against `axle-data` of 2026-11-07.** The world assembled from the 2026-11-10 index took 105 s and 0.35 GB locally: 425,841 ways identical, none different, and the same 8,278 Finnish ways. 30 are only in the extract, all new ways whose versions date from 2026-11-07 04:18 to 19:42, after the Overpass lookup (00:44). 7 are only in Overpass: old way ids that the assembly no longer holds as `railway` ways.
 
 **Planned, construction and former railways (lifecycle).** Then `scripts/build-extract-lifecycle.mjs` builds them, `scripts/pack-snapshot.py` packs the tiles, and, on `main`, the result is published to `lifecycle-extract-data`, in the `rail-data` layout (`manifest.json`, `loading-gauge.json`, and the archive and table in 80 MB parts).
-- **Selection.** `regionQuery`'s in `build-snapshot.mjs`, way by way, over the whole world: `railway` exactly one of the lifecycle states, or `<state>:railway` one of its track values. Each way is converted by `toGeoJSON` as it is read, so the build holds only the features (the world did not fit a 6 GB heap with the ways as well).
+- The extract and new regional queries select ways with a lifecycle state in `railway`, a track type in `<state>:railway`, or a supported railway type with `<state>=yes`. The [lifecycle projection](#railway-lifecycle-snapshot) resolves these candidates. Each way is converted by `toGeoJSON` as it is read to bound memory.
 - **Same files.** Both builds write with `writeLifecycleSnapshot` and check the 남부내륙선 regression with `lifecycleRegression` (`scripts/lifecycle-files.mjs`). The manifest's one part is the world at the assembly's oldest region time; `oldestSource` is the date Help shows.
 - **Loading-gauge list.** The same read gives `build-loading-gauge-list.mjs`'s selection, way by way: `railway` exactly one of the axle-load lookup's six values and any `loading_gauge`, trimmed and encoded with `encodeLoadingGauges` into the same `loading-gauge.json`. Checked against `rail-data` of 2026-11-17: 209,274 of 209,675 ways identical; 400 only in the extract, all edited from 2026-10-30 on (the Overpass list is older); 1 differs, edited on 2026-11-03; of the 16 only in Overpass, 15 are no longer in the assembly and one became `razed:railway` on 2026-11-01.
 - **Polar caps.** `rail-data` also carries the polar caps (`polar/`), which this build does not make: their OpenStreetMap features (water, ice shelves, runways, places and Carto detail beyond 85°) are outside the extract filter, and widening it for them would add most of each region's data. So the assembly takes them unchanged from the newest `rail-data` (`snapshot.yml`'s `build-polar.mjs`) and publishes them with the rest. The manifest names them (`polar`: `from`, the `rail-data` `commit`, the number of `files` checked, and when they were `copied`). Every file the two caps' indexes need must be there and nonempty, or the build stops and writes no `source.json`: both indexes, each cap's relief and features, every contour band's and Carto tile the index lists, and the depth and satellite images when the index describes them (the satellite image is optional in `build-polar.mjs`, and must match the SHA-256 in its index). With them, `source.json` is complete when the assembly covers the world. Without them (no `rail-data`, or no caps on it), it stays not complete and lists them under `missing`, and the site keeps `rail-data`. They stay Overpass data. `snapshot.yml` renews them on `rail-data` every four weeks, but this copy changes only when the next extract assembly publishes `lifecycle-extract-data`; until then it keeps the caps of the commit its manifest names.
@@ -233,6 +233,28 @@ How the choice is made:
 **From assembly to the live site.** The oldest OSM date still describes freshness; it is not used as a change detector. Complete selected extract branches bind the sorted region digests, regional timestamps and boundaries, builder, and independently copied polar files. A rebuild with the same inputs is not a new generation. After normal Pages staging, the live-byte and browser checks must pass before the deployment writes a receipt in the `deploy` job. Assembly compares with the newest publication attempt; a newer unverified or ordinary deployment makes the receipt unknown rather than allowing an older verified generation to suppress recovery. A verified generation must account for each exact extract commit that was actually staged. If assembly or deployment failed after updating data refs, invoke `osm-assemble.yml` on `main` with `pages_only=true` to check and resend the held generation without running osmium or redownloading the inputs. First inspect any already-running Pages attempt. A full ordinary scheduled refresh still needs end-to-end verification. The Overpass fallback, polar source and refresh cadence are unchanged.
 
 ## Railway lifecycle snapshot
+
+Atlas distinguishes a historical prefix on a reopened railway from a
+positive state flag on the way itself. For the seven supported railway
+types, a single explicit lifecycle flag such as `construction=yes` or
+`demolished=yes` moves the track out of the operating branch and metro
+projection. The lifecycle layer keeps the track type, state and geometry.
+If flags compete, a prefixed railway type differs or the flag could describe
+a shared highway, Atlas withholds the way from both projections. When flags
+occur, the extract manifest reports `extract.flaggedTracks` and the subset
+`extract.ambiguousFlags`. Neither count verifies the actual operating date.
+
+Full regional downloads and the extract include these flag selectors.
+Older Overpass regions keep their original query for incremental updates.
+Ways identified only by flags can be missing there until a full refresh.
+The regional layer hands off to the detailed provider at zoom 12. That
+provider may use different observations or lifecycle rules.
+
+Both snapshot builders visit finer tiles even if simplification removes
+all lines from a coarser tile. A short section can first appear at a
+higher zoom. Sections whose vertices round to a single point at zoom 10,
+the finest snapshot grid, can still be absent from the map. Check the
+GeoJSON table separately when comparing source and tile coverage.
 
 The maintenance build (`.github/workflows/snapshot.yml`) extracts disjoint world regions sequentially, subdivides dense regions when necessary, deduplicates OSM way IDs, retains name translations, and produces a PMTiles archive plus an ODbL GeoJSON database. It refuses to publish an incomplete extraction and checks the north–south extent of 남부내륙선.
 
@@ -388,7 +410,7 @@ The basemap's `park` layer holds only national parks, protected areas and nature
 - Each run starts from the regions the published snapshot covered (`coverage` in its `manifest.json`): a region split last month is asked for in its parts, with their split depth, not whole again. A run that fails keeps the regions it completed, downloaded in full or brought up to date by their changes, in the Actions cache, under a key for the published snapshot it started from (`heritage-regions-v2-<snapshot commit>-<run>-<attempt>`). The next run, or re-run, from the same snapshot reuses them (each only for the same query), so a retry asks only for what is missing. On 2026-11-04 four failed runs downloaded 105 MB, each starting again from the first region. There is no age limit. Once a newer snapshot is published, the key changes, so older responses are never used over newer published data. A run that could not read the snapshot shares its cache only with its own re-runs. A successful run saves nothing; the next run starts from the published elements. Coverage that does not tile the world exactly, or a missing snapshot, falls back to the 45° squares. A rejected query (other 4xx) still fails the run.
 - The snapshot also keeps each region's elements (`elements/`, with the region's query and database time), which the site does not deploy. A region with them takes only its changes since that time, an Overpass augmented diff, however long ago; when its query changed, only the difference (`updateElements` in `scripts/overpass-adiff.mjs`). Only a region without stored elements, or whose change request fails, is downloaded in full, and `HERITAGE_REFRESH=1` forces that. A changed way without geometry is refused rather than dropped from the map. Change requests count towards the 1.5 GB cap.
 - A response with an Overpass remark (partial data) is rejected. An empty world is not published.
-- Multipolygon rings are joined from their member ways. Each hole goes to the outer ring around it, and holes outside every outer ring are dropped. An area crossing the antimeridian is kept as one shape.
+- Both regional and extract builds join multipolygon and boundary relations from `outer` and `inner` ways. An empty or absent role retains the outer-ring fallback. Other roles such as `label` and `subarea` cannot form a separate footprint or close an incomplete boundary. A member mapped separately as a historic area remains eligible in its own right. Each hole goes to the outer ring around it, and holes outside every outer ring are dropped. An area crossing the antimeridian is kept as one shape.
 - Each area keeps its OSM id, its kind and the `name` keys the label languages read; other tags are dropped.
 - The run is monthly (the 3rd, from 21:23 UTC, started by the scheduler above), on a manual run, and when the builder changes on `main`. The 1.5 GB per-run cap counts consumed response-body bytes as they arrive, including failed or interrupted full and change requests. The final transport chunk can cross the cap and is counted in full; consumption then stops and cancels the stream without awaiting cleanup. Exhaustion prevents another delay, request or full-download fallback. The previous publication and completed-region cache remain intact. This is a per-run limit, not a shared daily provider allowance.
 
@@ -897,3 +919,42 @@ remain additional work; geometry evidence does not establish operational supply.
 ### Station-search packs
 
 A fresh worldwide station extract writes a build-only source with version-matched name translations and a digest of the canonical station table. The Pages job excludes both of these raw build inputs and assembles packed search data from the same immutable station ref as the map overlay. Older snapshots without the source continue to support existing search. The app does not fetch the search data until submission, and only accepts the exact byte range and generation it requested. A broad prefix or an unavailable index does not remove usable search results from other sources. Do not publish fixture or regional search data as a worldwide index.
+
+The builder and the local search reader normalise whitespace and Unicode
+composition for matching. A Latin query without diacritics can also find
+spellings with them. Original names, script marks outside Latin and typed OSM
+identities are preserved. Exact matches precede prefixes. Within either
+group a direct spelling precedes alternatives, then distance breaks ties.
+For a station with no primary name, the result keeps the selected language
+when available. Otherwise it shows the full recorded spelling that matched
+the query, with any reference in the detail line. This title belongs to that
+search result only. It changes neither the saved station names nor the tests
+for station identity. Remote facility and place searches receive the
+submitted text as before.
+
+The station index includes plain Latin alternatives in its existing prefix
+and exact ranges. If the extra rows would exceed a range budget, direct
+matches keep their range and its directory marks the key as limited. The
+reader flags limited spelling coverage so users can refine their query. The build
+generation changes with the matching rules. No extra request is needed.
+
+### Regional dates in Help
+
+For branch lines and service routes built in stages, **Data dates** reports the
+oldest recorded stage completion. A refresh can retain the previous pass.
+Stages without a usable completion date are counted separately. If none are
+dated, the build date is identified as such. A completed acquisition can
+still contain partial geometry. Extract builds use the oldest source timestamp.
+
+For Overpass level crossings, the **oldest update watermark** is the earliest
+time from which the next regional update must resume. Deferred regions keep
+their previous rows and may have missed recent changes. Older manifests with
+deferrals show the build date and deferred count because the start of the
+attempted change query cannot establish what each region received.
+
+The axle-load lookup carries its own update date. The civil energy network,
+railway facilities, power methods and electrification signals have separate
+publication schedules. When a Power manifest has regional source timestamps
+and no explicit oldest source, Help uses the earliest recorded timestamp
+and counts regions missing dates. The civil network can be unpublished even
+when the railway layers are available.

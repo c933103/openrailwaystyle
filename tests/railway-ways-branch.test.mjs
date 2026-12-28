@@ -7,7 +7,7 @@ import {join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {gzipSync, gunzipSync} from 'node:zlib';
-import {readTable, writeTable, toFeatures} from '../scripts/branch-lines.mjs';
+import {BRANCH_DATA_VERSION, readTable, writeTable, toFeatures} from '../scripts/branch-lines.mjs';
 import {branchTableFromStore} from '../scripts/railway-ways-branch.mjs';
 
 // Synthetic responses only.
@@ -91,7 +91,7 @@ test('a store run that only retires the old Europe fallback still redeploys the 
   const stages = Object.fromEntries(STAGES.map(stage => [stage.name, {completed: '2026-10-20T00:00:00Z', started: '2026-10-10T00:00:00Z', pending: null, seen: []}]));
   await mkdir(join(root, 'previous'));
   await writeFile(join(root, 'previous', 'branch-lines.ndjson.gz'), gzipSync(writeTable(new Map([[9, line(9, 'europe:europe-a')]]))));
-  await writeFile(join(root, 'previous', 'state.json'), JSON.stringify({version: 3, downloadStages: 3, stages, runs: [],
+  await writeFile(join(root, 'previous', 'state.json'), JSON.stringify({version: BRANCH_DATA_VERSION, downloadStages: 3, stages, runs: [],
     legacyEurope: {completed: '2026-01-01T00:00:00Z', migrated: '2026-02-01T00:00:00Z', requireAsia: true, branchStages: {'europe:europe-a': 1}, lines: 1}}));
   await writeFile(join(root, 'no-fetch.mjs'), 'globalThis.fetch = async () => { throw new Error("Overpass requested"); };');
   for (const dir of ['scripts', 'styles']) await cp(dir, join(root, 'app', dir), sourceCopyOptions);

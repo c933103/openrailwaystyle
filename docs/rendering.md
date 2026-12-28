@@ -396,9 +396,11 @@ user or establish live Shanghai provider coverage.
 
 Maximum-speed colouring uses eight bands plus an explicit unknown category.
 
-The railway provider’s `maxspeed` field is normalized to km/h. Where directions differ it represents the preferred direction, or the larger directional limit if no preference is recorded. Its `speed_label` preserves the original units and both directions. Bare numbers mean km/h; `mph` is explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite, and `-` means missing. Unknown/non-numeric values stay grey; a high-speed classification is never used to invent a speed limit.
+Atlas stores `maxspeed` in km/h. In generated mainline, branch and metro tiles, resolve `maxspeed:forward` and `maxspeed:backward` separately. A missing tag inherits `maxspeed`. An explicit non-numeric override such as `signals` leaves that side without a numeric value. For former or planned track, resolve the lifecycle-prefixed limits together before considering the unprefixed group. A value on one side of a planned way cannot fill a gap in its former state.
 
-These are mapped infrastructure limits, not train operating speeds, temporary restrictions or timetable information.
+Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
+
+In source labels, bare numbers mean km/h and `mph` and `knots` are explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite and `-` indicates no usable numeric label on that side. These are mapped infrastructure limits. Atlas does not evaluate conditional restrictions or infer timetable or train operating speeds. Old static rows that lost a directional tag require a source refresh. A staged rebuild retains the existing rows until their region is available.
 
 The settings switch between metric and imperial units: imperial colours speeds by round mph bands (< 25 … ≥ 185), shows track labels in mph (labels already tagged in mph are kept as tagged, others are converted from the numeric limit), draws contours at foot intervals and switches the scale bar and detail values.
 
@@ -455,11 +457,52 @@ feature reachability rather than retaining old decoded tiles.
 
 Below zoom 7 the provider's tiles hold main lines only. From zoom 4 the atlas adds operating branch lines from its own [branch-line snapshot](data-maintenance.md#branch-line-snapshot), drawn under the main lines in the same colours, so a line such as the Ban'etsu West Line no longer disappears when zooming out. The snapshot is filled region by region (Japan first); regions not yet fetched show main lines only below zoom 7. Metro lines (`railway=subway`) come from the same snapshot at zooms 7–9, drawn like the detailed tracks in every view (bridges, tunnels and dual gauge included), since the provider's tiles hold them only from zoom 10; regions not yet fetched show metro lines from zoom 10. Train protection on these lines is read from both `railway:<system>` and `railway:train_protection` tags. Refreshed snapshots retain all systems: the first three occupy adjacent colour bands, matching the provider's three-slot limit; additional list values remain available in the infobox. Earlier snapshots require a regional refresh to gain the additional fields.
 
+## Selecting overlapping track segments
+
+When a click or tap selects an identified track and also reaches other
+identified tracks, **Track segments here** lists the ways in hit order.
+Select a different way to read its attributes and follow its OpenStreetMap
+link. Both map renderers keep the first result selected initially.
+Repeated tile fragments and system strokes share an entry for the same
+way and lifecycle state. Stations and services keep their own selection
+rules. This list describes rendered hits in the current view. It cannot
+measure the number of physical tracks or include hidden geometry.
+
+## Train control levels in Atlas tiles
+
+The control bands group protection systems by family and transmission
+method. Two levels can share a colour. For example, ETCS levels 2 and 3
+share the radio-based shade. Atlas keeps ETCS 1–3 and CTCS 0–3 distinct
+when a level is specified in the system tag or in the level accompanying a
+listed system. Repeating the system in both forms uses a single slot.
+
+Multiple explicit levels on one system appear together in its details.
+They do not establish which equipment is in use. Unrecognized codes remain
+separate. The map can draw up to three bands and the inspector can show
+additional codes when supplied. Provider tiles and older snapshots may
+have grouped or omitted levels that the reader cannot reconstruct.
+
+## Track gauge in generated overview tiles
+
+Numeric widths are in millimetres. Standard gauge means 1,435 mm. The
+descriptions `narrow` and `broad` cover multiple widths, so the overview
+retains the description for inspection and leaves the width unknown. Each
+gauge of a dual-gauge way is interpreted independently.
+
+For a longer list, the map draws the first two entries in source order.
+The track details show every entry supplied by the tile. Atlas keeps the full
+semicolon-separated list in `gauges` so adjacent ways that differ only in
+later entries remain separate when building mainline chains. Detailed tiles
+may supply a comma-separated list or individual slots. A tile with missing
+entries cannot recover them without a source refresh.
+
 ## Railway structures and track counts
 
 Bridge outlines and tunnel dashes from zoom 7 (the upstream zoom 0–6 overview tiles carry no bridge or tunnel data), or with the track itself for light rail, tram and other urban kinds (zoom 10); click a railway for recorded speed, voltage, frequency, gauge and operator.
 
-Running tracks side by side, counted from the mapped geometry in the browser (`styles/track-count.mjs`, `styles/track-tiles.mjs`; OpenStreetMap maps each track separately and the railway tiles carry no count): from zoom 14 the Infrastructure view puts a boxed number on the middle track of each group of running tracks that keep alongside each other (each within 30 m of the next; between two tunnel tracks 12 m, or 35 m for tracks of the same named line). Sidings, yards, spurs and crossovers are not counted; the count is the most common one over about 300 m along the line; counts are always made on zoom-14 railway tiles with their eight neighbours (a separate `atlastracks` source), so they are the same at every zoom; inside the provider's station areas (areas holding only subway stations leave surface tracks labelled) running tracks are not labelled. Tracks in tunnels count with those beside them on the surface or on viaducts (a line quadrupled with one pair underground, like Keiō's or Odakyū's, or the Ueno–Tokyo Line above the Shinkansen, is one group); a group wholly in tunnels has a grey-blue badge. Light rail and trams are grouped only among themselves (a light rail pair beside a main-line viaduct, as north of Choy Yee Bridge in Tuen Mun, is two pairs). Two ways of a line drawn on the same plan line for more than one probe are two tracks (tunnels stacked one above the other, as south of Austin), while ways meeting end to end are one.
+Atlas counts parallel tracks from mapped geometry in the browser (`styles/track-count.mjs` and `styles/track-tiles.mjs`). Several tracks may share one mapped centreline. The counter uses the mapped lines and does not infer a number from a `tracks` tag. From zoom 14 the Infrastructure view puts a boxed number on the middle track of each group of running tracks that keep alongside each other (each within 30 m of the next; between two tunnel tracks 12 m, or 35 m for tracks of the same named line). Sidings, yards, spurs and crossovers are not counted; the count is the most common one over about 300 m along the line; counts use a zoom-14 railway tile and its available neighbours (a separate `atlastracks` source), so they are the same at every zoom; inside the provider's station areas (areas holding only subway stations leave surface tracks labelled) running tracks are not labelled. Tracks in tunnels count with those beside them on the surface or on viaducts (a line quadrupled with one pair underground, like Keiō's or Odakyū's, or the Ueno–Tokyo Line above the Shinkansen, is one group); a group wholly in tunnels has a grey-blue badge. Light rail and trams are grouped only among themselves (a light rail pair beside a main-line viaduct, as north of Choy Yee Bridge in Tuen Mun, is two pairs). Two ways of a line drawn on the same plan line for more than one probe are two tracks (tunnels stacked one above the other, as south of Austin), while ways meeting end to end are one.
+
+A question mark after a count means a railway or station input to that tile was unavailable. The number can change as well as the distinction between running and station tracks. Both renderers use the same label expression. The partial flag applies to all counts on the affected tile because a missing input can alter joins and station areas across it. Complete inputs remove the flag on the next successful count. A complete tile can still omit tracks in the real world. A missing badge can result from placement, zoom, missing data or the counting rules.
 
 Stations get their own amber badge: every track across the station's area (or within 100 m of a station with no area), sidings included since platform and passing tracks are often mapped as such, yards, spurs and crossovers not; the number is the most tracks one cross-section meets, smoothed over three sections 20 m apart. Tracks on every level count, underground platforms included. One badge per station and kind of railway it serves (an area shared by a light rail stop and a main-line station, like Ho Tin and Tuen Mun, has one for each, counting only that kind's tracks; tram stops have none), written by the tile holding its point and placed inside that tile (on its edge if the widest place lies beyond); it is always drawn, even over a station name. The provider draws one area for a whole stop area group, so differently named stations can share it (Shinjuku and Seibu-Shinjuku, whose area takes in the JR tracks beside it; Nagoya, Kintetsu-Nagoya and Meitetsu-Nagoya). There each surface station of a kind has its own badge, counting its own lines:
 
@@ -618,6 +661,12 @@ Country names are shown up to zoom 7 in spaced capitals and are placed before st
 
 ## Transport interchanges and passenger destinations
 
+Point labels, inspection and nearby transport use the same facility type.
+If a point's subclass is missing or empty, the class supplies its type.
+A recognized specific type takes precedence over a broader class. Only
+the aerialway and place-of-worship groups accept other subtypes by class.
+Grounds, routes and airport labels have separate source layers and rules.
+
 The Transport and Destinations display options are enabled by default, remembered with the other settings, and included in shared links. They use the existing worldwide OpenMapTiles archive; no live Overpass calls or additional tile service are introduced.
 
 - Civil airports with IATA codes and international airports are labelled from zoom 8 where supplied by the tiles. Other civil airfields enter at zoom 12; private and military airfields are omitted. Airport grounds, runways (grey lines, taxiways narrower) and mapped ferry routes provide alignment context.
@@ -740,3 +789,11 @@ than clipping whole railway chains to failed tile rectangles. This preserves
 continuous lines but can also show neutral reference geometry beside healthy
 areas in a partially failed view. It does not assert thematic values or current
 operating status for those reference features.
+
+### Branch and metro ownership
+
+Owner view reads the infrastructure owner recorded on the railway way.
+Branch lines at zooms 4–6 and metro lines at zooms 7–9 use the same
+owner colour as detailed tiles. An operator alone leaves ownership unknown.
+Branch schema 4 refreshes the stored regions without discarding existing
+geometry. Older regional tiles can still lack ownership until refreshed.

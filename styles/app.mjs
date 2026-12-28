@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261225-curated-station-ack';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261225-curated-station-ack';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261225-curated-station-ack';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261225-curated-station-ack';
-import {bindTerrainViewport} from './viewport-settle.mjs?v=20261225-curated-station-ack';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261225-curated-station-ack';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261225-curated-station-ack';
-import {renderLegendUI} from './legend-ui.mjs?v=20261225-curated-station-ack';
-import {createInspectorRows, createFeatureInspector} from './feature-inspector.mjs?v=20261225-curated-station-ack';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261227-servicing-key';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261227-servicing-key';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261227-servicing-key';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261227-servicing-key';
+import {bindTerrainViewport} from './viewport-settle.mjs?v=20261227-servicing-key';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261227-servicing-key';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261227-servicing-key';
+import {renderLegendUI} from './legend-ui.mjs?v=20261227-servicing-key';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261227-servicing-key';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261225-curated-station-ack';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261225-curated-station-ack';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261225-curated-station-ack';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261225-curated-station-ack';
-import {createWorldFonts} from './world-font.mjs?v=20261225-curated-station-ack';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261225-curated-station-ack';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261227-servicing-key';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261227-servicing-key';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261227-servicing-key';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261227-servicing-key';
+import {createWorldFonts} from './world-font.mjs?v=20261227-servicing-key';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261227-servicing-key';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261225-curated-station-ack';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261225-curated-station-ack';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261227-servicing-key';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, formatPlatformLength, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261227-servicing-key';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261225-curated-station-ack';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261225-curated-station-ack';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261225-curated-station-ack';
-import {departureItem} from './departures-ui.mjs?v=20261225-curated-station-ack';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261225-curated-station-ack';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261225-curated-station-ack';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261225-curated-station-ack';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261225-curated-station-ack';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261225-curated-station-ack';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261225-curated-station-ack';
-import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261225-curated-station-ack';
-import {installWatchGesture} from './watch-map.mjs?v=20261225-curated-station-ack';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261225-curated-station-ack';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261225-curated-station-ack';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261225-curated-station-ack';
-import {createBundleReader} from './tile-bundles.mjs?v=20261225-curated-station-ack';
-import {withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261225-curated-station-ack';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261225-curated-station-ack';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261225-curated-station-ack';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261225-curated-station-ack';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261225-curated-station-ack';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261225-curated-station-ack';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261227-servicing-key';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261227-servicing-key';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261227-servicing-key';
+import {departureItem} from './departures-ui.mjs?v=20261227-servicing-key';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261227-servicing-key';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261227-servicing-key';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261227-servicing-key';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261227-servicing-key';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261227-servicing-key';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261227-servicing-key';
+import {serviceFrequencyPaint, nearestServiceFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261227-servicing-key';
+import {installWatchGesture} from './watch-map.mjs?v=20261227-servicing-key';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261227-servicing-key';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261227-servicing-key';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261227-servicing-key';
+import {createBundleReader} from './tile-bundles.mjs?v=20261227-servicing-key';
+import {withAssetDeadline} from './asset-request.mjs?v=20261227-servicing-key';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261227-servicing-key';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261227-servicing-key';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261227-servicing-key';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261227-servicing-key';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261227-servicing-key';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261227-servicing-key';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261225-curated-station-ack';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261227-servicing-key';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -467,44 +467,47 @@ function detailGlyphRuns(text) {
   return [...text.matchAll(DETAIL_GLYPH_RUNS)].flatMap(splitDetailGlyphLanguages);
 }
 const detailFontObserver = new MutationObserver(updateDetailGlyphs);
-// CJK text in feature details shares the map's chosen family. Kana or Hangul
+// CJK runs in details and rare Han in search use the map's fonts. Kana or Hangul
 // identifies a mixed name's language; Han-only names use the map's language
 // for system glyph fallback. Both styles stay on CJK runs so installed fonts
 // cannot also replace Latin UI text.
-function updateDetailGlyphs() {
-  const panel = $('detail-content');
+function applyCjkGlyphs(panel) {
   const family = cjkFont(settings.language).replace(/,\s*sans-serif\s*$/, '');
   const fontFamily = `${family},system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;
   // Only CJK runs need a regional language for glyph fallback. Fixed English
   // UI and Latin text keep their inherited language for assistive technology.
+  for (const span of panel.querySelectorAll('[data-cjk-glyphs]')) {
+    const runs = detailGlyphRuns(span.textContent);
+    if (runs.length === 1 && runs[0][0] === span.textContent) {
+      span.lang = detailGlyphLanguage(span.textContent); span.style.fontFamily = fontFamily;
+    }
+    else span.replaceWith(...span.childNodes);
+  }
+  const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.parentElement?.namespaceURI === 'http://www.w3.org/1999/xhtml' && !node.parentElement.closest('[data-cjk-glyphs]')) nodes.push(node);
+  }
+  for (const node of nodes) {
+    const runs = detailGlyphRuns(node.data);
+    if (!runs.length) continue;
+    const fragment = document.createDocumentFragment();
+    let offset = 0;
+    for (const run of runs) {
+      fragment.append(node.data.slice(offset, run.index));
+      const span = document.createElement('span');
+      span.dataset.cjkGlyphs = ''; span.lang = detailGlyphLanguage(run[0]); span.style.fontFamily = fontFamily; span.textContent = run[0];
+      fragment.append(span); offset = run.index + run[0].length;
+    }
+    fragment.append(node.data.slice(offset)); node.replaceWith(fragment);
+  }
+}
+function updateDetailGlyphs() {
+  const panel = $('detail-content');
   // Disconnect while wrapping our own text to avoid observing ourselves.
   detailFontObserver.disconnect();
   try {
-    for (const span of panel.querySelectorAll('[data-cjk-glyphs]')) {
-      const runs = detailGlyphRuns(span.textContent);
-      if (runs.length === 1 && runs[0][0] === span.textContent) {
-        span.lang = detailGlyphLanguage(span.textContent); span.style.fontFamily = fontFamily;
-      }
-      else span.replaceWith(...span.childNodes);
-    }
-    const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT), nodes = [];
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (node.parentElement?.namespaceURI === 'http://www.w3.org/1999/xhtml' && !node.parentElement.closest('[data-cjk-glyphs]')) nodes.push(node);
-    }
-    for (const node of nodes) {
-      const runs = detailGlyphRuns(node.data);
-      if (!runs.length) continue;
-      const fragment = document.createDocumentFragment();
-      let offset = 0;
-      for (const run of runs) {
-        fragment.append(node.data.slice(offset, run.index));
-        const span = document.createElement('span');
-        span.dataset.cjkGlyphs = ''; span.lang = detailGlyphLanguage(run[0]); span.style.fontFamily = fontFamily; span.textContent = run[0];
-        fragment.append(span); offset = run.index + run[0].length;
-      }
-      fragment.append(node.data.slice(offset)); node.replaceWith(fragment);
-    }
+    applyCjkGlyphs(panel);
     // Traditional Mongolian runs stand vertically (mongolian-text.mjs).
     // A fresh walk, because the CJK pass above replaced its text nodes;
     // text inside either kind of wrapped run is already handled.
@@ -554,18 +557,22 @@ const textNode = (tag, value, className) => {
   if (className) el.className = className;
   return el;
 };
-// A display name that may carry traditional Mongolian: its runs stand
-// vertically (mongolian-text.mjs) and the packaged slices are requested
-// (they swap in when loaded; rendering never waits on them). Names
-// without Mongolian keep the plain text-node path unchanged. The
-// detail panel needs no such helper: updateDetailGlyphs treats every
-// text node rendered into it, whichever renderer produced it.
+// Search creates only the visible page of results. Request missing-script
+// support for these strings without waiting for font downloads or scanning
+// undisplayed aliases. Details have their own observer for late changes.
 const nameNode = (tag, value, className) => {
-  if (!hasMongolian(value)) return textNode(tag, value, className);
-  const el = document.createElement(tag); if (className) el.className = className;
-  el.append(nameFragment(document, value));
-  const requests = mongolianFontRequests(value);
-  if (requests.size) void worldFonts.ensure(requests);
+  const mongolian = hasMongolian(value);
+  const el = textNode(tag, mongolian ? '' : value, className);
+  if (mongolian) {
+    el.append(nameFragment(document, value));
+    const requests = mongolianFontRequests(value);
+    if (requests.size) void worldFonts.ensure(requests);
+  }
+  const blocks = rareHanBlocks(value);
+  if (blocks.size) {
+    applyCjkGlyphs(el);
+    void rareHanFonts.ensure(blocks);
+  }
   return el;
 };
 const {row, controlSystemLabel, controlSystemRow} = createInspectorRows(textNode);
@@ -1050,6 +1057,19 @@ function stationObject(osmId) {
   }
   return null;
 }
+// Keep the hit list for language and unit redraws without serializing it
+// into a restored selection or retaining a closed panel's tile features.
+const trackHits = new WeakMap();
+function inspectHits(hits, lngLat) {
+  const choices = trackChoices(hits);
+  for (const feature of choices.length ? choices : [hits[0]]) {
+    if (!feature.properties.atlas_han) feature.properties = {...feature.properties, ...locate(lngLat.lng,lngLat.lat)};
+    feature.clickLngLat = lngLat;
+    if (choices.length) trackHits.set(feature, choices);
+    else trackHits.delete(feature);
+  }
+  showDetails(hits[0]);
+}
 function showDetails(feature) {
   cancelSelectionRestore?.();
   cancelProfile();
@@ -1064,9 +1084,8 @@ function showDetails(feature) {
     // Older snapshots lack the per-lifecycle values; read the raw tags there.
     const own=key=>Object.hasOwn(p,`power_${key}`)?p[`power_${key}`]||undefined:p[key];
     row(dl,'Propulsion',own('propulsion'));row(dl,'Traction',own('traction'));
-    row(dl,'Current',describeCurrent(typeof p.voltage==='number'?p.voltage:undefined,typeof p.frequency==='number'?p.frequency:undefined));
-    row(dl,'Voltage',p.voltage);row(dl,'Frequency',p.frequency===undefined?undefined:`${p.frequency} Hz`);
-    row(dl,'Secondary voltages',p.voltages_secondary);row(dl,'Contact line',p.contact_line_type);row(dl,'Conductor contact',p.rail_contact||p['electrified:rail']);panel.append(dl);osmLink(panel,feature);$('details').hidden=false;return;
+    for (const [label,value] of powerSupplyRows(p)) row(dl,label,value);
+    row(dl,'Contact line',p.contact_line_type);row(dl,'Conductor contact',p.rail_contact||p['electrified:rail']);panel.append(dl);osmLink(panel,feature);$('details').hidden=false;return;
   }
   if (feature.source==='electricSignals') {
     const p=feature.properties,panel=$('detail-content');
@@ -1087,6 +1106,11 @@ function showDetails(feature) {
   const panel = $('detail-content'); panel.replaceChildren();
   panel.append(textNode('div', isPlatform?'RAILWAY PLATFORM':isStation ? 'RAILWAY STATION' : 'RAILWAY INFRASTRUCTURE', 'eyebrow'));
   panel.append(textNode('h2', displayName(p, settings.language) || (isPlatform ? (p.ref ? `Platform ${p.ref}` : 'Platform') : isStation ? 'Unnamed station' : 'Unnamed railway')));
+  const choices = trackHits.get(feature);
+  if (choices) panel.append(trackSelector(document, choices, feature, settings.language, next => {
+    showDetails(next);
+    panel.querySelector('.track-choices select')?.focus({preventScroll:true});
+  }));
   const dl = document.createElement('dl');
   row(dl, 'Type', p.feature || (isBasemapStation ? p.subclass : p.railway) || (isStation ? 'station' : undefined));
   row(dl, 'Status', p.state || (isBasemapStation ? 'Not verified by this source' : 'present'));
@@ -1122,8 +1146,10 @@ function showDetails(feature) {
     row(dl, 'Rack', p.rack && String(p.rack).toLowerCase() !== 'no' ? p.rack : undefined);
     row(dl, 'Planned current', p.electrification_state === 'present' ? undefined : describeCurrent(p.future_voltage, p.future_frequency));
     controlSystemRow(dl, 'Train protection', trainProtectionSystems(p));
+    row(dl, 'Recorded ETCS levels', p.etcs_levels);
+    row(dl, 'Recorded CTCS levels', p.ctcs_levels);
     controlSystemRow(dl, 'Protection being built', trainProtectionSystems({train_protection: p.train_protection_construction}));
-    const gauges = p.gauges ? String(p.gauges).split(/[;,]\s*/) : [p.gauge0, p.gauge1, p.gauge2].filter(Boolean);
+    const gauges = trackGauges(p);
     row(dl, 'Gauge', gauges.length ? gauges.map(gauge).join(', ') : undefined);
     // Other views have no country annotation from the axle lookup. Their
     // explicit load tags remain usable; their national class codes do not.
@@ -1137,7 +1163,7 @@ function showDetails(feature) {
     row(dl, 'Loading gauge', loading ? [loading.name, loadingDimensions(loading, settings.units), loading.note].filter(Boolean).join(' · ') + (p.loading_gauge !== loading.code ? ` (tagged: ${p.loading_gauge})` : '') : undefined);
     row(dl, 'Tunnel', p.tunnel === true ? 'Yes' : undefined);
     row(dl, 'Bridge', p.bridge === true ? 'Yes' : undefined);
-    if (!p.state || p.state === 'present') panel.append(textNode('p', 'Colour uses the preferred-direction limit, or the larger directional limit if no preference is mapped. The source label above retains both directions. Bare numbers are km/h.', 'small'));
+    if (!p.state || p.state === 'present') panel.append(textNode('p', 'Colour uses the preferred direction’s limit if available, otherwise the highest available limit. In the source label, forward / backward follows the OSM way. Bare numbers are km/h.', 'small'));
   }
   row(dl, 'Operator', Array.isArray(p.operator) ? p.operator.join(', ') : p.primary_operator || p.operator);
   row(dl, 'Owner', p.owner);
@@ -2491,9 +2517,7 @@ async function initialize() {
         const feature=hits.sort((a,b)=>featurePickRank(a)-featurePickRank(b)||
           stationRank(a.properties)-stationRank(b.properties)||a.distance-b.distance)[0];
         if (!feature) return;
-        feature.properties=feature.properties.atlas_han?feature.properties:{...feature.properties,...locate(lng,lat)};
-        feature.clickLngLat={lng,lat};
-        showDetails(feature);
+        inspectHits(hits,{lng,lat});
         void renameFlatSelection();
       },
       onNavigate(view,reason) {
@@ -3043,10 +3067,7 @@ async function initialize() {
     // the one whose drawn line is nearest the click.
     if (features[0].layer.id === 'service-routes') features.unshift(nearestService(features.filter(f => f.layer.id === 'service-routes'), p));
     // Operating-line tiles are not relabelled; locate them by the click.
-    const {properties} = features[0];
-    features[0].properties = properties.atlas_han ? properties : {...properties, ...locate(event.lngLat.lng, event.lngLat.lat)};
-    features[0].clickLngLat = event.lngLat;
-    showDetails(features[0]);
+    inspectHits(features,event.lngLat);
     renameOpenMajorStation();
   });
   // A full feature query on every mouse move is slow in dense areas and made
@@ -3570,7 +3591,7 @@ $('search-form').addEventListener('submit', async e => {
     const count = rail.length + other.length;
     const unavailable = [facilities.status === 'rejected' && 'station search', places.status === 'rejected' && 'place search'].filter(Boolean);
     const invalid = [facilities.value?.invalid && 'station search', places.value?.invalid && 'place search'].filter(Boolean);
-    const incomplete = [unavailable.length && `${unavailable.join(' and ')} unavailable`, ...invalid.map(source => `${source} returned invalid results`), index?.status==='broad' && (index.features.length ? 'Atlas shows exact-name matches only for this crowded prefix' : 'too many Atlas stations for this prefix; try the full station name or a different part of it'), index?.status==='unavailable' && 'Atlas station index unavailable'].filter(Boolean);
+    const incomplete = [unavailable.length && `${unavailable.join(' and ')} unavailable`, ...invalid.map(source => `${source} returned invalid results`), index?.status==='limited' && 'some accent variants are missing for this common spelling. Try a longer name or include accents', index?.status==='broad' && (index.features.length ? 'Atlas shows exact-name matches only for this crowded prefix' : 'too many Atlas stations for this prefix; try the full station name or a different part of it'), index?.status==='unavailable' && 'Atlas station index unavailable'].filter(Boolean);
     // An empty healthy sibling does not establish a completed no-match search.
     // Keep usable rows, but make their incomplete source coverage explicit too.
     $('search-status').textContent = (count ? `${rail.length} railway ${rail.length === 1 ? 'result' : 'results'}, ${other.length} ${other.length === 1 ? 'place' : 'places'}`

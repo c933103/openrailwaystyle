@@ -1,5 +1,5 @@
-import {readAssetBytes as bytes} from './asset-request.mjs?v=20261225-curated-station-ack';
-import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261225-curated-station-ack';
+import {readAssetBytes as bytes} from './asset-request.mjs?v=20261227-servicing-key';
+import {SEARCH_CAP, SEARCH_SCHEMA, stationKeyPack, stationQueryKey, stationExactKey} from './station-search-keys.mjs?v=20261227-servicing-key';
 
 const MANIFEST_MAX = 4096, DIRECTORY_MAX = 192 * 1024, RAW_MAX = 768 * 1024, ROW_MAX = 4096;
 const HEX = /^[0-9a-f]{64}$/;
@@ -68,7 +68,7 @@ export function createStationSearchReader({root,fetcher=fetch,limitMs=2200,boots
       const broad=d.entries[key]===null;
       const exact=broad?stationExactKey(q):null;
       if(broad && (exact===null || !Object.hasOwn(d.entries,exact)))return {result:empty('broad'),refresh:true};
-      const entry=d.entries[broad?exact:key];
+      const selected=broad?exact:key, entry=d.entries[selected];
       if(!Array.isArray(entry)||entry.length!==3)return {result:unavailable()};
       const [start,length,count]=entry;
       if(!bounded(start,0,64*1024*1024)||!bounded(length,1,m.cap)||!bounded(count,1,ROW_MAX))return {result:unavailable()};
@@ -84,7 +84,8 @@ export function createStationSearchReader({root,fetcher=fetch,limitMs=2200,boots
       if(packed[0]!==0x1f||packed[1]!==0x8b)return {result:unavailable()};
       const data=await jsonBody(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip')),RAW_MAX);
       if(data?.schema!==SEARCH_SCHEMA||data.generation!==m.generation||!Array.isArray(data.rows)||data.rows.length!==count)return {result:unavailable()};
-      return {result:{status:broad?'broad':'complete',features:data.rows.map(asFeature)}};
+      const status=d.limited?.[selected]===true?'limited':broad?'broad':'complete';
+      return {result:{status,features:data.rows.map(asFeature)}};
     }
     try{
       const seed=pinned;

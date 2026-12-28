@@ -58,7 +58,7 @@ async function publish({run, redeploy, source = api}) {
       lines: [...table.values()].filter(f => f.stage === s.name).length})),
     run, source,
     query: 'way[railway~"^(rail|narrow_gauge)$"][usage=branch][!service] and way[railway=subway][!service], by region', license: 'ODbL-1.0',
-    description: 'OpenStreetMap operating branch lines (usage=branch) for zooms 4–6 and metro lines (railway=subway) for zooms 7–9, where OpenRailwayMap shows neither.'};
+    description: 'OpenStreetMap operating branch lines (usage=branch) for zooms 4–6 and metro lines (railway=subway) for zooms 7–9, excluding tracks with explicit positive lifecycle flags.'};
   await writeFile(new URL('manifest.json', out), JSON.stringify(manifest, null, 2));
   if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `publish=true\nredeploy=${redeploy}\n`);
   console.log(JSON.stringify({...manifest, stages: undefined, progress: manifest.stages.map(s => `${s.name}:${s.completed ? 'done' : s.inProgress ? 'partial' : '-'}:${s.lines}`).join(' ')}));

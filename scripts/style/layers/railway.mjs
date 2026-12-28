@@ -45,7 +45,11 @@ export function createRailwayLayers() {
   // Dual or multiple gauge: the track is split lengthwise, the first gauge's
   // colour on one half and the second's on the other. Dashes would clash with
   // the dashed tunnel core and the inactive-line patterns.
-  const isDual = ['>', ['to-number', ['coalesce', ['get','gaugeint1'], 0], 0], 0];
+  // A second gauge may be described without a known width. Keep its
+  // unknown-colour half as well as supporting numeric-only provider tiles.
+  const isDual = ['any',
+    ['>', ['to-number', ['coalesce', ['get','gaugeint1'], 0], 0], 0],
+    ['!=', ['coalesce', ['get','gauge1'], ''], '']];
   const halfWidth = ['interpolate', ['linear'], ['zoom'],
     7, ['case', isDual, 0.8, 1.6], 11, ['case', hasService, ['case', isDual, 0.55, 1.1], ['case', isDual, 1.4, 2.8]],
     16, ['case', hasService, ['case', isDual, 1, 2], ['case', isDual, 2.4, 4.8]], 20, ['case', isDual, 3.5, 7]];
@@ -237,7 +241,7 @@ export function createRailwayLayers() {
     paint:{'text-color':'#4a453f','text-halo-color':'#fffef8','text-halo-width':2},
   });
   // Running tracks side by side (counted from the mapped geometry by the
-  // atlasrail protocol; see track-count.mjs): a small numbered badge on the
+  // atlastracks protocol; see track-count.mjs): a small numbered badge on the
   // middle track of each bundle, kept apart from each other, in the
   // Infrastructure view. Where badges would collide, surface tracks win over
   // tunnels, then larger counts. Each kind has its own badge (app.mjs);
@@ -245,7 +249,9 @@ export function createRailwayLayers() {
   const badge = (id, filter, layout, paint) => groups.badges.push({
     id, type: 'symbol', source: 'trackCounts', 'source-layer': 'atlas_track_counts', minzoom: 14,
     filter: ['all', ['>=', ['to-number', ['get', 'tracks'], 0], 1], filter],
-    layout: { 'text-field': ['to-string', ['get', 'tracks']], 'text-font': ['Noto Sans Bold'], 'text-size': 11,
+    layout: {
+      'text-field': ['concat', ['to-string', ['get', 'tracks']], ['case', ['==', ['get', 'partial'], true], '?', '']],
+      'text-font': ['Noto Sans Bold'], 'text-size': 11,
       'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 5, 1, 5], ...layout }, paint });
   badge('infrastructure-track-count', ['!=', ['get', 'station'], true],
     { 'icon-image': ['case', ['==', ['get', 'tunnel'], true], 'track-badge-tunnel', 'track-badge'],

@@ -376,6 +376,9 @@ test('train control: hue by lineage, shade by level of advancement', async () =>
     const h = max === r ? ((g-b)/d) % 6 : max === g ? (b-r)/d + 2 : (r-g)/d + 4; return (h*60 + 360) % 360; };
   const lightness = hex => { const [r,g,b] = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)); return (Math.max(r,g,b) + Math.min(r,g,b)) / 2; };
   const color = code => { const [, , family, level] = trainProtection(code); return controlColor(family, level); };
+  assert.equal(color('etcs_3'),color('etcs_2'));
+  assert.equal(color('ctcs_0'),color('ctcs_1'));
+  assert.equal(color('ctcs_0'),color('ctcs'));
   // One lineage, one hue: ETCS level 1 and 2; China's CTCS close to ETCS.
   assert.ok(Math.abs(hue(color('etcs_1')) - hue(color('etcs_2'))) < 3);
   assert.ok(Math.abs(hue(color('ctcs_3')) - hue(color('etcs_2'))) < 35);
@@ -431,6 +434,9 @@ test('concurrent control systems retain distinct colours and centred bands at ev
   assert.throws(() => controlPaint(3), /slot/);
   const label = createRailwayLayers().values.find(l => l.id === 'control-labels');
   assert.equal(evalValue(label.layout['text-field'], p), 'ETCS L2 + LZB + PZB');
+  const levels = {train_protection0:'etcs_3', train_protection1:'ctcs_0', train_protection2:'ctcs_1'};
+  assert.equal(evalValue(label.layout['text-field'], levels), 'ETCS L3 + CTCS-0 + CTCS-1');
+  assert.deepEqual(trainProtectionSystems(levels), ['etcs_3','ctcs_0','ctcs_1']);
   assert.equal(evalValue(label.layout['text-field'], duplicate), 'LZB + PZB', 'duplicate slots do not lengthen the label');
   assert.equal(evalValue(label.layout['text-field'], gap), 'ETCS L2 + PZB', 'missing earlier slots do not hide other systems');
 });
@@ -550,6 +556,14 @@ test('track counts are badges on label points in the Infrastructure view from zo
   const image = expression.createExpression(layer.layout['icon-image']).value;
   assert.deepEqual([{}, {tunnel: true}].map(properties => image.evaluate({zoom: 14}, {properties})), ['track-badge', 'track-badge-tunnel']);
   const stations = style.layers.find(l => l.id === 'infrastructure-station-tracks');
+  for (const spec of [layer,stations]) {
+    const text=expression.createExpression(spec.layout['text-field']).value;
+    const badge=properties=>text.evaluate({zoom:14},{properties});
+    assert.equal(badge({tracks:2}),'2');
+    assert.equal(badge({tracks:12,partial:true}),'12?');
+    assert.equal(badge({tracks:1,tunnel:true,partial:true}),'1?');
+    assert.equal(badge({tracks:3,partial:false}),'3');
+  }
   assert.equal(stations.layout['icon-image'], 'track-badge-station');
   assert.equal(stations.layout['icon-allow-overlap'], true);
   assert.equal(featureFilter(layer.filter).filter({zoom:14}, {type:1, properties:{tracks:8, station:true}}), false);

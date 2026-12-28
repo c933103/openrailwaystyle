@@ -11,6 +11,17 @@ in standard and watch layouts; selecting an hour changes widths, offsets and cli
 selection together. One shared scale applies across regions and periods. Settings
 persist in shared links. Unknown is not zero.
 
+## Which routes can appear
+
+The map aims to distinguish passenger service routes from infrastructure
+lines and individual departures. Its current acquisition filter accepts OSM
+`type=route` relations for subway, light rail, tram and monorail, plus
+`route=train` with `service=commuter` or `service=urban`. This misses named
+services represented differently, including those recorded only as
+`route=railway`. A name or reference and usable member track geometry are
+also needed for display. Completing a geographic download cannot remove
+these selection limits. Timetables cannot fill gaps in route geometry.
+
 ## Station departures and frequency coverage
 
 The station departure board asks Transitous for upcoming trains. Frequency
@@ -19,7 +30,11 @@ windows. A short departure list cannot establish peak or all-day frequency.
 The worldwide assembly now matches those compiled counts to existing OSM
 service sections and publishes `profiles.json.gz`; the site rebuild applies
 that artifact to its cached OSM routes. Timetable geometry supplies matching
-evidence only and never becomes a displayed line.
+evidence only and never becomes a displayed line. A new frequency can split
+a service at an existing track vertex. The tile builder keeps those vertices
+even without a timetable so that attaching a profile cannot straighten a
+bend or change the equal-width path. Tile coordinates still round to the
+same grid at each zoom.
 
 Matching requires compatible rail modes, a declared operator/network and
 reference or name, plus coverage of the supplied timetable path by the OSM

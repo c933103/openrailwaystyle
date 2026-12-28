@@ -91,6 +91,80 @@ test('workflows bind a verified delivery and can retry without acquisition', () 
   assert.ok(positions.every((n,i)=>n>=0 && (i===0 || n>positions[i-1])));
 });
 
+test('ordinary publication pins the selected generation, without weakening explicit requests', async () => {
+  const {generationForPin, verifyExtractSelection} = await import('../scripts/extract-pages-handoff.mjs');
+  const g = await gen(advanced);
+  const current = {generation:g,commits:{lifecycle:oid('a')}};
+  assert.equal(generationForPin(current),g);
+  assert.equal(generationForPin(current,g),g);
+  assert.throws(()=>generationForPin(current,'b'.repeat(64)),/differs/);
+  assert.equal(generationForPin({generation:null,commits:{}}),'');
+  assert.throws(()=>generationForPin({generation:null,commits:{}},g),/differs/);
+  verifyExtractSelection(current.commits,[{id:'lifecycle',source:'extract'},{id:'traction',source:'overpass'}]);
+  assert.throws(()=>verifyExtractSelection(current.commits,[{id:'lifecycle',source:'overpass'}]),/not actually selected/);
+  assert.throws(()=>verifyExtractSelection({},[{id:'lifecycle',source:'extract'}]),/unpinned extract/);
+  verifyExtractSelection({},[{id:'lifecycle',source:'overpass'}]);
+  const workflow=readFileSync(new URL('../.github/workflows/site.yml',import.meta.url),'utf8');
+  assert.match(workflow,/extract_generation: \$\{\{ steps\.extract_check\.outputs\.generation \}\}/);
+  assert.match(workflow,/Retain verified extract generation \$\{\{ needs\.validate\.outputs\.extract_generation \}\}/);
+  assert.equal((workflow.match(/inputs\.extract_generation != '' \|\| \(github\.ref == 'refs\/heads\/main' && github\.event_name != 'pull_request' && inputs\.drill == ''\)/g)??[]).length,2);
+  assert.doesNotMatch(workflow,/id: extract_check[^]*?EXPECTED_EXTRACT_GENERATION: \$\{\{ inputs\.extract_generation \}\}[^]*?run: node scripts\/extract-pages-handoff\.mjs check/);
+});
+
+test('actual runner CLI: ordinary pin yields receipt, changed data and unpinned extract fail', async t => {
+  const {createServer} = await import('node:http');
+  const {execFile} = await import('node:child_process');
+  const {promisify} = await import('node:util');
+  const {mkdtemp,readFile,writeFile,rm} = await import('node:fs/promises');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const {fileURLToPath} = await import('node:url');
+  const state={ref:oid('a'),identity:hash('c'),available:true};
+  let requests=0;
+  const server=createServer((req,res)=>{
+    requests++;
+    if(!state.available){res.writeHead(404);res.end('{}');return;}
+    if(req.url.includes('/git/ref/heads/')){res.setHeader('Content-Type','application/json');res.end(JSON.stringify({object:{sha:state.ref}}));return;}
+    if(req.url.includes('/contents/source.json')){res.end(read('lifecycle',state.identity,state.ref[0]).marker);return;}
+    res.writeHead(404);res.end('{}');
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  t.after(()=>server.close());
+  const dir=await mkdtemp(join(tmpdir(),'atlas-auto-pin-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const child=promisify(execFile);
+  const script=fileURLToPath(new URL('../scripts/extract-pages-handoff.mjs',import.meta.url));
+  const config=JSON.parse(readFileSync(new URL('../scripts/data-sources.json',import.meta.url),'utf8'));
+  const sources=Object.fromEntries(Object.keys(config).map(id=>[id,id==='lifecycle'?'extract':'overpass']));
+  const env={...process.env,GITHUB_REPOSITORY:'fixture/atlas',GITHUB_API_URL:'http://127.0.0.1:'+server.address().port,
+    GH_TOKEN:'local-fixture-only',GITHUB_REF:'refs/heads/main',RUNNER_TEMP:dir,
+    GITHUB_ENV:join(dir,'env'),GITHUB_OUTPUT:join(dir,'output'),DATA_SOURCES:JSON.stringify(sources),EXPECTED_EXTRACT_GENERATION:''};
+  const invoke=(...args)=>child(process.execPath,[script,...args],{env});
+  const resetOutput=()=>writeFile(env.GITHUB_OUTPUT,'');
+  const choose=source=>writeFile(join(dir,'data-sources.json'),JSON.stringify([{id:'lifecycle',source}]));
+  await invoke('pin');
+  env.EXPECTED_EXTRACT_GENERATION=(await readFile(env.GITHUB_ENV,'utf8')).trim().split('=')[1];
+  assert.match(env.EXPECTED_EXTRACT_GENERATION,/^[a-f0-9]{64}$/);
+  await choose('extract');await invoke('staged','lifecycle',state.ref);await resetOutput();await invoke('check');
+  assert.equal(await readFile(env.GITHUB_OUTPUT,'utf8'),'generation='+env.EXPECTED_EXTRACT_GENERATION+'\n');
+  state.ref=oid('b');
+  await resetOutput();
+  await assert.rejects(invoke('check'),/refs changed/);
+  assert.equal(await readFile(env.GITHUB_OUTPUT,'utf8'),'');
+  state.identity=hash('d');
+  await assert.rejects(invoke('pin'),/differs from requested/);
+  env.EXPECTED_EXTRACT_GENERATION='';state.available=false;
+  await writeFile(env.GITHUB_ENV,'');await invoke('pin');
+  assert.equal(await readFile(env.GITHUB_ENV,'utf8'),'EXPECTED_EXTRACT_GENERATION=\n');
+  await choose('overpass');await resetOutput();await invoke('check');
+  assert.equal(await readFile(env.GITHUB_OUTPUT,'utf8'),'generation=\n');
+  state.available=true;
+  await choose('extract');await resetOutput();
+  await assert.rejects(invoke('check'),/unpinned extract/);
+  assert.equal(await readFile(env.GITHUB_OUTPUT,'utf8'),'');
+  assert.ok(requests>6);
+});
+
 test('station stamp checks the exact snapshot and assembly before accepting optional anchors',t=>{
   const cwd=mkdtempSync(join(tmpdir(),'station-stamp-'));
   t.after(()=>rmSync(cwd,{recursive:true,force:true}));

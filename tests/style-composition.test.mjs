@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {CONTEXT_CATEGORIES} from '../styles/context.mjs';
 
 const style = JSON.parse(await readFile(new URL('../styles/world.style.json', import.meta.url)));
 const baseline = JSON.parse(await readFile(new URL('./fixtures/style-composition-baseline.json', import.meta.url)));
@@ -57,7 +58,46 @@ test('composition preserves every source contract, including embedded station da
 const providerStationTiers = ['mover','light-rail','metro','halt','small','normal','large'];
 const retiredStationLabels = new Set(providerStationTiers.map(tier => `station-stations-${tier}-names`));
 const stableStationLabels = new Set(providerStationTiers.map(tier => `station-detail-${tier}-names`));
+// Reverse only the new second-gauge predicate, at every original width,
+// offset and filter site. The six prior layer digests remain authoritative.
+const dualGaugeSites = new Map([
+  ['gauge-branch-overview', 4], ['gauge-branch-dual', 5],
+  ['gauge-tracks', 10], ['gauge-dual', 5],
+  ['gauge-metro-overview', 10], ['gauge-metro-dual', 5],
+]);
+function priorGaugeLayer(layer) {
+  const numeric = ['>', ['to-number', ['coalesce', ['get','gaugeint1'], 0], 0], 0];
+  const dual = ['any', numeric, ['!=', ['coalesce', ['get','gauge1'], ''], '']];
+  const parts = JSON.stringify(layer).split(JSON.stringify(dual));
+  assert.equal(parts.length - 1, dualGaugeSites.get(layer.id), `dual-gauge predicates in ${layer.id}`);
+  return JSON.parse(parts.join(JSON.stringify(numeric)));
+}
+// Pin the new predicates together, then compare each entire layer with its
+// historical digest using the original subclass and class expressions.
+const poiLabels = new Map(CONTEXT_CATEGORIES.filter(c=>c.id!=='airport')
+  .map(c=>[`context-${c.group}-${c.id}-label`,c]));
+function priorPoiLayer(layer) {
+  const c = poiLabels.get(layer.id);
+  const filter = ['any'];
+  if (c.values) filter.push(['match',['coalesce',['get','subclass'],['get','class'],''],c.values,true,false]);
+  if (c.classes) filter.push(['match',['coalesce',['get','class'],''],c.classes,true,false]);
+  return {...layer,filter};
+}
+// Check the new control layers in full, then undo just the three additions
+// to the code, colour and label lists for the original migration digest.
+function priorControlLayer(layer) {
+  const codes = new Set(['etcs_3','ctcs_0','ctcs_1']);
+  return JSON.parse(JSON.stringify(layer), (_, value) => {
+    if (!Array.isArray(value)) return value;
+    return value.filter((item, i) => !codes.has(item) && !(value[0] === 'match' && codes.has(value[i-1])))
+      .map(item => item === 'CTCS' ? 'CTCS-0/1' : item);
+  });
+}
 test('composition preserves every retained layer definition and its rendering order', () => {
+  assert.equal(digest(style.layers.filter(l=>l.id.startsWith('control-'))),
+    'a95ade97c36db5e1002954d6e41342f4735786924c461374572b727bdb503fea','control layers');
+  const poi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
+  assert.equal(digest(poi),'783026cbdd1746c9bb466097c9391d7f9d8468598cf6023fbf6f80f7735fe99e','context POI filters');
   assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
   assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
   for (const expected of baseline.layers) {
@@ -74,6 +114,19 @@ test('composition preserves every retained layer definition and its rendering or
       prior.minzoom = 12;
       delete prior.layout['text-optional'];
       assert.equal(digest(prior), expected.sha256, `unapproved change to stable label ${expected.id}`);
+    } else if (['infrastructure-track-count','infrastructure-station-tracks'].includes(expected.id)) {
+      const prior = structuredClone(actual);
+      const count = ['to-string', ['get', 'tracks']];
+      assert.deepEqual(actual.layout['text-field'],
+        ['concat',count,['case',['==',['get','partial'],true],'?','']]);
+      prior.layout['text-field'] = count;
+      assert.equal(digest(prior), expected.sha256, `unapproved change to ${expected.id}`);
+    } else if (expected.id.startsWith('control-')) {
+      assert.equal(digest(priorControlLayer(actual)),expected.sha256,`unapproved change to ${expected.id}`);
+    } else if (poiLabels.has(expected.id)) {
+      assert.equal(digest(priorPoiLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
+    } else if (dualGaugeSites.has(expected.id)) {
+      assert.equal(digest(priorGaugeLayer(actual)), expected.sha256, `unapproved change to ${expected.id}`);
     } else {
       assert.equal(digest(actual), expected.sha256, `layer ${expected.id} differs from the reviewed migration baseline`);
     }

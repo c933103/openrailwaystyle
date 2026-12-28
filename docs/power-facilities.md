@@ -16,17 +16,14 @@ At regional zoom, railway power plants appear from zoom 10 and traction
 substations from 11. Generators and converters appear from 12. Train refuelling,
 fuel storage, coaling and water facilities appear from 13, and traction feeding
 points from 14.
-Facilities are drawn as they are mapped, the way topographic maps draw built
-structures: a facility mapped as an area (depot, tank footprint, coaling stage,
-substation, power station) is its outline with one neutral man-made fill; one
-mapped as a line is a line; one mapped as a point (water crane, small supply
-point) is a small plain dot. All kinds share the same ink: there are no
-pictograms, no colour by supply group and no type or name text on the map,
-following OpenStreetMap's standard style and OpenInfraMap, which print names
-or values but never type words. Planned and former facilities are fainter with
-a dashed outline and follow the planned/former infrastructure setting.
-Selecting a facility shows its recorded type, status, operator, voltage,
-frequency, supplies, contents and output where available.
+
+The snapshot keeps each facility's mapped shape. Areas have a coloured
+outline and translucent fill. Lines remain lines and points appear as dots
+with a light rim. The colour indicates the supply group. Planned and former
+facilities use fainter fills, dashed outlines and hollow dots when enabled.
+Selecting a facility shows its type, status, operator, voltage, frequency,
+supplies, contents and output where available. The separate provider
+substation footprints use a grey outline and fill.
 
 The maintenance snapshot keeps each facility's geometry (Overpass `out geom`):
 closed ways and multipolygon relations become areas with their holes, open
@@ -34,11 +31,24 @@ ways lines, nodes points. A relation without rings keeps its centre point.
 Cached Overpass responses are reused only for the exact current query, so
 earlier centre-point responses are not mixed into a shape snapshot.
 
-The Power legend is a fixed key, not a list of what is in view: every current
-system with its voltage range (lighter is lower voltage), the facility drawing
-(an outlined area and a dot, with their planned/former forms when that setting
-is on), and every means-of-delivery stroke. Track strokes are not labelled with
-type words either; the legend explains them.
+The Power legend is a fixed key. It includes electrical systems, delivery
+strokes, neutral shape examples and coloured point samples. The colours apply
+to all three snapshot geometries. Each of the following rows describes a
+legend sample, whether or not a matching feature is in view.
+
+| Colour | Legend sample |
+|---|---|
+| Amber | Electricity supply |
+| Teal | Battery charging |
+| Brown | Train refuelling point (fuel type where mapped) |
+| Brown | Railway fuel tank |
+| Dark grey | Steam engine coaling |
+| Blue | Steam engine water |
+| Blue | Railway water storage |
+
+Brown and blue each cover both storage and servicing. Check the selected
+feature's type before inferring a use. The water category includes individual
+cranes, towers and tanks. Their more specific names appear in the details.
 
 Supply details preserve independent source attributes. Named `fuel` values and
 positive `fuel:*` declarations are displayed together as **Recorded supplies**.
@@ -124,8 +134,9 @@ Primary references:
 ## Electrification signals
 
 Power shows electrification signals from zoom 13 as small amber dots with a
-dark outline, distinct from the neutral facility dots: signals such as
-announce or lower pantograph, main switch off and on, and end of catenary.
+dark outline. Present supply points have a light rim. Examples of signals
+include advance warnings, instructions to lower the pantograph or switch
+the main switch off or on, and the end of the catenary.
 Selection is by tag alone: every `railway=signal` node recording
 `railway:signal:electricity` (other than `no`), whatever its national value.
 The provider's signal tiles mark a signal as electricity only when its value,
@@ -329,18 +340,14 @@ the first recorded value; a malformed list is not partially normalized.
 These are recorded tags, not deductions from rolling stock, nearby supplies,
 or `electrified=no`. The existing Overpass selection stays unchanged.
 
-These schema additions become available when a complete extract snapshot is
-published. Existing clients continue to use their current strokes; additional
-propulsion display is a separate presentation change.
+These attributes require a published extract snapshot that includes them.
+Older snapshots can lack the tags needed to draw a propulsion stroke.
 
 ## Power display domains
 
-Facility colours now follow the same kind definitions as the colour key: amber
-for electricity, teal for charging, brown for recorded fuel supplies, dark grey
-for coal and blue for water. Area outlines and point geometry remain intact;
-planned/former shapes retain the existing faint and dashed treatment. The
-composition baseline deliberately changes only the existing active/former supply
-point colour contracts.
+The facility colours in the [legend](#railway-energy-supply-facilities)
+come from the same kind definitions as the map. A signal, a supply point
+and a traction stroke each have a different key.
 
 Explicit propulsion flags from extract snapshots add steam and maglev casings
 and battery/hydrogen outer strokes. The legend samples use those same stroke
@@ -364,7 +371,15 @@ The Power view alone requests the optional `energy-network-data` snapshot. Deplo
 
 Overview bundles serve zooms 5–7, context bundles serve zooms 8–11, and detail bundles serve zooms 12–14 and retain feature-specific visibility thresholds, including zoom-13 storage and service detail. Domain colours, circuit patterns and point badges distinguish electricity, fuels, coal, water/steam, battery, hydrogen and servicing. Civil site outlines are dashed; rail-served outlines require the builder's explicit intersection or proximity evidence, which remains visible in the inspector. Traction circuit styling requires an explicit railway/traction usage tag. It does not assert that a nearby grid circuit supplies a railway.
 
-Expanded propulsion data preserves overhead trolley/rigid subtypes and aligned voltage/frequency pairs. Two voltage colours occupy opposite halves of the track; all original voltage strings remain available in the inspector. Additional voltage values remain text evidence. Plain single-voltage overhead tracks stay in the existing provider source.
+Expanded propulsion data preserves overhead trolley and rigid subtypes. From
+zoom 10, a track with two mapped supplies can show a different colour on
+each half. Select the power stroke to read the first two distinct voltages.
+The extract uses one shared frequency or the frequency at the corresponding
+source position when the lists have equal lengths. Zero Hz denotes DC.
+The inspector marks a missing pairing as unknown and lists further voltages
+separately. A raw tag can contain a list or an unrelated term. It does not
+establish a pairing. The overview and ordinary single-voltage track layers
+can have less detail. Mapped supplies alone cannot establish which is in use.
 
 Detailed geometry is encoded through zoom 14, with sub-metre quantization at the equator, and bundled at zoom 12. Schema 2 prevents older coarse-only snapshots from passing the client gate. The 350 KB limit is per compressed bundle, not a measured viewport total. Global snapshot acquisition, viewport measurement, and fixture-browser rendering remain required before declaring the worldwide rollout complete.
 

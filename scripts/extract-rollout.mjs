@@ -12,6 +12,22 @@ export function extractReadiness(index, {filter=currentFilter, runId=null}={}) {
  if(runId!==null&&(!/^\d+$/.test(String(runId))||!new RegExp(`^\\d{8}T\\d{6}Z-${runId}$`).test(index.generation||'')))reasons.push('Index was not published by the completed refresh');
  return {ready:reasons.length===0,reasons};
 }
+// Each reviewed request belongs to one path and one successful source run.
+// Superseded generations are harmless. An invalid request or incomplete
+// current generation must never dispatch the assembler.
+const ASSEMBLIES=new Map([
+ ['scripts/extract-refresh-requests/330-assembly.json',[330,'index-20261128T173522Z-46156258959.json','46156258959']],
+ ['scripts/extract-refresh-requests/134-assembly.json',[134,'index-20261223T121403Z-51311169920.json','51311169920']],
+]);
+export function reviewedAssembly(path, request, index, filter=currentFilter) {
+ const pin=ASSEMBLIES.get(path);
+ if(!pin||request?.schema!==1||request.reason!==pin[0]||request.asset!==pin[1])throw Error('Unexpected assembly input');
+ if(!index?.generation)throw Error('No verified current working-copy index');
+ if(request.asset!=='index-'+index.generation+'.json')return null;
+ const result=extractReadiness(index,{filter,runId:pin[2]});
+ if(!result.ready)throw Error(result.reasons.join('; '));
+ return request.asset;
+}
 export function targetedRefresh(index, request, filter=currentFilter) {
  const ids=['south-america','australia-oceania'];
  const sourceDate='2026-11-24';
