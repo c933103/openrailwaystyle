@@ -936,6 +936,29 @@ test('an operator on a selected track is separate from an absent or shared owner
  }finally{dom.window.close();}
 });
 
+test('Gauge details distinguish fractional and standard widths from descriptions and ambiguous entries',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=gauge&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=fields=>{
+   map.rendered=[{source:'railway',sourceLayer:'railway_line_high',layer:{id:'gauge-tracks'},
+    properties:{state:'present',feature:'rail',...fields},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  assert.match(window.document.getElementById('legend').textContent,/No numeric width shown/);
+  assert.match(inspect({gauge0:'127',gauge1:'184.15'}),/Gauge127 mm, 184\.15 mm/);
+  assert.match(inspect({gauge0:'standard'}),/Gauge1435 mm \(standard\)/);
+  assert.match(inspect({gauge0:'600mm',gauge1:'narrow'}),/Gauge600 mm, narrow/);
+  assert.match(inspect({gaugeint0:1067}),/Gauge1067 mm/);
+  const uncertain=inspect({gauge0:'610,1067',gauges:'610,1067'});
+  assert.match(uncertain,/Gauge610,1067Gauge notation/);
+  assert.doesNotMatch(uncertain,/610 mm|1067 mm/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('Axle load inspection retains raw capacity and limit and explains unusable measurements',async()=>{
  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
  try{

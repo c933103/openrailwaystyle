@@ -741,6 +741,37 @@ test('track counts: stacked tunnels are two tracks; light rail and main lines ar
   const [inside] = stationTracks(lines, [{inside: zone.inside, groups: ['rail']}], 1, {prefer: x => x > 600});
   assert.ok(inside.x > 600, JSON.stringify(inside));
 });
+test('fractional, standard and descriptive gauge fields agree with both map evaluators', async () => {
+  const {gaugeWidthExpression, gaugeMillimetres, gaugePaint, gaugeColor, trackGauges} = await import('../styles/map-model.mjs');
+  assert.deepEqual(trackGauges({gaugeint0:762,gaugeint1:1000}), [762,1000]);
+  assert.deepEqual(trackGauges({gauge0:'narrow',gaugeint0:1067,gaugeint1:1000}), ['narrow',1000]);
+  for (const {expression} of [styleSpec, rendererStyleSpec]) for (const slot of [0,1]) {
+    const width = expression.createExpression(gaugeWidthExpression(slot), {type:'number'}).value;
+    const colour = expression.createExpression(gaugePaint(slot), {type:'color'}).value;
+    const raw = 'gauge'+slot, number = 'gaugeint'+slot;
+    const check = (properties, expected) => {
+      assert.equal(width.evaluate({zoom:13},{properties}),expected,JSON.stringify(properties));
+      const drawn = colour.evaluate({zoom:13},{properties});
+      const hex = '#' + [drawn.r,drawn.g,drawn.b].map(v => Math.round(v*255).toString(16).padStart(2,'0')).join('');
+      assert.equal(hex,gaugeColor(expected),JSON.stringify(properties));
+    };
+    check({},0);
+    check({[number]:1435},1435);
+    check({[number]:'1000'},1000);
+    check({[raw]:'1067',[number]:1067},1067);
+    check({[raw]:'narrow',[number]:1067},0);
+    for (const [value,expected] of [['609.6',609.6],['0190.50',190.5],['184.15',184.15],
+      ['600mm',600],['1200 MM',1200],['standard',1435],[1435,1435],['1000',1000]]) {
+      assert.equal(gaugeMillimetres(value),expected);
+      check({[raw]:value},expected);
+    }
+    for (const value of ['','0','-600','2.','+762','>2000','narrow','broad','dual','wide','some others',
+      '1435jkk','1435,_1067','610,1067','1e3','0x100','0b11','0o10','7_1/4','1520 (1524)','600 cm']) {
+      assert.equal(gaugeMillimetres(value),0);
+      check({[raw]:value},0);
+    }
+  }
+});
 test('legend colours equal the drawn colours for power, gauge and loading gauge', async () => {
   const m = await import('../styles/map-model.mjs');
   const {expression} = await import('@maplibre/maplibre-gl-style-spec');
@@ -777,6 +808,17 @@ test('each view writes its values along the tracks from zoom 10', async () => {
   assert.equal(text('control-labels', {train_protection0:'lzb', train_protection1:'pzb'}), 'LZB + PZB');
   assert.equal(text('control-labels', {train_protection0:'etcs_2'}), 'ETCS L2');
   assert.equal(text('gauge-labels', {gauge0:'1435', gauge1:'1668'}), '1435 / 1668 mm');
+  assert.equal(text('gauge-labels', {gauge0:'1435', gauge1:'narrow'}), '1435 mm / narrow');
+  assert.equal(text('gauge-labels', {gauge0:'127', gauge1:'184.15'}), '127 / 184.15 mm');
+  assert.equal(text('gauge-labels', {gauge0:'broad', gauge1:'standard'}), 'broad / 1435 mm');
+  assert.equal(text('gauge-labels', {gauge0:'600mm'}), '600 mm');
+  assert.equal(text('gauge-labels', {gaugeint0:1435,gaugeint1:1067}), '1435 / 1067 mm');
+  const gate = featureFilter(style.layers.find(x=>x.id==='gauge-labels').filter);
+  const eligible = p => gate.filter({zoom:15},{type:2,properties:{state:'present',feature:'rail',usage:'main',...p}});
+  assert.ok(eligible({gauge0:'177.8'}));
+  assert.ok(eligible({gauge0:'narrow',gauge1:'184.15'}));
+  assert.ok(!eligible({gauge0:'narrow',gauge1:'broad'}));
+  assert.ok(!eligible({gauge0:'600',state:'abandoned'}));
   assert.equal(text('loading-labels', {loading_gauge:'W6A, W7, W8, W9, W10'}), 'W10');
   assert.equal(text('loading-labels', {loading_gauge:'TSI_GC'}), 'TSI_GC');
 });
