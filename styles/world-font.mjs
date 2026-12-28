@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261228-owner-legend-names';
+import {createFontSlices} from './font-slices.mjs?v=20261228-station-distance';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

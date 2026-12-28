@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261228-owner-legend-names';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261228-station-distance';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
