@@ -154,6 +154,7 @@ test('track details read full provider lists and fall back to individual slots',
   assert.deepEqual(trackGauges({gauges:'600, 762, 1435',gauge0:'600'}),['600','762','1435']);
   assert.deepEqual(trackGauges({gauge0:'600',gauge1:'762',gauge2:'1435'}),['600','762','1435']);
   assert.deepEqual(trackGauges({gauge0:'narrow',gauge1:'1435'}),['narrow','1435']);
+  assert.deepEqual(trackGauges({gaugeint0:1435,gaugeint1:1067,gaugeint2:762}),[1435,1067,762]);
   assert.deepEqual(trackGauges({}),[]);
 });
 

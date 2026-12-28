@@ -1,10 +1,10 @@
-import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-gauge-entries';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-gauge-entries';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-gauge-entries';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-gauge-entries';
+import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-recorded-gauge';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-recorded-gauge';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-recorded-gauge';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-recorded-gauge';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-gauge-entries';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-gauge-entries';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-recorded-gauge';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-recorded-gauge';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -497,7 +497,7 @@ export function controlPaint(index = 0) {
 // Atlas preserves the OSM semicolon delimiter. Detailed railway tiles
 // join entries with commas, which can also appear inside one source value.
 export function trackGauges(p) {
-  const slots = [p.gauge0, p.gauge1, p.gauge2].filter(Boolean);
+  const slots = [0,1,2].map(i => p['gauge'+i] || (p['gaugeint'+i] > 0 ? p['gaugeint'+i] : null)).filter(Boolean);
   if (!p.gauges) return slots;
   let list = String(p.gauges).trim();
   if (list.includes(';')) return list.split(';').map(value => value.trim()).filter(Boolean);
@@ -512,6 +512,41 @@ export function trackGauges(p) {
     list = list.slice(slot.length + 1).trimStart();
   }
   return [...entries, ...list.split(',').map(value => value.trim()).filter(Boolean)];
+}
+
+// The provider's gaugeint fields only cover whole numbers. Retain the
+// recorded field for fractional gauges and descriptions, even when the
+// numeric field is absent. Keep the Style Specification equivalent below.
+export function gaugeMillimetres(value) {
+  const raw = String(value ?? '').toLowerCase();
+  if (raw === 'standard') return 1435;
+  const mm = /^(\d+(?:\.\d+)?)(?: ?mm)?$/.exec(raw);
+  const width = mm && Number(mm[1]);
+  return Number.isFinite(width) && width > 0 ? width : 0;
+}
+export function gaugeWidthExpression(index = 0) {
+  const raw = ['get','gauge'+index], numeric = ['get','gaugeint'+index];
+  const value = ['var','rawGauge'], digits = ['var','gaugeDigits'], mm = ['var','gaugeWidth'];
+  const digit = ['literal', ['0','1','2','3','4','5','6','7','8','9']];
+  // to-number also accepts non-decimal bases and scientific notation.
+  // Only an ordinary decimal is a recorded millimetre measurement.
+  const parse = ['let','rawGauge',['downcase',['to-string',['coalesce',raw,numeric,'']]],
+    ['case',['==',value,'standard'],1435,
+      ['let','gaugeDigits',['case',
+        ['==',['slice',value,-3],' mm'],['slice',value,0,-3],
+        ['==',['slice',value,-2],'mm'],['slice',value,0,-2], value],
+        ['let','gaugeWidth',['to-number',digits,0],
+          ['case',['all',['>',mm,0],['<=',mm,Number.MAX_VALUE],
+            ['in',['slice',digits,0,1],digit], ['in',['slice',digits,-1],digit],
+            ['!', ['in','e',digits]],
+            ['!', ['in',['slice',digits,0,2],['literal',['0x','0o','0b']]]]],mm,0]]]]];
+  // Whole widths and missing slots account for virtually all track.
+  // A stale inferred width must never override a description like "narrow".
+  return ['case',
+    ['all',['==',['typeof',numeric],'number'],
+      ['==',['to-string',['coalesce',raw,numeric]],['to-string',numeric]]],
+    ['max',0,['to-number',numeric,0]],
+    ['any',['has','gauge'+index],['has','gaugeint'+index]],parse,0];
 }
 
 // Track gauge on a continuous scale: gauges a few millimetres apart (1432 and
@@ -529,8 +564,9 @@ export const GAUGE_STOPS = GAUGE_ANCHORS.flatMap(([mm, color], i, all) => {
   return low === high ? [[mm, color]] : [[low, color], [high, color]];
 });
 export function gaugePaint(index = 0) {
-  const mm = ['to-number', ['coalesce', ['get', `gaugeint${index}`], -1], -1];
-  return ['case', ['<=', mm, 0], UNKNOWN_COLOR, ['interpolate', ['linear'], mm, ...GAUGE_STOPS.flat()]];
+  const mm = ['var','width'];
+  return ['let','width',gaugeWidthExpression(index),
+    ['case', ['<=', mm, 0], UNKNOWN_COLOR, ['interpolate', ['linear'], mm, ...GAUGE_STOPS.flat()]]];
 }
 // Colour at a value on piecewise-linear colour stops, as MapLibre's
 // 'interpolate' does, so legends can show the exact colour of what is drawn.
@@ -733,7 +769,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-gauge-entries';
+export {ownerColor} from './owner-color.mjs?v=20261228-recorded-gauge';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
