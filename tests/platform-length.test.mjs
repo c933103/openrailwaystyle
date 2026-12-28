@@ -133,6 +133,55 @@ test('platform lengths convert m/ft and anchor on line geometry without measurin
  assert.equal(platformIdentity(edge()),'1');assert.equal(platformIdentity(edge('way-99')),'99');assert.equal(platformIdentity(edge('node-99')),null);
  assert.deepEqual(platformAnchor(edge()),[.0005,0]);assert.match(JSON.stringify(platformLengthLabel('imperial')),/ ft/);
 });
+test('an untyped platform cannot inherit the identically numbered cached boarding edge',async()=>{
+ const selected={...edge(83),source:'platformEdges'},done=Promise.withResolvers();
+ const map={getZoom:()=>19,queryRenderedFeatures:({layers})=>layers.includes('platform-edges')?[selected]:[],getSource:()=>null};
+ const api=createPlatformLengths(map,{delay:0,onLength:done.resolve,
+  fetcher:async()=>Response.json({properties:{ref:'B',length:215}})});
+ try{
+  api.update();await done.promise;
+  assert.equal(api.enrich(selected).properties.platform_length,215);
+  for(const source of ['platforms','platformNumbers'])for(const id of [83,'83','node-83','way-83','relation-83']){
+   const original={source,properties:{id,ref:'A'}},info=api.enrich(original).properties;
+   assert.equal(info.platform_length,undefined);
+   assert.equal(info.ref,'A');
+   assert.equal(info.osm_type,typeof id==='string'&&id.includes('-')?id.split('-')[0]:undefined);
+  }
+ }finally{api.destroy();}
+});
+test('conflicting provider properties do not replace a platform or its boarding edge',async()=>{
+ const fixture=JSON.parse((await import('node:fs')).readFileSync(new URL('fixtures/platform-edge.json',import.meta.url)));
+ const measure=async (item,raw)=>{
+  const done=Promise.withResolvers(),isEdge=item.source==='platformEdges';
+  const map={getZoom:()=>19,getSource:()=>null,queryRenderedFeatures:({layers})=>
+   layers.includes('platform-edges')===isEdge?[item]:[]};
+  let requests=0;
+  const api=createPlatformLengths(map,{delay:0,onLength:done.resolve,onPlatform:done.resolve,
+   fetcher:async()=>{requests++;return Response.json({properties:raw});}});
+  try{
+   api.update();await done.promise;api.update();
+   assert.equal(requests,1);
+   return api.enrich(item).properties;
+  }finally{api.destroy();}
+ };
+ const selected={...edge(349685435),source:'platformEdges'};
+ const original=fixture.response.properties;
+ for(const extra of [{},{id:'way-349685435'},{id:349685435,osm_type:'way'}])
+  assert.equal((await measure(selected,{...original,...extra})).platform_length,original.length);
+ for(const extra of [{id:'way-123'},{id:[349685435]},{osm_type:['W']},{osm_id:[349685435]},{osm_type:'N'},{osm_id:'349685436'},{feature:'platform'}]){
+  const p=await measure(selected,{...original,...extra,ref:'wrong'});
+  assert.equal(p.platform_length,undefined);assert.equal(p.ref,'2');assert.equal(p.osm_id,'349685435');
+ }
+ for(const [type,code] of [['node','N'],['way','W'],['relation','R']]){
+  const platform={source:'platforms',properties:{id:type+'-23',name:'East',ref:'A'},geometry:{type:'Point',coordinates:[0,0]}};
+  const valid={osm_type:code,osm_id:23,id:type+'-23',feature:'platform',ref:'3'};
+  assert.equal((await measure(platform,valid)).ref,'3');
+  for(const extra of [{id:'24'},{osm_id:24},{osm_type:type==='node'?'R':'N'},{feature:'platform_edge'}]){
+   const p=await measure(platform,{...valid,...extra,name:'Elsewhere',ref:'B'});
+   assert.equal(p.ref,'A');assert.equal(p.name,'East');assert.equal(p.osm_type,type);
+  }
+ }
+});
 test('platform API uses full length, deduplicates edge IDs, caches values and starts at 19',async()=>{
  let zoom=18,requests=0,data,features=[edge(),edge()];const map={getZoom:()=>zoom,queryRenderedFeatures:()=>features,getSource:()=>({setData:d=>data=d})};
  const p=createPlatformLengths(map,{delay:0,fetcher:async()=>{requests++;return {ok:true,json:async()=>({properties:{length:350}})};}});
