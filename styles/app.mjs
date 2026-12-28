@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-inactive-line-names';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-inactive-line-names';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-inactive-line-names';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-inactive-line-names';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-inactive-line-names';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-inactive-line-names';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-inactive-line-names';
-import {renderLegendUI} from './legend-ui.mjs?v=20261228-inactive-line-names';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-inactive-line-names';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-gauge-entries';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-gauge-entries';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-gauge-entries';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-gauge-entries';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-gauge-entries';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-gauge-entries';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-gauge-entries';
+import {renderLegendUI} from './legend-ui.mjs?v=20261228-gauge-entries';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-gauge-entries';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-inactive-line-names';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-inactive-line-names';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-inactive-line-names';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-inactive-line-names';
-import {createWorldFonts} from './world-font.mjs?v=20261228-inactive-line-names';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-inactive-line-names';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-gauge-entries';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-gauge-entries';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-gauge-entries';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-gauge-entries';
+import {createWorldFonts} from './world-font.mjs?v=20261228-gauge-entries';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-gauge-entries';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-inactive-line-names';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-inactive-line-names';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-gauge-entries';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, gaugeColor, trackGauges, axleLoad, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, describeCurrent, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-gauge-entries';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-inactive-line-names';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-inactive-line-names';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-inactive-line-names';
-import {departureItem} from './departures-ui.mjs?v=20261228-inactive-line-names';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-inactive-line-names';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-inactive-line-names';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-inactive-line-names';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-inactive-line-names';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-inactive-line-names';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-inactive-line-names';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-inactive-line-names';
-import {installWatchGesture} from './watch-map.mjs?v=20261228-inactive-line-names';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-inactive-line-names';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-inactive-line-names';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-inactive-line-names';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-inactive-line-names';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-inactive-line-names';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261228-inactive-line-names';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-inactive-line-names';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-inactive-line-names';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-inactive-line-names';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-inactive-line-names';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-inactive-line-names';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-gauge-entries';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-gauge-entries';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-gauge-entries';
+import {departureItem} from './departures-ui.mjs?v=20261228-gauge-entries';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-gauge-entries';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-gauge-entries';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-gauge-entries';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-gauge-entries';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-gauge-entries';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-gauge-entries';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-gauge-entries';
+import {installWatchGesture} from './watch-map.mjs?v=20261228-gauge-entries';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-gauge-entries';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-gauge-entries';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-gauge-entries';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-gauge-entries';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-gauge-entries';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261228-gauge-entries';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-gauge-entries';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-gauge-entries';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-gauge-entries';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-gauge-entries';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-gauge-entries';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-inactive-line-names';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-gauge-entries';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1166,7 +1166,9 @@ function showDetails(feature) {
     row(dl, 'Recorded CTCS levels', p.ctcs_levels);
     controlSystemRow(dl, 'Protection being built', trainProtectionSystems({train_protection: p.train_protection_construction}));
     const gauges = trackGauges(p);
-    row(dl, 'Gauge', gauges.length ? gauges.map(gauge).join(', ') : undefined);
+    const embeddedComma = gauges.some(value => String(value).includes(','));
+    row(dl, 'Gauge', gauges.length ? gauges.map(gauge).join(embeddedComma ? '; ' : ', ') : undefined);
+    if (embeddedComma) row(dl, 'Gauge notation', 'A comma within one mapped entry is shown as recorded. Its meaning is uncertain.');
     // Other views have no country annotation from the axle lookup. Their
     // explicit load tags remain usable; their national class codes do not.
     const axle = axleLoad({...p,axle_system:p.axle_system || (feature.source?.startsWith('axle') ? undefined : 'unknown')});
