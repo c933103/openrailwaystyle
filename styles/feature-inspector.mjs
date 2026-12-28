@@ -1,9 +1,9 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-count-crossings';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-count-crossings';
-import {contextDescription} from './context.mjs?v=20261228-count-crossings';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-count-crossings';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-count-crossings';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-count-crossings';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-elevation-gaps';
+import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-elevation-gaps';
+import {contextDescription} from './context.mjs?v=20261228-elevation-gaps';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-elevation-gaps';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-elevation-gaps';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-elevation-gaps';
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
