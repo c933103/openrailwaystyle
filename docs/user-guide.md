@@ -50,6 +50,11 @@ away qualifies for matching. Atlas checks at most two distinct Transitous stop I
 rail stops. Matching names take priority. A suffix such as 駅, 站 or 역
 can be omitted from a stop name. The same character inside a name can
 distinguish two places, such as 长春站北 and 长春北, so Atlas retains it.
+Atlas can also match Goodwood and Goodwood Railway Station when
+the mapped station and the timetable stop both indicate trains.
+This rule covers Railway Station, Train Station, Railroad Station and
+Rail Station. Tram Stop requires tram service on both sides. Atlas
+compares the whole remaining name and removes only one such ending.
 If no name matches, the panel
 lists the closest stops under Nearby departures with their approximate
 straight-line distances. These stops may serve another station. Journey

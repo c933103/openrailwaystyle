@@ -5,7 +5,7 @@
 // sources and stay light on its resources: one stop search and at most two
 // departure boards per station opened, and one trip request when a train is
 // expanded; nothing while panning.
-import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-station-word-boundaries';
+import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-station-mode-names';
 export const TRANSITOUS_API = 'https://api.transitous.org/api/v1';
 export const TRANSITOUS_PLANNER = 'https://api.transitous.org/';
 export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';
@@ -71,6 +71,15 @@ const latinName = '[\\p{Script=Latin}\\p{Mark}\\p{Decimal_Number}\\s.\'’‐–
 const bilingualNames = [nativeName, latinName].map((part, i, parts) =>
   new RegExp(`^(${part})[\\s(/]+(${parts[1 - i]})\\)?$`, 'u'));
 const nativeLetter = /(?!\p{Script=Latin})\p{Letter}/u;
+// "Railway Station" and "Tram Stop" can be part of a neighbouring
+// stop's proper name. Keep one additional reading for the complete
+// surface only, before any station words or aliases are taken out.
+function modeDesignator(surface) {
+  const suffix = /\s+((?:railway|railroad|train|rail)\s+station|tram\s+stop)\.?$/u.exec(surface);
+  if (!suffix) return;
+  const core = compactName(surface.slice(0, suffix.index));
+  if (/\p{Letter}/u.test(core)) return {core, station:suffix[1].startsWith('tram') ? 'tram' : 'train'};
+}
 function stopName(name) {
   const surface = String(name ?? '').normalize('NFKC').toLowerCase().trim()
     // A labelled platform is metadata; an unlabelled number remains part of
@@ -83,7 +92,8 @@ function stopName(name) {
     nativeLetter.test(match[0]) && /\p{Script=Latin}/u.test(match[0]));
   const parts = bilingual ? bilingual.slice(1) : [];
   const separated = text.match(/^([^/()]+)\s*\/\s*([^/()]+)$/u) || text.match(/^([^/()]+)\s*\(([^/()]+)\)$/u);
-  return {full:compactName(surface), names:[surface, ...parts].map(simplify).filter(Boolean), native:parts.find(part => nativeLetter.test(part))?.trim(),
+  return {full:compactName(surface), designator:modeDesignator(surface),
+    names:[surface, ...parts].map(simplify).filter(Boolean), native:parts.find(part => nativeLetter.test(part))?.trim(),
     aliases:separated ? separated.slice(1).map(simplify).filter(Boolean) : []};
 }
 function compatibleStopNames(a, b) {
@@ -97,9 +107,17 @@ function compatibleStopNames(a, b) {
   return a.names.some(name => b.names.includes(name));
 }
 
-function hasStopName(candidate, names, suppliedAliases) {
+function sameModeName(a, b, station, modes) {
+  const left = a.designator, right = b.designator;
+  if (!left && !right) return false;
+  if ((left && left.station !== station) || (right && right.station !== station)) return false;
+  if ((left?.core ?? a.full) !== (right?.core ?? b.full)) return false;
+  const family = station === 'train' ? 'rail' : 'tram';
+  return modes.some(mode => RAIL_MODES.has(mode) && modeFamily(mode) === family);
+}
+function hasStopName(candidate, names, suppliedAliases, station) {
   const own = stopName(candidate.name);
-  return names.some(name => compatibleStopNames(own, name)) ||
+  return names.some(name => compatibleStopNames(own, name) || sameModeName(own, name, station, candidate.modes)) ||
     (own.aliases.length > 1 && own.aliases.every(alias => suppliedAliases.has(alias)));
 }
 
@@ -113,7 +131,7 @@ function selectStops(candidates, station, limit = 2) {
   const scored = candidates
     .filter(c => c.type === 'STOP' && (c.modes || []).some(m => RAIL_MODES.has(m)) && Number.isFinite(c.lat) && Number.isFinite(c.lon))
     .map(c => {
-      return {stop: c, distance: localMetres([station.lon,station.lat], [c.lon,c.lat]), named:hasStopName(c,names,suppliedAliases)};
+      return {stop: c, distance: localMetres([station.lon,station.lat], [c.lon,c.lat]), named:hasStopName(c,names,suppliedAliases,station.station)};
     })
     .filter(c => withinRadius(c.distance,RADIUS_M))
     .sort((a, b) => (b.named - a.named) || a.distance - b.distance);

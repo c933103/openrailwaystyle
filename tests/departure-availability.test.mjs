@@ -789,3 +789,19 @@ test('DOM bounds successful stop matches to 128 per tab', async ()=>{
     assert.deepEqual(feed.current.calls.map(x=>x.url.pathname),['/api/v6/map/stops','/api/v1/stoptimes']);
   } finally {view.dom.window.close();}
 });
+
+test('a mode-backed full station suffix selects the station before the cap and routes by stop ID', async () => {
+  const candidates = [{...stop('tram'),name:'Adelaide Railway Station Tram Stop',modes:['TRAM']},
+    {...stop('other'),name:'North Terrace'}, {...stop('rail'),name:'Adelaide Railway Station',lat:.002,modes:['TRAM','REGIONAL_RAIL']}];
+  const feed={current:fixture({candidates})}, view=boardDom(feed);
+  try {
+    for (let i=0;i<2;i++) {
+      view.show({name:'Adelaide',station:'train',feature:'station'}); await view.settle();
+      assert.doesNotMatch(view.panel.textContent,/No stop name matched|Nearby departures/);
+      assert.equal(new URL(view.panel.querySelector('.departure-links a').href).searchParams.get('fromPlace'),'rail');
+      view.advance(61_000);
+    }
+    assert.equal(view.departureStopMatches.size,1);
+    assert.deepEqual(feed.current.calls.slice(1).map(({url})=>url.searchParams.get('stopId')),['rail','rail']);
+  } finally {view.dom.window.close();}
+});
