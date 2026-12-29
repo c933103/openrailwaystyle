@@ -9,7 +9,7 @@ import {gzipSync} from 'node:zlib';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
-import {streetRunning} from '../styles/street-running.mjs';
+import {streetRunning, withheldStreetEvidence} from '../styles/street-running.mjs';
 
 export const STREET_QUERY = '[out:json][timeout:600][maxsize:536870912];(way[embedded=yes];way[embedded_rails];);out tags geom;';
 
@@ -45,7 +45,9 @@ export async function writeStreetSnapshot(root, {elements, features, head, tail}
     await writeFile(join(root, `${key}.pbf.gz`), gzipSync(vtpbf.fromGeojsonVt({street_running: tile}, {extent}), {level: 9}));
     tiles.push(key);
   }
-  const manifest = {...head, features: features.length, tiles: tiles.length, ...tail};
+  const withheldInactive = elements.filter(e => (e.type === 'way' || e.type === undefined) &&
+    e.geometry?.length >= 2 && withheldStreetEvidence(e.tags || {})).length;
+  const manifest = {...head, features: features.length, tiles: tiles.length, withheldInactive, ...tail};
   await writeFile(join(root, 'manifest.json'), JSON.stringify(manifest, null, 2));
   await writeFile(join(root, 'index.json'), JSON.stringify({tiles: tiles.sort()}));
   return manifest;

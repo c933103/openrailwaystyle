@@ -7,6 +7,19 @@ const distance = ([x,y],[ax,ay],[bx,by]) => {
   return Math.hypot(x-ax-t*dx,y-ay-t*dy);
 };
 
+// The seven-pixel search margin is not paint. A hollow point only covers
+// its ring. The style evaluator supplies rgba(...) for resolved colours.
+function markerDistance([x,y], paths, paint) {
+  const fill=paint.opacity>0&&!/,0\)$/.test(paint.color);
+  const ring=paint.strokeWidth>0&&paint.strokeOpacity>0&&!/,0\)$/.test(paint.strokeColor);
+  let best=Infinity;
+  for (const path of paths) for (const [px,py] of path) {
+    const d=Math.hypot(px-x,py-y);
+    if ((fill&&d<=paint.radius)||(ring&&d>=paint.radius&&d<=paint.radius+paint.strokeWidth)) best=Math.min(best,d);
+  }
+  return best;
+}
+
 function hitDistance(type, point, paths, paint, closed=false) {
   if (type===1) {
     const limit=paint.radius+(paint.strokeOpacity>0?Math.max(0,paint.strokeWidth):0)+7;
@@ -75,19 +88,26 @@ export function compileFlatVectorQuery(layers, {
           if(!Number.isFinite(proximity)) continue;
           const identity=feature.properties.id ?? feature.id;
           const key=identity==null?null:JSON.stringify([layer.source,layer.sourceLayer,feature.type,identity]);
-          if(key!=null && seen.has(key)) continue;
-          if(key!=null) seen.set(key,true);
+          const marker=layer.type==='circle' && u>=0 && u<=1 && v>=0 && v<=1
+            ? markerDistance(point,paths,paint) : Infinity;
+          const earlier=seen.get(key);
+          if(earlier && !(Number.isFinite(marker) && !Number.isFinite(earlier.markerDistance))) continue;
           const geo=paths.map(path=>path.map(p=>{
             const [lng,lat]=camera.unproject(p);
             return [feature.type===3?lng:clampLongitude(lng),lat];
           }));
           const points=feature.type===1?geo.flat():null;
-          hits.push({type:'Feature',id:feature.id,properties:feature.properties,
+          const hit={type:'Feature',id:feature.id,properties:feature.properties,
             source:layer.source,sourceLayer:layer.sourceLayer,layer:{id:layer.id,type:layer.type,source:layer.source},
             geometry:points ? (points.length===1?{type:'Point',coordinates:points[0]}:{type:'MultiPoint',coordinates:points})
               : feature.type===3?flatPolygonGeometry(geo)
               : (geo.length===1?{type:'LineString',coordinates:geo[0]}:{type:'MultiLineString',coordinates:geo}),
-            distance:proximity});
+            distance:proximity,...(Number.isFinite(marker)?{markerDistance:marker}:{})};
+          // An earlier tile's buffered copy may only have matched the
+          // search margin. Keep the actual painted layer in draw order.
+          if(earlier) hits.splice(hits.indexOf(earlier),1);
+          if(key!=null) seen.set(key,hit);
+          hits.push(hit);
         }
       }
     }

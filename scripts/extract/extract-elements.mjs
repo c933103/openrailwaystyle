@@ -34,12 +34,15 @@ const TYPES = {n: 'node', w: 'way', r: 'relation'};
 // its node ids, whether or not the extract holds their locations (osmium
 // writes a missing one as `n3xy`), for a build that needs only which nodes
 // a way passes through.
-export function parseLine(line, accept = () => true, {geometry: withGeometry = true} = {}) {
+export function parseLine(line, accept = () => true, {geometry: withGeometry = true, onWayTags} = {}) {
   const fields = line.split(' ');
   const type = TYPES[fields[0][0]], id = Number(fields[0].slice(1));
   if (!type || !Number.isSafeInteger(id)) throw new Error(`Not an OPL object line: ${line.slice(0, 80)}`);
   const field = key => fields.find(f => f[0] === key)?.slice(1) ?? '';
   const tags = parseTags(field('T'));
+  // Synchronous observer for independent tag-only indexes. Runs before
+  // geometry selection, even when a reference has no node location.
+  if (type === 'way') onWayTags?.(id, Number(field('v')), tags);
   if (!accept({type, id, tags})) return undefined;
   const element = {type, id, timestamp: field('t'), version: Number(field('v'))};
   if (type === 'node') {
@@ -78,7 +81,7 @@ export function parseLine(line, accept = () => true, {geometry: withGeometry = t
 // ways) are elements too only with untaggedNodes, for a build that needs the
 // positions of relation members. With geometry false, ways carry their node
 // ids only and none is left out (parseLine).
-export async function readElements(pbf, {keep = () => true, onElement, untaggedNodes = false, geometry = true, run = spawn} = {}) {
+export async function readElements(pbf, {keep = () => true, onElement, onWayTags, untaggedNodes = false, geometry = true, run = spawn} = {}) {
   const child = run('osmium', ['add-locations-to-ways', '--ignore-missing-nodes', ...(untaggedNodes ? ['--keep-untagged-nodes'] : []), pbf, '-f', 'opl', '-o', '-'], {stdio: ['ignore', 'pipe', 'pipe']});
   let stderr = '';
   child.stderr.on('data', chunk => { stderr += chunk; });
@@ -88,7 +91,7 @@ export async function readElements(pbf, {keep = () => true, onElement, untaggedN
     if (!line) continue;
     counts.read++;
     // keep sees the type and tags first; a way it wants is then made whole.
-    const element = parseLine(line, keep, {geometry});
+    const element = parseLine(line, keep, {geometry, onWayTags});
     if (element === undefined) continue;
     if (element === null) { counts.withoutGeometry++; continue; }
     counts.kept++;

@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {gzipSync, gunzipSync} from 'node:zlib';
-import {STAGES, quarters, toFeatures, writeTable as writeBranches} from '../scripts/branch-lines.mjs';
+import {BRANCH_DATA_VERSION, STAGES, quarters, toFeatures, writeTable as writeBranches} from '../scripts/branch-lines.mjs';
 import {addResult, commitStage, toTable, writeTable as writeServices} from '../scripts/service-routes.mjs';
 
 const body = {osm3s: {timestamp_osm_base: '2026-10-07T00:00:00Z'}, elements: [
@@ -21,7 +21,7 @@ const queue = quarters(part.box).slice(0, 2).map(box => ({part: 0, box, depth: 1
 const pipelines = [
   {name: 'service', script: 'build-service-routes.mjs', folder: 'service-data', tableFile: 'service-routes.ndjson.gz', version: 1,
     table: () => {const table = {routes: new Map(), ways: new Map()}; addResult(table, toTable(body), 'japan'); commitStage(table, 'japan'); return writeServices(table);}},
-  {name: 'branch', script: 'build-branch-lines.mjs', folder: 'branch-data', tableFile: 'branch-lines.ndjson.gz', version: 3,
+  {name: 'branch', script: 'build-branch-lines.mjs', folder: 'branch-data', tableFile: 'branch-lines.ndjson.gz', version: BRANCH_DATA_VERSION,
     table: () => writeBranches(new Map(toFeatures(body).map(feature => [feature.id, {...feature, stage: 'japan'}])))},
 ];
 
@@ -30,7 +30,7 @@ async function fixture(pipeline, fn) {
   try {
     await cp('scripts', join(root, 'scripts'), sourceCopyOptions);
     await mkdir(join(root, 'styles'));
-    for (const name of ['pbf-utf8.mjs', 'service-frequency.mjs', 'retry-after.mjs']) await cp(`styles/${name}`, join(root, 'styles', name));
+    for (const name of ['owner-color.mjs', 'control-evidence.mjs', 'supply-list.mjs', 'pbf-utf8.mjs', 'service-frequency.mjs', 'retry-after.mjs']) await cp(`styles/${name}`, join(root, 'styles', name));
     await symlink(resolve('node_modules'), join(root, 'node_modules'), 'dir');
     await mkdir(join(root, 'previous'));
     await writeFile(join(root, 'mock.mjs'), `import {readFileSync, appendFileSync} from 'node:fs';

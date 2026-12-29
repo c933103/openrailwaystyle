@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/odbl-tables.yml', 'scripts/odbl-tables.mjs']
+    paths: ['.github/workflows/odbl-tables.yml', 'scripts/odbl-tables.mjs', 'scripts/service-table-parts.mjs']
   workflow_run:
     workflows:
       - Build worldwide railway lifecycle snapshot

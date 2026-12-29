@@ -37,7 +37,7 @@ test('WebGL loads the tool layers and healthy station masks with the first style
     units.value = 'imperial';
     units.dispatchEvent(new dom.window.Event('change'));
     assert.deepEqual(reset, ['contours', 'seabedContours', 'seabedContoursClose']);
-    for (const id of reset) assert.match(style.sources[id].tiles[0], /\/ft\//);
+    for (const id of reset) assert.match(style.sources[id].tiles[0], /multiplier=3\.28084/);
     assert.deepEqual(errors, []);
   } finally { map?.handlers.remove?.(); dom.window.close(); }
 });
@@ -58,7 +58,7 @@ for (const changeUnits of [false, true]) test(`prepared drawing sources restore 
         units.dispatchEvent(new dom.window.Event('change'));
       }
       map.handlers['style.load']();
-      if (changeUnits) assert.match(map.options.style.sources.contours.tiles[0], /\/ft\//);
+      if (changeUnits) assert.match(map.options.style.sources.contours.tiles[0], /multiplier=3\.28084/);
       const [saved] = map.sourceData['atlas-drawing'].features;
       assert.deepEqual(saved.geometry, feature.geometry);
       assert.match(saved.properties.measure, changeUnits ? / mi$/ : / km$/);

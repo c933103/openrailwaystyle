@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {osmObject} from '../styles/map-model.mjs';
-import {createPlatformLengths,platformIdentity,platformAnchor,formatPlatformLength,platformLengthLabel,platformReference,platformObjectIdentity,createPlatformTileGeometry,platformTilesFor,PLATFORM_TILE_LIMIT,platformLabelAnchor,platformExtent} from '../styles/platform-length.mjs';
+import {createPlatformLengths,platformIdentity,platformAnchor,formatPlatformLength,platformLengthLabel,platformReference,platformObjectIdentity,createPlatformTileGeometry,platformTilesFor,PLATFORM_TILE_LIMIT,platformLabelAnchor,platformExtent,tileToLngLat} from '../styles/platform-length.mjs';
 import {createExpression} from '@maplibre/maplibre-gl-style-spec';
 const edge=(id=1)=>({properties:{id,ref:'2'},geometry:{type:'LineString',coordinates:[[0,0],[.001,0]]}});
 import geojsonvt from 'geojson-vt';
@@ -29,6 +29,56 @@ test('platform areas and lines are measured from provider tiles across tile edge
  assert.ok(Math.abs(path.length-444.78)<.6,String(path.length));assert.equal(path.length_basis,'mapped_line');
  assert.equal(new Set(requests).size,2,'tiles are cached');
  const text=createExpression(platformLengthLabel()).value.evaluate({zoom:19},{type:1,properties:{ref:'1 / 2',platform_length:444.78,length_estimated:true}});assert.equal(text,'1 / 2 · ≈445 m');
+});
+test('a missing or unrelated continuation cannot supply a short platform length',async()=>{
+ const extent=4096,seeds=[[102,203]];
+ for (const type of [2,3]) for (const axis of [0,1]) for(const direction of [-1,1]) {
+  const ring=(start,end,y)=>{
+   const points=type===2?[[start,y],[end,y]]:[[start,y],[end,y],[end,y+30],[start,y+30],[start,y]];
+   return points.map(([x,y])=>[direction===1?x:extent-x,y]).map(p=>axis?p.reverse():p);
+  };
+  const first={id:'way-8',type,extent,geometry:[ring(3000,4160,2000)]};
+  const other={...first,geometry:[ring(-64,2000,2000)]};
+  const run=async status=>{
+   const calls=[];
+   const reader=createPlatformTileGeometry({tileURL:()=>'{x}/{y}',fetcher:async url=>{
+    calls.push(url);
+    if(calls.length===1)return {ok:true,arrayBuffer:async()=>[first]};
+    return typeof status==='number'?{status}:{ok:true,arrayBuffer:async()=>status};
+   },decode:data=>data});
+   const measured=await reader.measure('way-8',seeds);
+   assert.deepEqual(calls,['102/203',axis?'102/'+(203+direction):(102+direction)+'/203']);
+   return measured;
+  };
+  assert.ok((await run([other])).length>0);
+  assert.ok((await run([{...other,geometry:[ring(-64,2000,2001).reverse()]}])).length>0);
+  for(const missing of [204,404,[],[{...other,id:'relation-8'}],[{...other,geometry:[]}],
+    [{...other,geometry:[ring(-64,0,2000)]}],
+    [{...other,extent:2048}],[{...other,geometry:[ring(-64,2000,2200)]}]])
+   assert.equal(await run(missing),null);
+ }
+});
+test('a platform missing its continuation keeps the reference without a truncated number or inspection length',async()=>{
+ const piece=area('way-83',.0095,.0135);
+ const map={getZoom:()=>19,getLayer:()=>({}),queryRenderedFeatures:({layers})=>layers.includes('platform-areas')?[piece]:[],
+  getSource:id=>id==='platformNumbers'?{setData:value=>{labels=value;}}:null};
+ let labels,finished;
+ const measured=new Promise(resolve=>{finished=resolve;});
+ const geometry=createPlatformTileGeometry({
+  tileURL:()=>'{x}/{y}',fetcher:async key=>key===platformTilesFor([[.0095,.002]])[0].join('/')?
+   {ok:true,arrayBuffer:async()=>null}:{status:204},
+  decode:()=>[{id:'way-83',type:3,extent:4096,geometry:[[[3600,3200],[4160,3200],[4160,3300],[3600,3300],[3600,3200]]]}]
+ });
+ piece.properties.ref='A';
+ const controller=createPlatformLengths(map,{delay:0,geometry,onPlatform:(id,p)=>{if(p.measured)finished();},
+  fetcher:async()=>({ok:true,json:async()=>({properties:{ref:'A'}})})});
+ try{
+  controller.update();
+  await measured;
+  assert.equal(labels.features[0].properties.ref,'A');
+  assert.equal(labels.features[0].properties.platform_length,undefined);
+  assert.equal(controller.enrich(piece).properties.platform_length,undefined);
+ }finally{controller.destroy();}
 });
 test('boarding-edge estimation requires both matching pieces at a tile seam',async()=>{
  const line=(id,west,east)=>({type:'Feature',properties:{id},geometry:{type:'LineString',coordinates:[[west,.002],[east,.002]]}});
@@ -82,6 +132,82 @@ test('platform lengths convert m/ft and anchor on line geometry without measurin
  assert.equal(formatPlatformLength(304.8,'imperial'),'1000 ft');assert.equal(formatPlatformLength(304.8),'305 m');assert.equal(formatPlatformLength(0),'');
  assert.equal(platformIdentity(edge()),'1');assert.equal(platformIdentity(edge('way-99')),'99');assert.equal(platformIdentity(edge('node-99')),null);
  assert.deepEqual(platformAnchor(edge()),[.0005,0]);assert.match(JSON.stringify(platformLengthLabel('imperial')),/ ft/);
+});
+test('the selected platform explains its own length, source and visibility limits',async()=>{
+ const {platformLengthDetails}=await import('../styles/platform-length.mjs');
+ const info=(source,id,p={},options={})=>platformLengthDetails({source,properties:{id,...p}},{units:'metric',zoom:19,labels:true,...options});
+ for(const source of ['platforms','platformNumbers']){
+  assert.match(info(source,'node-8').value,/Point only/);
+  assert.match(info(source,8).detail,/object ID/);
+  assert.match(info(source,'way-8',{}, {labels:false}).detail,/Value labels/);
+  assert.match(info(source,'way-8',{}, {zoom:18}).detail,/level 19/);
+  assert.match(info(source,'way-8',{measured:true}).detail,/complete measurement/);
+  assert.match(info(source,'way-8').detail,/loading/);
+  const area=info(source,'relation-8',{platform_length:125.4,length_estimated:true,length_basis:'mapped_extent'});
+  assert.equal(area.value,'≈125 m');assert.match(area.detail,/rectangle/);
+  const path=info(source,'way-8',{platform_length:125.4,length_basis:'mapped_line'});
+  assert.equal(path.value,'125 m');assert.match(path.detail,/line/);
+ }
+ for(const source of ['platformEdges','platformLengths']){
+  const measured=info(source,8,{platform_length:30.48},{units:'imperial'});
+  assert.equal(measured.value,'100 ft');assert.match(measured.detail,/provider/);
+  const fallback=info(source,'way-8',{platform_length:30.48,length_estimated:true,length_basis:'complete_edge_tile'},{units:'imperial'});
+  assert.equal(fallback.value,'≈100 ft');assert.match(fallback.detail,/map tiles/);
+  assert.match(info(source,8,{fetched:true}).detail,/No usable length/);
+  assert.match(info(source,8,{fetched:true,identityConflict:true}).detail,/different object/);
+  assert.equal(info(source,8,{platform_length:true}).value,'Unavailable');
+  assert.equal(info(source,8,{platform_length:Infinity}).value,'Unavailable');
+ }
+});
+
+test('an untyped platform cannot inherit the identically numbered cached boarding edge',async()=>{
+ const selected={...edge(83),source:'platformEdges'},done=Promise.withResolvers();
+ const map={getZoom:()=>19,queryRenderedFeatures:({layers})=>layers.includes('platform-edges')?[selected]:[],getSource:()=>null};
+ const api=createPlatformLengths(map,{delay:0,onLength:done.resolve,
+  fetcher:async()=>Response.json({properties:{ref:'B',length:215}})});
+ try{
+  api.update();await done.promise;
+  assert.equal(api.enrich(selected).properties.platform_length,215);
+  for(const source of ['platforms','platformNumbers'])for(const id of [83,'83','node-83','way-83','relation-83']){
+   const original={source,properties:{id,ref:'A'}},info=api.enrich(original).properties;
+   assert.equal(info.platform_length,undefined);
+   assert.equal(info.ref,'A');
+   assert.equal(info.osm_type,typeof id==='string'&&id.includes('-')?id.split('-')[0]:undefined);
+  }
+ }finally{api.destroy();}
+});
+test('conflicting provider properties do not replace a platform or its boarding edge',async()=>{
+ const fixture=JSON.parse((await import('node:fs')).readFileSync(new URL('fixtures/platform-edge.json',import.meta.url)));
+ const measure=async (item,raw)=>{
+  const done=Promise.withResolvers(),isEdge=item.source==='platformEdges';
+  const map={getZoom:()=>19,getSource:()=>null,queryRenderedFeatures:({layers})=>
+   layers.includes('platform-edges')===isEdge?[item]:[]};
+  let requests=0;
+  const api=createPlatformLengths(map,{delay:0,onLength:done.resolve,onPlatform:done.resolve,
+   fetcher:async()=>{requests++;return Response.json({properties:raw});}});
+  try{
+   api.update();await done.promise;api.update();
+   assert.equal(requests,1);
+   return api.enrich(item).properties;
+  }finally{api.destroy();}
+ };
+ const selected={...edge(349685435),source:'platformEdges'};
+ const original=fixture.response.properties;
+ for(const extra of [{},{id:'way-349685435'},{id:349685435,osm_type:'way'}])
+  assert.equal((await measure(selected,{...original,...extra})).platform_length,original.length);
+ for(const extra of [{id:'way-123'},{id:[349685435]},{osm_type:['W']},{osm_id:[349685435]},{osm_type:'N'},{osm_id:'349685436'},{feature:'platform'}]){
+  const p=await measure(selected,{...original,...extra,ref:'wrong'});
+  assert.equal(p.platform_length,undefined);assert.equal(p.ref,'2');assert.equal(p.osm_id,'349685435');
+ }
+ for(const [type,code] of [['node','N'],['way','W'],['relation','R']]){
+  const platform={source:'platforms',properties:{id:type+'-23',name:'East',ref:'A'},geometry:{type:'Point',coordinates:[0,0]}};
+  const valid={osm_type:code,osm_id:23,id:type+'-23',feature:'platform',ref:'3'};
+  assert.equal((await measure(platform,valid)).ref,'3');
+  for(const extra of [{id:'24'},{osm_id:24},{osm_type:type==='node'?'R':'N'},{feature:'platform_edge'}]){
+   const p=await measure(platform,{...valid,...extra,name:'Elsewhere',ref:'B'});
+   assert.equal(p.ref,'A');assert.equal(p.name,'East');assert.equal(p.osm_type,type);
+  }
+ }
 });
 test('platform API uses full length, deduplicates edge IDs, caches values and starts at 19',async()=>{
  let zoom=18,requests=0,data,features=[edge(),edge()];const map={getZoom:()=>zoom,queryRenderedFeatures:()=>features,getSource:()=>({setData:d=>data=d})};
@@ -396,6 +522,25 @@ test('an oversized platform tile gives no pieces instead of decoding every featu
  assert.deepEqual(platformTilePieces(new ArrayBuffer(16),'x',{bytes:8,features:1,vertices:1}),[]);
 });
 
+test('a narrow buffered platform keeps its full extent at high latitudes and across the date line',async()=>{
+ const extent=4096,n=2**15;
+ // The shared strip is three vector units wide. At 70° a tolerance
+ // expressed as one longitude unit would swallow nearly three in latitude.
+ for(const y of [16384,7350,25417])for(const x of [16200,n-1]){
+  const id='way-52',other=(x+1)%n;
+  const shapes=new Map([[x,[[3000,1000],[4160,1000],[4160,1003],[3000,1003],[3000,1000]]],
+    [other,[[-64,1000],[1096,1000],[1096,1003],[-64,1003],[-64,1000]]]]);
+  const tiles=createPlatformTileGeometry({tileURL:()=>'{x}',fetcher:async key=>({ok:true,arrayBuffer:async()=>Number(key)}),
+   decode:key=>[{type:3,id,extent,geometry:[shapes.get(key)]}]});
+  const complete=[[3000,1000],[5192,1000],[5192,1003],[3000,1003],[3000,1000]];
+  const expected=platformExtent({type:'Polygon',coordinates:[complete.map(p=>tileToLngLat(15,x,y,extent,p))]});
+  for(const seed of [x,other]){
+   const result=await tiles.measure(id,[[seed,y]]);
+   assert.equal(result.length_estimated,true);
+   assert.ok(Math.abs(result.length-expected)<.01,JSON.stringify({x,y,seed,expected,length:result.length}));
+  }
+ }
+});
 test('interlocking multipolygon parts with overlapping bounds stay separate',async()=>{
  const {ringsOverlap}=await import('../styles/platform-length.mjs');
  // An L-shape and a block tucked into its corner: bounds overlap, rings do not meet.

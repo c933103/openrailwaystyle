@@ -1,7 +1,7 @@
 // Railway energy supplies. Tag-based selection keeps roadside fuel stations,
 // municipal water tanks and ordinary utility substations out of the Power view.
 // The maintenance builder uses these same rules for the worldwide snapshot.
-import {withAssetDeadline} from './asset-request.mjs?v=20261225-curated-station-ack';
+export {createPowerFacilityLoader,readGzipJson} from './power-snapshot.mjs?v=20261229-timetable-reasons';
 
 const SERVICING_LABELS = Object.freeze({fuel:'Train refuelling point', coal:'Steam engine coaling', water:'Steam engine water'});
 export const POWER_FACILITY_KINDS = Object.freeze({
@@ -22,7 +22,7 @@ export const POWER_FACILITY_KINDS = Object.freeze({
   water_crane: {label:'Steam locomotive water crane', group:'water', color:'#287bad', mark:'W', minzoom:13},
 });
 // Electrification signals: small amber dots with a dark outline, distinct from
-// the neutral facility dots.
+// facility dots with a light rim.
 export const ELECTRICITY_SIGNAL_STYLE = Object.freeze({color:'#e0a21a', stroke:'#5c3d00', paper:'#fffef8'});
 // Means of power delivery and traction drawn beside or along a track. The
 // map layers and legend samples share this table. A fourth-rail track has
@@ -42,19 +42,28 @@ export const POWER_METHOD_STROKES = Object.freeze([
   {id:'rack-traction', when:['traction_rack'], offset:0, width:5, dash:[0.4,1.2], color:'#33302c', label:'Rack railway (ladder ticks)', sample:'rack-traction'},
   {id:'cable-traction', when:['traction_cable'], offset:-3.5, width:1.5, dash:[5,2], color:'#33302c', label:'Cable traction (long dashes, one side)', sample:'cable-traction'},
 ].map(Object.freeze));
-// Shared by the map's facility layers and legend: one neutral ink and
-// man-made fill for every kind, as topographic maps draw built structures.
+// Neutral geometry samples, provider substation footprints and fallback ink.
+// Snapshot facilities use the colour of the mapped supply kind.
 export const POWER_FACILITY_SYMBOL = Object.freeze({paper:'#fffef8', ink:'#3d4247', fill:'#8c8f92'});
-// The legend keys the drawing, not a list of kinds: what a facility is shows
-// on hover and in its details.
+// The colour identifies the supply group. Show storage and servicing separately
+// where the same colour covers both. The inspector gives the individual type.
+function supplyDot(kind, label = POWER_FACILITY_KINDS[kind].label) {
+  return {symbol:'dot', color:POWER_FACILITY_KINDS[kind].color, stroke:POWER_FACILITY_SYMBOL.paper, label};
+}
 export const POWER_FACILITY_LEGEND = Object.freeze([
   {symbol:'shape',geometry:'area',label:'Railway power or servicing facility (mapped outline; colour by supply)'},
   {symbol:'shape',geometry:'point',label:'Railway power or servicing facility (mapped point; colour by supply)'},
-  ...['substation','charging_station','fuel','coaling_facility','water_crane'].map(kind=>({symbol:'dot',color:POWER_FACILITY_KINDS[kind].color,stroke:POWER_FACILITY_SYMBOL.paper,label:({substation:'Electricity supply',charging_station:'Battery charging',fuel:'Fuel supply',coaling_facility:'Coal supply',water_crane:'Water supply'})[kind]})),
+  supplyDot('substation', 'Electricity supply'),
+  supplyDot('charging_station', 'Battery charging'),
+  supplyDot('fuel', SERVICING_LABELS.fuel + ' (fuel type where mapped)'),
+  supplyDot('fuel_tank'),
+  supplyDot('coaling_facility'),
+  supplyDot('water_crane', SERVICING_LABELS.water),
+  supplyDot('water_tank', 'Railway water storage'),
 ].map(Object.freeze));
 // Both the help page and legend explanation use the actual marker categories.
 // Storage and generation are evidence about a supply, not proof of servicing.
-export const POWER_FACILITY_LIMITS = `Railway power and servicing facilities (substations, power stations, converters, refuelling and charging points, coaling stages, water towers, tanks and cranes) are drawn as they are mapped: outlines for areas, small dots for points, coloured by the recorded supply domain. Hover or select one for what it is, its name and supplies. Tanks show mapped railway storage; storage alone does not establish a train servicing point. Dashed, faint shapes are planned or former facilities when those are enabled. The whole electricity grid and wider fuel supply chain are not yet covered. Missing facilities do not establish an absence of supplies; mapped facilities do not establish current availability.`;
+export const POWER_FACILITY_LIMITS = `Railway power and servicing facilities (substations, power stations, converters, refuelling and charging points, coaling stages, water towers, tanks and cranes) are drawn as they are mapped: outlines for areas, small dots for points and strokes for lines. Snapshot facilities use supply colours. Substation footprints from the detailed map provider are grey. Brown covers both refuelling points and fuel tanks. Blue covers steam engine water and water storage. Select a facility to see its type, name and recorded supplies. Electricity equipment selected by frequency or railway land use alone shows an unconfirmed railway connection. A tank can hold railway supplies, but storage alone does not establish a train servicing point. Dashed, faint shapes are planned or former facilities when those are enabled. Planned and former points appear as hollow dots. The whole electricity grid and wider fuel supply chain are not yet covered. Missing facilities do not establish an absence of supplies; mapped facilities do not establish current availability.`;
 export const POWER_METHOD_NOTE = `Track strokes: overhead contact line is the track colour alone; ${POWER_METHOD_STROKES.map(({label})=>label).join('; ')}.`;
 export const ELECTRICITY_SIGNAL_NOTE = `Small amber dots with a dark outline are electrification signals, such as lower pantograph, main switch off and end of catenary, wherever a signal records railway:signal:electricity; they show mapped locations, not live aspects.`;
 export const POWER_FACILITY_EXPLANATION = `${POWER_METHOD_NOTE} ${ELECTRICITY_SIGNAL_NOTE} ${POWER_FACILITY_LIMITS}`;
@@ -70,9 +79,29 @@ function lifecycleValue(tags, key) {
   for (const state of STATES) if (tags[`${state}:${key}`] != null) return {value:tags[`${state}:${key}`], state};
   return {value:null, state:'present'};
 }
-function railwayUse(tags, railway) {
+function railwayTagged(tags, railway) {
   return has(railway,['yes','rail','narrow_gauge','light_rail','subway','tram','monorail','power_station','substation']) ||
-    has(tags.usage,['railway','traction']) || has(tags.landuse,['railway']);
+    has(tags.usage,['railway','traction']);
+}
+function railwayUse(tags, railway) {
+  return railwayTagged(tags,railway) || has(tags.landuse,['railway']);
+}
+function tractionDevice(tags, kind) {
+  return has(tags.substation,['traction']) || (kind === 'transformer' && has(tags.transformer,['traction']));
+}
+// The snapshot retains these candidates. Neither a frequency used by
+// traction systems nor a site's land use establishes a supply connection.
+const neutralNames = Object.freeze({substation:'Electrical substation',plant:'Power station',
+  generator:'Generator',converter:'Power converter',transformer:'Transformer'});
+export function powerFacilityHint(p) {
+  if (!Object.hasOwn(neutralNames,p.power_kind) || tractionDevice(p,p.power_kind)) return;
+  const frequency=tractionFrequency(p.frequency),land=has(p.landuse,['railway']);
+  if (!frequency && !land && p.frequency===undefined) return;
+  const rail=lifecycleValue(p,'railway');
+  // An older railway use does not establish present use of the equipment.
+  if (railwayTagged(p,rail.state==='present' || rail.state===p.power_state ? rail.value : null)) return;
+  if (frequency) return land?'frequency and railway land use':'frequency only';
+  return land?'railway land use only':'no matching railway-use tags';
 }
 
 export function powerFacility(tags = {}) {
@@ -90,9 +119,9 @@ export function powerFacility(tags = {}) {
   const independentUse = has(tags.usage,['railway','traction']) || has(tags.landuse,['railway']);
   const evidenceState = physical => physical !== 'present' ? physical : !independentUse && railwayUse(tags,railway.value) ? railway.state : 'present';
   const kind = values(power.value).find(v=>POWER_TYPES.has(v));
-  if (kind && (has(tags.substation,['traction']) || (kind === 'transformer' && has(tags.transformer,['traction'])) || railwayUse(tags,railway.value) || tractionFrequency(tags.frequency))) {
+  if (kind && (tractionDevice(tags,kind) || railwayUse(tags,railway.value) || tractionFrequency(tags.frequency))) {
     const normalized = kind === 'frequency_converter' ? 'converter' : kind;
-    return {...POWER_FACILITY_KINDS[normalized], kind:normalized, state:has(tags.substation,['traction']) || kind === 'transformer' && has(tags.transformer,['traction']) || tractionFrequency(tags.frequency) ? power.state : evidenceState(power.state)};
+    return {...POWER_FACILITY_KINDS[normalized], kind:normalized, state:tractionDevice(tags,kind) || tractionFrequency(tags.frequency) ? power.state : evidenceState(power.state)};
   }
   if (has(railway.value,['power_station','substation'])) {
     const normalized = has(railway.value,['power_station']) ? 'plant' : 'substation';
@@ -110,6 +139,7 @@ export function powerFacility(tags = {}) {
 }
 
 export function powerFacilityName(properties = {}) {
+  if (powerFacilityHint(properties)) return neutralNames[properties.power_kind];
   // Direct provider supply points encode the category in feature, not type:
   // type is merely "facility" or "equipment".
   const kind = properties.power_kind || String(properties.feature || '').replace(/^general\//,'');
@@ -121,6 +151,14 @@ export function powerFacilityName(properties = {}) {
 
 // Electrification signal details: the recorded signal value and its
 // electricity attributes. A marker is a mapped location, not a live aspect.
+function taggedSignalDirection(value) {
+  if (typeof value!=='string' || !value.trim()) return;
+  if (value==='both') return 'Both directions (both)';
+  if (value==='forward') return 'Along the mapped way (forward)';
+  if (value==='backward') return 'Against the mapped way (backward)';
+  return `Uninterpreted tag (${value})`;
+}
+
 export function electricitySignalRows(properties = {}) {
   const p=properties,human=value=>value==null||String(value).trim()===''?undefined:String(value).replaceAll('_',' ');
   return [
@@ -130,7 +168,7 @@ export function electricitySignalRows(properties = {}) {
     ['Voltage',p['railway:signal:electricity:voltage']],
     ['Frequency',p['railway:signal:electricity:frequency']?`${p['railway:signal:electricity:frequency']} Hz`:undefined],
     ['Status',p.power_state==='deactivated'?'Deactivated':undefined],['Reference',p.ref],
-    ['Facing',human(p['railway:signal:direction'])],
+    ['Direction of travel',taggedSignalDirection(p['railway:signal:direction'])],
   ].filter(([,value])=>value!=null&&String(value).trim()!=='');
 }
 
@@ -149,9 +187,13 @@ export function powerFacilityFuels(p = {}) {
 }
 export function powerFacilityEnergyRows(properties = {}) {
   const p=properties;
+  const hint=powerFacilityHint(p);
   const fuelTags=fuelTagsOf(p),types=powerFacilityFuels(p);
   const refuelling=p.power_kind==='fuel'||String(p.feature||'').replace(/^general\//,'')==='fuel'||has(lifecycleValue(p,'railway').value,['fuel']);
   return [
+    ['Railway connection',hint ? 'Unconfirmed ('+hint+')' : undefined],
+    ['Substation function',p.power_kind==='substation'?p.substation:undefined],
+    ['Transformer function',p.power_kind==='transformer'?p.transformer:undefined],
     ['Recorded supplies',types.join(', ')||(refuelling?'Not recorded':undefined)],
     ['Fuel tag',p.fuel],
     ['Fuel tags',fuelTags.map(([key,value])=>`${key}=${value}`).join('; ')],
@@ -166,57 +208,4 @@ export function powerFacilityEnergyRows(properties = {}) {
     ['Generation source',p.generation_source],
     ['Pipeline substance',p.pipeline_substance],
   ].filter(([,value])=>value!=null&&String(value).trim()!=='');
-}
-
-// The snapshots are published gzip-compressed only (*.geojson.gz). GitHub
-// Pages serves them as gzip bytes, while a server that decodes them over HTTP
-// hands over plain JSON: both are read.
-export async function readGzipJson(response) {
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  const text = bytes[0] === 0x1f && bytes[1] === 0x8b
-    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
-    : new TextDecoder().decode(bytes);
-  return JSON.parse(text);
-}
-
-// The dataset is downloaded only once the Power view needs it. Visitors read
-// the prepared snapshot; there are no live Overpass requests in the browser.
-// glyphs(data) may delay showing localized names, for fonts they need.
-export function createPowerFacilityLoader(map, {url, active = ()=>true, fetcher = fetch, onError = ()=>{}, language = ()=>'', localize = data=>data, glyphs = async()=>{}, sourceId = 'electricFacilities'} = {}) {
-  let pending, raw, shownLanguage, shownSource, retryAfter = 0, showing;
-  const show = async () => {
-    const nextLanguage=language();
-    const source=map.getSource(sourceId);
-    if (!raw || !source || nextLanguage===shownLanguage && source===shownSource || showing===nextLanguage) return;
-    showing=nextLanguage;
-    const data=localize(structuredClone(raw),nextLanguage);
-    try { await glyphs(data); } catch {}
-    if (showing!==nextLanguage) return;
-    showing=undefined;
-    if (language()!==nextLanguage) return show();
-    // A style being replaced can lack the source for a moment; the language
-    // counts as shown only once a source has the data, so the next refresh
-    // fills the new one.
-    const latestSource=map.getSource(sourceId);
-    if (!latestSource) return;
-    latestSource.setData(data);
-    shownLanguage=nextLanguage;shownSource=latestSource;
-  };
-  return async function refresh() {
-    if (!active() || !map.getSource(sourceId)) return;
-    if (raw) return show();
-    if (Date.now()<retryAfter) return;
-    if (pending) return pending;
-    pending = (async()=>{
-      const data = await withAssetDeadline(20000, async signal => {
-        const response = await fetcher(url,{cache:'no-cache',signal});
-        if (!response.ok) throw new Error(`Railway energy supplies returned ${response.status}`);
-        return readGzipJson(response);
-      });
-      if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features)) throw new Error('Invalid railway energy supply snapshot');
-      raw = data;
-      await show();
-    })().catch(error=>{retryAfter=Date.now()+60000;onError(error);}).finally(()=>{pending=undefined;});
-    return pending;
-  };
 }

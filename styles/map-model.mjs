@@ -1,8 +1,15 @@
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261225-curated-station-ack';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261225-curated-station-ack';
+export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261229-timetable-reasons';
+export {controlLookup, controlWay} from './control-tags.mjs?v=20261229-timetable-reasons';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-timetable-reasons';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-timetable-reasons';
+export {groupedRailwayLine};
+import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-timetable-reasons';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-timetable-reasons';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-timetable-reasons';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-timetable-reasons';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261225-curated-station-ack';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261225-curated-station-ack';
+export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-timetable-reasons';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261229-timetable-reasons';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -109,13 +116,30 @@ function stationAlreadyPresent(a, b, namesAgree) {
 // already found are left out. Returned in the facility search's form, with
 // the OSM object named.
 const STATION_FEATURES = ['station', 'halt', 'tram_stop'];
+// Only the search row needs this fallback. It is neither a canonical name
+// nor evidence for combining facilities, and cannot come from a JSON field.
+const MATCHED_STATION_NAME = Symbol('matched station name');
 export function tileStations(features, query, centre, found = [], limit = 8) {
-  const q = String(query).trim().replace(/\s+/g, ' ');
+  const q = stationSearchText(String(query));
+  const allowPlain = LATIN.test(q) && plainLatinName(q) === q;
   if (q.length < 2) return [];
-  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = LATIN.test(q) ? new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}`, 'iu') : new RegExp(escaped, 'iu');
+  const pattern = stationSearchPattern(q);
   // Names in a language (name:en, name:zh-Hant, name:ja_kana), not name:etymology and the like.
   const namesOf = p => Object.entries(p).filter(([key, value]) => (/^name(:[a-z]{2,3}([-_][A-Za-z0-9]+)*)?$/.test(key) || key === 'localized_name' || key === 'atlas_name') && typeof value === 'string').map(([, value]) => value);
+  function match(names, primary) {
+    const normal = names.map(stationSearchText);
+    const direct = normal.some(n => pattern.test(n));
+    const exact = direct && normal.some(n => samePlaceName(n, q));
+    const plain = allowPlain && !exact ? normal.map(plainLatinName) : [];
+    const fallback = plain.filter(n => pattern.test(n));
+    if (!direct && !fallback.length) return;
+    const plainExact = !exact && fallback.some(n => samePlaceName(n, q));
+    const literal = !plainExact && direct;
+    // Full matches outrank prefixes. Within each, prefer primary names
+    // to alternatives and then literal spelling to accent folding.
+    const rank = (exact||plainExact ? 4 : 0) + (primary ? 2 : 0) + (literal ? 1 : 0);
+    return {rank, names, spellings:literal ? normal : plain};
+  }
   const [cx, cy] = centre || [0, 0], matches = new Map();
   for (const feature of features) {
     const p = feature.properties || {}, coordinates = feature.geometry?.coordinates;
@@ -123,17 +147,30 @@ export function tileStations(features, query, centre, found = [], limit = 8) {
     const kind = p.feature ?? 'station';
     if (feature.geometry?.type !== 'Point' || !STATION_FEATURES.includes(kind) || (p.state ?? 'present') !== 'present') continue;
     const names = namesOf(p);
-    if (!names.some(n => pattern.test(n))) continue;
+    const primary = match(names,true), alternative = match(stationAliases(p),false);
+    if (!primary && !alternative) continue;
+    const best = !primary || alternative?.rank > primary.rank ? alternative : primary;
+    const {rank, spellings} = best;
     const object = /^(node|way|relation)-(\d+)/.exec(String(p.id ?? ''));
     const [longitude, latitude] = coordinates, key = object ? object[0] : `${p.name}@${longitude.toFixed(4)},${latitude.toFixed(4)}`;
-    if (matches.has(key)) continue;
+    // A drawn copy can lack indexed aliases. Keep the best match for
+    // each identity before applying the limit, preserving the first on ties.
+    if (matches.get(key)?.rank >= rank) continue;
     const item = {...p, latitude, longitude, railway: kind, ...(object && {osm_type: object[1], osm_id: Number(object[2])})};
     if (found.some(r => stationAlreadyPresent(r, item,
       () => namesOf(r).some(n => names.some(m => samePlaceName(n, m)))))) continue;
-    const exact = names.some(n => samePlaceName(n, q)), dx = ((longitude - cx) % 360 + 540) % 360 - 180, distance = Math.hypot(dx * Math.cos(latitude * Math.PI / 180), latitude - cy);
-    matches.set(key, {item, exact, distance});
+    if (!stationText(p.name)) {
+      // Recover the full recorded spelling from the class that matched.
+      // A folded query or a partial word is never itself a station title.
+      let hit = spellings.findIndex(n => n.toLowerCase() === q.toLowerCase());
+      if (hit < 0) hit = spellings.findIndex(n => pattern.test(n) && samePlaceName(n, q));
+      if (hit < 0) hit = spellings.findIndex(n => pattern.test(n));
+      if (hit >= 0) item[MATCHED_STATION_NAME] = best.names[hit];
+    }
+    const dx = ((longitude - cx) % 360 + 540) % 360 - 180, distance = Math.hypot(dx * Math.cos(latitude * Math.PI / 180), latitude - cy);
+    matches.set(key, {item, rank, distance});
   }
-  return [...matches.values()].sort((a, b) => (b.exact - a.exact) || a.distance - b.distance).slice(0, limit).map(({item}) => item);
+  return [...matches.values()].sort((a, b) => (b.rank - a.rank) || a.distance - b.distance).slice(0, limit).map(({item}) => item);
 }
 // What the station name layers draw at this zoom, as querySourceFeatures
 // queries: each source with its layers' filters, the zoom put in (a source
@@ -224,7 +261,10 @@ export function searchResults(facilities, places) {
 // providers. Never invent a line name or make another request per result.
 export function railwaySearchRows(rail, titleOf) {
   const rows = rail.map(item => {
-    const title = titleOf(item) || stationRef(item) || 'Unnamed facility';
+    // Preserve the selected language. If only a reference was available,
+    // keep it in the detail line and use the matching name as the title.
+    const matched = item[MATCHED_STATION_NAME];
+    const title = titleOf(matched ? {...item, ref:undefined} : item) || matched || stationRef(item) || 'Unnamed facility';
     const context = [stationText(item.network), stationText(item['addr:street']), stationText(item.area)];
     const detail = [item.station || item.feature || item.railway, stationRef(item), stationOperator(item)]
       .map(stationText).filter(Boolean).join(' · ');
@@ -337,9 +377,9 @@ export function describeCurrent(voltage, frequency) {
   const current = frequency === 0 ? 'DC' : `AC ${Number(frequency.toFixed(2))} Hz`;
   return v ? `${v} ${current}` : `${current}, voltage not recorded`;
 }
-// Train protection and control. Hue follows lineage (systems derived from or
-// compatible with one another share a hue); shade follows how advanced the
-// system is, darker being more advanced:
+// Train protection and control. Hue groups related systems. Numbered
+// shades distinguish the following transmission categories. A fixed
+// colour identifies a system or method without assigning a category.
 //   1 warning or train stop only, no speed supervision
 //   2 spot transmission (balises, magnets, loops at points) with supervision
 //   3 continuous transmission to the cab (coded track circuits, cable loops)
@@ -348,9 +388,15 @@ export function describeCurrent(voltage, frequency) {
 // different countries (atc, ats, atp, ptc); they sit in the "various" family.
 export const CONTROL_LEVELS = ['No automatic protection', 'Warning or train stop only', 'Spot transmission with speed supervision', 'Continuous transmission to the cab', 'Radio-based movement authority'];
 export const CONTROL_FAMILIES = {
+  tcb: {label:'Track circuit block', fixedColor:'#167762', note:'Block working uses automatic train detection, such as track circuits. This method alone does not establish train protection.'},
+  twc: {label:'Track warrant control', fixedColor:'#99502a', note:'Warrants authorize train movements. This method alone does not establish train protection.'},
   etcs: {label:'ETCS', hue:215, sat:75, note:'European standard. ETCS on-board units handle every level.'},
   ctcs: {label:'CTCS (China, derived from ETCS)', hue:188, sat:80, note:'CTCS-2 adds balises to track circuits, compatible with ETCS level 1; CTCS-3 is functionally equivalent to ETCS level 2 (GSM-R). CTCS-3 trains can also run on CTCS-2 lines, though that compatibility has been reported as imperfect.'},
-  ktcs: {label:'KTCS (Korea, ETCS-based)', hue:238, sat:55, note:'Korean standard meeting ETCS level 1 and 2 standards.'},
+  ktcs: {label:'KTCS', fixedColor:'#6868a8', note:'Korean Train Control System. A single variant cannot be identified from this code.'},
+  ktcs1: {label:'KTCS-1', fixedColor:'#5455cd', note:'Korean Train Control System, level 1.'},
+  ktcs2: {label:'KTCS-2', fixedColor:'#26276f', note:'Korean Train Control System, level 2. The provider also uses this code for combined levels 1 and 2.'},
+  ktcsMetro: {label:'KTCS-M', fixedColor:'#7a389e', note:'Metro variant of the Korean Train Control System.'},
+  kavach: {label:'Kavach', fixedColor:'#ad4e17', note:'Automatic train protection developed for Indian Railways. The line code does not identify a version.'},
   etcsParts: {label:'National systems on ETCS hardware', hue:200, sat:35, note:'Built from ETCS components (Eurobalises) but not compatible with ETCS.'},
   german: {label:'German and Swiss systems', hue:12, sat:75, note:'LZB lines in Germany also have PZB.'},
   french: {label:'French and Paris (RATP) systems', hue:140, sat:60, note:'KVB on conventional lines; TVM cab signalling on high-speed lines (also on Korean KTX lines).'},
@@ -360,13 +406,14 @@ export const CONTROL_FAMILIES = {
   soviet: {label:'Post-Soviet systems', hue:355, sat:45, note:'ALS continuous cab signalling over coded track circuits.'},
   american: {label:'North American PTC', hue:25, sat:55, note:'PTC is the US umbrella requirement; I-ETMS, ACSES, ITCS and E-ATC are systems meeting it.'},
   metro: {label:'CBTC (metro)', hue:318, sat:80, note:'Vendor-specific; trains generally work only with their own line’s system.'},
-  national: {label:'Other national systems', hue:58, sat:30, note:'Unrelated national systems; shade still shows how advanced each is.'},
+  national: {label:'Other national systems', hue:58, sat:30, note:'National systems may have different functions and operating rules.'},
   various: {label:'Codes used for different systems by country', hue:250, sat:12, note:'OpenRailwayMap uses this code for different systems in different countries.'},
 };
 export const TRAIN_PROTECTION = [
-  ['etcs_2', 'ETCS level 2', 'etcs', 4], ['etcs_1', 'ETCS level 1', 'etcs', 2], ['etcs', 'ETCS (level not recorded)', 'etcs', 2],
-  ['ctcs_3', 'CTCS-3', 'ctcs', 4], ['ctcs_2', 'CTCS-2', 'ctcs', 3], ['ctcs', 'CTCS-0/1 (LKJ)', 'ctcs', 2],
-  ['ktcs', 'KTCS', 'ktcs', 4],
+  ['etcs_3', 'ETCS level 3', 'etcs', 4], ['etcs_2', 'ETCS level 2', 'etcs', 4], ['etcs_1', 'ETCS level 1', 'etcs', 2], ['etcs', 'ETCS (level unspecified or mixed)', 'etcs', 2],
+  ['ctcs_3', 'CTCS-3', 'ctcs', 4], ['ctcs_2', 'CTCS-2', 'ctcs', 3], ['ctcs_1', 'CTCS-1', 'ctcs', 2], ['ctcs_0', 'CTCS-0', 'ctcs', 2], ['ctcs', 'CTCS (level unspecified or mixed)', 'ctcs', 2],
+  ['ktcs_1', 'KTCS-1', 'ktcs1', 0], ['ktcs_2', 'KTCS-2', 'ktcs2', 0], ['ktcs_m', 'KTCS-M', 'ktcsMetro', 0],
+  ['ktcs', 'KTCS (variant unspecified or mixed)', 'ktcs', 0], ['kavach', 'Kavach', 'kavach', 0],
   ['zbs', 'ZBS (Berlin S-Bahn)', 'etcsParts', 2], ['zsi127', 'ZSI 127 (Swiss metre gauge)', 'etcsParts', 2],
   ['lzb', 'LZB', 'german', 3], ['pzb', 'PZB (Indusi)', 'german', 2], ['zub', 'ZUB (Switzerland, Denmark)', 'german', 2],
   ['zsl90', 'ZSL 90', 'german', 3], ['zst90', 'ZST-90 (Zugstop)', 'german', 1],
@@ -387,35 +434,92 @@ export const TRAIN_PROTECTION = [
   ['atc', 'ATC (Japanese ATC; EBICAB-based ATC in Scandinavia; others)', 'various', 3],
   ['ats', 'ATS / train stops (Japan, Australia, others)', 'various', 1],
   ['atp', 'ATP (generic)', 'various', 2], ['ptc', 'PTC (generic)', 'various', 4],
-  ['tcb', 'Track circuit block, no train protection', 'national', 0], ['twc', 'Track warrant control, no train protection', 'national', 0],
+  ['tcb', 'Track circuit block', 'tcb', 0], ['twc', 'Track warrant control', 'twc', 0],
   ['none', 'No train protection', 'national', 0],
 ];
 export const NO_PROTECTION = '#dcd0c2';
 const LEVEL_LIGHTNESS = [null, 68, 54, 41, 28];
-export const controlColor = (family, level) => level === 0 ? NO_PROTECTION : hsl(CONTROL_FAMILIES[family].hue, CONTROL_FAMILIES[family].sat, LEVEL_LIGHTNESS[level]);
+export const controlColor = (family, level) => CONTROL_FAMILIES[family]?.fixedColor ??
+  (level === 0 ? NO_PROTECTION : hsl(CONTROL_FAMILIES[family].hue, CONTROL_FAMILIES[family].sat, LEVEL_LIGHTNESS[level]));
 export const familyShades = family => [1, 2, 3, 4].map(level => controlColor(family, level));
 export const trainProtection = code => TRAIN_PROTECTION.find(([c]) => c === code);
 export const trainProtectionName = code => trainProtection(code)?.[1] || code;
-// The provider publishes three simultaneous systems in both overview and
-// detailed tiles (import/sql/tile_views.sql). Keep distinct codes even when
-// their colours coincide, and ignore repeated or empty slots.
-export function trainProtectionSystems(properties = {}) {
-  const normalize = code => {
-    const text = String(code ?? '').trim(), lower = text.toLowerCase();
-    return lower === 'no' ? 'none' : trainProtection(lower) ? lower : text;
-  };
+// A detailed tile can supply up to three concurrent codes. Grouped
+// provider tiles can retain only the first. Atlas can supply a longer list.
+const protectionList = value => Array.isArray(value) ? value : String(value ?? '').split(';');
+function controlInputs(properties) {
   const slots = [0, 1, 2].map(i => properties[`train_protection${i}`]);
   const raw = properties.train_protection ?? properties['railway:train_protection'];
-  const values = [...slots, ...(Array.isArray(raw) ? raw : String(raw ?? '').split(';'))];
-  return [...new Set(values.map(normalize).filter(Boolean))];
+  return [...slots, ...protectionList(raw)];
 }
+export function trainProtectionEvidence(properties = {}) {
+  const normalize = code => {
+    const text = String(code ?? '').trim(), lower = text.toLowerCase();
+    return protectionDeclaration(text) ?? (trainProtection(lower) ? lower : text);
+  };
+  const {systems, conflicts} = resolveProtectionCodes(controlInputs(properties).map(normalize));
+  const disputed = protectionList(properties.train_protection_conflicts).map(normalize).filter(Boolean);
+  return {systems, conflicts: [...new Set([...conflicts,...disputed])]};
+}
+export const trainProtectionSystems = properties => trainProtectionEvidence(properties).systems;
+
+export function controlReadout(properties) {
+  const {systems, conflicts} = trainProtectionEvidence(properties);
+  const methods = systems.filter(code => operatingMethods.includes(code));
+  const protection = systems.filter(code => !operatingMethods.includes(code));
+  const disputed = conflicts.filter(code => !operatingMethods.includes(code));
+  if (methods.length && !disputed.length && !protection.length) {
+    if (controlInputs(properties).some(value => protectionDeclaration(String(value)) === 'none')) protection.push('none');
+  }
+  return {protection, methods, conflicts:disputed, methodConflicts:conflicts.filter(code => operatingMethods.includes(code))};
+}
+
+// Atlas stores the staged tags. The detailed provider can supply just a
+// construction code. Neither representation participates in current bands.
+export function trainProtectionStages(properties = {}) {
+  let entries = [];
+  if (typeof properties.train_protection_stages === 'string') {
+    try { entries = protectionStageEntries(JSON.parse(properties.train_protection_stages)); }
+    catch { /* A malformed optional field must not hide the provider code. */ }
+  }
+  const rows = [];
+  for (const stage of protectionStages) {
+    const tags = entries.filter(([key]) => key.startsWith(stage + ':'))
+      .map(([key, value]) => [key.slice(stage.length + 1), value]);
+    if (tags.length) {
+      const {codes, extra} = protectionDetails(Object.fromEntries(tags));
+      const {systems, conflicts} = trainProtectionEvidence({...extra, train_protection: codes});
+      rows.push({stage, systems: systems.filter(code => code !== 'none'), conflicts,
+        recorded: tags.map(([key, value]) => key + '=' + value).join(' · ')});
+    } else if (stage === 'construction' && properties.train_protection_construction) {
+      const {systems, conflicts} = trainProtectionEvidence({train_protection: properties.train_protection_construction});
+      rows.push({stage, systems: systems.filter(code => code !== 'none'), conflicts,
+        recorded: systems.includes('none') ? String(properties.train_protection_construction) : undefined});
+    }
+  }
+  return rows;
+}
+
 function controlPropertiesExpression(result) {
-  const bindings = [0, 1, 2].flatMap(i => {
-    const raw = ['to-string', ['coalesce', ['get', `train_protection${i}`], '']], lower = ['downcase', raw];
-    return [`p${i}`, ['case', ['==', lower, 'no'], 'none', ['in', lower, ['var', 'known']], lower, raw]];
-  });
-  // A binding can read enclosing lets, but not earlier names in its own let.
-  return ['let', 'known', ['literal', TRAIN_PROTECTION.map(([code]) => code)], ['let', ...bindings, result]];
+  // MapLibre evaluates a let binding at every reference. Check for global
+  // declarations once per expression, outside the repeated slot comparisons.
+  const slots = [0, 1, 2];
+  const raw = slots.map(i => ['to-string', ['coalesce', ['get', 'train_protection'+i], '']]);
+  const lower = raw.map(v => ['downcase', v]);
+  const exceptional = ['any', ...lower.map(v => ['in', v, ['literal', ['yes','no','none','no train protection']]])];
+  const bindings = slots.flatMap(i => ['p'+i, ['case', ['in', lower[i], ['var','known']], lower[i], raw[i]]]);
+  const values = slots.map(i => ['var','p'+i]);
+  const negative = ['no','none','no train protection'];
+  const absence = ['any', ...values.map(v => ['in', v, ['literal', negative]])];
+  const named = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', 'yes', ...negative, ...operatingMethods]]]])];
+  const positive = ['any', ...values.map(v => ['!', ['in', v, ['literal', ['', ...negative]]]])];
+  const projected = values.flatMap((v,i) => ['p'+i, ['case',
+    ['in', v, ['literal', operatingMethods]], v,
+    ['var','absent'], ['case', ['var','positive'], '', 'none'],
+    ['all', ['var','named'], ['==', v, 'yes']], '', v]]);
+  const special = ['let', 'absent', absence, 'positive', positive, 'named', named, ['let', ...projected, result]];
+  return ['let', 'known', ['literal', [...TRAIN_PROTECTION.map(([code]) => code), 'yes', 'no', 'no train protection']],
+    ['let', ...bindings, ['case', exceptional, special, result]]];
 }
 function controlSlotsExpression(result) {
   const p0 = ['var','p0'], p1 = ['var','p1'], p2 = ['var','p2'], a = ['var','a'], b = ['var','b'];
@@ -428,6 +532,13 @@ export function controlSystemExpression(index = 0) {
   if (!Number.isInteger(index) || index < 0 || index > 2) throw new RangeError('Control system slot must be 0, 1 or 2');
   return controlSlotsExpression(['var', ['a','b','c'][index]]);
 }
+// Bind the normalised slots once for all three label segments.
+export function controlLabelExpression() {
+  const name = slot => ['match', ['var', slot], 'yes', trainProtectionShort('yes'),
+    ...TRAIN_PROTECTION.flatMap(([code]) => [code, trainProtectionShort(code)]), ['var', slot]];
+  return controlSlotsExpression(['concat', name('a'), ...['b','c'].map(slot =>
+    ['case', ['!=', ['var', slot], ''], ['concat', ' + ', name(slot)], ''])]);
+}
 export function controlCountExpression() {
   const p0 = ['var','p0'], p1 = ['var','p1'], p2 = ['var','p2'];
   return controlPropertiesExpression(['+',
@@ -438,6 +549,61 @@ export function controlCountExpression() {
 export function controlPaint(index = 0) {
   return ['match', controlSystemExpression(index), ...TRAIN_PROTECTION.flatMap(([code, , family, level]) => [code, controlColor(family, level)]), UNKNOWN_COLOR];
 }
+// Atlas preserves the OSM semicolon delimiter. Detailed railway tiles
+// join entries with commas, which can also appear inside one source value.
+export function trackGauges(p) {
+  const slots = [0,1,2].map(i => p['gauge'+i] || (p['gaugeint'+i] > 0 ? p['gaugeint'+i] : null)).filter(Boolean);
+  if (!p.gauges) return slots;
+  let list = String(p.gauges).trim();
+  if (list.includes(';')) return list.split(';').map(value => value.trim()).filter(Boolean);
+  // Consume only whole, matching entries. The list can outlast the slots,
+  // and older tiles can have a partial or inconsistent set of attributes.
+  const entries = [];
+  for (const value of slots) {
+    const slot = String(value).trim();
+    if (list === slot) return [...entries, slot];
+    if (!slot || !list.startsWith(slot + ',')) break;
+    entries.push(slot);
+    list = list.slice(slot.length + 1).trimStart();
+  }
+  return [...entries, ...list.split(',').map(value => value.trim()).filter(Boolean)];
+}
+
+// The provider's gaugeint fields only cover whole numbers. Retain the
+// recorded field for fractional gauges and descriptions, even when the
+// numeric field is absent. Keep the Style Specification equivalent below.
+export function gaugeMillimetres(value) {
+  const raw = String(value ?? '').toLowerCase();
+  if (raw === 'standard') return 1435;
+  const mm = /^(\d+(?:\.\d+)?)(?: ?mm)?$/.exec(raw);
+  const width = mm && Number(mm[1]);
+  return Number.isFinite(width) && width > 0 ? width : 0;
+}
+export function gaugeWidthExpression(index = 0) {
+  const raw = ['get','gauge'+index], numeric = ['get','gaugeint'+index];
+  const value = ['var','rawGauge'], digits = ['var','gaugeDigits'], mm = ['var','gaugeWidth'];
+  const digit = ['literal', ['0','1','2','3','4','5','6','7','8','9']];
+  // to-number also accepts non-decimal bases and scientific notation.
+  // Only an ordinary decimal is a recorded millimetre measurement.
+  const parse = ['let','rawGauge',['downcase',['to-string',['coalesce',raw,numeric,'']]],
+    ['case',['==',value,'standard'],1435,
+      ['let','gaugeDigits',['case',
+        ['==',['slice',value,-3],' mm'],['slice',value,0,-3],
+        ['==',['slice',value,-2],'mm'],['slice',value,0,-2], value],
+        ['let','gaugeWidth',['to-number',digits,0],
+          ['case',['all',['>',mm,0],['<=',mm,Number.MAX_VALUE],
+            ['in',['slice',digits,0,1],digit], ['in',['slice',digits,-1],digit],
+            ['!', ['in','e',digits]],
+            ['!', ['in',['slice',digits,0,2],['literal',['0x','0o','0b']]]]],mm,0]]]]];
+  // Whole widths and missing slots account for virtually all track.
+  // A stale inferred width must never override a description like "narrow".
+  return ['case',
+    ['all',['==',['typeof',numeric],'number'],
+      ['==',['to-string',['coalesce',raw,numeric]],['to-string',numeric]]],
+    ['max',0,['to-number',numeric,0]],
+    ['any',['has','gauge'+index],['has','gaugeint'+index]],parse,0];
+}
+
 // Track gauge on a continuous scale: gauges a few millimetres apart (1432 and
 // 1435, 1520 and 1524) get nearly the same colour, gauges far apart differ.
 // Anchors sit at common gauges and keep their colour within ±10 mm (the
@@ -453,8 +619,9 @@ export const GAUGE_STOPS = GAUGE_ANCHORS.flatMap(([mm, color], i, all) => {
   return low === high ? [[mm, color]] : [[low, color], [high, color]];
 });
 export function gaugePaint(index = 0) {
-  const mm = ['to-number', ['coalesce', ['get', `gaugeint${index}`], -1], -1];
-  return ['case', ['<=', mm, 0], UNKNOWN_COLOR, ['interpolate', ['linear'], mm, ...GAUGE_STOPS.flat()]];
+  const mm = ['var','width'];
+  return ['let','width',gaugeWidthExpression(index),
+    ['case', ['<=', mm, 0], UNKNOWN_COLOR, ['interpolate', ['linear'], mm, ...GAUGE_STOPS.flat()]]];
 }
 // Colour at a value on piecewise-linear colour stops, as MapLibre's
 // 'interpolate' does, so legends can show the exact colour of what is drawn.
@@ -479,9 +646,10 @@ export function electrificationColor(p) {
 }
 export const gaugeColor = mm => mm > 0 ? interpolateColor(GAUGE_STOPS, mm) : UNKNOWN_COLOR;
 // Short system names for labels along the track.
-export const trainProtectionShort = code => ({etcs_2: 'ETCS L2', etcs_1: 'ETCS L1', etcs: 'ETCS', ctcs_3: 'CTCS-3', ctcs_2: 'CTCS-2', ctcs: 'CTCS-0/1',
-  tcb: 'TCB', twc: 'TWC', none: 'none', atc: 'ATC', ats: 'ATS', atp: 'ATP', ptc: 'PTC', etms: 'I-ETMS'})[code]
-  || (trainProtection(code)?.[1] || code || '').replace(/ \(.*\)$/, '');
+const shortProtectionNames = {etcs_3: 'ETCS L3', etcs_2: 'ETCS L2', etcs_1: 'ETCS L1', etcs: 'ETCS', ctcs_3: 'CTCS-3', ctcs_2: 'CTCS-2', ctcs: 'CTCS',
+  tcb: 'TCB', twc: 'TWC', yes: 'System unspecified', none: 'none', atc: 'ATC', ats: 'ATS', atp: 'ATP', ptc: 'PTC', etms: 'I-ETMS'};
+export const trainProtectionShort = code => Object.hasOwn(shortProtectionNames, code) ? shortProtectionNames[code]
+  : (trainProtection(code)?.[1] || code || '').replace(/ \(.*\)$/, '');
 // Loading gauge. Names differ by region and are not comparable by name, so
 // colour follows the physical envelope: the maximum height above rail of
 // the static profile, where published (Wikipedia, Loading gauge; UIC 506 /
@@ -503,7 +671,7 @@ export const LOADING_GAUGES = [
   [['TSI_GA', 'GA'], 'GA', 4.32, 3.15, 'height', 'GA, GB, GB1 and GB2 reach the same height; each clears larger upper corners (containers, swap bodies, semi-trailers).'],
   [['TSI_GB', 'GB'], 'GB', 4.32, 3.15, 'height'], [['TSI_GB1', 'GB1'], 'GB1', 4.32, 3.15, 'height'], [['TSI_GB2', 'GB2'], 'GB2', 4.32, 3.15, 'height'],
   [['CPb', 'CPb+'], 'CPb / CPb+ (Portugal)', 4.5, 3.44, 'height'],
-  [['UIC_C', 'G2'], 'G2 (formerly UIC C)', 4.65, 3.15, 'height'], [['TSI_GC', 'GC'], 'GC', 4.65, 3.15, 'height'],
+  [['UIC_C', 'G2', 'TSI_G2'], 'G2 (formerly UIC C)', 4.65, 3.15, 'height', 'G2 and GC have different outlines despite sharing the same maximum height.'], [['TSI_GC', 'GC'], 'GC', 4.65, 3.15, 'height'],
   [['PT c'], 'PT c (Portugal)', 4.7, 3.44, 'height'],
   // AAR clearance plates (North America): 10 ft 8 in wide unless noted.
   [['AAR_B', 'AAR B'], 'AAR Plate B', FT(15, 1), FT(10, 8), 'height'],
@@ -544,14 +712,55 @@ export const LOADING_OTHER = '#a1887f', LOADING_METRO = '#b0a4c8';
 // "AAR F", "AAR-F", "aar_f" and "AARF" are all Plate F.
 const aarCode = value => value.replace(/^AAR[ _-]?([A-Z])$/i, (_, plate) => `AAR_${plate.toUpperCase()}`);
 const aarAliases = code => /^AAR_[A-Z]$/.test(code) ? ['_', ' ', '-', ''].map(sep => `AAR${sep}${code.at(-1)}`) : [code];
-export function loadingGauge(value) {
+// Sources and measurement limits in docs/loading-gauges.md. Identifying a
+// profile or vehicle designation does not provide comparable dimensions.
+const LOADING_REFERENCES = new Map([
+  ['DE3', ['DE3', 'European reference profile. The lower portion is specified separately.']],
+  ['FIN1', ['FIN1 (Finland)', 'Finnish rolling-stock profile. The infrastructure clearance outline is specified separately.']],
+  ['AF4.0-EP', ['AF4.0-EP (Spain)', 'ADIF’s draft defines an upper kinematic reference for P400 semi-trailers on wagons on standard gauge.', 1435]],
+  ['GEE10', ['GEE10 (Spain)', 'Spanish reference for vehicles on electrified metre-gauge lines.', 1000]],
+  ['NM1520 ŽSR', ['NM1520 ŽSR (Slovakia)', 'ŽSR route tables identify this as their T loading profile for 1520 mm lines.', 1520]],
+  ['UR760', ['UR 760 (Slovakia)', 'Loading profile recorded in the Trenčianske Teplice route table.', 760]],
+  ['TEŽ 1000', ['TEŽ 1000 (Slovakia)', 'Tatra Electric Railway loading profile.', 1000]],
+  ['TEŽ 1000/OŽ', ['TEŽ 1000 / OŽ (Slovakia)', 'Distinct loading profile recorded for the Štrba rack railway.', 1000]],
+  ['SONDERPROFIL SEETAL', ['Seetal special profile (Switzerland)', 'SBB identifies a local clearance profile for the constrained Seetal line.']],
+  ['MILLFAV', ['MillFAV (Budapest)', 'BKV uses this name for Millennium Underground rolling stock. Vehicle dimensions alone cannot establish a clearance profile.']],
+]);
+function loadingReference(code, track) {
+  const upper = code.toUpperCase();
+  const parts = upper.split(/[,;]/).map(s => s.trim().replace(/^TSI_/, ''));
+  const top = parts.find(s => /^(?:G1|GA|GB|GC|DE3)$/.test(s));
+  const bottom = parts.find(s => /^GI[123]$/.test(s));
+  if (parts.length === 2 && top && bottom)
+    return {name:top + ' upper / ' + bottom + ' lower', note:'The two codes describe separate parts of the profile. Neither can be ranked as the larger gauge.'};
+  if (parts.length === 1 && bottom)
+    return {name:bottom + ' (lower profile)', note:'This code alone gives no upper clearance.'};
+  const reference = LOADING_REFERENCES.get(upper === 'TSI_DE3' ? 'DE3' : upper);
+  if (!reference) return null;
+  const [name, description, expected] = reference;
+  let note = description;
+  if (expected) {
+    // Only compare explicit numeric tracks. Dual-gauge tracks may carry
+    // the referenced gauge and a different one. Never rewrite either tag.
+    const widths = [...trackGauges(track),track.gaugeint0,track.gaugeint1,track.gaugeint2]
+      .map(String).filter(s => /^[1-9]\d{2,3}$/.test(s));
+    if (widths.length && !widths.includes(String(expected)))
+      note += ' Check track gauge. The visible values do not include the referenced ' + expected + ' mm.';
+  }
+  return {name, note};
+}
+export function loadingGauge(value, track = {}) {
   if (!value) return null;
-  // Lists mean the line clears each listed profile. Pick the last display
-  // category; W gauges do not form a strictly nested set of envelopes.
+  // Pick the last display category for the British ladder. W gauges do
+  // not form a strictly nested set of envelopes.
   // Tags vary in case and separators: "W6a", "AAR F".
   const british = BRITISH_LADDER.filter(code => String(value).split(/,\s*/).some(v => v.replace('*', '').toUpperCase() === code.toUpperCase()));
   const code = british.length ? british.at(-1) : aarCode(String(value).trim());
   const entry = LOADING_GAUGES.find(([codes]) => codes.some(c => c.toUpperCase() === code.toUpperCase()));
+  if (!entry) {
+    const reference = loadingReference(code, track);
+    if (reference) return {code, ...reference, family:'other', color:LOADING_OTHER, rank:0};
+  }
   if (!entry && /^[A-E][1-5]?$/.test(code)) return {code, name: `${code} (EN 15528 line category, not a loading gauge)`, family: 'other', color: LOADING_OTHER, rank: 0};
   if (!entry) return {code, name: `${code} (as tagged)`, family: 'other', color: LOADING_OTHER, rank: 0};
   const [, name, height, width, family, note, dimensions] = entry;
@@ -566,7 +775,7 @@ export function loadingGauge(value) {
 // GA and GB). Different dimensions must remain visible even if colours match.
 // The most common groups are listed, in order of size; the rest are
 // summarised in a last row.
-export function legendRows(entries, limit = 12) {
+export function legendRows(entries, limit = 12, mode) {
   const groups = new Map();
   for (const {row: [color, name, sort, detail], n} of entries) {
     const key = JSON.stringify([color, detail || '']);
@@ -578,12 +787,21 @@ export function legendRows(entries, limit = 12) {
   }
   const all = [...groups.values()].sort((a, b) => b.n - a.n);
   const shown = all.slice(0, limit).sort((a, b) => a.sort === undefined || b.sort === undefined ? 0 : a.sort - b.sort);
-  const rows = shown.map(g => {
+  const rows = shown.flatMap(g => {
     const names = [...g.names].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+    // The palette is finite. Preserve the colour ranking and the four
+    // visible names per colour, but never join unrelated owner strings.
+    if (mode === 'owner') return names.slice(0,4).map(name =>
+      names.length > 1 ? [g.color, name, 'shared-owner-colour'] : [g.color, name]);
     const listed = names.length > 4 ? `${names.slice(0, 4).join(', ')} +${names.length - 4} more` : names.join(', ');
     const detail = g.details.size === 1 ? [...g.details][0] : '';
-    return [g.color, detail ? `${listed} · ${detail}` : listed];
+    return [[g.color, detail ? `${listed} · ${detail}` : listed]];
   });
+  if (mode === 'owner') {
+    const omitted = all.reduce((count,g)=>count+g.names.size,0) - rows.length;
+    if (omitted) rows.push(['transparent', `${omitted} more owner name${omitted===1?'':'s'} in view. Zoom in for details.`, 'empty']);
+    return rows;
+  }
   const hidden = all.length - shown.length;
   if (hidden > 0) rows.push(['transparent', `${hidden} less common value${hidden > 1 ? 's' : ''} in view; zoom in for them`, 'empty']);
   return rows;
@@ -602,11 +820,11 @@ export function loadingDimensions(g, units = 'metric') {
 // Whether the upper-cased tag lists a British gauge: alone, in a list ('in'
 // on "W6A," tokens avoids W6 matching inside W6A) or starred.
 const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['any', ['==', upper, c], ['in', `${c},`, ['concat', upper, ',']], ['in', `${c}*`, upper]]; };
-// Owner view: each infrastructure owner (OSM owner=*) gets its own colour,
-// made from its name, so it is the same wherever and whenever it is drawn.
+// The same recorded owner name gets a consistent colour. Different names
+// can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261225-curated-station-ack';
+export {ownerColor} from './owner-color.mjs?v=20261229-timetable-reasons';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
@@ -756,6 +974,17 @@ export function inactivePaint(mode, units = 'metric') {
 const han = value => /\p{Script=Han}/u.test(value || '');
 const cyrillic = value => /\p{Script=Cyrillic}/u.test(value || '');
 const nonempty = value => typeof value === 'string' && value.trim() !== '';
+// The same way can represent an inactive line and a present-day street,
+// path or bridge. Only the former has a railway-specific label here.
+const inactiveKinds = new Set(['rail','narrow_gauge','light_rail','subway','tram','monorail','funicular']);
+const inactiveStates = new Set(['proposed','construction','disused','abandoned','razed','demolished','removed']);
+const noRailwayNames = Object.freeze([]);
+export function inactiveRailwayNames(p) {
+  if (!(p['name:railway'] || p['name:railroad']) ||
+      !inactiveStates.has(p.state) || !inactiveKinds.has(p.feature)) return noRailwayNames;
+  const names = [p['name:railway'],p['name:railroad']].filter(nonempty).map(value => value.trim());
+  return [...new Set(names)];
+}
 const chinese = lang => lang.startsWith('zh');
 // Chinese labels always fall back to the other script before English, in
 // every region and independently of Han-character borrowing. OSM keys:
@@ -815,12 +1044,15 @@ export function hanFallback(p, lang) {
 // Unicode scripts include supplementary-plane Han characters used by Nôm/Hanja.
 const traditionalMongolian = value => nonempty(value) && /(?=\p{Letter})\p{Script=Mongolian}/u.test(value);
 export function chooseName(p, lang = 'local') {
+  const railway = inactiveRailwayNames(p);
+  if (railway.length === 1 && railway[0] !== p.name) return railway[0];
   const local = [p.name,p['name:nonlatin']].filter(nonempty);
   // The basemap can generate name:latin without knowing the source language
   // (e.g. Mandarin readings of Japanese kanji). It is not an English name.
   const english = [p['name:en'],p['name:en-Latn'],p.int_name].filter(nonempty);
   const selected = [p[`name:${lang}`]].filter(nonempty);
-  const recorded = Object.entries(p).filter(([k,v])=>k.startsWith('name:') && nonempty(v)).map(([,v])=>v);
+  const recorded = Object.entries(p).filter(([k,v])=>k.startsWith('name:') && nonempty(v) &&
+    !(railway.length && (k === 'name:railway' || k === 'name:railroad'))).map(([,v])=>v);
   const borrow = hanFallback(p, lang);
   let preferred;
   if (lang === 'local') preferred = local;
@@ -931,18 +1163,42 @@ export function speedColor(value) {
   const speed = numericSpeed(value);
   return speed === null ? UNKNOWN_COLOR : SPEED_BANDS.findLast(b => speed >= b.min).color;
 }
+// A provider label can record two different units without a speed_unit
+// field. An mph suffix on the other direction is not the selected unit.
+function speedSource(raw, kmh) {
+  const parts = raw.split(/(\s+\/\s+|[();])/);
+  const limits = new Map();
+  for (const [i, part] of parts.entries()) {
+    const m = /^(\d+(?:\.\d+)?)\s*(mph|km\/h|knots)?$/i.exec(part.trim());
+    if (!m) continue;
+    const unit = m[2]?.toLowerCase() || 'km/h';
+    limits.set(i, {unit, explicit:!!m[2], value:Number(m[1]) * (unit === 'mph' ? MPH : unit === 'knots' ? 1.852 : 1)});
+  }
+  const distinct = new Set([...limits.values()].map(l=>l.unit));
+  if (distinct.size < 2) return {
+    unit:distinct.values().next().value || 'km/h',
+    tagged:raw ? raw + (/mph|km\/h|knots/i.test(raw) || !limits.size ? '' : ' km/h') : 'Not recorded',
+  };
+  // Atlas rounds to three decimals. If the supplied numeric field cannot
+  // identify a single unit, avoid inventing a second converted value.
+  const matching = new Set();
+  for (const [i, limit] of limits) {
+    if (!limit.explicit) parts[i] = parts[i].replace(/\d(?=\s*$)/, '$& km/h');
+    if (kmh !== null && Math.abs(limit.value - kmh) <= 0.000501) matching.add(limit.unit);
+  }
+  return {unit:matching.size === 1 ? matching.values().next().value : null, tagged:parts.join('')};
+}
 export function formatSpeed(properties, units = 'metric') {
   const n = numericSpeed(properties.maxspeed);
-  const raw = properties.speed_label;
+  const {unit, tagged} = speedSource(String(properties.speed_label ?? ''), n);
   const kmh = n === null ? '' : `${Number(n.toFixed(1))} km/h`, mph = n === null ? '' : `${Number((n / MPH).toFixed(1))} mph`;
   // In the chosen units; the mapped value follows in brackets only when it
   // was in the other unit (converted), as a label in mph is.
-  // The source unit when the feature records it (branch lines), else from the label.
-  const inMph = properties.speed_unit ? properties.speed_unit === 'mph' : /mph/.test(raw || ''), shown = units === 'imperial' ? mph : kmh;
-  const source = properties.speed_unit === 'knots' && n !== null ? `${Number((n / 1.852).toFixed(1))} knots` : inMph ? mph : kmh;
+  const selected = properties.speed_unit || unit, shown = units === 'imperial' ? mph : kmh;
+  const source = selected === 'knots' && n !== null ? `${Number((n / 1.852).toFixed(1))} knots` : selected === 'mph' ? mph : selected === 'km/h' ? kmh : shown;
   return {
     mapped: n === null ? 'Not recorded / not numeric' : shown === source ? shown : `${shown} (${source})`,
-    tagged: raw ? `${raw}${/mph|km\/h|knots/.test(raw) ? '' : ' km/h'}` : 'Not recorded',
+    tagged,
   };
 }
 // Display settings live in a cookie; a link can still carry them (the app
@@ -973,8 +1229,9 @@ export function formatReadout({lng, lat}, zoom, detail = 0) {
 // id (planned and former lines, street running) or the crossing node id;
 // base-map features carry the id times ten plus 1, 2 or 3 for a node, way or
 // relation.
-const WAY_SOURCES = ['platformEdges','axleLow','axleRail','axleBranch','railway', 'network', 'speed', 'electric', 'control', 'gaugeLow', 'loadingLow', 'ownerLow', 'ownerRail', 'inactiveRegional', 'streetRunning', 'branchLines', 'aerialways'];
+const WAY_SOURCES = ['platformEdges','axleRail','axleBranch','railway','ownerRail','inactiveRegional','streetRunning','branchLines','aerialways'];
 export function osmObject(feature) {
+  if (groupedRailwayLine(feature)) return null;
   const p = feature?.properties || {};
   // Geocoder results name the type.
   if (['node', 'way', 'relation'].includes(p.osm_type) && /^\d+$/.test(String(p.osm_id ?? ''))) return {type: p.osm_type, id: String(p.osm_id)};
@@ -1103,10 +1360,27 @@ export function speedPaint(units) {
     ['step', speed, bands[0].color, ...bands.slice(1).flatMap(b => [b.kmh ?? b.min, b.color])]];
 }
 // Metric keeps the tagged label (bare numbers are km/h, mph explicit).
-// Imperial keeps labels already in mph and converts the rest.
+// Imperial labels retain both sides of a pair. The numeric colour value
+// describes only one side and cannot reconstruct the other.
 export function speedLabel(units) {
-  const label = ['coalesce', ['get', 'speed_label'], ''];
   if (units !== 'imperial') return ['get', 'speed_label'];
   const speed = ['to-number', ['coalesce', ['get', 'maxspeed'], -1], -1];
-  return ['case', ['in', 'mph', label], label, ['>=', speed, 0], ['concat', ['to-string', ['round', ['/', speed, MPH]]], ' mph'], label];
+  const label = ['var','label'], slash = ['var','slash'], bracket = ['var','bracket'];
+  const end = ['-', ['length',label], 1];
+  const mph = n => ['concat', ['to-string', ['round', ['/', n, MPH]]], ' mph'];
+  const part = ['var','part'], value = ['var','value'];
+  // Convert canonical bare numbers only. Keep mph, dashes, lists and
+  // other source text verbatim. In particular an empty token is not zero.
+  const side = slice => ['let','part',['to-string',slice],
+    ['let','value',['to-number',part,-1],
+      ['case',['all',['>=',value,0],['==',part,['to-string',value]]],mph(value),part]]];
+  return ['let','label',['to-string',['coalesce',['get','speed_label'],'']],
+    ['let','slash',['index-of',' / ',label],'bracket',['index-of',' (',label],
+      ['case',
+        ['<',speed,0],label,
+        ['>',slash,0],['concat',side(['slice',label,0,slash]),' / ',side(['slice',label,['+',slash,3]])],
+        ['all',['>',bracket,0],['==',['index-of',')',label],end]],
+          ['concat',side(['slice',label,0,bracket]),' (',side(['slice',label,['+',bracket,2],end]),')'],
+        ['any',['in','mph',['downcase',label]],['in',';',label]],label,
+        mph(speed)]]];
 }

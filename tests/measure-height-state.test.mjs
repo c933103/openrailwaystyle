@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {constantTile} from './helpers/terrain-grid.mjs';
 import assert from 'node:assert/strict';
 import {Measure, climb, lengthKm, formatLength, formatClimb} from '../styles/draw.mjs';
 import {createElevation} from '../styles/elevation.mjs';
@@ -59,16 +60,19 @@ test('actual elevation loader failure and an explicit repeat recover without bac
   let failing = true, requests = 0;
   const elevation = createElevation('https://fixture.invalid/{z}/{x}/{y}', {zoom: 2, load: async () => {
     requests++; if (failing) throw new Error('synthetic tile failure');
-    return {size: 1, data: Uint8ClampedArray.from([128, 10, 0, 255])};
+    return constantTile(10);
   }});
+  // The route runs on a column boundary. A successful retry also needs
+  // the opposite column in each of the two rows.
   const h = harness(elevation.heights);
   h.finish(); await flush(); unavailable(h);
   const failedRequests = requests; assert.equal(failedRequests, 2);
   failing = false; h.measure.refresh(); await flush(); assert.equal(requests, failedRequests);
   h.finish(); await flush();
-  assert.equal(requests, failedRequests + 2, 'a new completed measurement may retry the two failed tiles');
+  assert.equal(requests, failedRequests + 4, 'two explicit retries and two new adjoining tiles');
+  await new Promise(resolve => setImmediate(resolve)); // settle the second column, too
   assert.match(h.status(), /End to end: ±0 m/); assert.doesNotMatch(h.status(), /Finding heights|unavailable/);
-  h.measure.refresh(); await flush(); assert.equal(requests, failedRequests + 2);
+  h.measure.refresh(); await flush(); assert.equal(requests, failedRequests + 4);
 });
 
 for (const reset of ['clear', 'mode', 'undo', 'next']) test(`${reset} invalidates pending ownership even when the next measurement has identical endpoints`, async () => {

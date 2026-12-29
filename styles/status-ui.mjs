@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261225-curated-station-ack';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261225-curated-station-ack';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261229-timetable-reasons';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261229-timetable-reasons';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261225-curated-station-ack';
+import {layerVisibility} from './layer-semantics.mjs?v=20261229-timetable-reasons';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale
@@ -35,6 +35,11 @@ export function mapErrorMessage({railRecovery, stationFailures, errors, settings
   const referenceWarning=firstPartyFailed
     ? 'Atlas railway reference tiles unavailable. Retrying failed tiles.'
     : failed.includes('railReference') ? 'Atlas railway reference unavailable. Check your connection or reload.' : '';
+  if(settings.mode==='owner' && failed.includes('railReference')) {
+    return 'Atlas ownership data unavailable. ' +
+      (trackFailed||railFailed||stationFailed?'OpenRailwayMap data is also incomplete. ':'') +
+      'A grey line here cannot confirm that ownership is missing.'+(firstPartyFailed?' '+referenceWarning:'');
+  }
   if(railFailed||stationFailed||trackFailed){
     const kind=stationFailed&&trackFailed?'station and track data':stationFailed?'station data':'railway data';
     return 'OpenRailwayMap '+kind+' unavailable. '+(railFailed?'Retrying failed tiles. ':'')+

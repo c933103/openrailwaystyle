@@ -4,30 +4,76 @@
 // (about 9.5 m a pixel at the equator) are finer than most of the source data.
 // Their bad pixels are repaired as for the map (dem-repair.mjs), the finer
 // zoom included.
-import {REFERENCE_FROM, REPAIR_FROM, referenceTile, repairPixels, witnessTiles, repairFromWitness} from './dem-repair.mjs?v=20261225-curated-station-ack';
-import {TERRAIN_TIMEOUT_MS, REPAIR_TIMEOUT_MS, terrainAbort, terrainTask, sharedTerrainTiles, terrainBlob, decodeTerrain} from './terrain-requests.mjs?v=20261225-curated-station-ack';
-import {DEPTH_ZOOM, WATER_ZOOM, oceanPolygons} from './bathymetry.mjs?v=20261225-curated-station-ack';
+import {MISSING, REFERENCE_FROM, REPAIR_FROM, referenceTile, repairPixels, witnessTiles, repairFromWitness} from './dem-repair.mjs?v=20261229-timetable-reasons';
+import {TERRAIN_TIMEOUT_MS, REPAIR_TIMEOUT_MS, terrainAbort, terrainTask, sharedTerrainTiles, terrainBlob, decodeTerrain} from './terrain-requests.mjs?v=20261229-timetable-reasons';
+import {DEPTH_ZOOM, WATER_ZOOM, oceanPolygons} from './bathymetry.mjs?v=20261229-timetable-reasons';
 export const ELEVATION_ZOOM = 14;
-const TILE = 256, CACHE = 64;
+const TILE = 256, CACHE = 64, MAX_HEIGHT = 9000;
+const LIMIT = Math.atan(Math.sinh(Math.PI)) * 180 / Math.PI;
 
 export const terrarium = (r, g, b) => r * 256 + g + b / 256 - 32768;
 
 // The tile holding a place and the place's pixel position in it.
 export function tilePixel(lng, lat, z = ELEVATION_ZOOM) {
-  const n = 2 ** z, clamped = Math.max(-85.0511, Math.min(85.0511, lat)) * Math.PI / 180;
-  const fx = ((lng + 180) / 360 % 1 + 1) % 1 * n, fy = (1 - Math.asinh(Math.tan(clamped)) / Math.PI) / 2 * n;
+  const n = 2 ** z, clamped = Math.max(-LIMIT, Math.min(LIMIT, lat)) * Math.PI / 180;
+  const fx = ((lng + 180) / 360 % 1 + 1) % 1 * n, fy = Math.max(0, Math.min(n, (1 - Math.asinh(Math.tan(clamped)) / Math.PI) / 2 * n));
   const x = Math.min(n - 1, Math.floor(fx)), y = Math.min(n - 1, Math.floor(fy));
   return {x, y, px: (fx - x) * TILE, py: (fy - y) * TILE};
 }
 
-// The height at a pixel position, interpolated between the four nearest
-// pixel centres (data: RGBA rows of `size` pixels; kept within the tile).
-export function sampleHeight(data, size, px, py) {
-  const clamp = v => Math.max(0, Math.min(size - 1, v));
-  const x = clamp(px - 0.5), y = clamp(py - 0.5), x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(size - 1, x0 + 1), y1 = Math.min(size - 1, y0 + 1);
-  const h = (i, j) => { const o = (j * size + i) * 4; return terrarium(data[o], data[o + 1], data[o + 2]); };
+function heightAt(data, size, i, j) {
+  const o = (j * size + i) * 4;
+  const value = terrarium(data[o], data[o + 1], data[o + 2]);
+  return data[o + 3] && value >= MISSING && value <= MAX_HEIGHT ? value : NaN;
+}
+function interpolate(x, y, h) {
+  const x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.ceil(x), y1 = Math.ceil(y);
   const fx = x - x0, fy = y - y0;
-  return (h(x0, y0) * (1 - fx) + h(x1, y0) * fx) * (1 - fy) + (h(x0, y1) * (1 - fx) + h(x1, y1) * fx) * fy;
+  // A repair can be unavailable. Reject each missing contributor before
+  // interpolation can turn it into a plausible height. At a pixel centre
+  // or on a row/column of centres, ignore neighbours with zero weight.
+  const mix = (a, b, f) => f === 0 ? a : a * (1 - f) + b * f;
+  const row = j => mix(h(x0, j), h(x1, j), fx);
+  const value = mix(row(y0), row(y1), fy);
+  return Number.isFinite(value) ? value : null;
+}
+
+// Standalone rasters have an outer edge on each side.
+export function sampleHeight(data, size, px, py) {
+  const clamp = v => Math.max(0, Math.min(size - 1, v - 0.5));
+  return interpolate(clamp(px), clamp(py), (i, j) => heightAt(data, size, i, j));
+}
+
+// On the tiled surface, coordinates are relative to pixel centres. Only
+// the first and last world rows have an outer edge. Longitudes wrap.
+async function surfaceSample({x, y, px, py}, n, get) {
+  const tile = await get(x, y);
+  if (!tile) return null;
+  const {size, data} = tile;
+  // Inverting a projected pixel centre can miss by a few units of the
+  // world-coordinate floating-point precision. Do not request a spurious
+  // neighbour (or reject a valid centre) on account of this round-off.
+  const native = p => {
+    const value = p * size / TILE - 0.5, centre = Math.round(value);
+    return Math.abs(value - centre) <= 8 * Number.EPSILON * n * size ? centre : value;
+  };
+  const u = native(px);
+  let v = native(py);
+  if (y === 0) v = Math.max(0, v);
+  if (y === n - 1) v = Math.min(size - 1, v);
+  const dx = u < 0 ? -1 : u > size - 1 ? 1 : 0;
+  const dy = v < 0 ? -1 : v > size - 1 ? 1 : 0;
+  if (!dx && !dy) return interpolate(u, v, (i, j) => heightAt(data, size, i, j));
+  const column = (x + dx + n) % n;
+  const [across, vertical, corner] = await Promise.all([
+    dx && get(column, y, true), dy && get(x, y + dy, true), dx && dy && get(column, y + dy, true),
+  ]);
+  return interpolate(u, v, (i, j) => {
+    const a = i < 0 || i >= size, b = j < 0 || j >= size;
+    const part = a ? b ? corner : across : b ? vertical : tile;
+    if (part?.size !== size) return NaN;
+    return heightAt(part.data, size, a ? i - dx * size : i, b ? j - dy * size : j);
+  });
 }
 
 // Decode a browser-supported Terrarium image into its native RGBA grid.
@@ -76,15 +122,31 @@ export function createElevation(url, {zoom = ELEVATION_ZOOM, load = loadPixels,
     heights: (points, {signal} = {}) => {
       // One subscription per tile per call, even for many samples in that tile.
       const tiles = new Map();
-      return Promise.all(points.map(async ([lng, lat]) => {
-        const {x, y, px, py} = tilePixel(lng, lat, zoom), key = `${x}/${y}`;
-        if (!tiles.has(key)) tiles.set(key, tile(key, signal));
-        const pixels = await tiles.get(key);
-        // tilePixel uses a normalized 256-pixel grid; decoded DEMs may
-        // have a different native resolution (for example 512-pixel WebP).
-        const scale = pixels?.size / TILE;
-        return pixels ? sampleHeight(pixels.data, pixels.size, px * scale, py * scale) : null;
-      }));
+      // Native size is known only after decoding. Extra reads discovered
+      // then must not restart the total main + repair clock. All primary
+      // samples subscribe synchronously before any neighbour lookups.
+      const extra = new AbortController();
+      const cancel = () => extra.abort();
+      const timer = timeoutMs > 0 ? setTimeout(cancel, timeoutMs + repairTimeoutMs) : null;
+      signal?.addEventListener('abort', cancel, {once: true});
+      const get = (x, y, adjacent = false) => {
+        const key = `${x}/${y}`;
+        if (!tiles.has(key)) {
+          const request = adjacent ? tile(key, extra.signal).catch(error => {
+            if (signal?.aborted || !extra.signal.aborted) throw error;
+            return null;
+          }) : tile(key, signal);
+          tiles.set(key, request);
+        }
+        return tiles.get(key);
+      };
+      return Promise.all(points.map(([lng, lat]) => {
+        if (!Number.isFinite(lng) || !Number.isFinite(lat) || Math.abs(lat) > LIMIT) return null;
+        return surfaceSample(tilePixel(lng, lat, zoom), 2 ** zoom, get);
+      })).finally(() => {
+        clearTimeout(timer);
+        signal?.removeEventListener('abort', cancel);
+      });
     },
   };
 }
@@ -154,7 +216,7 @@ export function createSurfaceElevation(url, {waterTile, readTile, load, zoom = E
     async heights(points, {signal} = {}) {
       if (!Array.isArray(points)) throw new TypeError('Elevation points must be an array');
       const valid = point => Array.isArray(point) && point.length >= 2 &&
-        point.every(Number.isFinite) && Math.abs(point[1]) <= 85.05112878;
+        point.every(Number.isFinite) && Math.abs(point[1]) <= LIMIT;
       // Resolve the land/sea mask first: ocean elevations come from the coarse
       // DEM alone, so a missing fine terrain tile cannot delay or erase a
       // sound seabed result. Never infer classification from height sign: dry
@@ -186,11 +248,11 @@ export function createSurfaceElevation(url, {waterTile, readTile, load, zoom = E
         if (type === true) {
           const value = depth[seaIndex++];
           // Mixed coastal bathymetry may sample the land side of a pixel.
-          return Number.isFinite(value) && value >= -11500 && value <= 0 ? value : null;
+          return Number.isFinite(value) && value >= MISSING && value <= 0 ? value : null;
         }
         if (type === false) {
           const value = ground[landIndex++];
-          return Number.isFinite(value) && value >= -11500 && value <= 9000 ? value : null;
+          return Number.isFinite(value) && value >= MISSING && value <= MAX_HEIGHT ? value : null;
         }
         return null;
       });

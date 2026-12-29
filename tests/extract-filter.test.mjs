@@ -4,6 +4,7 @@ import {readFileSync, mkdtempSync, writeFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {energyNetworkKind} from '../scripts/energy-network-data.mjs';
 import {EXTRACT_FILTERS, REFINEMENTS, HERITAGE_HISTORIC, expressionsFile, expressionKeys, keyMatches, selectedKey, selectsTag} from '../scripts/extract-filter.mjs';
 import {CONVEYING_QUERY, AERIALWAY_QUERY} from '../scripts/conveying-data.mjs';
 import {BRANCH_SELECTS} from '../scripts/branch-lines.mjs';
@@ -16,10 +17,11 @@ import {regionQuery as crossingQuery} from '../scripts/crossing-data.mjs';
 import {powerFacilityQuery} from '../scripts/power-facility-data.mjs';
 import {powerMethodQuery} from '../scripts/power-method-data.mjs';
 import {STATES} from '../scripts/lifecycle.mjs';
+import {loadingQuery} from '../scripts/loading-gauge-evidence.mjs';
 
 const box = [0, 0, 1, 1];
 // The queries of every dataset the extract pipeline is to serve, as the
-// builders send them. Three builders keep theirs inside a script that runs on
+// builders send them. Two builders keep theirs inside a script that runs on
 // import; their selectors are read from the source and pinned below.
 const QUERIES = {
   conveying: CONVEYING_QUERY, aerialways: AERIALWAY_QUERY,
@@ -30,7 +32,7 @@ const QUERIES = {
   powerFacilities: powerFacilityQuery(box), powerMethods: powerMethodQuery(box),
   lifecycle: STATES.map(state => `way[railway~"^(${STATES.join('|')})$"];way["${state}:railway"~"^(rail)$"];`).join(''),
   streetRunning: 'way[embedded=yes];way[embedded_rails];',
-  loadingGauges: 'way[railway~"^(rail)$"][loading_gauge];',
+  loadingGauges: loadingQuery,
 };
 const SETTINGS = /^(out|timeout|maxsize|date|adiff|diff|bbox)(:|$)/;
 
@@ -68,11 +70,17 @@ test('the primary key of each dataset is selected, not only listed as a refineme
   for (const key of ['industrial','resource','man_made','proposed:power','disused:industrial','abandoned:resource']) assert.ok(selectedKey(key), key);
 });
 
-test('the inline queries of the snapshot, street-running and loading-gauge builders still read as pinned here', () => {
+test('the snapshot and street-running queries stay pinned and the loading builder sends the checked query', () => {
   const source = name => readFileSync(new URL(`../scripts/${name}`, import.meta.url), 'utf8');
   assert.match(source('build-snapshot.mjs'), /way\[railway~"\^\(\$\{STATES\.join\('\|'\)\}\)\$"\]\(\$\{box\}\);`, \.\.\.STATES\.map\(s => `way\["\$\{s\}:railway"~"\^\(\$\{tracks\}\)\$"\]/);
   assert.match(source('street-running-files.mjs'), /\(way\[embedded=yes\];way\[embedded_rails\];\)/);
-  assert.match(source('build-loading-gauge-list.mjs'), /way\[railway~"\^\([a-z_|]+\)\$"\]\[loading_gauge\]/);
+  const builder = source('build-loading-gauge-list.mjs');
+  assert.match(builder, /import \{loadingQuery as query,.*\} from '\.\/loading-gauge-evidence\.mjs'/);
+  assert.match(builder, /body: new URLSearchParams\(\{data: query\}\)/);
+  assert.deepEqual([...queryKeys(loadingQuery)].sort(), [
+    'railway','loading_gauge','loading_gauge:ref','loading_gauge:maxwidth','loading_gauge:maxheight',
+    'loading_gauge:combined_traffic','loading_gauge:combined_traffic:2','loading_gauge:combined_traffic:3',
+  ].sort());
 });
 
 // The power queries match railway hints as whole semicolon-separated tokens
@@ -178,4 +186,41 @@ test('osmium selects what the datasets need and leaves the rest out', {skip: osm
 
 test('energy selection retains named wells conveyors and legacy water tanks across lifecycle',()=>{
  for(const value of ['petroleum_well','goods_conveyor','gasometer','water_tank'])for(const prefix of ['','disused:','construction:'])assert.equal(selectsTag(prefix+'man_made',value),true, prefix+value);
+});
+
+test('wildcards have a separate osmium expression for each key pattern', () => {
+  for (const {expression} of EXTRACT_FILTERS) {
+    const keys = expressionKeys(expression);
+    if (keys.some(key => key.includes('*'))) assert.equal(keys.length, 1, expression);
+  }
+});
+
+test('civil energy lifecycle keys work without a second selecting tag', {skip: osmium.status !== 0 && 'osmium is not installed'}, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'energy-filter-'));
+  try {
+    const rows = [
+      ['n1','disused:power=substation'], ['w2','abandoned:industrial=refinery'],
+      ['r3','construction:resource=gas'], ['n4','demolished:power=plant'],
+      ['w5','planned:resource=coal'], ['r6','construction:power=plant'],
+      ['n7','removed:industrial=gas'], ['w8','historic:industrial=gas'],
+      ['n9','disused:power:note=x'], ['r10','resourcefulness=coal'], ['w11','ex_industrial=gas']
+    ];
+    const expected = rows.filter(([,pair]) => selectsTag(...pair.split('='))).map(([id])=>id).sort();
+    assert.deepEqual(expected, ['n1','n4','n7','r3','r6','w2','w5','w8']);
+    const input=rows.map(([id,pair]) => id+' v1 dV c0 t2026-01-01T00:00:00Z i0 u T'+pair+' '+
+      ({n:'x0 y0',w:'Nn1,n4',r:'Mw2@outer'})[id[0]]).join('\n')+'\n';
+    writeFileSync(join(dir,'objects.opl'), input);
+    writeFileSync(join(dir,'filter.txt'), expressionsFile());
+    const result=spawnSync('osmium',['tags-filter','-R','objects.opl','-e','filter.txt','-f','opl','-o','-'],
+      {cwd:dir,encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    const selected=result.stdout.trim().split('\n').filter(Boolean).map(line=>line.split(' ')[0]).sort();
+    // The regional source may overselect a longer key with the same
+    // substring (observed on osmium 1.18). The builder must reject it.
+    assert.deepEqual(selected.filter(id=>id!=='n9'),expected);
+    assert.equal(energyNetworkKind({'disused:power:note':'substation'}),null);
+    assert.equal(energyNetworkKind({'disused:power':'substation'}).state,'disused');
+  } finally {
+    rmSync(dir,{recursive:true,force:true});
+  }
 });

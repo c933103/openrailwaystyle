@@ -128,10 +128,22 @@ try {
   // Historic areas come from the atlas's own snapshot (heritage.yml). Until
   // its first build the site deploys with an empty index, and there is no
   // real feature for those layers to render.
-  const heritagePublished=await page.evaluate(async()=>{const r=await fetch(new URL('data/heritage/index.json',document.baseURI));if(!r.ok)return false;const index=await r.json();return (index.bundles||index.tiles||[]).length>0;});
-  const targets=await evaluate((map,heritagePublished)=>map.getStyle().layers
-    .filter(layer=>layer.id.startsWith('context-')&&(heritagePublished||layer.source!=='heritageAreas'))
-    .map(layer=>({id:layer.id,sourceLayer:layer['source-layer'],minzoom:layer.minzoom||0})),heritagePublished);
+  const index=await page.evaluate(async()=>{const r=await fetch(new URL('data/heritage/index.json',document.baseURI));return r.ok?await r.json():{};});
+  const heritagePublished=(index.bundles||index.tiles||[]).length>0;
+  const detailTiles=index.detailTiles||[];
+  if(index.maxzoom===18)assert.ok(detailTiles.length,'close heritage snapshot lists its tiles');
+  // A point picked at z10 is unlikely to intersect a sub-metre site.
+  // Exercise the actual published z18 tiles, including their layer labels.
+  for(const key of detailTiles){
+    assert.match(key,/^18\/\d+\/\d+$/);
+    const [zoom,x,y]=key.split('/').map(Number),n=2**zoom;
+    discoverySamples.push({name:'Close heritage '+key,zoom,detail:true,center:[
+      (x+.5)/n*360-180,Math.atan(Math.sinh(Math.PI*(1-2*(y+.5)/n)))*180/Math.PI]});
+  }
+  const targets=await evaluate((map,{heritagePublished,detail})=>map.getStyle().layers
+    .filter(layer=>layer.id.startsWith('context-')&&(heritagePublished||layer.source!=='heritageAreas')&&
+      (detail||layer.source!=='heritageDetail'))
+    .map(layer=>({id:layer.id,sourceLayer:layer['source-layer'],minzoom:layer.minzoom||0})),{heritagePublished,detail:detailTiles.length>0});
   if(!heritagePublished)console.log('CONTEXT_NOTE historic-area snapshot not yet published; its layers are not sampled');
   const candidates=new Map();
   for(const sample of discoverySamples){
@@ -140,16 +152,18 @@ try {
       // first render. Wait for that frame before checking the new source.
       await new Promise(resolve=>{map.once('render',resolve);map.jumpTo({center:s.center,zoom:s.zoom});map.triggerRepaint();});
     },sample);
-    await waitUntil(page,async()=>{
+    await waitUntil(page,async detail=>{
       const {map}=await import(document.querySelector('script[type="module"]').src);
+      if(detail)return map.isSourceLoaded('heritageDetail')&&map.querySourceFeatures('heritageDetail',{sourceLayer:'heritage'}).length>0;
       return map.getSource('openmaptiles')&&map.isSourceLoaded('openmaptiles')&&['poi','landuse','aerodrome_label','aeroway','transportation','park','boundary'].some(sourceLayer=>map.querySourceFeatures('openmaptiles',{sourceLayer}).length>0);
-    },undefined,{timeout:120000});
+    },!!sample.detail,{timeout:120000});
     await page.waitForTimeout(100);
     const found=await evaluate((map,sample)=>{
       const out=[];
       const atZoom=value=>Array.isArray(value)?value.length===1&&value[0]==='zoom'?['literal',sample.zoom]:value.map(atZoom):value;
       for(const layer of map.getStyle().layers.filter(layer=>layer.id.startsWith('context-'))){
         for(const feature of map.querySourceFeatures(layer.source,{sourceLayer:layer['source-layer'],filter:atZoom(layer.filter)})){
+          if(layer.source==='heritageDetail'&&layer.type==='symbol'&&!feature.properties.name)continue;
           // Geometry is a getter on MapLibre's feature prototype. Read it
           // directly rather than dropping it with an object spread.
           const points=[];

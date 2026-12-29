@@ -1,6 +1,6 @@
 import {withinDeadline,closeBrowser,armWatchdog} from './mainline-browser-deadlines.mjs';
 import {installMainlinePageWitness} from './mainline-page-witness.mjs';
-import {mainlineRunnerWitness} from './mainline-runner-witness.mjs';
+import {mainlineRunnerWitness,mainlinePeerProbe} from './mainline-runner-witness.mjs';
 import {referenceCases,diagnosticReplay} from './mainline-diagnostic-replay.mjs';
 import {shouldSupervise,superviseAcceptance} from './mainline-acceptance-supervisor.mjs';
 import {mainlineAtlasSample} from './mainline-atlas-sample.mjs';
@@ -30,7 +30,15 @@ const stopWatchdog=armWatchdog(()=>checkpoint);
 const style=published?await (await fetch(new URL('world.style.json',base))).json():JSON.parse(await readFile('styles/world.style.json'));
 // One neutral and one Infrastructure layer per mapped classification; the
 // compiled style starts with only the Infrastructure strokes visible.
-const layers=style.layers.filter(l=>l.source==='railReference');assert.equal(layers.length,6);
+const referenceLayers=style.layers.filter(l=>l.source==='railReference');
+assert.equal(referenceLayers.length,7);
+const ownerLayer=referenceLayers.find(l=>l.id==='owner-mainline');
+assert.equal(ownerLayer['source-layer'],'atlas_mainline_overview');
+assert.equal(ownerLayer.maxzoom,7);
+assert.deepEqual(ownerLayer.metadata['atlas:views'],['owner']);
+assert.equal(ownerLayer.layout.visibility,'none');
+const layers=referenceLayers.filter(l=>l!==ownerLayer);
+assert.equal(layers.length,6);
 assert.deepEqual(layers.filter(l=>l.layout?.visibility!=='none').map(l=>l.id).sort(),
  ['infrastructure-reference-branch','infrastructure-reference-main','infrastructure-reference-unknown']);
 const readerModule=new URL('mainline-reference.mjs',base).href;
@@ -80,7 +88,9 @@ if(replay){
 }
 for(const profile of replay?[replay.profile]:allProfiles){
  checkpoint={phase:'profile setup',profile:profile.name};
- const browser=await launchBrowser({engine:profile.engine}),page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});
+ const browser=await launchBrowser({engine:profile.engine});
+ const peer=await mainlinePeerProbe(browser,{enabled:profile.engine==='webkit'&&process.env.ATLAS_MAINLINE_PEER_WITNESS==='1'});
+ const page=await browser.newPage({viewport:{width:profile.width,height:profile.height}});
  const witness=mainlineRunnerWitness({base,profile:profile.name});witness.observe({browser,page});
  let closing=false,primaryError;
  if(!published)await page.route(library,route=>route.fulfill(renderer.get(library)));
@@ -114,7 +124,7 @@ for(const profile of replay?[replay.profile]:allProfiles){
   await evaluate(page,async({layers,base,module})=>{
    const {createReferenceReader,decompressReference}=await import(module);
    const {createReferenceDecodePool}=await import(new URL('reference-decode-pool.mjs',module));
-   // Observe the production native decode path, not a direct-gzip substitute.
+   // Observe the production worker decode path, not a direct-gzip substitute.
    const decoder=typeof Worker==='function'?createReferenceDecodePool({size:2,maxQueued:6}):decompressReference;
    const witness=window.mainlinePageWitness,reader=createReferenceReader({root:new URL('data/mainline-reference/',base),
     decompress:(data,maxBytes,signal)=>witness.decode(data,()=>decoder(data,maxBytes,signal))});
@@ -148,12 +158,14 @@ for(const profile of replay?[replay.profile]:allProfiles){
     testMap.querySourceFeatures('railReference',{sourceLayer:'atlas_mainline_overview',filter:['in',['get','id'],['literal',expected]]}).length,
     expected,{timeout:30000}),`source readiness ${JSON.stringify(checkpoint)}`,35000)}
    catch(error){
+    const peerObservation=peer.failure?.();
     let diagnostic;
     try{diagnostic=await withinDeadline(()=>evaluate(page,()=>({zoom:testMap.getZoom(),center:testMap.getCenter(),loaded:testMap.loaded(),
      sourceLoaded:testMap.isSourceLoaded('railReference'),errorCount:sourceErrors.length,errors:sourceErrors.filter(e=>e.source!=='missingLive').slice(-10),
      rendered:testMap.queryRenderedFeatures({layers:['infrastructure-reference-main','infrastructure-reference-unknown']}).slice(0,30).map(f=>({id:f.properties.id,properties:f.properties}))})), 'source failure diagnostics',5000)}
     catch(diagnosticError){diagnostic={unavailable:diagnosticError.message}}
-    const failure={profile:profile.name,projection,name:c.name,zoom,expected,diagnostic,runner:witness.snapshot()};
+    const failure={profile:profile.name,projection,name:c.name,zoom,expected,diagnostic,runner:witness.snapshot(),
+     ...(peerObservation?{peer:await peerObservation}:{})};
     console.error('MAINLINE_RENDER_FAILURE',JSON.stringify(failure));
     await writeFile(reportPath('mainline-failure.json'),JSON.stringify(failure,null,2)+'\n');
     await screenshot(page,{path:reportPath('mainline-failure.png')}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));throw error;
@@ -190,12 +202,17 @@ for(const profile of replay?[replay.profile]:allProfiles){
     console.log('MAINLINE_CASE_END',JSON.stringify({...sample,at:new Date().toISOString()}));
   }
   assert.ok(await evaluate(page,()=>sourceErrors.some(e=>e.source==='missingLive')),'reference success cannot conceal live provider outage');
-  profiles.push({...profile,...await evaluate(page,()=>referenceReader.statistics())});
+  const {workerRoutes,observedLocalWorkers,observedDecoderWorkers}=witness.snapshot();
+  profiles.push({...profile,...await evaluate(page,()=>referenceReader.statistics()),
+   ...(workerRoutes?{workerRoutes}:{}),...(observedLocalWorkers?{observedLocalWorkers}:{}),
+   ...(observedDecoderWorkers?{observedDecoderWorkers}:{})});
   await screenshot(page,{path:reportPath(`mainline-${profile.name}.png`)});
  }catch(error){
   primaryError=error;
   console.error('MAINLINE_PROFILE_FAILURE',profile.name,error.stack||error.message);
-  await writeFile(reportPath('mainline-profile-failure.json'),JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot()},null,2)+'\n');
+  const peerObservation=await peer.failure?.();
+  await writeFile(reportPath('mainline-profile-failure.json'),JSON.stringify({...checkpoint,profile:profile.name,message:error.message,stack:error.stack,runner:witness.snapshot(),
+   ...(peerObservation?{peer:peerObservation}:{})},null,2)+'\n');
   await screenshot(page,{path:reportPath('mainline-profile-failure.png')}).catch(captureError=>console.error('MAINLINE_CAPTURE_FAILURE',captureError.message));
   throw error;
  }finally{closing=true;await closeBrowser(page.context(),browser,{primaryError})}

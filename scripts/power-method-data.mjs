@@ -2,6 +2,7 @@
 // Keep actual OSM geometry and charger evidence; never infer from a voltage,
 // nearby track, operator name, or the presence of battery trains on a route.
 import {powerFacilitiesGeoJSON} from './power-facility-data.mjs';
+import {supplyList} from '../styles/supply-list.mjs';
 import {powerFacility} from '../styles/power-facilities.mjs';
 import {hanRegion,chineseArea} from '../styles/han-region.mjs';
 const states=['construction','proposed','disused','abandoned','razed','demolished','removed'];
@@ -95,11 +96,6 @@ export function powerMethodsGeoJSON(json, {expanded = false} = {}) {
       // from that means' own prefix.
       const prefix=(group.find(m=>m.key==='electrified')||group[0]).prefix;
       const number=key=>prefix!==undefined&&/^\d+(\.\d+)?$/.test(tags[prefix+key]||'')?Number(tags[prefix+key]):undefined;
-      const voltageTokens = tokens(tags[prefix+'voltage']);
-      const voltages = expanded && voltageTokens.every(v=>/^\d+(\.\d+)?$/.test(v)) ? [...new Set(voltageTokens.map(Number))] : [];
-      const frequencyTokens=tokens(tags[prefix+'frequency']);
-      const frequencyAt=index=>{const token=frequencyTokens.length===1?frequencyTokens[0]:frequencyTokens.length===voltageTokens.length?frequencyTokens[index]:undefined;return /^\d+(\.\d+)?$/.test(token||'')?Number(token):undefined;};
-      const secondaryIndex=voltageTokens.findIndex(v=>Number(v)===voltages[1]);
       const id=index?`way-${element.id}-${state}`:`way-${element.id}`;
       byId.set(id,{type:'Feature',id,geometry:{type:'LineString',coordinates},properties:{...tags,
         atlas_han,atlas_zh:atlas_han==='cjkv'?chineseArea(...center):'',osm_type:'way',osm_id:String(element.id),
@@ -119,12 +115,9 @@ export function powerMethodsGeoJSON(json, {expanded = false} = {}) {
           rail_contact:selected.some(v=>['rail','4th_rail'].includes(v))?tokens(tags[prefix+'electrified:rail']).find(v=>['top','side','bottom'].includes(v))||'':'',
           propulsion_maglev:propulsion.includes('maglev'),propulsion_battery:propulsion.includes('battery'),
           propulsion_hydrogen:propulsion.includes('hydrogen'),propulsion_steam:propulsion.includes('steam'),
-          voltages:voltages.join(';'),voltages_secondary:voltages.slice(1).join(';'),
-          ...(voltages.length>1?{dual_voltage:true,voltage_secondary:voltages[1],...(frequencyAt(secondaryIndex)!==undefined?{frequency_secondary:frequencyAt(secondaryIndex)}:{})}:{}),
-          ...(frequencyAt(0)!==undefined?{frequency:frequencyAt(0)}:{}),
-          ...(voltages.length ? {voltage:voltages[0]} : {}),
+          ...supplyList(tags[prefix+'voltage'], tags[prefix+'frequency']),
         } : {}),
-        ...(number('voltage')!==undefined?{voltage:number('voltage')}:{}),...(number('frequency')!==undefined?{frequency:number('frequency')}:{}),
+        ...(!expanded&&number('voltage')!==undefined?{voltage:number('voltage')}:{}),...(!expanded&&number('frequency')!==undefined?{frequency:number('frequency')}:{}),
       }});
     }
   }

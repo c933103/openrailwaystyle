@@ -8,9 +8,11 @@ import {gunzipSync} from 'node:zlib';
 import {buildExtractLifecycle, checkPolar, isGaugeWay, isLifecycleWay, lifecycleFeatures, LIFECYCLE_TRACKS, MISSING_PARTS, POLAR_CAPS, polarFiles} from '../scripts/build-extract-lifecycle.mjs';
 import {createHash} from 'node:crypto';
 import {encodeLoadingGauges} from '../styles/loading-gauge-list.mjs';
+import {loadingQuery} from '../scripts/loading-gauge-evidence.mjs';
 import {fileURLToPath} from 'node:url';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from '../scripts/lifecycle-files.mjs';
 import {STATES, toGeoJSON} from '../scripts/lifecycle.mjs';
+import {toFeatures as operatingTracks} from '../scripts/branch-lines.mjs';
 import {checkMarker} from '../scripts/data-source.mjs';
 
 const report = (extra = {}) => ({schema: 1, index: '20261111T121854Z-42996345331', regions: 175, oldestTimestamp: '2026-11-03T21:24:23Z', newestTimestamp: '2026-11-11T10:58:20Z', missingNodeRefs: 0, missingRegions: [], ...extra});
@@ -51,11 +53,44 @@ const pick = ({type, id, tags, geometry}) => ({type, id, tags, geometry});
 // The answer to regionQuery over the world (`out tags geom`).
 const OVERPASS = {elements: ELEMENTS.filter(e => SELECTED.includes(e.id)).map(pick)};
 
-const fakeRead = (pool = ELEMENTS) => async (pbf, {keep, onElement}) => {
+const fakeRead = (pool = ELEMENTS) => async (pbf, {keep, onElement, onWayTags}) => {
+  for (const e of pool) if (e.type === 'way') onWayTags?.(e.id, e.version, e.tags);
   const kept = pool.filter(e => keep({type: e.type, id: e.id, tags: e.tags}));
   for (const e of kept) await onElement(structuredClone(e));
   return {read: pool.length, kept: kept.length, withoutGeometry: 0};
 };
+
+test('supplementary loading evidence survives independently of the profile on eligible ways only', async () => {
+  const {encodeEvidence, loadingRows} = await import('../scripts/loading-gauge-evidence.mjs');
+  const width = {'loading_gauge:maxwidth':'2500'};
+  const pool = [
+    {type:'way',id:21,tags:{railway:'subway', ...width,'loading_gauge:maxheight':'3500'}},
+    {type:'way',id:22,tags:{railway:'rail',loading_gauge:' W6A, W7 ','loading_gauge:ref':'A\n"B",\tC'}},
+    {type:'way',id:23,tags:{railway:'monorail','loading_gauge:combined_traffic:2':'80','loading_gauge:combined_traffic:3':'410'}},
+    {type:'way',id:24,tags:{railway:'rail','loading_gauge:ref':'   '}},
+    {type:'node',id:25,tags:{railway:'rail', ...width}},
+    {type:'way',id:26,tags:{railway:'tram', ...width}},
+    {type:'way',id:27,tags:{railway:'abandoned', ...width}},
+    {type:'way',id:28,tags:{railway:'rail', 'loading_gauge:other':'1'}},
+    {type:'relation',id:29,tags:{railway:'rail', ...width}},
+  ];
+  const {features,gauges,qualifiers,counts} = await lifecycleFeatures('x',{read:fakeRead(pool)});
+  assert.deepEqual(features,[]);
+  assert.deepEqual(pool.filter(isGaugeWay).map(e=>e.id),[21,22,23,24]);
+  assert.deepEqual(gauges,[[22,'W6A, W7']]);
+  assert.equal(counts.kept,5); // includes the former railway, without geometry
+  assert.deepEqual(qualifiers.map(([id,tags])=>[id,JSON.parse(tags)]),[
+    [21,{...width,'loading_gauge:maxheight':'3500'}],
+    [22,{'loading_gauge:ref':'A\n"B",\tC'}],
+    [23,{'loading_gauge:combined_traffic:2':'80','loading_gauge:combined_traffic:3':'410'}],
+  ]);
+  const csv = loadingRows('21,,,2500,3500,,,,way,\n22," W6A, W7 ","A\n""B"",\tC",,,,,,way,\n' +
+    '23,,,,,,80,410,way,\n24,,   ,,,,,,way,\n0,,,,,,,,count,4\n');
+  assert.deepEqual(encodeEvidence(gauges,qualifiers),encodeEvidence(csv.gauges,csv.qualifiers));
+  const {qualifiers: extra,...primary} = encodeEvidence(gauges,qualifiers);
+  assert.ok(extra);
+  assert.deepEqual(primary,encodeLoadingGauges(gauges));
+});
 
 test('the selection is regionQuery\'s: railway=<state> exactly, or <state>:railway=<track>, ways only', async () => {
   assert.deepEqual(LIFECYCLE_TRACKS, ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular']);
@@ -66,6 +101,52 @@ test('the selection is regionQuery\'s: railway=<state> exactly, or <state>:railw
     assert.ok(isLifecycleWay({type: 'way', tags: {railway: state}}), state);
     for (const track of LIFECYCLE_TRACKS) assert.ok(isLifecycleWay({type: 'way', tags: {[`${state}:railway`]: track}}), `${state}:railway=${track}`);
   }
+});
+
+test('positive lifecycle flags move identified tracks out of operating overlays and into the matching state', async () => {
+  const coords = [[2,48],[2.01,48.01]];
+  for (const railway of LIFECYCLE_TRACKS) for (const state of STATES) {
+    const input = way(123, coords, {railway, usage:'branch', [state]:'yes', name:'West'});
+    assert.equal(isLifecycleWay(input), true, railway + ' ' + state);
+    const {features} = await lifecycleFeatures('x',{read:fakeRead([input])});
+    assert.deepEqual(features,toGeoJSON({elements:[input]}).features);
+    assert.equal(features.length,1);
+    assert.equal(features[0].properties.state,state);
+    assert.equal(features[0].properties.feature,railway);
+    assert.deepEqual(features[0].geometry.coordinates,coords);
+    assert.equal(operatingTracks({elements:[input]}).length,0);
+  }
+  const input = way(585984947, coords, {railway:'subway',demolished:'yes',end_date:'1942-10-05'});
+  assert.equal(toGeoJSON({elements:[input]}).features[0].properties.state,'demolished');
+  const supported = way(2, coords, {railway:'subway',construction:'yes','construction:railway':'subway'});
+  assert.equal(toGeoJSON({elements:[supported]}).features[0].properties.feature,'subway');
+});
+
+test('historical prefixes, negative flags and ambiguous positives cannot establish a new state', () => {
+  for(const other of [
+    {'disused:railway':'rail'}, {disused:'no'}, {construction:'rail'}, {abandoned:'Yes'},
+    {disused:'yes',abandoned:'yes'}, {disused:'yes',highway:'track'},
+    {abandoned:'yes','abandoned:railway':'narrow_gauge'},
+  ]) {
+    const input = way(4, [[2,48],[2.01,48.01]], {railway:'rail',usage:'branch',...other});
+    assert.deepEqual(toGeoJSON({elements:[input]}).features,[],JSON.stringify(other));
+    const flagged = STATES.some(state => other[state] === 'yes');
+    assert.equal(operatingTracks({elements:[input]}).length,flagged ? 0 : 1);
+  }
+  for(const railway of ['platform','station','level_crossing']) {
+    assert.equal(isLifecycleWay({type:'way',tags:{railway,disused:'yes'}}),false);
+  }
+});
+
+test('lifecycle extract counts unresolved track flags separately from missing geometry', async () => {
+  const coords = [[2,48],[2.01,48.01]];
+  const {features,counts} = await lifecycleFeatures('x',{read:fakeRead([
+    way(1,coords,{railway:'rail',disused:'yes'}),
+    way(2,coords,{railway:'rail',disused:'yes',abandoned:'yes'}),
+    way(3,coords,{railway:'rail','disused:railway':'rail'}),
+  ])});
+  assert.deepEqual(features.map(f=>f.id),[1]);
+  assert.deepEqual(counts,{read:3,kept:3,waysWithoutGeometry:0,flaggedTracks:2,ambiguousFlags:1});
 });
 
 test('the same features as from the Overpass answer', async () => {
@@ -88,6 +169,15 @@ test('the snapshot in the Overpass layout, with source.json naming what is not m
   const written = JSON.parse(await readFile(join(out, 'snapshot', 'manifest.json'), 'utf8'));
   const {tiles, ...rest} = manifest;
   assert.deepEqual(written, rest);
+  assert.deepEqual(written.controlTags, {schema:1, parts:64, ways:11, withControlKeys:0});
+  const controls = join(out, 'snapshot', 'control-tags');
+  assert.equal((await readdir(controls)).length, 64);
+  for (const [id,stage] of [[1,'construction'],[3,'disused'],[5,'present'],[15,'present']]) {
+    const part = JSON.parse(gunzipSync(await readFile(join(controls, id + '.json.gz'))));
+    assert.deepEqual(part.ways, [id,2,0]);
+    assert.deepEqual(part.dictionary, [[['stage',stage]]]);
+    assert.equal(part.index, written.extract.index);
+  }
   assert.deepEqual(Object.keys(written).slice(0, 5), ['coverage', 'built', 'source', 'licence', 'parts'], 'the Overpass manifest\'s fields first');
   assert.equal(written.coverage, 'world', 'what the site\'s data check reads');
   assert.deepEqual(written.parts, [{bbox: [-90, -180, 90, 180], timestamp: '2026-11-03T21:24:23Z', features: 4}]);
@@ -227,8 +317,14 @@ test('the workflow step takes rail-data\'s polar caps with their commit, and not
 });
 test('the loading-gauge list: the Overpass build\'s selection and the same file it writes from the same ways', async t => {
   assert.deepEqual(ELEMENTS.filter(isGaugeWay).map(e => e.id), GAUGES);
-  const source = await readFile(new URL('../scripts/build-loading-gauge-list.mjs', import.meta.url), 'utf8');
-  assert.match(source, /way\[railway~"\^\(rail\|narrow_gauge\|light_rail\|subway\|monorail\|funicular\)\$"\]\[loading_gauge\];out;/, 'the same railway values and key');
+  // Check the generated union against an independent list, including the
+  // original six-mode profile selector and a count for the entire union.
+  const keys = ['loading_gauge', 'loading_gauge:ref', 'loading_gauge:maxwidth', 'loading_gauge:maxheight',
+    'loading_gauge:combined_traffic', 'loading_gauge:combined_traffic:2', 'loading_gauge:combined_traffic:3'];
+  const rail = 'way[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular)$"]';
+  const fields = keys.map(key => '"' + key + '"');
+  assert.equal(loadingQuery, '[out:csv(::id,' + fields.join(',') + ',::type,::count;false;",")][timeout:240];(' +
+    fields.map(column => rail + '[' + column + '];').join('') + ');out;out count;');
   const {gauges} = await lifecycleFeatures('x', {read: fakeRead()});
   assert.deepEqual(gauges, [[13, 'GC'], [14, 'DE:BOStrab'], [17, ''], [18, '']]);
   // The real Overpass build, on its CSV answer for the same ways (::id, loading_gauge).
@@ -259,7 +355,7 @@ test('the regression line is required; a bad report is refused; a rebuild leaves
   assert.equal(partial.complete, false);
   await writeFile(join(dir, 'c', 'snapshot', 'stale.pmtiles'), 'old');
   await buildExtractLifecycle('x', report(), join(dir, 'c'), {read: fakeRead()});
-  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'tiles.jsonl']);
+  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['control-tags', 'lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'speed-tags', 'stage-gauges', 'tiles.jsonl']);
 });
 
 test('the Overpass build writes through the same writer', async t => {
@@ -283,6 +379,9 @@ test('the assembly workflow builds and packs it after the axle-load lookup, and 
   assert.match(workflow, /- name: Publish lifecycle-extract-data\n\s+if: github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /split -b 80M -d -a 3 "\$GITHUB_WORKSPACE\/lifecycle-extract\/snapshot\/lifecycle\.pmtiles" lifecycle\.pmtiles\.part-/);
   assert.match(workflow, /git add manifest\.json loading-gauge\.json source\.json lifecycle\.pmtiles\.part-\* lifecycle\.geojson\.gz\.part-\*/);
+  assert.match(workflow, /cp -r .*lifecycle-extract\/snapshot\/control-tags" control-tags\s+git add control-tags/);
+  const pages = await readFile(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8');
+  assert.match(pages, /if \[ -d lifecycle-data\/control-tags \]; then cp -r lifecycle-data\/control-tags styles\/data\//);
   assert.match(workflow, /git push --force origin HEAD:lifecycle-extract-data/);
   assert.doesNotMatch(workflow, /HEAD:(refs\/heads\/)?rail-data\b/, 'the Overpass branch is never written');
   // The polar caps: read from rail-data before the build, with their commit,

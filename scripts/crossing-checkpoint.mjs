@@ -6,7 +6,7 @@ import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gzipSync, gunzipSync} from 'node:zlib';
 import {TAG_KEYS, quarters, regionQuery, startRegions} from './crossing-data.mjs';
-
+import {validTrackLink} from './crossing-rows.mjs';
 
 export const CHECKPOINT_LIMITS = Object.freeze({
   stateBytes: 4 * 1024 ** 2, leafBytes: 16 * 1024 ** 2,
@@ -80,6 +80,7 @@ function validateRows(rows, box) {
     ids.add(row.id);
     assert.ok(Number.isFinite(row.lat) && Number.isFinite(row.lon) && row.lat >= box[0] && row.lat <= box[2] && row.lon >= box[1] && row.lon <= box[3], 'Crossing outside checkpoint bbox');
     assert.ok(['road', 'foot'].includes(row.kind) && typeof row.minor === 'boolean', 'Invalid crossing schema');
+    assert.ok(row.link === undefined || validTrackLink(row.link, row.minor), 'Invalid crossing track link');
     assert.ok(row.tags === null || (row.tags && !Array.isArray(row.tags) && typeof row.tags === 'object' && Object.entries(row.tags).every(([k, v]) => TAG_KEYS.includes(k) && typeof v === 'string')), 'Invalid crossing tags');
   }
 }

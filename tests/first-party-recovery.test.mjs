@@ -94,3 +94,13 @@ test('orthogonal terrain and bathymetry warnings survive simultaneous Atlas refe
  }
  f.recovery.dispose();
 });
+
+test('ownership warning retains grey-line qualification and independent retry information',()=>{
+ const ctx={railRecovery:{hasFailures:()=>true,hasFirstPartyFailures:()=>true,failedSourceIds:()=>['railReference','railway'],firstPartyFailedSourceIds:()=>['railReference']},errors:new Map(),settings:{mode:'owner',relief:false}};
+ const message=mapErrorMessage(ctx);
+ assert.match(message,/Atlas ownership data unavailable/);
+ assert.match(message,/OpenRailwayMap data is also incomplete/);
+ assert.match(message,/A grey line here cannot confirm that ownership is missing/);
+ assert.match(message,/Atlas railway reference tiles unavailable\. Retrying failed tiles\./);
+});
+

@@ -20,7 +20,7 @@ def unpack_tiles(tiles, target):
                 encoded = payload.hex() if len(payload) <= 128 else payload[:64].hex() + '...' + payload[-64:].hex()
                 print(f'Legacy MoveTo-only path at {key}: length={len(payload)} geometry={encoded}')
         try:
-            data, (changed, dropped_segments, dropped_paths, dropped_features, move_only) = normalize(data, sample)
+            data, (changed, dropped_segments, dropped_paths, dropped_features, move_only) = normalize(data, sample, zoom=z)
         except (ValueError, OSError, EOFError) as error:
             reason = str(error).split('; geometry', 1)[0]
             count, samples = failures.setdefault(reason, [0, []])

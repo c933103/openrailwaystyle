@@ -8,6 +8,7 @@ on:
       - 'styles/**'
       - 'scripts/build-browser.mjs'
       - 'scripts/check-flat-*.mjs'
+      - 'scripts/check-terrain-decoder-recovery.mjs'
       - 'scripts/check-build-browser.mjs'
       - 'package*.json'
       - '.github/workflows/canvas-renderer-switch-501.yml'
@@ -133,6 +134,11 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify real terrain decode and stationary retry
+        env:
+          ENGINE: ${{ matrix.engine }}
+          CASES: ${{ matrix.engine == 'chromium' && 'new-canvas-off,new-canvas-fail,new-webgl-off,new-webgl-fail' || 'new-canvas-off,new-canvas-fail' }}
+        run: timeout 180s node scripts/check-terrain-decoder-recovery.mjs
       - name: Verify provider station labels at their Canvas zoom overlap in Firefox
         if: matrix.engine == 'firefox'
         run: timeout 70s node scripts/check-flat-station-ownership-browser.mjs
@@ -180,4 +186,30 @@ jobs:
         with:
           name: pr-canvas-parity-${{ matrix.engine }}
           path: browser-review/
+          if-no-files-found: warn
+
+  pr-webkit-terrain:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit
+      - name: Verify real terrain decode and stationary retry in WebKit Canvas
+        env:
+          ENGINE: webkit
+        run: timeout 180s node scripts/check-terrain-decoder-recovery.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-webkit-terrain
+          path: browser-review/terrain-decoder-recovery/
           if-no-files-found: warn

@@ -1,10 +1,12 @@
 import {OVERVIEW_ZOOM, DETAIL_ZOOM} from '../../crossing-data.mjs';
+import {streetStateFilter} from '../../../styles/street-running.mjs';
 
 export function infrastructureContextLayers() {
   const street = [], crossings = [];
   // A broad roadbed casing marks explicit shared roadway while keeping rail
   // class colours on top. Separate from bridge parapets and lifecycle dashes.
-  street.push({id:'infrastructure-street-running',type:'line',source:'streetRunning','source-layer':'street_running',minzoom:13,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#b68f55','line-width':['interpolate',['linear'],['zoom'],13,7,18,14],'line-opacity':0.65}});
+  street.push({id:'infrastructure-street-running',type:'line',source:'streetRunning','source-layer':'street_running',minzoom:13,
+    filter:streetStateFilter(),layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#b68f55','line-width':['interpolate',['linear'],['zoom'],13,7,18,14],'line-opacity':0.65}});
   // Level crossings from zoom 5 (the project's own worldwide tiles,
   // crossings.yml): dots to zoom 11, where a cross could not be read and the
   // crossings of a busy network would run together; then a small × per

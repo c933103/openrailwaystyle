@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {constantTile} from './helpers/terrain-grid.mjs';
 import assert from 'node:assert/strict';
 import * as elevation from '../styles/elevation.mjs';
 const {profileStats, profileSegments} = elevation;
@@ -95,7 +96,7 @@ test('actual terrain tile rejection reaches the UI as a gap and recovers on retr
   const terrain = elevation.createElevation('fixture/{z}/{x}/{y}', {zoom: 2, load: async url => {
     requests.push(url);
     if (url.includes('/3/') && failed) throw new Error('Synthetic terrain outage');
-    return {size: 1, data: new Uint8ClampedArray([128, 10, 0, 255])};
+    return constantTile(10);
   }});
   const h = profileHarness({heights: points => terrain.heights(points)});
   try {

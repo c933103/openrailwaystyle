@@ -8,7 +8,7 @@ import {STAGES} from '../scripts/download-stages.mjs';
 import {quarters} from '../scripts/branch-lines.mjs';
 import {railwayWaysQuery, railwayWaysQueries} from '../scripts/railway-ways.mjs';
 import {adiffQuery, selectionChangeQueries} from '../scripts/overpass-adiff.mjs';
-import {buildRailwayWays, storedRegions, regionKey} from '../scripts/build-railway-ways.mjs';
+import {buildRailwayWays, storedRegions, regionKey, coversStage, selectStoreStage} from '../scripts/build-railway-ways.mjs';
 
 // Synthetic responses only: no provider data.
 const japan = STAGES.find(stage => stage.name === 'japan'), part = japan.parts[0];
@@ -205,19 +205,29 @@ test('a stopped change pass keeps every region as it was and resumes with the re
   // The first region's two requests succeed; the server then stays unavailable.
   const partial = overpass((query, n) => n <= 2 ? adiff('2026-11-01T05:00:00Z') : {status: 500, text: 'Internal error'});
   const manifest = await run(root, partial.fetcher, {previous});
-  assert.equal(manifest.run.status, 'acquired', 'no region left pending');
+  assert.equal(manifest.run.status, 'partial', 'the completed snapshot remains available during a stopped refresh');
+  assert.equal(manifest.stages.find(s => s.name === 'japan').inProgress, true);
   let state = JSON.parse(await readFile(join(root, 'out', 'state.json'), 'utf8'));
   assert.equal(state.stages.japan.completed, '2000-01-01T00:00:00Z', 'not current until every region is');
   assert.equal(state.stages.japan.changePass.done.length, 1);
   assert.match(state.stages.japan.lastAttempt.reason, /deferred/);
   const regions = await japanRegions(root);
   assert.equal(regions.length, 4, 'no region lost');
-  assert.deepEqual(regions.map(r => r.response.osm3s.timestamp_osm_base).sort(),
-    ['2026-10-31T00:00:00Z', '2026-10-31T00:00:00Z', '2026-10-31T00:00:00Z', '2026-11-01T05:00:00Z']);
+  assert.deepEqual(regions.map(r => r.response.osm3s.timestamp_osm_base), Array(4).fill('2026-10-31T00:00:00Z'));
+  const [done] = state.stages.japan.changePass.done;
+  const staged = JSON.parse(gunzipSync(await readFile(join(root, 'out', 'next', 'japan', done))));
+  assert.equal(staged.response.osm3s.timestamp_osm_base, '2026-11-01T05:00:00Z');
+  const failed = state.stages.japan.changePass.resumeAfter;
+  const retry = railwayWaysQueries(regions.find(r => regionKey(r) + '.json.gz' === failed).query).relations;
   const resumed = await publish(root);
   const rest = overpass(() => adiff('2026-11-01T06:00:00Z'));
-  await run(root, rest.fetcher, {previous: resumed});
+  const completed = await run(root, rest.fetcher, {previous: resumed});
   assert.equal(rest.queries.length, 6, 'only the three regions left, two requests each');
+  assert.equal(rest.queries.at(-2), adiffQuery(retry, '2026-10-31T00:00:00Z'), 'the failed region is retried after its peers');
+  assert.equal(completed.run.status, 'acquired');
+  assert.equal(completed.stages.find(s => s.name === 'japan').inProgress, false);
+  assert.deepEqual((await japanRegions(root)).map(r => r.response.osm3s.timestamp_osm_base).sort(),
+    ['2026-11-01T05:00:00Z', '2026-11-01T06:00:00Z', '2026-11-01T06:00:00Z', '2026-11-01T06:00:00Z']);
   state = JSON.parse(await readFile(join(root, 'out', 'state.json'), 'utf8'));
   assert.notEqual(state.stages.japan.completed, '2000-01-01T00:00:00Z');
 });
@@ -295,8 +305,16 @@ test('a change pass resumed after the query changed brings its done regions to t
   const state = JSON.parse(await readFile(join(previous, 'state.json'), 'utf8'));
   state.stages.japan.changePass = {started: '2026-10-31T00:00:00Z', done: names};
   await writeFile(join(previous, 'state.json'), JSON.stringify(state));
+  const refused = overpass(() => ({status: 500, text: 'Internal error'}));
+  const deferred = await run(root, refused.fetcher, {previous});
+  assert.equal(deferred.run.status, 'deferred');
+  assert.equal(deferred.stages.find(s => s.name === 'japan').inProgress, true);
+  assert.equal(deferred.stages.find(s => s.name === 'japan').completed, state.stages.japan.completed);
+  const held = JSON.parse(await readFile(join(root, 'out', 'state.json'), 'utf8'));
+  assert.deepEqual(held.stages.japan.changePass.done, [], 'the old query loses credit even when the first attempt fails');
+  const next = await publish(root);
   const changes = overpass(query => query.includes('[adiff:') ? adiff('2026-11-01T05:00:00Z') : ok([{type: 'way', id: 1}]));
-  await run(root, changes.fetcher, {previous});
+  await run(root, changes.fetcher, {previous: next});
   assert.ok(changes.queries.some(q => q.includes('[adiff:')), 'not skipped');
   const [region] = await japanRegions(root);
   assert.equal(region.query, current);
@@ -468,4 +486,45 @@ test('railway ways honor a successful relation-change pause before fetching way 
   assert.equal(clock.elapsed(), 120000, 'no sleep after the final successful response');
   const [region] = await japanRegions(root);
   assert.equal(region.response.osm3s.timestamp_osm_base, '2026-11-12T01:00:00Z');
+});
+
+test('due stages rotate past a stalled change pass without advancing its completion', () => {
+  const now = Date.parse('2026-12-28T12:09:00Z');
+  const stages = Object.fromEntries(STAGES.map(s => [s.name, {completed: new Date(now).toISOString()}]));
+  const pick = () => selectStoreStage({stages}, {now, refreshDays: 14})?.name;
+  assert.equal(pick(), undefined, 'nothing due');
+  stages['europe-g'] = {completed: '2026-11-07T10:00:00Z', changePass: {done: ['first', 'second']},
+    lastAttempt: {at: '2026-12-28T12:08:27Z', status: 'acquired'}};
+  stages['europe-f'] = {completed: '2026-11-10T10:00:00Z'};
+  stages.china = {completed: '2026-12-04T10:00:00Z'};
+  assert.equal(pick(), 'europe-f');
+  stages['europe-f'].lastAttempt = {at: new Date(now).toISOString(), status: 'deferred'};
+  assert.equal(pick(), 'china');
+  stages.china.completed = new Date(now).toISOString();
+  assert.equal(pick(), 'europe-g');
+  delete stages.india;
+  assert.equal(pick(), 'india');
+  assert.deepEqual(stages['europe-g'].changePass.done, ['first', 'second']);
+});
+
+test('overlaps cannot compensate for missing areas even with the expected count and area', () => {
+  const stage = {parts: [{box: [-1, 0, 1, 4]}]};
+  const rows = (...boxes) => boxes.map(box => ({part: 0, box}));
+  assert.equal(coversStage(stage, rows([-1,0,0,4], [0,0,1,1], [0,1,1,4])), true);
+  assert.equal(coversStage(stage, rows([-1,0,0,4], [0,0,1,1], [0,0.5,1,3.5])), false);
+  assert.equal(coversStage(stage, rows([-1,0,0,4], [-1,0,0,4])), false);
+  assert.equal(coversStage(stage, rows([-1,0,1,4], [1,1,1,1])), false);
+  assert.equal(coversStage({parts: [...stage.parts, ...stage.parts]}, rows([-1,0,1,4])), false);
+});
+
+test('a duplicate box cannot stand in for a missing successful empty response', async t => {
+  const root = await fixture(t);
+  const whole = railwayWaysQuery(part, part.box);
+  await run(root, overpass(q => q === whole ? timedOut : ok([])).fetcher);
+  const store = join(root, 'out'), dir = join(store, 'regions', 'japan');
+  const read = async () => Array.fromAsync(storedRegions(store));
+  assert.equal((await read()).length, 4);
+  const [a,b] = await readdir(dir);
+  await writeFile(join(dir, b), await readFile(join(dir, a)));
+  await assert.rejects(read(), /duplicate stored region/);
 });

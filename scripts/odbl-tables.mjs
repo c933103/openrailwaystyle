@@ -5,9 +5,12 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
-import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
+import {appendFile, copyFile, mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
+import {isDeepStrictEqual} from 'node:util';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {readServiceFromGit, SERVICE_FILE} from './service-table-parts.mjs';
+import {DATASETS, envName, extractBranch} from './data-source.mjs';
 
 export const RELEASE = 'odbl-tables';
 export const TABLES = [
@@ -23,11 +26,15 @@ const manifestPattern = /^[a-f0-9]{64}-odbl-tables\.json$/;
 const git = (args, options = {}) => execFileSync('git', args, {maxBuffer: 1 << 30, ...options});
 
 // Status 2 means a branch does not exist; other git errors are not absence.
-export function readTable({file, branch, parts}, run = git) {
-  try { run(['ls-remote', '--exit-code', '--heads', 'origin', branch], {stdio: 'ignore'}); }
-  catch (error) { if (error.status === 2) return null; throw error; }
-  run(['fetch', '--depth=1', 'origin', branch], {stdio: 'ignore'});
+export function readTable({file, branch, parts}, run = git, pinned) {
+  if (pinned === undefined) {
+    try { run(['ls-remote', '--exit-code', '--heads', 'origin', branch], {stdio: 'ignore'}); }
+    catch (error) { if (error.status === 2) return null; throw error; }
+  } else if (!/^[a-f0-9]{40}$/.test(pinned)) throw new Error('Invalid source commit');
+  run(['fetch', '--depth=1', 'origin', pinned ?? branch], {stdio: 'ignore'});
   const commit = String(run(['rev-parse', 'FETCH_HEAD'])).trim();
+  if (pinned !== undefined && commit !== pinned) throw new Error('Wrong source commit');
+  if (file === SERVICE_FILE) return {bytes: readServiceFromGit(run), commit};
   const names = String(run(['ls-tree', '--name-only', 'FETCH_HEAD'])).split('\n').filter(Boolean);
   const chosen = parts ? names.filter(name => name.startsWith(parts)).sort() : names.filter(name => name === file);
   if (!chosen.length) throw new Error(`${branch} has no ${file}`);
@@ -78,6 +85,51 @@ export function validateManifest(manifest) {
         entry.asset !== assetName(entry)) throw new Error(`Invalid manifest entry: ${table.file}`);
   }
   return manifest;
+}
+
+// The Pages selection can mix extracts and Overpass. Use a distinct
+// deterministic namespace so a site release never advances the independent
+// scheduled publisher's pointer, or vice versa.
+const dataset = table => DATASETS.find(row => row.overpassBranch === table.branch).id;
+const siteFile = 'odbl-site-tables.json';
+function siteGeneration(tables) {
+  if (!Array.isArray(tables) || tables.length !== TABLES.length) throw new Error('Incomplete site tables');
+  const entries = TABLES.map((table, index) => {
+    const item = tables[index];
+    const {branch, commit, bytes, sha256: hash} = item;
+    const entry = {file: table.file, bytes, sha256: hash, branch, commit, asset: assetName(item)};
+    if (![table.branch, extractBranch(dataset(table))].includes(branch) ||
+        typeof commit !== 'string' || !/^[a-f0-9]{40}$/.test(commit) ||
+        typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash) ||
+        !Number.isSafeInteger(bytes) || bytes <= 0 || !isDeepStrictEqual(item, entry))
+      throw new Error(`Invalid site table: ${table.file}`);
+    return entry;
+  });
+  const manifest = {schema: 3, release: RELEASE, license: 'ODbL-1.0', attribution: '© OpenStreetMap contributors',
+    tables: entries};
+  const bytes = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`);
+  return {manifest, bytes, pointer: `${sha256(bytes)}-${siteFile}`};
+}
+
+// Bind the actual selected inputs while they still exist in the read-only
+// validation job. Only four validated descriptors cross the job boundary.
+export async function selectedTables(root, env) {
+  const tables = [];
+  for (const table of TABLES) {
+    const id = dataset(table), key = envName(id);
+    let bytes;
+    if (table.parts) {
+      const dir = join(root, 'lifecycle-data');
+      const names = (await readdir(dir)).filter(name => name.startsWith(table.parts)).sort();
+      if (!names.length || names.some((name, i) => name !== table.parts + String(i).padStart(3, '0')))
+        throw new Error('Missing or invalid lifecycle parts');
+      bytes = Buffer.concat(await Promise.all(names.map(name => readFile(join(dir, name)))));
+    } else {
+      bytes = await readFile(join(root, 'styles/data', id === 'crossings' ? 'level-crossings' : id, table.file));
+    }
+    tables.push(describe({...table, branch: env[key]}, {bytes, commit: env[`ODBL_${key}`]}));
+  }
+  return siteGeneration(tables).manifest.tables;
 }
 
 // Only uploaded manifests commit generations. A corrupt newest committed
@@ -156,10 +208,49 @@ export async function publish(directory, client, options = {}) {
   return committed;
 }
 
+async function verifySite(client, generation) {
+  const {pointer, manifest, bytes} = generation;
+  const assets = await client.list();
+  verifyAsset(assets, pointer, bytes.length, sha256(bytes));
+  if (!bytes.equals(await client.download(pointer))) throw new Error('Site manifest does not match selected tables');
+  for (const entry of manifest.tables) verifyAsset(assets, entry.asset, entry.bytes, entry.sha256);
+  return {pointer, manifest};
+}
+
+export async function publishSite(directory, client, tables, run = git) {
+  const generation = siteGeneration(tables);
+  if (!await currentGeneration(client)) throw new Error('No complete ODbL generation published');
+  await mkdir(directory, {recursive: true});
+  const assets = await client.list();
+  for (const [index, entry] of generation.manifest.tables.entries()) {
+    if (assets.some(asset => asset.name === entry.asset && asset.state === 'uploaded')) {
+      verifyAsset(assets, entry.asset, entry.bytes, entry.sha256);
+      continue;
+    }
+    // Branch tips can move during browser checks. Fetch only the exact
+    // validated commit, using the fixed table path and existing part reader.
+    const table = {...TABLES[index], branch: entry.branch};
+    const source = readTable(table, run, entry.commit);
+    if (!isDeepStrictEqual(describe(table, source), entry)) throw new Error(`Site table changed: ${entry.file}`);
+    await writeFile(join(directory, entry.file), source.bytes);
+    await ensureAsset(client, directory, entry.file, entry.asset, entry.bytes, entry.sha256);
+  }
+  const {pointer, bytes} = generation;
+  await writeFile(join(directory, siteFile), bytes);
+  await ensureAsset(client, directory, siteFile, pointer, bytes.length, sha256(bytes));
+  return verifySite(client, generation);
+}
+
 export function pinLinks(html, repository, {pointer, manifest}) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid repository');
-  validateManifest(manifest);
-  if (!manifestPattern.test(pointer)) throw new Error('Invalid generation pointer');
+  if (manifest?.schema === 3) {
+    const expected = siteGeneration(manifest.tables);
+    if (pointer !== expected.pointer || !isDeepStrictEqual(manifest, expected.manifest))
+      throw new Error('Invalid site generation pointer');
+  } else {
+    validateManifest(manifest);
+    if (!manifestPattern.test(pointer)) throw new Error('Invalid generation pointer');
+  }
   for (const file of ['lifecycle.geojson.gz', 'crossings.tsv.gz']) {
     const entry = manifest.tables.find(table => table.file === file);
     const marker = new RegExp(`data-odbl-table="${file.replaceAll('.', '\\.')}" href="[^"]*"`, 'g');
@@ -194,9 +285,10 @@ export function githubClient(repository, directory, run = (args, options = {}) =
   };
 }
 
-export async function pinSite(path, client, repository) {
-  const current = await currentGeneration(client);
+export async function pinSite(path, client, repository, tables) {
+  let current = await currentGeneration(client);
   if (!current) throw new Error('No complete ODbL generation published; keep the deployed site unchanged');
+  if (tables !== undefined) current = await verifySite(client, siteGeneration(tables));
   const html = pinLinks(await readFile(path, 'utf8'), repository, current);
   await writeFile(path, html);
   return current;
@@ -212,10 +304,16 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
     }
     const {upload} = await stage(directory, previous);
     process.stdout.write(upload.map(file => `${file}\n`).join(''));
-  } else if (['publish', 'pin'].includes(command) && directory && process.env.GITHUB_REPOSITORY) {
+  } else if (command === 'select' && process.env.GITHUB_OUTPUT) {
+    const tables = await selectedTables('.', process.env);
+    await appendFile(process.env.GITHUB_OUTPUT, `tables=${JSON.stringify(tables)}\n`);
+  } else if (['publish', 'publish-site', 'pin'].includes(command) && directory && process.env.GITHUB_REPOSITORY) {
     const repository = process.env.GITHUB_REPOSITORY;
     const client = githubClient(repository, command === 'pin' ? extra : directory);
-    const current = command === 'pin' ? await pinSite(directory, client, repository) : await publish(directory, client);
+    const selection = process.env.EXPECTED_SITE_TABLES;
+    const current = command === 'pin' ? await pinSite(directory, client, repository,
+      selection === undefined ? undefined : JSON.parse(selection)) :
+      command === 'publish-site' ? await publishSite(directory, client, JSON.parse(selection)) : await publish(directory, client);
     console.log(`Verified ODbL generation: ${current.pointer}`);
-  } else throw new Error('Usage: odbl-tables.mjs stage <dir> [previous] | publish <dir> | pin <index.html> <scratch-dir>');
+  } else throw new Error('Usage: odbl-tables.mjs stage <dir> [previous] | select | publish <dir> | publish-site <dir> | pin <index.html> <scratch-dir>');
 }
