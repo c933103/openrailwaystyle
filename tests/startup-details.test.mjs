@@ -761,6 +761,17 @@ test('concurrent train-control systems use compact names with complete hover and
     detail=inspect({train_protection_construction:'etcs_2'});
     assert.match(detail.textContent,/Protection being builtETCS L2/);
     assert.doesNotMatch(detail.textContent,/Disused tags/);
+    detail=inspect({provider_protection_negative:'none',train_protection_construction:'etcs_2'});
+    assert.match(detail.textContent,/Train protectionUnknown.*“none”.*one system/);
+    assert.match(detail.textContent,/Protection being builtETCS L2/);
+    assert.doesNotMatch(detail.textContent,/No train protection/);
+    detail=inspect({train_protection0:'pzb',provider_construction_negative:'none'});
+    assert.match(detail.textContent,/Train protectionPZB/);
+    assert.match(detail.textContent,/Protection being builtUnknown.*“none”.*one system/);
+    detail=inspect({train_protection0:'none',train_protection:'no'});
+    assert.match(detail.textContent,/No train protection/);
+    assert.doesNotMatch(detail.textContent,/one system/);
+    assert.match(window.document.getElementById('legend').textContent,/one system/);
     assert.equal(errors.length,0);
   } finally {dom.window.close();}
 });

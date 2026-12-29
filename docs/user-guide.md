@@ -159,7 +159,7 @@ broader cross-feed identity and public-ref verification remain open in
 
 Stations appear progressively as you zoom in. Construction, proposed and former lines use distinct patterns. The [rendering reference](rendering.md) explains symbols, zoom levels, units and coverage limits.
 
-Train control shows concurrent systems as adjacent colour bands along the track. The legend and infobox use short system names; hover for the full description, or tap/click a name to expand it. The same descriptions can be opened with the keyboard.
+Train control shows up to three mapped systems as adjacent colour bands along the track. Grey can mean unknown protection. A provider code of “none” can result from a negative for just one system. Select the track to see that uncertainty. Hover over a short system name in the legend or infobox for the full description, or tap/click the name to expand it. The same descriptions can be opened with the keyboard.
 
 Power shows mapped railway electricity supplies, diesel/fuel and coal facilities, and steam-water towers, tanks and cranes. Click a supply for its recorded details. Museums and theatres remain visible as surrounding context without opening a facility infobox.
 
