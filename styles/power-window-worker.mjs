@@ -1,6 +1,6 @@
 // One private, read-only snapshot per lazy Power source. The main thread
 // localizes and renders only features in the requested padded map view.
-import {decodePowerBytes,powerIndex} from './power-window.mjs?v=20261229-power-window';
+import {decodePowerBytes,powerIndex} from './power-window.mjs?v=20261229-elevation-seams';
 let select;
 self.onmessage=async({data:{id,buffer,area}})=>{
   try {

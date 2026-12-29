@@ -1,11 +1,13 @@
 import test from 'node:test';
+import {constantTile as pixel} from './helpers/terrain-grid.mjs';
 import assert from 'node:assert/strict';
 import {createElevation, tilePixel, alongLine} from '../styles/elevation.mjs';
 import {lengthKm} from '../styles/draw.mjs';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
-const pixel = height => ({size: 1, data: new Uint8ClampedArray([128, height, 0, 255])});
-const point = (x, zoom = 8) => [(x + 0.5) / 2 ** zoom * 360 - 180, 0];
+// Stay in one row of tiles for these exact cache-pressure and LRU counts.
+const point = (x, zoom = 8) => [(x + 0.5) / 2 ** zoom * 360 - 180,
+  Math.atan(Math.sinh(-Math.PI / 2 ** zoom)) * 180 / Math.PI];
 const path = (x, zoom = 8) => `https://terrain.fixture/${zoom}/${x}/${2 ** (zoom - 1)}.png`;
 function fixture(zoom = 8) {
   const calls = [];
