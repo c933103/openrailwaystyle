@@ -127,3 +127,27 @@ for (const [name, other] of [['Terminal 1', 'Terminal 10'], ['Central', 'Central
     }
   });
 }
+
+test('embedded station wording survives when comparing complete stop names', () => {
+  for (const [name, shortened] of [
+    ['长春站北','长春北'], ['站西大道','西大道'], ['函館駅前','函館前'],
+    ['駅前大通','前大通'], ['駅前大通駅','前大通'], ['역삼역','삼역'], ['서울역앞','서울앞'],
+    ['郑州航空港站站','郑州航空港'], ['Daglfing Bahnhof Ost','Daglfing Ost'],
+    ['Adelaide Railway Station Tram Stop','Adelaide Railway Tram Stop'],
+    ['San Estación Norte','San Norte'], ['Éstation','É'], ['Gare東','東'],
+  ]) {
+    for (const [wanted,other] of [[name,shortened],[shortened,name]]) {
+      const candidates=[stop(wanted,'right'),stop(other,'nearer',.0001)];
+      for(const order of permutations(candidates))
+        assert.deepEqual(pickStops(order,station([wanted])).map(s=>s.id),['right'],wanted+' vs '+other);
+    }
+  }
+});
+
+test('a full component can still carry a station suffix or an additional explicit alias',()=>{
+  for (const [names,other] of [
+    [['郑州航空港站站'],'郑州航空港站'], [['上菅谷'],'上菅谷駅 Kami-Sugaya'],
+    [['上菅谷駅 Kami-Sugaya'],'上菅谷'], [['역삼'],'역삼역'], [['函館駅前'],'函館駅前駅'],
+    [['東京'],'東京駅 (Tokyo)'], [['Daglfing Bahnhof Ost','Daglfing Ost'],'Daglfing Ost'],
+  ]) assert.deepEqual(pickStops([stop('Unrelated','nearer',.0001),stop(other,'right')],station(names)).map(s=>s.id),['right']);
+});
