@@ -420,7 +420,8 @@ export async function stationDepartures(station, {fetch: get}) {
   return {stops, rows: boards.flatMap(board => board.stopTimes).filter(row => row.mode === 'REGIONAL_RAIL')};
 }`;
 async function cachedDepartureBoard(parserBytes, badFirst = false) {
-  const {stationDepartures} = await import('data:text/javascript;base64,' + Buffer.from(parserBytes).toString('base64'));
+  const {stationDepartures} = typeof parserBytes === 'string'
+    ? await import('data:text/javascript;base64,' + Buffer.from(parserBytes).toString('base64')) : parserBytes;
   const ids = badFirst ? ['bad', 'good'] : ['good', 'bad'], calls = [];
   const departure = new Date(Date.now() + 600000).toISOString();
   const get = async address => {
@@ -459,18 +460,23 @@ test('row-isolation release upgrades executable parser offline while old tabs re
   assert.equal(await get(unchanged, previousVersion), cachedUnisolatedDepartureParser);
   await assert.rejects(cachedDepartureBoard(await get(unchanged, previousVersion)), TypeError,
     'an unchanged release token must expose the old cached failure, not execute network bytes');
-  const next = startWorker({version: currentVersion, stores: old.stores, assetBodies: new Map([[path, currentBytes]]), rejectExternal: true});
+  const dependency = 'local-distance.mjs?v=' + currentVersion;
+  const next = startWorker({version: currentVersion, stores: old.stores, assetBodies: new Map([
+    [path, currentBytes], [new URL(dependency, scope).pathname, distanceSource],
+  ]), rejectExternal: true});
   await bounded(next.request('./', true));next.setOffline();
   assert.equal(await get(next, currentVersion), currentBytes);
+  const parser = await cachedDeparturesModule(next, currentVersion);
   for (const badFirst of [false, true]) {
     const ids = badFirst ? ['bad', 'good'] : ['good', 'bad'];
-    assert.deepEqual(await cachedDepartureBoard(await get(next, currentVersion), badFirst), {
+    assert.deepEqual(await cachedDepartureBoard(parser, badFirst), {
       trips: ['healthy'], results: ids.map(stopId => ({stopId, status: stopId === 'bad' ? 'rejected' : 'fulfilled'}))
     });
   }
   assert.equal(await get(next, previousVersion), cachedUnisolatedDepartureParser);
   await assert.rejects(cachedDepartureBoard(await get(next, previousVersion)), TypeError);
   assert.equal(next.requests.filter(url => url === scope + 'departures.mjs?v=' + currentVersion).length, 1);
+  assert.equal(next.requests.filter(url => url === scope + dependency).length, 1);
   assert.ok(next.requests.every(url => new URL(url).origin === new URL(scope).origin));
 });
 
@@ -757,24 +763,32 @@ test('hidden-mask release refreshes the app and executable guard through the exi
   map.painter._renderTileClippingMasks({isHidden:()=>false});assert.equal(calls,1);
 });
 
-// Only the current graph imports the asset reader. Leave previous fixtures
-// untouched and require its exact, version-pinned bytes from the offline cache.
+// Load current dependencies only from the worker. Previous fixtures remain
+// unchanged and cannot resolve through the checkout or the network.
 const requestSource = readFileSync(new URL('../styles/asset-request.mjs',import.meta.url),'utf8');
-const withRequestModule = bodies => new Map(bodies).set(new URL('asset-request.mjs',scope).pathname,requestSource);
-async function cachedPowerModule(worker, version) {
-  const url = new URL('power-facilities.mjs?v='+version,scope);
-  const power = new vm.SourceTextModule(await (await worker.request(url.href)).text(), {identifier:url.href});
-  await power.link(async (path, parent) => {
-    assert.equal(parent,power);
-    assert.equal(path,'./asset-request.mjs?v='+version);
+const distanceSource = readFileSync(new URL('../styles/local-distance.mjs',import.meta.url),'utf8');
+const withCurrentDependencies = bodies => new Map(bodies)
+  .set(new URL('asset-request.mjs',scope).pathname,requestSource)
+  .set(new URL('local-distance.mjs',scope).pathname,distanceSource);
+async function cachedModule(worker, version, entry, dependency, expected) {
+  const url = new URL(entry+'?v='+version,scope);
+  const module = new vm.SourceTextModule(await (await worker.request(url.href)).text(), {identifier:url.href});
+  let links = 0;
+  await module.link(async (path, parent) => {
+    assert.equal(parent,module);
+    assert.equal(path,'./'+dependency+'?v='+version);
     const identifier = new URL(path,parent.identifier).href;
     const code = await (await worker.request(identifier)).text();
-    assert.equal(code,requestSource);
+    assert.equal(code,expected);
+    links++;
     return new vm.SourceTextModule(code,{identifier});
   });
-  await power.evaluate();
-  return power.namespace;
+  assert.equal(links,1);
+  await module.evaluate();
+  return module.namespace;
 }
+const cachedPowerModule = (worker,version) => cachedModule(worker,version,'power-facilities.mjs','asset-request.mjs',requestSource);
+const cachedDeparturesModule = (worker,version) => cachedModule(worker,version,'departures.mjs','local-distance.mjs',distanceSource);
 
 test('Power presentation upgrades a compact old module graph without mixing cached releases',async()=>{
   // These are deliberately synthetic compatibility responses, not archived
@@ -811,7 +825,7 @@ test('Power presentation upgrades a compact old module graph without mixing cach
   const stale=await evaluate(await(await unchanged.request('power-facilities.mjs?v='+previous)).text());
   assert.equal(stale.powerFacilityName(storage),'Steam locomotive water tank');
   assert.equal(stale.powerFacilityEnergyRows,undefined);
-  const next=startWorker({version,stores:old.stores,assetBodies:withRequestModule(current),rejectExternal:true});
+  const next=startWorker({version,stores:old.stores,assetBodies:withCurrentDependencies(current),rejectExternal:true});
   await bounded(next.request('./',true));next.setOffline();
   for(const [path,body] of current){
     assert.equal(await(await next.request(path+'?v='+version)).text(),body,'new tabs receive exact current bytes offline');
@@ -835,7 +849,7 @@ test('Power presentation upgrades a compact old module graph without mixing cach
   assert.deepEqual(Object.fromEntries(fixed.powerFacilityEnergyRows({'fuel:adblue':'yes','plant:source':'solar'})),{'Recorded supplies':'adblue','Fuel tags':'fuel:adblue=yes','Plant energy source':'solar'});
   // Exercise the actual cached parser with a malformed sibling, not a dated
   // source hash: future compatible parser improvements must remain allowed.
-  const departures=await evaluate(await(await next.request('departures.mjs?v='+version)).text());
+  const departures=await cachedDeparturesModule(next,version);
   const observation={mode:'REGIONAL_RAIL',displayName:'R7',headsign:'Harbour',place:{departure:'2099-01-01T12:00:00Z'}};
   const board=await departures.stationDepartures({lat:0,lon:0,names:['Central']},{fetch:async url=>({ok:true,json:async()=>url.includes('/map/stops')
     ? ['a','b'].map(id=>({type:'STOP',stopId:id,name:'Central',lat:0,lon:0,modes:['REGIONAL_RAIL']}))
@@ -1021,7 +1035,7 @@ test('destination identity upgrades a compact old module graph and keeps current
     assert.equal(await(await unchanged.request(path+'?v='+previous)).text(),body);
     assert.equal(unchanged.requests.filter(url=>new URL(url).pathname===path).length,0,'token reuse retains stale cached responses');
   }
-  const next=startWorker({version,stores:old.stores,assetBodies:withRequestModule(current),rejectExternal:true});
+  const next=startWorker({version,stores:old.stores,assetBodies:withCurrentDependencies(current),rejectExternal:true});
   await bounded(next.request('./',true));next.setOffline();
   for(const [path,body] of current){
     assert.equal(await(await next.request(path+'?v='+version)).text(),body,'new tabs receive exact current bytes offline');
@@ -1038,10 +1052,9 @@ test('destination identity upgrades a compact old module graph and keeps current
   const oldApp=await oldModule('app.mjs?v='+previous);
   await oldApp.link((specifier,referrer)=>oldModule(new URL(specifier,referrer.identifier).href));await oldApp.evaluate();
   assert.equal(oldApp.namespace.departures,'departures.mjs');assert.equal(oldApp.namespace.power,'power-facilities.mjs');
-  const evaluate=async code=>{const module=new vm.SourceTextModule(code);await module.link(()=>{throw new Error('unexpected module dependency');});await module.evaluate();return module.namespace;};
   // Execute actual current code returned by the worker. The destination pair
   // must retain independent trip, stop, platform and cancellation ownership.
-  const fixed=await evaluate(await(await next.request('departures.mjs?v='+version)).text());
+  const fixed=await cachedDeparturesModule(next,version);
   const at='2099-01-01T12:00:00Z';
   const lists=['Central','Central Park'].map((headsign,i)=>[{mode:'REGIONAL_RAIL',displayName:'R7',
     tripId:`trip-${i}`,headsign,cancelled:i===1,place:{departure:at,scheduledDeparture:at,stopId:`stop-${i}`,track:String(i+2)}}]);
@@ -1065,7 +1078,7 @@ test('search row-isolation release updates cached app/model together and retains
   const html=readFileSync(new URL('../styles/index.html',import.meta.url),'utf8');
   const version=html.match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
   assert.notEqual(version,previous,'the changed search parser requires a fresh release token');
-  const paths=['app.mjs','map-model.mjs','station-search-keys.mjs','platform-length.mjs','railway-visibility.mjs','axle-load.mjs','service-frequency.mjs','owner-color.mjs', 'control-evidence.mjs'];
+  const paths=['app.mjs','map-model.mjs','speed-tags.mjs','station-search-keys.mjs','platform-length.mjs','railway-visibility.mjs','axle-load.mjs','service-frequency.mjs','owner-color.mjs', 'control-evidence.mjs'];
   const current=new Map(paths.map(path=>[new URL(path,scope).pathname,readFileSync(new URL('../styles/'+path,import.meta.url),'utf8')]));
   // Compact preceding-cache payloads exercise version isolation, not historical
   // source reconstruction. New module bytes are exact current build inputs.
@@ -1076,7 +1089,7 @@ test('search row-isolation release updates cached app/model together and retains
   const unchanged=startWorker({version:previous,stores:old.stores,assetBodies:current,rejectExternal:true});
   await bounded(unchanged.request('./',true));
   assert.equal(await(await unchanged.request('map-model.mjs?v='+previous)).text(),oldBodies.get(new URL('map-model.mjs',scope).pathname),'unchanged token retains the stale parser');
-  const next=startWorker({version,stores:old.stores,assetBodies:withRequestModule(current),rejectExternal:true});
+  const next=startWorker({version,stores:old.stores,assetBodies:withCurrentDependencies(current),rejectExternal:true});
   await bounded(next.request('./',true));next.setOffline();
   for(const path of paths){
     assert.equal(await(await next.request(path+'?v='+version)).text(),current.get(new URL(path,scope).pathname));

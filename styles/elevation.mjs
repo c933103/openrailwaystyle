@@ -4,11 +4,11 @@
 // (about 9.5 m a pixel at the equator) are finer than most of the source data.
 // Their bad pixels are repaired as for the map (dem-repair.mjs), the finer
 // zoom included.
-import {REFERENCE_FROM, REPAIR_FROM, referenceTile, repairPixels, witnessTiles, repairFromWitness} from './dem-repair.mjs?v=20261228-station-access';
-import {TERRAIN_TIMEOUT_MS, REPAIR_TIMEOUT_MS, terrainAbort, terrainTask, sharedTerrainTiles, terrainBlob, decodeTerrain} from './terrain-requests.mjs?v=20261228-station-access';
-import {DEPTH_ZOOM, WATER_ZOOM, oceanPolygons} from './bathymetry.mjs?v=20261228-station-access';
+import {MISSING, REFERENCE_FROM, REPAIR_FROM, referenceTile, repairPixels, witnessTiles, repairFromWitness} from './dem-repair.mjs?v=20261228-boarding-location';
+import {TERRAIN_TIMEOUT_MS, REPAIR_TIMEOUT_MS, terrainAbort, terrainTask, sharedTerrainTiles, terrainBlob, decodeTerrain} from './terrain-requests.mjs?v=20261228-boarding-location';
+import {DEPTH_ZOOM, WATER_ZOOM, oceanPolygons} from './bathymetry.mjs?v=20261228-boarding-location';
 export const ELEVATION_ZOOM = 14;
-const TILE = 256, CACHE = 64;
+const TILE = 256, CACHE = 64, MAX_HEIGHT = 9000;
 
 export const terrarium = (r, g, b) => r * 256 + g + b / 256 - 32768;
 
@@ -25,9 +25,19 @@ export function tilePixel(lng, lat, z = ELEVATION_ZOOM) {
 export function sampleHeight(data, size, px, py) {
   const clamp = v => Math.max(0, Math.min(size - 1, v));
   const x = clamp(px - 0.5), y = clamp(py - 0.5), x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(size - 1, x0 + 1), y1 = Math.min(size - 1, y0 + 1);
-  const h = (i, j) => { const o = (j * size + i) * 4; return terrarium(data[o], data[o + 1], data[o + 2]); };
   const fx = x - x0, fy = y - y0;
-  return (h(x0, y0) * (1 - fx) + h(x1, y0) * fx) * (1 - fy) + (h(x0, y1) * (1 - fx) + h(x1, y1) * fx) * fy;
+  // A repair can be unavailable. Reject each missing contributor before
+  // interpolation can turn it into a plausible height. At a pixel centre
+  // or on a row/column of centres, ignore neighbours with zero weight.
+  const h = (i, j) => {
+    const o = (j * size + i) * 4;
+    const value = terrarium(data[o], data[o + 1], data[o + 2]);
+    return data[o + 3] && value >= MISSING && value <= MAX_HEIGHT ? value : NaN;
+  };
+  const mix = (a, b, f) => f === 0 ? a : a * (1 - f) + b * f;
+  const row = j => mix(h(x0, j), h(x1, j), fx);
+  const value = mix(row(y0), row(y1), fy);
+  return Number.isFinite(value) ? value : null;
 }
 
 // Decode a browser-supported Terrarium image into its native RGBA grid.
@@ -186,11 +196,11 @@ export function createSurfaceElevation(url, {waterTile, readTile, load, zoom = E
         if (type === true) {
           const value = depth[seaIndex++];
           // Mixed coastal bathymetry may sample the land side of a pixel.
-          return Number.isFinite(value) && value >= -11500 && value <= 0 ? value : null;
+          return Number.isFinite(value) && value >= MISSING && value <= 0 ? value : null;
         }
         if (type === false) {
           const value = ground[landIndex++];
-          return Number.isFinite(value) && value >= -11500 && value <= 9000 ? value : null;
+          return Number.isFinite(value) && value >= MISSING && value <= MAX_HEIGHT ? value : null;
         }
         return null;
       });

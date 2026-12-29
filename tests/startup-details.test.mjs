@@ -896,6 +896,69 @@ test('close infrastructure details follow the mode, labels and background on the
  }finally{dom.window.close();}
 });
 
+test('platform inspection distinguishes point, shape, edge, source and missing length',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=infrastructure&language=en&units=metric&labels=1'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=19;
+  const inspect=(source,id,properties={})=>{
+   const layer={platforms:'platform-points',platformNumbers:'platform-numbers',platformLengths:'platform-lengths'}[source];
+   map.rendered=[{source,layer:{id:layer},properties:{id,ref:'A',...properties},geometry:{type:'Point',coordinates:[0,0]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content');
+  };
+  const point=inspect('platforms','node-8');
+  assert.match(point.textContent,/Point only/);
+  assert.doesNotMatch(point.textContent,/Statuspresent/);
+  assert.ok(point.querySelector('a[href="https://www.openstreetmap.org/node/8"]'));
+  assert.match(inspect('platformNumbers','way-8',{platform_length:123,length_basis:'mapped_line'}).textContent,/Mapped platform length123 m/);
+  assert.match(inspect('platformNumbers','relation-8',{platform_length:123,length_basis:'mapped_extent',length_estimated:true}).textContent,/Estimated platform extent≈123 m/);
+  assert.match(inspect('platformLengths','way-8',{platform_length:123,length_basis:'complete_edge_tile',length_estimated:true}).textContent,/Boarding edge length≈123 m/);
+  map.zoom=18;
+  assert.match(inspect('platforms','way-8').textContent,/Zoom to level 19/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
+test('an operator on a selected track is separate from an absent or shared owner name',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=owner&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=owner=>{
+   map.rendered=[{source:'ownerRail',sourceLayer:'railway_line_high',layer:{id:'owner-tracks'},
+    properties:{state:'present',operator:'Transit',owner},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  for(const value of [undefined,'',' '])assert.match(inspect(value),/OperatorTransitOwnerNot recorded in this layer/);
+  assert.match(inspect('County A; City B'),/OperatorTransitOwnerCounty A; City B/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
+test('Gauge details distinguish fractional and standard widths from descriptions and ambiguous entries',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=gauge&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=fields=>{
+   map.rendered=[{source:'railway',sourceLayer:'railway_line_high',layer:{id:'gauge-tracks'},
+    properties:{state:'present',feature:'rail',...fields},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  assert.match(window.document.getElementById('legend').textContent,/No numeric width shown/);
+  assert.match(inspect({gauge0:'127',gauge1:'184.15'}),/Gauge127 mm, 184\.15 mm/);
+  assert.match(inspect({gauge0:'standard'}),/Gauge1435 mm \(standard\)/);
+  assert.match(inspect({gauge0:'600mm',gauge1:'narrow'}),/Gauge600 mm, narrow/);
+  assert.match(inspect({gaugeint0:1067}),/Gauge1067 mm/);
+  const uncertain=inspect({gauge0:'610,1067',gauges:'610,1067'});
+  assert.match(uncertain,/Gauge610,1067Gauge notation/);
+  assert.doesNotMatch(uncertain,/610 mm|1067 mm/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('Axle load inspection retains raw capacity and limit and explains unusable measurements',async()=>{
  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
  try{
@@ -1002,4 +1065,28 @@ test('Power map clicks select energy context and each new method stroke',async()
    assert.ok(text.includes(method),id);
   }
  }finally{dom.window.close();}
+});
+
+test('selecting an inactive way distinguishes its railway name from the name of a shared path',async()=>{
+  const {dom,window,maps}=await start({search:'?mode=infrastructure&inactive=1&language=en'});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=10;
+    function inspect(tags) {
+      map.rendered=[{source:'inactiveRegional',sourceLayer:'lifecycle',layer:{id:'inactive-regional-former'},
+        properties:{id:7,feature:'rail',state:'abandoned',...tags}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return window.document.getElementById('detail-content');
+    }
+    const p={name:'Rail Trail','name:railroad':'Chautauqua Branch'};
+    let panel=inspect(p);
+    assert.equal(panel.querySelector('h2').textContent,'Chautauqua Branch');
+    assert.match(panel.textContent,/General name on wayRail Trail/);
+    panel=inspect({...p,'name:railway':'Other line'});
+    assert.equal(panel.querySelector('h2').textContent,'Rail Trail');
+    assert.match(panel.textContent,/Conflicting railway namesOther line · Chautauqua Branch/);
+    panel=inspect({name:'Only name'});
+    assert.equal(panel.querySelector('h2').textContent,'Only name');
+    assert.doesNotMatch(panel.textContent,/General name on way|Conflicting railway names/);
+  } finally {dom.window.close();}
 });

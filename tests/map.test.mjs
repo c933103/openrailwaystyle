@@ -741,6 +741,37 @@ test('track counts: stacked tunnels are two tracks; light rail and main lines ar
   const [inside] = stationTracks(lines, [{inside: zone.inside, groups: ['rail']}], 1, {prefer: x => x > 600});
   assert.ok(inside.x > 600, JSON.stringify(inside));
 });
+test('fractional, standard and descriptive gauge fields agree with both map evaluators', async () => {
+  const {gaugeWidthExpression, gaugeMillimetres, gaugePaint, gaugeColor, trackGauges} = await import('../styles/map-model.mjs');
+  assert.deepEqual(trackGauges({gaugeint0:762,gaugeint1:1000}), [762,1000]);
+  assert.deepEqual(trackGauges({gauge0:'narrow',gaugeint0:1067,gaugeint1:1000}), ['narrow',1000]);
+  for (const {expression} of [styleSpec, rendererStyleSpec]) for (const slot of [0,1]) {
+    const width = expression.createExpression(gaugeWidthExpression(slot), {type:'number'}).value;
+    const colour = expression.createExpression(gaugePaint(slot), {type:'color'}).value;
+    const raw = 'gauge'+slot, number = 'gaugeint'+slot;
+    const check = (properties, expected) => {
+      assert.equal(width.evaluate({zoom:13},{properties}),expected,JSON.stringify(properties));
+      const drawn = colour.evaluate({zoom:13},{properties});
+      const hex = '#' + [drawn.r,drawn.g,drawn.b].map(v => Math.round(v*255).toString(16).padStart(2,'0')).join('');
+      assert.equal(hex,gaugeColor(expected),JSON.stringify(properties));
+    };
+    check({},0);
+    check({[number]:1435},1435);
+    check({[number]:'1000'},1000);
+    check({[raw]:'1067',[number]:1067},1067);
+    check({[raw]:'narrow',[number]:1067},0);
+    for (const [value,expected] of [['609.6',609.6],['0190.50',190.5],['184.15',184.15],
+      ['600mm',600],['1200 MM',1200],['standard',1435],[1435,1435],['1000',1000]]) {
+      assert.equal(gaugeMillimetres(value),expected);
+      check({[raw]:value},expected);
+    }
+    for (const value of ['','0','-600','2.','+762','>2000','narrow','broad','dual','wide','some others',
+      '1435jkk','1435,_1067','610,1067','1e3','0x100','0b11','0o10','7_1/4','1520 (1524)','600 cm']) {
+      assert.equal(gaugeMillimetres(value),0);
+      check({[raw]:value},0);
+    }
+  }
+});
 test('legend colours equal the drawn colours for power, gauge and loading gauge', async () => {
   const m = await import('../styles/map-model.mjs');
   const {expression} = await import('@maplibre/maplibre-gl-style-spec');
@@ -777,6 +808,17 @@ test('each view writes its values along the tracks from zoom 10', async () => {
   assert.equal(text('control-labels', {train_protection0:'lzb', train_protection1:'pzb'}), 'LZB + PZB');
   assert.equal(text('control-labels', {train_protection0:'etcs_2'}), 'ETCS L2');
   assert.equal(text('gauge-labels', {gauge0:'1435', gauge1:'1668'}), '1435 / 1668 mm');
+  assert.equal(text('gauge-labels', {gauge0:'1435', gauge1:'narrow'}), '1435 mm / narrow');
+  assert.equal(text('gauge-labels', {gauge0:'127', gauge1:'184.15'}), '127 / 184.15 mm');
+  assert.equal(text('gauge-labels', {gauge0:'broad', gauge1:'standard'}), 'broad / 1435 mm');
+  assert.equal(text('gauge-labels', {gauge0:'600mm'}), '600 mm');
+  assert.equal(text('gauge-labels', {gaugeint0:1435,gaugeint1:1067}), '1435 / 1067 mm');
+  const gate = featureFilter(style.layers.find(x=>x.id==='gauge-labels').filter);
+  const eligible = p => gate.filter({zoom:15},{type:2,properties:{state:'present',feature:'rail',usage:'main',...p}});
+  assert.ok(eligible({gauge0:'177.8'}));
+  assert.ok(eligible({gauge0:'narrow',gauge1:'184.15'}));
+  assert.ok(!eligible({gauge0:'narrow',gauge1:'broad'}));
+  assert.ok(!eligible({gauge0:'600',state:'abandoned'}));
   assert.equal(text('loading-labels', {loading_gauge:'W6A, W7, W8, W9, W10'}), 'W10');
   assert.equal(text('loading-labels', {loading_gauge:'TSI_GC'}), 'TSI_GC');
 });
@@ -871,6 +913,8 @@ test('regional loading profile references preserve identity and only flag explic
   const note=p=>loadingGauge('AF4.0-EP',p).note;
   assert.match(note({gaugeint0:1668}),/Check track gauge.+1435 mm/);
   assert.match(note({gauge0:'1668'}),/Check track gauge/);
+  assert.doesNotMatch(note({gauges:'610,1067',gauge0:'610,1067'}),/Check track gauge/);
+  assert.match(note({gauges:'610, 1067',gauge0:'610',gauge1:'1067'}),/Check track gauge/);
   for (const track of [{},{gauge0:'broad'},{gauge0:'1435'},{gaugeint0:1668,gaugeint1:1435},{gauges:'1668;1000;1435'}])
     assert.doesNotMatch(note(track),/Check track gauge/);
   assert.match(loadingGauge('GEE10',{gaugeint0:1435}).note,/Check track gauge.+1000 mm/);
@@ -937,6 +981,23 @@ test('legend groups values drawn in the same colour and summarises the rest', as
     {row: ['#b', 'GC', 4.65, '4.65 m high'], n: 30}, {row: ['#c', 'PPI', 4.28, '4.28 m high'], n: 1},
   ], 2);
   assert.deepEqual(rows, [['#a', 'GB1, GA · 4.32 m high'], ['#b', 'GC · 4.65 m high'], ['transparent', '1 less common value in view; zoom in for them', 'empty']]);
+});
+
+test('the owner legend preserves exact names across palette collisions and counts omitted names', async () => {
+  const {ownerColor, legendRows} = await import('../styles/map-model.mjs');
+  const a='CSX Transportation', b='State of South Dakota', c=ownerColor(a);
+  assert.equal(c,ownerColor(b),'ways 21739744 and 172388329 share this colour');
+  const entries = [{row:[c,a,0],n:2},{row:[c,b,0],n:3},{row:[c,a,0],n:5},
+    {row:['#abc','Port, Terminal and Rail',0],n:9}];
+  assert.deepEqual(legendRows(entries,12,'owner'),[
+    [c,a,'shared-owner-colour'],[c,b,'shared-owner-colour'],['#abc','Port, Terminal and Rail'],
+  ]);
+  const dense=['D','E','F','G'].map(name=>({row:[c,name,0],n:1}));
+  const capped=legendRows([...entries,...dense],1,'owner');
+  assert.deepEqual(capped.slice(0,4),[a,b,'D','E'].map(name=>[c,name,'shared-owner-colour']));
+  assert.deepEqual(capped[4],['transparent','3 more owner names in view. Zoom in for details.','empty']);
+  assert.equal(legendRows(entries,1,'owner')[2][1],'1 more owner name in view. Zoom in for details.');
+  assert.deepEqual(legendRows([{row:[c,'A;B',0],n:3}],12,'owner'),[[c,'A;B']]);
 });
 
 test('loading legend keeps different dimensions visible when profiles share a colour', async () => {

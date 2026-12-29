@@ -53,6 +53,9 @@ node scripts/build-overview-tiles.mjs
 if [ -f "$snapshot_dir/rail-data/loading-gauge.json" ]; then
   cp "$snapshot_dir/rail-data/loading-gauge.json" styles/data/
 fi
+if [ -d "$snapshot_dir/rail-data/speed-tags" ]; then
+  cp -R "$snapshot_dir/rail-data/speed-tags" styles/data/
+fi
 if [ -d "$snapshot_dir/rail-data/polar" ]; then
   cp -R "$snapshot_dir/rail-data/polar" styles/data/
 fi

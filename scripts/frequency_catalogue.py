@@ -14,6 +14,7 @@ import importlib.util
 import json
 from pathlib import Path
 import re
+from typing import NamedTuple
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 TRANSITOUS_LICENSES = "https://github.com/public-transport/transitous/blob/main/website/data/license.json"
@@ -455,7 +456,72 @@ def build_catalogue(licences, feed_sources, mobility_rows, transitous_ref=None, 
     return prepared, dict(counts)
 
 
+class ReviewedInsert(NamedTuple):
+    filename: str
+    file_sha256: str
+    parent_sha256: str
+    offset: int
+    size: int
+    position: int
+    sources_sha256: str
+
+
+# public-transport/transitous@09e3a426098c6a39a5c635a8ccd972400b161601
+# compared with parent 4a3ab8155176535bd3e5b7585965b7cf7fd7dbb9.
+# Only this exact blob has a second, independently verified representation.
+REVIEWED_INSERT = ReviewedInsert(
+    'us-ca.json', '5793eaaab2a9dd5c184e1a093228e4bd071cb76bbf2695ced53f07b44762efdd',
+    '20c0d5379db067ae47403a5e86eb999496f84315dc7e7cf4c83ed577c46cbb67',
+    6722, 534, 32, 'c918491168d1f6454e8584849fb8fe3d4c8f3937e2a4efca5de99b2389af9ff1')
+
+
+def reviewed_sources(data, filename, digest):
+    """Decode the complete parent and two intact inserted objects independently."""
+    proof = REVIEWED_INSERT
+    if (filename != proof.filename or digest != proof.file_sha256
+            or hashlib.sha256(data).hexdigest() != digest):
+        return None
+    end = proof.offset + proof.size
+    added = data[proof.offset:end]
+    parent = data[:proof.offset] + data[end:]
+    if not added.endswith(b'.\n') or hashlib.sha256(parent).hexdigest() != proof.parent_sha256:
+        return None
+    try:
+        base = json.loads(parent)
+        entries = json.loads(b'[' + added[:-2] + b']')
+        if (not isinstance(base, dict) or not isinstance(base.get('sources'), list)
+                or len(entries) != 2 or not all(isinstance(entry, dict) for entry in entries)
+                or not 0 <= proof.position < len(base['sources'])):
+            return None
+        sources = base['sources'][:proof.position] + entries + base['sources'][proof.position:]
+        canonical = json.dumps(sources, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    except (ValueError, RecursionError):
+        return None
+    return sources if hashlib.sha256(canonical).hexdigest() == proof.sources_sha256 else None
+
+
+def read_source_list(data, ref, filename, digest):
+    """Identify a rejected revision without including registry text or local paths."""
+    safe_name = filename if re.fullmatch(r'[A-Za-z0-9_.-]{1,96}\.json', filename) else '[unnamed]'
+    source = f'Invalid Transitous source list {ref}/feeds/{safe_name} SHA-256 {digest}'
+    try:
+        obj = json.loads(data)
+    except json.JSONDecodeError as error:
+        entries = reviewed_sources(data, filename, digest)
+        if entries is not None:
+            return entries
+        raise ValueError(f'{source} invalid JSON at line {error.lineno} column {error.colno}') from None
+    except UnicodeDecodeError as error:
+        raise ValueError(f'{source} invalid encoding at byte offset {error.start}') from None
+    except (ValueError, RecursionError):
+        raise ValueError(f'{source} JSON decoder limit') from None
+    if not isinstance(obj, dict) or not isinstance(obj.get("sources"), list):
+        raise ValueError(f'{source} expected an array of sources')
+    return obj['sources']
+
+
 def read_transitous(directory, ref, input_hashes=None, definition_metadata=None):
+    catalogue_sources(ref)
     paths = []
     for scanned, path in enumerate(Path(directory).iterdir(), 1):
         if scanned > references.MAX_FILES:
@@ -473,16 +539,15 @@ def read_transitous(directory, ref, input_hashes=None, definition_metadata=None)
         total += len(data)
         if len(data) > references.MAX_FILE_BYTES or total > references.MAX_TOTAL_BYTES:
             raise ValueError('Transitous metadata byte limit')
+        digest = hashlib.sha256(data).hexdigest()
+        entries = read_source_list(data, ref, path.name, digest)
         if input_hashes is not None:
-            input_hashes[path.name] = hashlib.sha256(data).hexdigest()
-        obj = json.loads(data)
-        if not isinstance(obj, dict) or not isinstance(obj.get("sources"), list):
-            raise ValueError("Invalid Transitous source list: " + str(path))
+            input_hashes[path.name] = digest
         url = "https://github.com/public-transport/transitous/blob/" + ref + "/feeds/" + path.name
         if definition_metadata is not None:
-            definition_metadata[url] = {'file_sha256': hashlib.sha256(data).hexdigest(),
+            definition_metadata[url] = {'file_sha256': digest,
                 'blob_sha': hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()}
-        for entry in obj["sources"]:
+        for entry in entries:
             records += 1
             if records > references.MAX_RECORDS or len(json.dumps(entry, ensure_ascii=False).encode()) > references.MAX_RECORD_BYTES:
                 raise ValueError('Transitous metadata record limit')
@@ -548,6 +613,12 @@ def main():
                          "transitland_feeds": reference_index["sha256"], **extra_hashes},
         "counts": counts,
         "note": "Metadata and overlaps only; legal eligibility and rail schedules are assessed downstream."}
+    proof = REVIEWED_INSERT
+    if feed_hashes.get(proof.filename) == proof.file_sha256:
+        notice = (f'Reviewed Transitous insert in {proof.filename} SHA-256 {proof.file_sha256}, '
+                  f'parent SHA-256 {proof.parent_sha256}, ordered sources SHA-256 {proof.sources_sha256}.')
+        report['note'] += ' ' + notice
+        print(notice)
     args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps(counts))
 

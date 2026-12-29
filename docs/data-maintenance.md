@@ -240,6 +240,18 @@ How the choice is made:
 - **Checked against `axle-data` of 2026-11-07.** The world assembled from the 2026-11-10 index took 105 s and 0.35 GB locally: 425,841 ways identical, none different, and the same 8,278 Finnish ways. 30 are only in the extract, all new ways whose versions date from 2026-11-07 04:18 to 19:42, after the Overpass lookup (00:44). 7 are only in Overpass: old way ids that the assembly no longer holds as `railway` ways.
 
 **Planned, construction and former railways (lifecycle).** Then `scripts/build-extract-lifecycle.mjs` builds them, `scripts/pack-snapshot.py` packs the tiles, and, on `main`, the result is published to `lifecycle-extract-data`, in the `rail-data` layout (`manifest.json`, `loading-gauge.json`, and the archive and table in 80 MB parts).
+
+The same pass builds `speed-tags/0.json.gz` through `speed-tags/63.json.gz`
+from versioned track ways before lifecycle or geometry filtering.
+`manifest.json` records the partition and way counts under `speedTags`.
+Each JSON partition identifies its extract index, coverage and source dates.
+The triples are positive way ID differences, OSM versions and zero-based
+indexes into a dictionary of tag pairs. Select the file by way ID modulo 64.
+Atlas distributes these files with the site under ODbL 1.0, © OpenStreetMap
+contributors via Geofabrik and the assembly's Overpass gap coverage.
+Older releases and the separate Overpass lifecycle branch can omit them.
+Keep them with their original snapshot. The [Max speed contract](rendering.md)
+describes the limits of this comparison with the line layer.
 - The extract and new regional queries select ways with a lifecycle state in `railway`, a track type in `<state>:railway`, or a supported railway type with `<state>=yes`. The [lifecycle projection](#railway-lifecycle-snapshot) resolves these candidates. Each way is converted by `toGeoJSON` as it is read to bound memory.
 - **Same files.** Both builds write with `writeLifecycleSnapshot` and check the 남부내륙선 regression with `lifecycleRegression` (`scripts/lifecycle-files.mjs`). The manifest's one part is the world at the assembly's oldest region time; `oldestSource` is the date Help shows.
 - **Loading-gauge list.** The same read selects the six railway values used by the axle-load lookup. A trimmed `loading_gauge` goes into the original profile stream. Local references, dimensions and combined-traffic codes can occur by themselves. Encode them in a separate optional `qualifiers` stream keyed by way ID. The manifest reports the two counts separately, with overlap. See [loading-gauge evidence](loading-gauges.md#way-tags) for the fields, inspection limits and a comparison of both builders. Checked against `rail-data` of 2026-11-17: 209,274 of 209,675 ways identical; 400 only in the extract, all edited from 2026-10-30 on (the Overpass list is older); 1 differs, edited on 2026-11-03; of the 16 only in Overpass, 15 are no longer in the assembly and one became `razed:railway` on 2026-11-01.
@@ -661,6 +673,15 @@ coverage limits.
   linked line evidence. For a high-speed line whose independent class does
   not distinguish service from infrastructure, also require a named OSM
   operator. This is weaker evidence than a direct passenger-route class.
+- A coded train route can also identify a passenger line across two
+  directions. Look for public transport version 2 declarations with a
+  shared letter-and-number code, operator and network (both labels and
+  Wikidata IDs), matching colour and reversed endpoints. Require at least
+  two common non-repeated stops or two common non-repeated platforms
+  in reverse order. Intermediate calls may differ. A single direction,
+  a loop with ambiguous calls or a purely numeric reference cannot
+  establish a line this way. This will miss some genuine lines with
+  platform-specific calls, name variations or sparse tagging.
 - Reject freight and explicit non-passenger evidence. Hold trip identifiers,
   possible train numbers and contradictory decisions out of the display.
   A long numeric reference can be ambiguous even on an urban service.
@@ -674,6 +695,15 @@ when all contributing region queries were current and the pass was
 accepted. A null marker means that the wider query is unverified. A
 completed stage can still omit services. This candidate query does not
 inventory every train or unlinked named service worldwide.
+
+The table recomputes directional support from accepted declarations with
+complete member lists, source times, revisions and retained eligible track.
+Pending observations never supply this support. Each decision keeps the
+peer's relation, revision, timestamp and verified snapshot if available.
+As with other positive observations, mixed-date extracts can show a
+declaration newer than the oldest contributing region. Its chronology
+remains unknown. A conflict or loss of accepted track withdraws the
+support, even when the earlier revision is still retained for reconciliation.
 
 [The class index](../scripts/service-line-index.json) is a Wikidata CC0
 projection. Its global query asks for direct instances of public transport
@@ -696,6 +726,13 @@ contributors, ODbL. Tests supply synthetic track geometry. Check the
 and [Jōetsu](https://www.jreast.co.jp/en/multi/routemaps/joetsushinkansen.html)
 lines and [metropolitan routes](https://www.jreast.co.jp/e/routemaps/pdf/map_a4ol.pdf)
 against JR East's published maps.
+
+For a line code without a direct passenger-line link, compare
+[382440](https://www.openstreetmap.org/relation/382440/history/564)
+and [1311413](https://www.openstreetmap.org/relation/1311413/history/604)
+with the recurring ICE 41 service listed by
+[Deutsche Bahn, page 2](https://assets-ri.extranet.deutschebahn.com/db_fernverkehr/2026-03-18/d486be89-72c1-44e2-8bed-14ef45f72805Details%2BBauarbeiten%2Bzwischen%2BN%25C3%25BCrnberg%2Bund%2BM%25C3%25BCnchen.pdf#page=2).
+The operator confirms the line identity. OSM supplies its tracks and calls.
 
 ### Variants and source geometry
 

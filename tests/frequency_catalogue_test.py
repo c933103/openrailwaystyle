@@ -15,6 +15,140 @@ spec.loader.exec_module(catalogue)
 
 
 class FrequencyCatalogue(unittest.TestCase):
+    @staticmethod
+    def insertion(added=b'{"name":"new"}, {"name":"next"}.\n'):
+        prefix, suffix = b'{"sources":[{"name":"before"},\n', b'{"name":"after"}]}'
+        parsed = [dict(name=name) for name in ('before', 'new', 'next', 'after')]
+        sha = lambda data: hashlib.sha256(data).hexdigest()
+        data = prefix + added + suffix
+        proof = catalogue.ReviewedInsert('aa.json', sha(data), sha(prefix + suffix),
+            len(prefix), len(added), 1, sha(json.dumps(parsed, sort_keys=True, separators=(',', ':')).encode()))
+        return data, proof, parsed
+
+    def test_reviewed_insert_preserves_order_and_binds_untouched_bytes(self):
+        from unittest.mock import patch
+        data, proof, parsed = self.insertion()
+        with tempfile.TemporaryDirectory() as directory, patch.object(catalogue, 'REVIEWED_INSERT', proof):
+            path = Path(directory) / proof.filename
+            path.write_bytes(data)
+            hashes, metadata = {}, {}
+            for ref in ('a'*40, 'b'*40):
+                rows = list(catalogue.read_transitous(directory, ref, hashes, metadata))
+                url = 'https://github.com/public-transport/transitous/blob/' + ref + '/feeds/aa.json'
+                self.assertEqual(rows, [('aa', source, url) for source in parsed])
+                self.assertEqual(hashes, {proof.filename: proof.file_sha256})
+                self.assertEqual(metadata[url], {'file_sha256':proof.file_sha256,
+                    'blob_sha':hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()})
+                self.assertEqual(path.read_bytes(), data)
+            fixed = data.replace(b'.\n', b',\n').replace(b'next', b'updated')
+            path.write_bytes(fixed)
+            self.assertEqual([row for _,row,_ in catalogue.read_transitous(directory, ref)],
+                             json.loads(fixed)['sources'])
+
+    def test_unreviewed_input_or_inconsistent_proof_rejects_whole_file(self):
+        from unittest.mock import patch
+        data, proof, _ = self.insertion()
+        def rejected(content, receipt, filename='aa.json', digest=None):
+            with patch.object(catalogue, 'REVIEWED_INSERT', receipt):
+                with self.assertRaisesRegex(ValueError, 'invalid JSON') as caught:
+                    catalogue.read_source_list(content, 'a'*40, filename, digest or hashlib.sha256(content).hexdigest())
+                self.assertNotIn('private', str(caught.exception))
+        rejected(data, proof, 'bb.json')
+        rejected(data, proof, digest='0'*64)
+        for changed in (data + b' ', data.replace(b'new', b'private'), data.replace(b'after', b'other')):
+            rejected(changed, proof)
+            rejected(changed, proof, digest=proof.file_sha256)
+        for overrides in [dict(offset=0), dict(size=proof.size-1), dict(position=0),
+                          dict(parent_sha256='0'*64), dict(sources_sha256='0'*64)]:
+            rejected(data, proof._replace(**overrides))
+        for invalid in [b'{}.\n', b'{},"private".\n', b'{bad},{}.\n', b'{},{}!\n', b'{},{},{}.\n']:
+            raw, receipt, _ = self.insertion(invalid)
+            rejected(raw, receipt)
+
+    def test_catalogue_records_the_reviewed_input_only_while_used(self):
+        import sys
+        from unittest.mock import patch
+        data, proof, _ = self.insertion()
+        with tempfile.TemporaryDirectory() as directory, patch.object(catalogue, 'REVIEWED_INSERT', proof):
+            root = Path(directory)
+            (root/'feeds').mkdir()
+            (root/'license.json').write_text('[]')
+            (root/'mobility.csv').write_text('id,data_type\n')
+            for content, reviewed in [(data, True), (data.replace(b'.\n', b',\n'), False)]:
+                (root/'feeds'/proof.filename).write_bytes(content)
+                with patch.object(sys,'argv',['frequency_catalogue.py',
+                        '--licences',str(root/'license.json'),'--feeds-directory',str(root/'feeds'),
+                        '--mobility-csv',str(root/'mobility.csv'),'--transitous-ref','d'*40,
+                        '--output',str(root/'combined.json'),'--report',str(root/'report.json')]):
+                    catalogue.main()
+                report = json.loads((root/'report.json').read_bytes())
+                for field in (proof.filename, proof.file_sha256, proof.parent_sha256, proof.sources_sha256):
+                    self.assertEqual(field in report['note'], reviewed)
+                self.assertEqual(report['input_sha256']['transitous_feeds'], hashlib.sha256(
+                    json.dumps({proof.filename:hashlib.sha256(content).hexdigest()},
+                               separators=(',', ':')).encode()).hexdigest())
+
+    def test_registry_errors_identify_the_pinned_input_without_dumping_content(self):
+        ref = 'a' * 40
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'gb-sct.json'
+            for data, reason in [
+                    (b'{"sources": [\n{"name":"private"}.\n{}]}', 'line 2 column 19'),
+                    (b'{"sources": ["private"]}\xff', 'byte offset 24'),
+                    (b'{"sources": "private"}', 'expected an array of sources'),
+                    (b'["private"]', 'expected an array of sources')]:
+                with self.subTest(reason=reason):
+                    path.write_bytes(data)
+                    with self.assertRaises(ValueError) as caught:
+                        list(catalogue.read_transitous(directory, ref))
+                    failure = str(caught.exception)
+                    self.assertIn(ref + '/feeds/gb-sct.json', failure)
+                    self.assertIn(hashlib.sha256(data).hexdigest(), failure)
+                    self.assertIn(reason, failure)
+                    self.assertNotIn('private', failure)
+                    self.assertNotIn(directory, failure)
+            path.rename(Path(directory) / 'x\n::warning::private.json')
+            with self.assertRaises(ValueError) as caught:
+                list(catalogue.read_transitous(directory, ref))
+            self.assertNotIn('private', str(caught.exception))
+            self.assertNotIn('\n', str(caught.exception))
+
+    def test_registry_decoder_limits_never_surface_raw_messages(self):
+        from unittest.mock import patch
+        data = b'{"sources":[]}'
+        for error in (ValueError, RecursionError):
+            with patch.object(catalogue.json, 'loads', side_effect=error('private')):
+                with self.assertRaisesRegex(ValueError, 'JSON decoder limit') as caught:
+                    catalogue.read_source_list(data, 'a'*40, 'be.json', hashlib.sha256(data).hexdigest())
+                self.assertNotIn('private', str(caught.exception))
+
+    def test_failed_region_stops_catalogue_publication_and_a_new_pin_recovers(self):
+        import sys
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            feeds = root / 'feeds'
+            feeds.mkdir()
+            (root/'license.json').write_text('[]')
+            (root/'mobility.csv').write_text('id,data_type\n')
+            valid = b'{"sources":[{"name":"line","type":"http","url":"https://example.test/feed.zip"}]}'
+            (feeds/'aa.json').write_bytes(valid)
+            (feeds/'zz.json').write_bytes(b'{"sources":[{}.{ }]}')
+            def build(ref):
+                with patch.object(sys,'argv',['frequency_catalogue.py',
+                        '--licences',str(root/'license.json'),'--feeds-directory',str(feeds),
+                        '--mobility-csv',str(root/'mobility.csv'),'--transitous-ref',ref,
+                        '--output',str(root/'combined.json'),'--report',str(root/'report.json')]):
+                    catalogue.main()
+            with self.assertRaisesRegex(ValueError, 'zz.json'):
+                build('b'*40)
+            for name in ('combined.json','report.json','publication-index.json'):
+                self.assertFalse((root/name).exists())
+            (feeds/'zz.json').write_bytes(valid.replace(b'line',b'rail').replace(b'feed.zip',b'other.zip'))
+            build('c'*40)
+            self.assertEqual(len(json.loads((root/'combined.json').read_bytes())), 2)
+            self.assertEqual(json.loads((root/'report.json').read_bytes())['transitous_ref'], 'c'*40)
+
     def test_staging_pauses_signed_schedule_sources_but_retains_ordinary_queries(self):
         signed='https://fixture.blob.core.windows.net/feed.zip?sv=fixture-version&se=fixture-expiry&sp=rl&sr=c&sig=fixture-signature'
         ordinary='https://operator.test/feed.zip?token=public-selector&rid=ordinary-feed'

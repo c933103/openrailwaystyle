@@ -108,21 +108,25 @@ test('only service acquisition widens, preserving every original selection and e
   assert.equal(sha(branchQuery(part('china'), part('china').box)), '62091ebd5e7286c60bf892b7071f112ccf8fbc034d0b191198a3c80e1c828317');
   // Verify both full requests and their exact original projections. An
   // older response cannot certify any of the new candidate classes.
-  for (const [stage, oldHash, newHash] of [
+  for (const [stage, oldHash, namedHash, newHash] of [
     ['japan', 'dab972c485ba3671456175b0971456d3d563b8ab6519fa7e1ea4d08e31b9ba15',
-      'fc6d4e996e126b89028057424dc241c9c0ffb32b86067b662d4db2bd3beb856d'],
+      'fc6d4e996e126b89028057424dc241c9c0ffb32b86067b662d4db2bd3beb856d',
+      '1481b620c326097403a19b99b8340b0608b624577b2e0b3b2c6125ff363a0724'],
     ['china', '69d25326a572efbd5a5c514b9c4b96335e7f58afad97697948ff1f0956aaa5a7',
-      '81d0cbcd32f1d7edec4a97896f7fe200be34d2090168d4dcd9beed2de9e3d950'],
+      '81d0cbcd32f1d7edec4a97896f7fe200be34d2090168d4dcd9beed2de9e3d950',
+      '0631727cb1bd99a14fbf64f24c409c358f00892366c56819490b0fe3e4a045d1'],
   ]) {
     const box = [0, 0, 1, 1], query = serviceQuery(part(stage), box);
     assert.equal(sha(query), newHash);
     const {filters} = partSelection(part(stage), box, serviceSelect);
-    let original = query;
+    let original = query, named = query;
     for (const filter of filters) {
       const added = SERVICE_SELECTS.slice(2).map(s => s + filter + ';').join('');
       assert.ok(added && original.includes(added));
       original = original.replace(added, '');
+      named = named.replace(SERVICE_SELECTS.at(-1) + filter + ';', '');
     }
+    assert.equal(sha(named), namedHash);
     assert.equal(sha(original), oldHash);
   }
 });

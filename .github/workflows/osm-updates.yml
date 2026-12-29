@@ -44,6 +44,7 @@ on:
       - scripts/crossing-rows.mjs
       - scripts/download-stages.mjs
       - scripts/electricity-signal-data.mjs
+      - scripts/frequency_catalogue.py
       - scripts/gap-tiles.mjs
       - scripts/heritage-data.mjs
       - scripts/heritage-files.mjs
@@ -74,6 +75,7 @@ on:
       - scripts/service-geometry-health.mjs
       - scripts/service-geometry.mjs
       - scripts/service-line-index.json
+      - scripts/service-line-pairs.mjs
       - scripts/service-routes.mjs
       - scripts/service-selection.mjs
       - scripts/signals-data.mjs

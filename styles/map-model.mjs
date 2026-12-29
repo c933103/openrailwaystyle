@@ -1,10 +1,11 @@
-import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-station-access';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-station-access';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength} from './platform-length.mjs?v=20261228-station-access';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-station-access';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261228-boarding-location';
+import {protectionDeclaration, resolveProtectionCodes, unprotected} from './control-evidence.mjs?v=20261228-boarding-location';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-boarding-location';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-boarding-location';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-boarding-location';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-station-access';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-station-access';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel} from './axle-load.mjs?v=20261228-boarding-location';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261228-boarding-location';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -497,11 +498,58 @@ export function controlPaint(index = 0) {
   return ['match', controlSystemExpression(index), ...TRAIN_PROTECTION.flatMap(([code, , family, level]) => [code, controlColor(family, level)]), UNKNOWN_COLOR];
 }
 // Atlas preserves the OSM semicolon delimiter. Detailed railway tiles
-// can provide a comma-separated list or individual gauge slots.
+// join entries with commas, which can also appear inside one source value.
 export function trackGauges(p) {
-  if (!p.gauges) return [p.gauge0, p.gauge1, p.gauge2].filter(Boolean);
-  const list = String(p.gauges);
-  return list.split(list.includes(';') ? ';' : ',').map(value => value.trim()).filter(Boolean);
+  const slots = [0,1,2].map(i => p['gauge'+i] || (p['gaugeint'+i] > 0 ? p['gaugeint'+i] : null)).filter(Boolean);
+  if (!p.gauges) return slots;
+  let list = String(p.gauges).trim();
+  if (list.includes(';')) return list.split(';').map(value => value.trim()).filter(Boolean);
+  // Consume only whole, matching entries. The list can outlast the slots,
+  // and older tiles can have a partial or inconsistent set of attributes.
+  const entries = [];
+  for (const value of slots) {
+    const slot = String(value).trim();
+    if (list === slot) return [...entries, slot];
+    if (!slot || !list.startsWith(slot + ',')) break;
+    entries.push(slot);
+    list = list.slice(slot.length + 1).trimStart();
+  }
+  return [...entries, ...list.split(',').map(value => value.trim()).filter(Boolean)];
+}
+
+// The provider's gaugeint fields only cover whole numbers. Retain the
+// recorded field for fractional gauges and descriptions, even when the
+// numeric field is absent. Keep the Style Specification equivalent below.
+export function gaugeMillimetres(value) {
+  const raw = String(value ?? '').toLowerCase();
+  if (raw === 'standard') return 1435;
+  const mm = /^(\d+(?:\.\d+)?)(?: ?mm)?$/.exec(raw);
+  const width = mm && Number(mm[1]);
+  return Number.isFinite(width) && width > 0 ? width : 0;
+}
+export function gaugeWidthExpression(index = 0) {
+  const raw = ['get','gauge'+index], numeric = ['get','gaugeint'+index];
+  const value = ['var','rawGauge'], digits = ['var','gaugeDigits'], mm = ['var','gaugeWidth'];
+  const digit = ['literal', ['0','1','2','3','4','5','6','7','8','9']];
+  // to-number also accepts non-decimal bases and scientific notation.
+  // Only an ordinary decimal is a recorded millimetre measurement.
+  const parse = ['let','rawGauge',['downcase',['to-string',['coalesce',raw,numeric,'']]],
+    ['case',['==',value,'standard'],1435,
+      ['let','gaugeDigits',['case',
+        ['==',['slice',value,-3],' mm'],['slice',value,0,-3],
+        ['==',['slice',value,-2],'mm'],['slice',value,0,-2], value],
+        ['let','gaugeWidth',['to-number',digits,0],
+          ['case',['all',['>',mm,0],['<=',mm,Number.MAX_VALUE],
+            ['in',['slice',digits,0,1],digit], ['in',['slice',digits,-1],digit],
+            ['!', ['in','e',digits]],
+            ['!', ['in',['slice',digits,0,2],['literal',['0x','0o','0b']]]]],mm,0]]]]];
+  // Whole widths and missing slots account for virtually all track.
+  // A stale inferred width must never override a description like "narrow".
+  return ['case',
+    ['all',['==',['typeof',numeric],'number'],
+      ['==',['to-string',['coalesce',raw,numeric]],['to-string',numeric]]],
+    ['max',0,['to-number',numeric,0]],
+    ['any',['has','gauge'+index],['has','gaugeint'+index]],parse,0];
 }
 
 // Track gauge on a continuous scale: gauges a few millimetres apart (1432 and
@@ -519,8 +567,9 @@ export const GAUGE_STOPS = GAUGE_ANCHORS.flatMap(([mm, color], i, all) => {
   return low === high ? [[mm, color]] : [[low, color], [high, color]];
 });
 export function gaugePaint(index = 0) {
-  const mm = ['to-number', ['coalesce', ['get', `gaugeint${index}`], -1], -1];
-  return ['case', ['<=', mm, 0], UNKNOWN_COLOR, ['interpolate', ['linear'], mm, ...GAUGE_STOPS.flat()]];
+  const mm = ['var','width'];
+  return ['let','width',gaugeWidthExpression(index),
+    ['case', ['<=', mm, 0], UNKNOWN_COLOR, ['interpolate', ['linear'], mm, ...GAUGE_STOPS.flat()]]];
 }
 // Colour at a value on piecewise-linear colour stops, as MapLibre's
 // 'interpolate' does, so legends can show the exact colour of what is drawn.
@@ -674,7 +723,7 @@ export function loadingGauge(value, track = {}) {
 // GA and GB). Different dimensions must remain visible even if colours match.
 // The most common groups are listed, in order of size; the rest are
 // summarised in a last row.
-export function legendRows(entries, limit = 12) {
+export function legendRows(entries, limit = 12, mode) {
   const groups = new Map();
   for (const {row: [color, name, sort, detail], n} of entries) {
     const key = JSON.stringify([color, detail || '']);
@@ -686,12 +735,21 @@ export function legendRows(entries, limit = 12) {
   }
   const all = [...groups.values()].sort((a, b) => b.n - a.n);
   const shown = all.slice(0, limit).sort((a, b) => a.sort === undefined || b.sort === undefined ? 0 : a.sort - b.sort);
-  const rows = shown.map(g => {
+  const rows = shown.flatMap(g => {
     const names = [...g.names].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+    // The palette is finite. Preserve the colour ranking and the four
+    // visible names per colour, but never join unrelated owner strings.
+    if (mode === 'owner') return names.slice(0,4).map(name =>
+      names.length > 1 ? [g.color, name, 'shared-owner-colour'] : [g.color, name]);
     const listed = names.length > 4 ? `${names.slice(0, 4).join(', ')} +${names.length - 4} more` : names.join(', ');
     const detail = g.details.size === 1 ? [...g.details][0] : '';
-    return [g.color, detail ? `${listed} · ${detail}` : listed];
+    return [[g.color, detail ? `${listed} · ${detail}` : listed]];
   });
+  if (mode === 'owner') {
+    const omitted = all.reduce((count,g)=>count+g.names.size,0) - rows.length;
+    if (omitted) rows.push(['transparent', `${omitted} more owner name${omitted===1?'':'s'} in view. Zoom in for details.`, 'empty']);
+    return rows;
+  }
   const hidden = all.length - shown.length;
   if (hidden > 0) rows.push(['transparent', `${hidden} less common value${hidden > 1 ? 's' : ''} in view; zoom in for them`, 'empty']);
   return rows;
@@ -710,11 +768,11 @@ export function loadingDimensions(g, units = 'metric') {
 // Whether the upper-cased tag lists a British gauge: alone, in a list ('in'
 // on "W6A," tokens avoids W6 matching inside W6A) or starred.
 const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['any', ['==', upper, c], ['in', `${c},`, ['concat', upper, ',']], ['in', `${c}*`, upper]]; };
-// Owner view: each infrastructure owner (OSM owner=*) gets its own colour,
-// made from its name, so it is the same wherever and whenever it is drawn.
+// The same recorded owner name gets a consistent colour. Different names
+// can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-station-access';
+export {ownerColor} from './owner-color.mjs?v=20261228-boarding-location';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
@@ -864,6 +922,17 @@ export function inactivePaint(mode, units = 'metric') {
 const han = value => /\p{Script=Han}/u.test(value || '');
 const cyrillic = value => /\p{Script=Cyrillic}/u.test(value || '');
 const nonempty = value => typeof value === 'string' && value.trim() !== '';
+// The same way can represent an inactive line and a present-day street,
+// path or bridge. Only the former has a railway-specific label here.
+const inactiveKinds = new Set(['rail','narrow_gauge','light_rail','subway','tram','monorail','funicular']);
+const inactiveStates = new Set(['proposed','construction','disused','abandoned','razed','demolished','removed']);
+const noRailwayNames = Object.freeze([]);
+export function inactiveRailwayNames(p) {
+  if (!(p['name:railway'] || p['name:railroad']) ||
+      !inactiveStates.has(p.state) || !inactiveKinds.has(p.feature)) return noRailwayNames;
+  const names = [p['name:railway'],p['name:railroad']].filter(nonempty).map(value => value.trim());
+  return [...new Set(names)];
+}
 const chinese = lang => lang.startsWith('zh');
 // Chinese labels always fall back to the other script before English, in
 // every region and independently of Han-character borrowing. OSM keys:
@@ -923,12 +992,15 @@ export function hanFallback(p, lang) {
 // Unicode scripts include supplementary-plane Han characters used by Nôm/Hanja.
 const traditionalMongolian = value => nonempty(value) && /(?=\p{Letter})\p{Script=Mongolian}/u.test(value);
 export function chooseName(p, lang = 'local') {
+  const railway = inactiveRailwayNames(p);
+  if (railway.length === 1 && railway[0] !== p.name) return railway[0];
   const local = [p.name,p['name:nonlatin']].filter(nonempty);
   // The basemap can generate name:latin without knowing the source language
   // (e.g. Mandarin readings of Japanese kanji). It is not an English name.
   const english = [p['name:en'],p['name:en-Latn'],p.int_name].filter(nonempty);
   const selected = [p[`name:${lang}`]].filter(nonempty);
-  const recorded = Object.entries(p).filter(([k,v])=>k.startsWith('name:') && nonempty(v)).map(([,v])=>v);
+  const recorded = Object.entries(p).filter(([k,v])=>k.startsWith('name:') && nonempty(v) &&
+    !(railway.length && (k === 'name:railway' || k === 'name:railroad'))).map(([,v])=>v);
   const borrow = hanFallback(p, lang);
   let preferred;
   if (lang === 'local') preferred = local;

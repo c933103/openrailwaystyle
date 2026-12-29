@@ -11,6 +11,42 @@ const polygon=(id)=>({type:3,tags:{id},geometry:[[[0,1900],[4096,1900],[4096,210
 const tracks=[way('a',2000),way('b',2008)], y=8192;
 const tile=data=>({dx:0,dy:0,data});
 
+test('a buffered running track crossing a tile needs no interior vertex',()=>{
+ const count=(features,context={})=>countTile({tiles:[tile(bytes({[rail]:features}))],...context},y).points;
+ const segment=(a,b)=>({...tracks[0],geometry:[[a,b]]});
+ for(const [a,b] of [
+  [[-64,2000],[4160,2000]], [[2000,4160],[2000,-64]], [[4160,-64],[-64,4160]],
+  [[-64,420],[420,-64]], [[0,-64],[0,4160]], [[-64,0],[4160,0]],
+ ]){
+  const mid=a.map((v,i)=>(v+b[i])/2);
+  const reference=count([{...tracks[0],geometry:[[a,mid,b]]}]);
+  assert.ok(reference.length&&reference.every(p=>p.tracks===1));
+  assert.deepEqual(count([segment(a,b)]),reference);
+ }
+ const through=tracks.map(t=>({...t,geometry:t.geometry.map(([a,,b])=>[a,b])}));
+ const running=count(through);
+ assert.ok(running.length&&running.every(p=>p.tracks===2));
+ assert.deepEqual(running,count(tracks));
+ const areas=bytes({[area]:[polygon('area')]});
+ assert.deepEqual(count(through,{areas}),[]);
+ const stations=bytes({[station]:[point('station',2048,2000)]});
+ assert.deepEqual(count(through,{areas,stations}).map(p=>[p.station,p.tracks]),[[true,2]]);
+ for(const service of ['siding','spur','yard','crossover']){
+  assert.deepEqual(count(through.map(t=>({...t,tags:{...t.tags,service}}))),[]);
+ }
+});
+
+test('track-count tiles exclude outside parts, lower and right edges, and corner grazes',()=>{
+ for(const geometry of [
+  [[[-64,4096],[4160,4096]]], [[[4096,4160],[4096,-64]]],
+  [[[-64,64],[64,-64]]], [[[-64,50],[50,-64]]],
+  [[[-64,2000],[-1,2000]],[[4097,2000],[4160,2000]]],
+ ]){
+  const data=bytes({[rail]:[{...tracks[0],geometry}]});
+  assert.deepEqual(countTile({tiles:[tile(data)]},y).points,[]);
+ }
+});
+
 test('track counts consume only logical rail, station-area and station-point layers of composite bytes',()=>{
  const plainRail=bytes({[rail]:tracks}),plainArea=bytes({[area]:[polygon('area')]}),plainStation=bytes({[station]:[point('station',2048,2000)]});
  const expected=countTile({tiles:[tile(plainRail)],areas:plainArea,stations:plainStation},y);
