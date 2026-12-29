@@ -269,7 +269,13 @@ individual restrictions. Zoom in for a specific track. Separate branch
 and metro lines can be inspected even at low zoom. See [Axle load](axle-load.md)
 for the national classes, sources and refresh process.
 
-In Owner view, a repeated colour can represent different recorded owner
+In Owner view, select an Atlas overview line to see the OpenStreetMap
+date, the number of ways in the line and the recorded owner. A shared
+name can describe many ways. The detail provider may use a different
+date and include information from track relations. A grey provider line
+can have a colour in its source data but no name to identify the owner.
+
+A repeated colour can represent different recorded owner
 names. The legend marks shared colours and lists names separately. Select
 a track for the original owner and operator fields. An unknown owner can
 reflect missing information in the layer, even on an operating railway.

@@ -1065,6 +1065,22 @@ continuous lines but can also show neutral reference geometry beside healthy
 areas in a partially failed view. It does not assert thematic values or current
 operating status for those reference features.
 
+### Mainline ownership
+
+The upstream [overview query](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/tile_views.sql#L1772-L1795)
+includes owner and operator colours without labels. A provider colour
+cannot identify the original text or its Atlas swatch. The owner tile
+adapter keeps geometry and removes unattributed colours. Named provider
+features still receive the common Atlas colour.
+
+Below z7 the separate `owner-mainline` layer draws above that provider
+overview. It uses the existing [verified OSM reference](mainline-reference.md)
+to show owners recorded directly on non-branch ways. Track relations can
+supply other names in detail tiles. Missing labels, differing source dates
+and geometry simplification limit comparisons between zooms. The live
+source and Atlas source can fail independently. Seeing one does not
+establish that the other loaded.
+
 ### Branch and metro ownership
 
 Owner view reads the infrastructure owner recorded on the railway way.

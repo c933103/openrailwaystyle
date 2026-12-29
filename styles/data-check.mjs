@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261229-grouped-track-data';
+import {SEARCH_API} from './map-model.mjs?v=20261229-overview-owners';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
