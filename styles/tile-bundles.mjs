@@ -73,7 +73,7 @@ const gunzip = async data => {
 // them, so a bundle request is not cancelled with one tile's request; the
 // last `keep` bundles stay decoded. A failed index or bundle is fetched
 // again by the next tile that needs it.
-export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex, bundleIdentity, timeout = 20000}) {
+export function createBundleReader({root, fetcher = fetch, keep = 24, decompress = gunzip, validatedBundleIndex, bundleIdentity, bundleLookup, timeout = 20000}) {
   let indexRead, index=validatedBundleIndex
     ? {zoom:validatedBundleIndex.zoom,bundles:new Set(validatedBundleIndex.bundles)}
     : undefined;
@@ -88,6 +88,9 @@ export function createBundleReader({root, fetcher = fetch, keep = 24, decompress
   const readIndex = () => indexRead ||= shared('index.json', async response => {
     if (!response.ok) throw new Error(`Tile index returned ${response.status}`);
     const data = await response.json();
+    // Optional dataset-specific validation and routing. Use the same cache,
+    // deadlines and cancellation semantics for variable-depth bundle trees.
+    if (bundleLookup) return {lookup: bundleLookup(data)};
     if (Array.isArray(data?.bundles)) {
       if (!Number.isInteger(data.zoom) || data.zoom < 0 || data.zoom > 30) throw new Error('Invalid tile index zoom');
       return {zoom: data.zoom, bundles: new Set(data.bundles)};
@@ -125,9 +128,14 @@ export function createBundleReader({root, fetcher = fetch, keep = 24, decompress
       signal?.throwIfAborted();
       return data;
     }
-    const bundle = bundleKey(z, x, y, known.zoom);
-    if (!bundle || !known.bundles.has(bundle)) return null;
-    const tiles = await waitForSignal(readBundle(`${known.zoom}/${bundle}`), signal);
+    let path;
+    if (known.lookup) path = known.lookup(z, x, y);
+    else {
+      const bundle = bundleKey(z, x, y, known.zoom);
+      if (bundle && known.bundles.has(bundle)) path = `${known.zoom}/${bundle}`;
+    }
+    if (!path) return null;
+    const tiles = await waitForSignal(readBundle(path), signal);
     signal?.throwIfAborted();
     const bytes = tiles.get(key);
     return bytes ? bytes.slice().buffer : null;

@@ -5,6 +5,8 @@ import {readFile,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {ENERGY_TIERS} from './energy-network-schema.mjs';
+import {energyBundlePaths} from './energy-partitions.mjs';
+import {bundleKey} from '../styles/tile-bundles.mjs';
 export function largestWindow(weights,zoom,columns,rows){
  const n=2**zoom,cols=Math.min(n,columns),height=Math.min(n,rows),wrap=x=>(x%n+n)%n;
  const candidates=new Set();
@@ -14,7 +16,10 @@ export function largestWindow(weights,zoom,columns,rows){
  }
  let largest={bytes:0,bundles:0,origin:null};
  for(const key of candidates){const [x,y]=key.split('/').map(Number);let bytes=0,bundles=0;
-  for(let dx=0;dx<cols;dx++)for(let dy=0;dy<height;dy++){const size=weights.get(`${wrap(x+dx)}/${y+dy}`);if(size!==undefined){bytes+=size;bundles++;}}
+  for(let dx=0;dx<cols;dx++)for(let dy=0;dy<height;dy++){
+   const weight=weights.get(`${wrap(x+dx)}/${y+dy}`);
+   if(weight!==undefined){bytes+=weight.bytes??weight;bundles+=weight.bundles??1;}
+  }
   if(bytes>largest.bytes)largest={bytes,bundles,origin:key};
  }
  return largest;
@@ -23,7 +28,15 @@ export async function measureEnergyNetwork(root,{width=1365,height=900,budget=35
  const manifestBytes=(await stat(join(root,'manifest.json'))).size,tiers=[];
  for(const [name,{minzoom,maxzoom,bundleZoom}] of Object.entries(ENERGY_TIERS)){
   const file=join(root,name,'index.json'),raw=await readFile(file),index=JSON.parse(raw),weights=new Map();
-  for(const key of index.bundles)weights.set(key,(await stat(join(root,name,String(bundleZoom),key+'.bundle.gz'))).size);
+  // Charge every child in an intersecting parent. This remains an upper
+  // bound even if the renderer only requests one branch of the subtree.
+  for(const path of energyBundlePaths(index,bundleZoom)){
+   const key=bundleKey(...path.split('/').map(Number),bundleZoom);
+   const weight=weights.get(key)??{bytes:0,bundles:0};
+   weight.bytes+=(await stat(join(root,name,path+'.bundle.gz'))).size;
+   weight.bundles++;
+   weights.set(key,weight);
+  }
   for(let zoom=minzoom;zoom<=maxzoom;zoom++){
    // 256 CSS pixels allows a factor-two zoom transition for 512-pixel
    // vector tiles. One extra tile in each direction covers edge alignment.
