@@ -31,6 +31,30 @@ test('POI labels and inspection agree on missing, specific and conflicting types
     {class:'bus_station',subclass:0},{class:'bus_station',subclass:false}])check(properties,null);
 });
 
+test('visitor accommodation needs evidence of an overnight stay for travellers',()=>{
+  const layer=style.layers.find(l=>l.id==='context-destinations-hotel-label');
+  const included=['hotel','motel','hostel','guest_house','bed_and_breakfast','chalet','alpine_hut'];
+  const excluded=['dormitory','lodging','apartment','shelter','camp_site','caravan_site','unknown'];
+  assert.ok(contextLayerInteractive(layer.id));
+  for (const value of [...included,...excluded]) {
+    const wanted=included.includes(value);
+    for (const properties of [{class:'lodging',subclass:value},{class:value},{class:value,subclass:''}]) {
+      const title=JSON.stringify(properties);
+      assert.equal(visible(layer,properties,13),false,title);
+      assert.equal(visible(layer,properties,14),wanted,title);
+      assert.equal(visible(layer,properties,18),wanted,title);
+      assert.equal(contextCategory(properties,'poi')?.id==='hotel',wanted,title);
+      assert.equal(contextCategory(properties,'landuse'),null,title);
+      assert.deepEqual(nearbyTransport([0,0],[{properties,sourceLayer:'poi',geometry:{type:'Point',coordinates:[0,0]}}]),[],title);
+    }
+  }
+  for (const subclass of excluded) {
+    const properties={class:'hotel',subclass};
+    assert.equal(visible(layer,properties),false,subclass);
+    assert.equal(contextCategory(properties,'poi'),null,subclass);
+  }
+});
+
 test('transport distinguishes interchanges from ordinary stops and private airfields',()=>{
   const bus=style.layers.find(l=>l.id==='context-transport-bus-label');
   assert.ok(visible(bus,{class:'bus',subclass:'bus_station'}));
