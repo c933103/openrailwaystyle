@@ -72,7 +72,7 @@ test('manual runs choose one dataset or all, in run order; lifecycle runs take c
 
 test('crossings extract selection skips automatic Overpass work but preserves fallback and other datasets', async () => {
   const now = at('2026-11-29T03:23:00Z');
-  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), traction: 'overpass', 'station-points': 'overpass'};
+  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), traction: 'overpass', 'station-points': 'overpass', 'service-routes': 'overpass'};
   const sources = settings({...file, crossings: 'extract'});
   const rebuilt = ['crossings'];
   const normal = ids(dueUpdates(now, {}, {rebuilt}));
@@ -88,7 +88,7 @@ test('crossings extract selection skips automatic Overpass work but preserves fa
 
 test('traction on extract skips automatic Overpass dispatch but keeps both manual paths and override', async () => {
   const now = at('2026-11-29T03:23:00Z');
-  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), crossings: 'overpass', 'station-points': 'overpass'};
+  const file = {...parseFile(await readFile(SOURCES_FILE, 'utf8')), crossings: 'overpass', 'station-points': 'overpass', 'service-routes': 'overpass'};
   const rebuilt = ['traction'];
   const normal = ids(dueUpdates(now, {}, {rebuilt}));
   const extractSources = settings({...file, traction: 'extract'});
@@ -98,6 +98,74 @@ test('traction on extract skips automatic Overpass dispatch but keeps both manua
   assert.deepEqual(ids(dueUpdates(now, {}, {sources: extractSources, only: 'all'})), OSM_UPDATES.filter(e => !e.pilot).map(e => e.id));
   assert.deepEqual(ids(dueUpdates(now, {}, {rebuilt,
     sources: settings({...file, traction: 'extract'}, parseConfig('{"traction":"overpass"}'))})), normal);
+});
+
+test('regional Service keeps matching maintenance without scheduling fallback acquisition', async () => {
+  const now = at('2026-11-29T03:23:00Z');
+  const file = parseFile(await readFile(SOURCES_FILE, 'utf8'));
+  const regional = settings({...file, 'service-routes':'extract'});
+  const fallback = settings({...file, 'service-routes':'extract'}, parseConfig('{"service-routes":"overpass"}'));
+  const forced = settings({...file, 'service-routes':'overpass'}, parseConfig('{"service-routes":"extract"}'));
+  for (const rebuilt of [[], ['service-routes'], ['branch-lines','service-routes']]) {
+    const original = dueUpdates(now, {}, {sources:fallback, rebuilt});
+    assert.ok(original.some(x => x.workflow === 'service-routes.yml'));
+    for (const sources of [regional, forced]) {
+      assert.deepEqual(dueUpdates(now, {}, {sources, rebuilt}), original.filter(x => x.id !== 'service-routes'));
+    }
+  }
+  const {serviceMaintenanceOnly} = await import('../scripts/osm-update-plan.mjs');
+  assert.equal(serviceMaintenanceOnly('due', regional), true);
+  assert.equal(serviceMaintenanceOnly('due', forced), true);
+  assert.equal(serviceMaintenanceOnly('due', fallback), false);
+  for (const only of ['service-routes','all','branch-lines']) {
+    assert.equal(serviceMaintenanceOnly(only, regional), false);
+    assert.deepEqual(dueUpdates(now, {}, {only, sources:regional}), dueUpdates(now, {}, {only, sources:fallback}));
+  }
+  assert.deepEqual(dueUpdates(now, {}, {only:'service-routes', sources:regional}),
+    [{id:'service-routes', workflow:'service-routes.yml', inputs:''}]);
+  const scheduler = await readFile(new URL('osm-updates.yml', workflows), 'utf8');
+  const job = scheduler.split('\n  service-maintenance:\n')[1]?.split('\n  update:\n')[0];
+  assert.ok(scheduler.includes('service_maintenance: ${{ steps.plan.outputs.service_maintenance }}'));
+  assert.match(job, /needs: plan/);
+  assert.match(job, /github\.ref == 'refs\/heads\/main' && needs\.plan\.outputs\.service_maintenance == 'true'/);
+  assert.match(job, /contents: read\n\s+actions: write/);
+  assert.match(job, /persist-credentials: false/);
+  assert.match(job, /run: node scripts\/maintain-data-workflows\.mjs/);
+  assert.doesNotMatch(job, /overpass-meter|build-service-routes|gh workflow run|contents: write/);
+});
+
+test('the scheduler CLI sends only the effective Service source to the workflow matrix', async t => {
+  const {mkdtemp,rm} = await import('node:fs/promises');
+  const {tmpdir} = await import('node:os');
+  const {join} = await import('node:path');
+  const {fileURLToPath} = await import('node:url');
+  const {execFileSync} = await import('node:child_process');
+  const root = await mkdtemp(join(tmpdir(), 'service plan '));
+  t.after(() => rm(root, {recursive:true, force:true}));
+  const fixture = `globalThis.fetch = async url => {
+    const path = new URL(url).pathname;
+    if (!path.startsWith('/repos/test/fixture/actions/workflows/') || !path.endsWith('/runs'))
+      throw Error('Unexpected workflow lookup');
+    console.log('lookup ' + path.split('/').at(-2));
+    return Response.json({workflow_runs:[]});
+  }`;
+  const cli = fileURLToPath(new URL('../scripts/osm-update-plan.mjs', import.meta.url));
+  for (const [source, dataset, acquire, maintenance] of [
+    ['extract', '', false, true], ['extract', 'due', false, true],
+    ['overpass', 'due', true, false], ['extract', 'all', true, false],
+    ['extract', 'service-routes', true, false], ['extract', 'branch-lines', false, false],
+  ]) {
+    const output = join(root, source + '-' + dataset);
+    const log = execFileSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(fixture), cli], {
+      encoding:'utf8', env:{GITHUB_REPOSITORY:'test/fixture', GH_TOKEN:'fixture', GITHUB_SHA:'a'.repeat(40),
+        GITHUB_OUTPUT:output, DATA_SOURCES:JSON.stringify({'service-routes':source}), DATASET:dataset},
+    });
+    const values = (await readFile(output, 'utf8')).trim().split('\n');
+    const runs = JSON.parse(values.find(x => x.startsWith('runs=')).slice(5));
+    assert.equal(runs.some(x => x.workflow === 'service-routes.yml'), acquire);
+    assert.ok(values.includes('service_maintenance=' + maintenance));
+    if (maintenance) assert.doesNotMatch(log, /lookup service-routes\.yml/);
+  }
 });
 
 test('station points on extract skip scheduled and builder-triggered Overpass work, but remain a manual fallback', async () => {
