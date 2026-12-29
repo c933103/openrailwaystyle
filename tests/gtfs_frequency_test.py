@@ -1,6 +1,7 @@
 from collections import defaultdict
 import csv
 import gzip
+import hashlib
 import importlib.util
 import io
 import json
@@ -1237,6 +1238,43 @@ sys.exit(module.compile_one(sys.argv[2], sys.argv[3]))
         self.assertEqual(result['source']['geometry_audit']['routes_with_incomplete_active_geometry'], ['R'])
         self.assertEqual([s['geometry'] for s in result['segments']], [[e, f]])
         self.assertIsNone(result['segments'][0]['profiles']['am']['display_tph'])
+
+    def test_rail_shape_budget_counts_each_selected_point_once_even_with_shared_or_mixed_shapes(self):
+        path = self.shape_feed()
+        before = compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+        self.assertTrue(before['segments'])
+        with zipfile.ZipFile(path) as z:
+            files = {n:z.read(n) for n in z.namelist()}
+        header, *points = files['shapes.txt'].splitlines()
+        self.assertEqual(len(points), 16)  # 'c' is shared by local and express trips
+        unrelated = [b'bus,0,30,55', b'bus,1,30,56', b'unused,0,55,19']
+        def replace(rows):
+            files['shapes.txt'] = b'\n'.join([header, *rows]) + b'\n'
+            with zipfile.ZipFile(path, 'w') as z:
+                for name, data in files.items():
+                    z.writestr(name, data)
+        with patch.object(compiler, 'MAX_TABLE_ROWS', len(points)):
+            for label, rows in [('first', unrelated + points), ('last', points + unrelated),
+                                ('interleaved', points[:3] + unrelated + points[3:])]:
+                with self.subTest(order=label):
+                    replace(rows)
+                    with zipfile.ZipFile(path) as z, self.assertRaisesRegex(ValueError,'shapes.txt exceeds row budget'):
+                        list(compiler.read(z, 'shapes.txt'))
+                    after = compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+                    digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                    self.assertNotEqual(digest, before['source']['sha256'])
+                    self.assertEqual(after, {**before, 'source':{**before['source'], 'sha256':digest}})
+            # The entire input still counts toward the expanded table limit.
+            replace(points + unrelated * 200)
+            with patch.object(compiler, 'MAX_TABLE_BYTES', len(files['shapes.txt']) - 1):
+                with self.assertRaisesRegex(ValueError, 'shapes.txt exceeds expanded byte budget'):
+                    compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+            # A repeated point cannot disappear before the retained row check.
+            replace(points + unrelated + points[:1])
+            with self.assertRaisesRegex(ValueError, 'shapes.txt exceeds .*row budget'):
+                compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
+        with self.assertRaisesRegex(ValueError, 'Duplicate shape sequence'):
+            compiler.compile_feed(path, CONFIG, '2026-10-05', geometry=True)
 
     def test_shape_geometry_branches_express_and_reverse_density(self):
         result=compiler.compile_feed(self.shape_feed(),CONFIG,'2026-10-05',geometry=True)
