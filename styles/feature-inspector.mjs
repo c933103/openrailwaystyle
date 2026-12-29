@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-control-keys';
-import {supplyList} from './supply-list.mjs?v=20261229-control-keys';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-control-keys';
-import {contextDescription} from './context.mjs?v=20261229-control-keys';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-control-keys';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-control-keys';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-control-keys';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-control-variants';
+import {supplyList} from './supply-list.mjs?v=20261229-control-variants';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-control-variants';
+import {contextDescription} from './context.mjs?v=20261229-control-variants';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-control-variants';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-control-variants';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-control-variants';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
@@ -127,8 +127,10 @@ function row(dl, label, value) {
 }
 function controlSystemLabel(code) {
   const system = trainProtection(code), family = system && CONTROL_FAMILIES[system[2]];
+  // A nominal colour or an unspecified level gives no transmission method.
+  const level = system && !family?.fixedColor && !['etcs','ctcs'].includes(code) && CONTROL_LEVELS[system[3]];
   const description = code === 'yes' ? 'Train protection is recorded without naming a system.' : system
-    ? [system[1], !family?.methodColor && CONTROL_LEVELS[system[3]], code !== 'none' && family?.note].filter(Boolean).join(' · ')
+    ? [system[1], level, code !== 'none' && family?.note].filter(Boolean).join(' · ')
     : `${code} · Recorded system; classification is not available`;
   const details = textNode('details', '', 'system-label');
   const summary = textNode('summary', trainProtectionShort(code)); summary.title = description;

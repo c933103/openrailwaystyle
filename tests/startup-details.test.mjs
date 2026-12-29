@@ -772,6 +772,17 @@ test('concurrent train-control systems use compact names with complete hover and
     assert.match(detail.textContent,/No train protection/);
     assert.doesNotMatch(detail.textContent,/one system/);
     assert.match(window.document.getElementById('legend').textContent,/one system/);
+    detail=inspect({train_protection0:'ktcs',ktcs_variants:'1;2',train_protection1:'kavach',train_protection_construction:'ktcs_m'});
+    assert.match(detail.textContent,/Recorded KTCS variants1;2/);
+    assert.match(detail.textContent,/Kavach.*Indian Railways/);
+    assert.match(detail.textContent,/Protection being builtKTCS-M/);
+    assert.doesNotMatch(detail.textContent,/No automatic protection|Radio-based movement authority|classification is not available/i);
+    detail=inspect({train_protection0:'ktcs_2',train_protection1:'ktcs_1'});
+    assert.match(detail.textContent,/KTCS-2.*combined levels 1 and 2/);
+    assert.match(detail.textContent,/KTCS-1/);
+    assert.doesNotMatch(detail.textContent,/No automatic protection/);
+    detail=inspect({train_protection0:'etcs',train_protection1:'ctcs'});
+    assert.doesNotMatch(detail.textContent,/Spot transmission with speed supervision/);
     detail=inspect({train_protection0:'etms',train_protection1:'twc',train_protection2:'tcb'});
     assert.match(detail.textContent,/Train protectionI-ETMS/);
     assert.match(detail.textContent,/Operating methodTWCTrack warrant control/);
