@@ -35,6 +35,9 @@ jobs:
     if: '!inputs.pages_only'
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    outputs:
+      index_sha: ${{ steps.identity.outputs.index_sha }}
+      file_sha: ${{ steps.identity.outputs.file_sha }}
     # Only the publication of the extract builds writes, on main.
     permissions:
       contents: write
@@ -90,52 +93,14 @@ jobs:
           fi
           echo "$(wc -l < assets.txt) region files, $(du -sh regions | cut -f1)"
       - name: Assemble
+        id: identity
         run: |
           df -h . | tail -1
           node scripts/assemble-extracts.mjs index.json regions assembled.osm.pbf
           df -h . | tail -1
           { echo '# Assembled extract'; echo; echo '```json'; cat assembled.osm.pbf.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - name: Build and measure complete optional energy context
-        # A failed optional candidate must not block independent datasets, but
-        # the build must report the actual outcome, not a softened Jobs status.
-        continue-on-error: true
-        run: |
-          set -eo pipefail
-          energy_stage=build
-          energy_result=incomplete
-          report_energy_outcome() {
-            local code=$?
-            printf '### Optional energy candidate: %s (stage: %s, exit: %s)\n' "$energy_result" "$energy_stage" "$code" | tee -a "$GITHUB_STEP_SUMMARY" energy-network-diagnostic.log
-            return "$code"
-          }
-          trap report_energy_outcome EXIT
-          node --max-old-space-size=6144 scripts/build-extract-energy-network.mjs assembled.osm.pbf assembled.osm.pbf.json energy-network-extract 2>&1 | tee energy-network-diagnostic.log
-          if test -f energy-network-extract/manifest.json; then
-            energy_stage=validation
-            node scripts/validate-energy-network.mjs energy-network-extract
-            energy_stage=measurement
-            node scripts/measure-energy-network.mjs energy-network-extract > energy-network-viewport.json
-            cat energy-network-viewport.json >> "$GITHUB_STEP_SUMMARY"
-            energy_result=validated-and-measured
-          else
-            energy_result=not-produced
-          fi
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: energy-network-diagnostic
-          path: energy-network-diagnostic.log
-          if-no-files-found: ignore
-          retention-days: 7
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: energy-network-candidate
-          path: |
-            energy-network-extract/
-            energy-network-viewport.json
-          if-no-files-found: ignore
-          retention-days: 7
+          echo "index_sha=$(sha256sum index.json | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "file_sha=$(sha256sum assembled.osm.pbf | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Build branch lines from the extract
         # 6 GB, as the other large builds use. The first world build ran out
         # of Node's default 4 GB heap (2026-11-10); since then each way is
@@ -454,6 +419,7 @@ jobs:
         with:
           name: assemble-report
           path: |
+            index.json
             assembled.osm.pbf.json
             branch-lines-extract/manifest.json
             service-routes-extract/manifest.json
@@ -503,3 +469,78 @@ jobs:
           GH_REPO: ${{ github.repository }}
           GENERATION: ${{ steps.pending.outputs.generation }}
         run: gh workflow run site.yml --ref main --field "extract_generation=$GENERATION"
+
+  # Keep the optional experiment out of the publication job's runtime
+  # and credentials. Never select a newer generation for the replay.
+  energy-candidate:
+    needs: assemble
+    if: needs.assemble.result == 'success' && !inputs.pages_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install osmium
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+          osmium --version | head -1
+      - uses: actions/download-artifact@v4
+        with:
+          name: assemble-report
+          path: source
+      - name: Reproduce and measure complete optional energy context
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX_SHA: ${{ needs.assemble.outputs.index_sha }}
+          FILE_SHA: ${{ needs.assemble.outputs.file_sha }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          energy_stage=input
+          energy_result=incomplete
+          report_energy_outcome() {
+            local code=$?
+            printf '### Optional energy candidate: %s (stage: %s, exit: %s)\n' "$energy_result" "$energy_stage" "$code" | tee -a "$GITHUB_STEP_SUMMARY" energy-network-diagnostic.log
+            return "$code"
+          }
+          trap report_energy_outcome EXIT
+          bash scripts/reassemble-energy-input.sh 2>&1 | tee energy-network-diagnostic.log
+          unset GH_TOKEN
+          energy_stage=build
+          node --max-old-space-size=6144 scripts/build-extract-energy-network.mjs assembled.osm.pbf assembled.osm.pbf.json energy-network-extract 2>&1 | tee -a energy-network-diagnostic.log
+          if test -f energy-network-extract/manifest.json; then
+            energy_stage=validation
+            node scripts/validate-energy-network.mjs energy-network-extract
+            energy_stage=measurement
+            node scripts/measure-energy-network.mjs energy-network-extract > energy-network-viewport.json
+            cat energy-network-viewport.json >> "$GITHUB_STEP_SUMMARY"
+            energy_result=validated-and-measured
+          else
+            energy_result=not-produced
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: energy-network-diagnostic
+          path: energy-network-diagnostic.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: success() && hashFiles('energy-network-viewport.json') != ''
+        with:
+          name: energy-network-candidate
+          path: |
+            energy-network-extract/
+            energy-network-viewport.json
+          if-no-files-found: ignore
+          retention-days: 7

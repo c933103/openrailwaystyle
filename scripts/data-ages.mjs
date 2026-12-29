@@ -79,6 +79,15 @@ export async function dataAges(root, {now = new Date(), read = path => readFile(
     const notes = regional.notes;
     if (field === 'stages.completed') notes.unshift('oldest stage completion');
     else if (notes.length && ['generated', 'built'].includes(field)) notes.unshift('build date');
+    if (id === 'heritage' && parsed?.geometryCoverage) {
+      const {waysWithoutArea, relationsWithoutArea, flaggedAreas} = parsed.geometryCoverage;
+      const missing = waysWithoutArea + relationsWithoutArea;
+      if (Number.isSafeInteger(missing) && missing > 0) notes.push(`${missing} object${missing === 1 ? '' : 's'} without an area`);
+      if (Number.isSafeInteger(flaggedAreas) && flaggedAreas > 0) notes.push(`${flaggedAreas} area${flaggedAreas === 1 ? '' : 's'} with boundary warnings`);
+    } else if (id === 'heritage' && Number.isSafeInteger(parsed?.unassignedInnerRings) && parsed.unassignedInnerRings > 0) {
+      const count = parsed.unassignedInnerRings;
+      notes.push(`${count} unassigned inner ring${count === 1 ? '' : 's'}`);
+    }
     if (id === 'level-crossings') {
       // changesSince is the start of the attempted update, not its result.
       const count = Array.isArray(parsed?.deferredRegions) ? parsed.deferredRegions.length : 0;

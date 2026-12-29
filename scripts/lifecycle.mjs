@@ -80,8 +80,8 @@ export function waySpeed(tags, state = 'present') {
   // Likewise a railway key without a stage cannot choose between two lines.
   const staged = observed(tags, names.map(key => state + ':' + key));
   if (inactive && highway !== state && !tags[state + ':highway']) staged.push(...observed(tags, [state + ':maxspeed']));
-  const multiple = inactive && STATES.some(other => other !== state &&
-    (tags.railway === other || TRACKS.includes(tags[other + ':railway'])));
+  const multiple = STATES.some(other => other !== state &&
+    (tags.railway === other || TRACKS.includes(tags[other + ':railway']) || TRACKS.includes(tags[other])));
   const scoped = staged.length || multiple ? staged : observed(tags, names);
   if (!general.length && !scoped.length) return {};
   const speed = railOnly(tags, scoped);

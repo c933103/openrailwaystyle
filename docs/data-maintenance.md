@@ -474,6 +474,23 @@ The basemap's `park` layer holds only national parks, protected areas and nature
 - Each run starts from the regions the published snapshot covered (`coverage` in its `manifest.json`): a region split last month is asked for in its parts, with their split depth, not whole again. A run that fails keeps the regions it completed, downloaded in full or brought up to date by their changes, in the Actions cache, under a key for the published snapshot it started from (`heritage-regions-v2-<snapshot commit>-<run>-<attempt>`). The next run, or re-run, from the same snapshot reuses them (each only for the same query), so a retry asks only for what is missing. On 2026-11-04 four failed runs downloaded 105 MB, each starting again from the first region. There is no age limit. Once a newer snapshot is published, the key changes, so older responses are never used over newer published data. A run that could not read the snapshot shares its cache only with its own re-runs. A successful run saves nothing; the next run starts from the published elements. Coverage that does not tile the world exactly, or a missing snapshot, falls back to the 45° squares. A rejected query (other 4xx) still fails the run.
 - The snapshot also keeps each region's elements (`elements/`, with the region's query and database time), which the site does not deploy. A region with them takes only its changes since that time, an Overpass augmented diff, however long ago; when its query changed, only the difference (`updateElements` in `scripts/overpass-adiff.mjs`). Only a region without stored elements, or whose change request fails, is downloaded in full, and `HERITAGE_REFRESH=1` forces that. A changed way without geometry is refused rather than dropped from the map. Change requests count towards the 1.5 GB cap.
 - A response with an Overpass remark (partial data) is rejected. An empty world is not published.
+- The geographic `complete` flag and the ability to build an outline are
+  independent. Both builders report `geometryCoverage` in the manifest
+  before tiling. Each selected way or relation counts once, using the same
+  last drawable copy across overlapping regions as the map. An explicit
+  `area=no` on the selected object withholds its fill across the whole
+  snapshot, even if another copy has a closed ring. A member way can still
+  bound a separately designated relation. Objects with no footprint are
+  split into `waysWithoutArea` and `relationsWithoutArea`. When present,
+  `explicitNonAreas` is a subset of these two counts.
+  Open ways may correctly describe linear features. `flaggedAreas` counts
+  retained footprints with boundary warnings. The `relations` list identifies
+  absent or flagged relations by OSM ID and records unjoined boundary
+  segments, missing ways, unassigned holes and nested boundary members
+  when found. A nested relation or a stray ring cannot establish an
+  exclusion by itself. These checks do not validate every polygon or
+  establish a legal boundary. The source-date panel reports the two totals.
+  Older snapshots may record only the number of unassigned holes.
 - Both regional and extract builds join multipolygon and boundary relations from `outer` and `inner` ways. An empty or absent role retains the outer-ring fallback. Other roles such as `label` and `subarea` cannot form a separate footprint or close an incomplete boundary. A member mapped separately as a historic area remains eligible in its own right. The smallest enclosing outer ring owns each hole, including a pond on an island inside a larger lake. Rings spanning the antimeridian share a longitude window. The builder checks the complete inner boundary where an outer edge reaches its bounding box. A point contact can form a hole. A shared edge becomes an indentation. A crossing or stray ring remains unassigned.
 - When present, `unassignedInnerRings` in the manifest counts closed inner rings without an enclosing part among the selected areas. This count excludes unclosed fragments and relations without any closed outer way. It does not certify the validity of all source polygons. The original regional elements retain member roles.
 - Each area keeps its OSM id, its kind and the `name` keys the label languages read; other tags are dropped.
@@ -688,6 +705,20 @@ coverage limits.
   a loop with ambiguous calls or a purely numeric reference cannot
   establish a line this way. This will miss some genuine lines with
   platform-specific calls, name variations or sparse tagging.
+- A numeric reference that looks like a train number needs stronger
+  evidence. For explicit commuter or urban train service, require the
+  same PTv2 scope and reversed endpoints, matching service and line
+  identity, and all stop positions in exactly the reverse order.
+  Require at least three different stops and no repeated call. Neither
+  trip identifiers nor lists of departure numbers qualify. Recheck the
+  peer after a stage changes. Version 4 records `reciprocal_commuter_code`
+  only with both accepted declarations. Versions 2 and 3 keep their
+  previous evidence rules.
+  [Senica to Kúty](https://www.openstreetmap.org/relation/16254711/history/10)
+  and [the return](https://www.openstreetmap.org/relation/16254712/history/10)
+  share all six stop positions. [ŽSR timetable 116](https://zsr.sk/sluzby-verejnosti/pre-cestujucich/cestovny-poriadok-2026-2027/_/attachment/inline/e2172fc3-60af-42a5-8003-f4a85dc2cc1c%3A57fb99ff8356c93f34e94dee2fa9b6c81d58671e/KCP%20116.pdf#page=1)
+  covers this section of the Kúty to Trnava route. The individual trains
+  have separate numbers, including 2651 and 2603.
 - A [GTFS trip ID](https://wiki.openstreetmap.org/wiki/Key:gtfs:trip_id)
   identifies a trip. For subway, tram, light rail and monorail, two different
   trips may identify a shared route even on separate tracks. Require distinct,
@@ -1146,6 +1177,32 @@ or initiate production acquisition.
 
 ## Optional energy-network extract builder
 
+Region acquisition writes a separate osmium expression for each
+lifecycle key pattern (`*:power`, `*:industrial` and `*:resource`).
+A comma list containing wildcards can miss all three, even when the
+gap query includes them. An older region may hold some of the same
+objects through other tags or relation membership. Refilter every
+region before claiming coverage from the corrected selection. This
+change preserves the gap query. The builder still checks the complete
+keys and values, since osmium can pass longer keys such as
+`disused:power:note` through the regional filter.
+
+`osm-assemble.yml` publishes the independent railway snapshots before
+replaying the optional civil-network build on a read-only runner. Pages
+depends only on the railway assembly. A Pages-only retry skips the
+replay. The separate job downloads the producing run's `index.json`
+from `assemble-report`, checks its SHA-256 and reads the named
+`osm-extract` release assets. This costs a second read of the filtered
+files and a local reassembly. It makes no new requests to OSM providers.
+Every region and the assembled PBF must match the original digests.
+Missing, retired or changed inputs stop the experiment.
+
+Check the candidate job summary and `energy-network-diagnostic`
+artifact. The optional job can fail while the railway workflow succeeds.
+Only a complete candidate that passes validation and viewport measurement
+can produce the `energy-network-candidate` artifact. That result is
+separate from approval for hosting or display.
+
 `node scripts/build-extract-energy-network.mjs assembled.osm.pbf assembled.osm.pbf.json output`
 prepares civil power lines and multi-energy supply context from the shared extracts.
 Its enlarged selection includes civil `power`, `industrial`, `resource` and selected
@@ -1154,6 +1211,12 @@ before building: the assembly report must explicitly name the current region and
 gap filters, and every region must be complete and current. Historical assemblies
 without this provenance cannot certify the new dataset. The larger filter's real
 download and storage cost remains to be measured within the existing limits.
+
+The tag scan checks for a railway, power, industrial or man-made feature
+at each lifecycle stage before constructing a separate set of staged tags.
+An explicit type at any stage takes priority over a resource hint. Tracks
+are selected independently, so a way can contribute to both inputs. The
+scan does not certify complete geometry or a successful tile build.
 
 The builder preserves raw fuel tags and separates explicit railway servicing from
 [mapped site access](energy-evidence-followup.md). Only a present siding or spur
