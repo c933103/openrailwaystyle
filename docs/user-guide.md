@@ -52,8 +52,10 @@ or if Atlas cannot tell which station a translated name belongs to. The
 station marker can still appear when its label has no room.
 
 Atlas searches current alternative, official, short, local, regional,
-national and international station names when these are recorded in the
-station data. A match can lead to a station with a different display name.
+national and international station names. It also searches the railway
+names recorded in `uic_name`. It omits overlong UIC lists, seven-digit
+codes and entries that repeat the operator, network or railway reference.
+A match can lead to a station with a different display name.
 Former names are excluded from this Atlas index. Railway facility and
 place providers have their own search rules. For common terms, try the
 full name in the local language, including accents. A warning identifies
