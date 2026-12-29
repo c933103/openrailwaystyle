@@ -47,7 +47,12 @@ test('composition preserves root rendering settings and non-atlas metadata', () 
 test('composition preserves every source contract, including embedded station data', () => {
   assert.deepEqual(Object.keys(style.sources).filter(id=>!addedSources.has(id)), baseline.sources.map(source => source.id), 'source IDs and their order');
   for (const expected of baseline.sources) {
-    assert.equal(digest(style.sources[expected.id]), expected.sha256, `source ${expected.id} differs from the reviewed migration baseline`);
+    const source = structuredClone(style.sources[expected.id]);
+    if (['loadingLow','axleLow'].includes(expected.id)) {
+      assert.equal(source.url,'https://openrailwaymap.app/track_railway_line_low');
+      source.url='https://openrailwaymap.app/standard_railway_line_low';
+    }
+    assert.equal(digest(source), expected.sha256, `source ${expected.id} differs from the reviewed migration baseline`);
   }
 });
 
@@ -92,48 +97,73 @@ function priorGaugeLayer(layer) {
 // historical digest using the original subclass and class expressions.
 const poiLabels = new Map(CONTEXT_CATEGORIES.filter(c=>c.id!=='airport')
   .map(c=>[`context-${c.group}-${c.id}-label`,c]));
+const priorStays = ['hotel','motel','hostel','guest_house'];
+const visitorStays = [...priorStays,'bed_and_breakfast','chalet','alpine_hut'];
 function priorPoiLayer(layer) {
   const c = poiLabels.get(layer.id);
   const filter = ['any'];
-  if (c.values) filter.push(['match',['coalesce',['get','subclass'],['get','class'],''],c.values,true,false]);
+  const types = c.id==='hotel' ? priorStays : c.values;
+  if (types) filter.push(['match',['coalesce',['get','subclass'],['get','class'],''],types,true,false]);
   if (c.classes) filter.push(['match',['coalesce',['get','class'],''],c.classes,true,false]);
   return {...layer,filter};
 }
 // Pin the original migration digests and the full replacement expressions
 // for these 13 layers. Presence, denial and conflicting protection tags
-// now affect slot assignment, colours, band widths, offsets and text.
+// and the separate TCB/TWC methods affect slot assignment, colours, band widths, offsets and text.
 // No other layer or ordering changes. See the expression tests in map.test.
 const controlDigests = {
-  "control-branch-overview": ["7cd4e4d3c4494ed169699f835be3af7985d1c731d314e7bcfff8c0518ce1dd1a", "4dc3377d3f9670ad7fd6d99487fdc31613335f1408e3f52c3aff0eed4f3c4393"],
-  "control-branch-overview-system-2": ["6488ee683b80dc62ccdb6957d0f731ff643d1de805e9673be36d66877af74ce3", "4b4fc85f755f3cd1bbe72d3860e20daa1dbacf716f67f436fe1d3ed9cd11d24f"],
-  "control-branch-overview-system-3": ["dc9ce0034ed4fa0d668c7f0d6d705a9e4e32b2d0ac2015a46f0904c83e6dfb6b", "68d29a727eed8f229dd6c91eae584804c855c36748ebdceed4d974c7721683a5"],
-  "control-overview": ["3e18fb1e8c19c87578b4e32baca09b37e6f073c2d6bb2c1ad7dd425b01ad49a2", "9ea2c3b30ea33057bd362769c545fa2a90d334d493d2443322eec43674c0bd6a"],
-  "control-overview-system-2": ["297c74b3fb8203c59ee67e7889cc29d2a1daefc217fe414be60bfecf369e8c39", "1d80458e7fd12d15348cf40989916a3d51262b56144ee22e01f76c8566b66e27"],
-  "control-overview-system-3": ["1ca69a62529e5a0c0ce4adf1ebf57ded0ee07b8de7a8d1e40d697020318a313e", "3bbbf5e7d742280676138b61a468fddfa5825ea0af602f630a5ffef7bbf23caf"],
-  "control-tracks": ["9afd11bc4f19a292f7ac54b03e90ffb427f7f3f44a0d9f3ef8bfb308d9c35c07", "05367ce31982288fa9ba956948ce0a3cdb70dba0d8a21c28c499cd46ec4f79f6"],
-  "control-tracks-system-2": ["62fa928b02b332ac8be1fbce1b5e5dd03c511dbbd6a31be764836343bd5cedb1", "ebb908ce55c6e9f89fb8388857b20dd70751feb35bf5baff4da67fd01cfd3428"],
-  "control-tracks-system-3": ["bc153a9e9d8ec8f96140873fc181c41e2e29480c471551c8d5398ae27884bae3", "a13906693b76842f83b5b1f0f9d816145cc1f7774228e35dba53432ae33b8231"],
-  "control-metro-overview": ["0423c3fd2f9c5dd6af6cdcd85538cd36349c25e9fa83cfa28e5af585a76690f0", "a650481805ce5ef53739ac2b4ceb6f8a00ab57a4f20e27edfc881a1f8726558d"],
-  "control-metro-overview-system-2": ["9dd3c70d43ec36f4662f4d64855408da272c08fae46f921a162199df86c75744", "cc24927a36a8039501041217475c566053f6417d06f1db6651b7e980172aef90"],
-  "control-metro-overview-system-3": ["99039f9d43ef4d512c9e746551e5b7003421306fc60a46445812ba41a06e7f35", "f3750fa835eeb851e61f25f84996fa37f9e9bc8e016d3475d1481870235b29f7"],
-  "control-labels": ["1aa172919e46ead8e7899bf7ea1d6bfe930b8a8273a6586a45e778f48c6d0543", "9a8f0a2a334ba8ebfc488f7ed636a6690e2a807c2924d334321db5579be4e9e1"],
+  "control-branch-overview": ["7cd4e4d3c4494ed169699f835be3af7985d1c731d314e7bcfff8c0518ce1dd1a", "bf46302c40cea2d6e7e430e9b3112689ddceba8ef4e9a03da613db4207dd84fd"],
+  "control-branch-overview-system-2": ["6488ee683b80dc62ccdb6957d0f731ff643d1de805e9673be36d66877af74ce3", "fdd28fae2878eeef31a3111b787dab71810b5d39406f529bf064bf5f3dde378b"],
+  "control-branch-overview-system-3": ["dc9ce0034ed4fa0d668c7f0d6d705a9e4e32b2d0ac2015a46f0904c83e6dfb6b", "709929191bb24267b608f7c830eee3270543b681f7235d3be878dd64cc2002ef"],
+  "control-overview": ["3e18fb1e8c19c87578b4e32baca09b37e6f073c2d6bb2c1ad7dd425b01ad49a2", "f9043fefcca5c13fd052cab3c4f3a6cbd05aedad19578f12c729303ead479def"],
+  "control-overview-system-2": ["297c74b3fb8203c59ee67e7889cc29d2a1daefc217fe414be60bfecf369e8c39", "24aeedb29464e407478440e172572882ff161a9cb96379b3ce5836fea73bbee1"],
+  "control-overview-system-3": ["1ca69a62529e5a0c0ce4adf1ebf57ded0ee07b8de7a8d1e40d697020318a313e", "fbddda796a80da6f41a01885b1467e60ae8d3b4f3251b16874198da29dc137bd"],
+  "control-tracks": ["9afd11bc4f19a292f7ac54b03e90ffb427f7f3f44a0d9f3ef8bfb308d9c35c07", "6542262e246b4eb93b3122622f3f823c5a4674088ed15b52c70a67110149c3c1"],
+  "control-tracks-system-2": ["62fa928b02b332ac8be1fbce1b5e5dd03c511dbbd6a31be764836343bd5cedb1", "b5fc2abde2488f147eeda8f4aaf26bd890a5a941930cdf588d46506d132751e3"],
+  "control-tracks-system-3": ["bc153a9e9d8ec8f96140873fc181c41e2e29480c471551c8d5398ae27884bae3", "c8ad5c28e187905b72555e8dfeb22f24e6cec69641152fbb85f4a89a7885a4f8"],
+  "control-metro-overview": ["0423c3fd2f9c5dd6af6cdcd85538cd36349c25e9fa83cfa28e5af585a76690f0", "b58634f7c0345fe6f00ebc52fa3a51d767632f02ca118bdeb99d77aaf1362b7a"],
+  "control-metro-overview-system-2": ["9dd3c70d43ec36f4662f4d64855408da272c08fae46f921a162199df86c75744", "4dd7318e9f6cc8d5763cd19c092e57f56f742b0d5b740f66b6ba8e7ac26ee2a8"],
+  "control-metro-overview-system-3": ["99039f9d43ef4d512c9e746551e5b7003421306fc60a46445812ba41a06e7f35", "15c7857b272e66be545029bbf1eee16b3500795011cc4b5355057e0d738c6936"],
+  "control-labels": ["1aa172919e46ead8e7899bf7ea1d6bfe930b8a8273a6586a45e778f48c6d0543", "67d78e4660c3ad9e66765ea87e4ebf072736d4b5ba2534c7d77da9dc42a613ea"],
 };
 test('composition preserves every retained layer definition and its rendering order', () => {
   assert.equal(digest(style.layers.filter(l=>l.id.startsWith('gauge-'))),
     '7c695af2d4d68865157329f66bd701a39f92d7c332975bf5f49001d1cf9fb460','gauge layers');
   assert.equal(digest(style.layers.filter(l=>l.id.startsWith('control-'))),
-    'ca756f77e5e40e533756ce3446d3ce4cafc834ad7f29c32c974935353e228df1','control layers');
-  const poi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
+    'd3fee0567af7a2428902ad6e5066529095ebc51a8fc8f85d72c23476d3d9d82e','control layers');
+  const currentPoi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
+  assert.deepEqual(poiLabels.get('context-destinations-hotel-label').values,visitorStays);
+  assert.equal(digest(currentPoi),'ea2cf172369242c46ef5b63a9087d60968870ad0bda1fdb2a851ec5b81f2bebe','visitor accommodation filters');
+  // Only the accommodation predicate and two broad class fallbacks
+  // contain the enlarged list. Preserve the prior digest as well.
+  const occurrences = JSON.stringify(currentPoi).split(JSON.stringify(visitorStays).slice(1,-1));
+  assert.equal(occurrences.length-1,3);
+  const poi = JSON.parse(occurrences.join(JSON.stringify(priorStays).slice(1,-1)));
   assert.equal(digest(poi),'783026cbdd1746c9bb466097c9391d7f9d8468598cf6023fbf6f80f7735fe99e','context POI filters');
   assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
-  assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
+  // The old subdivision layer ended before these lines were available.
+  // Pin the new definition, then restore the reviewed changes to the
+  // identifier, zooms, predicate and stroke for the historical comparison.
+  const retained = style.layers.map(layer=>{
+    if (layer.id!=='context-constraints-local-boundaries') return layer;
+    assert.equal(digest(layer),'c44833fc5147447d017691c429397d61937c4450ad5673399b826fea3f1cf11a','local boundaries');
+    return {...layer,id:'admin_sub',minzoom:0,maxzoom:2,filter:['in','admin_level',6,8],
+      paint:{...layer.paint,'line-color':'#96928c','line-width':['interpolate',['linear'],['zoom'],5,0.35,10,0.65],'line-opacity':0.45}};
+  });
+  assert.deepEqual(retained.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
   for (const expected of baseline.layers) {
-    const actual = style.layers.find(layer => layer.id === expected.id);
+    let actual = retained.find(layer => layer.id === expected.id);
     if (retiredStationLabels.has(expected.id)) {
       assert.equal(actual, undefined, `retired label ${expected.id} must not reappear`);
       continue;
     }
     assert.ok(actual, `missing retained layer ${expected.id}`);
+    if (['loading-overview','axle-overview'].includes(expected.id)) {
+      // Undo just the reviewed source-layer change before the existing
+      // paint and digest checks. The geographic and zoom contracts stay.
+      assert.equal(actual['source-layer'],'track_railway_line_low');
+      actual = {...actual, 'source-layer':'standard_railway_line_low'};
+    }
     if (stableStationLabels.has(expected.id)) {
       assert.equal(actual.minzoom, 8, `minzoom of stable label ${expected.id}`);
       assert.equal(actual.layout['text-optional'], false, `stable label ${expected.id} must retain its text`);

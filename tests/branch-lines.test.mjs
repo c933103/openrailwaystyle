@@ -216,6 +216,26 @@ test('branch and metro overview tiles preserve mapped owners independently of op
   assert.equal(seen.size, elements.length * 3);
 });
 
+test('operating methods retain independent evidence about protection and construction', async()=>{
+  const {railwayThemeProperties:props} = await import('../scripts/branch-lines.mjs');
+  const {trainProtectionStages} = await import('../styles/map-model.mjs');
+  for (const method of ['twc','tcb']) {
+    const key = 'railway:' + method;
+    const direct = {[key]:'yes'};
+    assert.deepEqual(trainProtections(direct), [method]);
+    assert.deepEqual(trainProtections({...direct,'railway:train_protection':method.toUpperCase()}), [method]);
+    assert.deepEqual(trainProtections({...direct,'railway:etms':'yes'}), ['etms',method]);
+    assert.deepEqual(trainProtections({...direct,'railway:train_protection':'yes'}), [method,'yes']);
+    assert.deepEqual(trainProtections({...direct,'railway:train_protection':'no'}), [method]);
+    assert.equal(props({...direct,'railway:train_protection':'no'}).train_protection, method+';none');
+    assert.equal(props({[key]:'no','railway:train_protection':method}).train_protection_conflicts, method);
+    for (const value of ['no','noyes','hes','unknown']) assert.deepEqual(trainProtections({[key]:value}), []);
+    const stage = props({['construction:'+key]:'yes'});
+    assert.equal(stage.train_protection0,undefined);
+    assert.deepEqual(trainProtectionStages(stage)[0].systems,[method]);
+  }
+});
+
 test('presence, denial and conflicting declarations cannot create extra control systems', async()=>{
   const {railwayThemeProperties} = await import('../scripts/branch-lines.mjs');
   const props = tags => railwayThemeProperties(tags);

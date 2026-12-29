@@ -21,10 +21,10 @@ export const RAIL_SOURCE_VARIANTS = Object.freeze({
   electric: {dataset:'electricOverview', transform:null},
   control: {dataset:'controlOverview', transform:null},
   gaugeLow: {dataset:'gaugeOverview', transform:null},
-  loadingLow: {dataset:'standardOverview', transform:'loading-gauge'},
+  loadingLow: {dataset:'gaugeOverview', transform:null},
   ownerLow: {dataset:'operatorOverview', transform:'owner'},
   ownerRail: {dataset:'detail', transform:'owner'},
-  axleLow: {dataset:'standardOverview', transform:'axle'},
+  axleLow: {dataset:'gaugeOverview', transform:'axle'},
   axleRail: {dataset:'detail', transform:'axle'},
   railway: {dataset:'detail', transform:null},
 });

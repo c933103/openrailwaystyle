@@ -1,24 +1,26 @@
 // Shared by the maintenance import and the map. Keep the generator
 // independent of the renderer's labels, colours and other UI modules.
-export const unprotected = ['tcb', 'twc']; // block methods without protection
+// An operating method can coexist with automatic train protection.
+export const operatingMethods = ['tcb', 'twc'];
 export function protectionDeclaration(value) {
   const lower = value.trim().toLowerCase();
   if (['no', 'none', 'no train protection'].includes(lower)) return 'none';
-  if (lower === 'yes' || unprotected.includes(lower)) return lower;
+  if (lower === 'yes' || operatingMethods.includes(lower)) return lower;
 }
 
-// Presence and absence refer to the whole way when used as list values.
+// Presence and absence refer to protection on the way when used as list
+// values. An operating method can qualify either declaration.
 // A generic yes alongside ATC and ATP is not a third system. Explicit
 // absence alongside a named protection system cannot certify either claim.
 export function resolveProtectionCodes(values) {
   const codes = [...new Set(values.filter(Boolean))];
   const named = codes.filter(code => code !== 'none' && code !== 'yes');
   if (codes.includes('none')) {
-    const conflicts = codes.filter(code => code !== 'none' && !unprotected.includes(code));
-    const methods = named.filter(code => unprotected.includes(code));
+    const conflicts = codes.filter(code => code !== 'none' && !operatingMethods.includes(code));
+    const methods = named.filter(code => operatingMethods.includes(code));
     return {systems: conflicts.length || methods.length ? methods : ['none'], conflicts};
   }
-  return {systems: named.length ? named : codes, conflicts: []};
+  return {systems: named.some(code => !operatingMethods.includes(code)) ? named : codes, conflicts: []};
 }
 
 // Train protection in provider-compatible slots, retaining concurrent
@@ -26,7 +28,7 @@ export function resolveProtectionCodes(values) {
 const PROTECTION_ORDER = ['etcs', 'ctcs', 'ktcs', 'ptc', 'etms', 'itcs', 'eatc', 'atacs', 'cbtc', 'saet', 'nexteo', 'atms', 'tmacs',
   'lzb', 'tvm', 'zsl90', 'kcvb', 'kcvp', 'sacem', 'ouragan', 'octys', 'als', 'acses', 'ases', 'atb', 'ls', 'evm', 'atc',
   'pzb', 'zub', 'zbs', 'zsi127', 'kvb', 'kvbp', 'tpws', 'ebicab', 'jkv', 'satp', 'tbl', 'asfa', 'scmt', 'ssc', 'atp',
-  'aws', 'caws', 'zst90', 'shp', 'ats'];
+  'aws', 'caws', 'zst90', 'shp', 'ats', ...operatingMethods];
 export function protectionDetails(tags) {
   const systems = [];
   const levels = new Map();
@@ -48,7 +50,8 @@ export function protectionDetails(tags) {
     // A denial of one system is local to that system. Keep both sides of
     // mixed tags until the list and the individual tags have been reconciled.
     if (parts.some(negative)) denied.add(system);
-    if (parts.some(v => !negative(v))) record(system, value);
+    const positive = operatingMethods.includes(system) ? v => v.toLowerCase() === 'yes' : v => !negative(v);
+    if (parts.some(positive)) record(system, value);
   }
   // Only known unprefixed codes are folded to provider names. Country and
   // vendor prefixes remain distinct until an equivalence is established.
@@ -77,6 +80,11 @@ export function protectionDetails(tags) {
     extra[system + '_levels'] = [...values].join(';');
     return system;
   });
+  // The method occupies its band. Keep a separate explicit declaration
+  // available for inspection without giving it a duplicate band.
+  if (systems.includes('none') && !evidence.conflicts.length && codes.some(code => operatingMethods.includes(code))) {
+    extra.train_protection = [...codes, 'none'].join(';');
+  }
   return {codes, extra};
 }
 

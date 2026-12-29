@@ -1,6 +1,6 @@
 // Facilities and planning context use the basemap archive. Local stops are
 // distinguished from interchanges and enter only at street zoom.
-import {localMetres as distanceMetres, withinRadius} from './local-distance.mjs?v=20261228-shared-speeds';
+import {localMetres as distanceMetres, withinRadius} from './local-distance.mjs?v=20261229-operating-methods';
 export {distanceMetres};
 export const CONTEXT_CATEGORIES = [
   {id:'airport', group:'transport', label:'Airport', color:'#52639a', icon:'plane'},
@@ -20,7 +20,10 @@ export const CONTEXT_CATEGORIES = [
   {id:'shopping', group:'destinations', label:'Shopping centre / market', color:'#93651d', icon:'shop', values:['mall','department_store','marketplace']},
   {id:'sport', group:'destinations', label:'Stadium / sports centre', color:'#6c7730', icon:'stadium', values:['stadium','sports_centre']},
   {id:'visitor', group:'destinations', label:'Visitor attraction', color:'#8a5a87', icon:'castle', values:['theme_park','water_park','zoo','aquarium','attraction']},
-  {id:'hotel', group:'destinations', label:'Hotel / accommodation', color:'#7b6a93', icon:'bed', values:['hotel','motel','hostel','guest_house'], zoom:14},
+  // The lodging class can include dormitories. Require a visitor facility
+  // with overnight shelter, including a rented unit or an alpine hut.
+  {id:'hotel', group:'destinations', label:'Visitor accommodation', color:'#7b6a93', icon:'bed',
+    values:['hotel','motel','hostel','guest_house','bed_and_breakfast','chalet','alpine_hut'], zoom:14},
   {id:'culture', group:'destinations', label:'Museum / culture', color:'#8a5a87', icon:'civic', values:['museum','gallery','theatre','arts_centre','library','cinema'], zoom:13, interactive:false},
   {id:'civic', group:'destinations', label:'Government / community facility', color:'#61669a', icon:'civic', values:['government','townhall','town_hall','courthouse','public_building','community_centre','conference_centre','exhibition_centre'], zoom:13},
 ];

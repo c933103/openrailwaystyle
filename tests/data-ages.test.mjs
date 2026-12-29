@@ -7,6 +7,21 @@ import {dataAgeRows, staleNotice} from '../styles/data-ages.mjs';
 const now = new Date('2026-11-02T12:00:00Z');
 const files = map => async path => { const key = Object.keys(map).find(k => path.endsWith(k)); if (key === undefined) throw Object.assign(new Error('missing'), {code: 'ENOENT'}); return map[key]; };
 
+test('historic area coverage distinguishes completed requests from shape omissions', async () => {
+  const heritage = async fields => (await dataAges('.', {now, read:files({
+    'data/heritage/manifest.json':JSON.stringify({built:'2026-01-10T00:00:00Z', complete:true, ...fields}),
+  })})).datasets.find(row=>row.id==='heritage');
+  const current = await heritage({geometryCoverage:{waysWithoutArea:12,relationsWithoutArea:3,flaggedAreas:2}});
+  assert.match(current.label,/15 objects without an area/);
+  assert.match(current.label,/2 areas with boundary warnings/);
+  assert.equal(current.stale,true);
+  assert.equal((await heritage({})).label,'Historic areas');
+  assert.equal((await heritage({unassignedInnerRings:1})).label,'Historic areas (1 unassigned inner ring)');
+  const single = await heritage({unassignedInnerRings:3, geometryCoverage:{waysWithoutArea:1,relationsWithoutArea:0,flaggedAreas:1}});
+  assert.equal(single.label,'Historic areas (1 object without an area, 1 area with boundary warnings)');
+  assert.equal((await heritage({geometryCoverage:{waysWithoutArea:0,relationsWithoutArea:0,flaggedAreas:0}})).label,'Historic areas');
+});
+
 test('the OSM database time is preferred over build times', () => {
   assert.deepEqual(datasetDate({generated: '2026-11-02T04:11:14Z', osmBase: '2026-11-02T04:07:59Z'}), {date: '2026-11-02T04:07:59.000Z', field: 'osmBase'});
   assert.deepEqual(datasetDate({built: '2026-10-30T11:09:50.636Z'}), {date: '2026-10-30T11:09:50.636Z', field: 'built'});

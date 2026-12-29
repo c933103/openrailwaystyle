@@ -5,6 +5,46 @@ import {powerFacilityName,powerFacilityEnergyRows,POWER_FACILITY_LEGEND,POWER_FA
 import {powerFacilitiesGeoJSON} from '../scripts/power-facility-data.mjs';
 
 const rows=properties=>Object.fromEntries(powerFacilityEnergyRows(properties));
+test('electricity equipment identified by frequency or land use keeps its mapped function',()=>{
+ const kinds={substation:'Electrical substation',transformer:'Transformer',plant:'Power station',
+  generator:'Generator',converter:'Power converter',frequency_converter:'Power converter'};
+ for(const [power,label] of Object.entries(kinds)){
+  const base={power,power_kind:power==='frequency_converter'?'converter':power};
+  for(const frequency of ['16.7','50; 16.67','16.666','16.66','16.667']){
+   const p={...base,frequency};
+   assert.equal(powerFacilityName(p),label);
+   assert.equal(rows(p)['Railway connection'],'Unconfirmed (frequency only)');
+   assert.equal(rows({...p,landuse:'railway'})['Railway connection'],'Unconfirmed (frequency and railway land use)');
+  }
+  for(const frequency of ['16.6667','16','50','unknown']){
+   // A record outside the selection vocabulary cannot establish use.
+   const p={...base,frequency};
+   assert.equal(powerFacilityName(p),label);
+   assert.equal(rows(p)['Railway connection'],'Unconfirmed (no matching railway-use tags)');
+  }
+  assert.equal(powerFacilityName({...base,landuse:' Railway '}),label);
+  assert.equal(rows({...base,landuse:'railway'})['Railway connection'],'Unconfirmed (railway land use only)');
+  const former={...base,frequency:'16.7','disused:power':power,power:undefined};
+  assert.equal(powerFacilityName(former),label);
+  for(const proof of [{usage:'railway'},{usage:'traction'},{railway:'rail'}]){
+   const p={...base,frequency:'16.7',landuse:'railway',...proof};
+   assert.equal(powerFacilityName(p),POWER_FACILITY_KINDS[p.power_kind].label);
+   assert.equal(rows(p)['Railway connection'],undefined);
+  }
+ }
+});
+test('distribution, explicit traction and a provider or storage record retain distinct meanings',()=>{
+ const p={power_kind:'substation',power:'substation',frequency:'16.7',substation:'distribution'};
+ assert.equal(rows(p)['Substation function'],'distribution');
+ assert.equal(powerFacilityName({...p,substation:'traction'}),'Traction substation');
+ assert.equal(rows({...p,substation:'traction'})['Railway connection'],undefined);
+ assert.equal(rows({...p,'disused:railway':'yes',power_state:'present'})['Railway connection'],'Unconfirmed (frequency only)');
+ assert.equal(rows({...p,'disused:railway':'yes',power_state:'disused'})['Railway connection'],undefined);
+ assert.equal(rows({...p,power_kind:'transformer',power:'transformer',transformer:'traction'})['Railway connection'],undefined);
+ assert.equal(rows({feature:'substation',frequency:'16.7'})['Railway connection'],undefined);
+ assert.equal(rows({power_kind:'fuel_tank',landuse:'railway',frequency:'16.7'})['Railway connection'],undefined);
+ assert.match(POWER_FACILITY_EXPLANATION,/frequency or railway land use alone/i);
+});
 test('facility labels preserve the same servicing meaning for snapshot and provider points',()=>{
  for(const [kind,label] of [['fuel','Train refuelling point'],['coaling_facility','Steam engine coaling'],['fuel_tank','Railway fuel tank']]){
   assert.equal(powerFacilityName({power_kind:kind}),label);

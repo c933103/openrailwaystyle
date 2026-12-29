@@ -234,8 +234,9 @@ How the choice is made:
 - **Completeness.** From a complete assembly, an empty world stops the run, as in the Overpass build. `source.json` is complete only when the assembly is.
 
 **Axle load.** Then `scripts/build-extract-axle-load.mjs` builds the lookup and, on `main`, publishes it to `axle-load-extract-data`, in the `axle-data` layout (`axle-load.json`), with `manifest.json` and `source.json`.
-- **Selection.** That of `build-axle-load-list.mjs`'s queries, way by way: railway ways with `railway` exactly one of `AXLE_RAILWAYS` and any `axle_load`, `maxaxleload` or `railway:track_class`. The values are trimmed, as the Overpass CSV rows are. Keep the highway field on the same row as each legal limit so a shared way can be distinguished from a railway-only way. See [axle-load interpretation](axle-load.md).
-- **Same lookup.** Both builds make it with `axleLookup` (`scripts/axle-load-lookup.mjs`). `updated` is the assembly's oldest region time.
+- The base selection matches `build-axle-load-list.mjs`. It takes railway ways with `railway` exactly one of `AXLE_RAILWAYS` and any `axle_load`, `maxaxleload` or `railway:track_class`. The values are trimmed, as the Overpass CSV rows are. Keep the highway field on the same row as each legal limit so a shared way can be distinguished from a railway-only way. See [axle-load interpretation](axle-load.md).
+- Both builds use `axleLookup` (`scripts/axle-load-lookup.mjs`) for those fields. `updated` is the assembly's oldest region time.
+- The extract also includes `observations` inside that file. On the same railway types it preserves qualified and alternative fields containing a complete `axle_load`, `axle:load`, `axle_weight`, `maxaxleload`, `track_class`, `track:class` or `route_availability` component. Each record links the way ID to its OSM version and exact key/value pairs, even on ways without base fields. In the manifest `ways` counts base records, `additionalFields` counts ways in this supplementary list and `supplementalOnly` counts its ways outside the base list. Only base records count toward the publication minimum. The two lists share the same download and generation.
 - **Finland.** Overpass marks a way with a track class Finnish when it lies in Finland's `admin_level=2` area. The extract has no boundaries, so this build uses the region plan's `finland` polygon (Geofabrik's, from the index the run assembled) and marks a way with a node inside it. Geofabrik's polygon reaches a little beyond the border. Without that polygon in the index, the run stops.
 - **Floor and completeness.** From a complete assembly, fewer than 100,000 ways stop the run (the Overpass lookup had 425,848 on 2026-11-07). `source.json` is complete only when the assembly is.
 - **Checked against `axle-data` of 2026-11-07.** The world assembled from the 2026-11-10 index took 105 s and 0.35 GB locally: 425,841 ways identical, none different, and the same 8,278 Finnish ways. 30 are only in the extract, all new ways whose versions date from 2026-11-07 04:18 to 19:42, after the Overpass lookup (00:44). 7 are only in Overpass: old way ids that the assembly no longer holds as `railway` ways.
@@ -259,6 +260,18 @@ contributors via Geofabrik and the assembly's Overpass gap coverage.
 Older releases and the separate Overpass lifecycle branch can omit them.
 Keep them with their original snapshot. The [Max speed contract](rendering.md)
 describes the limits of this comparison with the line layer.
+
+The extract also writes `stage-gauges/0.json.gz` through
+`stage-gauges/63.json.gz` for every way accepted by the lifecycle
+builder, before line simplification. This table uses the same ID
+partitioning and version checks. The first pair gives the Atlas stage.
+Subsequent pairs preserve all original keys containing a complete
+`gauge`, `loading_gauge` or `structure_gauge` component and their
+values, including dates and source notes. The table carries no geometry.
+Check the independent `stageGauges` counts in the manifest against the
+selected lifecycle ways. Copy the parts from this snapshot together.
+Older releases and the Overpass fallback can lack this table. The same
+OpenStreetMap attribution and ODbL terms apply.
 - The extract and new regional queries select ways with a lifecycle state in `railway`, a track type in `<state>:railway`, or a supported railway type with `<state>=yes`. The [lifecycle projection](#railway-lifecycle-snapshot) resolves these candidates. Each way is converted by `toGeoJSON` as it is read to bound memory.
 - **Same files.** Both builds write with `writeLifecycleSnapshot` and check the 남부내륙선 regression with `lifecycleRegression` (`scripts/lifecycle-files.mjs`). The manifest's one part is the world at the assembly's oldest region time; `oldestSource` is the date Help shows.
 - **Loading-gauge list.** The same read selects the six railway values used by the axle-load lookup. A trimmed `loading_gauge` goes into the original profile stream. Local references, dimensions and combined-traffic codes can occur by themselves. Encode them in a separate optional `qualifiers` stream keyed by way ID. The manifest reports the two counts separately, with overlap. See [loading-gauge evidence](loading-gauges.md#way-tags) for the fields, inspection limits and a comparison of both builders. Checked against `rail-data` of 2026-11-17: 209,274 of 209,675 ways identical; 400 only in the extract, all edited from 2026-10-30 on (the Overpass list is older); 1 differs, edited on 2026-11-03; of the 16 only in Overpass, 15 are no longer in the assembly and one became `razed:railway` on 2026-11-01.
@@ -274,6 +287,12 @@ describes the limits of this comparison with the line layer.
 **From assembly to the live site.** The oldest OSM date still describes freshness; it is not used as a change detector. Complete selected extract branches bind the sorted region digests, regional timestamps and boundaries, builder, and independently copied polar files. A rebuild with the same inputs is not a new generation. After normal Pages staging, the live-byte and browser checks must pass before the deployment writes a receipt in the `deploy` job. Assembly compares with the newest publication attempt; a newer unverified or ordinary deployment makes the receipt unknown rather than allowing an older verified generation to suppress recovery. A verified generation must account for each exact extract commit that was actually staged. If assembly or deployment failed after updating data refs, invoke `osm-assemble.yml` on `main` with `pages_only=true` to check and resend the held generation without running osmium or redownloading the inputs. First inspect any already-running Pages attempt. A full ordinary scheduled refresh still needs end-to-end verification. The Overpass fallback, polar source and refresh cadence are unchanged.
 
 ## Railway lifecycle snapshot
+
+The regional writer visits each tile once in depth-first order. It releases
+the rendered geometry after encoding and keeps source paths available for
+subdivision until the last child. This bounds the retained tile geometry
+during the worldwide build. The source collection, zooms, buffers, detail
+recovery and publication checks stay unchanged.
 
 Atlas distinguishes a historical prefix on a reopened railway from a
 positive state flag on the way itself. For the seven supported railway
@@ -475,6 +494,23 @@ The basemap's `park` layer holds only national parks, protected areas and nature
 - Each run starts from the regions the published snapshot covered (`coverage` in its `manifest.json`): a region split last month is asked for in its parts, with their split depth, not whole again. A run that fails keeps the regions it completed, downloaded in full or brought up to date by their changes, in the Actions cache, under a key for the published snapshot it started from (`heritage-regions-v2-<snapshot commit>-<run>-<attempt>`). The next run, or re-run, from the same snapshot reuses them (each only for the same query), so a retry asks only for what is missing. On 2026-11-04 four failed runs downloaded 105 MB, each starting again from the first region. There is no age limit. Once a newer snapshot is published, the key changes, so older responses are never used over newer published data. A run that could not read the snapshot shares its cache only with its own re-runs. A successful run saves nothing; the next run starts from the published elements. Coverage that does not tile the world exactly, or a missing snapshot, falls back to the 45° squares. A rejected query (other 4xx) still fails the run.
 - The snapshot also keeps each region's elements (`elements/`, with the region's query and database time), which the site does not deploy. A region with them takes only its changes since that time, an Overpass augmented diff, however long ago; when its query changed, only the difference (`updateElements` in `scripts/overpass-adiff.mjs`). Only a region without stored elements, or whose change request fails, is downloaded in full, and `HERITAGE_REFRESH=1` forces that. A changed way without geometry is refused rather than dropped from the map. Change requests count towards the 1.5 GB cap.
 - A response with an Overpass remark (partial data) is rejected. An empty world is not published.
+- The geographic `complete` flag and the ability to build an outline are
+  independent. Both builders report `geometryCoverage` in the manifest
+  before tiling. Each selected way or relation counts once, using the same
+  last drawable copy across overlapping regions as the map. An explicit
+  `area=no` on the selected object withholds its fill across the whole
+  snapshot, even if another copy has a closed ring. A member way can still
+  bound a separately designated relation. Objects with no footprint are
+  split into `waysWithoutArea` and `relationsWithoutArea`. When present,
+  `explicitNonAreas` is a subset of these two counts.
+  Open ways may correctly describe linear features. `flaggedAreas` counts
+  retained footprints with boundary warnings. The `relations` list identifies
+  absent or flagged relations by OSM ID and records unjoined boundary
+  segments, missing ways, unassigned holes and nested boundary members
+  when found. A nested relation or a stray ring cannot establish an
+  exclusion by itself. These checks do not validate every polygon or
+  establish a legal boundary. The source-date panel reports the two totals.
+  Older snapshots may record only the number of unassigned holes.
 - Both regional and extract builds join multipolygon and boundary relations from `outer` and `inner` ways. An empty or absent role retains the outer-ring fallback. Other roles such as `label` and `subarea` cannot form a separate footprint or close an incomplete boundary. A member mapped separately as a historic area remains eligible in its own right. The smallest enclosing outer ring owns each hole, including a pond on an island inside a larger lake. Rings spanning the antimeridian share a longitude window. The builder checks the complete inner boundary where an outer edge reaches its bounding box. A point contact can form a hole. A shared edge becomes an indentation. A crossing or stray ring remains unassigned.
 - When present, `unassignedInnerRings` in the manifest counts closed inner rings without an enclosing part among the selected areas. This count excludes unclosed fragments and relations without any closed outer way. It does not certify the validity of all source polygons. The original regional elements retain member roles.
 - Each area keeps its OSM id, its kind and the `name` keys the label languages read; other tags are dropped.
@@ -1195,6 +1231,12 @@ before building: the assembly report must explicitly name the current region and
 gap filters, and every region must be complete and current. Historical assemblies
 without this provenance cannot certify the new dataset. The larger filter's real
 download and storage cost remains to be measured within the existing limits.
+
+The tag scan checks for a railway, power, industrial or man-made feature
+at each lifecycle stage before constructing a separate set of staged tags.
+An explicit type at any stage takes priority over a resource hint. Tracks
+are selected independently, so a way can contribute to both inputs. The
+scan does not certify complete geometry or a successful tile build.
 
 The builder preserves raw fuel tags and separates explicit railway servicing from
 [mapped site access](energy-evidence-followup.md). Only a present siding or spur
