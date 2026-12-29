@@ -5,7 +5,7 @@
 // sources and stay light on its resources: one stop search and at most two
 // departure boards per station opened, and one trip request when a train is
 // expanded; nothing while panning.
-import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-visitor-accommodation';
+import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-local-jurisdictions';
 export const TRANSITOUS_API = 'https://api.transitous.org/api/v1';
 export const TRANSITOUS_PLANNER = 'https://api.transitous.org/';
 export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';

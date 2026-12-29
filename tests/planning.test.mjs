@@ -22,6 +22,31 @@ test('local connection symbols appear at street zoom and retain their own catego
   assert.equal(nearbyTransport([0,0],[f],500,14).length,0);assert.equal(nearbyTransport([0,0],[f],500,15)[0].category.id,id);
  }
 });
+test('local jurisdictions enter with the available detail and remain distinct from other borders',()=>{
+ const id='context-constraints-local-boundaries';
+ const layer=style.layers.find(l=>l.id===id);
+ assert.ok(layer);
+ assert.equal(layer['source-layer'],'boundary');
+ assert.deepEqual(layer.metadata['atlas:settings'],['constraints']);
+ assert.equal(layer.maxzoom,undefined);
+ const thresholds=new Map([[5,7],[6,7],[7,11],[8,11],[9,12],[10,12]]);
+ for(let level=1;level<=12;level++)for(let z=0;z<=19;z++)for(const admin_level of [level,String(level)]){
+  const show=z>=(thresholds.get(level)??Infinity);
+  assert.equal(match(id,{admin_level},z),show,JSON.stringify({admin_level,z}));
+ }
+ for(const x of [0,'0',false,'no','false',null]){
+  assert.ok(match(id,{admin_level:8,maritime:x,disputed:x,claimed_by:'',class:'administrative'},14));
+ }
+ for(const fields of [{class:'aboriginal_lands'},{class:'protected_area'},{maritime:1},{maritime:'1'},
+   {disputed:true},{disputed:'yes'},{claimed_by:'AA'},{disputed:'unknown'},{admin_level:'6;8'},
+   {admin_level:null},{admin_level:8.5}]){
+  assert.ok(!match(id,{admin_level:8,...fields},14),JSON.stringify(fields));
+ }
+ for(const type of [1,3])assert.ok(!match(id,{admin_level:8},14,type));
+ assert.ok(match('regional-borders',{admin_level:4},5));
+ assert.ok(!match('regional-borders',{admin_level:6},12));
+ assert.ok(style.layers.indexOf(layer)<style.layers.findIndex(l=>l.id==='regional-borders'));
+});
 test('Indigenous jurisdictions are separate from protection and administrative borders',()=>{
  assert.ok(match('context-constraints-indigenous-area',{class:'aboriginal_lands'},8,3));
  assert.ok(!match('context-constraints-protected-area',{class:'aboriginal_lands'},8,3));

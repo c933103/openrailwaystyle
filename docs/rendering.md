@@ -705,7 +705,17 @@ Satellite shows [EOxCloudless](https://cloudless.eox.at) imagery alone (Sentinel
 
 ## Terrain and boundaries
 
-Station symbols use orange markers and bold names with halos, while retaining collision spacing. First-level regional boundaries use OSM admin levels 3/4 where supplied by the basemap; subdivision conventions and coverage differ by country.
+Station symbols use orange markers and bold names with halos, while retaining collision spacing. Regional boundaries use OSM admin levels 3 and 4 where the basemap supplies them.
+
+On the drawn map, **Protected areas, heritage & jurisdictions** also
+controls finer administrative lines. Thin grey dashes follow the detail
+in the [OpenMapTiles boundary views](https://github.com/openmaptiles/openmaptiles/blob/2926ede4962a867088218c10f7c00ad1537b259b/layers/boundary/boundary.sql#L522-L621).
+Levels 5 and 6 enter from zoom 7, levels 7 and 8 from zoom 11, and levels
+9 and 10 from zoom 12. Subdivision conventions differ between countries.
+Local boundaries marked as maritime, disputed or claimed are omitted.
+Missing flags cannot establish legal status. Indigenous territories have
+a separate representation. Local lines stay under the railway and do
+not intercept clicks. Country and regional outlines remain on the base map.
 
 Land and seabed shading comes from [Mapzen Terrain Tiles hosted by AWS](https://registry.opendata.aws/terrain-tiles/), including NOAA ETOPO1 bathymetry. See [terrain credits](../styles/terrain-credits.html) for source credits.
 
