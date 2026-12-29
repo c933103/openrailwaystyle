@@ -1,7 +1,7 @@
 // Maintenance only: worldwide historic areas for the planning context. The
 // basemap's park layer holds only nature reserves and protected areas named
 // by their protection title, so historic sites, battlefields, historic
-// districts, cultural protected areas (protect_class=22) and World Heritage
+// districts, cultural protected areas (protect_class=22) and designated heritage
 // areas come from this snapshot. Visitors read static tiles, never Overpass.
 import geojsonvt from 'geojson-vt';
 import polygonClipping from 'polygon-clipping';
@@ -25,7 +25,7 @@ export const HISTORIC = ['archaeological_site','battlefield','district'];
 
 export function heritageQuery([south,west,north,east]) {
   const box = `${south},${west},${north},${east}`, rel = '[type~"^(multipolygon|boundary)$"]';
-  const filters = [`[historic~"^(${HISTORIC.join('|')})$"]`, '[protect_class=22]', '[heritage=1]'];
+  const filters = [`[historic~"^(${HISTORIC.join('|')})$"]`, '[protect_class=22]', '[heritage]'];
   return `[out:json][timeout:300];(${filters.map(f => `way${f}(${box});rel${f}${rel}(${box});`).join('')});out geom;`;
 }
 
@@ -33,9 +33,24 @@ export function heritageQuery([south,west,north,east]) {
 // itself so the tiles keep exactly what the map can show.
 export const NAME_KEYS = [...new Set(LANGUAGES.flatMap(([code]) => JSON.stringify(labelExpression(code)).match(/"name(:[^"]+)?"/g).map(key => JSON.parse(key))))];
 
-export function heritageKind(tags) {
+// A registration level describes the authority, not whether a site has
+// heritage value. Only a consistent list of positive levels (or "yes")
+// supports a designation. A free-text operator or a reference alone cannot.
+function designation(value) {
+  if (typeof value !== 'string') return null;
+  const levels = value.toLowerCase().split(';').map(v=>v.trim());
+  if (!levels.every(v=>/^(yes|[1-9]|10)$/.test(v))) return null;
+  return levels.includes('1') ? 'world_heritage' : 'designated_heritage';
+}
+
+export function heritageAreaType({type,tags}) {
+  return type === 'way' || (type === 'relation' && (tags?.type === 'multipolygon' || tags?.type === 'boundary'));
+}
+
+export function heritageKind(tags, registration = designation(tags.heritage)) {
   if (HISTORIC.includes(tags.historic)) return tags.historic === 'district' ? 'historic_district' : tags.historic;
-  return tags.heritage === '1' ? 'world_heritage' : 'cultural_protected_area';
+  if (registration === 'world_heritage') return registration;
+  return tags.protect_class === '22' ? 'cultural_protected_area' : registration;
 }
 
 const same = (a, b) => a[0] === b[0] && a[1] === b[1];
@@ -92,6 +107,39 @@ function fitHole(shell, hole) {
   if (inside(ring[0], shell.ring)) return {ring, cut: false};
 }
 
+// A heritage registration can describe a line (a track, wall or waterway).
+// Closing the way does not extend that protection to everything inside it.
+// Follow wiki.openstreetmap.org/wiki/Key:area for mixed line and area uses.
+// A museum, land use or fort can share the line. Names, materials and
+// tourism=attraction do not establish a separate footprint.
+function positive(value) {
+  return Boolean(value && value !== 'no');
+}
+function lineUse(t) {
+  return positive(t.barrier) || positive(t.highway) || positive(t.route) ||
+    ['rail','light_rail','tram','subway','monorail','narrow_gauge','funicular','miniature',
+      'preserved','construction','disused','abandoned','razed','dismantled','proposed'].includes(t.railway) ||
+    ['river','canal','drain','ditch','stream','weir','dam'].includes(t.waterway) ||
+    ['pipeline','embankment','cutline','dyke'].includes(t.man_made) ||
+    ['line','minor_line','cable'].includes(t.power) ||
+    ['citywalls','city_wall','wall','ditch','road','railway','canal'].includes(t.historic);
+}
+function areaUse(t) {
+  return [t.building,t['building:part'],t.landuse,t['area:highway'],t.leisure,t.amenity,t.shop].some(positive) ||
+    t.protect_class === '22' || t.boundary === 'protected_area' || t.site === 'heritage' ||
+    HISTORIC.includes(t.historic) ||
+    ['castle','fort','ruins','tomb','prison_camp','cemetery','monastery','manor','church','palace'].includes(t.historic) ||
+    ['water','wood','grassland','scrub','heath','wetland','sand','beach'].includes(t.natural) ||
+    ['museum','zoo','theme_park','camp_site'].includes(t.tourism) ||
+    ['station','turntable','platform','roundhouse','traverser'].includes(t.railway) ||
+    t.public_transport === 'platform' || t.man_made === 'bridge';
+}
+export function heritageAreaExclusion({type,tags}) {
+  if (tags?.area === 'no') return {explicitNonArea:true};
+  if (type === 'way' && tags && tags.area !== 'yes' && lineUse(tags) && !areaUse(tags)) return {linearWay:true};
+}
+const excluded = counts => counts?.explicitNonArea || counts?.linearWay;
+
 // Use the smallest enclosing shell. A hole on an island inside another
 // hole must follow its own island even when the large shell comes first.
 // A relation can also point to a label, a protected building or a subarea.
@@ -102,8 +150,9 @@ export function heritageGeometry(element, counts = {}) {
   // A closed wall, fence or ditch can carry its own heritage designation
   // without designating its interior. Only the parent object's area flag
   // applies. Those same ways can form an outline for a separate relation.
-  if (element.tags?.area === 'no') {
-    counts.explicitNonArea = true;
+  const exclusion = heritageAreaExclusion(element);
+  if (exclusion) {
+    Object.assign(counts, exclusion);
     return null;
   }
   if (element.type === 'way' && !(element.geometry?.length >= 4 && same([element.geometry[0].lon, element.geometry[0].lat], [element.geometry.at(-1).lon, element.geometry.at(-1).lat]))) return null;
@@ -149,24 +198,26 @@ export function heritageGeometry(element, counts = {}) {
 
 // Count each selected object once across the full snapshot, including
 // objects for which no area could be built. As in the regional writer, a
-// failed observation never replaces an earlier drawable copy. An explicit
-// non-area is positive evidence against filling any copy in this build.
+// failed observation never replaces an earlier drawable copy. A conflicting
+// line or explicit non-area withholds all copies from this build.
 export function heritageInventory() {
   const records = new Map();
   return {
     observe(id, area, counts = {}) {
       const previous = records.get(id);
       if (previous?.counts.explicitNonArea) return;
-      if (counts.explicitNonArea || area || !previous?.area) records.set(id, {area, counts});
+      if (previous?.counts.linearWay && !counts.explicitNonArea) return;
+      if (excluded(counts) || area || !previous?.area) records.set(id, {area, counts});
     },
     drawable(features) {
-      return features.filter(f => !records.get(f.properties.id)?.counts.explicitNonArea);
+      return features.filter(f => !excluded(records.get(f.properties.id)?.counts));
     },
     summary() {
       const report = {selected:records.size, areas:0, waysWithoutArea:0, relationsWithoutArea:0,
         flaggedAreas:0, relations:[]};
       for (const [id,{area,counts}] of records) {
         if (counts.explicitNonArea) report.explicitNonAreas = (report.explicitNonAreas || 0) + 1;
+        if (counts.linearWay) report.linearWays = (report.linearWays || 0) + 1;
         if (area) report.areas++;
         else if (id.startsWith('w')) report.waysWithoutArea++;
         else report.relationsWithoutArea++;
@@ -187,14 +238,17 @@ export function heritageFeatures(json, inventory) {
   if (json?.remark || !Array.isArray(json?.elements)) throw new Error(`Incomplete heritage response: ${json?.remark || 'no elements array'}`);
   const features = [];
   for (const element of json.elements) {
-    if (!['way','relation'].includes(element.type) || !element.tags) continue;
+    if (!heritageAreaType(element) || !element.tags) continue;
     const id = `${element.type[0]}${element.id}`, tags = element.tags;
+    const registration = designation(tags.heritage);
+    const kind = heritageKind(tags, registration);
+    if (!kind) continue;
     const counts = {};
     const geometry = heritageGeometry(element, counts);
     inventory?.observe(id, Boolean(geometry), counts);
     if (!geometry) continue;
-    const properties = {id, kind:heritageKind(tags)};
-    if (tags.heritage === '1') properties.world_heritage = true;
+    const properties = {id, kind};
+    if (registration === 'world_heritage') properties.world_heritage = true;
     for (const key of NAME_KEYS) if (tags[key]) properties[key] = tags[key];
     // The OSM id stays a property: vector tile feature ids must be integers.
     features.push({type:'Feature', properties, geometry, ...(counts.unassigned ? {unassignedInnerRings:counts.unassigned} : {})});

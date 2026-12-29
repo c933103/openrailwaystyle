@@ -44,7 +44,7 @@ const ELEMENTS = [
 ];
 const MEMBER_NODES = [...OUTER.nodes.slice(0, 4).map((id, i) => node(id, OUTER.geometry[i].lat, OUTER.geometry[i].lon)),
   ...INNER.nodes.slice(0, 4).map((id, i) => node(id, INNER.geometry[i].lat, INNER.geometry[i].lon))];
-const SELECTED = ['way1', 'way2', 'way3', 'way4', 'relation300', 'relation301'];
+const SELECTED = ['way1', 'way2', 'way3', 'way4', 'way7', 'relation300', 'relation301'];
 // The Overpass answer to heritageQuery over the world: the selected ways and
 // relations as `out geom` gives them.
 const geometryOf = {200: OUTER.geometry, 201: INNER.geometry};
@@ -79,7 +79,7 @@ test('the same areas as from the Overpass answer', async () => {
   assert.deepEqual(counts.relations, 2);
   const expected = heritageFeatures({elements: OVERPASS});
   assert.deepEqual(heritageFeatures({elements}), expected);
-  assert.deepEqual(expected.map(f => f.properties.id), ['w1', 'w2', 'w3', 'w4', 'r300', 'r301']);
+  assert.deepEqual(expected.map(f => f.properties.id), ['w1', 'w2', 'w3', 'w4', 'w7', 'r300', 'r301']);
   assert.equal(expected.find(f => f.properties.id === 'r300').geometry.coordinates.length, 2, 'the inner ring is a hole of the district');
 });
 
@@ -88,13 +88,13 @@ test('a snapshot in the Overpass layout: bundles, index, manifest, and source.js
   t.after(() => rm(dir, {recursive: true, force: true}));
   const out = join(dir, 'heritage');
   const manifest = await buildExtractHeritage('assembled.osm.pbf', report(), out, {read: fakeRead(), subset: fakeSubset, now: () => new Date('2026-11-16T00:00:00Z')});
-  assert.deepEqual(manifest.geometryCoverage, {selected:6, areas:6, waysWithoutArea:0,
+  assert.deepEqual(manifest.geometryCoverage, {selected:7, areas:7, waysWithoutArea:0,
     relationsWithoutArea:0, flaggedAreas:0, relations:[]});
   assert.deepEqual(Object.keys(manifest).slice(0, 5), ['version', 'built', 'source', 'license', 'complete'], 'the Overpass manifest\'s fields first');
-  assert.deepEqual([manifest.complete, manifest.areas, manifest.oldestSource, manifest.selection], [true, 6, '2026-11-03T21:24:23Z', HERITAGE_SELECTION]);
-  assert.deepEqual(manifest.counts, {archaeological_site: 1, world_heritage: 2, cultural_protected_area: 1, battlefield: 1, historic_district: 1});
+  assert.deepEqual([manifest.complete, manifest.areas, manifest.oldestSource, manifest.selection], [true, 7, '2026-11-03T21:24:23Z', HERITAGE_SELECTION]);
+  assert.deepEqual(manifest.counts, {archaeological_site: 1, world_heritage: 2, cultural_protected_area: 1, battlefield: 1, historic_district: 1, designated_heritage: 1});
   assert.equal(manifest.coverage.length, 32, 'the 45-degree regions of the world');
-  assert.equal(manifest.coverage.reduce((n, c) => n + c.features, 0), 6, 'each area in the one region holding it');
+  assert.equal(manifest.coverage.reduce((n, c) => n + c.features, 0), 7, 'each area in the one region holding it');
   assert.deepEqual(JSON.parse(await readFile(join(out, 'manifest.json'), 'utf8')), manifest);
   const index = JSON.parse(await readFile(join(out, 'index.json'), 'utf8'));
   assert.equal(index.bundles.length, manifest.bundles);
@@ -104,7 +104,7 @@ test('a snapshot in the Overpass layout: bundles, index, manifest, and source.js
       const layer = new VectorTile(new Pbf(tile)).layers.heritage;
       for (let i = 0; i < layer.length; i++) ids.add(layer.feature(i).properties.id);
     }
-  assert.deepEqual([...ids].sort(), ['r300', 'r301', 'w1', 'w2', 'w3', 'w4']);
+  assert.deepEqual([...ids].sort(), ['r300', 'r301', 'w1', 'w2', 'w3', 'w4', 'w7']);
   assert.equal(checkMarker(await readFile(join(out, 'source.json'), 'utf8'), 'heritage'), null);
   await assert.rejects(readdir(join(out, 'elements')), /ENOENT/, 'no per-region elements: the Overpass build keeps those for its change updates');
 });
@@ -119,17 +119,19 @@ test('selection precedes the geometry check and excludes untagged boundary membe
     if (first) {
       assert.ok(options.keep(way));
       assert.ok(options.keep(way), 'a duplicate observation has the same selection');
+      assert.ok(options.keep({type:'way',id:993,tags:{heritage:'2',barrier:'fence'}}));
       assert.equal(options.keep({type:'way',id:992,tags:{historic:'wall'}}), false);
     }
     const result = await fakeRead()(file, options);
     // The second pass counts a member separately. It isn't a selected area.
-    return {...result, withoutGeometry:first ? 2 : 1};
+    return {...result, withoutGeometry:first ? 3 : 1};
   };
   const manifest = await buildExtractHeritage('assembled.osm.pbf', report(), join(dir, 'areas'), {read, subset:fakeSubset});
-  assert.equal(manifest.extract.waysWithoutGeometry, 3);
-  assert.equal(manifest.geometryCoverage.selected, 7);
-  assert.equal(manifest.geometryCoverage.waysWithoutArea, 1);
-  assert.equal(manifest.geometryCoverage.areas, 6);
+  assert.equal(manifest.extract.waysWithoutGeometry, 4);
+  assert.equal(manifest.geometryCoverage.selected, 9);
+  assert.equal(manifest.geometryCoverage.waysWithoutArea, 2);
+  assert.equal(manifest.geometryCoverage.linearWays, 1);
+  assert.equal(manifest.geometryCoverage.areas, 7);
   await assert.rejects(buildExtractHeritage('assembled.osm.pbf', report({missingNodeRefs:1}), join(dir, 'bad')), /missing/);
 });
 
