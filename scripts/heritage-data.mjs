@@ -99,6 +99,14 @@ function fitHole(shell, hole) {
 // outer-ring fallback for unqualified ways in either input format.
 const outerWay = m => m.type === 'way' && (m.role === 'outer' || m.role === '' || m.role == null);
 export function heritageGeometry(element, counts = {}) {
+  // A closed wall, fence or ditch can carry its own heritage designation
+  // without designating its interior. Only the parent object's area flag
+  // applies. Those same ways can form an outline for a separate relation.
+  if (element.tags?.area === 'no') {
+    counts.explicitNonArea = true;
+    return null;
+  }
+  if (element.type === 'way' && !(element.geometry?.length >= 4 && same([element.geometry[0].lon, element.geometry[0].lat], [element.geometry.at(-1).lon, element.geometry.at(-1).lat]))) return null;
   const members = element.type === 'way' ? [] : element.members || [];
   const outlines = element.type === 'way' ? [element] : members.filter(outerWay);
   const holes = members.filter(m => m.type === 'way' && m.role === 'inner');
@@ -141,17 +149,24 @@ export function heritageGeometry(element, counts = {}) {
 
 // Count each selected object once across the full snapshot, including
 // objects for which no area could be built. As in the regional writer, a
-// failed observation never replaces an earlier drawable copy.
+// failed observation never replaces an earlier drawable copy. An explicit
+// non-area is positive evidence against filling any copy in this build.
 export function heritageInventory() {
   const records = new Map();
   return {
     observe(id, area, counts = {}) {
-      if (area || !records.get(id)?.area) records.set(id, {area, counts});
+      const previous = records.get(id);
+      if (previous?.counts.explicitNonArea) return;
+      if (counts.explicitNonArea || area || !previous?.area) records.set(id, {area, counts});
+    },
+    drawable(features) {
+      return features.filter(f => !records.get(f.properties.id)?.counts.explicitNonArea);
     },
     summary() {
       const report = {selected:records.size, areas:0, waysWithoutArea:0, relationsWithoutArea:0,
         flaggedAreas:0, relations:[]};
       for (const [id,{area,counts}] of records) {
+        if (counts.explicitNonArea) report.explicitNonAreas = (report.explicitNonAreas || 0) + 1;
         if (area) report.areas++;
         else if (id.startsWith('w')) report.waysWithoutArea++;
         else report.relationsWithoutArea++;
@@ -174,10 +189,6 @@ export function heritageFeatures(json, inventory) {
   for (const element of json.elements) {
     if (!['way','relation'].includes(element.type) || !element.tags) continue;
     const id = `${element.type[0]}${element.id}`, tags = element.tags;
-    if (element.type === 'way' && !(element.geometry?.length >= 4 && same([element.geometry[0].lon, element.geometry[0].lat], [element.geometry.at(-1).lon, element.geometry.at(-1).lat]))) {
-      inventory?.observe(id, false);
-      continue;
-    }
     const counts = {};
     const geometry = heritageGeometry(element, counts);
     inventory?.observe(id, Boolean(geometry), counts);
