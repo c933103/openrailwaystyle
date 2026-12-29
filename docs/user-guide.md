@@ -39,6 +39,10 @@ track or station data failed to load. Both the number and
 the type of box can change when data arrives. Hidden labels, a missing map
 tile or insufficient geometry can leave a location without a box.
 
+Miniature and preserved railways can also have a proposed, construction
+or former stage. A preserved railway may still run trains. Earlier snapshots
+can omit these stages, and miniature lines appear from zoom 10.
+
 An inactive railway can share a path with a road or trail. If the source
 gives the railway its own name, Atlas uses it on the line. Select the line
 to see a different general name on the same way or conflicting railway names.

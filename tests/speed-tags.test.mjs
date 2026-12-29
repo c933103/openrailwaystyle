@@ -45,15 +45,15 @@ test('speed evidence includes way versions before selection and missing geometry
 
 test('track modes, state conflicts and shared roads preserve literal keys without evaluating or converting', async t => {
   const s = speedRecords(), root = await dir(t);
-  const modes = ['rail','narrow_gauge','light_rail','subway','tram','monorail','funicular','preserved'];
+  const modes = ['rail','narrow_gauge','light_rail','subway','tram','monorail','funicular','preserved','miniature'];
   for (const [i, railway] of modes.entries()) s.add(1+i*64, 10, {railway, highway:'residential',
     'railway:preferred_direction':'backward', disused:'yes', construction:'yes', abandoned:'no',
     maxspeed:'30 mph', 'maxspeed:forward':'signals', 'railway:maxspeed':'10',
     'maxspeed:freight:conditional':'5 @ (wet)', 'maxspeed:tilting':'35 mph',
     'proposed:maxspeed':'99', 'source:maxspeed':'<a>observed</a>', 'maxspeed:designed':'130',
     'maxspeed:__proto__':'a', 'maxspeedx':'x', 'notmaxspeed':'y', name:'omit'});
-  s.add(513, 11, {railway:'rail'});
-  s.add(577, 13, {railway:'rail'});
+  s.add(577, 11, {railway:'rail'});
+  s.add(641, 13, {railway:'rail'});
   await s.write(root, {...manifest,complete:false});
   const packed = JSON.parse(gunzipSync(await readFile(join(root, '1.json.gz'))));
   assert.equal(packed.dictionary.length, modes.length+1);
@@ -69,8 +69,8 @@ test('track modes, state conflicts and shared roads preserve literal keys withou
       assert.ok(text.includes(literal), literal);
     assert.doesNotMatch(text, /abandoned=|omit|maxspeedx|notmaxspeed|km\/h/);
   }
-  assert.equal(read(577).version, 13);
-  assert.match(JSON.stringify(speedRows(read(513), 11)), /No maxspeed key/);
+  assert.equal(read(641).version, 13);
+  assert.match(JSON.stringify(speedRows(read(577), 11)), /No maxspeed key/);
   assert.match(JSON.stringify(speedRows(read(65+640))), /no match/);
 });
 

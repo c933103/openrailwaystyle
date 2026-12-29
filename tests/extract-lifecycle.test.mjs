@@ -94,9 +94,10 @@ test('supplementary loading evidence survives independently of the profile on el
 });
 
 test('the selection is regionQuery\'s: railway=<state> exactly, or <state>:railway=<track>, ways only', async () => {
-  assert.deepEqual(LIFECYCLE_TRACKS, ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular']);
+  assert.deepEqual(LIFECYCLE_TRACKS, ['rail', 'narrow_gauge', 'light_rail', 'subway', 'tram', 'monorail', 'funicular', 'miniature', 'preserved']);
   const source = await readFile(new URL('../scripts/build-snapshot.mjs', import.meta.url), 'utf8');
-  assert.match(source, new RegExp(`const tracks = '${LIFECYCLE_TRACKS.join('\\|')}';`), 'the Overpass query asks for the same track values');
+  assert.match(source, /function regionQuery\(box, includeFlags = true, tracks = TRACKS\.join\('\|'\)\)/,
+    'the full Overpass query uses the same track inventory as the extract');
   assert.deepEqual(ELEMENTS.filter(isLifecycleWay).map(e => e.id), SELECTED);
   for (const state of STATES) {
     assert.ok(isLifecycleWay({type: 'way', tags: {railway: state}}), state);
@@ -412,4 +413,27 @@ test('with osmium, from a real extract file: the same features', {skip: osmium.s
   const real = await lifecycleFeatures(join(dir, 'in.osm.pbf')), fake = await lifecycleFeatures('x', {read: fakeRead()});
   assert.deepEqual(real.features, toGeoJSON(OVERPASS).features);
   assert.deepEqual(real.gauges, fake.gauges);
+});
+
+test('stage-qualified track observations keep their type across modes and reject ambiguous and reopened ways', async () => {
+  let id=10;
+  const check=async (tags,expected)=>{
+    const input=way(++id,[[2,48],[2.01,48.01]],tags);
+    const {features}=await lifecycleFeatures('x',{read:fakeRead([input])});
+    assert.deepEqual(features,toGeoJSON({elements:[input]}).features);
+    assert.deepEqual(features.map(f=>[f.properties.state,f.properties.feature]),expected,JSON.stringify(tags));
+  };
+  for(const mode of ['miniature','preserved'])for(const state of STATES){
+    const expected=[[state,mode]];
+    await check({railway:state,[state]:mode},expected);
+    await check({[state+':railway']:mode},expected);
+    await check({railway:mode,[state]:'yes'},expected);
+    await check({railway:mode,[state+':railway']:'rail'},[]);
+    await check({railway:mode,[state]:'yes',highway:'service'},[]);
+    await check({railway:mode,[state]:'yes',[state+':railway']:'rail'},[]);
+    await check({railway:mode,[state]:'yes',[state==='proposed'?'abandoned':'proposed']:'yes'},[]);
+  }
+  await check({railway:'construction',construction:'monument'},[]);
+  await check({railway:'preserved'},[]);
+  await check({railway:'miniature'},[]);
 });
