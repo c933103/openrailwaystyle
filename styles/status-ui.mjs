@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-interior-markers';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-interior-markers';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261228-signal-travel';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261228-signal-travel';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261228-interior-markers';
+import {layerVisibility} from './layer-semantics.mjs?v=20261228-signal-travel';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

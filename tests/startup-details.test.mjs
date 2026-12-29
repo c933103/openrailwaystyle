@@ -1063,7 +1063,27 @@ test('signals and entrances inspect their mapped node and avoid track/timetable 
    const detail=window.document.getElementById('detail-content');assert.match(detail.textContent,feature.source==='railwaySignals'?/Signal S12/:/Exit A8/);
    assert.equal(detail.querySelector(`a[href="https://www.openstreetmap.org/node/${feature.properties.id}"]`)?.textContent,'Open this node on OpenStreetMap ↗');
    assert.doesNotMatch(detail.textContent,/Speed label|Train protection|Departures|Track in shared roadway/);
-   if(feature.source==='railwaySignals'){assert.match(detail.textContent,/main, distant/);assert.match(detail.textContent,/Inactive componentsdistant/);assert.match(detail.textContent,/Both directions/);}
+   if(feature.source==='railwaySignals'){
+    assert.match(detail.textContent,/main, distant/);
+    assert.match(detail.textContent,/Inactive componentsdistant/);
+    assert.match(detail.textContent,/Direction of travelBoth directions/);
+    for(const [azimuth,expected] of [[-90,270],[450,90],[359.9,0],[0,0],[null,null],['90',null],[Infinity,null]]){
+     map.rendered=[{...feature,properties:{...feature.properties,direction_both:false,azimuth}}];
+     map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+     assert.doesNotMatch(detail.textContent,/Facing|Both directions/);
+     if(expected===null){
+      assert.match(detail.textContent,/Unavailable in this source/);
+      assert.doesNotMatch(detail.textContent,/clockwise|nearby track/);
+     } else {
+      assert.ok(detail.textContent.includes(`Estimated travel direction${expected}° clockwise from north`));
+      assert.match(detail.textContent,/uses a nearby track/);
+     }
+    }
+    map.rendered=[{...feature,properties:{...feature.properties,azimuth:180}}];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    assert.match(detail.textContent,/Both directions/);
+    assert.doesNotMatch(detail.textContent,/180°|nearby track/);
+   }
    await tick();
    if(feature.source==='railwaySignals')assert.deepEqual(lookups,[]);
    else {
