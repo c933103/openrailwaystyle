@@ -805,7 +805,15 @@ surface, while shallow and index contours retain more weight. All three follow
 the Terrain, seabed and contours setting; satellite
 and hybrid retain their imagery.
 
-The measurement and profile reader checks each contributing Terrarium pixel
+The measurement and profile reader interpolates between pixel centres on
+the native Terrarium grid. A sample within half a pixel of a tile boundary
+draws on the adjoining tile and, at a corner, up to four tiles. Longitude
+wraps at the date line. Only the northernmost and southernmost rows have an
+outer edge. Missing neighbours or incompatible grid sizes leave a gap. All
+samples in one request share the same tile work. Additional reads discovered
+after decode share the original time limit for reading and repairing the DEM.
+
+The reader checks each contributing Terrarium pixel
 before interpolation, including when the optional repair times out. A fully
 transparent pixel or a height outside −11,500 to 9,000 m leaves a gap. A
 neighbour with zero weight cannot create a gap. Land can be below sea level.

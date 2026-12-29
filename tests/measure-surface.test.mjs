@@ -38,6 +38,24 @@ test('ocean polygons are unioned with island holes, and shared boundaries are un
     'tile clip boundaries are not shorelines');
 });
 
+test('a tile seam uses one terrain resolution on both sides of each measurement', async () => {
+  const full = polygon([[0,0],[256,0],[256,256],[0,256],[0,0]]);
+  for (const [ocean, left, right, expected] of [[true, -150, -50, -100], [true, -10, 30, null], [false, -35, -5, -20]]) {
+    const calls = [];
+    const surface = createSurfaceElevation('{z}/{x}/{y}', {
+      zoom: 11, waterTile: async () => ({data: new Uint8Array([1])}),
+      readTile: () => ocean ? polygonFixture(full) : polygonFixture(),
+      load: async key => {
+        const [z, x] = key.split('/').map(Number);
+        calls.push(z);
+        return tiles(x < 2 ** (z - 1) ? left : right);
+      },
+    });
+    assert.deepEqual(await surface.heights([pointAt(11, 1024, 1111, 0, 128)]), [expected]);
+    assert.deepEqual(calls, ocean ? [10, 8, 10, 8] : [11, 9, 11, 9], 'sample and repair reference for each side');
+  }
+});
+
 test('surface elevations use real land depression and coarse seabed, not fine DEM zero sea', async () => {
   const calls = [], water = [];
   const sea = polygon([[0,0],[128,0],[128,256],[0,256],[0,0]]);
