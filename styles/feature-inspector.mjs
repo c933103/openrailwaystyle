@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-tile-speed-evidence';
-import {supplyList} from './supply-list.mjs?v=20261229-tile-speed-evidence';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-tile-speed-evidence';
-import {contextDescription} from './context.mjs?v=20261229-tile-speed-evidence';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-tile-speed-evidence';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-tile-speed-evidence';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-tile-speed-evidence';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-power-window';
+import {supplyList} from './supply-list.mjs?v=20261229-power-window';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-power-window';
+import {contextDescription} from './context.mjs?v=20261229-power-window';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-power-window';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-power-window';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-power-window';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
