@@ -141,9 +141,18 @@ test('composition preserves every retained layer definition and its rendering or
   const poi = JSON.parse(occurrences.join(JSON.stringify(priorStays).slice(1,-1)));
   assert.equal(digest(poi),'783026cbdd1746c9bb466097c9391d7f9d8468598cf6023fbf6f80f7735fe99e','context POI filters');
   assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
-  assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
+  // The old subdivision layer ended before these lines were available.
+  // Pin the new definition, then restore the reviewed changes to the
+  // identifier, zooms, predicate and stroke for the historical comparison.
+  const retained = style.layers.map(layer=>{
+    if (layer.id!=='context-constraints-local-boundaries') return layer;
+    assert.equal(digest(layer),'c44833fc5147447d017691c429397d61937c4450ad5673399b826fea3f1cf11a','local boundaries');
+    return {...layer,id:'admin_sub',minzoom:0,maxzoom:2,filter:['in','admin_level',6,8],
+      paint:{...layer.paint,'line-color':'#96928c','line-width':['interpolate',['linear'],['zoom'],5,0.35,10,0.65],'line-opacity':0.45}};
+  });
+  assert.deepEqual(retained.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
   for (const expected of baseline.layers) {
-    let actual = style.layers.find(layer => layer.id === expected.id);
+    let actual = retained.find(layer => layer.id === expected.id);
     if (retiredStationLabels.has(expected.id)) {
       assert.equal(actual, undefined, `retired label ${expected.id} must not reappear`);
       continue;

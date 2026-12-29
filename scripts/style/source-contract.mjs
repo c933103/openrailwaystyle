@@ -18,7 +18,7 @@ export const SOURCE_CONTRACTS = {
     water:['brunnel', 'intermittent'],
     aeroway:['class'],
     park:[...LABEL, 'class'],
-    boundary:[...LABEL, 'admin_level', 'claimed_by', 'class'],
+    boundary:[...LABEL, 'admin_level', 'claimed_by', 'class', 'maritime', 'disputed'],
     building:[],
     transportation:['brunnel', 'class', 'subclass', 'service'],
     waterway:['brunnel', 'intermittent'],
