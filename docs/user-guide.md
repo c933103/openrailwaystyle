@@ -26,6 +26,12 @@ This helps distinguish some stations near borders. A station
 can still have several stops or a different name in the timetable. Older
 snapshots and other map sources may lack those fields.
 
+In newer worldwide station tiles, a marker also records the mapped
+position for departures and journey links. At the widest views the centre
+of a drawn marker can be hundreds of metres from that position. Older
+tiles use the marker coordinates. A mapped centre can itself be far from
+a platform or from the timetable stop used by an operator.
+
 At zoom 14 and above, Infrastructure shows counts of mapped running tracks
 in boxes. Station counts also include sidings. A question mark after a number
 means some nearby track or station data failed to load. Both the number and

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {launchBrowser} from './browser.mjs';
+import {stationLocationFields} from '../styles/station-location.mjs';
 import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 
@@ -111,10 +112,11 @@ try {
       // Partial board failures must survive the production cache and renderer.
       // All responses below are synthetic; the loopback transport guard remains.
       const boardRequests = [], boardStopIds = [];
-      let boardName, boardOrder = ['a', 'b'], boardTimes = [], boardFailed = ['b'], lookupResponse, boardBodies = {}, blockedBoard, blockedLookup;
+      let lastStopRequest, boardName, boardOrder = ['a', 'b'], boardTimes = [], boardFailed = ['b'], lookupResponse, boardBodies = {}, blockedBoard, blockedLookup;
       await context.route('https://api.transitous.org/api/**', async route => {
         const url = new URL(route.request().url()); boardRequests.push(url.pathname);
         if (url.pathname.endsWith('/map/stops')) {
+          lastStopRequest=url;
           if(blockedLookup)await blockedLookup;
           return route.fulfill({json: lookupResponse === undefined ? boardOrder.map(id =>
             ({type:'STOP', name:boardName, stopId:id, lat:35.7, lon:139.77, modes:['SUBWAY']})) : lookupResponse});
@@ -461,6 +463,31 @@ try {
       assert.equal(boardRequests.length - beforeFailed, 6, 'all-failed result is evicted for a normal reopening');
       assert.match(await page.locator('.departures').textContent(), /No rail departures in the published timetable soon/);
       const unmatchedMessage = 'No matching rail timetable stop was found within 400 m.';
+      {
+        const name='North Depot', id='node-920077', before=boardRequests.length;
+        const lat=35.70479, lon=139.77017, fields={id,...stationLocationFields(lon,lat)};
+        lookupResponse=[{name:'Riverside', stopId:'a', lat, lon, modes:['SUBWAY']}];
+        boardBodies={a:{stopTimes:[row]}};
+        await openStation(name,{id},'stationWorld'); await waitBoard();
+        assert.ok((await page.locator('.departures').textContent()).includes(unmatchedMessage));
+        await page.locator('#details-close').click();
+        await openStation(name,fields,'stationWorld'); await waitBoard();
+        assert.equal(boardRequests.length-before,3,'new position bypasses the rounded lookup');
+        assert.equal(boardStopIds.at(-1),'a');
+        assert.equal(await page.locator('.departures h3').textContent(),'Nearby departures');
+        const centre=['min','max'].map(k=>lastStopRequest.searchParams.get(k).split(',').map(Number));
+        for(const [i,wanted] of [lat,lon].entries())
+          assert.ok(Math.abs((centre[0][i]+centre[1][i])/2-wanted)<1e-7);
+        for(const [i,direction] of ['from','to'].entries()){
+          const url=new URL(await page.locator('.departure-links a').nth(i).getAttribute('href'));
+          assert.equal(url.searchParams.get(direction+'Place'),lat+','+lon);
+        }
+        await page.locator('#details-close').click();
+        await openStation(name,fields,'stationWorld'); await waitBoard();
+        assert.equal(boardRequests.length-before,3,'unchanged station position reuses the board');
+        await page.locator('#details-close').click();
+        boardBodies={};
+      }
       for (const [label, candidates] of [
         ['empty', []],
         ['filtered', [

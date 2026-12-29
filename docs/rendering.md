@@ -263,6 +263,23 @@ station reference, language or neighbouring station. The usual primary
 matches rank first. The same 400 m radius, two-stop limit and nearby-only
 status apply. Changes to these labels invalidate both in-tab caches.
 
+The z3 station grid has 4,096 units across 45 degrees. Rounding can
+move the drawn centre more than the 400 m departure search radius.
+To centre stop lookups and coordinate-based journey links, station
+tiles include `location_e6`. The longitude and latitude in millionths
+of a degree are each reduced modulo 12,000. Multiply the first
+remainder by 12,000 and add the second. Read the copy nearest the
+selected point on each axis. The period exceeds the largest grid
+step at every station zoom and divides 360 degrees exactly. The result
+preserves a mapped point to within half a microdegree per axis. Older
+tiles and invalid values keep the old position.
+
+These tiles retain the numeric MVT feature ID, `osm_type` and the
+promoted `id` such as `node-123`. The redundant string copy `osm_id` is
+absent in new tiles. Use the typed identity, since a node and a way can
+share a number. The build rejects inconsistent IDs. The marker geometry
+and the independent full station records keep their original roles.
+
 Before that release exists, all original curated/provider/basemap station
 marker layers remain active. Once verified, `stationWorld` supplies independent
 circle markers for every station in that OSM source from zoom 3 through 11,

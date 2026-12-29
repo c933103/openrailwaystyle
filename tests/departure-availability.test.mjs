@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
+import {stationLocation, stationLocationFields} from '../styles/station-location.mjs';
 import {WORLD_STATION_SOURCE} from '../styles/station-world.mjs';
 import {stationStopLabels, stationDepartures, departureRows, plannerLink, TRANSITOUS_SOURCES} from '../styles/departures.mjs';
 import {departureItem} from '../styles/departures-ui.mjs';
@@ -178,7 +179,7 @@ function boardDom(feed) {
   let now = 1000;
   const settings = {language: 'en'};
   const context = vm.createContext({document, AbortSignal, AbortController, DOMException, setTimeout, clearTimeout,
-    departureItem, plannerLink, TRANSITOUS_SOURCES, WORLD_STATION_SOURCE, stationStopLabels,
+    departureItem, plannerLink, TRANSITOUS_SOURCES, WORLD_STATION_SOURCE, stationStopLabels, stationLocation,
     Date: {now: () => now}, settings, displayName, osmObject,
     stationDepartures: (station, options) => stationDepartures(station, {...options, fetch: (...args) => feed.current.fetch(...args)}),
     textNode: (tag, text, className = '') => {
@@ -292,6 +293,26 @@ test('a new world-station spelling bypasses the old nearby result and keeps the 
     assert.equal(new URL(links[i].href).searchParams.get(key),'a');
   view.show(newer,{source}); await view.settle();
   assert.equal(feed.current.calls.length,5);
+});
+
+test('the mapped centre replaces a rounded station query and supplies both coordinate links',async t=>{
+  const lon=.00015, lat=.00485;
+  const candidates=[{...stop('a'),name:'Riverside',lat,lon}];
+  const feed={current:fixture({candidates,times:[observation]})}, view=boardDom(feed);
+  t.after(()=>view.dom.window.close());
+  const p={name:'North Depot',id:'node-42',station:'train'}, extra={source:WORLD_STATION_SOURCE};
+  view.show(p,extra); await view.settle();
+  assert.equal(feed.current.calls.length,1);
+  const precise={...p,...stationLocationFields(lon,lat)};
+  view.show(precise,extra); await view.settle();
+  assert.equal(feed.current.calls.length,3);
+  assert.match(view.panel.textContent,/Nearby departures/);
+  const links=[...view.panel.querySelectorAll('.departure-links a')];
+  assert.equal(links.length,2);
+  for(const [i,key] of ['fromPlace','toPlace'].entries())
+    assert.equal(new URL(links[i].href).searchParams.get(key),lat+','+lon);
+  view.show(precise,{...extra,geometry:{coordinates:[.0001,.0049]}}); await view.settle();
+  assert.equal(feed.current.calls.length,3,'the same restored point survives a zoom');
 });
 
 test('DOM uses only name-compatible board IDs for both journey links and keeps the result cached', async () => {
