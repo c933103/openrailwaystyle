@@ -406,6 +406,8 @@ jobs:
           git add speed-tags
           cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/stage-gauges" stage-gauges
           git add stage-gauges
+          cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/control-tags" control-tags
+          git add control-tags
           if [ -d "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/polar" ]; then
             cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/polar" polar
             git add polar

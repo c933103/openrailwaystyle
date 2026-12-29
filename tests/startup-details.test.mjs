@@ -1350,6 +1350,70 @@ test('shared roads disclose which speeds can describe current, planned and forme
   } finally {dom.window.close();}
 });
 
+test('Train control reads just the selected way part and keeps line and snapshot evidence separate', async () => {
+  const reads = [];
+  let complete;
+  const pending = new Promise(resolve => { complete = resolve; });
+  const record = {schema:1, index:'example', complete:false, oldest:'2026-11-01T00:00:00Z', newest:'2026-11-02T01:00:00Z',
+    kind:'control-tags', parts:64, part:7, count:2, ways:[7,3,0,64,1,1], dictionary:[
+      [['stage','present'],['construction:railway:etcs','2'],['railway:als','<b>untrusted</b>']],
+      [['stage','abandoned']],
+    ]};
+  const {dom,window,maps} = await start({search:'?mode=control&inactive=1&language=en', realLabelProtocols:true, fetcher:async url=>{
+    const path = String(url);
+    if (path.includes('control-tags/')) {
+      reads.push(path);
+      return path.endsWith('/7.json.gz') ? pending : new Response('',{status:404});
+    }
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=15;
+    const panel=window.document.getElementById('detail-content');
+    const select=(id,overview=false,inactive=false)=>{
+      map.zoom=overview?6:inactive?10:15;
+      map.rendered=[{source:overview?'control':inactive?'inactiveRegional':'railway',
+        sourceLayer:overview?'signals_railway_line_low':inactive?'lifecycle':'railway_line_high',
+        layer:{id:overview?'control-overview':inactive?'inactive-regional-former':'control-tracks'},
+        properties:{id,osm_version:1,feature:'rail',state:inactive?'abandoned':'present',train_protection0:'pzb'},
+        geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    };
+    select(7,true);
+    await tick();
+    assert.match(panel.textContent,/No single way identified/);
+    assert.deepEqual(reads,[]);
+    select('7-0');
+    await tick();
+    assert.match(panel.textContent,/Checking way 7/);
+    select(8);
+    await tick();
+    assert.match(panel.textContent,/Control tags unavailable/);
+    assert.match(panel.textContent,/PZB/);
+    complete(Response.json(record));
+    await tick();await tick();
+    assert.doesNotMatch(panel.textContent,/construction:railway:etcs/);
+    select(7);
+    await tick();
+    assert.match(panel.textContent,/Partial · 2026-11-01 to 2026-11-02/);
+    assert.match(panel.textContent,/7 v3 · present/);
+    assert.match(panel.textContent,/Different observation/);
+    assert.match(panel.textContent,/Qualified tagconstruction:railway:etcs=2/);
+    assert.match(panel.textContent,/railway:als=<b>untrusted<\/b>/);
+    assert.equal(panel.querySelector('b'),null);
+    select(71,false,true);
+    await tick();
+    assert.match(panel.textContent,/71 v1 · abandoned/);
+    assert.doesNotMatch(panel.textContent,/Different observation/);
+    assert.match(panel.textContent,/No recognized train control keys/);
+    select(135);
+    await tick();
+    assert.match(panel.textContent,/Way 135 has no match/);
+    assert.deepEqual(reads,['data/control-tags/7.json.gz','data/control-tags/8.json.gz']);
+  } finally { dom.window.close(); }
+});
+
 test('inactive gauge details read one versioned part on selection and ignore late results after changing tracks', async () => {
   const reads = [];
   let complete;

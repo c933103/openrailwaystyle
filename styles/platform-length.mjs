@@ -1,6 +1,6 @@
 // Length of the complete mapped boarding edge, from the provider's feature
 // API. Tile geometry is clipped and cannot supply that length reliably.
-import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261229-operating-methods';
+import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v=20261229-control-keys';
 
 export const PLATFORM_SOURCE='standard_railway_platform_edges';
 // OpenRailwayMap now groups these layer detail endpoints under the
