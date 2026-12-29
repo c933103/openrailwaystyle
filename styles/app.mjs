@@ -1,47 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-stage-capacity';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-stage-capacity';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-stage-capacity';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-stage-capacity';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-stage-capacity';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-stage-capacity';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-stage-capacity';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-stage-capacity';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-stage-capacity';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-dense-panels';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-dense-panels';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-dense-panels';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-dense-panels';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-dense-panels';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-dense-panels';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-dense-panels';
+import {renderLegendUI} from './legend-ui.mjs?v=20261229-dense-panels';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-dense-panels';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-stage-capacity';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-stage-capacity';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-stage-capacity';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-stage-capacity';
-import {createWorldFonts} from './world-font.mjs?v=20261229-stage-capacity';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-stage-capacity';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-dense-panels';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-dense-panels';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-dense-panels';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-dense-panels';
+import {createWorldFonts} from './world-font.mjs?v=20261229-dense-panels';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-dense-panels';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-stage-capacity';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-stage-capacity';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-dense-panels';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-dense-panels';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-stage-capacity';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-stage-capacity';
-import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-stage-capacity';
-import {departureItem} from './departures-ui.mjs?v=20261229-stage-capacity';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-stage-capacity';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-stage-capacity';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-stage-capacity';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-stage-capacity';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-stage-capacity';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-stage-capacity';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-stage-capacity';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-stage-capacity';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-stage-capacity';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-stage-capacity';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-stage-capacity';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-stage-capacity';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-stage-capacity';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-stage-capacity';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-stage-capacity';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-stage-capacity';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-stage-capacity';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-stage-capacity';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-stage-capacity';
-import {stationLocation} from './station-location.mjs?v=20261229-stage-capacity';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-dense-panels';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-dense-panels';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-dense-panels';
+import {departureItem} from './departures-ui.mjs?v=20261229-dense-panels';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-dense-panels';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-dense-panels';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-dense-panels';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-dense-panels';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-dense-panels';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-dense-panels';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-dense-panels';
+import {installWatchGesture} from './watch-map.mjs?v=20261229-dense-panels';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-dense-panels';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-dense-panels';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-dense-panels';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-dense-panels';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-dense-panels';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261229-dense-panels';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-dense-panels';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-dense-panels';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-dense-panels';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-dense-panels';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-dense-panels';
+import {stationLocation} from './station-location.mjs?v=20261229-dense-panels';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -109,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-stage-capacity';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-dense-panels';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1016,7 +1016,7 @@ const INFRASTRUCTURE_POINTS = ['infrastructure-level-crossings','infrastructure-
 // Clickable: stations, tracks, level crossings, inactive lines, and transport
 // and destination points; land-use areas, protected, heritage and other
 // planning areas, jurisdictions and buildings are drawn for context only.
-const isClickable = id => id === 'owner-mainline' || /^energy-(?:overview|context|detail)(?:-former)?-(?:areas|civil-outlines|rail-outlines|points|badges|(?:grid|cable|traction|fuel|hydrogen|water|coal|other)-lines)$/.test(id) || /^aerialway-(?:cableway|lift)-cable$/.test(id) || /^electrification-(?:(?:former-)?(?:conductor-rails|fourth-rails|ground-supply|inductive-supply|linear-motors|rack-traction|cable-traction|provider-rack|provider-cable|trolley-contact|rigid-contact|(?:steam|maglev|battery|hydrogen)-propulsion|dual-voltage-(?:primary|secondary)|charging-(?:areas|outlines|points)|(?:former-)?signal-points)|catenary-(?:masts|portals|references))$/.test(id) || id.startsWith('platform-') || INFRASTRUCTURE_POINTS.includes(id) || /^electrification-(substation-(areas|edges)|(?:former-)?supply-(areas|outlines|points))$/.test(id) || contextLayerInteractive(id) || id.startsWith('station-') || (id.startsWith('inactive-') && !id.includes('bridge')) || /^(speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(tracks|overview|branch-overview|metro-overview)$/.test(id) || /^control-(tracks|overview|branch-overview|metro-overview)-system-[23]$/.test(id) || id === 'service-routes';
+const isClickable = id => id === 'owner-mainline' || /^energy-(?:overview|context|detail|equipment)(?:-former)?-(?:areas|civil-outlines|rail-outlines|points|badges|(?:grid|cable|traction|fuel|hydrogen|water|coal|other)-lines)$/.test(id) || /^aerialway-(?:cableway|lift)-cable$/.test(id) || /^electrification-(?:(?:former-)?(?:conductor-rails|fourth-rails|ground-supply|inductive-supply|linear-motors|rack-traction|cable-traction|provider-rack|provider-cable|trolley-contact|rigid-contact|(?:steam|maglev|battery|hydrogen)-propulsion|dual-voltage-(?:primary|secondary)|charging-(?:areas|outlines|points)|(?:former-)?signal-points)|catenary-(?:masts|portals|references))$/.test(id) || id.startsWith('platform-') || INFRASTRUCTURE_POINTS.includes(id) || /^electrification-(substation-(areas|edges)|(?:former-)?supply-(areas|outlines|points))$/.test(id) || contextLayerInteractive(id) || id.startsWith('station-') || (id.startsWith('inactive-') && !id.includes('bridge')) || /^(speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(tracks|overview|branch-overview|metro-overview)$/.test(id) || /^control-(tracks|overview|branch-overview|metro-overview)-system-[23]$/.test(id) || id === 'service-routes';
 // A link to the feature's own OpenStreetMap object, or to its location when
 // the tiles do not identify one.
 function osmLink(panel, feature) {
@@ -1168,7 +1168,7 @@ function showDetails(feature) {
     const dl=document.createElement('dl');for(const [label,value] of electricitySignalRows(p))row(dl,label,value);
     panel.append(dl,textNode('p','A mapped signal location and its recorded electricity function. The marker does not show a live signal aspect.','small'));osmLink(panel,feature);$('details').hidden=false;return;
   }
-  if (['electricFacilities','electricMethods','electricCatenary','electricSubstations','energyNetworkOverview','energyNetworkContext','energyNetworkDetail'].includes(feature.source)) { showPowerFacilityDetails(feature); return; }
+  if (['electricFacilities','electricMethods','electricCatenary','electricSubstations','energyNetworkOverview','energyNetworkContext','energyNetworkDetail','energyNetworkEquipment'].includes(feature.source)) { showPowerFacilityDetails(feature); return; }
   if([...SIGNAL_SOURCES,'stationEntrances'].includes(feature.source)){showRailwayPointDetails(feature);return;}
   if (INFRASTRUCTURE_POINTS.includes(feature.layer?.id)) { showInfrastructureContext(feature); return; }
   if (feature.layer?.id.startsWith('context-')) { showContextDetails(feature); return; }

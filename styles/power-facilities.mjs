@@ -1,7 +1,7 @@
 // Railway energy supplies. Tag-based selection keeps roadside fuel stations,
 // municipal water tanks and ordinary utility substations out of the Power view.
 // The maintenance builder uses these same rules for the worldwide snapshot.
-export {createPowerFacilityLoader,readGzipJson} from './power-snapshot.mjs?v=20261229-stage-capacity';
+export {createPowerFacilityLoader,readGzipJson} from './power-snapshot.mjs?v=20261229-dense-panels';
 
 const SERVICING_LABELS = Object.freeze({fuel:'Train refuelling point', coal:'Steam engine coaling', water:'Steam engine water'});
 export const POWER_FACILITY_KINDS = Object.freeze({

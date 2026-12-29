@@ -7,7 +7,7 @@ import {EnergySpool} from './energy-spool.mjs';
 import {PackedTracks} from './energy-packed-tracks.mjs';
 import {CircuitIndex} from './energy-circuit-index.mjs';
 
-export async function classifyNetwork(pbf,dir,features,{read,subset,phase}) {
+export async function classifyNetwork(pbf,dir,features,{read,subset,phase,observeFeature}) {
   const relations=[],racks=[],tracks=new PackedTracks();
   const raw=new EnergySpool(join(dir,'objects.bin'));
   let topology;
@@ -52,6 +52,7 @@ export async function classifyNetwork(pbf,dir,features,{read,subset,phase}) {
     for(const [,data] of raw.rows()) {
       const feature=energyFeature(JSON.parse(data),indexes);
       if(!feature)throw new Error('Missing staged energy classification');
+      observeFeature?.(feature);
       features.add(String(feature.properties.energy_minzoom),JSON.stringify(feature));
       if(features.count%1000000===0)phase('classification:progress',{
         features:features.count,stagedBytes:raw.bytes+features.bytes

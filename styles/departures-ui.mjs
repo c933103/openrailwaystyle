@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-stage-capacity';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-stage-capacity';
+import {clock, trainSchedule} from './departures.mjs?v=20261229-dense-panels';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-dense-panels';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

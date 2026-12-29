@@ -1,15 +1,15 @@
-export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261229-stage-capacity';
-export {controlLookup, controlWay} from './control-tags.mjs?v=20261229-stage-capacity';
-export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-stage-capacity';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-stage-capacity';
+export {stageGaugeLookup, stageWay} from './stage-gauges.mjs?v=20261229-dense-panels';
+export {controlLookup, controlWay} from './control-tags.mjs?v=20261229-dense-panels';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-dense-panels';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-dense-panels';
 export {groupedRailwayLine};
-import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-stage-capacity';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-stage-capacity';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-stage-capacity';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-stage-capacity';
+import {protectionDeclaration, resolveProtectionCodes, operatingMethods, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-dense-panels';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-dense-panels';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-dense-panels';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-dense-panels';
 
-export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-stage-capacity';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261229-stage-capacity';
+export {providerAxleProperties,axleClassConflict,axleFieldRows,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-dense-panels';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261229-dense-panels';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -824,7 +824,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261229-stage-capacity';
+export {ownerColor} from './owner-color.mjs?v=20261229-dense-panels';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the

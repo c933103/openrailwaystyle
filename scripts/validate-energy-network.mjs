@@ -3,16 +3,18 @@ import {readFile,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {gunzipSync} from 'node:zlib';
-import {ENERGY_TIERS,energyBundleLookup} from './energy-network-schema.mjs';
+import {energySources,energyManifest,energyBundleLookup} from './energy-network-schema.mjs';
 import {ENERGY_BUNDLE_LIMIT,energyBundlePaths} from './energy-partitions.mjs';
-import {decodeBundle,BUNDLE_FORMAT} from '../styles/tile-bundles.mjs';
+import {decodeBundle} from '../styles/tile-bundles.mjs';
 export async function validateEnergyNetwork(root) {
  const manifest=JSON.parse(await readFile(join(root,'manifest.json')));
- if(![2,3].includes(manifest.schema)||manifest.dataset!=='energy-network'||manifest.complete!==true||manifest.format!==BUNDLE_FORMAT||manifest.minzoom!==5||manifest.maxzoom!==14||!manifest.selectionFilters?.region||!manifest.selectionFilters?.gap)throw new Error('Incomplete energy network manifest');
+ if(!energyManifest(manifest)||!manifest.selectionFilters?.region||!manifest.selectionFilters?.gap)throw new Error('Incomplete energy network manifest');
+ const sources=energySources(manifest.schema);
  let count=0,bytes=0,childBundles=0,tileCount=0,largest=0;
- for(const [tier,{bundleZoom:zoom,minzoom,maxzoom}] of Object.entries(ENERGY_TIERS)){
+ for(const [tier,{bundleZoom:zoom,minzoom,maxzoom}] of Object.entries(sources)){
   const index=JSON.parse(await readFile(join(root,tier,'index.json')));
-  const locate=energyBundleLookup(index,ENERGY_TIERS[tier],manifest.schema);
+  const locate=energyBundleLookup(index,sources[tier],manifest.schema);
+  if(tier==='equipment'&&!index.bundles.length&&!index.children?.length)throw new Error('Missing energy equipment');
   childBundles+=index.children?.length??0;
   for(const key of energyBundlePaths(index,zoom)){
    const file=join(root,tier,key+'.bundle.gz'),size=(await stat(file)).size;
@@ -27,7 +29,7 @@ export async function validateEnergyNetwork(root) {
   }
  }
  if(count!==manifest.bundles||bytes!==manifest.bytes||!count)throw new Error('Energy bundle count or size mismatch');
- if(manifest.schema===3&&(!childBundles||childBundles!==manifest.childBundles||
+ if(manifest.schema>=3&&((manifest.schema===3&&!childBundles)||childBundles!==manifest.childBundles||
     largest!==manifest.largestBundleBytes||tileCount!==manifest.tiles))throw new Error('Energy partition count or size mismatch');
  return manifest;
 }
