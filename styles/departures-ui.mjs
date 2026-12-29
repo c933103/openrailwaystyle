@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-local-jurisdictions';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-local-jurisdictions';
+import {clock, trainSchedule} from './departures.mjs?v=20261229-shared-rail-limits';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-shared-rail-limits';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

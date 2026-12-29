@@ -236,6 +236,7 @@ jobs:
           # Optional on pre-upgrade and Overpass snapshots. Only a selected
           # track requests a partition of the versioned OSM way tags.
           if [ -d lifecycle-data/speed-tags ]; then cp -r lifecycle-data/speed-tags styles/data/; fi
+          node scripts/build-shared-speeds.mjs styles/data
           # Resolve both caps from one immutable input; never merge generations.
           polar_args=()
           status=0
