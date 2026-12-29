@@ -1,7 +1,7 @@
 // Candidate acquisition must also return declarations we cannot positively
 // identify. Only the subsequent decision may activate a route. Geometry
 // always comes from the OSM members, never from this identity index.
-import {direction, pairCandidate, pairQuery, urbanDirection} from './service-line-pairs.mjs';
+import {direction, numericDirection, pairCandidate, pairQuery, urbanDirection} from './service-line-pairs.mjs';
 import index from './service-line-index.json' with {type: 'json'};
 export const trackMember = member => member.type === 'way' && typeof member.role === 'string' && !/platform|stop/.test(member.role);
 
@@ -31,7 +31,8 @@ export const SERVICE_SELECTS = [
   'rel[type=route][route=funicular]',
   pairQuery,
 ];
-export const selectionVersion = 'passenger-lines-v3-' + index.responseHash.slice(0, 12);
+export const selectionVersion = 'passenger-lines-v4-' + index.responseHash.slice(0, 12);
+export const previousUrbanVersion = 'passenger-lines-v3-' + index.responseHash.slice(0, 12);
 // The reciprocal train rule is unchanged. Keep its exact prior inputs
 // readable until the whole archived table has been observed again.
 export const previousTrainVersion = 'passenger-lines-v2-' + index.responseHash.slice(0, 12);
@@ -112,7 +113,11 @@ export function selectService({tags, members}) {
   // marker or long train number requires stronger evidence than that code.
   const ref = String(t.ref || '').trim(), name = String(t.name || '').trim();
   if (/(?:[#№]|\b(?:train|no\.?)\s+)\s*\d{3,}\b/iu.test(name) && (!ref || /^\d+$/.test(ref)) ||
-      /^\d{4,}$/.test(ref) || /^\d{3,}(?:\s*;\s*\d{3,})+$/.test(ref)) return hold('possible_train_number');
+      /^\d{4,}$/.test(ref) || /^\d{3,}(?:\s*;\s*\d{3,})+$/.test(ref)) {
+    const candidate = path && numericDirection(t);
+    if (candidate) return {...hold('unconfirmed_line_code'), kind:'commuter', direction:candidate};
+    return hold('possible_train_number');
+  }
   if (established.test(service)) return accept('commuter', 'urban_service');
   if (!path) return hold('no_passenger_itinerary');
   const urbanUse = urbanTrain.test(service) || passenger.test(use);
