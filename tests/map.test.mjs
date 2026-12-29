@@ -376,6 +376,9 @@ test('train control: hue by lineage, shade by level of advancement', async () =>
     const h = max === r ? ((g-b)/d) % 6 : max === g ? (b-r)/d + 2 : (r-g)/d + 4; return (h*60 + 360) % 360; };
   const lightness = hex => { const [r,g,b] = [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)); return (Math.max(r,g,b) + Math.min(r,g,b)) / 2; };
   const color = code => { const [, , family, level] = trainProtection(code); return controlColor(family, level); };
+  assert.equal(color('etcs_3'),color('etcs_2'));
+  assert.equal(color('ctcs_0'),color('ctcs_1'));
+  assert.equal(color('ctcs_0'),color('ctcs'));
   // One lineage, one hue: ETCS level 1 and 2; China's CTCS close to ETCS.
   assert.ok(Math.abs(hue(color('etcs_1')) - hue(color('etcs_2'))) < 3);
   assert.ok(Math.abs(hue(color('ctcs_3')) - hue(color('etcs_2'))) < 35);
@@ -431,6 +434,9 @@ test('concurrent control systems retain distinct colours and centred bands at ev
   assert.throws(() => controlPaint(3), /slot/);
   const label = createRailwayLayers().values.find(l => l.id === 'control-labels');
   assert.equal(evalValue(label.layout['text-field'], p), 'ETCS L2 + LZB + PZB');
+  const levels = {train_protection0:'etcs_3', train_protection1:'ctcs_0', train_protection2:'ctcs_1'};
+  assert.equal(evalValue(label.layout['text-field'], levels), 'ETCS L3 + CTCS-0 + CTCS-1');
+  assert.deepEqual(trainProtectionSystems(levels), ['etcs_3','ctcs_0','ctcs_1']);
   assert.equal(evalValue(label.layout['text-field'], duplicate), 'LZB + PZB', 'duplicate slots do not lengthen the label');
   assert.equal(evalValue(label.layout['text-field'], gap), 'ETCS L2 + PZB', 'missing earlier slots do not hide other systems');
 });
@@ -550,6 +556,14 @@ test('track counts are badges on label points in the Infrastructure view from zo
   const image = expression.createExpression(layer.layout['icon-image']).value;
   assert.deepEqual([{}, {tunnel: true}].map(properties => image.evaluate({zoom: 14}, {properties})), ['track-badge', 'track-badge-tunnel']);
   const stations = style.layers.find(l => l.id === 'infrastructure-station-tracks');
+  for (const spec of [layer,stations]) {
+    const text=expression.createExpression(spec.layout['text-field']).value;
+    const badge=properties=>text.evaluate({zoom:14},{properties});
+    assert.equal(badge({tracks:2}),'2');
+    assert.equal(badge({tracks:12,partial:true}),'12?');
+    assert.equal(badge({tracks:1,tunnel:true,partial:true}),'1?');
+    assert.equal(badge({tracks:3,partial:false}),'3');
+  }
   assert.equal(stations.layout['icon-image'], 'track-badge-station');
   assert.equal(stations.layout['icon-allow-overlap'], true);
   assert.equal(featureFilter(layer.filter).filter({zoom:14}, {type:1, properties:{tracks:8, station:true}}), false);
@@ -727,6 +741,37 @@ test('track counts: stacked tunnels are two tracks; light rail and main lines ar
   const [inside] = stationTracks(lines, [{inside: zone.inside, groups: ['rail']}], 1, {prefer: x => x > 600});
   assert.ok(inside.x > 600, JSON.stringify(inside));
 });
+test('fractional, standard and descriptive gauge fields agree with both map evaluators', async () => {
+  const {gaugeWidthExpression, gaugeMillimetres, gaugePaint, gaugeColor, trackGauges} = await import('../styles/map-model.mjs');
+  assert.deepEqual(trackGauges({gaugeint0:762,gaugeint1:1000}), [762,1000]);
+  assert.deepEqual(trackGauges({gauge0:'narrow',gaugeint0:1067,gaugeint1:1000}), ['narrow',1000]);
+  for (const {expression} of [styleSpec, rendererStyleSpec]) for (const slot of [0,1]) {
+    const width = expression.createExpression(gaugeWidthExpression(slot), {type:'number'}).value;
+    const colour = expression.createExpression(gaugePaint(slot), {type:'color'}).value;
+    const raw = 'gauge'+slot, number = 'gaugeint'+slot;
+    const check = (properties, expected) => {
+      assert.equal(width.evaluate({zoom:13},{properties}),expected,JSON.stringify(properties));
+      const drawn = colour.evaluate({zoom:13},{properties});
+      const hex = '#' + [drawn.r,drawn.g,drawn.b].map(v => Math.round(v*255).toString(16).padStart(2,'0')).join('');
+      assert.equal(hex,gaugeColor(expected),JSON.stringify(properties));
+    };
+    check({},0);
+    check({[number]:1435},1435);
+    check({[number]:'1000'},1000);
+    check({[raw]:'1067',[number]:1067},1067);
+    check({[raw]:'narrow',[number]:1067},0);
+    for (const [value,expected] of [['609.6',609.6],['0190.50',190.5],['184.15',184.15],
+      ['600mm',600],['1200 MM',1200],['standard',1435],[1435,1435],['1000',1000]]) {
+      assert.equal(gaugeMillimetres(value),expected);
+      check({[raw]:value},expected);
+    }
+    for (const value of ['','0','-600','2.','+762','>2000','narrow','broad','dual','wide','some others',
+      '1435jkk','1435,_1067','610,1067','1e3','0x100','0b11','0o10','7_1/4','1520 (1524)','600 cm']) {
+      assert.equal(gaugeMillimetres(value),0);
+      check({[raw]:value},0);
+    }
+  }
+});
 test('legend colours equal the drawn colours for power, gauge and loading gauge', async () => {
   const m = await import('../styles/map-model.mjs');
   const {expression} = await import('@maplibre/maplibre-gl-style-spec');
@@ -763,6 +808,17 @@ test('each view writes its values along the tracks from zoom 10', async () => {
   assert.equal(text('control-labels', {train_protection0:'lzb', train_protection1:'pzb'}), 'LZB + PZB');
   assert.equal(text('control-labels', {train_protection0:'etcs_2'}), 'ETCS L2');
   assert.equal(text('gauge-labels', {gauge0:'1435', gauge1:'1668'}), '1435 / 1668 mm');
+  assert.equal(text('gauge-labels', {gauge0:'1435', gauge1:'narrow'}), '1435 mm / narrow');
+  assert.equal(text('gauge-labels', {gauge0:'127', gauge1:'184.15'}), '127 / 184.15 mm');
+  assert.equal(text('gauge-labels', {gauge0:'broad', gauge1:'standard'}), 'broad / 1435 mm');
+  assert.equal(text('gauge-labels', {gauge0:'600mm'}), '600 mm');
+  assert.equal(text('gauge-labels', {gaugeint0:1435,gaugeint1:1067}), '1435 / 1067 mm');
+  const gate = featureFilter(style.layers.find(x=>x.id==='gauge-labels').filter);
+  const eligible = p => gate.filter({zoom:15},{type:2,properties:{state:'present',feature:'rail',usage:'main',...p}});
+  assert.ok(eligible({gauge0:'177.8'}));
+  assert.ok(eligible({gauge0:'narrow',gauge1:'184.15'}));
+  assert.ok(!eligible({gauge0:'narrow',gauge1:'broad'}));
+  assert.ok(!eligible({gauge0:'600',state:'abandoned'}));
   assert.equal(text('loading-labels', {loading_gauge:'W6A, W7, W8, W9, W10'}), 'W10');
   assert.equal(text('loading-labels', {loading_gauge:'TSI_GC'}), 'TSI_GC');
 });
@@ -824,6 +880,48 @@ test('loading gauge dimensions: British W gauges (GE/RT8073), AAR plates, tag va
   const label = expression.createExpression(loadingLabel(), {type: 'string'}).value;
   assert.equal(label.evaluate({zoom: 10}, {properties: {loading_gauge: 'W6A, W7, W8, W9, W9Plus'}}), 'W9Plus');
 });
+test('upper and lower loading profiles explain complementary evidence without choosing a maximum', async()=>{
+  const {expression}=styleSpec;
+  const {loadingGauge,loadingDimensions,loadingPaint,loadingLabel,LOADING_OTHER}=await import('../styles/map-model.mjs');
+  const paint=expression.createExpression(loadingPaint(),{type:'color'}).value;
+  const label=expression.createExpression(loadingLabel(),{type:'string'}).value;
+  const evaluate=(e,loading_gauge)=>e.evaluate({zoom:12},{properties:{loading_gauge}});
+  for (const [tag,expected] of [['G1, GI2','G1 upper / GI2 lower'],['gi1;tsi_ga','GA upper / GI1 lower'],
+    ['TSI_DE3, TSI_GI3','DE3 upper / GI3 lower'],['GI2','GI2 (lower profile)']]) {
+    const g=loadingGauge(tag);
+    assert.equal(g.name,expected);assert.equal(g.color,LOADING_OTHER);
+    assert.equal(loadingDimensions(g),'');assert.deepEqual(evaluate(paint,tag),evaluate(paint,'other'));
+    assert.equal(evaluate(label,tag),tag);
+  }
+  for (const tag of ['G1, GI4','GI1, GI2','G1, GB','G1, GI2, GA','G1, GI2*','XGI1','TSI_GC;','1234'])
+    assert.equal(loadingGauge(tag).name,tag+' (as tagged)');
+  for (const tag of ['TSI_G2','tsi_g2']) {
+    assert.equal(loadingGauge(tag).color,loadingGauge('G2').color);
+    assert.equal(loadingDimensions(loadingGauge(tag)),'4.65 m high × 3.15 m wide');
+    assert.deepEqual(evaluate(paint,tag),evaluate(paint,'G2'));
+    assert.equal(evaluate(label,tag),tag);
+  }
+  assert.notEqual(loadingGauge('TSI_G2').name,loadingGauge('TSI_GC').name);
+});
+test('regional loading profile references preserve identity and only flag explicit incompatible track evidence',async()=>{
+  const {loadingGauge,loadingDimensions,LOADING_OTHER}=await import('../styles/map-model.mjs');
+  for (const tag of ['TSI_DE3','FIN1','GEE10','AF4.0-EP','TEŽ 1000','TEŽ 1000/OŽ','UR760','NM1520 ŽSR','Sonderprofil Seetal','millfav']) {
+    const g=loadingGauge(tag);
+    assert.ok(g.note,tag); assert.equal(g.color,LOADING_OTHER);
+    assert.equal(loadingDimensions(g,'imperial'),'');assert.equal(g.code,tag);
+  }
+  const note=p=>loadingGauge('AF4.0-EP',p).note;
+  assert.match(note({gaugeint0:1668}),/Check track gauge.+1435 mm/);
+  assert.match(note({gauge0:'1668'}),/Check track gauge/);
+  assert.doesNotMatch(note({gauges:'610,1067',gauge0:'610,1067'}),/Check track gauge/);
+  assert.match(note({gauges:'610, 1067',gauge0:'610',gauge1:'1067'}),/Check track gauge/);
+  for (const track of [{},{gauge0:'broad'},{gauge0:'1435'},{gaugeint0:1668,gaugeint1:1435},{gauges:'1668;1000;1435'}])
+    assert.doesNotMatch(note(track),/Check track gauge/);
+  assert.match(loadingGauge('GEE10',{gaugeint0:1435}).note,/Check track gauge.+1000 mm/);
+  assert.notEqual(loadingGauge('TEŽ 1000').name,loadingGauge('TEŽ 1000/OŽ').name);
+  assert.equal(loadingGauge('3050').name,'3050 (as tagged)');
+  assert.equal(loadingGauge('3050').note,undefined);
+});
 test('loading gauge list round-trips and matches overview feature IDs', async () => {
   const {encodeLoadingGauges, decodeLoadingGauges, wayId, parseCsv} = await import('../styles/loading-gauge-list.mjs');
   const rows = parseCsv('273450997\tTSI_GC\n5\t"W6A, W7, W8"\n4000000000\tTSI_GC\n7\t\n');
@@ -883,6 +981,23 @@ test('legend groups values drawn in the same colour and summarises the rest', as
     {row: ['#b', 'GC', 4.65, '4.65 m high'], n: 30}, {row: ['#c', 'PPI', 4.28, '4.28 m high'], n: 1},
   ], 2);
   assert.deepEqual(rows, [['#a', 'GB1, GA · 4.32 m high'], ['#b', 'GC · 4.65 m high'], ['transparent', '1 less common value in view; zoom in for them', 'empty']]);
+});
+
+test('the owner legend preserves exact names across palette collisions and counts omitted names', async () => {
+  const {ownerColor, legendRows} = await import('../styles/map-model.mjs');
+  const a='CSX Transportation', b='State of South Dakota', c=ownerColor(a);
+  assert.equal(c,ownerColor(b),'ways 21739744 and 172388329 share this colour');
+  const entries = [{row:[c,a,0],n:2},{row:[c,b,0],n:3},{row:[c,a,0],n:5},
+    {row:['#abc','Port, Terminal and Rail',0],n:9}];
+  assert.deepEqual(legendRows(entries,12,'owner'),[
+    [c,a,'shared-owner-colour'],[c,b,'shared-owner-colour'],['#abc','Port, Terminal and Rail'],
+  ]);
+  const dense=['D','E','F','G'].map(name=>({row:[c,name,0],n:1}));
+  const capped=legendRows([...entries,...dense],1,'owner');
+  assert.deepEqual(capped.slice(0,4),[a,b,'D','E'].map(name=>[c,name,'shared-owner-colour']));
+  assert.deepEqual(capped[4],['transparent','3 more owner names in view. Zoom in for details.','empty']);
+  assert.equal(legendRows(entries,1,'owner')[2][1],'1 more owner name in view. Zoom in for details.');
+  assert.deepEqual(legendRows([{row:[c,'A;B',0],n:3}],12,'owner'),[[c,'A;B']]);
 });
 
 test('loading legend keeps different dimensions visible when profiles share a colour', async () => {
@@ -1043,6 +1158,12 @@ test('zooming around a point near a pole moves along the great circle towards it
 
 
 test('OpenStreetMap object behind a feature', () => {
+  for (const source of ['network','speed','electric','control','gaugeLow','loadingLow','axleLow','ownerLow']) {
+    for (const properties of [{id:'660796156-0'}, {id:'way-5'}, {osm_id:21,osm_type:'way'}])
+      assert.equal(osmObject({source,properties}),null,source);
+  }
+  for (const source of ['branchLines','axleBranch','axleRail','ownerRail'])
+    assert.deepEqual(osmObject({source,properties:{id:'660796156-0'}}),{type:'way',id:'660796156'});
   assert.deepEqual(osmObject({source:'railway', properties:{id:'660796156-0'}}), {type:'way', id:'660796156'});
   assert.deepEqual(osmObject({source:'stations', properties:{id:'node-11329319854-train-train-station'}}), {type:'node', id:'11329319854'});
   assert.deepEqual(osmObject({source:'crossings', properties:{id:'node-384040710'}}), {type:'node', id:'384040710'});
@@ -1183,10 +1304,13 @@ test('owner view: a colour per owner name, the same everywhere; its own tile sou
   assert.deepEqual([tracks.source, overview.source], ['ownerRail', 'ownerLow']);
   assert.equal(tracks.layout.visibility, 'none');
   assert.deepEqual([style.sources.ownerRail.url, style.sources.ownerLow.url].map(u => u.split('/').pop()), ['railway_line_high', 'operator_railway_line_low']);
-  // Owner names written along the tracks; clicked lines link to their way.
+  // Owner names along the tracks. A merged overview can have a member's
+  // ID but cannot identify the way under the pointer.
   assert.deepEqual(style.layers.find(l => l.id === 'owner-labels').layout['text-field'], ['get', 'owner']);
   const {osmObject} = await import('../styles/map-model.mjs');
-  for (const source of ['ownerRail', 'ownerLow']) assert.deepEqual(osmObject({source, properties: {id: '660796156-0'}}), {type: 'way', id: '660796156'});
+  const properties={id:'660796156-0'};
+  assert.deepEqual(osmObject({source:'ownerRail', properties}), {type:'way',id:'660796156'});
+  assert.equal(osmObject({source:'ownerLow', properties}), null);
 });
 
 test('track counts: untagged crossovers and sidings are not running tracks', async () => {
@@ -1336,4 +1460,47 @@ test('overview negative contours partition generated levels without losing deep 
       }
     }
   }
+});
+
+test('control colours, labels and inspector agree on unspecified, negative and disputed evidence in any slot',async()=>{
+  const {controlColor,trainProtection} = await import('../styles/map-model.mjs');
+  const {controlSystemExpression,controlCountExpression,controlLabelExpression,controlPaint,trainProtectionEvidence,trainProtectionShort} = await import('../styles/map-model.mjs');
+  const compiled = [controlCountExpression(),controlLabelExpression(),controlPaint(),...[0,1,2].map(controlSystemExpression)].map(expr => {
+    const result = styleSpec.expression.createExpression(expr);
+    assert.equal(result.result,'success');
+    return result.value;
+  });
+  for(const [values,systems,conflicts] of [
+    [['ATC','atp','YES'],['atc','atp'],[]],
+    [['yes','yes','YES'],['yes'],[]],
+    [['no','NONE','No train protection'],['none'],[]],
+    [['LZB','no','PZB'],[],['lzb','pzb']],
+    [['yes','none'],[],['yes']],
+    [['none','twc'],['twc'],[]],
+    [['yes','TCB'],['yes','tcb'],[]],
+    [['twc','no','etms'],['twc'],['etms']],
+    [['tcb','twc','no'],['tcb','twc'],[]],
+    [['twc','pzb','yes'],['twc','pzb'],[]],
+    [['yes','CUSTOM:Foo'],['CUSTOM:Foo'],[]],
+    [['YES',null,'etcs_2'],['etcs_2'],[]],
+    [[],[],[]],
+  ]){
+    for(let rotate=0;rotate<3;rotate++) {
+      const properties=Object.fromEntries(values.map((v,i)=>['train_protection'+(i+rotate)%3,v]));
+      // Rotating the slots can also reverse the order of two named systems.
+      const expected=systems.length===2 && rotate===2 ? systems.toReversed() : systems;
+      const evidence=trainProtectionEvidence(properties);
+      assert.deepEqual(evidence.systems,expected);
+      assert.deepEqual(evidence.conflicts.sort(),conflicts);
+      const [count,label,colour,...slots]=compiled.map(expr=>expr.evaluate({zoom:16},{properties}));
+      assert.deepEqual(slots.filter(Boolean),expected);
+      assert.equal(count,systems.length);
+      assert.equal(label,expected.map(trainProtectionShort).join(' + '));
+      const first = trainProtection(expected[0]);
+      assert.equal(colour,first ? controlColor(first[2],first[3]) : UNKNOWN_COLOR);
+    }
+  }
+  assert.deepEqual(trainProtectionEvidence({train_protection0:'atc',train_protection:'atc;atp;yes;cbtc',train_protection_conflicts:'etms;lzb'}),{systems:['atc','atp','cbtc'],conflicts:['etms','lzb']});
+  assert.equal(trainProtectionShort('yes'),'System unspecified');
+  assert.equal(trainProtectionShort('constructor'),'constructor');
 });

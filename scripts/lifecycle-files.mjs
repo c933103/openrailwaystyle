@@ -8,7 +8,7 @@ import {createWriteStream} from 'node:fs';
 import {once} from 'node:events';
 import {gzipSync} from 'node:zlib';
 import geojsonvt from 'geojson-vt';
-import {encodeLifecycleTile} from './lifecycle-tile.mjs';
+import {encodeLifecycleTile, lifecycleDetail, BASE_EXTENT, FINE_EXTENT, DETAIL_ZOOM} from './lifecycle-tile.mjs';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
 import {STATES} from './lifecycle.mjs';
 
@@ -25,25 +25,42 @@ export function lifecycleRegression(features) {
 
 export const stateCounts = features => Object.fromEntries(STATES.map(s=>[s,features.filter(f=>f.properties.state===s).length]));
 
-// data: the FeatureCollection; manifest: written as given. Returns the
-// number of tiles written.
-export async function writeLifecycleSnapshot(dir, data, manifest) {
+// Return the tile count. Report input path precision separately from tile
+// presence, since buffering can repeat a path in neighbouring tiles.
+export async function writeLifecycleSnapshot(dir, data, manifest, detail = lifecycleDetail(data)) {
   await mkdir(dir, {recursive:true});
-  await writeFile(`${dir}/manifest.json`, JSON.stringify(manifest,null,2)+'\n');
+  await writeFile(`${dir}/manifest.json`, JSON.stringify({...manifest,...detail.metadata},null,2)+'\n');
   // Source dump makes the derived ODbL database reusable independently of renderer.
   await writeFile(`${dir}/lifecycle.geojson.gz`,gzipSync(JSON.stringify(data)));
-  const index = geojsonvt(data,{maxZoom:10,indexMaxZoom:4,indexMaxPoints:100000,tolerance:1,extent:4096,buffer:128});
+  const options = {maxZoom:DETAIL_ZOOM,indexMaxZoom:4,indexMaxPoints:100000,tolerance:1,extent:BASE_EXTENT,buffer:128};
+  const index = geojsonvt(data,options);
+  const ratio = FINE_EXTENT / BASE_EXTENT;
+  const fine = detail.data.features.length ? geojsonvt(detail.data,{
+    ...options, extent:FINE_EXTENT, tolerance:options.tolerance*ratio, buffer:options.buffer*ratio,
+  }) : null;
   const stream=createWriteStream(`${dir}/tiles.jsonl`); let tileCount=0;
   async function visit(z,x,y) {
     const tile=index.getTile(z,x,y);
-    if (!tile?.features.length) return;
-    const encoded = z>=5 ? encodeLifecycleTile(tile) : null;
+    // Short lines can be simplified away at this zoom and visible in a
+    // child. Only prune tiles with no input features before simplification.
+    if (!tile?.numFeatures) return;
+    const extra = z===DETAIL_ZOOM ? fine?.getTile(z,x,y) : null;
+    const encoded = z>=5 && (tile.features.length || extra?.features.length) ? encodeLifecycleTile(tile,extra) : null;
     if(encoded) {
       const bytes=gzipSync(encoded);
       if(!stream.write(JSON.stringify([z,x,y,bytes.toString('base64')])+'\n')) await once(stream,'drain');
       tileCount++;
     }
-    if(z<10) for(let dy=0;dy<2;dy++) for(let dx=0;dx<2;dx++) await visit(z+1,x*2+dx,y*2+dy);
+    // geojson-vt caches every transformed tile. This depth-first walk
+    // encodes it once. Children use the original source geometry until
+    // subdivision finishes, never the parent's transformed features.
+    tile.features.length = 0;
+    if (extra) {
+      extra.features.length = 0;
+      extra.source = null; // fine tiles are read only at the final zoom
+    }
+    if(z<DETAIL_ZOOM) for(let dy=0;dy<2;dy++) for(let dx=0;dx<2;dx++) await visit(z+1,x*2+dx,y*2+dy);
+    tile.source = null;
   }
   await visit(0,0,0); stream.end(); await once(stream,'finish');
   return tileCount;

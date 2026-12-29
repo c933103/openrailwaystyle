@@ -2,6 +2,7 @@ import * as mongolianLineFeatures from '../styles/mongolian-line-labels.mjs';
 import * as viewportModule from '../styles/viewport-settle.mjs';
 import * as modeTileModule from '../styles/mode-tile-cache.mjs';
 import * as inspectorUiModule from '../styles/feature-inspector.mjs';
+import {createAccessReader} from '../styles/station-access.mjs';
 import * as legendUiModule from '../styles/legend-ui.mjs';
 import * as statusUiModule from '../styles/status-ui.mjs';
 import * as globeModule from '../styles/globe-drag.mjs';
@@ -75,7 +76,7 @@ const legacyDistributions=await Promise.all(BROWSER_LIBRARIES.map(async library=
   patchedBody:library.sourceSha256?Buffer.from(await controlFunctions.backportMapLibre524(library.body,webcrypto.subtle)):null,
 }))));
 
-async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, stationSearchFetcher, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rollbackEntry=false, noAbortTimeout=false, startupTimers, earlyStyle=false } = {}) {
+async function start({ styleLoaded = false, failWebGL = false, delayLibraries = false, delayContour = false, delayLabels = false, fontFaces=false, installedFonts, fetcher, search = '', cookie = '', compact = false, labelBuild, assetQuery = '', stationTile, realLabelProtocols = false, stationSearchFetcher, accessFetcher, frequencyClock, recoveryClock, metadataClock, platformGeometryOptions, departureLoader, elevationOptions, cacheOnlyLibraries, noLegacyCrypto=false, controlSource, savedView, manualProjection, rollbackEntry=false, noAbortTimeout=false, startupTimers, earlyStyle=false } = {}) {
   const entry = rollbackEntry ? rollbackHtml : html;
   const dom = new JSDOM(entry, {url:`https://example.org/openrailwaystyle/${search}`, runScripts:'outside-only'});
   if (cookie) dom.window.document.cookie = `${cookie}; path=/`;
@@ -230,7 +231,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
     FetchSource:class { constructor(url){this.url=url;} },
     PMTiles:class { constructor(source){this.source=source;} async getHeader(){} },
   };
-  libraries.mlcontour = {DemSource:class {constructor(options){this.options=options; (maps.dems ||= []).push(options);} setupMaplibre(){} contourProtocolUrl(options){return `${this.options.id}-contour://${options.multiplier ? 'ft' : 'm'}/{z}/{x}/{y}`;} sharedDemProtocolUrl='atlas-shared://{z}/{x}/{y}';}};
+  libraries.mlcontour = {DemSource:class {constructor(options){this.options=options; (maps.dems ||= []).push(options);} setupMaplibre(p){for(const name of ['atlas-shared','atlas-contour'])p.addProtocol(name,async(params,controller)=>({data:new ArrayBuffer(0)}));} contourProtocolUrl(options){return viewportModule.deferredContourURL(options);} sharedDemProtocolUrl='atlas-shared://{z}/{x}/{y}';}};
   // Delayed libraries are provided later by loadLibraries().
   const loadLibraries = () => {
     Object.assign(window, libraries);
@@ -267,7 +268,14 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
         });
       }
     };
-  } else if (!delayLibraries) Object.assign(window, libraries);
+  } else if (!delayLibraries) {
+    Object.assign(window,libraries);
+    if(delayContour) delete window.mlcontour;
+  }
+  const releaseContour=fail=>{
+    const script=[...window.document.head.querySelectorAll('script')].find(s=>s.src.includes('maplibre-contour'));
+    if(fail)script?.onerror?.();else {window.mlcontour=libraries.mlcontour;script?.onload?.();}
+  };
   window.fetch = fetcher || (async input => String(input).includes('/data/traction/power/')?new Response(JSON.stringify({type:'FeatureCollection',features:[]})):({ok:true,json:async()=>structuredClone(style)}));
   if (earlyStyle) {
     window.eval(window.document.getElementById('startup-style').textContent);
@@ -283,7 +291,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
       key==='createPlatformTileGeometry'?options=>{platformGeometryOptions?.(options);return value(fixtureOptions(options));}:
       key==='createPlatformLengths'?(map,options)=>value(map,fixtureOptions(options)):value);
   }, {context});
-  const protocols=new vm.SyntheticModule(['createMetadataRetries','installLabelProtocols','localizeTile','tileTextBlocks','markStoredMongolianLines','locate','buildInfo','timedSource','createBasemapSourceFactory','warmInitialBasemapArchive','readTile','createGlyphFallback'],function(){this.setExport('createMetadataRetries',(map,options)=>labelModule.createMetadataRetries(map,{...options,...(metadataClock?{setTimer:metadataClock.setTimer,clearTimer:metadataClock.clearTimer}:{})}));this.setExport('buildInfo',labelBuild);this.setExport('readTile',labelModule.readTile);this.setExport('createGlyphFallback',labelModule.createGlyphFallback);this.setExport('tileTextBlocks',labelModule.tileTextBlocks);this.setExport('markStoredMongolianLines',labelModule.markStoredMongolianLines);this.setExport('installLabelProtocols',()=>stationTile?{stationTile}:{});this.setExport('createBasemapSourceFactory',labelModule.createBasemapSourceFactory);this.setExport('warmInitialBasemapArchive',labelModule.warmInitialBasemapArchive);this.setExport('timedSource',(inner,ms)=>({inner,ms,getKey:()=>inner.url}));this.setExport('localizeTile',x=>x);this.setExport('locate',(lon,lat)=>{assert.ok(Number.isFinite(lon)&&Number.isFinite(lat),'label region lookup takes longitude and latitude separately');return {atlas_han:'none',atlas_zh:''};});},{context});
+  const protocols=new vm.SyntheticModule(['createMetadataRetries','installLabelProtocols','localizeTile','tileTextBlocks','markStoredMongolianLines','locate','buildInfo','timedSource','createBasemapSourceFactory','warmInitialBasemapArchive','readTile','createGlyphFallback'],function(){this.setExport('createMetadataRetries',(map,options)=>labelModule.createMetadataRetries(map,{...options,...(metadataClock?{setTimer:metadataClock.setTimer,clearTimer:metadataClock.clearTimer}:{})}));this.setExport('buildInfo',labelBuild);this.setExport('readTile',labelModule.readTile);this.setExport('createGlyphFallback',labelModule.createGlyphFallback);this.setExport('tileTextBlocks',labelModule.tileTextBlocks);this.setExport('markStoredMongolianLines',labelModule.markStoredMongolianLines);this.setExport('installLabelProtocols',realLabelProtocols ? labelModule.installLabelProtocols : ()=>stationTile?{stationTile}:{});this.setExport('createBasemapSourceFactory',labelModule.createBasemapSourceFactory);this.setExport('warmInitialBasemapArchive',labelModule.warmInitialBasemapArchive);this.setExport('timedSource',(inner,ms)=>({inner,ms,getKey:()=>inner.url}));this.setExport('localizeTile',x=>x);this.setExport('locate',(lon,lat)=>{assert.ok(Number.isFinite(lon)&&Number.isFinite(lat),'label region lookup takes longitude and latitude separately');return {atlas_han:'none',atlas_zh:''};});},{context});
   // The label code is imported on demand, after the controls are wired.
   let loadLabels;
   const labelsReady=new Promise(resolve=>{loadLabels=resolve;});
@@ -398,7 +406,12 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
   const performanceModule=new vm.SyntheticModule(Object.keys(performanceFeatures),function(){for(const [key,value] of Object.entries(performanceFeatures))this.setExport(key,value);},{context});
   const statusUiModuleExports = new vm.SyntheticModule(Object.keys(statusUiModule),function(){for(const [key,value] of Object.entries(statusUiModule))this.setExport(key,value);},{context});
   const legendUiModuleExports = new vm.SyntheticModule(Object.keys(legendUiModule),function(){for(const [key,value] of Object.entries(legendUiModule))this.setExport(key,value);},{context});
-  const inspectorUiModuleExports = new vm.SyntheticModule(Object.keys(inspectorUiModule),function(){for(const [key,value] of Object.entries(inspectorUiModule))this.setExport(key,value);},{context});
+  const inspectorUiModuleExports = new vm.SyntheticModule(Object.keys(inspectorUiModule),function(){
+    for(const [key,value] of Object.entries(inspectorUiModule))this.setExport(key,
+      key==='createFeatureInspector'?options=>value({...options,
+        readAccess:createAccessReader(accessFetcher??(async()=>new Response(null,{status:404})))
+      }):value);
+  },{context});
   const trackCoverage = new vm.SourceTextModule(await readFile(new URL('../styles/track-coverage-recovery.mjs', import.meta.url), 'utf8'), {context});
   const tileProtocols = new vm.SourceTextModule(await readFile(new URL('../styles/shared-tile-protocols.mjs', import.meta.url), 'utf8'), {context});
   const requests = new vm.SourceTextModule(await readFile(new URL('../styles/asset-request.mjs', import.meta.url), 'utf8'), {context});
@@ -408,7 +421,7 @@ async function start({ styleLoaded = false, failWebGL = false, delayLibraries = 
   await app.evaluate();
   if(cacheOnlyLibraries)await Promise.allSettled([app.namespace.__testLibraryLoads,app.namespace.__testLegacyStyle]);
   for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve,0));
-  return {dom,window,maps,errors,loadLibraries,loadLabels,fonts,scriptLoads,revoked};
+  return {dom,window,maps,errors,loadLibraries,loadLabels,fonts,scriptLoads,revoked,releaseContour};
 }
 
 const ALL_PROBES='顿頓嘢冧𨋢俆㜏駅峠畑\uF900\uFA11㐀㙟𠮷';

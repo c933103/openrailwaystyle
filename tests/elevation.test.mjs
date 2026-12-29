@@ -24,6 +24,21 @@ test('heights are interpolated between pixel centres', () => {
   assert.equal(sampleHeight(ramp.data, ramp.size, -3, 5), 0, 'kept within the tile');
 });
 
+test('missing elevation pixels cannot mix into plausible heights or erase an unweighted neighbour', () => {
+  const pixels = heights => Uint8ClampedArray.from(heights.flatMap(v => [...encode(v), 255]));
+  for (const invalid of [-32768, -14840, -11500 - 1 / 256, 9000 + 1 / 256, 32767, null]) {
+    for (let i = 0; i < 4; i++) {
+      const data = pixels([20, 20, 20, 20].with(i, invalid ?? 20));
+      if (invalid === null) data[4 * i + 3] = 0;
+      for (const x of [0, 0.25, 1]) for (const y of [0, 0.75, 1]) {
+        const weight = (i % 2 ? x : 1 - x) * (i < 2 ? 1 - y : y);
+        assert.equal(sampleHeight(data, 2, 0.5 + x, 0.5 + y), weight ? null : 20);
+      }
+    }
+  }
+  assert.equal(sampleHeight(pixels([-11500, 9000, -20, 0]), 2, 1, 1), -630);
+});
+
 test('elevation: one tile load serves many points; a failed tile gives null', async () => {
   const urls = [];
   const elevation = createElevation('https://dem/{z}/{x}/{y}.png', {zoom: 2, load: async url => { urls.push(url); if (url.includes('/2/3/')) throw new Error('down'); return tile(() => 120); }});

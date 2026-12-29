@@ -473,37 +473,33 @@ export const baseLines = [
     }
   },
   {
-    "id": "admin_sub",
+    "id": "context-constraints-local-boundaries",
     "type": "line",
     "source": "openmaptiles",
     "source-layer": "boundary",
-    "minzoom": 0,
-    "maxzoom": 2,
+    "minzoom": 7,
+    // OpenMapTiles boundary_z7, z11 and z12 include progressively
+    // finer subdivisions. Numbering conventions vary between countries.
     "filter": [
-      "in",
-      "admin_level",
-      6,
-      8
+      "all",
+      ["==", ["geometry-type"], "LineString"],
+      ["match", ["to-string", ["get", "class"]], ["", "administrative"], true, false],
+      ["==", ["coalesce", ["get", "claimed_by"], ""], ""],
+      ["match", ["to-string", ["get", "maritime"]], ["", "0", "no", "false"], true, false],
+      ["match", ["to-string", ["get", "disputed"]], ["", "0", "no", "false"], true, false],
+      ["match", ["to-string", ["get", "admin_level"]],
+        ["5", "6"], true,
+        ["7", "8"], [">=", ["zoom"], 11],
+        ["9", "10"], [">=", ["zoom"], 12],
+        false]
     ],
     "layout": {
       "visibility": "visible"
     },
     "paint": {
-      "line-color": "#96928c",
-      "line-width": [
-        "interpolate",
-        [
-          "linear"
-        ],
-        [
-          "zoom"
-        ],
-        5,
-        0.35,
-        10,
-        0.65
-      ],
-      "line-opacity": 0.45,
+      "line-color": "#847b74",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.9, 11, 1.15, 16, 1.4],
+      "line-opacity": 0.72,
       "line-dasharray": [
         3,
         3

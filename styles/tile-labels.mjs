@@ -6,19 +6,22 @@ import {createRequestPool} from './request-pool.mjs';
 export {createStationTileReader} from './station-tiles.mjs';
 import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs';
 export {createMetadataRetries} from './provider-retry.mjs';
-import {railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
+import {groupedRailwayLine, railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
 import {createTrackCounter} from './track-work.mjs';
+import {correctSharedSpeed, detailSpeedWay, sharedSpeedReader} from './shared-speeds.mjs';
+import {waitForSignal} from './asset-request.mjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import encode from 'vt-pbf';
 import './pbf-utf8.mjs'; // names beyond U+1FFFF intact
 import {chooseName, mergeStationTranslation, stationLanguages, stationPending, ORM, ownerColor} from './map-model.mjs';
 import {hanRegion, chineseArea} from './han-region.mjs';
-import {axleLoad} from './axle-load.mjs';
+import {individualWayId} from './speed-tags.mjs';
+import {axleLoad, providerAxleProperties, readAxleFields} from './axle-load.mjs';
 import {isLocalFamily} from './cjk-font.mjs';
 import {emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {rareHanBlocks,waitForTileGlyphs} from './rare-han.mjs';
-import {decodeLoadingGauges, wayId} from './loading-gauge-list.mjs';
+import {decodeLoadingGauges, loadingInspector} from './loading-gauge-list.mjs';
 import {validProviderVectorTile} from './vector-tile-validation.mjs';
 export {hanRegion, chineseArea};
 export const buildInfo=typeof __ATLAS_BUILD_INFO__ === 'undefined' ? {version:'development',commit:''} : __ATLAS_BUILD_INFO__;
@@ -81,6 +84,24 @@ export function tileHasFeatures(data) {
 }
 const features = tile => Object.values(tile.layers).flatMap(layer=>Array.from({length:layer.length},(_,i)=>layer.feature(i)));
 const sourceFeatures = (tile, name) => { const layer=tile.layers[name];return layer?Array.from({length:layer.length},(_,i)=>layer.feature(i)):[]; };
+// An MVT feature ID is scoped to a layer. A provider's station ID can
+// include an OSM type and cluster suffix, so keep the entire value.
+function stationLabelKey(layer, feature) {
+  const tagged = feature.properties.id != null;
+  const id = tagged ? feature.properties.id : feature.id;
+  if (typeof id === 'string' ? !id.trim() : !Number.isSafeInteger(id)) return null;
+  return JSON.stringify([layer, tagged, String(id)]);
+}
+function stationTranslations(tile, sourceLayer) {
+  const unique = new Map();
+  for (const name of sourceLayer ? [sourceLayer] : Object.keys(tile.layers)) {
+    for (const f of sourceFeatures(tile, name)) {
+      const key = stationLabelKey(name, f);
+      if (key !== null) unique.set(key, unique.has(key) ? null : f.properties);
+    }
+  }
+  return unique;
+}
 export const tileCoordinates = url => {
   const match = /\/(\d+)\/(\d+)\/(\d+)(?:\.[a-z.]+)?(?:[?#].*)?$/i.exec(url || '');
   return match && {z:+match[1],x:+match[2],y:+match[3]};
@@ -177,13 +198,16 @@ function addMongolianAnchors(tile,onlyLayer,raw=false) {
   }
   return changed;
 }
+function encodeStoredTile(data, tile, changed) {
+  if (!addMongolianAnchors(tile, undefined, true) && !changed) return data;
+  const encoded = encode(tile);
+  return encoded.buffer.slice(encoded.byteOffset, encoded.byteOffset + encoded.byteLength);
+}
 export function markStoredMongolianLines(data) {
   if (!data?.byteLength) return data;
   try {
     const tile=new VectorTile(new Pbf(new Uint8Array(data)));
-    if(!addMongolianAnchors(tile,undefined,true))return data;
-    const encoded=encode(tile);
-    return encoded.buffer.slice(encoded.byteOffset,encoded.byteOffset+encoded.byteLength);
+    return encodeStoredTile(data, tile, false);
   } catch {
     return data;
   }
@@ -295,12 +319,81 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       atlasCoverage = result.atlasCoverage;
       for (const p of result.points) features.push({x: p.x, y: p.y, p});
     }
-    const layers = {atlas_track_counts: {features: features.map(({x: px, y: py, p}) => ({type: 1, geometry: [[Math.round(px), Math.round(py)]], tags: {tracks: p.tracks, ...(p.tunnel && {tunnel: true}), ...(p.station && {station: true})}}))}};
+    // A missing neighbour can change the number or its classification as
+    // a station count. Keep the number for placement and sorting, and mark
+    // the returned features even if the request will not be retried.
+    const partial = atlasCoverage === 'partial' || atlasCoverage === 'retryable-partial';
+    const layers = {atlas_track_counts: {features: features.map(({x: px, y: py, p}) => ({
+      type: 1, geometry: [[Math.round(px), Math.round(py)]],
+      tags: {tracks: p.tracks, ...(p.tunnel && {tunnel: true}), ...(p.station && {station: true}), ...(partial && {partial: true})},
+    }))}};
     const out = encode.fromGeojsonVt(layers, {version: 2, extent});
-    // Consumers receive the coverage of the exact encoded bytes, without
-    // changing the vector payload or marking best-effort tiles as failures.
+    // Cache and retry decisions use the tile status, including empty tiles.
     return {data: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength), atlasCoverage};
   });
+  const sharedSpeeds = sharedSpeedReader(dataRoot, fetcher, Math.min(timeout, 3000));
+  // Keep the provider bytes intact on failure. The tile may outlive the
+  // retry delay, so compare a selected feature with the last successful
+  // lookup even after another tile succeeds.
+  let sharedSnapshot;
+  function sharedSpeedCheck(feature) {
+    const p = feature?.properties;
+    if (!dataRoot || !p || p.speed_highway ||
+        !['railway','axleRail','ownerRail'].includes(feature.source) ||
+        (feature.sourceLayer ?? feature.layer?.['source-layer']) !== 'railway_line_high') return;
+    const id = detailSpeedWay(p);
+    if (!id) return;
+    if (!sharedSnapshot) return 'unavailable';
+    if (sharedSnapshot.byWay.has(id)) return 'unapplied';
+  }
+  async function applySharedSpeeds(tile, signal) {
+    signal?.throwIfAborted();
+    const layer = tile.layers.railway_line_high;
+    if (!layer?.length) return false;
+    let snapshot;
+    let changed = false;
+    for (let i = 0; i < layer.length; i++) {
+      const feature = layer.feature(i);
+      if (feature.type !== 2) continue;
+      const id = detailSpeedWay(feature.properties);
+      if (!id) continue;
+      if (!snapshot) {
+        snapshot = await waitForSignal(sharedSpeeds(), signal);
+        if (snapshot) sharedSnapshot = snapshot;
+      }
+      if (!snapshot) return false;
+      if (correctSharedSpeed(feature.properties, snapshot, id)) changed = true;
+    }
+    return changed;
+  }
+  async function prepareRailEvidence(tile, signal) {
+    let changed = dataRoot ? await applySharedSpeeds(tile, signal) : false;
+    // The provider can emit "none" for one negative (e.g. railway:etcs=no)
+    // with other system tags absent. Keep that code for inspection, out of
+    // the slots used for whole-track claims. Atlas layers have their own
+    // explicit declarations, even when they share a tile or protocol.
+    for (const name of ['railway_line_high', 'signals_railway_line_low']) {
+      const layer = tile.layers[name];
+      if (!layer) continue;
+      for (let i = 0; i < layer.length; i++) {
+        const feature = layer.feature(i);
+        if (feature.type !== 2) continue;
+        const p = feature.properties;
+        if (p.train_protection0 === 'none' && !p.train_protection1 && !p.train_protection2 &&
+            !p.train_protection && !p['railway:train_protection']) {
+          p.provider_protection_negative = p.train_protection0;
+          delete p.train_protection0;
+          changed = true;
+        }
+        if (p.train_protection_construction === 'none' && !p.train_protection_stages) {
+          p.provider_construction_negative = p.train_protection_construction;
+          delete p.train_protection_construction;
+          changed = true;
+        }
+      }
+    }
+    return changed;
+  }
   // Railway tiles (atlasrail) and any other provider source drawn as stored
   // (atlastext: signals, entrances, points of interest) load the rare Han of
   // their text values before they are drawn.
@@ -313,55 +406,99 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     // MapLibre transfers this buffer to its worker, detaching it. Keep the
     // cache's original for language changes, return visits and track counts.
     const data = (await get(url, controller.signal, false, visibleRailTilePriority(url, ORM))).slice(0);
-    return {data: markStoredMongolianLines(await storedGlyphs(data,url,controller.signal))};
+    await storedGlyphs(data, url, controller.signal);
+    if (scheme === 'atlasrail' && data.byteLength) {
+      try {
+        const tile = readTile(data, ['railway_line_high', 'signals_railway_line_low']);
+        const changed = await prepareRailEvidence(tile, controller.signal);
+        controller.signal.throwIfAborted();
+        return {data: encodeStoredTile(data, tile, changed)};
+      } catch (error) {
+        controller.signal.throwIfAborted();
+        // Optional decoration must not hide a railway tile.
+        console.warn('Railway decoration unavailable:', error.message);
+      }
+    }
+    return {data: markStoredMongolianLines(data)};
   });
-  // Overview tiles (zoom 0–6) carry way IDs but no loading gauge: add it
-  // from the published way ID list (data/loading-gauge.json, about 250 kB
-  // compressed, fetched once and only for this view). Without the list the
-  // tiles pass through and lines show as not recorded.
+  // Only an individual railway way can use the supplemental inspector.
+  // Overview lines carry a profile directly on the grouped track layer.
   let loadingGauges;
   function loadingGaugeList() {
     loadingGauges ||= (dataRoot ? fetcher(new URL('loading-gauge.json', dataRoot)) : Promise.reject(new Error('no data location')))
       .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
-      .then(decodeLoadingGauges)
-      .catch(error => { console.warn('Loading gauge list unavailable:', error.message); loadingGauges = undefined; return new Map(); });
+      .then(data => {
+        const profiles = decodeLoadingGauges(data);
+        return loadingInspector(data, profiles);
+      })
+      .catch(error => { console.warn('Loading gauge list unavailable:', error.message); loadingGauges = undefined; return null; });
     return loadingGauges;
   }
-  maplibregl.addProtocol('atlaslg',async (params,controller)=>{
-    const url = params.url.replace(/^atlaslg:\/\//,'');
-    if (params.type === 'json') {
-      const data = await get(url,controller.signal,true);
-      return {data:{...data,tiles:data.tiles.map(t=>`atlaslg://${t}`)}};
+  async function loadingEvidence(id, currentProfile) {
+    const inspect = await loadingGaugeList();
+    return inspect?.(id, currentProfile) ?? null;
+  }
+  // Fetch the snapshot only for an individual track or a branch tile.
+  function decodeAxles(data) {
+    const base=decodeLoadingGauges(data,value=>Object.freeze(JSON.parse(value)));
+    const extra=data.observations;
+    if (extra === undefined) return {base,scope:'base'};
+    try {
+      if (extra.schema !== 1) throw new Error('Unknown axle fields format');
+      const fields=decodeLoadingGauges(extra,value=>{
+        readAxleFields(value);
+        return value;
+      });
+      let only=0;
+      for (const [id,value] of fields) {
+        if (!Number.isSafeInteger(id) || id <= 0 || !value) throw new Error('Invalid axle way');
+        if (!base.has(id)) only++;
+      }
+      if (fields.size !== extra.ways || only !== extra.supplementalOnly) throw new Error('Axle field counts differ');
+      return {base,fields};
+    } catch {
+      // A broken extension must not erase the independent base records.
+      return {base,scope:'unavailable'};
     }
-    const [data, list] = await Promise.all([get(url,controller.signal).then(data=>data.slice(0)), loadingGaugeList()]);
-    if (!data.byteLength || !list.size) return {data: await storedGlyphs(data,url,controller.signal)};
-    const tile = readTile(data);
-    for (const f of features(tile)) {
-      const value = list.get(wayId(f.properties.id));
-      if (value) f.properties.loading_gauge = value;
-    }
-    const result = encode(tile);
-    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal)};
-  });
-  // The snapshot is fetched only when an Axle load tile is requested.
+  }
   let axleList;
   function axleValues() {
     axleList ||= (dataRoot ? fetcher(new URL('axle-load.json',dataRoot)) : Promise.reject(new Error('no data location')))
       .then(r=>{if(!r.ok) throw new Error(`HTTP ${r.status}`);return r.json();})
-      .then(data=>decodeLoadingGauges(data,value=>Object.freeze(JSON.parse(value))))
+      .then(decodeAxles)
       // Do not repeatedly request a missing snapshot for every tile.
-      .catch(error=>{console.warn('Axle load list unavailable:',error.message);return new Map();});
+      .catch(error=>{console.warn('Axle load list unavailable:',error.message);return null;});
     return axleList;
   }
-  async function axleTile(data) {
+  async function axleTile(data, signal) {
     if(!data.byteLength) return data;
-    const list=await axleValues(),tile=readTile(data);
-    for(const f of features(tile)) {
-      const p=f.properties,record=list.get(wayId(p.id??p.osm_id));
-      if(record) Object.assign(p,record);
-      else if(['A','B1','B2','C2'].includes(p.track_class)) p.axle_system='unknown';
-      const value=axleLoad(p);
-      if(value) {p.axle_tonnes=value.tonnes;p.axle_native=value.nativeLabel;p.axle_units=value.nativeUnits;if(value.perMetre!==null)p.axle_per_metre=value.perMetre;}
+    const tile=readTile(data);
+    await prepareRailEvidence(tile, signal);
+    for(const [sourceLayer,layer] of Object.entries(tile.layers)) {
+      const grouped=groupedRailwayLine({sourceLayer});
+      if(!grouped && !['railway_line_high','branch_lines'].includes(sourceLayer)) continue;
+      const list=grouped?null:await axleValues();
+      for(let i=0;i<layer.length;i++) {
+        const p=layer.feature(i).properties;
+        const current=p.state==null || p.state==='present';
+        const id=current && list && p.osm_way_count == null && (!p.osm_type || p.osm_type==='way') ? individualWayId(p) : undefined;
+        const record=list?.base.get(id);
+        const fields=list?.fields?.get(id);
+        // Match one whole observation. A missing capacity in the lookup is
+        // significant: the detail provider may have filled it from a class.
+        const attrs=record || (fields ? {} : providerAxleProperties(p));
+        for(const key of ['railway:track_class','track_class','maxaxleload','axle_load','axle_system','axle_highway','axle_lookup','axle_scope','axle_fields']) delete p[key];
+        Object.assign(p,attrs);
+        if(!grouped) p.axle_lookup=!current?'state':!list?'unavailable':record||fields?'matched':'missing';
+        if(fields) p.axle_fields=fields;
+        if(current && list?.scope) p.axle_scope=list.scope;
+        delete p.axle_tonnes;
+        delete p.axle_native;
+        delete p.axle_units;
+        delete p.axle_per_metre;
+        const value=axleLoad(p);
+        if(value) {p.axle_tonnes=value.tonnes;p.axle_native=value.nativeLabel;p.axle_units=value.nativeUnits;if(value.perMetre!==null)p.axle_per_metre=value.perMetre;}
+      }
     }
     const result=encode(tile);
     return result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength);
@@ -372,7 +509,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       const data=await get(url,controller.signal,true);
       return {data:{...data,tiles:data.tiles.map(t=>`atlasaxle://${t}`)}};
     }
-    return {data:await storedGlyphs(await axleTile((await get(url,controller.signal)).slice(0)),url,controller.signal)};
+    return {data:await storedGlyphs(await axleTile((await get(url,controller.signal)).slice(0),controller.signal),url,controller.signal)};
   });
   // Owner view: the railway tiles with each line's owner colour added
   // (owner_color, from the name; ownerColor).
@@ -385,9 +522,13 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const data = await get(url, controller.signal);
     if (!data?.byteLength) return {data: new ArrayBuffer(0)};
     const tile = readTile(data);
+    await prepareRailEvidence(tile, controller.signal);
     for (const f of features(tile)) {
       const color = ownerColor(f.properties.owner);
+      // A provider swatch without an owner name has no meaning on
+      // the Atlas palette. It could reuse a different owner's colour.
       if (color) f.properties.owner_color = color;
+      else delete f.properties.owner_color;
     }
     const result = encode(tile);
     return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal)};
@@ -422,7 +563,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   });
   // A tile below the provider's first zoom, made from its children at that
   // zoom: points only (station tiles), duplicates across child buffers
-  // dropped by id.
+  // dropped by ID and position. Missing IDs never identify duplicates.
   async function childTiles(requestURL, target, signal) {
     const match = /\/(\d+)\/(\d+)\/(\d+)(\.[a-z.]+)?$/i.exec(requestURL.pathname);
     const [z, x, y] = match.slice(1, 4).map(Number), n = 2 ** (target - z);
@@ -437,13 +578,18 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       for (const [name, layer] of Object.entries(tile.layers)) {
         const out = layers[name] ||= {features: []};
         for (let i = 0; i < layer.length; i++) {
-          const f = layer.feature(i), key = `${name}:${f.properties.id ?? f.id}`;
-          if (f.type !== 1 || seen.has(key)) continue;
+          const f = layer.feature(i);
+          if (f.type !== 1) continue;
           const scale = 4096 / f.extent;
           const geometry = f.loadGeometry().flat().map(p => [Math.round((dx*f.extent + p.x)*scale/n), Math.round((dy*f.extent + p.y)*scale/n)])
             .filter(([px, py]) => px >= 0 && px < 4096 && py >= 0 && py < 4096);
           if (!geometry.length) continue;
-          seen.add(key);
+          const key = stationLabelKey(name, f);
+          if (key !== null) {
+            const copy = JSON.stringify([key, geometry]);
+            if (seen.has(copy)) continue;
+            seen.add(copy);
+          }
           out.features.push({type:1, id:f.id, tags:f.properties, geometry});
         }
       }
@@ -478,10 +624,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     // layer. Preserve the existing adapter instead of inferring their schema.
     const stationFeatures = tile => sourceLayer?sourceFeatures(tile,sourceLayer):features(tile);
     const candidates = stationLanguages(lang), fetched = new Set();
-    let primary, primaryData;
+    let primary, primaryData, targets;
     for (;;) {
       // Fetch the first listed language some station could still use.
-      const wanted = primary && new Set(stationFeatures(primary).flatMap(f=>stationPending(f.properties,lang,fetched)));
+      const wanted = primary && new Set([...targets.values()].flatMap(p => p ? stationPending(p,lang,fetched) : []));
       const candidate = primary ? candidates.find(c=>!fetched.has(c) && wanted.has(c)) : candidates[0];
       if (!candidate) break;
       fetched.add(candidate);
@@ -501,9 +647,15 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
         primary=translated; primaryData=data;
         try { locateFeatures(primary,tileCoordinates(url),sourceLayer); }
         catch (error) { console.error('Station labels unavailable:', error?.message || String(error)); }
+        // A feature's own translation needs no join, even without an ID.
+        for (const f of stationFeatures(primary)) mergeStationTranslation(f.properties, f.properties, candidate);
+        targets = stationTranslations(primary, sourceLayer);
+        continue;
       }
-      const byId=new Map(stationFeatures(translated).map(f=>[String(f.properties.id ?? f.id),f.properties]));
-      for(const f of stationFeatures(primary)) mergeStationTranslation(f.properties,byId.get(String(f.properties.id ?? f.id)),candidate);
+      const byId = stationTranslations(translated, sourceLayer);
+      for (const [key, p] of targets) {
+        if (p) mergeStationTranslation(p, byId.get(key), candidate);
+      }
     }
     // Rename ONLY the normalized medium station layer, after localization and
     // geometry processing against its real physical source. Other layers never
@@ -544,5 +696,5 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     if (!url || !tileCoordinates(url)) return;
     return pool.retainActive(railProviderTileURL(url, ORM));
   }
-  return {axleTile, stationTile, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
+  return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
 }

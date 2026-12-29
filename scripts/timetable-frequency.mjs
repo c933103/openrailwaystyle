@@ -3,9 +3,11 @@
 import {createHash} from 'node:crypto';
 import {geometryLines} from './service-geometry.mjs';
 import {drawnGeometry, serviceRoutes, wayRoutes} from './service-routes.mjs';
+import {drawnRelation, relationCoverage} from './service-relations.mjs';
 import {FREQUENCY_PROFILES} from '../styles/service-frequency.mjs';
 import {TIMETABLE_MATCHER_REVISION} from './timetable-frequency-version.mjs';
 import {operatorBindingIndex,operatorBindingForAgency} from './timetable-operator-bindings.mjs';
+import {feedBindingIndex,feedBindingForSource} from './timetable-feed-bindings.mjs';
 
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 // Preserve JSON.stringify([...routes, ...ways]) in insertion order without
@@ -22,7 +24,8 @@ function tableDigest(table) {
 }
 const text=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('und').replace(/[\s\p{P}]/gu,'');
 const reference=value=>String(value||'').normalize('NFKC').toLocaleLowerCase('und').replace(/\s/gu,'');
-const osmKind=value=>value==='light_rail'?'tram':value;
+// The existing GTFS route type 2 bucket covers rail as well as commuter rail.
+const osmKind=value=>value==='light_rail'?'tram':value==='rail'?'commuter':value;
 // Some feeds declare complete native and Latin names in one agency_name.
 // Keep the complete declaration and its whitespace-separated script runs.
 // Never extract individual words, remove corporate suffixes or use arbitrary
@@ -85,11 +88,39 @@ const identity=r=>({relation:r.relation,kind:r.kind,ref:r.ref,label:r.label,name
 export function sectionBinding(way,route,service,routes){
   return hash({way:way.id,lines:geometryLines(drawnGeometry(way)),route:identity(route),relations:wayRoutes(way,routes).filter(k=>service.get(k)===route).sort()});
 }
-function metadataMatch(osm,route,agency,source,binding=null){
+
+// A reviewed stop crosswalk belongs to one complete group of OSM revisions.
+// Include every ordered member, even a role or stop on a different working.
+// The acquisition time and which mirror delivered a revision do not matter.
+export function serviceGroupDigest(table,route){
+  const revisions=[];
+  if(!route?.ref||!route.relations?.length)return null;
+  for(const id of route.relations){
+    const key='r'+id,member=table.routes.get(key),e=member&&drawnRelation(member);
+    if(!e?.snapshot||!e.complete||e.conflict||e.view?.active===false||e.view?.relation!==id||
+      !e.version||!e.eligible?.length||e.tags?.ref!==route.ref||!e.tags.operator||
+      relationCoverage(e,key,table.ways).reasons.length||
+      e.supplemental?.revisions?.some(r=>r.conflict))return null;
+    const calls=e.members.filter(m=>m.type==='node'&&['stop','stop_entry_only','stop_exit_only'].includes(m.role));
+    if(calls.length<2)return null;
+    revisions.push([id,e.version,e.tags.route,e.tags.ref,e.tags.operator,e.members.map(m=>[m.type,m.ref,m.role])]);
+  }
+  return hash(revisions);
+}
+function metadataMatch(osm,route,agency,source,binding,feedBinding){
   if(osmKind(osm.kind)!==kind(route.route_type))return false;
   const ids=new Set([route.route_id,...(route.source_route_ids||[])]);
   // OSM GTFS IDs are meaningful only with an explicit feed namespace.
-  if((osm.timetable?.bindings||[osm.timetable]).some(b=>b?.feed===source.id&&b.routeIds?.some(id=>ids.has(id))))return {operatorBinding:null};
+  const hasId=feed=>(osm.timetable?.bindings||[osm.timetable]).some(b=>b?.feed===feed&&b.routeIds?.some(id=>ids.has(id)));
+  if(hasId(source.id))return {};
+  // A second, time-limited review must not shorten a match that is
+  // already justified independently by the source declarations.
+  const independent=operatorMatch(osm,route,agency,binding);
+  if(independent&&!independent.operatorBinding)return independent;
+  if(feedBinding&&hasId(feedBinding.osm_feed))return {feedBinding};
+  return independent;
+}
+function operatorMatch(osm,route,agency,binding){
   const operators=new Set([osm.operator,osm.network,...(osm.timetable?.operators||[])].map(text).filter(Boolean));
   const declared=agencyNames(agency).some(n=>operators.has(n));
   if(!declared&&!agencyNames(agency,binding).some(n=>operators.has(n)))return false;
@@ -99,7 +130,8 @@ function metadataMatch(osm,route,agency,source,binding=null){
   const names=new Set([osm.label,...Object.values(osm.names||{})].map(text).filter(Boolean));
   return text(route.route_long_name)&&names.has(text(route.route_long_name))?decision:false;
 }
-function record(feed,route,agency,segment,binding=null){
+function record(feed,route,agency,segment,{operatorBinding,feedBinding}){
+  const binding=operatorBinding||feedBinding;
   const s=feed.source,checked=s.checked||s.retrieved;
   const until=Math.min(Date.parse(checked+'T00:00:00Z')/1000+(s.review_after_days??30)*86400,s.valid_until??Infinity,route.valid_until??Infinity,segment.valid_until??Infinity,binding?binding.untilMillis/1000-.001:Infinity);
   const profiles={};
@@ -118,7 +150,8 @@ function record(feed,route,agency,segment,binding=null){
     frequency_checked:checked,frequency_credit:s.attribution,frequency_license:s.license,frequency_date:s.service_date,
     frequency_timezone:agency.agency_timezone,frequency_until:Number.isFinite(until)?until:0,
     frequency_definition:`Agency-local reference windows (${agency.agency_timezone}): ${windows}. ${s.count_anchor||'Departure at the preceding served stop; no inferred pass times'}.`,frequency_note:s.note||'',
-    ...(binding?{frequency_operator_binding:binding.id,frequency_operator_evidence:JSON.stringify(binding.evidence)}: {})},profiles};
+    ...(operatorBinding?{frequency_operator_binding:operatorBinding.id,frequency_operator_evidence:JSON.stringify(operatorBinding.evidence)}:{}),
+    ...(feedBinding?{frequency_feed_binding:feedBinding.id,frequency_feed_evidence:JSON.stringify(feedBinding.evidence)}:{})},profiles};
 }
 // Compare counts and their entire time context, not a route name or just AM.
 const measurements=new WeakMap();
@@ -161,8 +194,9 @@ function select(edge,lookup){
   return selected;
 }
 
-export function createTimetableMatcher(table,{now=Date.now(),operatorBindings}={}){
+export function createTimetableMatcher(table,{now=Date.now(),operatorBindings,feedBindings}={}){
   const operatorIndex=operatorBindingIndex(operatorBindings);
+  const feedIndex=feedBindingIndex(feedBindings);
   const service=serviceRoutes(table),groups=new Map(),metadata=new Map(),observations=new Map(),summaries=[];
   for(const route of new Set(service.values()))groups.set(route,{route,ways:[],lines:[]});
   for(const way of table.ways.values())for(const r of new Set(wayRoutes(way,table.routes).map(k=>service.get(k)).filter(Boolean))){const g=groups.get(r);g.ways.push(way);g.lines.push(...geometryLines(drawnGeometry(way)));}
@@ -177,24 +211,40 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings}={
   }
   function addFeed(feed){
     if(feed.schema!==1||!Array.isArray(feed.routes)||!Array.isArray(feed.agencies)||!Array.isArray(feed.segments))throw new Error('Invalid compiled timetable');
+    const feedBinding=feedBindingForSource(feedIndex,feed.source,now);
+    const namespaces=feedBinding?[feed.source.id,feedBinding.osm_feed]:[feed.source.id];
     const agencies=new Map(feed.agencies.map(a=>[a.agency_id||'single-agency',a]));
     const segments=Map.groupBy(feed.segments,s=>s.route_id),matched=new Set(),applied=new Set();
     const summary={id:feed.source.id,name:feed.source.name,source:feed.source,feedRoutes:feed.routes.length,mappedRoutes:0,routesWithProfiles:0,pathSegments:feed.segments.length,availableSegments:0,unmatchedRoutes:0,ambiguousRoutes:0,matchingReasons:{},unmatchedExamples:[]};
     for(const route of feed.routes){
       const agencyId=route.agency_id||(agencies.size===1?agencies.keys().next().value:'single-agency'),agency=agencies.get(agencyId);if(!agency)throw new Error('Broken timetable agency');
-      const operatorBinding=operatorBindingForAgency(operatorIndex,feed.source,agency,now);
+      const operatorBinding=operatorBindingForAgency(operatorIndex,feed.source,agency,now,route);
       const sourceSegments=(segments.get(route.route_id)||[]).filter(s=>s.geometry?.length>=2&&s.geometry.every(coord));
-      const keys=[...agencyNames(agency,operatorBinding).flatMap(n=>{const prefix=`${kind(route.route_type)}|${n}|`;return [prefix+'ref:'+reference(route.route_short_name),prefix+'name:'+text(route.route_long_name)];}),...[route.route_id,...(route.source_route_ids||[])].map(id=>`gtfs|${feed.source.id}|${id}`)];
-      const candidates=[...new Set(keys.flatMap(key=>[...(metadata.get(key)||[])]))].filter(g=>metadataMatch(g.route,route,agency,feed.source,operatorBinding));
-      for(const g of candidates)g.lookup ||= spatial(edges(g.lines));
+      const keys=[...agencyNames(agency,operatorBinding).flatMap(n=>{const prefix=`${kind(route.route_type)}|${n}|`;return [prefix+'ref:'+reference(route.route_short_name),prefix+'name:'+text(route.route_long_name)];}),
+        ...namespaces.flatMap(ns=>[route.route_id,...(route.source_route_ids||[])].map(id=>`gtfs|${ns}|${id}`))];
+      const candidates=[...new Set(keys.flatMap(key=>[...(metadata.get(key)||[])]))].filter(g=>metadataMatch(g.route,route,agency,feed.source,operatorBinding,feedBinding));
+      for(const g of candidates){
+        g.lookup ||= spatial(edges(g.lines));
+        g.considered=true;
+      }
       // Full supplied path coverage prevents a short common corridor from
       // certifying an unrelated service or a same-ref branch in another place.
       const pathEdges=sourceSegments.flatMap(s=>edges([s.geometry]));
       const pathMetres=pathEdges.reduce((n,e)=>n+metres(...e.geometry),0);
       const candidatesCovered=candidates.filter(g=>pathEdges.length&&pathMetres>=500&&pathEdges.every(e=>covered(e,g.lookup)));
-      if(candidatesCovered.length!==1){
-        summary[candidatesCovered.length?'ambiguousRoutes':'unmatchedRoutes']++;
+      // Check the reviewed group only after ambiguity. Never use a preferred
+      // relation list to hide a competing, independently corroborated route.
+      const group=candidatesCovered.length===1?candidatesCovered[0]:null;
+      const decision=group&&metadataMatch(group.route,route,agency,feed.source,operatorBinding,feedBinding);
+      const review=decision?.operatorBinding?.service;
+      const changed=review&&(group.route.ref!==review.ref||
+        !review.through_relations.every(id=>group.route.relations.includes(id))||
+        serviceGroupDigest(table,group.route)!==review.group_sha256);
+      if(!group||changed){
+        if(candidatesCovered.length>1)for(const g of candidatesCovered)g.ambiguous=true;
+        summary[candidatesCovered.length>1?'ambiguousRoutes':'unmatchedRoutes']++;
         const reason=!pathEdges.length?'no_usable_path_segments':pathMetres<500?'path_below_spatial_threshold':
+          changed?'reviewed_service_group_changed':
           !candidates.length?'no_osm_service_identity_candidate':!candidatesCovered.length?'candidate_path_not_corroborated':'multiple_corroborated_osm_services';
         summary.matchingReasons[reason]=(summary.matchingReasons[reason]||0)+1;
         // Bounded, feed-scoped GTFS samples for diagnosing missing identities.
@@ -206,20 +256,26 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings}={
         }
         continue;
       }
-      const group=candidatesCovered[0];matched.add(route.route_id);
-      const decision=metadataMatch(group.route,route,agency,feed.source,operatorBinding);
+      group.matched=true;
+      matched.add(route.route_id);
       const intern=new Map();
       const indexed=sourceSegments.flatMap(s=>{
-        const value=record(feed,route,agency,s,decision.operatorBinding),key=hash(value);if(!intern.has(key))intern.set(key,value);
+        const value=record(feed,route,agency,s,decision),key=hash(value);if(!intern.has(key))intern.set(key,value);
         return edges([s.geometry]).map(e=>({...e,record:intern.get(key)}));
       }),lookup=spatial(indexed);
+      // Short workings may diverge onto separate terminal tracks close
+      // enough to pass the spatial checks. Only the reviewed through paths
+      // can carry the combined rate. Keep all OSM ways for Equal width.
+      const through=review&&new Set(review.through_relations.map(id=>'r'+id));
       for(const way of group.ways){
+        if(through&&!wayRoutes(way,table.routes).some(key=>through.has(key)))continue;
         const lines=geometryLines(drawnGeometry(way)),binding=sectionBinding(way,group.route,service,table.routes);
         for(let line=0;line<lines.length;line++)for(let edge=0;edge<lines[line].length-1;edge++){
           const result=select({geometry:lines[line].slice(edge,edge+2)},lookup);if(!result)continue;
           const key=`${way.id}:${group.route.relation}:${line}:${edge}`;
           if(!observations.has(key))observations.set(key,{way:way.id,relation:group.route.relation,line,edge,binding,values:[]});
           observations.get(key).values.push({result,source:feed.source.id,route:route.route_id,archive:feed.source.sha256,signature:feed.source.input_signature,scope:hash([agency.agency_id,[...new Set([route.route_id,...(route.source_route_ids||[])])].sort()])});
+          if(review)observations.get(key).group=review.group_sha256;
           if(result.properties.frequency_until*1000>=now&&Object.keys(result.profiles).length){applied.add(route.route_id);summary.availableSegments++;}
         }
       }
@@ -227,7 +283,16 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings}={
     summary.mappedRoutes=matched.size;summary.routesWithProfiles=applied.size;summaries.push(summary);
   }
   function finish(){
-    const rows=[],records=[],byRecord=new Map(),usedSources=new Set(),appliedBySource=new Map();let conflicts=0;
+    const rows=[],records=[],byRecord=new Map(),usedSources=new Set(),appliedBySource=new Map();
+    // Explanations describe this matching run over this exact OSM table.
+    // An empty input is not evidence that a service had no candidate.
+    const diagnostics={services:[],withheld:[]};
+    if(summaries.some(s=>s.feedRoutes>0))for(const g of groups.values()){
+      if(!g.ways.length)continue;
+      const reason=g.matched?'matched':g.ambiguous?'ambiguous':g.considered?'unconfirmed':'no_identity';
+      diagnostics.services.push({relation:g.route.relation,reason});
+    }
+    diagnostics.services.sort((a,b)=>a.relation-b.relation);
     for(const item of observations.values()){
       // Different route records in one feed may be separate services. Never
       // sum or collapse them merely because their rates happen to agree.
@@ -235,26 +300,42 @@ export function createTimetableMatcher(table,{now=Date.now(),operatorBindings}={
       if(!values.length)continue;
       const perSource=Map.groupBy(values,v=>v.source);
       const duplicateEvidence=values.every(v=>/^[a-f0-9]{64}$/.test(v.archive||'')&&/^[a-f0-9]{64}$/.test(v.signature||''))&&new Set(values.map(v=>hash([v.archive,v.signature,v.scope]))).size===1;
-      const conflict=[...perSource.values()].some(v=>new Set(v.map(x=>x.route)).size>1)||perSource.size>1&&!duplicateEvidence||new Set(values.map(v=>measurement(v.result))).size>1;
-      if(conflict){conflicts++;continue;}
+      const reason=[...perSource.values()].some(v=>new Set(v.map(x=>x.route)).size>1)?'multiple_routes':
+        perSource.size>1&&!duplicateEvidence?'independent_sources':
+        new Set(values.map(v=>measurement(v.result))).size>1?'different_profiles':null;
+      if(reason){
+        const {way,relation,line,edge}=item;
+        // No measurements, sources or shape coordinates leave this branch.
+        const until=Math.min(...values.map(v=>v.result.properties.frequency_until));
+        diagnostics.withheld.push({way,relation,line,edge,reason,until});
+        continue;
+      }
       const result=structuredClone(values.reduce((a,b)=>a.result.properties.frequency_until<=b.result.properties.frequency_until?a:b).result);
-      const bindings=[...new Set(values.flatMap(v=>String(v.result.properties.frequency_operator_binding||'').split(';').filter(Boolean)))].sort();
-      const evidence=[...new Set(values.flatMap(v=>JSON.parse(v.result.properties.frequency_operator_evidence||'[]')))].sort();
-      if(bindings.length)result.properties.frequency_operator_binding=bindings.join(';');
-      if(evidence.length)result.properties.frequency_operator_evidence=JSON.stringify(evidence);
+      for(const kind of ['operator','feed']){
+        const pin=`frequency_${kind}_binding`,proof=`frequency_${kind}_evidence`;
+        const bindings=[...new Set(values.flatMap(v=>String(v.result.properties[pin]||'').split(';').filter(Boolean)))].sort();
+        const evidence=[...new Set(values.flatMap(v=>JSON.parse(v.result.properties[proof]||'[]')))].sort();
+        if(bindings.length)result.properties[pin]=bindings.join(';');
+        if(evidence.length)result.properties[proof]=JSON.stringify(evidence);
+      }
       const sources=[...new Set(values.map(v=>v.source))].sort();
       result.properties.frequency_sources=sources.join(';');
+      // A duplicate source can supply the shorter expiry. Its selection
+      // must not discard the other source's stop-group constraint.
+      if(item.group)result.stop_group_sha256=item.group;
       const key=hash(result);if(!byRecord.has(key)){byRecord.set(key,records.length);records.push(result);}
-      rows.push({way:item.way,relation:item.relation,line:item.line,edge:item.edge,binding:item.binding,record:byRecord.get(key)});
+      const binding=item.group?hash([item.binding,item.group]):item.binding;
+      rows.push({way:item.way,relation:item.relation,line:item.line,edge:item.edge,binding,record:byRecord.get(key)});
       if(Object.keys(result.profiles).length)for(const source of sources){
         usedSources.add(source);if(!appliedBySource.has(source))appliedBySource.set(source,{routes:new Set(),sections:0});
         const stats=appliedBySource.get(source);stats.sections++;
         for(const value of values.filter(v=>v.source===source))stats.routes.add(value.route);
       }
     }
-    rows.sort((a,b)=>a.way-b.way||a.relation-b.relation||a.line-b.line||a.edge-b.edge);
-    return {schema:1,matcher_revision:TIMETABLE_MATCHER_REVISION,osm_sha256:tableDigest(table),records,sections:rows,
-      feeds:summaries.filter(s=>usedSources.has(s.id)).map(s=>({...s,routesWithProfiles:appliedBySource.get(s.id).routes.size,availableSegments:appliedBySource.get(s.id).sections})),matching:{feeds:summaries.map(({source,...s})=>({...s,routesWithProfiles:appliedBySource.get(s.id)?.routes.size||0,availableSegments:appliedBySource.get(s.id)?.sections||0})),sections:rows.length,conflictingSections:conflicts}};
+    const order=(a,b)=>a.way-b.way||a.relation-b.relation||a.line-b.line||a.edge-b.edge;
+    rows.sort(order);diagnostics.withheld.sort(order);
+    return {schema:1,matcher_revision:TIMETABLE_MATCHER_REVISION,osm_sha256:tableDigest(table),records,sections:rows,diagnostics,
+      feeds:summaries.filter(s=>usedSources.has(s.id)).map(s=>({...s,routesWithProfiles:appliedBySource.get(s.id).routes.size,availableSegments:appliedBySource.get(s.id).sections})),matching:{feeds:summaries.map(({source,...s})=>({...s,routesWithProfiles:appliedBySource.get(s.id)?.routes.size||0,availableSegments:appliedBySource.get(s.id)?.sections||0})),sections:rows.length,conflictingSections:diagnostics.withheld.length}};
   }
   return {addFeed,finish};
 }
@@ -272,25 +353,68 @@ export function indexTimetableSections(artifact){
     const key=`${row.way}:${row.relation}:${row.line}:${row.edge}`;if(seen.has(key))throw new Error('Duplicate timetable section');seen.add(key);
     if(!byWay.has(row.way))byWay.set(row.way,[]);byWay.get(row.way).push({...row,record:artifact.records[row.record]});
   }
+  validateDiagnostics(artifact,seen);
   return byWay;
 }
 
+function validateDiagnostics(artifact,seen){
+  const d=artifact.diagnostics;
+  if(d===undefined&&!(artifact.matcher_revision>=12))return;
+  const exact=(value,keys)=>value&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+  const id=v=>Number.isSafeInteger(v)&&v>0;
+  const offset=v=>Number.isSafeInteger(v)&&v>=0;
+  if(!exact(d,['services','withheld'])||!Array.isArray(d.services)||!Array.isArray(d.withheld)||
+    !/^[a-f0-9]{64}$/.test(artifact.osm_sha256)||d.withheld.length!==artifact.matching?.conflictingSections)
+    throw new Error('Invalid timetable matching diagnostics');
+  const services=new Map();
+  for(const row of d.services){
+    if(!exact(row,['relation','reason'])||!id(row.relation)||services.has(row.relation)||
+       !['matched','ambiguous','unconfirmed','no_identity'].includes(row.reason))throw new Error('Invalid service matching reason');
+    services.set(row.relation,row.reason);
+  }
+  for(const row of artifact.sections)if(services.get(row.relation)!=='matched')throw new Error('Inconsistent timetable matching reason');
+  for(const row of d.withheld){
+    if(!exact(row,['way','relation','line','edge','reason','until'])||!id(row.way)||services.get(row.relation)!=='matched'||
+       !offset(row.line)||!offset(row.edge)||!Number.isFinite(row.until)||row.until<=0||
+       !['multiple_routes','independent_sources','different_profiles'].includes(row.reason))throw new Error('Invalid withheld timetable section');
+    const key=`${row.way}:${row.relation}:${row.line}:${row.edge}`;
+    if(seen.has(key))throw new Error('Duplicate timetable section');
+    seen.add(key);
+  }
+}
+
+// Candidate competition can change if a *different* OSM service changes.
+// Suppress explanations on a changed snapshot, even when individual applied
+// sections can still bind safely. Older artifacts cannot certify a cause.
+function boundReasons(table,artifact){
+  const d=artifact.diagnostics;
+  if(!d?.services.length||artifact.osm_sha256!==tableDigest(table))return undefined;
+  return {services:new Map(d.services.map(r=>[r.relation,r.reason])),withheld:Map.groupBy(d.withheld,r=>r.way)};
+}
+
 export function bindTimetableSections(table,artifact){
-  const index=indexTimetableSections(artifact),bound=new Map();let staleSections=0;
-  if (!index.size) return {sections:bound,staleSections};
-  const service=serviceRoutes(table);
+  const index=indexTimetableSections(artifact),bound=new Map(),reasons=boundReasons(table,artifact);
+  let staleSections=0;
+  if (!index.size) return {sections:bound,staleSections,reasons};
+  const service=serviceRoutes(table),groups=new Map();
   for(const [id,sections] of index){
     const way=table.ways.get(id);if(!way){staleSections+=sections.length;continue;}
     const routes=new Map(wayRoutes(way,table.routes).map(k=>service.get(k)).filter(Boolean).map(r=>[r.relation,r]));
     const pins=new Map([...routes].map(([id,r])=>[id,sectionBinding(way,r,service,table.routes)]));
     const lines=geometryLines(drawnGeometry(way)),valid=[];
     for(const row of sections){
-      if(row.binding!==pins.get(row.relation)||!lines[row.line]?.[row.edge+1]){staleSections++;continue;}
+      const route=routes.get(row.relation),review=row.record.stop_group_sha256;
+      let pin=pins.get(row.relation);
+      if(review!==undefined){
+        if(route&&!groups.has(route))groups.set(route,serviceGroupDigest(table,route));
+        pin=pin&&groups.get(route)&&groups.get(route)===review?hash([pin,review]):null;
+      }
+      if(row.binding!==pin||!lines[row.line]?.[row.edge+1]){staleSections++;continue;}
       valid.push(row);
     }
     if(valid.length)bound.set(id,valid);
   }
-  return {sections:bound,staleSections};
+  return {sections:bound,staleSections,reasons};
 }
 
 /**

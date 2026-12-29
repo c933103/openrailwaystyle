@@ -343,6 +343,25 @@ try {
           assert.equal(boardRequests.length - before, supplied ? 3 : 2);
         }
       }
+      {
+        const before = boardRequests.length;
+        lookupResponse = ['a','a','b','c'].map((stopId,i) => ({
+          name:'Central Park', stopId, lat:35.7 + i / 10000, lon:139.77, modes:['SUBWAY'],
+        }));
+        boardBodies = {a:{stopTimes:[row]},b:{stopTimes:[]}};
+        await openStation('Central',{id:'distance-only'}); await waitBoard();
+        assert.equal(await page.locator('.departures h3').textContent(),'Nearby departures');
+        assert.match(await page.locator('.departures').textContent(),/2 of 3 nearby timetable stops/);
+        assert.match(await page.locator('.departure-stops').textContent(),/Central Park \(22 m\)/);
+        assert.equal(await page.locator('.departure-list > li').count(),1);
+        for (const [i,direction] of ['from','to'].entries()) {
+          const url = new URL(await page.locator('.departure-links a').nth(i).getAttribute('href'));
+          assert.equal(url.searchParams.get(direction+'Place'),'35.7,139.77');
+        }
+        assert.equal(boardRequests.length-before,3);
+        assert.deepEqual(boardStopIds.slice(-2), ['a','b']);
+        await page.locator('#details-close').click();
+      }
       lookupResponse = undefined; boardBodies = {};
       // Destination numbers and distinct words identify simultaneous trains. Exercise
       // the actual station handler, parser, renderer and cached reopening.

@@ -32,6 +32,7 @@ export const OSM_UPDATES = Object.freeze([
   {id:'lifecycle', workflow:'snapshot.yml', due:{weekly:[1,5], hour:3},
     paths:[...PROVIDER_DATES, 'scripts/build-snapshot.mjs', 'styles/pbf-utf8.mjs', 'scripts/lifecycle.mjs', 'scripts/snapshot-delta.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs',
       'scripts/refresh-snapshot-cache.mjs', 'scripts/build-loading-gauge-list.mjs', 'styles/loading-gauge-list.mjs',
+      'scripts/loading-gauge-evidence.mjs', 'scripts/axle-load-lookup.mjs',
       'scripts/build-polar.mjs', 'scripts/polar-fetch.mjs', 'scripts/polar-depth.mjs', 'styles/bathymetry.mjs', 'scripts/polar-contours.mjs',
       'scripts/polar-features.mjs', 'scripts/polar-osm.mjs', 'styles/polar.mjs', 'scripts/pack-snapshot.py']},
   {id:'crossings', workflow:'crossings.yml', due:{weekly:[0], hour:3},
@@ -50,14 +51,14 @@ export const OSM_UPDATES = Object.freeze([
   // (build-railway-ways.mjs), kept as a release; it runs before the datasets
   // built from it, which download on their own only when it cannot be loaded.
   {id:'railway-ways', workflow:'railway-ways.yml', due:{every:true},
-    paths:[...STAGED_FALLBACK, ...STAGES, ...RAILWAY_WAYS, 'scripts/railway-ways-release.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs', 'scripts/service-routes.mjs',
+    paths:[...STAGED_FALLBACK, ...STAGES, ...RAILWAY_WAYS, 'scripts/railway-ways-release.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs', 'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json', 'scripts/service-line-pairs.mjs',
       'scripts/power-method-data.mjs', 'scripts/station-acquisition.mjs']},
   {id:'branch-lines', workflow:'branch-lines.yml', due:{every:true},
-    paths:[...STAGED_FALLBACK, ...STAGES, ...RAILWAY_WAYS, 'scripts/railway-ways-branch.mjs', 'scripts/build-branch-lines.mjs', 'scripts/branch-lines.mjs', 'styles/owner-color.mjs', 'styles/pbf-utf8.mjs']},
+    paths:[...STAGED_FALLBACK, ...STAGES, ...RAILWAY_WAYS, 'scripts/railway-ways-branch.mjs', 'scripts/build-branch-lines.mjs', 'scripts/branch-lines.mjs', 'scripts/lifecycle.mjs', 'styles/owner-color.mjs', 'styles/control-evidence.mjs', 'styles/supply-list.mjs', 'styles/pbf-utf8.mjs']},
   {id:'service-routes', workflow:'service-routes.yml', due:{every:true},
     paths:[...STAGED_FALLBACK, ...STAGES, 'scripts/maintain-data-workflows.mjs', 'scripts/timetable-frequency.mjs', 'scripts/timetable-frequency-version.mjs',
-      'scripts/timetable-operator-bindings.mjs', 'scripts/timetable-operator-bindings.json', 'scripts/service-acquisition-trigger.mjs',
-      '.github/workflows/service-frequency.yml', 'scripts/build-service-routes.mjs', 'scripts/service-routes.mjs',
+      'scripts/timetable-operator-bindings.mjs', 'scripts/timetable-operator-bindings.json', 'scripts/timetable-feed-bindings.mjs', 'scripts/timetable-feed-bindings.json', 'scripts/service-acquisition-trigger.mjs',
+      '.github/workflows/service-frequency.yml', 'scripts/frequency_catalogue.py', 'scripts/build-service-routes.mjs', 'scripts/service-routes.mjs', 'scripts/service-selection.mjs', 'scripts/service-line-index.json', 'scripts/service-line-pairs.mjs',
       'scripts/service-geometry.mjs', 'scripts/service-geometry-health.mjs', 'scripts/branch-lines.mjs', 'styles/pbf-utf8.mjs', ...RAILWAY_WAYS]},
   // Energy supplies, means of power delivery and signals. Its builders keep
   // completed region responses and bring each up to date with its changes
@@ -67,7 +68,7 @@ export const OSM_UPDATES = Object.freeze([
   {id:'polar', workflow:'polar-caps.yml', pilot:true, paths:[]},
   {id:'traction', workflow:'traction-facilities.yml', due:{every:true},
     paths:[...PROVIDER_DATES, 'scripts/build-power-facilities.mjs', 'scripts/power-facility-data.mjs', 'scripts/build-power-methods.mjs',
-      'scripts/power-method-data.mjs', 'scripts/staged-overpass.mjs', 'scripts/overpass/staged-overpass.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs', 'scripts/osm-geometry.mjs',
+      'scripts/power-method-data.mjs', 'styles/supply-list.mjs', 'scripts/staged-overpass.mjs', 'scripts/overpass/staged-overpass.mjs', 'scripts/overpass-errors.mjs', 'scripts/overpass/overpass-errors.mjs', 'scripts/overpass-adiff.mjs', 'scripts/overpass/overpass-adiff.mjs', 'scripts/osm-geometry.mjs',
       'scripts/build-signals.mjs', 'scripts/signals-data.mjs', 'scripts/crossing-data.mjs', 'scripts/crossing-rows.mjs', 'scripts/electricity-signal-data.mjs',
       'scripts/build-electricity-signals.mjs', 'styles/power-facilities.mjs', 'styles/han-region.mjs', 'styles/pbf-utf8.mjs']},
   // The gap tiles of the extract pipeline (#330): the parts no Geofabrik
@@ -105,9 +106,15 @@ export function lastDueTime(due, now) {
 
 // Keep the held Overpass snapshot as a manual fallback; no automatic
 // network work is needed once these datasets use independently published extracts.
-const EXTRACT_ONLY_AUTOMATIC = new Set(['crossings', 'traction', 'station-points']);
+const EXTRACT_ONLY_AUTOMATIC = new Set(['crossings', 'traction', 'station-points', 'service-routes']);
 function skipAutomaticOverpass(id, only, sources) {
   return only === 'due' && EXTRACT_ONLY_AUTOMATIC.has(id) && sources[id]?.source === 'extract';
+}
+
+// The normal Service workflow also checks the published timetable revision.
+// When acquisition is off, keep only that main-only check in the scheduler.
+export function serviceMaintenanceOnly(only, sources) {
+  return skipAutomaticOverpass('service-routes', only, sources);
 }
 
 // lastRuns: id -> {started: ISO start time, sha: commit} of the latest
@@ -149,7 +156,7 @@ export async function latestRun(repo, token, workflow, {counts = () => true, fet
 const browserImports = new Map([
   ['styles/bathymetry.mjs', "import {waitForViewport} from './viewport-settle.mjs?v="],
   ['styles/tile-bundles.mjs', "import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v="],
-  ['styles/power-facilities.mjs', "import {withAssetDeadline} from './asset-request.mjs?v="],
+  ['styles/power-facilities.mjs', "export {createPowerFacilityLoader,readGzipJson} from './power-snapshot.mjs?v="],
 ]);
 
 // Compare the entire blob. Only an exact leading import following optional
@@ -268,5 +275,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const last = lastRuns[entry.id];
     console.log(`${entry.id}: last success ${last ? `${last.started} at ${last.sha.slice(0, 9)}` : 'none'}${rebuilt.includes(entry.id) ? ', builder changed since' : ''}; ${runs.some(r => r.id === entry.id) ? 'run' : 'not due'}`);
   }
-  await appendFile(output, `runs=${JSON.stringify(runs)}\n`);
+  await appendFile(output, `runs=${JSON.stringify(runs)}\nservice_maintenance=${serviceMaintenanceOnly(only, sources)}\n`);
 }

@@ -175,6 +175,19 @@ test('the change log is saved before each region advances', () => {
 
 // The region step (SNAPSHOT_REGION=0 is 0,90,45,135) after a full download.
 const full = (elements, time = BASE) => ({text:JSON.stringify({osm3s:{timestamp_osm_base:time}, elements})});
+test('only new full regions expand the lifecycle selection, then keep that exact query for changes', async t => {
+  const name='0_90_45_135.json', box='0,90,45,135';
+  const data=[way(19,{railway:'subway',construction:'yes'})];
+  const first=await run(t, {}, {[box]:full(data)}, '0');
+  assert.equal(first.result.status,0,first.result.stderr);
+  const saved=await first.read(name);
+  assert.match(saved.query,/\[construction=yes\]/);
+  assert.match(saved.query,/\[demolished=yes\]/);
+  const updated=await run(t,{[name]:JSON.stringify(saved)}, {[box]:{text:`<osm><meta osm_base="${BASE}"/></osm>`}});
+  assert.equal(updated.result.status,0,updated.result.stderr);
+  assert.ok(updated.requests.some(q=>q.includes('[adiff:') && q.includes('[construction=yes]')));
+  assert.equal((await updated.read(name)).query,saved.query);
+});
 const logged = log => Object.fromEntries(Object.entries(log.changes).map(([id, c]) => [id, [c.time, c.feature && c.feature.properties.name]]));
 
 for (const [name, reply] of Object.entries({connection:{fail:true}, body:{cut:true}, busy:{status:503, text:'busy'}, limited:{status:429, text:'busy'}})) {

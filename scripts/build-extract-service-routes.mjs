@@ -1,7 +1,7 @@
 // Urban rail services built from the assembled Geofabrik extract
 // (scripts/assemble-extracts.mjs) instead of Overpass (#330, step 9):
 //   node scripts/build-extract-service-routes.mjs <assembled.osm.pbf> <assembled.osm.pbf.json> <output directory>
-// The same selection (isServiceRoute and the track ways of serviceView,
+// The same selection (isServiceCandidate and the track ways of serviceView,
 // scripts/railway-ways.mjs), conversion (tableBuilder, as toTable) and files
 // (service-routes-files.mjs) as the Overpass build, so the same elements
 // give the same tiles. The extract covers the whole world at once: one
@@ -21,7 +21,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkAssembly, coversWorld, EXTRACT_STAGE} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
-import {isServiceRoute} from './railway-ways.mjs';
+import {isServiceCandidate, selectionDescription, selectionSummary} from './service-selection.mjs';
 import {MIN_ZOOM, MAX_ZOOM, SERVICE_TRACKS, addResult, commitStage, geometrySummary, routeView, tableBuilder} from './service-routes.mjs';
 import {writeServiceFiles} from './service-routes-files.mjs';
 
@@ -31,7 +31,7 @@ const serviceTrack = new RegExp(SERVICE_TRACKS);
 // relations and then for the ways.
 export async function serviceTable(pbf, report, {read = readElements} = {}) {
   const relations = [], members = new Set();
-  const first = await read(pbf, {keep: isServiceRoute, onElement: relation => {
+  const first = await read(pbf, {keep: isServiceCandidate, onElement: relation => {
     relations.push(relation);
     for (const m of relation.members || []) if (m.type === 'way') members.add(m.ref);
   }});
@@ -55,8 +55,9 @@ export async function buildExtractServiceRoutes(pbf, report, out, {read = readEl
     routes: [...table.routes.values()].filter(r => routeView(r).active !== false).length, retainedRelations: table.routes.size, ways: table.ways.size,
     tiles, tileBytes, zooms: [MIN_ZOOM, MAX_ZOOM], source: 'extract', complete: coversWorld(report),
     extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, ...counts},
-    query: 'route relations (type=route) with route=subway, light_rail, tram or monorail, or route=train with service=commuter or urban, and their track ways, from the assembled Geofabrik extracts', license: 'ODbL-1.0',
-    description: 'OpenStreetMap urban rail services (metro, light rail, tram, monorail and commuter rail routes) along the tracks they run on, for the Service view.'};
+    selection: selectionSummary([...table.routes.values()].map(routeView)),
+    query: 'Assembled Geofabrik extracts. ' + selectionDescription, license: 'ODbL-1.0',
+    description: 'OpenStreetMap urban rail services and named passenger lines for the Service view.'};
   await writeFile(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   await writeFile(join(out, 'source.json'), `${JSON.stringify({schema: 1, dataset: 'service-routes', source: 'extract', complete: coversWorld(report), osmTimestamp: report.oldestTimestamp})}\n`);
   return manifest;

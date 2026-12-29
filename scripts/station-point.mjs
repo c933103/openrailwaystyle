@@ -5,7 +5,19 @@
 const STATION_KINDS=new Set(['station','halt','tram_stop']);
 const MODES=new Set(['subway','light_rail','monorail','tram','funicular','miniature','train']);
 const RETIRED=new Set(['yes','true','1']);
-const INVALID_LIFECYCLE=['disused','abandoned','demolished','razed','removed','construction','proposed'];
+const INVALID_LIFECYCLE=['disused','abandoned','demolished','razed','removed','construction','proposed','dismantled'];
+const INACTIVE_STATIONS=new Set(INVALID_LIFECYCLE.flatMap(phase=>[...STATION_KINDS].map(kind=>phase+'_'+kind)));
+
+// public_transport=station with a mode is also used on planned and former
+// stops. It cannot establish an operating railway station against more
+// specific evidence for the station itself. A different subject (a nearby
+// track, facility, building, etc.) must not silence a current station.
+function inactiveStation(tags) {
+ return INACTIVE_STATIONS.has(tags.railway)||
+   STATION_KINDS.has(tags['historic:railway'])||
+   INVALID_LIFECYCLE.some(phase=>STATION_KINDS.has(tags[phase])||
+     STATION_KINDS.has(tags[phase+':railway'])||tags[phase+':public_transport']==='station');
+}
 
 export function stationPoint(element){
  if(!element||!['node','way','relation'].includes(element.type)||!Number.isSafeInteger(element.id)||element.id<1)return null;
@@ -20,6 +32,7 @@ export function stationPoint(element){
  // abandoned:railway tag describing *other* infrastructure. Such lifecycle
  // tags must not override the active station's directly mapped railway tag.
  if(INVALID_LIFECYCLE.some(k=>RETIRED.has(tags[k])||tags.railway===k))return null;
+ if(!isRail&&inactiveStation(tags))return null;
  const point=element.type==='node'?element:element.center;
  const lat=point?.lat,lon=point?.lon;
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat>90||lon < -180||lon>180)

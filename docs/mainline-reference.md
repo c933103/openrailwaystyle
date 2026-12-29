@@ -5,8 +5,10 @@ major corridors at zoom 0–6, including a negative camera zoom. It is drawn
 beneath every thematic railway layer: neutral grey in every view except
 Infrastructure, which colours it from the reference's own mapped tags
 (`highspeed=yes` high-speed, `usage=branch` branch line, otherwise Railway),
-the same rules the live Infrastructure layer applies. No view derives speed,
-power, control, gauge, loading, axle or owner values from it. Its native z6 tiles remain
+the same rules the live Infrastructure layer applies. These six backing
+layers never supply speed, power, control, gauge, loading, axle or owner
+colours. A separate Owner layer reads recorded names and colours from the
+same verified tiles below z7. Native z6 backing tiles remain
 visible through z7; existing z7+ detailed tracks draw above them. The reference
 ends at z8 and does not replace close-zoom infrastructure or branch overlays.
 
@@ -167,7 +169,12 @@ Sites omit archival source parts and serve only runtime assets and audits.
 Each source is downloaded once per dated checkpoint, with two concurrent
 continent jobs maximum. A PBF is limited to 48 GiB, a generation to 144 GiB of
 PBF downloads, checked with eight HEAD requests and eight bounded MD5-sidecar
-reads before downloading any PBF body. Each continent must match the planned
+reads before downloading any PBF body. If the network or host is unreachable
+or DNS reports a temporary failure, the whole plan has two extra connection
+attempts (after 5 and 10 seconds, at most 18 attempts in total). Only the
+failed lookup is retried against the same dated URL. HTTP errors, redirects,
+timeouts, body read failures and invalid metadata stop planning. Each
+continent must match the planned
 byte count and provider checksum, including cached exports. An exported continent is limited to 4 GiB uncompressed, and the complete
 tile set to 256 MiB compressed. Each tile is limited to 8 MiB decoded / 2 MiB
 compressed. Source archives are split into approximately 40 MiB blobs; combined
@@ -292,11 +299,20 @@ the same `ownerColor` function as the live Owner view. The separately retained
 `operator` identifies operation. Operator-only ways keep ownership unknown.
 Both the owner and its color survive chain projection and tile encoding.
 
-This builder increment adds no thematic rendering layers. It changes the data
-input digest and requires a newly built, validated complete `mainline-data`
-generation before a later rendering change consumes these fields. Existing
-byte budgets, coverage checks, source provenance and complete-only publication
-remain binding; synthetic fixture tests do not measure worldwide output growth.
+The Owner overlay has its own visibility, picking and legend rules.
+It shows only a nonempty name with a colour on an eligible main or
+unclassified line below zoom 7. Explicit branch usage stays with the
+branch source. A chain can span hundreds of ways. Details show the source
+date, number of ways, owner and any operator. No chain ID links to a way.
+
+The reference acceptance checks require all six previous backing layers
+and one separate initially hidden Owner layer. The six layers retain their
+own coverage, ordering, negative zoom, neutral paint and outage checks.
+The seventh must have the expected source layer, zoom cutoff and sole
+view. The owner filter is exercised against explicit, anonymous, missing,
+branch and operator-only features. The same reader retains its verified
+generation, shared reads, transfer and cache limits. Complete generation
+validation remains mandatory.
 
 ### Production continuation of the dated recovery
 

@@ -1,8 +1,123 @@
-import {displayName, aerialwayKind, formatSpeed} from './map-model.mjs?v=20261227-gauge-width';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261227-gauge-width';
-import {contextDescription} from './context.mjs?v=20261227-gauge-width';
-import {CROSSING_TAGS} from './crossing-tags.mjs?v=20261227-gauge-width';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261227-gauge-width';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-timetable-reasons';
+import {supplyList} from './supply-list.mjs?v=20261229-timetable-reasons';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-timetable-reasons';
+import {contextDescription} from './context.mjs?v=20261229-timetable-reasons';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-timetable-reasons';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-timetable-reasons';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-timetable-reasons';
+
+// Canvas gives every point inside a fill zero distance to that area.
+// Keep the nearest painted marker on top of it selectable. Source and
+// station priority still apply. A tolerance-only hit cannot displace it.
+export function orderFlatHits(hits, priority) {
+  const ordered=[...hits].sort((a,b)=>priority(a,b)||a.distance-b.distance);
+  const first=ordered[0];
+  if (first?.layer?.type!=='fill') return ordered;
+  let marker;
+  for (const candidate of hits) {
+    if (candidate===first) break;
+    if (!Number.isFinite(candidate.markerDistance)||priority(candidate,first)) continue;
+    if (!marker||candidate.markerDistance<marker.markerDistance) marker=candidate;
+  }
+  if(marker) ordered.unshift(...ordered.splice(ordered.indexOf(marker),1));
+  return ordered;
+}
+
+// Only identified railway tracks participate. A station, service or other
+// higher-priority hit keeps its own inspector and selection behavior.
+const trackLayer = /^(?:owner-mainline|(?:speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(?:tracks|overview|branch-overview|metro-overview)(?:-system-[23])?|inactive-(?:regional|railways)-.+)$/;
+export function trackChoices(hits) {
+  const choices = [], seen = new Set();
+  for (const hit of hits) {
+    const track = trackLayer.test(hit.layer?.id);
+    const overview = track && groupedRailwayLine(hit);
+    const object = track && osmObject(hit);
+    const id = overview ? hit.properties.id ?? hit.properties.osm_id : object?.type === 'way' ? object.id : null;
+    if (id == null) {
+      if (!choices.length) return [];
+      continue;
+    }
+    // Buffered tiles and parallel system strokes repeat the same way.
+    const key = (overview ? 'overview/' : 'way/') + id + '/' + (hit.properties.state || 'present');
+    if (!seen.has(key)) { choices.push(hit); seen.add(key); }
+  }
+  return choices.length > 1 ? choices : [];
+}
+
+export function trackSelector(document, choices, current, language, onSelect) {
+  const label = document.createElement('label'), select = document.createElement('select');
+  label.className = 'track-choices';
+  label.textContent = `Track segments here (${choices.length})`;
+  for (const feature of choices) {
+    const p = feature.properties;
+    const option = document.createElement('option');
+    const name = displayName(p, language) || p.ref || p.feature || p.railway || 'Track';
+    const identity = feature.layer?.id === 'owner-mainline' ? 'Atlas · ' + p.owner : groupedRailwayLine(feature) ? 'Overview line' : `Way ${osmObject(feature).id}`;
+    option.textContent = [name, p.state && p.state !== 'present' && p.state, identity].filter(Boolean).join(' · ');
+    option.selected = feature === current;
+    select.append(option);
+  }
+  select.addEventListener('change', () => {
+    const next = choices[select.selectedIndex];
+    if (next && next !== current) onSelect(next);
+  });
+  label.append(select);
+  return label;
+}
+
+// The extractor aligns the second frequency before deduplicating voltages.
+// Never zip the display list to a raw tag or copy the first frequency.
+export function powerSupplyRows(p) {
+  const numeric = n => Number.isFinite(n) && n >= 0 ? n : undefined;
+  const voltage = numeric(p.voltage), frequency = numeric(p.frequency);
+  const second = numeric(p.voltage_secondary);
+  const rows = [];
+  if (voltage !== undefined && second !== undefined) {
+    const supply = (v, hz) => hz === undefined ? `${v} V, current type unknown`
+      : hz === 0 ? `${v} V DC` : `${v} V AC ${hz} Hz`;
+    rows.push(['First supply', supply(voltage, frequency)],
+      ['Second supply', supply(second, numeric(p.frequency_secondary))]);
+    const extra = String(p.voltages_secondary || '').split(';').filter(v => v && Number(v) !== second);
+    if (extra.length) rows.push(['Further voltages', extra.map(v => `${v} V`).join(', ')]);
+  } else {
+    rows.push(['Current', describeCurrent(voltage, frequency)], ['Voltage', voltage],
+      ['Frequency', frequency === undefined ? undefined : `${frequency} Hz`],
+      ['Secondary voltages', p.voltages_secondary]);
+  }
+  // Raw OSM strings may be unpaired lists, non-electrical terms or
+  // unprefixed evidence on a future method. Keep them separate from units.
+  if (typeof p.voltage === 'string') rows.push(['Voltage tag', p.voltage]);
+  if (typeof p.frequency === 'string') rows.push(['Frequency tag', p.frequency]);
+  return rows.filter(([,value]) => value !== undefined && value !== null && value !== '');
+}
+
+// A static overview carries the list for the state selected by its
+// converter. Legacy and provider tiles may supply only the primary pair.
+export function trackSupplyRows(p) {
+  const stage = p.electrification_state;
+  const planned = stage === 'construction' || stage === 'proposed';
+  const voltage = p.supply_voltage, frequency = p.supply_frequency;
+  if (!(stage === 'present' || planned) || !(typeof voltage === 'string' || typeof frequency === 'string')) {
+    return [['Current', describeCurrent(p.voltage, p.frequency)],
+      ['Planned current', stage === 'present' ? undefined : describeCurrent(p.future_voltage, p.future_frequency)]];
+  }
+  const rows = powerSupplyRows(supplyList(voltage, frequency))
+    .filter(([key]) => !['Voltage', 'Frequency'].includes(key));
+  if (voltage) rows.push(['Voltage tag', voltage]);
+  if (frequency) rows.push(['Frequency tag', frequency]);
+  if (!planned) return rows;
+  const label = stage === 'proposed' ? 'Proposed' : 'Construction';
+  return rows.map(([key, value]) => [label + ' ' + key.toLowerCase(), value]);
+}
+
+// Only the Atlas detail tile identifies the railway ways sharing a node.
+// The overview's zoom flag and a provider's equipment symbol do not.
+const crossingLinks = new Map([
+  ['track', 'Shares a node with mapped track'],
+  ['mixed', 'Shares a node with mapped track and other railway features'],
+  ['other', 'Only other railway features share this node'],
+  ['unlinked', 'No railway way shares this node in the snapshot'],
+]);
 
 // DOM helpers shared by the feature inspector and train-protection legend.
 export function createInspectorRows(textNode) {
@@ -12,8 +127,10 @@ function row(dl, label, value) {
 }
 function controlSystemLabel(code) {
   const system = trainProtection(code), family = system && CONTROL_FAMILIES[system[2]];
-  const description = system
-    ? [system[1], CONTROL_LEVELS[system[3]], code !== 'none' && family?.note].filter(Boolean).join(' · ')
+  // A nominal colour or an unspecified level gives no transmission method.
+  const level = system && !family?.fixedColor && !['etcs','ctcs'].includes(code) && CONTROL_LEVELS[system[3]];
+  const description = code === 'yes' ? 'Train protection is recorded without naming a system.' : system
+    ? [system[1], level, code !== 'none' && family?.note].filter(Boolean).join(' · ')
     : `${code} · Recorded system; classification is not available`;
   const details = textNode('details', '', 'system-label');
   const summary = textNode('summary', trainProtectionShort(code)); summary.title = description;
@@ -30,7 +147,7 @@ function controlSystemRow(dl, label, codes) {
 }
 
 export function createFeatureInspector({document, $, textNode, row, settings, osmLink,
-  signalSources, getCurrentFeature, nearestCrossing, crossingDataHasTags}) {
+  signalSources, getCurrentFeature, nearestCrossing, crossingDataHasTags, readAccess=createAccessReader()}) {
 function showAerialwayDetails(feature) {
   const p = feature.properties, panel = $('detail-content'), dl = document.createElement('dl');
   panel.replaceChildren(textNode('div', 'AERIALWAY', 'eyebrow'), textNode('h2', displayName(p, settings.language) || 'Unnamed aerialway'));
@@ -43,10 +160,34 @@ function showAerialwayDetails(feature) {
   $('details').hidden = false;
 }
 
+async function entranceDetails(feature, dl, message) {
+  const object = osmObject(feature);
+  if (object?.type !== 'node') {
+    message.textContent='No entrance node ID available for this marker.';
+    return;
+  }
+  const stillSelected = () => getCurrentFeature() === feature && $('detail-content').contains(dl);
+  try {
+    const {node,oldest,newest} = await readAccess(Number(object.id));
+    if (!stillSelected()) return;
+    const dates = [...new Set([oldest,newest].map(s=>s.slice(0,10)))].join(' to ');
+    row(dl,'Atlas source dates',dates);
+    if (!node) {
+      message.textContent='No matching entrance node in the Atlas snapshot. The marker may be from another date.';
+      return;
+    }
+    const {version,kind,tags} = node;
+    message.textContent=accessDescription(tags);
+    row(dl,'Atlas record',`${kind === 'subway' ? 'Subway' : 'Train station'} · node ${object.id} v${version}`);
+    for (const [key,label] of Object.entries(ACCESS_TAGS)) row(dl,label,tags[key]);
+  } catch {
+    if (stillSelected()) message.textContent='Atlas access details unavailable. Check the linked OpenStreetMap node.';
+  }
+}
 function showRailwayPointDetails(feature) {
   const p=feature.properties,signal=signalSources().includes(feature.source),panel=$('detail-content');
-  panel.replaceChildren(textNode('div',signal?'RAILWAY SIGNAL':'STATION ENTRANCE','eyebrow'));
-  panel.append(textNode('h2',signal?(p.ref?`Signal ${p.ref}`:'Railway signal'):(p.label||'Station entrance')));
+  panel.replaceChildren(textNode('div',signal?'RAILWAY SIGNAL':'STATION ACCESS','eyebrow'));
+  panel.append(textNode('h2',signal?(p.ref?`Signal ${p.ref}`:'Railway signal'):(p.label||'Station access point')));
   const dl=document.createElement('dl');
   row(dl,signal?'Reference':'Entrance label',signal?p.ref:p.label);
   if(signal){
@@ -55,14 +196,28 @@ function showRailwayPointDetails(feature) {
     row(dl,'Mapped functions',categories.map(v=>String(v).replaceAll('_',' ')).join(', '));
     const inactive=[...new Set(Array.from({length:12},(_,i)=>p[`deactivated${i}`]===true?p[`category${i}`]:null).filter(Boolean))];
     row(dl,'Inactive components',inactive.map(v=>String(v).replaceAll('_',' ')).join(', '));
-    row(dl,'Facing',p.direction_both===true?'Both directions':typeof p.azimuth==='number'&&Number.isFinite(p.azimuth)?`${Math.round(((p.azimuth%360)+360)%360)}° clockwise from north`:undefined);
+    // The tile angle is derived from the nearest mapped line. Only an
+    // explicit both-directions flag establishes two-way applicability.
+    if (p.direction_both===true) row(dl,'Direction of travel','Both directions');
+    else if (Number.isFinite(p.azimuth)) {
+      const degrees=Math.round((p.azimuth%360+360)%360)%360;
+      row(dl,'Estimated travel direction',`${degrees}° clockwise from north`);
+      row(dl,'Basis','The provider uses a nearby track. The track or direction may be wrong.');
+    } else row(dl,'Direction of travel','Unavailable in this source');
   }
-  panel.append(dl,textNode('p',signal?'A mapped signal location and its recorded functions. The marker does not show a live signal aspect.':'A station entrance recorded in OpenStreetMap.','small'));
+  if (!signal) {
+    const message=textNode('p','Checking the Atlas entrance snapshot…','small');
+    message.setAttribute('role','status');
+    panel.append(message);
+    void entranceDetails(feature,dl,message);
+  }
+  panel.append(dl,textNode('p',signal?'A mapped signal location and its recorded functions. The marker does not show a live signal aspect.':'The marker and access details can have different dates. Check local signs for permitted directions, opening times and step-free routes.','small'));
   osmLink(panel,feature);$('details').hidden=false;
 }
 function showPowerFacilityDetails(feature) {
   const p=feature.properties, panel=$('detail-content'), label=feature.source?.startsWith('energyNetwork')?String(p.energy_kind||'Energy supply').replaceAll('_',' '):feature.source==='electricSubstations'?'Traction substation':feature.source==='electricCatenary'?(p.feature==='portal'?'Catenary portal':'Catenary mast'):powerFacilityName(p);
-  panel.replaceChildren(textNode('div','RAILWAY ENERGY SUPPLY','eyebrow'),textNode('h2',displayName(p,settings.language)||p.ref||label));
+  const heading=powerFacilityHint(p)?'ELECTRICITY FACILITY':'RAILWAY ENERGY SUPPLY';
+  panel.replaceChildren(textNode('div',heading,'eyebrow'),textNode('h2',displayName(p,settings.language)||p.ref||label));
   const dl=document.createElement('dl');
   row(dl,'Type',label); row(dl,'Status',p.power_state||(feature.source==='electricSubstations'?'Not recorded':'present')); row(dl,'Reference',p.ref);
   row(dl,'Operator',p.operator); row(dl,'Owner',p.owner); row(dl,'Voltage',p.voltage); row(dl,'Frequency',p.frequency!==undefined&&p.frequency!==null&&p.frequency!=='' ? `${p.frequency} Hz` : undefined);
@@ -83,14 +238,20 @@ function showInfrastructureContext(feature) {
     nearestCrossing(feature.clickLngLat).then(found=>{ if(getCurrentFeature()===pending) showInfrastructureContext(found ? {...pending, ...found} : {...pending, clickLngLat: null}); });
     return;
   }
-  // A dot from the worldwide crossing tiles: its kind and OSM node only.
+  // The detail tile can carry a track association without equipment tags.
   if(feature.sourceLayer==='level_crossings') {
     panel.append(textNode('h2',p.kind==='foot'?'Pedestrian level crossing':'Road level crossing'));
     osmLink(panel,feature);
     if(Number.isInteger(feature.id)) {
+      const link=crossingLinks.get(p.track_link);
+      const association=document.createElement('dl');
+      row(association,'Railway link',link||'Unavailable in this snapshot');
+      panel.append(association);
+      if(link)panel.append(textNode('p','Track here means a mapped track type without a flag for planned, unfinished or former use. A shared node cannot confirm train service or safe passage.','small'));
       // The crossing snapshot's detail tiles carry the tags themselves.
       const dl=document.createElement('dl');
-      for(const [key,label] of CROSSING_TAGS) row(dl,label,typeof p[key]==='string'?p[key].replaceAll('_',' ').replaceAll(';',', '):undefined);
+      dl.className='crossing-tags';
+      for(const [key,label] of CROSSING_TAGS) row(dl,label,crossingTagValue(key,p[key]));
       if(p.tags_unreadable) panel.append(textNode('p','This crossing\'s tags could not be read into the map data; the crossing on OpenStreetMap shows them.','small'));
       else if(dl.children.length) panel.append(dl,textNode('p','From the crossing\'s OpenStreetMap tags; absence of a tag does not prove absence of equipment.','small'));
       else {
@@ -104,6 +265,7 @@ function showInfrastructureContext(feature) {
   panel.append(textNode('h2',crossing ? (p.feature==='general/crossing'?'Pedestrian level crossing':'Road level crossing') : 'Track in shared roadway'));
   const dl=document.createElement('dl');row(dl,'Name',displayName(p,settings.language));row(dl,'Reference',p.ref);
   if(crossing) {
+    row(dl,'Railway link','Unavailable in this provider tile');
     row(dl,'Mapped equipment',p.feature?.includes('light-barrier')?'Lights and barriers':p.feature?.includes('barrier')?'Barriers':p.feature?.includes('light')?'Lights':'No equipment specified in the tile');
   } else {row(dl,'Evidence',p.evidence);row(dl,'Access',p.access);row(dl,'Vehicle access',p.motor_vehicle);}
   panel.append(dl,textNode('p',crossing?'Equipment details follow the mapped feature; absence of a tag does not prove absence of equipment.':'Only explicitly mapped shared roadway is highlighted. Untagged street running can be missing.','small'));

@@ -84,3 +84,12 @@ test('selected reference source uses live layer metadata without serializing sty
  layers.delete('speed-tracks');assert.equal(f.shown(),false,'missing live layer is not a stale snapshot');
  assert.equal(serializations,0);
 });
+
+test('owner snapshot failure remains distinct from unknown ownership and a live provider failure',async()=>{
+ const {mapErrorMessage}=await import('../styles/status-ui.mjs');
+ const problem=keys=>mapErrorMessage({settings:{mode:'owner'},errors:new Map(keys.map(k=>[k,{}]))});
+ assert.match(problem(['railReference']),/Atlas ownership data unavailable/);
+ assert.doesNotMatch(problem(['railReference']),/OpenRailwayMap/);
+ assert.match(problem(['railReference','ownerLow']),/OpenRailwayMap data is also incomplete/);
+ assert.match(problem(['ownerLow']),/OpenRailwayMap railway data unavailable/);
+});

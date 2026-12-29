@@ -43,12 +43,12 @@ export const EXTRACT_FILTERS = Object.freeze([
   // lifecycle, branch lines, service-route tracks, crossings (and the ways
   // through them), signals, stations, the loading-gauge list, power supplies
   // and chargers on railway land.
-  ['nwr/railway', 'lifecycle, branch lines, railway ways, crossings, signals, stations, loading gauges, power facilities'],
+  ['nwr/railway', 'lifecycle, branch lines, railway ways, crossings, signals, stations, loading gauges, speed tags, power facilities'],
   ['nwr/*:railway', 'lifecycle (state:railway), power facilities'],
   ['nwr/railway:*', 'signals (railway:signal:*), power facilities (railway:electricity)'],
   ['nwr/*:railway:electricity', 'power facilities (state:railway:electricity)'],
   ['nwr/public_transport=station', 'stations'],
-  ['r/route=subway,light_rail,tram,monorail,train', 'service routes, railway ways'],
+  ['r/route=subway,light_rail,tram,monorail,train,railway,funicular', 'service routes, railway ways'],
   ['w/embedded,embedded_rails', 'street running, crossings'],
   ['w/conveying', 'escalators and moving walkways'],
   ['w/highway=elevator', 'elevators'],
@@ -57,7 +57,10 @@ export const EXTRACT_FILTERS = Object.freeze([
   ['wr/protect_class=22', 'heritage'],
   ['wr/heritage=1', 'heritage'],
   ['nwr/power,industrial,resource', 'civil energy network and supply sites'],
-  ['nwr/*:power,*:industrial,*:resource', 'energy network lifecycle states'],
+  // Osmium interprets a leading wildcard as one pattern, including
+  // any commas. Each wildcard must be an independent expression.
+  ...['power', 'industrial', 'resource'].map(key =>
+    [`nwr/*:${key}`, 'energy network lifecycle states']),
   ['nwr/man_made=pipeline,storage_tank,silo,bunker_silo,water_works,pumping_station,water_tower,water_tank,petroleum_well,goods_conveyor,gasometer', 'energy networks'],
   ...PREFIXES.map(prefix=>[`nwr/${prefix}man_made=pipeline,storage_tank,silo,bunker_silo,water_works,pumping_station,water_tower,water_tank,petroleum_well,goods_conveyor,gasometer`, 'energy network lifecycle states']),
   // Power facilities: a power or man_made object counts only with a railway
@@ -80,6 +83,15 @@ export const EXTRACT_FILTERS = Object.freeze([
 export const REFINEMENTS = Object.freeze({
   usage: 'branch lines: on railway ways; power: by value above',
   service: 'branch lines and crossings: on railway ways; route relations: route=train above',
+  'network:metro': 'service candidates on route=train',
+  passenger: 'service candidates on route=train',
+  'operator:wikidata': 'direction evidence on route=train',
+  'network:wikidata': 'direction evidence on route=train',
+  from: 'direction evidence on route=train',
+  to: 'direction evidence on route=train',
+  ref: 'direction evidence on route=train',
+  'public_transport:version': 'service candidates on route=railway',
+  wikidata: 'service candidates on route=train or railway',
   type: 'route and multipolygon relations: selected by route, historic, protect_class or heritage',
   route: 'selected above by value',
   embedded: 'selected above',
@@ -89,6 +101,9 @@ export const REFINEMENTS = Object.freeze({
   man_made: 'power facilities and chargers: only with a railway hint, all selected above',
   amenity: 'chargers: only with a railway or vehicle hint, all selected above',
   loading_gauge: 'loading gauges: on railway ways',
+  maxspeed: 'speed and associated tags on railway ways, including conditional and directional keys',
+  ...Object.fromEntries(['ref','maxwidth','maxheight','combined_traffic','combined_traffic:2','combined_traffic:3']
+    .map(suffix => ['loading_gauge:' + suffix, 'loading-gauge observations on railway ways'])),
   train: 'selected above', tram: 'selected above', light_rail: 'selected above', subway: 'selected above',
   monorail: 'stations: on public_transport=station', funicular: 'stations: on public_transport=station',
   ...Object.fromEntries(STATES.map(state => [state, 'crossings: lifecycle mode tags on railway ways'])),
@@ -98,9 +113,9 @@ export const REFINEMENTS = Object.freeze({
 // The expressions file for `osmium tags-filter -e`.
 export const expressionsFile = () => `${EXTRACT_FILTERS.map(filter => filter.expression).join('\n')}\n`;
 
-// Whether one expression selects a key, by osmium's key matching: the key
-// list after the type prefix and before any `=`, each with an optional `*`
-// at either end.
+// Intended keys for selection and gap queries. A regional extract can
+// contain extra candidates. Osmium 1.18 can also match *:power inside
+// disused:power:note. That does not establish a lifecycle feature type.
 export function expressionKeys(expression) {
   const body = expression.replace(/^[nwr]+\//, '');
   const keys = body.split('=')[0];

@@ -8,7 +8,9 @@ import {assertLegendFits,assertLegacyLegendOverflows} from './legend-layout.mjs'
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import {waitUntil, setDefaultTimeout} from './wait-until.mjs';
+import {waitForMapViewport} from './browser-map-ready.mjs';
 import {controlColor, trainProtection} from '../styles/map-model.mjs';
+import {POWER_FACILITY_LEGEND} from '../styles/power-facilities.mjs';
 import {ENERGY_TIERS} from '../styles/energy-network.mjs';
 import {energyNetworkGeoJSON} from './energy-network-data.mjs';
 import {networkTiles} from './build-extract-energy-network.mjs';
@@ -24,7 +26,7 @@ import {conveyingGeoJSON,aerialwaysGeoJSON} from './conveying-data.mjs';
 const feature = (properties, type, coordinates, id) => ({type:'Feature', ...(id === undefined ? {} : {id}), properties, geometry:{type, coordinates}});
 const control = {train_protection0:'atc', train_protection1:'pzb', train_protection2:'etcs_2'};
 const rail = {id:'9200-0', name:'Shared protection test track', feature:'rail', railway:'rail', state:'present', usage:'main', service:'', ...control};
-const detailed = feature(rail, 'LineString', [[-.0002,.0005],[.0016,.0005]]);
+const detailed = feature({...rail,train_protection_conflicts:'lzb'}, 'LineString', [[-.0002,.0005],[.0016,.0005]]);
 // rack=* arrives on the provider's detailed lines (abt, strub, riggenbach…).
 // Funiculars arrive as feature=funicular on the same provider lines.
 const providerFunicular = feature({...rail,id:'9431-0',name:'Provider funicular test line',railway:'funicular',feature:'funicular',usage:''}, 'LineString', [[-.0002,-.00093],[.0016,-.00093]]);
@@ -74,7 +76,7 @@ const methods=powerMethodsGeoJSON({elements:[
 // one that follows the planned/former setting.
 const electricitySignals=electricitySignalsGeoJSON({elements:[
   {type:'node',id:9460,lon:.0004,lat:.00115,tags:{railway:'signal','railway:signal:electricity':'FR:end_of_catenary','railway:signal:electricity:type':'end_of_catenary','railway:signal:electricity:form':'sign'}},
-  {type:'node',id:9461,lon:.0011,lat:.00115,tags:{railway:'signal','railway:signal:electricity':'DE-ESO:el2','railway:signal:electricity:type':'power_on',ref:'E7'}},
+  {type:'node',id:9461,lon:.0011,lat:.00115,tags:{railway:'signal','railway:signal:electricity':'DE-ESO:el2','railway:signal:electricity:type':'power_on','railway:signal:direction':'forward',ref:'E7'}},
   {type:'node',id:9462,lon:.0007,lat:-.001,tags:{railway:'signal','railway:signal:electricity':'DE-ESO:el1','railway:signal:electricity:deactivated':'yes'}},
 ]});
 // Keep finite energy fixtures inside the 412px mobile view at zoom 18,
@@ -197,10 +199,14 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
   await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"]').src)).map;window.reviewErrors=[];window.reviewMap.on('error',event=>window.reviewErrors.push(event.error?.message||String(event.error)));});
   const visible=async id=>{try{await waitUntil(page,id=>window.reviewMap.queryRenderedFeatures({layers:[id]}).length>0,id,{timeout:20000});}catch(error){throw new Error(`No rendered ${id}`,{cause:error});}};
   const openControls=async()=>{if(await page.locator('#controls').isHidden())await page.locator('#controls-open').click();};
-  const mode=async value=>{await openControls();if(await page.locator('#settings-view').isVisible())await page.locator('#settings-close').click();await page.locator(`[data-mode="${value}"]`).click();};
+  const mode=async value=>{await openControls();if(await page.locator('#settings-view').isVisible())await page.locator('#settings-close').click();await page.locator(`[data-mode="${value}"]`).click();await loaded();};
   const openSettings=async()=>{await openControls();if(await page.locator('#settings-view').isHidden())await page.locator('#settings-open').click();};
   const closeControls=async()=>{if(await page.locator('#controls').isVisible())await page.locator('#collapse').click();};
-  const jump=async (center,zoom)=>{await page.evaluate(({center,zoom})=>{window.reviewMap.jumpTo({center,zoom});},{center,zoom});};
+  const loaded=()=>waitForMapViewport(page,'reviewMap');
+  const jump=async (center,zoom)=>{
+    await page.evaluate(({center,zoom})=>{window.reviewMap.jumpTo({center,zoom});},{center,zoom});
+    await loaded();
+  };
   const clickCoordinates=async coordinates=>{const point=await page.evaluate(coordinates=>{const point=window.reviewMap.project(coordinates);return{x:point.x,y:point.y};},coordinates);await page.locator('#map canvas').click({position:point});};
   const sharedBands=async prefix=>{for(const id of [prefix,`${prefix}-system-2`,`${prefix}-system-3`])await visible(id);assert.deepEqual(await page.evaluate(prefix=>[prefix,`${prefix}-system-2`,`${prefix}-system-3`].map(id=>window.reviewMap.getLayoutProperty(id,'visibility')),prefix),['visible','visible','visible']);};
 
@@ -263,6 +269,12 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
     assert.deepEqual(track,{line:true,width:25,height:4,text:''},'ordinary track sample retains its line geometry');
     const accessible=await page.locator('#legend').ariaSnapshot();
     assert.ok(accessible.includes('Railway power or servicing facility (mapped outline; colour by supply)'));
+    const dots=await page.evaluate(()=>[...document.querySelectorAll('#legend .dot-swatch')]
+      .map(el=>({label:el.nextElementSibling.textContent,colour:el.style.getPropertyValue('--swatch'),line:el.classList.contains('swatch')})));
+    for(const {label,color} of POWER_FACILITY_LEGEND.filter(row=>row.symbol==='dot')){
+      assert.ok(dots.some(dot=>dot.label===label && dot.colour.trim()===color && !dot.line),label);
+      assert.ok(accessible.includes(label),label);
+    }
     const layouts=[];
     for(const constrained of [false,true]){
       // The observed desktop panel had a 257px content box after its classic
@@ -298,6 +310,7 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
   };
 
   try {
+    await loaded();
     console.log(`CHECK: ${kind} loaded real map; checking control and signal fixtures`);
     await conveyingDrawn();
     await sharedBands('control-tracks');
@@ -321,6 +334,7 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
     assert.ok(pixels.every(distance=>distance<55),`${kind}: all three system colors must reach the rendered canvas (${pixels})`);
     await clickCoordinates([.001,.0005]);await page.waitForSelector('#details:not([hidden])');
     assert.deepEqual((await page.locator('#detail-content .system-label summary').allTextContents()).sort(),['ATC','ETCS L2','PZB'].sort());
+    assert.equal(await page.locator('#detail-content dt', {hasText:'Conflicting protection tags'}).locator('+ dd').innerText(),'LZB');
     const atc=page.locator('#detail-content .system-label').filter({has:page.locator('summary',{hasText:/^ATC$/})});
     assert.match(await atc.locator('summary').getAttribute('title'),/Japanese ATC/);
     await page.screenshot({path:`browser-review/signal-power-labels-${kind}.png`});
@@ -330,7 +344,11 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
     for(const [point,id] of [[directed,9004],[undirected,9006]]) {
       await clickCoordinates(point.geometry.coordinates);await page.waitForSelector('#details:not([hidden])');
       assert.equal(await page.locator(`#detail-content a[href="https://www.openstreetmap.org/node/${id}"]`).count(),1);
-      assert.match(await page.locator('#detail-content').innerText(),/signal/i);await page.locator('#details-close').click();
+      const detail=await page.locator('#detail-content').innerText();
+      assert.match(detail,/signal/i);
+      assert.match(detail,point===directed?/Estimated travel direction[\s\S]*90° clockwise from north[\s\S]*nearby track/:/Direction of travel[\s\S]*Unavailable in this source/);
+      assert.doesNotMatch(detail,/Facing/);
+      await page.locator('#details-close').click();
     }
     await mode('infrastructure');
     const infraLegend=await page.evaluate(()=>[...document.querySelectorAll('#legend .legend-item')].map(row=>row.lastElementChild.textContent));
@@ -412,6 +430,7 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
       const rows=await page.locator('#detail-content dt').evaluateAll(terms=>Object.fromEntries(terms.map(term=>[term.textContent,term.nextElementSibling.textContent])));
       assert.equal(rows.Signal,value);
       assert.equal(await page.locator(`#detail-content a[href="https://www.openstreetmap.org/node/${id}"]`).count(),1);
+      assert.equal(rows['Direction of travel'],id==='9461'?'Along the mapped way (forward)':undefined);
       if(id==='9460')await page.locator('#details').screenshot({path:`browser-review/power-electricity-signal-details-${kind}.png`});
       await page.locator('#details-close').click();
     }

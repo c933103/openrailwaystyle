@@ -44,23 +44,31 @@ const ELEMENTS = [
   way(111, [14], {railway: 'miniature'}),
 ];
 // The Overpass answer to regionQuery for these elements, as the query's
-// set operations give it: majors, the minor marker, minors, the end marker.
+// set operations give it. Node 3 shares two unflagged modes. Node 11
+// keeps its missing-link status even with a damaged equipment value.
 // 13 (at 180° E) is answered by the region it borders and dropped by inBox.
 // Values as Overpass's escape_csv writes them (its loop, not a regex).
 const csv = value => value.includes('\n') || value.includes(',') || value.includes('"') ? `"${value.split('"').join('""')}"` : value;
 const row = (id, lat, lon, railway, tags = {}) => [id, lat, lon, railway, ...TAG_KEYS.map(key => csv(tags[key] ?? ''))].join(SEP);
+const marker = name => [1, '', '', name].join(SEP);
 const OVERPASS = [
+  marker('track'),
   row(1, '51.5007292', '-0.1246254', 'level_crossing', {'crossing:barrier': 'full', name: 'Main St', ref: 'km 18,145', description: `BÜ "Nord"; it's`}),
-  row(3, '51.5200000', '-0.1200000', 'level_crossing'), row(4, '51.5300000', '-0.1200000', 'crossing'),
-  row(8, '51.5700000', '-0.1200000', 'level_crossing'), row(10, '51.5900000', '-0.1200000', 'level_crossing'),
-  row(11, '-33.8600000', '151.2000000', 'level_crossing', {ref: `a${SEP}b`}),
-  row(13, '64.0000000', '180.0000000', 'level_crossing'),
-  `${SEP}${SEP}${SEP}minor`,
+  row(3, '51.5200000', '-0.1200000', 'level_crossing'),
+  row(10, '51.5900000', '-0.1200000', 'level_crossing'),
+  marker('track_minor'),
   row(2, '51.5100000', '-0.1200000', 'crossing', {crossing: 'uncontrolled'}),
-  row(5, '51.5400000', '-0.1200000', 'level_crossing'), row(6, '51.5500000', '-0.1200000', 'level_crossing'),
+  row(6, '51.5500000', '-0.1200000', 'level_crossing'),
   row(7, '51.5600000', '-0.1200000', 'level_crossing'), row(9, '51.5800000', '-0.1200000', 'level_crossing'),
   row(14, '89.9000000', '0.0000000', 'crossing', {name: 'line one\nline two\tend'}),
-  `${SEP}${SEP}${SEP}end`].join('\n') + '\n';
+  marker('mixed'), marker('mixed_minor'),
+  marker('other'), row(8, '51.5700000', '-0.1200000', 'level_crossing'),
+  marker('other_minor'), row(5, '51.5400000', '-0.1200000', 'level_crossing'),
+  marker('unlinked'),
+  row(4, '51.5300000', '-0.1200000', 'crossing'),
+  row(11, '-33.8600000', '151.2000000', 'level_crossing', {ref: `a${SEP}b`}),
+  row(13, '64.0000000', '180.0000000', 'level_crossing'),
+  marker('end')].join('\n') + '\n';
 const overpassTable = () => {
   const table = new Map(), rows = parseCsv(OVERPASS);
   for (const {box} of startRegions()) replaceRegion(table, box, rows);
@@ -121,6 +129,7 @@ test('the table is the Overpass query\'s, row for row, and gives the same files'
   for (const [path, bytes] of files) assert.deepEqual(await readFile(join(out, path)), Buffer.from(bytes), path);
   assert.deepEqual({complete: manifest.complete, tags: manifest.tags, crossings: manifest.crossings, road: manifest.road, pedestrian: manifest.pedestrian, onMinorTracksOnly: manifest.onMinorTracksOnly, oldestSource: manifest.oldestSource, license: manifest.license},
     {complete: true, tags: true, crossings: 12, road: 9, pedestrian: 3, onMinorTracksOnly: 6, oldestSource: '2026-11-03T21:24:23Z', license: 'ODbL-1.0'});
+  assert.deepEqual(manifest.trackLinks, {track: 8, mixed: 0, other: 2, unlinked: 2, unknown: 0});
   assert.equal(checkMarker(await readFile(join(out, 'source.json'), 'utf8'), 'crossings'), null);
 });
 
@@ -159,7 +168,8 @@ test('with osmium, from a real extract file: the same table, a way through a mis
   assert.equal(spawnSync('osmium', ['sort', join(dir, 'in.osm'), '-o', join(dir, 'in.osm.pbf')]).status, 0);
   const {table, counts} = await crossingTable(join(dir, 'in.osm.pbf'));
   const expected = overpassTable();
-  expected.set(11, [-33.86, 151.2, 'road', false, {ref: 'ab'}]);
+  expected.set(11, [-33.86, 151.2, 'road', false, {ref: 'ab'}, 'unlinked']);
+  expected.get(4)[5] = 'track';
   expected.get(4)[3] = true; // only on the tram way 112
   assert.deepEqual([...table].sort((a, b) => a[0] - b[0]), [...expected].sort((a, b) => a[0] - b[0]));
   assert.equal(counts.railwayWays, 12);
@@ -176,4 +186,28 @@ test('the assembly workflow builds crossings after the station points, and publi
   assert.match(workflow, /- name: Publish crossings-extract-data\n\s+if: github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /git push --force origin HEAD:crossings-extract-data/);
   assert.doesNotMatch(workflow, /HEAD:crossing-data\b/, 'the Overpass branch is never written');
+});
+
+test('shared-node links separate lifecycle, mixed and unlinked crossings without inferring from proximity', async () => {
+  const crossings = Array.from({length: 9}, (_, i) => node(20 + i, 1, 2, {railway: 'crossing'}));
+  const ways = [
+    way(201, [20, 21, 22], {railway: 'rail', disused: 'yes'}),
+    way(202, [21, 23], {railway: 'rail', disused: 'no'}),
+    way(203, [22, 24, 25], {railway: 'tram', 'abandoned:railway': 'rail'}),
+    way(204, [25], {railway: 'construction', construction: 'light_rail'}),
+    way(205, [26], {railway: 'rail', highway: 'service', proposed: 'yes', abandoned: 'yes'}),
+    way(206, [27], {railway: 'platform'}),
+    way(207, [28], {highway: 'footway'}),
+  ];
+  const read = async (pbf, {keep, onElement}) => {
+    const selected = [...crossings, ...(pbf === 'reverse' ? ways.toReversed() : ways)].filter(keep);
+    for (const e of selected) onElement(e);
+    return {kept: selected.length};
+  };
+  const {table} = await crossingTable('forward', {read});
+  assert.deepEqual((await crossingTable('reverse', {read})).table, table);
+  assert.deepEqual([...table.values()].map(r => [r[5], r[3]]), [
+    ['other', false], ['mixed', false], ['mixed', false], ['track', false],
+    ['track', true], ['mixed', true], ['other', false], ['other', false], ['unlinked', false],
+  ]);
 });

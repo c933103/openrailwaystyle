@@ -1,9 +1,8 @@
 import {POWER_FACILITY_SYMBOL,POWER_FACILITY_KINDS} from '../../../styles/power-facilities.mjs';
 
-// Facilities are drawn as they are mapped, as on a topographic map: an area
-// as its outline with a neutral man-made fill, a line as a line, a point as a
-// small plain dot. No symbols or text; hover and click give the details.
-// Planned and former facilities are fainter with a dashed outline.
+// Snapshot geometry keeps its mapped shape. Facility kind determines the
+// colour of the area fill, outline or dot. Planned and former facilities
+// use dashed outlines and hollow dots.
 export function facilityShapeLayers(prefix, source, base, former=false) {
   const {paper}=POWER_FACILITY_SYMBOL;
   const ink=['match',['get','power_kind'],...Object.entries(POWER_FACILITY_KINDS).flatMap(([kind,{color}])=>[kind,color]),POWER_FACILITY_SYMBOL.ink],fill=ink;
@@ -28,7 +27,7 @@ export function powerFacilityLayers() {
   const present=['==',['get','power_state'],'present'];
   const point={minzoom:10,metadata,filter:['all',present,['>=',['zoom'],['get','power_minzoom']]]};
   const former={...point,metadata:{...metadata,'atlas:settings':['inactive']},filter:['all',['!=',['get','power_state'],'present'],['>=',['zoom'],['get','power_minzoom']]]};
-  // Provider traction substations are polygon-only; same neutral treatment.
+  // Provider traction substations are polygon-only and retain the neutral treatment.
   const substation={source:'electricSubstations','source-layer':'electrification_substation',minzoom:13,metadata};
   return [
     {...substation,id:'electrification-substation-areas',type:'fill',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':fill,'fill-opacity':0.3}},

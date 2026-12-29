@@ -459,6 +459,25 @@ test('service details expose exact grouped and segment OSM sources, retain them 
   assert.deepEqual(links('segment'),urls([20]),'translated redraw retains provenance');
   doc.getElementById('details-close').click();assert.equal(doc.getElementById('details').hidden,true);
   show({...south,segment_relation_ids:'[30]'});assert.deepEqual(links('segment'),urls([30]),'reopening a branch replaces previous contributors');
+  const members=[
+   [30,'支線',{'name:en':'Branch'},'West','A','Metro'],
+   [10,'普通',{'name:en':'Local'},'East','A','Metro'],
+   [20,'快速',{'name:en':'Rapid'},'East','A','Metro'],
+  ];
+  const withLabels=rows=>show({...south,name:'A',operator:'East / West',service_member_labels:JSON.stringify(rows)});
+  withLabels(members);
+  const details=()=>doc.getElementById('detail-content').textContent;
+  assert.match(details(),/Names in groupLocal \/ Rapid \/ Branch/);
+  assert.match(details(),/Names on this segmentRapid/);
+  assert.match(details(),/Operators on this segmentEast/);
+  assert.match(doc.querySelector('[data-relation-scope="segment"]').textContent,/Rapid · 快速 · A · East/);
+  assert.doesNotMatch(doc.querySelector('[data-relation-scope="segment"]').textContent,/Local|West/);
+  for(const rows of [[members[0],members[0],members[2]],members.slice(1),[...members.slice(1),[99,'Foreign',{},'','','']],
+   [[30,'bad',{'name:en':false},'','',''],...members.slice(1)]]){
+   withLabels(rows);
+   assert.doesNotMatch(details(),/Names on this segment|Operators on this segment|Foreign/);
+   assert.deepEqual(links('segment'),urls([20]));
+  }
   for(const group of ['[10,20]','[20,10,20]']){
    show({...south,id:'relation-20',group_relation_ids:group,segment_relation_ids:'[20]'});
    assert.deepEqual(links('group'),[],'a noncanonical representative invalidates group provenance');
@@ -648,4 +667,41 @@ test('neutral rail reference starts hidden and follows only the selected track o
   assert.equal(visibility(),'none');
   assert.equal(map.getLayoutProperty('infrastructure-reference-main','visibility'),'visible');
  }finally{f.dom.window.close();}
+});
+
+test('railway and place search request rare Han only for displayed text and preserve the original name',async()=>{
+ const requests=[];
+ const rail=[{osm_id:13,latitude:12,longitude:34,railway:'station',name:'Central 𫴶河',operator:'栐帶𠀧','name:fr':'Hidden 𧒽'}];
+ const places=[{osm_type:'node',osm_id:14,lat:'13',lon:'35',class:'place',type:'town',name:'Town 𪜀',display_name:'Town 𪜀'}];
+ const fetcher=async input=>{
+   const url=String(input);
+   requests.push(url);
+   const data=url.includes('rare-han-v1/index.json')?{blocks:[0x2bd,0x200,0x2a7,0x274]}:
+     url.includes('/facility')?rail:url.includes('nominatim')?places:structuredClone(style);
+   return {ok:true,status:200,json:async()=>data};
+ };
+ const {dom,window,fonts,errors}=await start({fontFaces:true,fetcher});
+ const doc=window.document, slices=()=>fonts.filter(face=>face.family==='Atlas Rare Han');
+ try {
+   assert.equal(slices().length,0);
+   doc.getElementById('search-input').value='Central';
+   doc.getElementById('search-form').dispatchEvent(new window.Event('submit',{cancelable:true}));
+   for(let i=0;i<100&&slices().length<3;i++)await new Promise(r=>setTimeout(r,0));
+   const results=doc.getElementById('search-results');
+   assert.equal(results.hidden,false);
+   assert.match(results.textContent,/Central 𫴶河/);
+   assert.match(results.textContent,/栐帶𠀧/);
+   assert.match(results.textContent,/Town 𪜀/);
+   assert.equal(slices().length,3,'only the three visible blocks, without waiting for fonts');
+   for(const block of ['2bd','200','2a7'])assert.ok(slices().some(f=>f.url.includes('rare-han-v1/'+block+'.woff2')));
+   assert.equal(requests.filter(r=>r.includes('rare-han-v1/index.json')).length,1);
+   const runs=[...results.querySelectorAll('[data-cjk-glyphs]')];
+   assert.deepEqual(runs.map(n=>n.textContent),['𫴶河','栐帶𠀧','𪜀']);
+   for(const run of runs)assert.match(run.style.fontFamily,/Atlas Rare Han/);
+   const before=results.textContent;
+   for(const face of slices())face.finish();
+   await new Promise(r=>setTimeout(r,0));
+   assert.equal(results.textContent,before);
+   assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
 });

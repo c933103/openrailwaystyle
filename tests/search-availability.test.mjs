@@ -75,3 +75,13 @@ test('nearby station nodes with matching names and operator use visible street d
   assert.equal(h.calls.length,2,'no extra lookup for station context');
  } finally { h.close(); }
 });
+
+test('a limited spelling fallback keeps direct matches and explains missing accent variants',async()=>{
+ const h=searchHarness({readStationIndex:async()=>({status:'limited',features:[local]})});
+ try {
+  await h.submit();
+  assert.match(h.results().textContent,/Synthetic local station/);
+  assert.match(h.status(),/Search incomplete.*accent variants/);
+  assert.doesNotMatch(h.status(),/exact-name matches only/);
+ } finally {h.close();}
+});

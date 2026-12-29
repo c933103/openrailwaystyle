@@ -1,3 +1,15 @@
+import {waitUntil} from './wait-until.mjs';
+
+// The body attribute marks app startup. MapLibre can still be replacing
+// sources after startup, switching style modes or moving to a different
+// zoom. A settled viewport is a prerequisite for a separate paint check.
+export function waitForMapViewport(page, key) {
+  return waitUntil(page, name => {
+    const map = window[name];
+    return !map.isMoving() && map.loaded() && map.areTilesLoaded();
+  }, key);
+}
+
 // Keep the normal readiness gate and its original error. On failure, expose
 // startup errors/status instead of leaving only a generic selector timeout.
 export async function waitForMapReady(page, errors, {log = console.error} = {}) {

@@ -42,7 +42,7 @@ const fakeRead = (pool = ELEMENTS) => async (pbf, {keep, onElement}) => {
   return {read: pool.length, kept: kept.length, withoutGeometry: 0};
 };
 
-test('the selection is the Overpass build\'s: exact railway values, any of the three keys, ways only', () => {
+test('the base selection is the Overpass build\'s: exact railway values, any of the three keys, ways only', () => {
   assert.equal(AXLE_RAIL_FILTER, '[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular)$"]');
   assert.deepEqual(AXLE_RAILWAYS, ['rail', 'narrow_gauge', 'light_rail', 'subway', 'monorail', 'funicular']);
   assert.deepEqual(ELEMENTS.filter(isAxleWay).map(e => e.id), SELECTED);
@@ -54,10 +54,11 @@ test('Finland: a node inside the polygon and outside its holes, for a way with a
   assert.ok(inPolygons(FINLAND, 21, 61));
   assert.ok(!inPolygons(FINLAND, 25, 65), 'in the hole');
   assert.ok(!inPolygons(FINLAND, 31, 61));
-  const {rows, finnish, counts} = await extractAxleRows('x', FINLAND, {read: fakeRead()});
+  const {rows, finnish, counts, observations} = await extractAxleRows('x', FINLAND, {read: fakeRead()});
   assert.deepEqual([...finnish].sort((a, b) => a - b), [1, 2]);
-  assert.deepEqual(rows, [[1, '', '', 'D4'], [2, '22.5', '', 'C2'], [3, '', '', 'B1'], [4, '16', '', ''], [5, '', '20 t', ''], [10, '', '', ''], [13, '', '', '']]);
-  assert.deepEqual(counts, {read: ELEMENTS.length, kept: SELECTED.length, waysWithoutGeometry: 0});
+  assert.deepEqual(rows, [[1, '', '', 'D4'], [2, '22.5', '', 'C2'], [3, '', '', 'B1'], [4, '16', '', ''], [5, '', '20 t', ''], [10, '', '', ''], [13, '', '', '']].map(row => [...row, '']));
+  assert.deepEqual(observations,[[9,JSON.stringify([2,[['axle_load:forward','10']]])]]);
+  assert.deepEqual(counts, {read: ELEMENTS.length, kept: SELECTED.length+1, waysWithoutGeometry: 0});
   assert.equal(finlandPolygon(INDEX), FINLAND);
   for (const index of [{}, {polygons: {}}, {polygons: {finland: []}}, {polygons: {finland: [[[[20, 60]]]]}}])
     assert.throws(() => finlandPolygon(index), /no finland polygon/);
@@ -68,7 +69,7 @@ test('Finland: a node inside the polygon and outside its holes, for a way with a
 // FINLAND).
 function overpassAnswers(elements) {
   const tracks = elements.filter(isAxleWay), csv = value => value === undefined ? '' : /[\t"]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-  const part = rows => rows.map(e => `way\t${e.id}\t\t${csv(e.tags.axle_load)}\t${csv(e.tags.maxaxleload)}\t${csv(e.tags['railway:track_class'])}`).join('\n') + `\ncount\t0\t${rows.length}\t\t\t\n`;
+  const part = rows => rows.map(e => `way\t${e.id}\t\t${csv(e.tags.axle_load)}\t${csv(e.tags.maxaxleload)}\t${csv(e.tags['railway:track_class'])}\t${csv(e.tags.highway)}`).join('\n') + `\ncount\t0\t${rows.length}\t\t\t\t\n`;
   const cls = e => e.tags['railway:track_class'];
   return [part(tracks.filter(e => e.tags.axle_load !== undefined)), part(tracks.filter(e => e.tags.maxaxleload !== undefined)),
     part(tracks.filter(e => cls(e) === 'D4')), part(tracks.filter(e => cls(e) !== undefined && cls(e) !== 'D4')),
@@ -87,7 +88,29 @@ async function overpassLookup(t, answers) {
   return {lookup: JSON.parse(await readFile(join(root, 'snapshot/axle-load.json'), 'utf8')), queries: JSON.parse(await readFile(join(root, 'queries.json'), 'utf8'))};
 }
 
-test('the same lookup as the Overpass build makes from the same ways', async t => {
+test('alternate axle spellings and conditions retain the same version independently of the base list', async () => {
+  const ways=[
+    {railway:'rail',track_class:'D4','railway:track_class':'E5',maxweight:'90'},
+    {railway:'narrow_gauge','axle_load:conditional':'22.0 @ (maxspeed < 30)',axle_load:'20'},
+    {railway:'rail','construction:axle_load':'32,5','route_availability':'10'},
+    {railway:'rail','railway:axle_load':'C3L','axle:load':'20','source:axle_load':'survey'},
+    {railway:'rail',maxlength:'12',maxweight:'20',nottrack_class:'D4',axle_load_extra:'3'},
+    {railway:'abandoned','railway:axle_load':'C3L'},
+    {highway:'track',track_class:'D4'},
+  ].map((tags,i) => way(i+1, [[10,56],[10.1,56.1]], tags));
+  const {observations,rows,supplementalOnly}=await extractAxleRows('x', FINLAND, {read:fakeRead(ways)});
+  assert.deepEqual(rows,[[1,'','','E5',''],[2,'20','','','']]);
+  assert.deepEqual(observations.map(([id,text])=>[id,...JSON.parse(text)]),[
+    [1,2,[['track_class','D4']]],
+    [2,2,[['axle_load:conditional','22.0 @ (maxspeed < 30)']]],
+    [3,2,[['construction:axle_load','32,5'],['route_availability','10']]],
+    [4,2,[['axle:load','20'],['railway:axle_load','C3L'],['source:axle_load','survey']]],
+  ]);
+  assert.equal(supplementalOnly,2);
+  await assert.rejects(extractAxleRows('x', FINLAND, {read:fakeRead([{...ways[0],version:0}])}),/Invalid supplementary/);
+});
+
+test('the same complete base lookup as the Overpass build plus the exact supplementary records', async t => {
   const {lookup: overpass, queries} = await overpassLookup(t, overpassAnswers(ELEMENTS));
   assert.equal(queries.length, 5);
   for (const query of queries) assert.ok(query.includes(`${AXLE_RAIL_FILTER}->.tracks`), query);
@@ -95,10 +118,14 @@ test('the same lookup as the Overpass build makes from the same ways', async t =
   t.after(() => rm(dir, {recursive: true, force: true}));
   const manifest = await buildExtractAxleLoad('x', report({missingRegions: ['gap/0_0_45_45']}), INDEX, join(dir, 'a'), {read: fakeRead()});
   const extract = JSON.parse(await readFile(join(dir, 'a', 'axle-load.json'), 'utf8'));
-  const {updated, source, ...same} = extract;
+  const {updated, source, observations, ...same} = extract;
   assert.deepEqual(same, (({updated, source, ...rest}) => rest)(overpass));
   assert.deepEqual([updated, source], ['2026-11-03T21:24:23Z', 'OpenStreetMap via the Geofabrik extracts; ODbL']);
-  assert.deepEqual(Object.keys(extract), Object.keys(overpass), 'the same fields, in the same order');
+  assert.deepEqual(Object.keys(extract), [...Object.keys(overpass),'observations'], 'all original fields in order plus the versioned supplement');
+  assert.deepEqual(Object.keys(observations),['schema','ways','supplementalOnly','values','ids']);
+  assert.deepEqual([observations.schema,observations.ways,observations.supplementalOnly],[1,1,1]);
+  assert.deepEqual([...decodeLoadingGauges(observations,JSON.parse)],[[9,[2,[['axle_load:forward','10']]]]]);
+  assert.deepEqual([manifest.additionalFields,manifest.supplementalOnly],[1,1]);
   const decoded = decodeLoadingGauges(extract);
   assert.deepEqual(JSON.parse(decoded.get(2)), {axle_load: '22.5', track_class: 'C2', axle_system: 'fi'});
   assert.deepEqual(JSON.parse(decoded.get(4)), {axle_load: '16', axle_system: 'en'});
@@ -109,6 +136,29 @@ test('the same lookup as the Overpass build makes from the same ways', async t =
   const marker = await readFile(join(dir, 'a', 'source.json'), 'utf8');
   assert.deepEqual(JSON.parse(marker), {schema: 1, dataset: 'axle-load', source: 'extract', complete: false, osmTimestamp: '2026-11-03T21:24:23Z'});
   assert.match(checkMarker(marker, 'axle-load'), /not complete/, 'the site keeps the Overpass branch');
+});
+
+test('both builders preserve road context beside the unqualified limit on that same way', async t => {
+  const ways = [
+    {railway:'rail', axle_load:'22.5', maxaxleload:'5', highway:' tertiary '},
+    {railway:'rail', maxaxleload:'22.5', highway:'service'},
+    {railway:'light_rail', maxaxleload:'22.5'},
+    {railway:'rail', 'railway:track_class':'D4', highway:'unclassified'},
+    {highway:'primary', maxaxleload:'5'},
+  ].map((tags,i) => way(i+1, [[10,56],[10.1,56.1]], tags));
+  const {lookup,queries} = await overpassLookup(t, overpassAnswers(ways));
+  assert.equal(queries.length,5);
+  for(const query of queries.slice(0,4)) assert.match(query,/"railway:track_class",highway;false/);
+  const {rows,finnish} = await extractAxleRows('x', FINLAND, {read:fakeRead(ways)});
+  assert.deepEqual(rows,[[1,'22.5','5','','tertiary'],[2,'','22.5','','service'],[3,'','22.5','',''],[4,'','','D4','unclassified']]);
+  const table = axleLookup(rows, finnish, lookup);
+  assert.deepEqual(table,lookup);
+  const records = decodeLoadingGauges(table, JSON.parse);
+  assert.deepEqual(records.get(1), {axle_load:'22.5',maxaxleload:'5',axle_highway:'tertiary',axle_system:'en'});
+  assert.equal(records.get(2).axle_highway,'service');
+  assert.equal(records.get(3).axle_highway,'');
+  assert.equal(records.get(4).axle_highway,undefined);
+  assert.ok(!records.has(5));
 });
 
 test('axleLookup: one value per way, the Finnish set counted whole', () => {
@@ -165,5 +215,5 @@ test('with osmium, from a real extract file: the same rows', {skip: osmium.statu
   assert.equal(spawnSync('osmium', ['sort', join(dir, 'in.osm'), '-o', join(dir, 'in.osm.pbf')]).status, 0);
   const real = await extractAxleRows(join(dir, 'in.osm.pbf'), FINLAND);
   const fake = await extractAxleRows('x', FINLAND, {read: fakeRead()});
-  assert.deepEqual([real.rows, [...real.finnish]], [fake.rows, [...fake.finnish]]);
+  assert.deepEqual([real.rows, [...real.finnish],real.observations], [fake.rows, [...fake.finnish],fake.observations]);
 });

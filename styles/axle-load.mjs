@@ -17,22 +17,82 @@ export function axleColour(tonnes) {
   return '#'+[1,3,5].map(k=>Math.round(parseInt(ca.slice(k,k+2),16)*(1-t)+parseInt(cb.slice(k,k+2),16)*t).toString(16).padStart(2,'0')).join('');
 }
 function parsedAxleLoad(value) {
-  const match=/^([0-9]+(?:\.[0-9]+)?)\s*(t|tonnes?|st|short tons?|lbs?|pounds?|kg)?$/i.exec(String(value??'').trim());
+  if(typeof value!=='string'&&typeof value!=='number')return null;
+  // A three-digit group such as 22,500 could mean 22.5 or 22500.
+  // Accept one decimal separator within a single scalar measurement.
+  const match=/^([0-9]+(?:\.[0-9]+|,[0-9]{1,2})?)\s*(t|tonnes?|st|short tons?|lbs?|pounds?|kg)?$/i.exec(String(value).trim());
   if(!match) return null;
   const taggedUnit=(match[2]||'t').toLowerCase(),unit=/^(st|short)/.test(taggedUnit)?'short tons':/^(lb|pound)/.test(taggedUnit)?'lb':taggedUnit==='kg'?'kg':'t';
-  const multiplier=unit==='short tons'?SHORT_TON:unit==='lb'?0.00045359237:unit==='kg'?0.001:1,amount=Number(match[1]),tonnes=amount*multiplier;
+  const multiplier=unit==='short tons'?SHORT_TON:unit==='lb'?0.00045359237:unit==='kg'?0.001:1,amount=Number(match[1].replace(',','.')),tonnes=amount*multiplier;
   return tonnes>0&&Number.isFinite(tonnes)?{tonnes,units:['lb','short tons'].includes(unit)?'imperial':'metric',label:`${amount.toLocaleString('en-US',{maximumFractionDigits:20})} ${unit}`}:null;
 }
 export function explicitAxleLoad(value) {
   return parsedAxleLoad(value)?.tonnes??null;
 }
+// A way can carry road and rail traffic. The unqualified maxaxleload
+// may be a road restriction. axle_load is a separate railway capacity.
+export function sharedAxleHighway(props) {
+  if (!String(props.maxaxleload ?? '').trim()) return '';
+  return String(props.axle_highway ?? '').trim() || String(props.highway ?? '').trim();
+}
+// Both provider zoom ranges include numbers from a class table in the
+// capacity column. Without an independent way record there is no provenance
+// or country to resolve the Finnish superstructure codes, including C1 and D.
+export function providerAxleProperties({track_class, axle_load}) {
+  const code=String(track_class??'').trim();
+  if (['A','B1','B2','C1','C2','D'].includes(code)) return {track_class:code, axle_system:'unknown'};
+  return {...(code && {track_class:code}), ...(axle_load!=null && {axle_load})};
+}
+// Some ways also carry other class systems, conditions, suffixes, dates
+// or alternative spellings. Keep their original key and value together.
+// Never pass an alternative field to the measurement or class parser.
+const axleField = /(?:^|:)(?:axle_load|axle:load|axle_weight|maxaxleload|track_class|track:class|route_availability)(?=:|$)/;
+export const additionalAxleKey = key => key !== 'axle_load' && key !== 'maxaxleload' &&
+  key !== 'railway:track_class' && axleField.test(key);
+
+export function readAxleFields(value) {
+  const data = JSON.parse(value);
+  if (!Array.isArray(data) || data.length !== 2 || !Number.isSafeInteger(data[0]) || data[0] <= 0 ||
+      !Array.isArray(data[1]) || !data[1].length || data[1].some(pair =>
+        !Array.isArray(pair) || pair.length !== 2 || pair.some(v => typeof v !== 'string') || !additionalAxleKey(pair[0])) ||
+      new Set(data[1].map(([key]) => key)).size !== data[1].length)
+    throw new Error('Invalid supplementary axle fields');
+  return data;
+}
+
+export function axleClassConflict(props, fields) {
+  if (props.axle_lookup !== 'matched' || !props.axle_fields) return false;
+  const tagged = String(props['railway:track_class'] ?? props.track_class ?? '').trim();
+  return !!tagged && (fields ?? readAxleFields(props.axle_fields)[1]).some(([key,value]) =>
+    (key === 'track_class' || key === 'track:class') && value.trim() && value.trim() !== tagged);
+}
+
+export function axleFieldRows(props) {
+  if (props.axle_lookup !== 'matched' || !props.axle_fields) return [];
+  const [version, fields] = readAxleFields(props.axle_fields);
+  const rows = [['Other axle tags', 'OSM way version ' + version]];
+  for (const [key,value] of fields) {
+    const parts = key.split(':');
+    const label = parts.includes('source') ? 'Source tag' :
+      parts.includes('conditional') ? 'Conditional tag' :
+      key === 'route_availability' ? 'Route availability' :
+      key === 'track_class' || key === 'track:class' ? 'Other class tag' : 'Axle tag';
+    rows.push([label, key + '=' + value]);
+  }
+  if (axleClassConflict(props, fields))
+    rows.push(['Class discrepancy', 'Class tags disagree. No reference load is inferred.']);
+  rows.push(['Axle tag scope', 'These tags can describe a different class system, direction, condition or stage. They are not applied as a limit.']);
+  return rows;
+}
+
 export function axleLoad(props={}) {
-  const capacity=parsedAxleLoad(props.axle_load),limit=parsedAxleLoad(props.maxaxleload);
+  const capacity=parsedAxleLoad(props.axle_load),limit=sharedAxleHighway(props)?null:parsedAxleLoad(props.maxaxleload);
   const physical=capacity?.tonnes??null,legal=limit?.tonnes??null;
   const direct=physical===null?legal:legal===null?physical:Math.min(physical,legal), tagged=String(props['railway:track_class']??props.track_class??'').trim();
   const finnish=props.axle_system==='fi'||String(props.country??props['addr:country']??'').toUpperCase()==='FI';
   const code=tagged.replace(/L$/,'');
-  const category=!finnish&&props.axle_system!=='unknown'&&(AXLE_CATEGORIES[tagged]||AXLE_CATEGORIES[code]);
+  const conflict=axleClassConflict(props);
+  const category=!conflict&&!finnish&&props.axle_system!=='unknown'&&(AXLE_CATEGORIES[tagged]||AXLE_CATEGORIES[code]);
   const tonnes=direct??(category?.[0]??null);
   if(tonnes===null) return null;
   const native=capacity&&(!limit||physical<=legal)?capacity:limit;

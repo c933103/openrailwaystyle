@@ -5,16 +5,18 @@
 // vanished below zoom 7; its z7+ tiles hold main and branch lines, but metro
 // only from z10.
 // Pure functions; scripts/build-branch-lines.mjs does the I/O.
+import {protectionDetails, protectionStageEntries} from '../styles/control-evidence.mjs';
+import {supplyList} from '../styles/supply-list.mjs';
 import {ownerColor} from '../styles/owner-color.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import '../styles/pbf-utf8.mjs'; // names beyond U+1FFFF intact
-import {parseMaxspeed} from './lifecycle.mjs';
+import {flaggedTrackState, mappedSpeed, waySpeed} from './lifecycle.mjs';
 import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, migrateDownloadStages, partSelection} from './download-stages.mjs';
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 4;
+export const BRANCH_DATA_VERSION = 12;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until
@@ -66,46 +68,13 @@ export function partQuery(part, box) {
   return `[out:json][timeout:180][maxsize:536870912];${areas}${set};out tags geom qt;`;
 }
 
-// Train protection in provider-compatible slots, retaining concurrent
-// railway:<system> tags rather than stopping at the first matching system.
-const PROTECTION_ORDER = ['etcs', 'ctcs', 'ktcs', 'ptc', 'etms', 'itcs', 'eatc', 'atacs', 'cbtc', 'saet', 'nexteo', 'atms', 'tmacs',
-  'lzb', 'tvm', 'zsl90', 'kcvb', 'kcvp', 'sacem', 'ouragan', 'octys', 'als', 'acses', 'ases', 'atb', 'ls', 'evm', 'atc',
-  'pzb', 'zub', 'zbs', 'zsi127', 'kvb', 'kvbp', 'tpws', 'ebicab', 'jkv', 'satp', 'tbl', 'asfa', 'scmt', 'ssc', 'atp',
-  'aws', 'caws', 'zst90', 'shp', 'ats'];
-export function trainProtections(tags) {
-  const systems = [];
-  let explicitlyAbsent = false;
-  for (const system of PROTECTION_ORDER) {
-    const value = tags[`railway:${system}`];
-    // Absence of one named system says nothing about other systems.
-    if (value === 'no') continue;
-    if (value === undefined || value === 'no' || value === '') continue;
-    // Level 3 ETCS draws as level 2; CTCS levels 0 and 1 are plain ctcs.
-    if (system === 'etcs' && /^[1-3]$/.test(value)) systems.push(value === '1' ? 'etcs_1' : 'etcs_2');
-    else if (system === 'ctcs' && /^[2-3]$/.test(value)) systems.push(`ctcs_${value}`);
-    else systems.push(system);
-  }
-  // The proposed list tag is already present in OSM. Only unprefixed codes
-  // known to this importer are folded to provider names: country/vendor
-  // prefixes and unfamiliar values stay distinct and use the unknown colour.
-  for (const value of String(tags['railway:train_protection'] || '').split(';').map(v => v.trim()).filter(Boolean)) {
-    const lower = value.toLowerCase();
-    if (lower === 'no') { explicitlyAbsent = true; continue; }
-    if (!PROTECTION_ORDER.includes(lower)) { systems.push(value); continue; }
-    const version = tags[`railway:train_protection:${value}`] ?? tags[`railway:train_protection:${lower}`];
-    if (lower === 'etcs' && /^[1-3]$/.test(version)) systems.push(version === '1' ? 'etcs_1' : 'etcs_2');
-    else if (lower === 'ctcs' && /^[2-3]$/.test(version)) systems.push(`ctcs_${version}`);
-    else systems.push(lower);
-  }
-  return systems.length ? [...new Set(systems)] : explicitlyAbsent ? ['none'] : [];
-}
+export function trainProtections(tags) { return protectionDetails(tags).codes; }
 // Kept for existing callers that need the primary provider-style system.
 export const trainProtection = tags => trainProtections(tags)[0];
-const number = value => { const text = String(value ?? '').split(';')[0].trim(); const n = text === '' ? NaN : Number(text); return Number.isFinite(n) ? n : undefined; };
 // Only standard gauge identifies a single width. Preserve descriptions
 // such as narrow and broad without assigning an arbitrary millimetre value.
 function gauges(value) {
-  return String(value ?? '').split(';').map(s => s.trim()).filter(Boolean).slice(0, 2)
+  return String(value ?? '').split(';').map(s => s.trim()).filter(Boolean)
     .map(g => ({text: g, mm: /^\d+(\.\d+)?$/.test(g) ? Number(g) : g === 'standard' ? 1435 : undefined}));
 }
 // Electrification as OpenRailwayMap's importer derives it for the detailed
@@ -115,8 +84,18 @@ function gauges(value) {
 const ELECTRIFIED = ['contact_line', 'yes', 'rail', 'ground-level_power_supply', '4th_rail', 'contact_line;rail', 'rail;contact_line'];
 function electrification(tags) {
   const current = (state, prefix = '') => {
-    const voltage = number(tags[`${prefix}voltage`]), frequency = number(tags[`${prefix}frequency`]), future = prefix ? 'future_' : '';
-    return {electrification_state: state, ...(voltage !== undefined && {[`${future}voltage`]: voltage}), ...(frequency !== undefined && {[`${future}frequency`]: frequency})};
+    const rawV = tags[prefix + 'voltage'], rawHz = tags[prefix + 'frequency'];
+    const {voltage, frequency} = supplyList(rawV, rawHz);
+    const future = prefix ? 'future_' : '';
+    // A single overview stroke uses the primary pair. Keep original lists
+    // together on this particular lifecycle for details and chain boundaries.
+    const multiple = String(rawV).includes(';') || String(rawHz).includes(';');
+    return {electrification_state: state,
+      ...(voltage !== undefined && {[`${future}voltage`]: voltage}),
+      ...(frequency !== undefined && {[`${future}frequency`]: frequency}),
+      ...(multiple && rawV != null && {supply_voltage: String(rawV)}),
+      ...(multiple && rawHz != null && {supply_frequency: String(rawHz)}),
+    };
   };
   if (ELECTRIFIED.includes(tags.electrified)) return current('present');
   if (ELECTRIFIED.includes(tags['construction:electrified'])) return current('construction', 'construction:');
@@ -127,54 +106,12 @@ function electrification(tags) {
   return {electrification_state: 'no'};
 }
 
-// The mapped speed as written, as in OpenRailwayMap's speed_label: the
-// value with its unit (bare numbers are km/h), or "forward / backward" with a
-// dash for a direction not mapped.
-// Only numeric values: words such as "none" or "signals" are not speeds (the
-// panel would add km/h to them).
-export function speedLabel(tags) {
-  // Units spelled as the panel expects them (lower-case "mph").
-  // A list ("80;100") stays a list when every part is a number.
-  // Every unit the speed parser accepts: km/h spellings become bare numbers,
-  // mph and knots keep their unit.
-  const one = part => {
-    const m = /^(\d+(?:\.\d+)?)\s*(mph|knots|km\/h|kmh|kph)?$/i.exec(part.trim());
-    if (!m) return '';
-    const unit = (m[2] || '').toLowerCase();
-    return unit === 'mph' || unit === 'knots' ? `${m[1]} ${unit}` : m[1];
-  };
-  const clean = value => {
-    const parts = String(value ?? '').split(';').map(one);
-    return parts.every(Boolean) ? parts.join(';') : '';
-  };
-  if (clean(tags.maxspeed)) return clean(tags.maxspeed);
-  const forward = clean(tags['maxspeed:forward']), backward = clean(tags['maxspeed:backward']);
-  return forward || backward ? `${forward || '-'} / ${backward || '-'}` : undefined;
-}
-// On a line run mainly one way (railway:preferred_direction), that
-// direction's limit is its speed; otherwise the faster direction's.
+// All three fields describe the same pair of effective directional limits.
+export const speedLabel = tags => mappedSpeed(tags)?.label;
+export const speedUnit = tags => mappedSpeed(tags)?.unit;
 export function speedTags(tags) {
-  const preferred = tags['railway:preferred_direction'];
-  const numeric = value => parseMaxspeed({maxspeed: value}, 'present', true) !== undefined;
-  // A plain limit applies when it is numeric (a word such as "signals" is not).
-  if (numeric(tags.maxspeed) || !['forward', 'backward'].includes(preferred) || !numeric(tags[`maxspeed:${preferred}`])) return tags;
-  return {maxspeed: tags[`maxspeed:${preferred}`]};
-}
-// The unit of the value the speed comes from: a label can mix units
-// ("60 mph / 120"), and the panel must not guess from it.
-export function speedUnit(tags) {
-  // Unrounded, so near-equal limits in different units compare correctly.
-  const kmh = value => parseMaxspeed({maxspeed: value}, 'present', true);
-  const chosen = speedTags(tags);
-  let source = chosen.maxspeed;
-  if (kmh(source) === undefined) {
-    const [forward, backward] = [tags['maxspeed:forward'], tags['maxspeed:backward']];
-    source = (kmh(backward) ?? -1) > (kmh(forward) ?? -1) ? backward : forward;
-  }
-  if (kmh(source) === undefined) return undefined;
-  // In a list ("80 mph;140") the member that gives the speed decides.
-  const member = String(source).split(';').reduce((best, part) => (kmh(part) ?? -1) > (kmh(best) ?? -1) ? part : best);
-  return /mph/i.test(member) ? 'mph' : /knots/i.test(member) ? 'knots' : 'km/h';
+  const limit = mappedSpeed(tags);
+  return limit ? {maxspeed: limit.raw} : {};
 }
 // Douglas–Peucker in degrees (tolerance 0.0005°, about 50 m: finer than a
 // z6 tile's 150 m units), then five decimals.
@@ -203,15 +140,25 @@ const round = ([x, y]) => [Math.round(x * 1e5) / 1e5, Math.round(y * 1e5) / 1e5]
 // tiles, so the style colours them as it colours those tiles.
 // Shared provider-compatible thematic normalization for branch and mainline tiles.
 export function railwayThemeProperties(tags) {
-  const [g0, g1] = gauges(tags.gauge), protection = trainProtections(tags), maxspeed = parseMaxspeed(speedTags(tags), 'present', true), label = speedLabel(tags);
+  const widths = gauges(tags.gauge), [g0, g1] = widths;
+  const {codes: protection, extra} = protectionDetails(tags), {speed, evidence} = waySpeed(tags);
+  const staged = protectionStageEntries(tags);
   const preferred = tags['railway:preferred_direction'];
   return {
-    ...(maxspeed !== undefined && {maxspeed, speed_unit: speedUnit(tags)}), ...(label && {speed_label: label}),
+    ...(speed && {maxspeed: Math.round(speed.kmh * 1000) / 1000, speed_unit: speed.unit}),
+    ...(speed?.label && {speed_label: speed.label}), ...evidence,
     ...(['forward', 'backward', 'both'].includes(preferred) && {preferred_direction: preferred}),
     ...electrification(tags),
     ...(g0 && {gauge0: g0.text, ...(g0.mm && {gaugeint0: g0.mm})}),
     ...(g1 && {gauge1: g1.text, ...(g1.mm && {gaugeint1: g1.mm})}),
+    // Two bands are painted. Retain the full ordered list for inspection
+    // and keep adjacent ways with different additional gauges separate.
+    ...(widths.length > 2 && {gauges: widths.map(g => g.text).join(';')}),
     ...(tags.loading_gauge && {loading_gauge: tags.loading_gauge}),
+    ...extra,
+    // One canonical field keeps the evidence on its own side of a chain
+    // boundary. Resolution in the inspector uses the same rules as above.
+    ...(staged.length && {train_protection_stages: JSON.stringify(Object.fromEntries(staged))}),
     ...Object.fromEntries(protection.slice(0, 3).map((code, i) => [`train_protection${i}`, code])),
     // Tiles follow the provider's three slots; keep an exceptional longer
     // list for the infobox instead of silently discarding its other systems.
@@ -226,6 +173,7 @@ export function toFeatures(json) {
   for (const way of json.elements) {
     if (way.type !== 'way' || !Array.isArray(way.geometry)) continue;
     const tags = way.tags || {};
+    if (flaggedTrackState(tags) !== undefined) continue;
     // A node without coordinates splits the way (joining its neighbours would
     // draw a line that does not exist).
     const parts = [[]];

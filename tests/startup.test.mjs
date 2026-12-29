@@ -2,6 +2,7 @@ import {restoreAtlas7,restoreAtlas13} from './fixtures/maplibre-historical.mjs';
 // Keep startup fixtures in separate Node test processes: evaluated VM modules
 // retain their contexts on Node 24 even after JSDOM closes and GC runs.
 import {globeModule,test,encodeTile,assert,readFile,createHash,vm,gzipSync,net,https,frequencyModule,unmockedRequests,html,code,style,legacyDistributions,start,ALL_PROBES} from './startup-harness.mjs';
+import {constantTile} from './helpers/terrain-grid.mjs';
 import {buildAtlas3Text} from './fixtures/atlas3-maplibre.mjs';
 import {restoreOwnershipOnly} from './fixtures/maplibre-historical.mjs';
 
@@ -336,11 +337,19 @@ test('drawing toolbar clears a first unfinished shape only after confirmation an
   } finally { dom.window.close(); }
 });
 
+// Both endpoints lie on the same column seam. The initial failed reads
+// must each retry once. Only a successful decode needs the two neighbours.
+function assertEndpointRetry(requests) {
+  assert.deepEqual(requests.slice(2).sort(), ['1/1', '1/2', '2/1', '2/2']);
+}
+
 test('measurement toolbar settles unavailable endpoint heights and recovers on an explicit repeat', async () => {
-  let failing = true, requests = 0;
-  const {dom, window, maps, errors} = await start({elevationOptions: {zoom: 2, load: async () => {
-    requests++; if (failing) throw new Error('synthetic endpoint failure');
-    return {size: 1, data: Uint8ClampedArray.from([128, 10, 0, 255])};
+  let failing = true;
+  const requests = [];
+  const {dom, window, maps, errors} = await start({elevationOptions: {zoom: 2, load: async url => {
+    requests.push(new URL(url).pathname.split('/').slice(-2).join('/').split('.')[0]);
+    if (failing) throw new Error('synthetic endpoint failure');
+    return constantTile(10);
   }}});
   try {
     const map = maps[0], doc = window.document;
@@ -356,9 +365,9 @@ test('measurement toolbar settles unavailable endpoint heights and recovers on a
     const status = () => doc.getElementById('measure-status').textContent;
     finish(); assert.match(status(), /Finding heights/); await settle();
     assert.match(status(), /Distance: 111 km.*End-to-end heights unavailable/);
-    assert.doesNotMatch(status(), /Finding heights/); assert.equal(requests, 2);
+    assert.doesNotMatch(status(), /Finding heights/); assert.deepEqual(requests.slice().sort(), ['2/1', '2/2']);
     failing = false; finish(); assert.equal(doc.getElementById('measure-retry').hidden, true); await settle();
-    assert.match(status(), /End to end: ±0 m/); assert.equal(requests, 4);
+    assert.match(status(), /End to end: ±0 m/); assertEndpointRetry(requests);
     const label = map.sourceData['atlas-measure'].features.find(feature => feature.properties.kind === 'total').properties.label;
     assert.equal(label, '111 km\n±0 m · ±0% (0.0‰)');
     doc.getElementById('measure-close').click(); assert.equal(doc.getElementById('measure-toolbar').hidden, true);
@@ -367,10 +376,12 @@ test('measurement toolbar settles unavailable endpoint heights and recovers on a
 });
 
 test('measurement toolbar retries heights with existing point handles without losing editing', async () => {
-  let failing = true, requests = 0;
-  const {dom, window, maps, errors} = await start({elevationOptions: {zoom: 2, load: async () => {
-    requests++; if (failing) throw new Error('synthetic endpoint failure');
-    return {size: 1, data: Uint8ClampedArray.from([128, 10, 0, 255])};
+  let failing = true;
+  const requests = [];
+  const {dom, window, maps, errors} = await start({elevationOptions: {zoom: 2, load: async url => {
+    requests.push(new URL(url).pathname.split('/').slice(-2).join('/').split('.')[0]);
+    if (failing) throw new Error('synthetic endpoint failure');
+    return constantTile(10);
   }}});
   try {
     const map = maps[0], doc = window.document;
@@ -385,7 +396,7 @@ test('measurement toolbar retries heights with existing point handles without lo
     const settle = async () => { for (let i = 0; i < 250 && status().includes('Finding heights'); i++) await Promise.resolve(); };
     for (const lat of [0, 1]) map.handlers.click({point: {x: 0, y: lat}, lngLat: {lng: 0, lat}});
     map.handlers.dblclick({preventDefault() {}}); assert.equal(retry.hidden, true);
-    await settle(); assert.equal(retry.hidden, false); assert.equal(requests, 2);
+    await settle(); assert.equal(retry.hidden, false); assert.deepEqual(requests.slice().sort(), ['2/1', '2/2']);
     map.getLayer = id => id === 'measure-point-targets' ? {} : undefined;
     map.rendered = [{layer: {id: 'measure-point-targets'},
       ...map.sourceData['atlas-measure'].features.find(feature => feature.properties.index === 0)}];
@@ -394,7 +405,7 @@ test('measurement toolbar retries heights with existing point handles without lo
     const geometry = map.sourceData['atlas-measure'].features.map(feature => feature.geometry);
     failing = false; retry.click(); retry.click();
     assert.equal(retry.hidden, true); assert.match(status(), /Finding heights/); await settle();
-    assert.equal(requests, 4, 'only one explicit two-endpoint retry');
+    assertEndpointRetry(requests);
     assert.match(status(), /End to end: ±0 m/); assert.equal(retry.hidden, true);
     assert.deepEqual(map.sourceData['atlas-measure'].features.map(feature => feature.geometry), geometry);
     assert.equal(doc.getElementById('measure-delete').hidden, false);
@@ -1131,11 +1142,11 @@ test('controls work while the map is still loading, and settings take effect onc
     assert.match(map.options.style.sources.stations.url,/atlasstation:\/\/zh-Hans\//);
     assert.equal(map.options.style.sources.railway.url,'atlasrail://https://openrailwaymap.app/railway_line_high','railway tiles gain track counts');
     assert.match(map.options.localIdeographFontFamily,/SC/,'Simplified Chinese labels use one Simplified Chinese font');
-    assert.match(map.options.style.sources.contours.tiles[0],/\/ft\//);
+    assert.match(map.options.style.sources.contours.tiles[0],/multiplier=3\.28084/);
     // Relief and every contour source share one elevation loader.
     assert.deepEqual(maps.dems.map(d => d.id), ['atlas']);
-    assert.match(map.options.style.sources.seabedContours.tiles[0],/^atlas-contour:\/\/ft\//);
-    assert.match(map.options.style.sources.seabedContoursClose.tiles[0],/^atlas-contour:\/\/ft\//);
+    assert.match(map.options.style.sources.seabedContours.tiles[0],/^atlas-contour:\/\/\{z\}\/\{x\}\/\{y\}\?.*multiplier=3\.28084/);
+    assert.match(map.options.style.sources.seabedContoursClose.tiles[0],/^atlas-contour:\/\/\{z\}\/\{x\}\/\{y\}\?.*multiplier=3\.28084/);
     assert.match(maps.scale.textContent,/mi$/);
     assert.deepEqual(maps.controls.slice(0,2).map(c=>[c.showZoom,c.showCompass]),[[false,true],[undefined,false]],'compass above the zoom buttons');
     map.handlers['style.load']();

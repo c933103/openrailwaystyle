@@ -1,13 +1,15 @@
 // A relation declaration is a source snapshot, not a bag of memberships.
 // Keep returned railway eligibility separate: a declared, unreturned member
 // never becomes drawable just because some other route has its geometry.
+import {confirmedDirections} from './service-line-pairs.mjs';
+import {selectionVersion, previousTrainVersion, previousUrbanVersion, trackMember} from './service-selection.mjs';
+export {trackMember};
 import {createHash} from 'node:crypto';
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const time = value => typeof value === 'string' && /^\d{4}-\d\d-\d\dT/.test(value) && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString().replace(/\.000Z$/, 'Z') : null;
 const unique = values => [...new Set(values)].sort();
 const refs = values => [...new Map(values.map(value => [JSON.stringify(value), value])).entries()].sort(([a], [b]) => a.localeCompare(b)).slice(0, 8).map(([, value]) => value);
 const tagsOf = tags => Object.fromEntries(Object.entries(tags || {}).filter(([key]) => /^(type|route|service|ref|name|name:[^:]+|colour|network|operator)$/.test(key)).sort(([a], [b]) => a.localeCompare(b)));
-export const trackMember = member => member.type === 'way' && typeof member.role === 'string' && !/platform|stop/.test(member.role);
 const declarationKey = evidence => hash([evidence.version, evidence.timestamp, evidence.tags, evidence.members]);
 // Supplemental identity/context is evidence, not a new classifier or a wider
 // core declaration. Keep the deployed hashes and revision keys above unchanged.
@@ -80,8 +82,39 @@ export function legacyRelation(view, eligible) {
     tags: null, members: null, eligible: [...new Set(eligible)].sort((a, b) => a - b), fingerprint: hash(view), view, sources: [], conflict: false, legacy: true};
 }
 export function reconcileRelations(a, b) {
-  const evidence = reconcileDeclarations(a, b), supplemental = reconcileSupplemental(a?.supplemental, b?.supplemental);
+  const evidence = reconcileSelections(a, b, reconcileDeclarations(a, b));
+  const supplemental = reconcileSupplemental(a?.supplemental, b?.supplemental);
   return supplemental ? {...evidence, supplemental} : evidence;
+}
+// The original fingerprint intentionally omits supplemental tags. An
+// identical declaration can consequently have contradictory service
+// decisions. Avoid making eligibility depend on response order. Keep the
+// declaration and its provenance intact while withholding that identity.
+function reconcileSelections(a, b, evidence) {
+  if (!a || !b || Boolean(a.snapshot) !== Boolean(b.snapshot) || a.version !== b.version ||
+      a.timestamp !== b.timestamp || a.fingerprint !== b.fingerprint) return evidence;
+  const x = a.view.selection, y = b.view.selection;
+  if (!x && !y) return evidence;
+  if (!x || !y) return {...evidence, view: (x ? a : b).view};
+  if (x.version !== y.version) {
+    // An older selector cannot settle a tie on the same declaration by
+    // arriving first. Never override a more recent OSM observation.
+    if (a.snapshot !== b.snapshot) return evidence;
+    if (x.version === selectionVersion) return {...evidence, view: a.view};
+    if (y.version === selectionVersion) return {...evidence, view: b.view};
+    if (x.version === previousUrbanVersion) return {...evidence, view: a.view};
+    if (y.version === previousUrbanVersion) return {...evidence, view: b.view};
+    return {...evidence, view: x.version < y.version ? a.view : b.view};
+  }
+  const choice = ({view: v}) => [v.selection.state, v.selection.kind, v.group, v.selection.direction];
+  if (JSON.stringify(choice(a)) !== JSON.stringify(choice(b)) ||
+      x.reason === 'conflicting_classification' || y.reason === 'conflicting_classification') {
+    const {key, relation} = evidence.view;
+    return {...evidence, view: {key, relation, active: false, label: '', ref: '', names: {},
+      selection: {version: x.version, state: 'unresolved', reason: 'conflicting_classification'}}};
+  }
+  if (a.snapshot !== b.snapshot) return evidence;
+  return {...evidence, view: JSON.stringify(a.view) <= JSON.stringify(b.view) ? a.view : b.view};
 }
 function reconcileDeclarations(a, b) {
   if (!a) return b;
@@ -150,8 +183,54 @@ function frontier(route, parts) {
 export function acceptedRelation(route) {
   return route.evidence || frontier(route, route.stages);
 }
+// A retained contradiction can belong to an older declaration. Only the
+// exact accepted revision can support the identity of a line.
+export function currentServiceTags(e) {
+  if (!e?.snapshot) return null;
+  const key = declarationKey(e);
+  const revision = e.supplemental?.revisions.find(r => r.relation === e.view.relation &&
+    r.version === e.version && r.timestamp === e.timestamp && r.declaration === key);
+  return revision?.conflict === false && revision.variants.length === 1 ? revision.variants[0].tags : null;
+}
+// Pairing is derived only from the accepted table. A saved peer on a
+// downloaded row is never trusted on read. Rebuild it after the entire input,
+// not every compressed chunk. Keep raw declarations and pending stages intact.
+export function refreshLineEvidence({routes, ways}) {
+  const entries = new Map();
+  for (const route of routes.values()) {
+    delete route.linePeer;
+    const e = acceptedRelation(route);
+    const choice = e?.view.selection;
+    if ((choice?.version === selectionVersion ||
+        (choice?.version === previousUrbanVersion && !choice.direction?.numeric) ||
+        (choice?.version === previousTrainVersion && choice.kind === 'rail' && !choice.direction?.urban && !choice.direction?.numeric)) &&
+        choice.reason === 'unconfirmed_line_code' && choice.direction &&
+        ((!choice.direction.urban && !choice.direction.numeric) || currentServiceTags(e)) &&
+        e.complete && e.timestamp && e.version && e.sourceSnapshot && e.members?.length &&
+        relationStatus(e).status !== 'conflict' && Object.keys(route.stages).length &&
+        // A watermark can survive the retirement of its last accepted
+        // membership when a second region still has a pending observation.
+        e.eligible.some(id => Object.values(ways.get(id)?.routes || {}).some(keys => keys.includes(route.key)))) {
+      entries.set(e, route);
+    }
+  }
+  for (const [e, peer] of confirmedDirections(entries.keys())) entries.get(e).linePeer = peer;
+}
+const confirmedViews = new WeakMap();
 export function drawnRelation(route) {
-  if (Object.keys(route.stages || {}).length || route.evidence) return acceptedRelation(route);
+  if (Object.keys(route.stages || {}).length || route.evidence) {
+    const e = acceptedRelation(route);
+    if (!route.linePeer || e?.view.selection?.reason !== 'unconfirmed_line_code') return e;
+    const cache = confirmedViews.get(route);
+    if (cache?.source === e && cache.peer === route.linePeer) return cache.value;
+    const direction = e.view.selection.direction;
+    const reason = direction.urban ? 'reciprocal_urban_route' :
+      direction.numeric ? 'reciprocal_commuter_code' : 'reciprocal_line_code';
+    const selection = {...e.view.selection, reason, state: 'included', peer: route.linePeer};
+    const value = {...e, view: {...e.view, selection, active: true}};
+    confirmedViews.set(route, {source: e, peer: route.linePeer, value});
+    return value;
+  }
   return frontier(route, route.next);
 }
 export function mergeRelationParts(a, b) {

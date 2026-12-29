@@ -1,6 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {waitForMapReady} from '../scripts/browser-map-ready.mjs';
+import {runInNewContext} from 'node:vm';
+import {waitForMapReady, waitForMapViewport} from '../scripts/browser-map-ready.mjs';
+import {setDefaultTimeout} from '../scripts/wait-until.mjs';
+
+test('viewport readiness polls the requested map until movement, style and tile work end', async () => {
+  const states = [[true,true,true], [false,false,true], [false,true,false], [false,true,true]];
+  const page = {evaluate:async (condition, key) => {
+    const [moving,loaded,tiles] = states.shift();
+    const map = {isMoving:()=>moving, loaded:()=>loaded, areTilesLoaded:()=>tiles};
+    return runInNewContext(`(${condition})(key)`, {window:{fixture:map},key});
+  }};
+  assert.equal(await waitForMapViewport(page, 'fixture'), true);
+  assert.equal(states.length, 0);
+});
+
+test('a stuck viewport has the page deadline and renderer errors are still fatal', async () => {
+  const page = {setDefaultTimeout() {}, evaluate:() => new Promise(() => {})};
+  setDefaultTimeout(page, 100);
+  await assert.rejects(waitForMapViewport(page, 'reviewMap'), /Timed out after 100 ms/);
+  const error = new Error('missing fixture map');
+  await assert.rejects(waitForMapViewport({evaluate:async () => { throw error; }}, 'reviewMap'),
+    thrown => thrown === error);
+});
 
 test('map readiness keeps the real selector, attached state and 60 second gate', async () => {
   const calls = [];
