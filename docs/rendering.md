@@ -471,6 +471,14 @@ For these shared ways use only `railway:preferred_direction`, since the
 can use a road's one-way direction. Provider versions are often unknown. The inspector
 identifies the snapshot for a matched way. Missing matches, unavailable
 data, grouped lines and older tiles may still show general limits.
+If the check fails, preserve the provider tile and its colour. Label a
+speed or speed label on an identifiable current detailed track as tile
+evidence in all themes. The Max speed headline marks the railway speed
+unverified. A successful retry can reveal that an older cached feature
+still lacks a shared track correction. Warn on that feature too.
+This check uses the existing loaded way index. It makes no new requests
+and cannot establish whether a way absent from that index shares a road
+at another date.
 
 Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
 

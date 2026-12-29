@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-control-variants';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-control-variants';
+import {clock, trainSchedule} from './departures.mjs?v=20261229-tile-speed-evidence';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-tile-speed-evidence';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
