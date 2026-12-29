@@ -1,8 +1,8 @@
 // A separate OSM observation for a selected non-operating railway.
 // Keys can disagree, refer to another date, or describe a proposed stage
 // of a former alignment. None supply an operating gauge or clearance.
-import {additionalAxleKey} from './axle-load.mjs?v=20261229-service-selection';
-import {readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-service-selection';
+import {additionalAxleKey} from './axle-load.mjs?v=20261229-service-selection-v2';
+import {readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-service-selection-v2';
 
 const states = new Set(['proposed','construction','disused','abandoned','razed','demolished','removed']);
 const fields = {gauge:'Track gauge', loading_gauge:'Loading gauge', structure_gauge:'Structure gauge'};
