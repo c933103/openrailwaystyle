@@ -56,7 +56,7 @@ test('Finland: a node inside the polygon and outside its holes, for a way with a
   assert.ok(!inPolygons(FINLAND, 31, 61));
   const {rows, finnish, counts} = await extractAxleRows('x', FINLAND, {read: fakeRead()});
   assert.deepEqual([...finnish].sort((a, b) => a - b), [1, 2]);
-  assert.deepEqual(rows, [[1, '', '', 'D4'], [2, '22.5', '', 'C2'], [3, '', '', 'B1'], [4, '16', '', ''], [5, '', '20 t', ''], [10, '', '', ''], [13, '', '', '']]);
+  assert.deepEqual(rows, [[1, '', '', 'D4'], [2, '22.5', '', 'C2'], [3, '', '', 'B1'], [4, '16', '', ''], [5, '', '20 t', ''], [10, '', '', ''], [13, '', '', '']].map(row => [...row, '']));
   assert.deepEqual(counts, {read: ELEMENTS.length, kept: SELECTED.length, waysWithoutGeometry: 0});
   assert.equal(finlandPolygon(INDEX), FINLAND);
   for (const index of [{}, {polygons: {}}, {polygons: {finland: []}}, {polygons: {finland: [[[[20, 60]]]]}}])
@@ -68,7 +68,7 @@ test('Finland: a node inside the polygon and outside its holes, for a way with a
 // FINLAND).
 function overpassAnswers(elements) {
   const tracks = elements.filter(isAxleWay), csv = value => value === undefined ? '' : /[\t"]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-  const part = rows => rows.map(e => `way\t${e.id}\t\t${csv(e.tags.axle_load)}\t${csv(e.tags.maxaxleload)}\t${csv(e.tags['railway:track_class'])}`).join('\n') + `\ncount\t0\t${rows.length}\t\t\t\n`;
+  const part = rows => rows.map(e => `way\t${e.id}\t\t${csv(e.tags.axle_load)}\t${csv(e.tags.maxaxleload)}\t${csv(e.tags['railway:track_class'])}\t${csv(e.tags.highway)}`).join('\n') + `\ncount\t0\t${rows.length}\t\t\t\t\n`;
   const cls = e => e.tags['railway:track_class'];
   return [part(tracks.filter(e => e.tags.axle_load !== undefined)), part(tracks.filter(e => e.tags.maxaxleload !== undefined)),
     part(tracks.filter(e => cls(e) === 'D4')), part(tracks.filter(e => cls(e) !== undefined && cls(e) !== 'D4')),
@@ -109,6 +109,29 @@ test('the same lookup as the Overpass build makes from the same ways', async t =
   const marker = await readFile(join(dir, 'a', 'source.json'), 'utf8');
   assert.deepEqual(JSON.parse(marker), {schema: 1, dataset: 'axle-load', source: 'extract', complete: false, osmTimestamp: '2026-11-03T21:24:23Z'});
   assert.match(checkMarker(marker, 'axle-load'), /not complete/, 'the site keeps the Overpass branch');
+});
+
+test('both builders preserve road context beside the unqualified limit on that same way', async t => {
+  const ways = [
+    {railway:'rail', axle_load:'22.5', maxaxleload:'5', highway:' tertiary '},
+    {railway:'rail', maxaxleload:'22.5', highway:'service'},
+    {railway:'light_rail', maxaxleload:'22.5'},
+    {railway:'rail', 'railway:track_class':'D4', highway:'unclassified'},
+    {highway:'primary', maxaxleload:'5'},
+  ].map((tags,i) => way(i+1, [[10,56],[10.1,56.1]], tags));
+  const {lookup,queries} = await overpassLookup(t, overpassAnswers(ways));
+  assert.equal(queries.length,5);
+  for(const query of queries.slice(0,4)) assert.match(query,/"railway:track_class",highway;false/);
+  const {rows,finnish} = await extractAxleRows('x', FINLAND, {read:fakeRead(ways)});
+  assert.deepEqual(rows,[[1,'22.5','5','','tertiary'],[2,'','22.5','','service'],[3,'','22.5','',''],[4,'','','D4','unclassified']]);
+  const table = axleLookup(rows, finnish, lookup);
+  assert.deepEqual(table,lookup);
+  const records = decodeLoadingGauges(table, JSON.parse);
+  assert.deepEqual(records.get(1), {axle_load:'22.5',maxaxleload:'5',axle_highway:'tertiary',axle_system:'en'});
+  assert.equal(records.get(2).axle_highway,'service');
+  assert.equal(records.get(3).axle_highway,'');
+  assert.equal(records.get(4).axle_highway,undefined);
+  assert.ok(!records.has(5));
 });
 
 test('axleLookup: one value per way, the Finnish set counted whole', () => {

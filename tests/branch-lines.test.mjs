@@ -6,13 +6,13 @@ import {VectorTile} from '@mapbox/vector-tile';
 import {formatSpeed, ownerColor} from '../styles/map-model.mjs';
 import {STAGES, BRANCH_DATA_VERSION, migrateBranchState, buildTiles, partQuery, quarters, readTable, simplify, toFeatures, trainProtection, trainProtections, writeTable} from '../scripts/branch-lines.mjs';
 
-for (const version of [2, 3, 4, 5, 6, 7, 8]) test(`branch schema v${version} migration requeues all regions without losing completion safeguards or daily budget history`, () => {
+for (const version of [2, 3, 4, 5, 6, 7, 8, 9, 10]) test(`branch schema v${version} migration requeues all regions without losing completion safeguards or daily budget history`, () => {
   const completed = '2026-10-03T00:00:00Z', runs = [{at: completed, bytes: 12345678}];
   const state = {version, stages:Object.fromEntries(STAGES.map((stage,i) => [stage.name, {
     completed, pending:i === 1 ? [{part:0,box:[1,2,3,4]}] : null, seen:[201,202], lines:321,
   }])), runs};
   assert.equal(migrateBranchState(state), state);
-  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 9);
+  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 11);
   assert.equal(state.runs, runs, 'a migration retains download budget history');
   for (const stage of Object.values(state.stages)) {
     assert.equal(stage.completed, null, 'all regions will be fetched in existing order');

@@ -62,34 +62,72 @@ function mappedSiding(tags={}) {
 export const isEnergyNetworkElement=e=>Boolean(energyNetworkKind(e.tags))||isNetworkTrack(e);
 const coords=e=>(e.geometry||[]).map(p=>[p.lon,p.lat]);
 const linearNetwork=e=>e.tags?.area==='no'||['line','minor_line','cable','pipeline','coal_conveyor'].includes(energyNetworkKind(e.tags)?.kind);
-const networkPolygons=e=>linearNetwork(e)||e.type==='relation'&&e.tags?.type!=='multipolygon'?[]:areaPolygons(e);
-function siteMemberGeometry(member) {
+// An unmatched inner or an open outer invalidates the *entire* footprint
+// for both drawing and spatial attribution, even if another ring closed.
+function networkPolygons(e) {
+  if(e.type==='node'||linearNetwork(e))return [];
+  if(e.type!=='relation')return areaPolygons(e);
+  if(e.tags?.type!=='multipolygon')return [];
+  // Labels and equipment points do not define rings. Explicit outer and
+  // inner roles do, including malformed boundary nodes.
+  const members=(e.members||[]).filter(m=>m.type!=='node'||!validPoint(m)||['inner','outer'].includes(m.role));
+  if(members.some(m=>m.type!=='way'||!m.geometry||m.geometry.length<2||!m.geometry.every(validPoint)))return [];
+  const polygons=areaPolygons(e);
+  const segments=members.reduce((n,m)=>n+m.geometry.length-1,0);
+  const joined=polygons.reduce((n,p)=>n+p.outer.length-1+p.inners.reduce((n,r)=>n+r.length-1,0),0);
+  return segments===joined?polygons:[];
+}
+
+// Member geometry is useful even when it cannot enclose a site. Never
+// close an open fragment, turn a hole into a shell or skip a missing part.
+function traces(member,evidence) {
+  const id=member.ref??member.id;
+  if(member.type==='relation'){
+    const parts=(member.members||[]).filter(m=>!m.selfReference);
+    if(!parts.length)throw new Error(`Empty energy relation ${id}`);
+    if(parts.length!==member.members.length)evidence.selfReference=true;
+    return {type:'GeometryCollection',geometries:parts.map(m=>traces(m,evidence))};
+  }
+  if(member.type==='node'){
+    if(!validPoint(member))throw new Error(`Invalid energy node ${id}`);
+    return {type:'Point',coordinates:[member.lon,member.lat]};
+  }
+  const line=member.geometry;
+  if(member.type!=='way'||!line||line.length<2||!line.every(validPoint))throw new Error(`Incomplete energy way ${id}`);
+  if(line.some((p,i)=>i&&Math.abs(p.lon-line[i-1].lon)>180))throw new Error(`Energy member crosses dateline: way-${id}`);
+  return {type:'LineString',coordinates:coords(member)};
+}
+function siteMemberGeometry(member,evidence) {
   const tags=member.tags||{};
   const explicitArea=tags.area!=='no'&&(tags.area==='yes'||tags.building&&tags.building!=='no'||['plant','substation'].includes(tags.power));
   if(member.type==='way'&&!explicitArea){
     if(!member.geometry||member.geometry.length<2||!member.geometry.every(validPoint))throw new Error(`Incomplete energy site way ${member.ref??member.id}`);
     return {type:'LineString',coordinates:coords(member)};
   }
-  return geometry({...member,id:member.ref??member.id});
+  return geometry({...member,id:member.ref??member.id},evidence);
 }
-function geometry(e) {
+function geometry(e,evidence) {
   if(e.type==='relation'&&e.tags?.type==='site'){
     if(!e.members?.length)throw new Error(`Empty energy site ${e.id}`);
-    return {type:'GeometryCollection',geometries:e.members.map(siteMemberGeometry)};
+    return {type:'GeometryCollection',geometries:e.members.map(member=>siteMemberGeometry(member,evidence))};
   }
   if(e.type==='relation'&&(e.tags?.type!=='multipolygon'||linearNetwork(e))) {
+    // When a linear relation has ways, equipment nodes and route
+    // references are not extra stretches of that line.
+    if(!e.members?.some(m=>m.type==='way')){
+      evidence.membersOnly=true;
+      return traces(e,evidence);
+    }
     const lines=(e.members||[]).filter(m=>m.type==='way').map(m=>m.geometry);
     if(!lines.length||lines.some(line=>!line||line.length<2||!line.every(validPoint)))throw new Error(`Incomplete energy relation ${e.id}`);
     return {type:'MultiLineString',coordinates:lines.map(line=>line.map(p=>[p.lon,p.lat]))};
   }
   if(e.type==='node'){if(!validPoint(e))throw new Error(`Invalid energy node ${e.id}`);return {type:'Point',coordinates:[e.lon,e.lat]};}
   if(e.type==='relation'||e.type==='way'&&!linearNetwork(e)&&e.geometry?.length>=4&&e.geometry[0].lon===e.geometry.at(-1).lon&&e.geometry[0].lat===e.geometry.at(-1).lat) {
-    const polygons=areaPolygons(e);
-    if(e.type==='relation') {
-      const members=(e.members||[]).filter(m=>m.type==='way');
-      const segments=members.reduce((n,m)=>n+(m.geometry?.length||0)-1,0);
-      const joined=polygons.reduce((n,p)=>n+p.outer.length-1+p.inners.reduce((n,r)=>n+r.length-1,0),0);
-      if(members.some(m=>!m.geometry?.every(validPoint))||segments!==joined)throw new Error(`Incomplete energy relation ${e.id}`);
+    const polygons=networkPolygons(e);
+    if(e.type==='relation'&&!polygons.length) {
+      evidence.membersOnly=true;
+      return traces(e,evidence);
     }
     if(polygons.some(p=>p.box[2]-p.box[0]>180))throw new Error(`Energy polygon crosses dateline: ${e.type}-${e.id}`);
     if(!polygons.length)throw new Error(`Incomplete energy polygon ${e.type}-${e.id}`);
@@ -180,11 +218,17 @@ export function energyNetworkGeoJSON(elements) {
         relationship={...relationship,loading_rack_evidence:rack.intersecting_track,siding_evidence:relationship.siding_evidence==='Not recorded'?note:relationship.siding_evidence+'. '+note};
       }
     }
+    const evidence={};
+    const shape=geometry(e,evidence);
+    if(evidence.membersOnly){
+      const note='Member geometry only. Site extent unverified'+(evidence.selfReference?' (self-referencing boundary)':'');
+      relationship.siding_evidence=relationship.siding_evidence==='Not recorded'?note:relationship.siding_evidence+'. '+note;
+    }
     // OSM tags named like derived evidence must never fabricate an association.
     const tags={...e.tags};
     for(const key of ['rail_sidings','nearby_track','intersecting_track','loading_rack_evidence'])delete tags[key];
     const minzoom=kind.kind==='plant'&&relationship.rail_served?6:kind.minzoom;
-    features.push({type:'Feature',id:`${e.type}-${e.id}`,geometry:geometry(e),properties:{...tags,osm_type:e.type,osm_id:String(e.id),energy_kind:kind.kind,energy_domain:kind.domain,energy_minzoom:minzoom,energy_voltage:kind.voltage||0,energy_line_style:lineStyle,...(tractionBasis?{traction_basis:tractionBasis}:{}),...(circuit||{}),power_state:kind.state,...relationship,
+    features.push({type:'Feature',id:`${e.type}-${e.id}`,geometry:shape,properties:{...tags,osm_type:e.type,osm_id:String(e.id),energy_kind:kind.kind,energy_domain:kind.domain,energy_minzoom:minzoom,energy_voltage:kind.voltage||0,energy_line_style:lineStyle,...(tractionBasis?{traction_basis:tractionBasis}:{}),...(circuit||{}),power_state:kind.state,...relationship,
       generation_source:e.tags?.['plant:source']||e.tags?.['generator:source']||'Not recorded',pipeline_substance:kind.substance||'Not recorded'}});
   }
   return {type:'FeatureCollection',features:features.sort((a,b)=>a.id.localeCompare(b.id))};

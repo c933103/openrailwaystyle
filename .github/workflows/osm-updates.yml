@@ -104,6 +104,7 @@ on:
       - styles/power-facilities.mjs
       - styles/retry-after.mjs
       - styles/street-running.mjs
+      - styles/supply-list.mjs
       - styles/tile-bundles.mjs
   workflow_dispatch:
     inputs:

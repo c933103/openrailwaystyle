@@ -1,4 +1,4 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-boarding-location';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-signal-travel';
 
 // An optional record of the original way, separate from the value used
 // for colour. A covered way without a tag still has an ID and a version.

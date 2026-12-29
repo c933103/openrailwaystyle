@@ -3,7 +3,7 @@
 // route along the tracks it runs on, for the Service view. Fetched region by
 // region in the stages of the branch lines (branch-lines.mjs).
 // Pure functions; scripts/build-service-routes.mjs does the I/O.
-import {observeRelation, legacyRelation, reconcileRelations, mergeRelationParts, acceptedRelation, drawnRelation, relationAllows, relationSummary, refreshLineEvidence} from './service-relations.mjs';
+import {observeRelation, legacyRelation, reconcileRelations, mergeRelationParts, acceptedRelation, drawnRelation, relationAllows, relationSummary, refreshLineEvidence, currentServiceTags, relationStatus} from './service-relations.mjs';
 import {classifyNoDrawableRoutes} from './service-nested-coverage.mjs';
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
@@ -72,7 +72,7 @@ function identityOf(rel, decision) {
   const scope = t.network || t.operator || '';
   // A line item identifies a named service across direction and branch
   // variants. Keep different items distinct even on the same operator/ref.
-  const group = decision.direction ? ['rail', 'code', decision.direction.operator, decision.direction.network, ref, colour(t.colour)] :
+  const group = decision.direction && kind === 'rail' ? ['rail', 'code', decision.direction.operator, decision.direction.network, ref, colour(t.colour)] :
     kind === 'rail' ? [kind, 'line', t.wikidata] : [kind, scope, ref, colour(t.colour), ref && scope ? '' : label];
   return {key: group.join('|'), kind,
     ref, label, colour: colour(t.colour), network: t.network || '', operator: t.operator || '', relation: rel.id, names, ...(timetableTags(t)?{timetable:timetableTags(t)}:{})};
@@ -378,6 +378,60 @@ export function geometrySummary({routes, ways}) {
     routeRelationsWithoutGeometry: relationIds([...routes.keys()].filter(key => routeView(routes.get(key)).active !== false && !drawable.has(key))),
     routeRelationsWithPartialGeometry: relationIds([...missing].filter(key => drawable.has(key))), details, relations, noDrawableClassification};
 }
+// Two distinct lines can share a badge, colour and neighbourhood. Only
+// separate them with positive evidence for *every* member of an existing
+// component. Do this after the proximity joins so a third relation cannot
+// silently bridge two confirmed identities.
+function* distinctLines(components, views, routes, ways) {
+  const declarations = new Map(), directions = new Set();
+  const single = s => typeof s === 'string' && s && s === s.trim() && !s.includes(';');
+  const item = s => /^Q[1-9]\d*$/.test(s);
+  for (const [key, view] of views) {
+    const route = routes.get(key), e = acceptedRelation(route);
+    // A complete declaration may contain non-operating ways outside the
+    // track query. They cannot draw, but still veto disjointness below.
+    if (!e?.snapshot || !e.complete || !e.eligible.length || !Object.keys(route.stages || {}).length ||
+        !view.ref || !e.tags?.name || view.label === view.ref || relationStatus(e).status === 'conflict') continue;
+    const s = currentServiceTags(e);
+    if (!s || s['public_transport:version'] !== '2' || !item(s.wikidata) || !item(s['network:wikidata']) ||
+        (s['operator:wikidata'] !== undefined && !item(s['operator:wikidata'])) ||
+        ![view.network, view.operator, view.label, view.ref, s.from, s.to].every(single) || s.from === s.to) continue;
+    const feeds = new Set([s['gtfs:feed'], s['gtfs:feed_id'], s['gtfs:source']].filter(v => v !== undefined));
+    const [feed] = feeds, id = s['gtfs:route_id'];
+    if (feeds.size > 1 || ((feeds.size || id !== undefined) && !(single(feed) && single(id)))) continue;
+    if (!e.eligible.every(n => Object.values(ways.get(n)?.routes || {}).some(keys => keys.includes(key)))) continue;
+    // Both directions must identify the same line even when its two OSM
+    // colour values differ. Keep colour boundaries in the display groups.
+    const scope = [view.kind, e.tags.route, view.ref, view.network, s['network:wikidata'], view.operator, s['operator:wikidata'], feed];
+    const direction = (a,b) => JSON.stringify([...scope, s.wikidata, view.label, id, a,b]);
+    directions.add(direction(s.from,s.to));
+    declarations.set(key, {scope:JSON.stringify(scope), line:s.wikidata, reverse:direction(s.to,s.from),
+      label:view.label, id, from:s.from, to:s.to, e});
+  }
+  function split(keys) {
+    const lines = new Map(), owners = new Map();
+    const scope = declarations.get(keys[0])?.scope;
+    for (const key of keys) {
+      const d = declarations.get(key);
+      if (!d || scope !== d.scope || !directions.has(d.reverse)) return;
+      const {line, label, id, from, to, e} = d;
+      if (!lines.has(line)) lines.set(line, {label, id, members:[]});
+      const group = lines.get(line);
+      if (group.label !== label || group.id !== id) return;
+      group.members.push(key);
+      const claims = ['label:' + label, 'end:' + from, 'end:' + to];
+      if (id) claims.push('route:' + id);
+      for (const member of e.members) if (member.type === 'way' || /^(stop|platform)(_|$)/.test(member.role))
+        claims.push(member.type + member.ref);
+      for (const claim of claims) {
+        if (owners.has(claim) && owners.get(claim) !== line) return;
+        owners.set(claim, line);
+      }
+    }
+    if (lines.size > 1) return [...lines.values()].map(group => group.members);
+  }
+  for (const members of components) yield* ((members.length > 1 && split(members)) || [members]);
+}
 // Relations of one service (the same kind, network, reference and colour…)
 // become one route where they share a track or lie within about 10 km of
 // each other (the directions and variants of a line); apart, they are the
@@ -441,9 +495,10 @@ export function serviceRoutes({routes, ways}) {
     cells.clear();
   }
   const out = new Map();
-  for (const members of Map.groupBy(views.keys(), find).values()) {
-    // The lowest relation gives the link and the name; translations and
-    // tags it lacks come from the others (lowest first).
+  const components = Map.groupBy(views.keys(), find).values();
+  for (const members of distinctLines(components, views, routes, ways)) {
+    // The lowest relation gives the identity and matching defaults. Fill
+    // missing fields in ID order. serviceLabels handles variant display.
     const [first, ...rest] = members.map(key => views.get(key)).sort((a, b) => a.relation - b.relation);
     const view = {...first, names: {...first.names}, relations: [...new Set([first, ...rest].map(route => route.relation))].sort((a, b) => a - b)};
     for (const other of rest) {
@@ -509,6 +564,44 @@ export function joinLines(lines) {
   }
   return out;
 }
+// The representative supplies a stable ID and matching inputs. Its name
+// can describe just one working (e.g. Local or Rapid). Project group
+// labels separately so presentation never changes section bindings.
+function serviceLabels(service, routes) {
+  const members = new Map(), labels = new Map();
+  for (const [key, group] of service) {
+    if (group.relations.length === 1) continue;
+    if (!members.has(group)) members.set(group, new Map());
+    const source = routeView(routes.get(key));
+    members.get(group).set(source.relation, source);
+  }
+  const distinct = values => [...new Set(values.filter(Boolean))];
+  for (const [group, byId] of members) {
+    const rows = group.relations.map(id => byId.get(id));
+    const names = distinct(rows.map(r => r.label)), refs = distinct(rows.map(r => r.ref));
+    const operators = distinct(rows.map(r => r.operator)), networks = distinct(rows.map(r => r.network));
+    const translated = {};
+    let varies = [names, refs, operators, networks].some(set => set.length > 1);
+    for (const key of Object.keys(group.names)) {
+      const values = distinct(rows.map(r => r.names?.[key]));
+      if (values.length > 1) varies = true;
+      // A translation from the other direction can still describe a
+      // shared local name. A variant's lone translation cannot name all.
+      if (values.length === 1 && (names.length === 1 || rows.every(r => r.names?.[key]))) translated[key] = values[0];
+    }
+    if (!varies) continue;
+    const sharedRef = refs.length === 1 && rows.every(r => r.ref === refs[0]) && refs[0];
+    labels.set(group, {
+      name: names.length === 1 ? names[0] : sharedRef || names.join(' / '), ...translated,
+      ref: refs.join(' / '), network: networks.join(' / '), operator: operators.join(' / '),
+      // Keep the relation ID on each record. A missing or reordered row
+      // must never shift a label to a different source relation.
+      service_member_labels: JSON.stringify(rows.map(r => [r.relation, r.label, r.names || {}, r.operator || '', r.ref || '', r.network || ''])),
+    });
+  }
+  return labels;
+}
+
 // Tiles: Map 'z/x/y' → encoded bytes (layer service_routes), one feature per
 // route on each way: its label, colour, kind and place (i of n) among the
 // routes drawn on that way (at zooms 7–9 metro and commuter routes only;
@@ -517,12 +610,25 @@ export function joinLines(lines) {
 // own: a GTFS route is often an individual train service, and a feed's
 // "shapes" can be bare stop-to-stop chords. Frequencies only ever attach to
 // these routes (headways).
-export function buildTiles({routes, ways}, {headways, timetables, now=Date.now()} = {}) {
+export function buildTiles(table, options) {
+  return serviceTiles(table, options, false);
+}
+
+// Only the final frequency rebuild owns a disposable table. Capture every
+// geometry diagnostic before releasing it. Acquisition and other callers
+// still need their complete input after building tiles.
+export function consumeFrequencyTiles(table, options) {
+  const geometry = geometrySummary(table);
+  return {geometry, tiles: serviceTiles(table, options, true)};
+}
+
+function serviceTiles({routes, ways}, {headways, timetables, now=Date.now()} = {}, consume) {
   const out = new Map(), sets = [
     {minZoom: MIN_ZOOM, maxZoom: LOCAL_MIN_ZOOM - 1, shown: r => !LOCAL_KINDS.includes(r.kind)},
     {minZoom: LOCAL_MIN_ZOOM, maxZoom: MAX_ZOOM, shown: () => true},
   ].map(set => ({...set, groups: new Map(), defaults: new Map()}));
   const service = serviceRoutes({routes, ways}), relationIds = new Map();
+  const labels = serviceLabels(service, routes);
   // Without evidence for any member, the whole bundle's default frequency
   // attributes depend only on its size. Never reuse them for partial,
   // expired, explicitly unmatched or zero-valued timetable records.
@@ -581,13 +687,15 @@ export function buildTiles({routes, ways}, {headways, timetables, now=Date.now()
               return;
             }
           }
-          const properties = {id: `relation-${route.relation}`, name: route.label, ...route.names,
+          const label = labels.get(route);
+          const properties = {id: `relation-${route.relation}`, ...(label || {name: route.label, ...route.names}),
             // MVT attributes are scalar: encode sorted numeric IDs as JSON text.
             // Including both in the grouping key prevents joining segments whose
             // contributing relations differ, even if their display identity agrees.
             group_relation_ids: JSON.stringify(route.relations),
             segment_relation_ids: ids,
-            ref: route.ref, colour: route.colour, kind: route.kind, network: route.network, operator: route.operator, i, n: list.length,
+            ref: label?.ref ?? route.ref, colour: route.colour, kind: route.kind,
+            network: label?.network ?? route.network, operator: label?.operator ?? route.operator, i, n: list.length,
             // Its place across the bundle (−(n−1) … n−1), for its name's offset.
             slot: Math.max(-63, Math.min(63, 2 * i - (list.length - 1)))};
           if (frequency) Object.assign(properties, frequency[i]);
@@ -599,6 +707,12 @@ export function buildTiles({routes, ways}, {headways, timetables, now=Date.now()
         });
       }
     }
+  }
+  // Both zoom ranges now have all the coordinates and scalar attributes
+  // they need. Avoid retaining the source history alongside the tile index.
+  if (consume) {
+    ways.clear();
+    routes.clear();
   }
   for (const {groups, defaults, minZoom, maxZoom} of sets) {
     defaults.clear();

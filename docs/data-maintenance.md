@@ -233,13 +233,19 @@ How the choice is made:
 - **Completeness.** From a complete assembly, an empty world stops the run, as in the Overpass build. `source.json` is complete only when the assembly is.
 
 **Axle load.** Then `scripts/build-extract-axle-load.mjs` builds the lookup and, on `main`, publishes it to `axle-load-extract-data`, in the `axle-data` layout (`axle-load.json`), with `manifest.json` and `source.json`.
-- **Selection.** That of `build-axle-load-list.mjs`'s queries, way by way: railway ways with `railway` exactly one of `AXLE_RAILWAYS` and any `axle_load`, `maxaxleload` or `railway:track_class`. The values are trimmed, as the Overpass CSV rows are.
+- **Selection.** That of `build-axle-load-list.mjs`'s queries, way by way: railway ways with `railway` exactly one of `AXLE_RAILWAYS` and any `axle_load`, `maxaxleload` or `railway:track_class`. The values are trimmed, as the Overpass CSV rows are. Keep the highway field on the same row as each legal limit so a shared way can be distinguished from a railway-only way. See [axle-load interpretation](axle-load.md).
 - **Same lookup.** Both builds make it with `axleLookup` (`scripts/axle-load-lookup.mjs`). `updated` is the assembly's oldest region time.
 - **Finland.** Overpass marks a way with a track class Finnish when it lies in Finland's `admin_level=2` area. The extract has no boundaries, so this build uses the region plan's `finland` polygon (Geofabrik's, from the index the run assembled) and marks a way with a node inside it. Geofabrik's polygon reaches a little beyond the border. Without that polygon in the index, the run stops.
 - **Floor and completeness.** From a complete assembly, fewer than 100,000 ways stop the run (the Overpass lookup had 425,848 on 2026-11-07). `source.json` is complete only when the assembly is.
 - **Checked against `axle-data` of 2026-11-07.** The world assembled from the 2026-11-10 index took 105 s and 0.35 GB locally: 425,841 ways identical, none different, and the same 8,278 Finnish ways. 30 are only in the extract, all new ways whose versions date from 2026-11-07 04:18 to 19:42, after the Overpass lookup (00:44). 7 are only in Overpass: old way ids that the assembly no longer holds as `railway` ways.
 
 **Planned, construction and former railways (lifecycle).** Then `scripts/build-extract-lifecycle.mjs` builds them, `scripts/pack-snapshot.py` packs the tiles, and, on `main`, the result is published to `lifecycle-extract-data`, in the `rail-data` layout (`manifest.json`, `loading-gauge.json`, and the archive and table in 80 MB parts).
+
+Both lifecycle builders use `waySpeed` for the same shared-way limit
+rules as the Atlas mainline and branch tiles. Keep the highway and
+speed fields from the same OSM way together through selection, grouping
+and tiling. A state remains eligible even if the only speed belongs to a
+road. See [shared alignment handling](rendering.md).
 
 The same pass builds `speed-tags/0.json.gz` through `speed-tags/63.json.gz`
 from versioned track ways before lifecycle or geometry filtering.
@@ -468,6 +474,23 @@ The basemap's `park` layer holds only national parks, protected areas and nature
 - Each run starts from the regions the published snapshot covered (`coverage` in its `manifest.json`): a region split last month is asked for in its parts, with their split depth, not whole again. A run that fails keeps the regions it completed, downloaded in full or brought up to date by their changes, in the Actions cache, under a key for the published snapshot it started from (`heritage-regions-v2-<snapshot commit>-<run>-<attempt>`). The next run, or re-run, from the same snapshot reuses them (each only for the same query), so a retry asks only for what is missing. On 2026-11-04 four failed runs downloaded 105 MB, each starting again from the first region. There is no age limit. Once a newer snapshot is published, the key changes, so older responses are never used over newer published data. A run that could not read the snapshot shares its cache only with its own re-runs. A successful run saves nothing; the next run starts from the published elements. Coverage that does not tile the world exactly, or a missing snapshot, falls back to the 45° squares. A rejected query (other 4xx) still fails the run.
 - The snapshot also keeps each region's elements (`elements/`, with the region's query and database time), which the site does not deploy. A region with them takes only its changes since that time, an Overpass augmented diff, however long ago; when its query changed, only the difference (`updateElements` in `scripts/overpass-adiff.mjs`). Only a region without stored elements, or whose change request fails, is downloaded in full, and `HERITAGE_REFRESH=1` forces that. A changed way without geometry is refused rather than dropped from the map. Change requests count towards the 1.5 GB cap.
 - A response with an Overpass remark (partial data) is rejected. An empty world is not published.
+- The geographic `complete` flag and the ability to build an outline are
+  independent. Both builders report `geometryCoverage` in the manifest
+  before tiling. Each selected way or relation counts once, using the same
+  last drawable copy across overlapping regions as the map. An explicit
+  `area=no` on the selected object withholds its fill across the whole
+  snapshot, even if another copy has a closed ring. A member way can still
+  bound a separately designated relation. Objects with no footprint are
+  split into `waysWithoutArea` and `relationsWithoutArea`. When present,
+  `explicitNonAreas` is a subset of these two counts.
+  Open ways may correctly describe linear features. `flaggedAreas` counts
+  retained footprints with boundary warnings. The `relations` list identifies
+  absent or flagged relations by OSM ID and records unjoined boundary
+  segments, missing ways, unassigned holes and nested boundary members
+  when found. A nested relation or a stray ring cannot establish an
+  exclusion by itself. These checks do not validate every polygon or
+  establish a legal boundary. The source-date panel reports the two totals.
+  Older snapshots may record only the number of unassigned holes.
 - Both regional and extract builds join multipolygon and boundary relations from `outer` and `inner` ways. An empty or absent role retains the outer-ring fallback. Other roles such as `label` and `subarea` cannot form a separate footprint or close an incomplete boundary. A member mapped separately as a historic area remains eligible in its own right. The smallest enclosing outer ring owns each hole, including a pond on an island inside a larger lake. Rings spanning the antimeridian share a longitude window. The builder checks the complete inner boundary where an outer edge reaches its bounding box. A point contact can form a hole. A shared edge becomes an indentation. A crossing or stray ring remains unassigned.
 - When present, `unassignedInnerRings` in the manifest counts closed inner rings without an enclosing part among the selected areas. This count excludes unclosed fragments and relations without any closed outer way. It does not certify the validity of all source polygons. The original regional elements retain member roles.
 - Each area keeps its OSM id, its kind and the `name` keys the label languages read; other tags are dropped.
@@ -608,7 +631,7 @@ OpenRailwayMap's zoom 0–6 tiles hold main lines only (`usage=main`), so branch
 - Both branch and Service fallback acquisition distinguish an explicit provider-capacity, busy-worker or full-queue diagnostic from an executed query timeout, even when the HTTP status/title says Gateway Timeout. Admission refusals retry the same region up to five times and then checkpoint it unchanged; a refusal after progress retains the remaining region and partial status. Classification uses the complete already-budgeted diagnostic, while displayed excerpts remain bounded. Local `AbortSignal.timeout` failures also retry the same region: a client transport deadline does not prove the server executed an oversized query. Deadline failures after streamed bytes retain that byte accounting. Explicit query execution limits keep the existing subdivision behavior.
 - Both branch and Service acquisition count HTTP error bodies toward the run and rolling daily allowances. A response cut off by the remaining allowance preserves its original queued region, unless a successful response itself exceeds the full configured run allowance before any region is accepted or split. Reduced daily balance and earlier failed-response bytes are not evidence that a region needs subdivision. Before each retry, an exhausted allowance defers the unchanged region without another backoff delay or request, including when a complete error body ends exactly at the limit. Genuine query time/memory failures and confirmed oversized successful responses retain their existing subdivision rules; neither the limits nor the refresh cadence are increased.
 - Both branch and Service fallback requests preserve `Retry-After` seconds or HTTP dates from every response, including successful headers whose bodies later fail. The pause applies to retries and the next region, while the existing 15-second quiet interval and 1–4-minute retry backoffs remain minimums. A pause and the next five-minute request must fit the configured acquisition window (100 minutes by default); otherwise the current queue and accepted data are checkpointed for a later run without another request. Timer delays are rechecked using monotonic elapsed time. Local railway-store assembly makes no provider request and remains unchanged. This is a per-run pause, not a durable cross-run cooldown or proof of provider-wide daily-budget compliance.
-- A snapshot from before concurrent train-control fields were added (`version` below 3 in `state.json`) has every stage fetched again in order, keeping its existing lines and maintenance history until each stage is replaced.
+- Branch and metro schema 11 retains voltage and frequency lists as well as the [train protection at other stages](rendering.md#protection-at-other-stages) introduced in schema 10. When the `version` in `state.json` changes, the downloader queues each region again in order. It keeps published lines, previous completion dates for deletion checks and budget history during this refresh. Some regions may therefore lack the new fields until their turn completes. The extract builder applies the same conversion to all regions in one pass.
 - Once every stage is in, a run refreshes the stage checked longest ago when it is two weeks old, removing deleted and retagged lines; a refresh that would remove more than 20% of a stage's lines keeps them instead (an incomplete response is the likelier cause) and is tried again at the stage's next refresh.
 
 | Europe stage | Coverage |
@@ -682,8 +705,37 @@ coverage limits.
   a loop with ambiguous calls or a purely numeric reference cannot
   establish a line this way. This will miss some genuine lines with
   platform-specific calls, name variations or sparse tagging.
-- Reject freight and explicit non-passenger evidence. Hold trip identifiers,
-  possible train numbers and contradictory decisions out of the display.
+- A numeric reference that looks like a train number needs stronger
+  evidence. For explicit commuter or urban train service, require the
+  same PTv2 scope and reversed endpoints, matching service and line
+  identity, and all stop positions in exactly the reverse order.
+  Require at least three different stops and no repeated call. Neither
+  trip identifiers nor lists of departure numbers qualify. Recheck the
+  peer after a stage changes. Version 4 records `reciprocal_commuter_code`
+  only with both accepted declarations. Versions 2 and 3 keep their
+  previous evidence rules.
+  [Senica to Kúty](https://www.openstreetmap.org/relation/16254711/history/10)
+  and [the return](https://www.openstreetmap.org/relation/16254712/history/10)
+  share all six stop positions. [ŽSR timetable 116](https://zsr.sk/sluzby-verejnosti/pre-cestujucich/cestovny-poriadok-2026-2027/_/attachment/inline/e2172fc3-60af-42a5-8003-f4a85dc2cc1c%3A57fb99ff8356c93f34e94dee2fa9b6c81d58671e/KCP%20116.pdf#page=1)
+  covers this section of the Kúty to Trnava route. The individual trains
+  have separate numbers, including 2651 and 2603.
+- A [GTFS trip ID](https://wiki.openstreetmap.org/wiki/Key:gtfs:trip_id)
+  identifies a trip. For subway, tram, light rail and monorail, two different
+  trips may identify a shared route even on separate tracks. Require distinct,
+  accepted public transport version 2 relations. Each needs a track and at
+  least two distinct stop or platform members. Require reversed endpoints
+  and matching mode, reference, colour, operator and network names and IDs,
+  feed and GTFS route ID. Where given, line IDs must also match. No GTFS
+  schedule or shape enters this check. The original trip decisions stay
+  inactive until the pair is verified. Each accepted revision needs a
+  single consistent supplemental observation. An earlier conflict stays
+  in the evidence history and cannot veto a verified newer revision.
+  The derived selection records the
+  peer revision as `reciprocal_urban_route`. Recompute it when reading or
+  changing the table. Older version 2 reciprocal train evidence stays usable
+  under its existing criteria. It cannot establish an urban trip pair.
+- Reject freight and explicit non-passenger evidence. Hold uncorroborated trip
+  identifiers, possible train numbers and contradictory decisions out of the display.
   A long numeric reference can be ambiguous even on an urban service.
   A network, GTFS route ID, colour or service name on its own does not
   settle the classification. No GTFS shape supplies missing geometry.
@@ -726,6 +778,15 @@ contributors, ODbL. Tests supply synthetic track geometry. Check the
 and [Jōetsu](https://www.jreast.co.jp/en/multi/routemaps/joetsushinkansen.html)
 lines and [metropolitan routes](https://www.jreast.co.jp/e/routemaps/pdf/map_a4ol.pdf)
 against JR East's published maps.
+
+In Munich the [outbound](https://www.openstreetmap.org/relation/17356167/history/5)
+and [return](https://www.openstreetmap.org/relation/17356169/history/6)
+night tram relations each identify a different trip. They share one feed,
+one route and reversed termini. Their stop and platform IDs are disjoint.
+MVG publishes [outbound](https://www.mvg.de/aushangfahrplan/N17_H_ROM_6.pdf)
+and [return](https://www.mvg.de/aushangfahrplan/N17_R_HER_2.pdf) timetables.
+This supports the line identity. It gives no guarantee that either OSM trip
+ID is present in the current timetable.
 
 For a line code without a direct passenger-line link, compare
 [382440](https://www.openstreetmap.org/relation/382440/history/564)
@@ -1115,6 +1176,32 @@ make an unreachable provider reachable, publish partial coverage, add a workflow
 or initiate production acquisition.
 
 ## Optional energy-network extract builder
+
+Region acquisition writes a separate osmium expression for each
+lifecycle key pattern (`*:power`, `*:industrial` and `*:resource`).
+A comma list containing wildcards can miss all three, even when the
+gap query includes them. An older region may hold some of the same
+objects through other tags or relation membership. Refilter every
+region before claiming coverage from the corrected selection. This
+change preserves the gap query. The builder still checks the complete
+keys and values, since osmium can pass longer keys such as
+`disused:power:note` through the regional filter.
+
+`osm-assemble.yml` publishes the independent railway snapshots before
+replaying the optional civil-network build on a read-only runner. Pages
+depends only on the railway assembly. A Pages-only retry skips the
+replay. The separate job downloads the producing run's `index.json`
+from `assemble-report`, checks its SHA-256 and reads the named
+`osm-extract` release assets. This costs a second read of the filtered
+files and a local reassembly. It makes no new requests to OSM providers.
+Every region and the assembled PBF must match the original digests.
+Missing, retired or changed inputs stop the experiment.
+
+Check the candidate job summary and `energy-network-diagnostic`
+artifact. The optional job can fail while the railway workflow succeeds.
+Only a complete candidate that passes validation and viewport measurement
+can produce the `energy-network-candidate` artifact. That result is
+separate from approval for hosting or display.
 
 `node scripts/build-extract-energy-network.mjs assembled.osm.pbf assembled.osm.pbf.json output`
 prepares civil power lines and multi-energy supply context from the shared extracts.

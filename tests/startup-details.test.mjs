@@ -747,6 +747,20 @@ test('concurrent train-control systems use compact names with complete hover and
     detail=inspect({train_protection0:'NO',train_protection1:'pzb'});
     assert.match(detail.textContent,/Conflicting protection tagsPZB/);
     assert.equal(detail.querySelectorAll('details.system-label').length,0);
+    detail=inspect({train_protection0:'aws',train_protection_stages:JSON.stringify({
+      'construction:railway:etcs':'2','proposed:railway:lzb':'no;yes','planned:railway:cbtc':'sto',
+      'disused:railway:train_protection':'<b>test</b>',
+    })});
+    assert.match(detail.textContent,/Train protectionAWS/);
+    assert.match(detail.textContent,/Protection being builtETCS L2/);
+    assert.match(detail.textContent,/Construction tagsrailway:etcs=2/);
+    assert.match(detail.textContent,/Planned protectionCBTC/);
+    assert.match(detail.textContent,/Proposed conflictsLZB/);
+    assert.match(detail.textContent,/Disused tagsrailway:train_protection=<b>test<\/b>/);
+    assert.equal(detail.querySelector('.system-label b'),null);
+    detail=inspect({train_protection_construction:'etcs_2'});
+    assert.match(detail.textContent,/Protection being builtETCS L2/);
+    assert.doesNotMatch(detail.textContent,/Disused tags/);
     assert.equal(errors.length,0);
   } finally {dom.window.close();}
 });
@@ -820,6 +834,16 @@ test('Power facilities inspect their supply type and source object without train
       if(tags.fuel)assert.match(detail.textContent,/Recorded suppliesdiesel/);
       if(tags.capacity)assert.match(detail.textContent,/Capacity100 m³/);
       if(tags['plant:output:electricity'])assert.match(detail.textContent,/Output20 MW/);
+    }
+    for(const [tags,basis] of [[{frequency:'16.7'},'frequency only'],[{landuse:'railway'},'railway land use only']]){
+      const properties={...tags,substation:'distribution',power:'substation',power_kind:'substation',power_state:'present',osm_type:'way',osm_id:'94'};
+      map.rendered=[{source:'electricFacilities',layer:{id:'electrification-supply-points'},properties}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      const detail=window.document.getElementById('detail-content').textContent;
+      assert.match(detail,/ELECTRICITY FACILITYElectrical substationTypeElectrical substation/);
+      assert.ok(detail.includes('Railway connectionUnconfirmed ('+basis+')'));
+      assert.match(detail,/Substation functiondistribution/);
+      assert.doesNotMatch(detail,/RAILWAY ENERGY SUPPLY|Traction substation/);
     }
     map.rendered=[{source:'electricSubstations',sourceLayer:'electrification_substation',layer:{id:'electrification-substation-areas'},properties:{name:'Traction footprint',voltage:'25000'},geometry:{type:'Polygon',coordinates:[[[0,0],[0.001,0],[0,0.001],[0,0]]]}}];
     map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
@@ -936,6 +960,34 @@ test('an operator on a selected track is separate from an absent or shared owner
  }finally{dom.window.close();}
 });
 
+test('Power overview clicks retain both supplies, unresolved positions and an independent planned state',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=electrification&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=6;
+  const inspect=fields=>{
+   map.rendered=[{source:'branchLines',sourceLayer:'branch_lines',layer:{id:'electrification-branch-overview'},
+    properties:{state:'present',feature:'rail',electrification_state:'present',...fields},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  const props={supply_voltage:'25000;750',supply_frequency:'50;0'};
+  const present=inspect({...props,voltage:25000,frequency:50});
+  assert.match(present,/First supply25000 V AC 50 HzSecond supply750 V DC/);
+  assert.match(present,/Voltage tag25000;750Frequency tag50;0/);
+  const planned=inspect({...props,electrification_state:'proposed',future_voltage:25000,future_frequency:50});
+  assert.match(planned,/Proposed first supply25000 V AC 50 HzProposed second supply750 V DC/);
+  assert.doesNotMatch(planned,/Current|Planned current|First supply/);
+  const uncertain=inspect({supply_frequency:'25;0'});
+  assert.match(uncertain,/Frequency tag25;0/);
+  assert.doesNotMatch(uncertain,/AC 25 Hz|First supply|Second supply/);
+  const older=inspect({voltage:750,frequency:0});
+  assert.match(older,/Current750 V DC/);
+  assert.doesNotMatch(older,/Frequency tag|Second supply/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('Gauge details distinguish fractional and standard widths from descriptions and ambiguous entries',async()=>{
  const {dom,window,maps,errors}=await start({search:'?mode=gauge&language=en'});
  try{
@@ -963,9 +1015,9 @@ test('Axle load inspection retains raw capacity and limit and explains unusable 
  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
  try{
   const map=maps[0];map.handlers['style.load']();map.zoom=16;
-  const inspect=(axle_load,maxaxleload)=>{
+  const inspect=(axle_load,maxaxleload,axle_highway)=>{
    map.rendered=[{source:'axleRail',sourceLayer:'railway_line_high',layer:{id:'axle-tracks'},
-    properties:{state:'present',axle_load,maxaxleload},
+    properties:{state:'present',axle_load,maxaxleload,axle_highway},
     geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
    return window.document.getElementById('detail-content').textContent;
@@ -975,6 +1027,16 @@ test('Axle load inspection retains raw capacity and limit and explains unusable 
   assert.match(both,/Mapped axle capacity32,5/);
   assert.match(both,/Legal axle limit22,5/);
   assert.match(both,/Capacity uses a decimal comma\. Legal limit uses a decimal comma/);
+  assert.match(both,/did not check whether a road shares/);
+  const mixed = inspect('22.5','5','tertiary');
+  assert.match(mixed,/Rail capacity only22.5 t/);
+  assert.match(mixed,/Shared-way limit \(maxaxleload\)5/);
+  assert.match(mixed,/highway=tertiary\. The limit may apply to road vehicles/);
+  assert.doesNotMatch(mixed,/Legal axle limit|Axle load5 t|could not be interpreted/);
+  const spur = inspect(undefined,'22.5','service');
+  assert.match(spur,/Permission for trains is unknown/);
+  assert.doesNotMatch(spur,/22\.5 t|Legal axle limit|Reference class load/);
+  assert.doesNotMatch(inspect('22.5','5',''),/road shares|road vehicles/);
   const ambiguous=inspect('32,500 kg','20');
   assert.match(ambiguous,/Axle load20 t/);
   assert.match(ambiguous,/Capacity could not be interpreted/);
@@ -1001,7 +1063,27 @@ test('signals and entrances inspect their mapped node and avoid track/timetable 
    const detail=window.document.getElementById('detail-content');assert.match(detail.textContent,feature.source==='railwaySignals'?/Signal S12/:/Exit A8/);
    assert.equal(detail.querySelector(`a[href="https://www.openstreetmap.org/node/${feature.properties.id}"]`)?.textContent,'Open this node on OpenStreetMap ↗');
    assert.doesNotMatch(detail.textContent,/Speed label|Train protection|Departures|Track in shared roadway/);
-   if(feature.source==='railwaySignals'){assert.match(detail.textContent,/main, distant/);assert.match(detail.textContent,/Inactive componentsdistant/);assert.match(detail.textContent,/Both directions/);}
+   if(feature.source==='railwaySignals'){
+    assert.match(detail.textContent,/main, distant/);
+    assert.match(detail.textContent,/Inactive componentsdistant/);
+    assert.match(detail.textContent,/Direction of travelBoth directions/);
+    for(const [azimuth,expected] of [[-90,270],[450,90],[359.9,0],[0,0],[null,null],['90',null],[Infinity,null]]){
+     map.rendered=[{...feature,properties:{...feature.properties,direction_both:false,azimuth}}];
+     map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+     assert.doesNotMatch(detail.textContent,/Facing|Both directions/);
+     if(expected===null){
+      assert.match(detail.textContent,/Unavailable in this source/);
+      assert.doesNotMatch(detail.textContent,/clockwise|nearby track/);
+     } else {
+      assert.ok(detail.textContent.includes(`Estimated travel direction${expected}° clockwise from north`));
+      assert.match(detail.textContent,/uses a nearby track/);
+     }
+    }
+    map.rendered=[{...feature,properties:{...feature.properties,azimuth:180}}];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    assert.match(detail.textContent,/Both directions/);
+    assert.doesNotMatch(detail.textContent,/180°|nearby track/);
+   }
    await tick();
    if(feature.source==='railwaySignals')assert.deepEqual(lookups,[]);
    else {
@@ -1065,6 +1147,37 @@ test('Power map clicks select energy context and each new method stroke',async()
    assert.ok(text.includes(method),id);
   }
  }finally{dom.window.close();}
+});
+
+test('shared roads disclose which speeds can describe current, planned and former railways',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=speed&inactive=1&language=en'});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=10;
+    function inspect(tags) {
+      const present=tags.state==='present';map.zoom=present?6:10;
+      map.rendered=[{source:present?'branchLines':'inactiveRegional',sourceLayer:present?'branch_lines':'lifecycle',
+        layer:{id:present?'speed-branch-overview':'inactive-regional-former'},
+        properties:{id:7,feature:'rail',speed_highway:'primary',speed_unscoped:'maxspeed=60',...tags}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return window.document.getElementById('detail-content').textContent;
+    }
+    const former=inspect({state:'abandoned'});
+    assert.match(former,/Shared alignmenthighway=primary/);
+    assert.match(former,/Unqualified speed tagsmaxspeed=60/);
+    assert.match(former,/No clear numeric rail limit/);
+    assert.doesNotMatch(former,/Former speed|60 km/);
+    for(const state of ['abandoned','proposed']) {
+      const coded=inspect({state,maxspeed:75,speed_scoped:state+':maxspeed=75'});
+      assert.match(coded,state==='proposed'?/Planned speed75/:/Former speed75/);
+      assert.ok(coded.includes(state+':maxspeed=75'));
+      assert.doesNotMatch(coded,/60 km/);
+    }
+    const current=inspect({state:'present',speed_scoped:'maxspeed:railway=40',maxspeed:40,speed_label:'40'});
+    assert.match(current,/maxspeed:railway=40/);
+    assert.match(current,/The road may have a different speed/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
 });
 
 test('selecting an inactive way distinguishes its railway name from the name of a shared path',async()=>{

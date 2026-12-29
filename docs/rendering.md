@@ -67,6 +67,14 @@ each layer's geometry expressions. A style replacement builds a fresh set
 so changed filters, paint and newly enabled layers take effect together.
 The full layer list remains available to the feature inspector.
 
+In Canvas, an area containing the click has zero distance everywhere
+inside it. A visible circle painted over that area can still be selected.
+Within the same feature and station priority, the nearest painted marker
+above the fill wins. A hollow marker only takes precedence on its stroke.
+The seven-pixel search margin helps locate nearby features without
+giving them this precedence. This keeps equipment inside a substation
+and points inside a mapped platform separately inspectable.
+
 The polar overlay loads on the first globe view. The 3D worker starts on
 the first mesh request. Service mode shares one timetable manifest request
 with a 15-second deadline and tries again on re-entry after a failure.
@@ -415,6 +423,28 @@ Maximum-speed colouring uses eight bands plus an explicit unknown category.
 
 Atlas stores `maxspeed` in km/h. In generated mainline, branch and metro tiles, resolve `maxspeed:forward` and `maxspeed:backward` separately. A missing tag inherits `maxspeed`. An explicit non-numeric override such as `signals` leaves that side without a numeric value. For former or planned track, resolve the lifecycle-prefixed limits together before considering the unprefixed group. A value on one side of a planned way cannot fill a gap in its former state.
 
+A way with a nonempty `highway` is different. Select the railway
+before applying the direction rule. Atlas builders exclude `maxspeed`,
+`maxspeed:forward` and `maxspeed:backward` from the railway calculation
+on these shared ways. This also applies to a current road or path on a
+former or proposed railway alignment. A road crossing a railway on a
+separate way has no effect.
+
+- Accept `railway:maxspeed`, `maxspeed:railway` and `maxspeed:<mode>`
+  for the exact recorded track mode. Within that set a forward or backward
+  override inherits only a common railway limit on the missing side. If
+  two keys for the same slot disagree, withhold the numeric result.
+- Stage-specific railway keys come first. A plain stage speed such as
+  `abandoned:maxspeed` is usable only if the road does not share that
+  stage. An unstaged railway limit cannot select between distinct railway
+  stages. Conditional, class and switch-route values do not fill gaps.
+- The tile fields `speed_highway`, `speed_unscoped` and `speed_scoped`
+  preserve the road type, excluded limits and considered rail or stage
+  values where present. Mainline chains retain that distinction.
+  Keep geometry and state even if no numeric speed survives. Older tiles
+  and external sources can lack these properties and still show a general
+  limit. The separate way inspector can have a different source date.
+
 Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
 
 In source labels, bare numbers mean km/h and `mph` and `knots` are explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite and `-` indicates no usable numeric label on that side. These are mapped infrastructure limits. Atlas does not evaluate conditional restrictions or infer timetable or train operating speeds. Old static rows that lost a directional tag require a source refresh. A staged rebuild retains the existing rows until their region is available.
@@ -548,6 +578,24 @@ They do not establish which equipment is in use. Unrecognized codes remain
 separate. The map can draw up to three bands and the inspector can show
 additional codes when supplied. Provider tiles and older snapshots may
 have grouped or omitted levels that the reader cannot reconstruct.
+
+### Protection at other stages
+
+An operating track can carry equipment at several stages. For example,
+`railway:etcs=no` together with `construction:railway:etcs=2` records
+ETCS level 2 under construction. It supplies no current ETCS band. Atlas
+branch, metro and mainline tiles retain direct system tags, the protection
+list and its qualifications under each of `construction:`, `planned:`,
+`proposed:`, `disused:`, `abandoned:`, `removed:`, `razed:` and
+`demolished:`. The inspector groups them under the corresponding heading
+and shows their original values with the common prefix removed. Conflicts
+are checked within each group. A negative alone adds no installation.
+These tags describe the equipment independently of the track's status.
+
+Adjacent mainline segments with different recorded stages stay separate.
+Existing tiles without these details still work. The detailed provider can
+give a construction code without the original tags. A missing row after
+changing zoom does not establish that equipment is absent or work is over.
 
 ## Track gauge in generated overview tiles
 
@@ -804,6 +852,8 @@ Ordinary building footprints appear faintly from zoom 13, with outlines from zoo
 
 Protected areas, military grounds, religious institutions and heritage sites have a separate display control. Indigenous territories tagged `boundary=aboriginal_lands` are purple, separate from administrative borders and conservation boundaries. These are mapped planning context, not a determination of legal boundaries or permission to build. Coverage depends on the source tiles.
 
+A closed wall or ditch marked `area=no` has no historic fill of its own.
+Its path can still form part of a separately mapped site's boundary.
 The Atlas historic areas layer uses its ordinary polygons through zoom 12
 and keeps them visible at larger scales. Some sites are too small to
 survive the zoom-12 grid. Where the original footprint can be represented
@@ -869,6 +919,17 @@ Boarding edges use `standard_railway_platform_edges`. Their references remain vi
 Mapped railway signals appear from zoom 13 in Infrastructure and Train control, using the dedicated `railway_signals` source plus a worldwide static supplement for signals without a direction tag. References/captions appear from zoom 16. Station entrances remain in Infrastructure from zoom 16, with labels from zoom 17, using `standard_station_entrances`. Purple signal and teal entrance markers use neutral location symbols. Signal inspection shows recorded functions, inactive components and facing direction where supplied; it does not report a live signal aspect. Each point links to its exact OSM node. The value-label setting hides their text while keeping the location markers.
 
 These layers are independent of the original demo styles and remain visible over Hybrid/Carto backgrounds; Satellite hides overlays. Entrances follow the provider's import of `railway=subway_entrance` and `train_station_entrance`. Its direction-table join omits undirected signals, which the Atlas supplement supplies from all worldwide extraction regions. The supplement uses zoom-12 overview and zoom-16 precise point tiles; both overzoom to the marker range and share the provider markers' paint and inspection. Other entrance tags and unmapped facilities remain outside this coverage. The verified source schemas are [tile views](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/sql/tile_views.sql), [signal processing](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/sql/signal_features.sql.mjs) and [entrance import tests](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/test/test_import_entrance.lua).
+
+The signal direction describes [travel to which the signal applies](https://wiki.openstreetmap.org/wiki/Template:Railway_signal_direction_and_position).
+In the [provider's reference implementation](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/signal_features.sql.mjs#L252-L272)
+the angle follows the nearest eligible line within 10 projected metres. Only
+`backward` reverses it. An explicit `direction_both` flag takes precedence over
+that angle in the inspector. For other signals, an available angle is an
+estimate. The source can choose another track, and unrecognised tags can
+produce a plausible bearing. A missing angle leaves the direction unknown.
+Electrical markers have separate OSM way-relative direction tags. Atlas
+keeps unrecognised values verbatim. Neither field measures the physical
+orientation of a signal head.
 
 ### Station access points
 

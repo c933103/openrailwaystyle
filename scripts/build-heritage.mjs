@@ -2,7 +2,7 @@
 // from Overpass, region by region. Run: node scripts/build-heritage.mjs
 import {retryAfterMs} from './retry-after.mjs';
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
-import {heritageQuery, heritageFeatures, heritageFailure, heritageRegions, heritageDepth, HERITAGE_RETRY_DELAYS} from './heritage-data.mjs';
+import {heritageQuery, heritageFeatures, heritageInventory, heritageFailure, heritageRegions, heritageDepth, HERITAGE_RETRY_DELAYS} from './heritage-data.mjs';
 import {writeHeritageSnapshot, HERITAGE_SELECTION} from './heritage-files.mjs';
 import {updateElements, requireGeometry} from './overpass-adiff.mjs';
 import {quarters} from './world-regions.mjs';
@@ -67,6 +67,7 @@ function retainProviderPause(response) {
   if (pause > 0) providerNotBefore = Math.max(providerNotBefore, received + pause);
 }
 const features = new Map(), coverage = [], regionElements = new Map();
+const inventory = heritageInventory();
 
 async function collect(box, depth = 0) {
   const query = heritageQuery(box), file = `${cache}/heritage-v${VERSION}-${box.join('_')}.json`;
@@ -142,7 +143,7 @@ async function collect(box, depth = 0) {
     for (const child of quarters(box)) await collect(child, depth + 1);
     return;
   }
-  const found = heritageFeatures(json);
+  const found = heritageFeatures(json, inventory);
   // An area crossing a region edge comes back from both regions.
   for (const feature of found) features.set(feature.properties.id, feature);
   coverage.push({bbox:box, timestamp:json.osm3s?.timestamp_osm_base || null, features:found.length});
@@ -150,14 +151,15 @@ async function collect(box, depth = 0) {
   console.log('Historic area region', box.join(','), found.length, 'areas');
 }
 for (const box of regions) await collect(box, heritageDepth(box));
-if (!features.size) throw new Error('Refusing to publish an empty worldwide historic area snapshot');
+const drawable = inventory.drawable([...features.values()]);
+if (!drawable.length) throw new Error('Refusing to publish an empty worldwide historic area snapshot');
 
 // The elements of each region, for the next run's change updates, are
 // written after the snapshot, which replaces the output directory. The site
 // does not deploy them.
-const manifest = await writeHeritageSnapshot(output, [...features.values()], {
+const manifest = await writeHeritageSnapshot(output, drawable, {
   head:{version:VERSION, built:new Date().toISOString(), source:'OpenStreetMap via Overpass', license:'ODbL-1.0', complete:true},
-  tail:{coverage, downloadedBytes:downloaded, selection:HERITAGE_SELECTION}}, {mkdir, rm, writeFile});
+  tail:{coverage, geometryCoverage:inventory.summary(), downloadedBytes:downloaded, selection:HERITAGE_SELECTION}}, {mkdir, rm, writeFile});
 await mkdir(`${output}/elements`, {recursive:true});
 for (const [box, stored] of regionElements) await writeFile(`${output}/${regionFile(box)}`, gzipSync(JSON.stringify(stored), {level:9}));
 console.log('Worldwide historic areas:', manifest.areas, manifest.counts, manifest.tiles, 'tiles in', manifest.bundles, 'bundles,', manifest.bytes, 'bytes');
