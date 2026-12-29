@@ -53,6 +53,14 @@ def calendar_date(value):
     raise ValueError('Invalid GTFS date')
 
 
+class CalendarWindowError(ValueError):
+    """Only validated bounds and the selected date may reach the public diagnostic."""
+    def __init__(self, reason, date, **bounds):
+        fields = [f'selected={date.isoformat()}']
+        fields.extend(f'{key}={value if value is not None else "unknown"}' for key,value in bounds.items())
+        super().__init__(f'{reason} [{", ".join(fields)}]')
+
+
 def _scan(z, name):
     if name not in z.namelist():
         return []
@@ -111,9 +119,9 @@ class CalendarExceptions:
                 specified, active = self.overrides.get(key, (0, 0))
                 self.overrides[key] = (specified | flag, active | flag if kind == '1' else active & ~flag)
         if not calendar and not found:
-            raise ValueError("No service calendar")
+            raise CalendarWindowError("No service calendar", date)
         if missing:
-            raise ValueError("Trip references an absent service calendar")
+            raise CalendarWindowError("Trip references an absent service calendar", date)
 
     def apply(self, prior_days, ids):
         flag = 1 << prior_days
@@ -397,7 +405,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         if hi:
             hi = calendar_date(hi)
         if lo and date.strftime("%Y%m%d") < lo:
-            raise ValueError("Selected date is outside the feed's validity")
+            raise CalendarWindowError("Selected date is outside the feed's validity", date, feed_start=lo)
     agencies = keyed(read(z, "agency.txt"), lambda r: r.get("agency_id") or "single-agency")
     if not agencies:
         raise ValueError("Missing agency metadata")
@@ -423,7 +431,7 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     horizons = [row['end_date'] for key,row in calendar.items() if key in rail_services]
     horizons += [bounds[1] for key,bounds in exceptions.bounds.items() if key in rail_services]
     if not horizons:
-        raise ValueError('No retained rail service calendar horizon')
+        raise CalendarWindowError('No retained rail service calendar horizon', date)
     # Unrelated bus calendars and feed-wide metadata cannot make an obsolete
     # rail timetable look like a newly verified zero-frequency service.
     horizon = max(horizons)
@@ -445,7 +453,11 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         raise ValueError('Service time exceeds one-year processing budget')
     last_calendar_day=dt.datetime.strptime(min(hi,horizon) if hi else horizon,'%Y%m%d').date()
     if date>last_calendar_day+dt.timedelta(days=max_time//86400):
-        raise ValueError("Selected date is outside the feed's validity (beyond the service calendar horizon)" if hi else "Selected date is beyond the declared service calendar horizon")
+        reason = ("Selected date is outside the feed's validity (beyond the service calendar horizon)"
+                  if hi else "Selected date is beyond the declared service calendar horizon")
+        # These are independent upper bounds. A long trip may end earlier
+        # than the service that supplied the latest calendar date.
+        raise CalendarWindowError(reason, date, feed_end=hi or None, rail_end=horizon, max_spill_days=max_time//86400)
     service_starts={key:row['start_date'] for key,row in calendar.items() if key in rail_services}
     service_ends={key:row['end_date'] for key,row in calendar.items() if key in rail_services}
     for key,(first,last) in exceptions.bounds.items():
@@ -473,12 +485,21 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         if not trip['_calendar_future']:future_routes.discard(key)
     expired_patterns=sum(trip['_calendar_expired'] for trip in trips.values())
     future_patterns=sum(trip['_calendar_future'] for trip in trips.values())
-    if expired_patterns==len(trips):
-        raise ValueError('Selected date is beyond every retained rail service calendar horizon')
-    if future_patterns==len(trips):
-        raise ValueError('Selected date is before every retained rail service calendar start')
     if all(trip['_calendar_expired'] or trip['_calendar_future'] for trip in trips.values()):
-        raise ValueError('Selected date is outside every retained rail service calendar')
+        # Report the actual gap between patterns, using each trip's own
+        # service and overnight allowance. Do not retain more per-trip state.
+        previous = max((end + dt.timedelta(days=trip['_max_time']//86400)
+                        for trip in trips.values() if trip['_calendar_expired']
+                        and (end := service_days_end.get(trip['service_id']))), default=None)
+        following = min((start for trip in trips.values() if trip['_calendar_future']
+                         and (start := service_days_start.get(trip['service_id']))), default=None)
+        if expired_patterns==len(trips):
+            reason = 'Selected date is beyond every retained rail service calendar horizon'
+        elif future_patterns==len(trips):
+            reason = 'Selected date is before every retained rail service calendar start'
+        else:
+            reason = 'Selected date is outside every retained rail service calendar'
+        raise CalendarWindowError(reason, date, latest_trip_day=previous, next_trip_day=following)
     matching_identity = evidence_module.capture_identity(routes, trips) if evidence_module and identity_audit_reason is None else None
     if config.get('canonical_routes'):
         routes = canonical_routes(routes, trips, times, stops)

@@ -1158,6 +1158,12 @@ test('zooming around a point near a pole moves along the great circle towards it
 
 
 test('OpenStreetMap object behind a feature', () => {
+  for (const source of ['network','speed','electric','control','gaugeLow','loadingLow','axleLow','ownerLow']) {
+    for (const properties of [{id:'660796156-0'}, {id:'way-5'}, {osm_id:21,osm_type:'way'}])
+      assert.equal(osmObject({source,properties}),null,source);
+  }
+  for (const source of ['branchLines','axleBranch','axleRail','ownerRail'])
+    assert.deepEqual(osmObject({source,properties:{id:'660796156-0'}}),{type:'way',id:'660796156'});
   assert.deepEqual(osmObject({source:'railway', properties:{id:'660796156-0'}}), {type:'way', id:'660796156'});
   assert.deepEqual(osmObject({source:'stations', properties:{id:'node-11329319854-train-train-station'}}), {type:'node', id:'11329319854'});
   assert.deepEqual(osmObject({source:'crossings', properties:{id:'node-384040710'}}), {type:'node', id:'384040710'});
@@ -1298,10 +1304,13 @@ test('owner view: a colour per owner name, the same everywhere; its own tile sou
   assert.deepEqual([tracks.source, overview.source], ['ownerRail', 'ownerLow']);
   assert.equal(tracks.layout.visibility, 'none');
   assert.deepEqual([style.sources.ownerRail.url, style.sources.ownerLow.url].map(u => u.split('/').pop()), ['railway_line_high', 'operator_railway_line_low']);
-  // Owner names written along the tracks; clicked lines link to their way.
+  // Owner names along the tracks. A merged overview can have a member's
+  // ID but cannot identify the way under the pointer.
   assert.deepEqual(style.layers.find(l => l.id === 'owner-labels').layout['text-field'], ['get', 'owner']);
   const {osmObject} = await import('../styles/map-model.mjs');
-  for (const source of ['ownerRail', 'ownerLow']) assert.deepEqual(osmObject({source, properties: {id: '660796156-0'}}), {type: 'way', id: '660796156'});
+  const properties={id:'660796156-0'};
+  assert.deepEqual(osmObject({source:'ownerRail', properties}), {type:'way',id:'660796156'});
+  assert.equal(osmObject({source:'ownerLow', properties}), null);
 });
 
 test('track counts: untagged crossovers and sidings are not running tracks', async () => {
@@ -1454,6 +1463,7 @@ test('overview negative contours partition generated levels without losing deep 
 });
 
 test('control colours, labels and inspector agree on unspecified, negative and disputed evidence in any slot',async()=>{
+  const {controlColor,trainProtection} = await import('../styles/map-model.mjs');
   const {controlSystemExpression,controlCountExpression,controlLabelExpression,controlPaint,trainProtectionEvidence,trainProtectionShort} = await import('../styles/map-model.mjs');
   const compiled = [controlCountExpression(),controlLabelExpression(),controlPaint(),...[0,1,2].map(controlSystemExpression)].map(expr => {
     const result = styleSpec.expression.createExpression(expr);
@@ -1467,6 +1477,10 @@ test('control colours, labels and inspector agree on unspecified, negative and d
     [['LZB','no','PZB'],[],['lzb','pzb']],
     [['yes','none'],[],['yes']],
     [['none','twc'],['twc'],[]],
+    [['yes','TCB'],['yes','tcb'],[]],
+    [['twc','no','etms'],['twc'],['etms']],
+    [['tcb','twc','no'],['tcb','twc'],[]],
+    [['twc','pzb','yes'],['twc','pzb'],[]],
     [['yes','CUSTOM:Foo'],['CUSTOM:Foo'],[]],
     [['YES',null,'etcs_2'],['etcs_2'],[]],
     [[],[],[]],
@@ -1482,7 +1496,8 @@ test('control colours, labels and inspector agree on unspecified, negative and d
       assert.deepEqual(slots.filter(Boolean),expected);
       assert.equal(count,systems.length);
       assert.equal(label,expected.map(trainProtectionShort).join(' + '));
-      if (!systems.length || systems[0]==='yes') assert.equal(colour,UNKNOWN_COLOR);
+      const first = trainProtection(expected[0]);
+      assert.equal(colour,first ? controlColor(first[2],first[3]) : UNKNOWN_COLOR);
     }
   }
   assert.deepEqual(trainProtectionEvidence({train_protection0:'atc',train_protection:'atc;atp;yes;cbtc',train_protection_conflicts:'etms;lzb'}),{systems:['atc','atp','cbtc'],conflicts:['etms','lzb']});

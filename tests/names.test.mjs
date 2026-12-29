@@ -524,3 +524,25 @@ test('inactive line names refer to the railway even when the same way names a ro
   assert.equal(chooseName({...p,state:'present'},'ja'),road['name:ja']);
   assert.equal(chooseName({...p,state:null},'ja'),road['name:ja']);
 });
+
+test('an anonymous provider colour cannot be mistaken for an Atlas owner name',async()=>{
+  const {ownerColor}=await import('../styles/owner-color.mjs');
+  for(const source of ['operator_railway_line_low','railway_line_high']){
+    const rows=[{operator:'Adif',owner_color:'#123456'},{owner:' ',owner_color:'#112233'},
+      {owner:'Adif AV',operator:'Adif',owner_color:'#aaaaaa'}];
+    const features=rows.map((props,i)=>({type:2,geometry:[[[0,i],[100,i]]],tags:{...props,id:i+'-0'}}));
+    const body=encode.fromGeojsonVt({[source]:{features}},{version:2,extent:4096});
+    const protocols={};
+    installLabelProtocols({addProtocol:(id,fn)=>{protocols[id]=fn;}},{},async()=>({
+      ok:true,status:200,arrayBuffer:async()=>Uint8Array.from(body).buffer,
+    }));
+    const {data}=await protocols.atlasowner({url:'atlasowner://https://example.org/'+source+'/6/32/21'},new AbortController());
+    const out=readTile(data).layers[source];
+    assert.equal(out.length,3);
+    assert.equal(out.feature(0).properties.operator,'Adif');
+    assert.equal(out.feature(0).properties.owner_color,undefined);
+    assert.equal(out.feature(1).properties.owner_color,undefined);
+    assert.equal(out.feature(2).properties.owner_color,ownerColor('Adif AV'));
+    assert.equal(out.feature(2).properties.operator,'Adif');
+  }
+});

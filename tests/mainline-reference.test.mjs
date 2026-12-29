@@ -188,7 +188,15 @@ test('complete-index empty tiles differ from upstream failures and corrupt paylo
 });
 test('reference layers stay beneath each theme and through z6–7 without borrowing thematic fields',async()=>{
  const style=JSON.parse(await readFile('styles/world.style.json'));
- const layers=style.layers.filter(l=>l.source==='railReference');assert.equal(layers.length,6);
+ const referenceLayers=style.layers.filter(l=>l.source==='railReference');
+ assert.equal(referenceLayers.length,7);
+ const ownerLayer=referenceLayers.find(l=>l.id==='owner-mainline');
+ assert.equal(ownerLayer['source-layer'],'atlas_mainline_overview');
+ assert.equal(ownerLayer.maxzoom,7);
+ assert.deepEqual(ownerLayer.metadata['atlas:views'],['owner']);
+ assert.equal(ownerLayer.layout.visibility,'none');
+ const layers=referenceLayers.filter(l=>l!==ownerLayer);
+ assert.equal(layers.length,6);
  assert.equal(style.sources.railReference.maxzoom,6);
  const fields=paint=>JSON.stringify(paint).match(/\["get","([^"]+)"\]/g)?.map(m=>m.slice(8,-2))||[];
  for(const layer of layers){
@@ -282,4 +290,32 @@ test('a stalled reference body expires and cannot replace verified metadata or c
  await new Promise(setImmediate);
  assert.equal((await reader.manifest()).generation,f.generation);
  assert.deepEqual(reader.statistics(),stats);
+});
+
+test('only explicit mainline owners draw above the neutral strokes, from negative zoom to detail',async()=>{
+ const style=JSON.parse(await readFile('styles/world.style.json'));
+ const layer=style.layers.find(l=>l.id==='owner-mainline');
+ const {isNeutralRailReference,osmObject,ownerColor,ownerPaint,MODES}=await import('../styles/map-model.mjs');
+ const {createExpression}=await import('@maplibre/maplibre-gl-style-spec');
+ assert.equal(isNeutralRailReference(layer),false);
+ assert.equal(layer.minzoom,undefined);
+ assert.deepEqual(layer.paint['line-color'],ownerPaint());
+ assert.deepEqual(MODES.filter(mode=>layerVisibility(layer,{mode,background:'flat'})),['owner']);
+ const ids=style.layers.map(l=>l.id);
+ assert.ok(ids.indexOf('owner-overview') < ids.indexOf(layer.id));
+ assert.ok(ids.indexOf(layer.id) < ids.indexOf('owner-tracks'));
+ const expression=createExpression(layer.filter);
+ assert.equal(expression.result,'success');
+ for(const zoom of [-.1,0,3,6]){
+  const shown=properties=>expression.value.evaluate({zoom},{type:2,properties});
+  const explicit={classification:'main',owner:'Adif AV',owner_color:ownerColor('Adif AV'),operator:'Adif'};
+  assert.equal(shown(explicit),true);
+  assert.equal(shown({...explicit,classification:'unknown'}),true);
+  assert.equal(shown({...explicit,classification:'branch'}),false);
+  assert.equal(shown({classification:'main',operator:'Adif'}),false);
+  assert.equal(shown({classification:'main',owner_color:explicit.owner_color}),false);
+  assert.equal(shown({classification:'main',owner:explicit.owner}),false);
+  assert.equal(shown({...explicit,owner:''}),false);
+ }
+ assert.equal(osmObject({source:layer.source,sourceLayer:layer['source-layer'],properties:{id:'123-0',osm_id:123}}),null);
 });

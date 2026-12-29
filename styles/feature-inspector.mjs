@@ -1,24 +1,44 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-shared-speeds';
-import {supplyList} from './supply-list.mjs?v=20261228-shared-speeds';
-import {powerFacilityName, powerFacilityEnergyRows} from './power-facilities.mjs?v=20261228-shared-speeds';
-import {contextDescription} from './context.mjs?v=20261228-shared-speeds';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-shared-speeds';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-shared-speeds';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-shared-speeds';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-operating-methods';
+import {supplyList} from './supply-list.mjs?v=20261229-operating-methods';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-operating-methods';
+import {contextDescription} from './context.mjs?v=20261229-operating-methods';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-operating-methods';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-operating-methods';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-operating-methods';
+
+// Canvas gives every point inside a fill zero distance to that area.
+// Keep the nearest painted marker on top of it selectable. Source and
+// station priority still apply. A tolerance-only hit cannot displace it.
+export function orderFlatHits(hits, priority) {
+  const ordered=[...hits].sort((a,b)=>priority(a,b)||a.distance-b.distance);
+  const first=ordered[0];
+  if (first?.layer?.type!=='fill') return ordered;
+  let marker;
+  for (const candidate of hits) {
+    if (candidate===first) break;
+    if (!Number.isFinite(candidate.markerDistance)||priority(candidate,first)) continue;
+    if (!marker||candidate.markerDistance<marker.markerDistance) marker=candidate;
+  }
+  if(marker) ordered.unshift(...ordered.splice(ordered.indexOf(marker),1));
+  return ordered;
+}
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
-const trackLayer = /^(?:(?:speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(?:tracks|overview|branch-overview|metro-overview)(?:-system-[23])?|inactive-(?:regional|railways)-.+)$/;
+const trackLayer = /^(?:owner-mainline|(?:speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(?:tracks|overview|branch-overview|metro-overview)(?:-system-[23])?|inactive-(?:regional|railways)-.+)$/;
 export function trackChoices(hits) {
   const choices = [], seen = new Set();
   for (const hit of hits) {
-    const object = trackLayer.test(hit.layer?.id) && osmObject(hit);
-    if (object?.type !== 'way') {
+    const track = trackLayer.test(hit.layer?.id);
+    const overview = track && groupedRailwayLine(hit);
+    const object = track && osmObject(hit);
+    const id = overview ? hit.properties.id ?? hit.properties.osm_id : object?.type === 'way' ? object.id : null;
+    if (id == null) {
       if (!choices.length) return [];
       continue;
     }
     // Buffered tiles and parallel system strokes repeat the same way.
-    const key = object.id + '/' + (hit.properties.state || 'present');
+    const key = (overview ? 'overview/' : 'way/') + id + '/' + (hit.properties.state || 'present');
     if (!seen.has(key)) { choices.push(hit); seen.add(key); }
   }
   return choices.length > 1 ? choices : [];
@@ -32,7 +52,8 @@ export function trackSelector(document, choices, current, language, onSelect) {
     const p = feature.properties;
     const option = document.createElement('option');
     const name = displayName(p, language) || p.ref || p.feature || p.railway || 'Track';
-    option.textContent = [name, p.state && p.state !== 'present' && p.state, `Way ${osmObject(feature).id}`].filter(Boolean).join(' · ');
+    const identity = feature.layer?.id === 'owner-mainline' ? 'Atlas · ' + p.owner : groupedRailwayLine(feature) ? 'Overview line' : `Way ${osmObject(feature).id}`;
+    option.textContent = [name, p.state && p.state !== 'present' && p.state, identity].filter(Boolean).join(' · ');
     option.selected = feature === current;
     select.append(option);
   }
@@ -107,7 +128,7 @@ function row(dl, label, value) {
 function controlSystemLabel(code) {
   const system = trainProtection(code), family = system && CONTROL_FAMILIES[system[2]];
   const description = code === 'yes' ? 'Train protection is recorded without naming a system.' : system
-    ? [system[1], CONTROL_LEVELS[system[3]], code !== 'none' && family?.note].filter(Boolean).join(' · ')
+    ? [system[1], !family?.methodColor && CONTROL_LEVELS[system[3]], code !== 'none' && family?.note].filter(Boolean).join(' · ')
     : `${code} · Recorded system; classification is not available`;
   const details = textNode('details', '', 'system-label');
   const summary = textNode('summary', trainProtectionShort(code)); summary.title = description;
@@ -173,7 +194,14 @@ function showRailwayPointDetails(feature) {
     row(dl,'Mapped functions',categories.map(v=>String(v).replaceAll('_',' ')).join(', '));
     const inactive=[...new Set(Array.from({length:12},(_,i)=>p[`deactivated${i}`]===true?p[`category${i}`]:null).filter(Boolean))];
     row(dl,'Inactive components',inactive.map(v=>String(v).replaceAll('_',' ')).join(', '));
-    row(dl,'Facing',p.direction_both===true?'Both directions':typeof p.azimuth==='number'&&Number.isFinite(p.azimuth)?`${Math.round(((p.azimuth%360)+360)%360)}° clockwise from north`:undefined);
+    // The tile angle is derived from the nearest mapped line. Only an
+    // explicit both-directions flag establishes two-way applicability.
+    if (p.direction_both===true) row(dl,'Direction of travel','Both directions');
+    else if (Number.isFinite(p.azimuth)) {
+      const degrees=Math.round((p.azimuth%360+360)%360)%360;
+      row(dl,'Estimated travel direction',`${degrees}° clockwise from north`);
+      row(dl,'Basis','The provider uses a nearby track. The track or direction may be wrong.');
+    } else row(dl,'Direction of travel','Unavailable in this source');
   }
   if (!signal) {
     const message=textNode('p','Checking the Atlas entrance snapshot…','small');
@@ -186,7 +214,8 @@ function showRailwayPointDetails(feature) {
 }
 function showPowerFacilityDetails(feature) {
   const p=feature.properties, panel=$('detail-content'), label=feature.source?.startsWith('energyNetwork')?String(p.energy_kind||'Energy supply').replaceAll('_',' '):feature.source==='electricSubstations'?'Traction substation':feature.source==='electricCatenary'?(p.feature==='portal'?'Catenary portal':'Catenary mast'):powerFacilityName(p);
-  panel.replaceChildren(textNode('div','RAILWAY ENERGY SUPPLY','eyebrow'),textNode('h2',displayName(p,settings.language)||p.ref||label));
+  const heading=powerFacilityHint(p)?'ELECTRICITY FACILITY':'RAILWAY ENERGY SUPPLY';
+  panel.replaceChildren(textNode('div',heading,'eyebrow'),textNode('h2',displayName(p,settings.language)||p.ref||label));
   const dl=document.createElement('dl');
   row(dl,'Type',label); row(dl,'Status',p.power_state||(feature.source==='electricSubstations'?'Not recorded':'present')); row(dl,'Reference',p.ref);
   row(dl,'Operator',p.operator); row(dl,'Owner',p.owner); row(dl,'Voltage',p.voltage); row(dl,'Frequency',p.frequency!==undefined&&p.frequency!==null&&p.frequency!=='' ? `${p.frequency} Hz` : undefined);

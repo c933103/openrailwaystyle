@@ -92,7 +92,10 @@ test('select a single unambiguous track, without guessing from proximity, chain 
   const selected = (properties, source = 'railway') => speedWay({id:5, source, properties});
   assert.equal(selected({id:'475364618-0'}), 475364618);
   assert.equal(selected({osm_type:'way',osm_id:'64',id:'way-64',state:'present'}, 'branchLines'), 64);
-  assert.equal(selected({id:5}, 'speed'),5);
+  assert.equal(selected({id:5}, 'railway'),5);
+  for (const id of [5,'5-0','way-5'])
+    assert.equal(selected({id}, 'speed'),undefined,'a grouped speed line only has a representative ID');
+  assert.equal(speedWay({source:'railway',sourceLayer:'speed_railway_line_low',properties:{id:'5-0'}}),undefined);
   for (const p of [{},{id:0},{id:'way-1-x'},{id:1,osm_id:2},{id:'chain-5',osm_id:5},
     {id:1,osm_way_count:2},{id:5,osm_type:'node'},{id:'node-5'},{id:2,state:'disused'},
     {id:'9007199254740992'}]) assert.equal(selected(p),undefined);

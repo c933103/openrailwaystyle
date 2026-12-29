@@ -9,7 +9,53 @@ import {gunzipSync, gzipSync} from 'node:zlib';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import vtpbf from 'vt-pbf';
+import geojsonvt from 'geojson-vt';
 import {writeLifecycleSnapshot} from '../scripts/lifecycle-files.mjs';
+
+test('a one-pass lifecycle walk releases rendered geometry after encoding every buffered descendant', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'atlas-lifecycle-cache-'));
+  t.after(() => rm(dir, {recursive:true, force:true}));
+  const features = [
+    [[-1.5,-0.5],[0,0],[1.5,0.5]],
+    [[-0.07,0.4],[0.07,0.4]],
+    [[0,0],[0.00003,0]],
+  ].map((coordinates,i) => ({type:'Feature', id:i+1, properties:{state:'construction', id:i+1},
+    geometry:{type:'LineString',coordinates}}));
+  const data = {type:'FeatureCollection', features};
+  const before = structuredClone(data);
+  const prototype = Object.getPrototypeOf(geojsonvt({type:'FeatureCollection',features:[]}));
+  const seen = new Set();
+  const {getTile} = prototype;
+  t.mock.method(prototype, 'getTile', function(...args) {
+    const tile = getTile.apply(this, args);
+    if (tile?.numFeatures) {
+      assert.ok(!seen.has(tile), 'a rendered tile is never requested twice');
+      seen.add(tile);
+    }
+    return tile;
+  });
+  const count = await writeLifecycleSnapshot(dir, data, {});
+  const rows = (await readFile(join(dir,'tiles.jsonl'),'utf8')).trim().split('\n').map(line=>JSON.parse(line));
+  assert.equal(count,rows.length);
+  const quadrants = new Set(), ids = new Set();
+  for (const [z,x,y,encoded] of rows) {
+    if (z !== 10) continue;
+    const layer = new VectorTile(new Pbf(gunzipSync(Buffer.from(encoded,'base64')))).layers.lifecycle;
+    for (let i=0;i<layer.length;i++) {
+      const id = layer.feature(i).properties.id;
+      if (id === 1) quadrants.add([x>=512,y>=512].join());
+      ids.add(id);
+    }
+  }
+  assert.equal(quadrants.size,4,'a buffered line spans all four root branches');
+  assert.deepEqual(ids,new Set([1,2,3]),'includes the short line requiring fine geometry');
+  assert.deepEqual(data,before,'the source collection remains reusable');
+  assert.ok(seen.size > rows.length);
+  for (const tile of seen) {
+    assert.equal(tile.features.length,0);
+    assert.ok(!tile.source,'no input geometry held after subdivision');
+  }
+});
 
 test('the lifecycle snapshot emits MVT v2 and retains line data', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'atlas-lifecycle-mvt-'));

@@ -1326,6 +1326,47 @@ class GlobalFrequency(unittest.TestCase):
             with self.assertRaises(pipeline.SourcePolicyError):pipeline.get(ordinary,policy=denied,retry_state=state)
         request.assert_not_called()
 
+    def test_rejected_reference_identifies_exact_zip_and_limit_in_retry_inventory(self):
+        from contextlib import redirect_stdout
+        import time
+        raw = self.archive()
+        url, held = self.server(raw)
+        cache = self.root/'calendar-cache'
+        cache.mkdir()
+        row = {'filename':'ca_calendar.gtfs.zip', 'delivery':'direct', 'country_code':'CA', 'source':url}
+        entry = pipeline.discover([row], {})[0]
+        output = self.root/'calendar-out'
+        with self.assertRaisesRegex(ValueError, 'calendar horizon') as caught:
+            pipeline.compile_entry(entry, cache, output, '2027-01-04', None, 1_000_000, pipeline.PROFILES)
+        self.assertGreater(len(held['requests']), 0)
+        diagnostic = pipeline.redacted_diagnostic(f'ValueError: {caught.exception}')
+        self.assertNotIn(url, diagnostic)
+        self.assertIn('source_sha256='+pipeline.hashlib.sha256(raw).hexdigest(), diagnostic)
+        self.assertIn('selected=2027-01-04', diagnostic)
+        self.assertIn('feed_end=20261231', diagnostic)
+        self.assertIn('rail_end=20261231', diagnostic)
+        self.assertIn('max_spill_days=0', diagnostic)
+        self.assertLess(len(diagnostic), 400)
+        catalogue = self.root/'calendar-catalogue.json'
+        catalogue.write_text(json.dumps([row]))
+        argv = ['frequency', '--catalogue', str(catalogue), '--cache', str(cache),
+                '--output', str(output), '--date', '2027-01-04']
+        requests = len(held['requests'])
+        # Reopen the validated ZIP in a real child. The recorded pause
+        # prevents any new requests and the same bytes must be identified.
+        now = time.time()
+        pipeline.retry.RetryAfterCache(cache).record(url, 503, now, now+3600)
+        with patch.object(sys, 'argv', argv), redirect_stdout(io.StringIO()):
+            pipeline.main()
+        self.assertEqual(len(held['requests']), requests)
+        result = json.loads((output/'inventory-0.json').read_text())['entries'][0]
+        self.assertEqual((result['status'], result['reason_code'], result['failure_stage']),
+                         ('retry_pending', 'calendar_horizon', 'calendar'))
+        self.assertTrue(result['retry_eligible'])
+        self.assertIn(diagnostic, result['reason'])
+        self.assertNotIn('output', result)
+        self.assertNotIn('sha256', result)
+
     def test_retry_pause_allows_compiler_fixes_from_valid_cache_without_refresh(self):
         url,held=self.server(self.archive());cache,output=self.root/'cached-retry',self.root/'cached-out';cache.mkdir()
         entry=pipeline.discover([{'filename':'ca_retry.gtfs.zip','delivery':'direct','country_code':'CA','source':url}],{})[0]
@@ -1657,6 +1698,11 @@ class GlobalFrequency(unittest.TestCase):
             (RuntimeError('ValueError: Selected date is beyond the declared service calendar horizon'),
              'calendar_horizon', 'calendar'),
             (RuntimeError("ValueError: Selected date is outside the feed's validity (beyond the service calendar horizon)"),
+             'calendar_horizon', 'calendar'),
+            (ValueError('No retained rail service calendar horizon'), 'calendar_unavailable', 'calendar'),
+            (RuntimeError('ValueError: Trip references an absent service calendar'), 'calendar_unavailable', 'calendar'),
+            (RuntimeError('ValueError: No service calendar'), 'calendar_unavailable', 'calendar'),
+            (RuntimeError('ValueError: Selected date is before every retained rail service calendar start'),
              'calendar_horizon', 'calendar'),
             (ValueError('Malformed route reference'), 'compile_error', 'compilation'),
         ]

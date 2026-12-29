@@ -87,6 +87,16 @@ The supplementary selection includes:
 - Water towers and storage tanks explicitly tagged for railway use; storage
   tanks also need recorded water or fuel contents.
 
+The snapshot includes electricity equipment selected solely by frequency
+or by `landuse=railway`. These are possible connections. Details show the
+mapped equipment and function and say which evidence left railway use
+unconfirmed. For instance [way 210857324](https://www.openstreetmap.org/way/210857324)
+records a distribution substation and 16.7 Hz. The frequency is used by
+[traction networks](https://bahnprojekte-lausitz.deutschebahn.com/bahnstromleitung)
+but does not establish that this substation feeds trains. The separate
+detailed provider footprint requires `substation=traction` in its
+[import](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/osm2pgsql-openrailwaymap.lua).
+
 The current selection omits general-grid facilities without one of these
 railway-use hints; this does not imply that the electricity grid serves no
 trains, nor satisfy the whole-grid requirement. The map shows mapped supplies,

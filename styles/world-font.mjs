@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261228-shared-speeds';
+import {createFontSlices} from './font-slices.mjs?v=20261229-operating-methods';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the

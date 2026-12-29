@@ -35,6 +35,12 @@ test('overlapping tracks preserve hit order, way identity, state and keyboard se
     assert.deepEqual(trackChoices([first,hit(1672896)]),[]);
     const control=hit(23,'control','control-overview-system-2');
     assert.deepEqual(trackChoices([control,hit(23,'control','control-overview'),second]),[control,second]);
+    const sameId=hit(23),mixed=trackChoices([control,sameId]);
+    assert.deepEqual(mixed,[control,sameId]);
+    const selector=trackSelector(f.document,mixed,control,'local',()=>{});
+    assert.match(selector.querySelector('option').textContent,/Overview line/);
+    assert.doesNotMatch(selector.querySelector('option').textContent,/Way 23/);
+    assert.match(selector.querySelectorAll('option')[1].textContent,/Way 23/);
     let picked;
     const label=trackSelector(f.document,choices,second,'local',feature=>{picked=feature;});
     const select=label.querySelector('select');

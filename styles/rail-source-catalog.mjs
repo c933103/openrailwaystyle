@@ -34,6 +34,16 @@ export function railProviderTileURL(address, provider = 'https://openrailwaymap.
   }
 }
 
+// Each of the provider's low-zoom railway functions uses a grouped view.
+// Its minimum member ID can recur on distinct parts of a merged geometry.
+// Keep it for rendering and picking only. Branch and metro tiles use a
+// different schema and can carry a real way even at the same zoom.
+const overviewSources = new Set(['railReference','network','speed','electric','control','gaugeLow','loadingLow','axleLow','ownerLow']);
+export function groupedRailwayLine(feature) {
+  return overviewSources.has(feature?.source) || feature?.sourceLayer === 'atlas_mainline_overview' ||
+    /^(?:standard|speed|signals|electrification|track|operator)_railway_line_low$/.test(feature?.sourceLayer);
+}
+
 // Atlas's verified provider contract. These are the zoom ranges consumed by
 // scripts/style/sources/railway.mjs, not a promise of provider availability.
 // The provider's documented XYZ endpoint convention needs no network TileJSON

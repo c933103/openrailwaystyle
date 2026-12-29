@@ -359,6 +359,17 @@ derived *datasets*. `no_rail` requires a successfully inspected GTFS routes
 table. `retry_pending` means the original source is currently inaccessible or
 the parser/compiler needs repair (404, access denial, timed-out request,
 invalid URLs, row/byte budget, memory or calendar-horizon failure, etc.).
+For a date outside coverage (`calendar_horizon`), the retry reason names
+the requested day and the applicable limits. The latest rail service date
+and the maximum overnight extension in days are independent upper bounds.
+When they cannot settle the question, the compiler checks each trip's own
+calendar and reports the previous or next boundary where available.
+`calendar_unavailable` means the calendar is missing, a referenced service
+is absent or no retained rail service has a usable horizon. This cannot
+establish an expiry date. Both diagnostics identify the examined ZIP by
+SHA-256 so that a changed download can be distinguished from a changed day.
+Neither case establishes a zero frequency.
+
 This is a queue of unresolved work, **not a decision to discard that
 operator**. HTTP 408/429/5xx and transient network failures receive bounded
 retries; after failure of a Transitous processed URL, the compiler tries
