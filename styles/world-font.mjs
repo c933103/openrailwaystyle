@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261229-control-variants';
+import {createFontSlices} from './font-slices.mjs?v=20261229-tile-speed-evidence';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the
