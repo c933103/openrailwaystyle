@@ -231,10 +231,18 @@ export function countTracks(lines, metres, {probe: measured = () => true, debug}
 // one where prefer(x, y) holds.
 const STATION_STEP = 20;
 const NOT_AT_STATION = new Set(['yard', 'spur', 'crossover']);
+// A siding can host a platform, but a shared yard, spur or crossover role
+// rules the way out. Check whole tokens once for both sides of the probe.
+function stationCandidate({service}) {
+  if (!service) return true;
+  if (NOT_AT_STATION.has(service)) return false;
+  return !String(service).split(';').some(role => NOT_AT_STATION.has(role.trim().toLowerCase()));
+}
 export function stationTracks(lines, zones, metres, {prefer = () => true} = {}) {
+  const eligible = lines.map(line => line && stationCandidate(line));
   const probe = PROBE / metres, step = STATION_STEP / metres, cell = probe, samePlace = 0.8 / metres, grid = new Map();
   lines.forEach((line, index) => {
-    if (NOT_AT_STATION.has(line.service)) return;
+    if (!eligible[index]) return;
     for (const part of line.parts) for (let i = 1; i < part.length; i++) {
       const [x1, y1] = part[i-1], [x2, y2] = part[i], length = Math.hypot(x2 - x1, y2 - y1);
       if (!length) continue;
@@ -268,7 +276,7 @@ export function stationTracks(lines, zones, metres, {prefer = () => true} = {}) 
   const widest = (zone, group) => {
     let best = null;
     for (const [index, line] of lines.entries()) {
-      if (!line || NOT_AT_STATION.has(line.service) || line.group !== group || (zone.takes && !zone.takes(index))) continue;
+      if (!eligible[index] || line.group !== group || (zone.takes && !zone.takes(index))) continue;
       for (const part of line.parts) {
         const sections = [];
         for (let i = 1; i < part.length; i++) {

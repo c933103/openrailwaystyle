@@ -69,3 +69,40 @@ test('track counts consume only logical rail, station-area and station-point lay
  assert.deepEqual(countTile({tiles:[tile(supplementaryOnly)]},y).points,[],
   'a transport-valid supplementary-only MVT is not railway geometry');
 });
+
+test('station counts check each whole service role on both point and area stations',()=>{
+ const areas=bytes({[area]:[polygon('area')]}), stations=bytes({[station]:[point('station',2048,2000)]});
+ const role=(id,y,service)=>{
+  const line=way(id,y);
+  line.tags.service=service;
+  return line;
+ };
+ // Both ordering and padding vary. A siding without an excluded role can be a platform track.
+ const control=[...tracks,role('loop',2016,'siding'),role('other',2024,'siding;passing_loop')];
+ const candidate=[...control,role('mixed',2032,'siding;yard'),role('spur',2040,' SPUR ; siding '),
+  role('move',2048,'siding;;CROSSOVER;'),role('several',2056,'yard;spur')];
+ const read=(ways,context={})=>countTile({tiles:[tile(bytes({[rail]:ways}))],...context},y).points;
+ const running=read(candidate);
+ assert.ok(running.length&&running.every(p=>p.tracks===2&&!p.station));
+ for(const context of [{stations},{areas,stations}]){
+  const reference=read(control,context);
+  assert.deepEqual(reference.filter(p=>p.station).map(p=>[p.tracks,p.station]),[[4,true]]);
+  assert.deepEqual(read(candidate,context),reference);
+  assert.deepEqual(read(candidate.slice(control.length),context),[]);
+  assert.deepEqual(read([role('similar',2000,'siding;shipyard'),role('other',2016,'spur_loop')],context)
+   .map(p=>p.tracks),[2],'do not infer a role from a fragment');
+ }
+});
+
+test('excluded service lists cannot seed station measurements or contribute to a neighbour',async()=>{
+ const {stationTracks}=await import('../styles/track-count.mjs');
+ const asLine=(service,y=0)=>({group:'rail',service,parts:[[[0,y],[400,y]]]});
+ const zone={inside:()=>true};
+ for(const excluded of ['spur','yard','crossover']){
+  for(const service of [excluded,'siding;'+excluded,excluded+';siding',' '+excluded.toUpperCase()+' ']){
+   assert.deepEqual(stationTracks([asLine(service)], [zone],1),[null],service);
+   const neighbours=stationTracks([asLine('siding'),asLine(service,5)], [zone],1);
+   assert.deepEqual(neighbours.map(p=>p.tracks),[1],service);
+  }
+ }
+});
