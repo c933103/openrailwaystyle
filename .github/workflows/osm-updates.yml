@@ -125,6 +125,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       runs: ${{ steps.plan.outputs.runs }}
+      service_maintenance: ${{ steps.plan.outputs.service_maintenance }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -142,6 +143,28 @@ jobs:
           DATASET: ${{ inputs.dataset }}
           DATA_SOURCES: ${{ vars.DATA_SOURCES }}
         run: node scripts/osm-update-plan.mjs
+  service-maintenance:
+    needs: plan
+    if: github.ref == 'refs/heads/main' && needs.plan.outputs.service_maintenance == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+          check-latest: true
+      - name: Verify Node 26 security baseline
+        run: node -e 'const [major,minor,patch]=process.versions.node.split(".").map(Number); if (major !== 26 || minor < 12 || (minor === 12 && patch < 1)) throw new Error("CI requires patched Node 26.12.1+"); console.log(process.version)'
+      - name: Retire removed diagnostics and refresh missing or older matcher aggregates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/maintain-data-workflows.mjs
   update:
     needs: plan
     if: needs.plan.outputs.runs != '' && needs.plan.outputs.runs != '[]'

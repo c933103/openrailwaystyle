@@ -106,9 +106,15 @@ export function lastDueTime(due, now) {
 
 // Keep the held Overpass snapshot as a manual fallback; no automatic
 // network work is needed once these datasets use independently published extracts.
-const EXTRACT_ONLY_AUTOMATIC = new Set(['crossings', 'traction', 'station-points']);
+const EXTRACT_ONLY_AUTOMATIC = new Set(['crossings', 'traction', 'station-points', 'service-routes']);
 function skipAutomaticOverpass(id, only, sources) {
   return only === 'due' && EXTRACT_ONLY_AUTOMATIC.has(id) && sources[id]?.source === 'extract';
+}
+
+// The normal Service workflow also checks the published timetable revision.
+// When acquisition is off, keep only that main-only check in the scheduler.
+export function serviceMaintenanceOnly(only, sources) {
+  return skipAutomaticOverpass('service-routes', only, sources);
 }
 
 // lastRuns: id -> {started: ISO start time, sha: commit} of the latest
@@ -269,5 +275,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const last = lastRuns[entry.id];
     console.log(`${entry.id}: last success ${last ? `${last.started} at ${last.sha.slice(0, 9)}` : 'none'}${rebuilt.includes(entry.id) ? ', builder changed since' : ''}; ${runs.some(r => r.id === entry.id) ? 'run' : 'not due'}`);
   }
-  await appendFile(output, `runs=${JSON.stringify(runs)}\n`);
+  await appendFile(output, `runs=${JSON.stringify(runs)}\nservice_maintenance=${serviceMaintenanceOnly(only, sources)}\n`);
 }
