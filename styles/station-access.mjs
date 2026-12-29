@@ -1,4 +1,4 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-station-track-roles';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-stage-capacity';
 
 // The detailed provider sends a node ID and an optional label. Access
 // observations come from a separate extract, never a nearby station.

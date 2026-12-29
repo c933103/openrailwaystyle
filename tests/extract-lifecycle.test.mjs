@@ -322,7 +322,8 @@ test('the loading-gauge list: the Overpass build\'s selection and the same file 
   // original six-mode profile selector and a count for the entire union.
   const keys = ['loading_gauge', 'loading_gauge:ref', 'loading_gauge:maxwidth', 'loading_gauge:maxheight',
     'loading_gauge:combined_traffic', 'loading_gauge:combined_traffic:2', 'loading_gauge:combined_traffic:3'];
-  const rail = 'way[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular|tram|miniature|preserved)$"]';
+  const rail = 'way[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular|tram|miniature|preserved)$"]' +
+    '[proposed!="yes"][construction!="yes"][disused!="yes"][abandoned!="yes"][razed!="yes"][demolished!="yes"][removed!="yes"]';
   const fields = keys.map(key => '"' + key + '"');
   assert.equal(loadingQuery, '[out:csv(::id,' + fields.join(',') + ',::type,::count;false;",")][timeout:240];(' +
     fields.map(column => rail + '[' + column + '];').join('') + ');out;out count;');
