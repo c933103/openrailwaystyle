@@ -35,16 +35,42 @@ function isStationEntrance(e) {
   return e.type === 'node' && ['subway_entrance','train_station_entrance'].includes(e.tags?.railway);
 }
 
+// A stop area identifies related objects. Its member roles supply
+// context only. Do not follow groups, infer a route through a way, or
+// pick a station by name or proximity. Input order is immaterial.
+const isStopArea = e => e.type === 'relation' && e.tags?.public_transport === 'stop_area';
+
+function keepArea(areas, {id,version,tags,members}) {
+  const name = tags.name?.trim() || null, seen = new Set();
+  for (const {type,ref,role=''} of members) {
+    if (type !== 'node') continue;
+    const key = ref + ':' + role;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    areas[accessPart(ref)].push([ref,id,version,name,role]);
+  }
+}
+
+function directAreas(rows, candidates) {
+  const ids = new Set(rows.map(row => row[0]));
+  return candidates.filter(([node]) => ids.has(node)).sort((a,b) =>
+    a[0]-b[0] || a[1]-b[1] || (a[4]<b[4] ? -1 : a[4]>b[4] ? 1 : 0));
+}
+
 // One optional, bounded file per ID partition. A present empty partition
 // means no matching node. A missing partition is an unavailable snapshot.
-export async function writeStationAccess(dir, parts, report) {
+export async function writeStationAccess(dir, parts, report, areas) {
   const {index:extract, oldestTimestamp:oldestSource, newestTimestamp:newestSource} = report;
   await rm(join(dir,'entrances'), {recursive:true,force:true});
   if (!coversWorld(report) || !parts.some(rows => rows.length)) return;
   await mkdir(join(dir,'entrances'), {recursive:true});
-  let nodes = 0, bytes = 0;
+  let nodes = 0, bytes = 0, memberships = 0;
   for (const [part, rows] of parts.entries()) {
     const data = {schema:1,complete:true,extract,oldestSource,newestSource,part,rows:rows.sort((a,b)=>a[0]-b[0])};
+    if (areas) {
+      data.areas = directAreas(rows,areas[part]);
+      memberships += data.areas.length;
+    }
     accessIndex(data,part);
     const raw = JSON.stringify(data) + '\n', size = Buffer.byteLength(raw);
     if (size > ACCESS_BYTES) throw new Error('Station entrance part exceeds its reader budget');
@@ -52,14 +78,16 @@ export async function writeStationAccess(dir, parts, report) {
     nodes += rows.length;
     bytes += size;
   }
-  return {schema:1,nodes,parts:ACCESS_PARTS,bytes};
+  return {schema:1,nodes,parts:ACCESS_PARTS,bytes,...(areas && {memberships})};
 }
 
 export async function buildExtractSignals(pbf, report, out, {read = readElements, now = () => new Date()} = {}) {
   checkAssembly(report);
   const elements = [];
   const entrances = Array.from({length:ACCESS_PARTS},()=>[]);
-  await read(pbf, {keep: e=>isSignalElement(e)||isStationEntrance(e), onElement: e=>{
+  const areas = Array.from({length:ACCESS_PARTS},()=>[]);
+  await read(pbf, {keep: e=>isSignalElement(e)||isStationEntrance(e)||isStopArea(e), onElement: e=>{
+    if (isStopArea(e)) {keepArea(areas,e);return;}
     if (!isStationEntrance(e)) {elements.push(e);return;}
     const tags = Object.fromEntries(Object.keys(ACCESS_TAGS).filter(k=>e.tags[k]?.trim()).map(k=>[k,e.tags[k]]));
     const kind = e.tags.railway === 'subway_entrance' ? 'subway' : 'train';
@@ -86,7 +114,7 @@ export async function buildExtractSignals(pbf, report, out, {read = readElements
     source: SOURCE, license: 'ODbL-1.0',
     description: 'Worldwide OSM railway=signal nodes without railway:signal:direction, supplementing the direction-dependent OpenRailwayMap signal source.',
     extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, read: elements.length}};
-  const access = await writeStationAccess(signalsOut,entrances,report);
+  const access = await writeStationAccess(signalsOut,entrances,report,areas);
   if (access) manifest.stationAccess = access;
   await writeFile(join(signalsOut, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   // The electricity snapshot's writer certifies a complete world (complete:

@@ -44,7 +44,20 @@ test('complete assemblies keep entrance node details separately in the existing 
     node(68,3,4,{railway:'station',entrance:'main'}),
     {type:'way',id:66,tags:{railway:'train_station_entrance'}},
   ];
-  const collection=[...ELEMENTS,...entrances];
+  const stopArea=(id,version,name,members,kind='stop_area')=>({
+    type:'relation',id,version,tags:{type:'public_transport',public_transport:kind,name},
+    members:members.map(([type,ref,role=''])=>({type,ref,role})),
+  });
+  const collection=[
+    stopArea(10,2,'River',[
+      ['node',66,'entrance'],['way',130,'exit_only'],['node',66,'entrance'],['node',66,'entry_only'],
+      ['node',68],['node',800,'exit_only'],
+    ]),
+    ...ELEMENTS,...entrances,
+    stopArea(2,1,undefined,[['node',66],['node',130,'exit_only']]),
+    stopArea(7,8,'Neighbour',[['relation',2],['way',67]]),
+    stopArea(6,7,'Interchange',[['node',67]],'stop_area_group'),
+  ];
   let calls=0;
   const read=async (path,{keep,onElement})=>{
     calls++;
@@ -65,6 +78,14 @@ test('complete assemblies keep entrance node details separately in the existing 
     [66,3,'subway',{opening_hours:'24/7','foot:conditional':'no @ (Mo)'}],
     [130,3,'train',{entrance:'exit',wheelchair:'yes',access:'private',foot:'yes'}],
   ]);
+  assert.deepEqual(two.areas,[
+    [66,2,1,null,''],[66,10,2,'River','entrance'],[66,10,2,'River','entry_only'],
+    [130,2,1,null,'exit_only'],
+  ]);
+  assert.equal(signals.stationAccess.memberships,4);
+  assert.deepEqual(accessIndex(two,2).nodes.get(66).areas.map(a=>a.role),['','entrance','entry_only']);
+  assert.deepEqual((await part(3)).areas,[]);
+  assert.deepEqual((await part(4)).areas,[]);
   assert.equal(accessIndex(two,2).nodes.get(130).tags.wheelchair,'yes');
   assert.deepEqual((await part(3)).rows,[[67,3,'subway',{}]]);
   assert.deepEqual((await part(4)).rows,[]);

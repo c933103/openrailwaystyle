@@ -1103,6 +1103,21 @@ Atlas does not choose a station by name or nearest point. The node version
 and date range refer to the Atlas snapshot. The detailed provider may
 use another version.
 
+The same partition can record direct membership in
+[`public_transport=stop_area`](https://wiki.openstreetmap.org/wiki/Tag:public_transport%3Dstop_area)
+relations. The signal pass joins only the exact node member. It retains
+the relation ID, version, mapped name when present, and each distinct
+member role. A parent group, nearby station or way with the same numeric
+ID supplies no association. An area name describes the area, and a role
+such as `exit_only` describes one membership. Neither overrides the
+entrance node's own tags. At [Govan](https://www.openstreetmap.org/relation/9582827/history/4)
+different access nodes have different roles.
+
+The rail extract can include a stop area because it has rail tags or
+is a referenced member. It does not independently collect every stop
+area. Empty membership therefore means no direct link found in this
+input. Older partitions can lack membership data altogether.
+
 Keep [exit](https://wiki.openstreetmap.org/wiki/Tag:entrance%3Dexit),
 [entry](https://wiki.openstreetmap.org/wiki/Tag:entrance%3Dentrance),
 emergency access, general permission, foot access and wheelchair information
