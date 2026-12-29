@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-timetable-reasons';
-import {supplyList} from './supply-list.mjs?v=20261229-timetable-reasons';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-timetable-reasons';
-import {contextDescription} from './context.mjs?v=20261229-timetable-reasons';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-timetable-reasons';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-timetable-reasons';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-timetable-reasons';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-departure-labels';
+import {supplyList} from './supply-list.mjs?v=20261229-departure-labels';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-departure-labels';
+import {contextDescription} from './context.mjs?v=20261229-departure-labels';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-departure-labels';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-departure-labels';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-departure-labels';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
