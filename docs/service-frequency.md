@@ -20,6 +20,9 @@ lines, linked public line classes. A name or reference and drawable OSM
 track geometry are needed. Selection varies by the query actually used for
 each stage. Missing tags, ambiguous numbers, conflicting identities or
 missing geometry can leave a service absent even in an acquired area.
+For some commuter lines with numbers that could identify a single
+train, Atlas checks both directions and the complete stop order before
+displaying a route.
 Timetable matching cannot supply missing route geometry.
 
 ## Station departures and frequency coverage
@@ -610,6 +613,21 @@ relation memberships contributing to the feature's OSM way/segment. Adjacent
 segments with different contributor sets are not joined into one tile feature.
 The canonical relation need not contribute to the segment being inspected.
 
+Several workings can share a service group. Where their local labels differ,
+the tile uses a common reference if every member supplies it, otherwise it
+lists the distinct labels. A translation must agree wherever supplied. For
+different local labels it must also be present on every member. Distinct
+operators, networks and references are listed in relation ID order.
+
+When labels, translations or those fields disagree, the optional MVT string
+`service_member_labels` contains one JSON row per group member,
+`[relation ID, local label, translations, operator, reference, network]`.
+These are processed service labels, which can omit a direction or destination.
+Details show the names on this segment and any other names in the group.
+They retain the local label and the requested translation beside each source.
+An invalid, repeated or missing row disables this breakdown, leaving valid
+source links intact. Matching and group membership use the original records.
+
 Service details link both sets separately and label the display identity.
 Legacy or malformed provenance falls back to the representative link with an
 explicit unknown-constituents explanation. These identities provide provenance,
@@ -677,6 +695,23 @@ This does not invent intermediate stop times or deduplicate distinct trips with
 equal counts.
 Shape distances and snap searches use local latitude, so unrelated equatorial
 and northern shapes cannot alter each other's 200 m acceptance threshold.
+
+The compiler trims surrounding whitespace from supplied feed bounds, rail
+service dates and calendar exceptions before comparing the dates or looking
+up a service day. Each date must still be a real eight-digit YYYYMMDD date.
+Service IDs retain their original spacing. An empty optional feed date
+leaves that bound unspecified. Revision 9 requests a fresh compilation
+so a rejected source or a skipped exception can be reconsidered.
+
+Worldwide compilation uses the same IANA 2026d data as the reviewed
+[time zone catalogue](timetable-matching-contract.md). Some minimal Linux
+installations omit links such as `Canada/Eastern`, `US/Central` or
+`Europe/Kiev`. The compiler reads the pinned database for each local
+service day, keeps the agency's original identifier and rejects unknown
+zones. Its cache key includes the database pin. Revision 10 requests a
+fresh compilation. To reproduce the time zone environment locally, install
+`scripts/timetable-tzdata.txt` with pip's `--require-hashes -r` in a virtual
+environment and set `PYTHONTZPATH` to the empty string.
 
 Calendar exceptions are streamed under the expanded table and archive byte
 limits. The compiler retains the first and last added dates for each rail

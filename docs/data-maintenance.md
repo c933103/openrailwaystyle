@@ -233,13 +233,19 @@ How the choice is made:
 - **Completeness.** From a complete assembly, an empty world stops the run, as in the Overpass build. `source.json` is complete only when the assembly is.
 
 **Axle load.** Then `scripts/build-extract-axle-load.mjs` builds the lookup and, on `main`, publishes it to `axle-load-extract-data`, in the `axle-data` layout (`axle-load.json`), with `manifest.json` and `source.json`.
-- **Selection.** That of `build-axle-load-list.mjs`'s queries, way by way: railway ways with `railway` exactly one of `AXLE_RAILWAYS` and any `axle_load`, `maxaxleload` or `railway:track_class`. The values are trimmed, as the Overpass CSV rows are.
+- **Selection.** That of `build-axle-load-list.mjs`'s queries, way by way: railway ways with `railway` exactly one of `AXLE_RAILWAYS` and any `axle_load`, `maxaxleload` or `railway:track_class`. The values are trimmed, as the Overpass CSV rows are. Keep the highway field on the same row as each legal limit so a shared way can be distinguished from a railway-only way. See [axle-load interpretation](axle-load.md).
 - **Same lookup.** Both builds make it with `axleLookup` (`scripts/axle-load-lookup.mjs`). `updated` is the assembly's oldest region time.
 - **Finland.** Overpass marks a way with a track class Finnish when it lies in Finland's `admin_level=2` area. The extract has no boundaries, so this build uses the region plan's `finland` polygon (Geofabrik's, from the index the run assembled) and marks a way with a node inside it. Geofabrik's polygon reaches a little beyond the border. Without that polygon in the index, the run stops.
 - **Floor and completeness.** From a complete assembly, fewer than 100,000 ways stop the run (the Overpass lookup had 425,848 on 2026-11-07). `source.json` is complete only when the assembly is.
 - **Checked against `axle-data` of 2026-11-07.** The world assembled from the 2026-11-10 index took 105 s and 0.35 GB locally: 425,841 ways identical, none different, and the same 8,278 Finnish ways. 30 are only in the extract, all new ways whose versions date from 2026-11-07 04:18 to 19:42, after the Overpass lookup (00:44). 7 are only in Overpass: old way ids that the assembly no longer holds as `railway` ways.
 
 **Planned, construction and former railways (lifecycle).** Then `scripts/build-extract-lifecycle.mjs` builds them, `scripts/pack-snapshot.py` packs the tiles, and, on `main`, the result is published to `lifecycle-extract-data`, in the `rail-data` layout (`manifest.json`, `loading-gauge.json`, and the archive and table in 80 MB parts).
+
+Both lifecycle builders use `waySpeed` for the same shared-way limit
+rules as the Atlas mainline and branch tiles. Keep the highway and
+speed fields from the same OSM way together through selection, grouping
+and tiling. A state remains eligible even if the only speed belongs to a
+road. See [shared alignment handling](rendering.md).
 
 The same pass builds `speed-tags/0.json.gz` through `speed-tags/63.json.gz`
 from versioned track ways before lifecycle or geometry filtering.
@@ -682,6 +688,20 @@ coverage limits.
   a loop with ambiguous calls or a purely numeric reference cannot
   establish a line this way. This will miss some genuine lines with
   platform-specific calls, name variations or sparse tagging.
+- A numeric reference that looks like a train number needs stronger
+  evidence. For explicit commuter or urban train service, require the
+  same PTv2 scope and reversed endpoints, matching service and line
+  identity, and all stop positions in exactly the reverse order.
+  Require at least three different stops and no repeated call. Neither
+  trip identifiers nor lists of departure numbers qualify. Recheck the
+  peer after a stage changes. Version 4 records `reciprocal_commuter_code`
+  only with both accepted declarations. Versions 2 and 3 keep their
+  previous evidence rules.
+  [Senica to Kúty](https://www.openstreetmap.org/relation/16254711/history/10)
+  and [the return](https://www.openstreetmap.org/relation/16254712/history/10)
+  share all six stop positions. [ŽSR timetable 116](https://zsr.sk/sluzby-verejnosti/pre-cestujucich/cestovny-poriadok-2026-2027/_/attachment/inline/e2172fc3-60af-42a5-8003-f4a85dc2cc1c%3A57fb99ff8356c93f34e94dee2fa9b6c81d58671e/KCP%20116.pdf#page=1)
+  covers this section of the Kúty to Trnava route. The individual trains
+  have separate numbers, including 2651 and 2603.
 - A [GTFS trip ID](https://wiki.openstreetmap.org/wiki/Key:gtfs:trip_id)
   identifies a trip. For subway, tram, light rail and monorail, two different
   trips may identify a shared route even on separate tracks. Require distinct,
@@ -1139,6 +1159,32 @@ make an unreachable provider reachable, publish partial coverage, add a workflow
 or initiate production acquisition.
 
 ## Optional energy-network extract builder
+
+Region acquisition writes a separate osmium expression for each
+lifecycle key pattern (`*:power`, `*:industrial` and `*:resource`).
+A comma list containing wildcards can miss all three, even when the
+gap query includes them. An older region may hold some of the same
+objects through other tags or relation membership. Refilter every
+region before claiming coverage from the corrected selection. This
+change preserves the gap query. The builder still checks the complete
+keys and values, since osmium can pass longer keys such as
+`disused:power:note` through the regional filter.
+
+`osm-assemble.yml` publishes the independent railway snapshots before
+replaying the optional civil-network build on a read-only runner. Pages
+depends only on the railway assembly. A Pages-only retry skips the
+replay. The separate job downloads the producing run's `index.json`
+from `assemble-report`, checks its SHA-256 and reads the named
+`osm-extract` release assets. This costs a second read of the filtered
+files and a local reassembly. It makes no new requests to OSM providers.
+Every region and the assembled PBF must match the original digests.
+Missing, retired or changed inputs stop the experiment.
+
+Check the candidate job summary and `energy-network-diagnostic`
+artifact. The optional job can fail while the railway workflow succeeds.
+Only a complete candidate that passes validation and viewport measurement
+can produce the `energy-network-candidate` artifact. That result is
+separate from approval for hosting or display.
 
 `node scripts/build-extract-energy-network.mjs assembled.osm.pbf assembled.osm.pbf.json output`
 prepares civil power lines and multi-energy supply context from the shared extracts.

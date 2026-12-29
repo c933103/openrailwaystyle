@@ -415,6 +415,28 @@ Maximum-speed colouring uses eight bands plus an explicit unknown category.
 
 Atlas stores `maxspeed` in km/h. In generated mainline, branch and metro tiles, resolve `maxspeed:forward` and `maxspeed:backward` separately. A missing tag inherits `maxspeed`. An explicit non-numeric override such as `signals` leaves that side without a numeric value. For former or planned track, resolve the lifecycle-prefixed limits together before considering the unprefixed group. A value on one side of a planned way cannot fill a gap in its former state.
 
+A way with a nonempty `highway` is different. Select the railway
+before applying the direction rule. Atlas builders exclude `maxspeed`,
+`maxspeed:forward` and `maxspeed:backward` from the railway calculation
+on these shared ways. This also applies to a current road or path on a
+former or proposed railway alignment. A road crossing a railway on a
+separate way has no effect.
+
+- Accept `railway:maxspeed`, `maxspeed:railway` and `maxspeed:<mode>`
+  for the exact recorded track mode. Within that set a forward or backward
+  override inherits only a common railway limit on the missing side. If
+  two keys for the same slot disagree, withhold the numeric result.
+- Stage-specific railway keys come first. A plain stage speed such as
+  `abandoned:maxspeed` is usable only if the road does not share that
+  stage. An unstaged railway limit cannot select between distinct railway
+  stages. Conditional, class and switch-route values do not fill gaps.
+- The tile fields `speed_highway`, `speed_unscoped` and `speed_scoped`
+  preserve the road type, excluded limits and considered rail or stage
+  values where present. Mainline chains retain that distinction.
+  Keep geometry and state even if no numeric speed survives. Older tiles
+  and external sources can lack these properties and still show a general
+  limit. The separate way inspector can have a different source date.
+
 Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
 
 In source labels, bare numbers mean km/h and `mph` and `knots` are explicit. `A / B` means OSM-way forward/backward, `A (B)` means preferred/opposite and `-` indicates no usable numeric label on that side. These are mapped infrastructure limits. Atlas does not evaluate conditional restrictions or infer timetable or train operating speeds. Old static rows that lost a directional tag require a source refresh. A staged rebuild retains the existing rows until their region is available.

@@ -2,6 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createAxlePartCache} from '../scripts/axle-load-parts.mjs';
 const complete='way\t123\t\t22.5\t\tD4\ncount\t0\t1\t\t\t\n';
+test('recovering three-column parts cannot certify a highway check',async()=>{
+ const old={legal:{updated:new Date(100).toISOString(), rows:[[1,'','5','']]}};
+ let saved,requests=0;
+ const load=createAxlePartCache({parts:old,now:()=>200,save:async p=>{saved=structuredClone(p);},
+  query:async()=>{requests++;return requests===1?complete:'way\t1\t\t\t5\t\ttertiary\ncount\t0\t1\t\t\t\t\n';}});
+ await assert.rejects(load('legal','refresh',4),/Invalid axle-load CSV row/);
+ assert.equal(saved,undefined);
+ const fresh=await load('legal','refresh',4);
+ assert.deepEqual(fresh.rows,[[1,'','5','','tertiary']]);
+ assert.deepEqual(saved.legal.rows,fresh.rows);
+ assert.equal((await load('legal','refresh',4)).downloaded,0);
+ assert.equal(requests,2);
+});
 test('an incomplete axle part is never cached; a validated part survives a later failed query and is reused',async()=>{
  let requests=0,saved;const parts={},query=async q=>{requests++;return q==='capacity'?complete:complete.split('count')[0];};
  const load=createAxlePartCache({parts,query,save:async p=>{saved=structuredClone(p);},now:()=>1000});
