@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-interior-markers';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-interior-markers';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-signal-travel';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-signal-travel';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

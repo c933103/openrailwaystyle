@@ -1,7 +1,7 @@
 // Railway energy supplies. Tag-based selection keeps roadside fuel stations,
 // municipal water tanks and ordinary utility substations out of the Power view.
 // The maintenance builder uses these same rules for the worldwide snapshot.
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-interior-markers';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-signal-travel';
 
 const SERVICING_LABELS = Object.freeze({fuel:'Train refuelling point', coal:'Steam engine coaling', water:'Steam engine water'});
 export const POWER_FACILITY_KINDS = Object.freeze({
@@ -151,6 +151,14 @@ export function powerFacilityName(properties = {}) {
 
 // Electrification signal details: the recorded signal value and its
 // electricity attributes. A marker is a mapped location, not a live aspect.
+function taggedSignalDirection(value) {
+  if (typeof value!=='string' || !value.trim()) return;
+  if (value==='both') return 'Both directions (both)';
+  if (value==='forward') return 'Along the mapped way (forward)';
+  if (value==='backward') return 'Against the mapped way (backward)';
+  return `Uninterpreted tag (${value})`;
+}
+
 export function electricitySignalRows(properties = {}) {
   const p=properties,human=value=>value==null||String(value).trim()===''?undefined:String(value).replaceAll('_',' ');
   return [
@@ -160,7 +168,7 @@ export function electricitySignalRows(properties = {}) {
     ['Voltage',p['railway:signal:electricity:voltage']],
     ['Frequency',p['railway:signal:electricity:frequency']?`${p['railway:signal:electricity:frequency']} Hz`:undefined],
     ['Status',p.power_state==='deactivated'?'Deactivated':undefined],['Reference',p.ref],
-    ['Facing',human(p['railway:signal:direction'])],
+    ['Direction of travel',taggedSignalDirection(p['railway:signal:direction'])],
   ].filter(([,value])=>value!=null&&String(value).trim()!=='');
 }
 
