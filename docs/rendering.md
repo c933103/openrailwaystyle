@@ -920,6 +920,17 @@ Mapped railway signals appear from zoom 13 in Infrastructure and Train control, 
 
 These layers are independent of the original demo styles and remain visible over Hybrid/Carto backgrounds; Satellite hides overlays. Entrances follow the provider's import of `railway=subway_entrance` and `train_station_entrance`. Its direction-table join omits undirected signals, which the Atlas supplement supplies from all worldwide extraction regions. The supplement uses zoom-12 overview and zoom-16 precise point tiles; both overzoom to the marker range and share the provider markers' paint and inspection. Other entrance tags and unmapped facilities remain outside this coverage. The verified source schemas are [tile views](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/sql/tile_views.sql), [signal processing](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/sql/signal_features.sql.mjs) and [entrance import tests](https://github.com/hiddewie/OpenRailwayMap-vector/blob/3c8942fa5c9403fe66fa91485ccec8c9e33a5436/import/test/test_import_entrance.lua).
 
+The signal direction describes [travel to which the signal applies](https://wiki.openstreetmap.org/wiki/Template:Railway_signal_direction_and_position).
+In the [provider's reference implementation](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/signal_features.sql.mjs#L252-L272)
+the angle follows the nearest eligible line within 10 projected metres. Only
+`backward` reverses it. An explicit `direction_both` flag takes precedence over
+that angle in the inspector. For other signals, an available angle is an
+estimate. The source can choose another track, and unrecognised tags can
+produce a plausible bearing. A missing angle leaves the direction unknown.
+Electrical markers have separate OSM way-relative direction tags. Atlas
+keeps unrecognised values verbatim. Neither field measures the physical
+orientation of a signal head.
+
 ### Station access points
 
 The [detailed point tile](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/tile_views.sql#L461-L501)
