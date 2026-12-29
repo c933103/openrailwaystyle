@@ -33,8 +33,9 @@ tiles use the marker coordinates. A mapped centre can itself be far from
 a platform or from the timetable stop used by an operator.
 
 At zoom 14 and above, Infrastructure shows counts of mapped running tracks
-in boxes. Station counts also include sidings. A question mark after a number
-means some nearby track or station data failed to load. Both the number and
+in boxes. Station counts also include sidings unless the way has a yard,
+spur or crossover role. A question mark after a number means some nearby
+track or station data failed to load. Both the number and
 the type of box can change when data arrives. Hidden labels, a missing map
 tile or insufficient geometry can leave a location without a box.
 
