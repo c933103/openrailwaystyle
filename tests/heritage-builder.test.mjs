@@ -120,6 +120,7 @@ async function checkPublished(result) {
   assert.ifError(result.error);
   const manifest = JSON.parse(await fs.readFile(join(result.root, 'heritage-data/manifest.json')));
   assert.equal(manifest.areas, 1, 'duplicate child IDs collapse before publication');
+  assert.equal(manifest.geometryCoverage.areas, 1, 'report uses the same object IDs as the map');
   assert.equal(manifest.coverage.length, 35, '31 cached parents and four children');
   assert.equal(manifest.coverage.filter(row => row.features === 1).length, 4);
   const index = JSON.parse(await fs.readFile(join(result.root, 'heritage-data/index.json')));
