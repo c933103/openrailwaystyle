@@ -26,7 +26,7 @@ import {STATES, TRACKS, flaggedTrackState, toGeoJSON} from './lifecycle.mjs';
 import {lifecycleDetail} from './lifecycle-tile.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {checkPolarFiles} from './polar-publication.mjs';
-import {AXLE_RAILWAYS} from './axle-load-lookup.mjs';
+import {capacityTrack} from './axle-load-lookup.mjs';
 import {LOADING_KEYS} from '../styles/loading-gauge-list.mjs';
 import {addLoadingTags, encodeEvidence} from './loading-gauge-evidence.mjs';
 import {speedRecords} from './speed-tags.mjs';
@@ -40,8 +40,7 @@ export const isLifecycleWay = ({type, tags = {}}) => type === 'way'
     flaggedTrackState(tags) !== undefined);
 
 // Same union and railway values as the Overpass loading-gauge list.
-const GAUGE_RAILWAYS = new Set(AXLE_RAILWAYS);
-export const isGaugeWay = ({type, tags = {}}) => type === 'way' && GAUGE_RAILWAYS.has(tags.railway) &&
+export const isGaugeWay = ({type, tags = {}}) => type === 'way' && capacityTrack(tags) &&
   (tags.loading_gauge !== undefined || LOADING_KEYS.some(key => tags[key] !== undefined));
 
 // Each way is converted as it is read (toGeoJSON, one way at a time, as

@@ -43,7 +43,8 @@ const fakeRead = (pool = ELEMENTS) => async (pbf, {keep, onElement}) => {
 };
 
 test('the base selection is the Overpass build\'s: exact railway values, any of the three keys, ways only', () => {
-  assert.equal(AXLE_RAIL_FILTER, '[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular|tram|miniature|preserved)$"]');
+  assert.equal(AXLE_RAIL_FILTER, '[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular|tram|miniature|preserved)$"]' +
+    '[proposed!="yes"][construction!="yes"][disused!="yes"][abandoned!="yes"][razed!="yes"][demolished!="yes"][removed!="yes"]');
   assert.deepEqual(AXLE_RAILWAYS, ['rail', 'narrow_gauge', 'light_rail', 'subway', 'monorail', 'funicular', 'tram', 'miniature', 'preserved']);
   assert.deepEqual(ELEMENTS.filter(isAxleWay).map(e => e.id), SELECTED);
   for (const railway of AXLE_RAILWAYS) for (const key of ['axle_load', 'maxaxleload', 'railway:track_class'])
