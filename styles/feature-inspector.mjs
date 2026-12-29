@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject} from './map-model.mjs?v=20261228-signal-travel';
-import {supplyList} from './supply-list.mjs?v=20261228-signal-travel';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261228-signal-travel';
-import {contextDescription} from './context.mjs?v=20261228-signal-travel';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261228-signal-travel';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261228-signal-travel';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261228-signal-travel';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-axle-fields';
+import {supplyList} from './supply-list.mjs?v=20261229-axle-fields';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-axle-fields';
+import {contextDescription} from './context.mjs?v=20261229-axle-fields';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-axle-fields';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-axle-fields';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-axle-fields';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
@@ -25,17 +25,20 @@ export function orderFlatHits(hits, priority) {
 
 // Only identified railway tracks participate. A station, service or other
 // higher-priority hit keeps its own inspector and selection behavior.
-const trackLayer = /^(?:(?:speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(?:tracks|overview|branch-overview|metro-overview)(?:-system-[23])?|inactive-(?:regional|railways)-.+)$/;
+const trackLayer = /^(?:owner-mainline|(?:speed|infrastructure|electrification|control|gauge|loading|axle|owner|service)-(?:tracks|overview|branch-overview|metro-overview)(?:-system-[23])?|inactive-(?:regional|railways)-.+)$/;
 export function trackChoices(hits) {
   const choices = [], seen = new Set();
   for (const hit of hits) {
-    const object = trackLayer.test(hit.layer?.id) && osmObject(hit);
-    if (object?.type !== 'way') {
+    const track = trackLayer.test(hit.layer?.id);
+    const overview = track && groupedRailwayLine(hit);
+    const object = track && osmObject(hit);
+    const id = overview ? hit.properties.id ?? hit.properties.osm_id : object?.type === 'way' ? object.id : null;
+    if (id == null) {
       if (!choices.length) return [];
       continue;
     }
     // Buffered tiles and parallel system strokes repeat the same way.
-    const key = object.id + '/' + (hit.properties.state || 'present');
+    const key = (overview ? 'overview/' : 'way/') + id + '/' + (hit.properties.state || 'present');
     if (!seen.has(key)) { choices.push(hit); seen.add(key); }
   }
   return choices.length > 1 ? choices : [];
@@ -49,7 +52,8 @@ export function trackSelector(document, choices, current, language, onSelect) {
     const p = feature.properties;
     const option = document.createElement('option');
     const name = displayName(p, language) || p.ref || p.feature || p.railway || 'Track';
-    option.textContent = [name, p.state && p.state !== 'present' && p.state, `Way ${osmObject(feature).id}`].filter(Boolean).join(' · ');
+    const identity = feature.layer?.id === 'owner-mainline' ? 'Atlas · ' + p.owner : groupedRailwayLine(feature) ? 'Overview line' : `Way ${osmObject(feature).id}`;
+    option.textContent = [name, p.state && p.state !== 'present' && p.state, identity].filter(Boolean).join(' · ');
     option.selected = feature === current;
     select.append(option);
   }

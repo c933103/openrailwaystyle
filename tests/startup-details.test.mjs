@@ -1011,6 +1011,70 @@ test('Gauge details distinguish fractional and standard widths from descriptions
  }finally{dom.window.close();}
 });
 
+test('the detail inspector distinguishes a way record, a missing record and a provider estimate',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=(tags,source='axleRail')=>{
+   map.rendered=[{source,sourceLayer:'railway_line_high',layer:{id:'axle-tracks'},
+    properties:{state:'present',...tags},geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  for(const [axle_lookup,message] of [['unavailable',/could not be loaded/],['missing',/No matching record/],['state',/outside the current railway/]]){
+   const text=inspect({track_class:'D4',axle_load:22.5,axle_lookup});
+   assert.match(text,message);
+   assert.match(text,/Provider axle estimate22\.5 t/);
+   assert.doesNotMatch(text,/Mapped axle capacity|Legal axle limit/);
+  }
+  const raw=inspect({track_class:'C1',axle_load:20,axle_lookup:'matched'},'railway');
+  assert.match(raw,/not established/);
+  assert.doesNotMatch(raw,/20 t|Mapped axle capacity/);
+  const finnish=inspect({track_class:'D',axle_system:'fi',axle_lookup:'matched'});
+  assert.match(finnish,/Finnish superstructure/);
+  const standard=inspect({track_class:'D4',axle_system:'en',axle_lookup:'matched'});
+  assert.match(standard,/Reference class load22\.5 t/);
+  assert.doesNotMatch(standard,/Mapped axle capacity/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
+test('Axle load keeps qualified observations separate from operating values on a matched way',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=(props,source='axleRail')=>{
+   map.rendered=[{source,sourceLayer:'railway_line_high',layer:{id:'axle-tracks'},
+    properties:{id:'33-0',state:'present',feature:'rail',axle_system:'en',axle_lookup:'matched',...props},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  const conflict={track_class:'E5',axle_fields:JSON.stringify([22,[['track_class','D4']]])};
+  const a=inspect(conflict);
+  assert.match(a,/Track classE5/);
+  assert.match(a,/OSM way version 22Other class tagtrack_class=D4/);
+  assert.match(a,/Class tags disagree/);
+  assert.doesNotMatch(a,/Class interpretation/);
+  assert.doesNotMatch(a,/(?:22\.5|25) t/);
+  assert.match(inspect({...conflict,axle_load:'18'}),/Axle load18 t/);
+  const conditional=inspect({axle_load:'20',axle_fields:JSON.stringify([11,[
+   ['axle_load:conditional','22.0 @ maxspeed < 30'],['source:track_class','<b>survey</b>'],
+   ['route_availability','10'],['construction:axle_load','32,5']]])});
+  assert.match(conditional,/Axle load20 t/);
+  assert.match(conditional,/Conditional tagaxle_load:conditional=22.0 @ maxspeed < 30/);
+  assert.match(conditional,/Source tagsource:track_class=<b>survey<\/b>/);
+  assert.match(conditional,/Route availabilityroute_availability=10/);
+  assert.match(conditional,/Axle tagconstruction:axle_load=32,5/);
+  assert.doesNotMatch(conditional,/22 t|32\.5 t|10 t/);
+  assert.doesNotMatch(inspect({...conflict,axle_lookup:'missing'}),/Other class tag/);
+  assert.doesNotMatch(inspect(conflict,'railway'),/Other class tag/);
+  assert.match(inspect({axle_scope:'base'}),/covers capacity, legal limit and railway class only/);
+  assert.match(inspect({axle_scope:'unavailable'}),/Additional axle tags could not be read/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('Axle load inspection retains raw capacity and limit and explains unusable measurements',async()=>{
  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
  try{
@@ -1149,6 +1213,39 @@ test('Power map clicks select energy context and each new method stroke',async()
  }finally{dom.window.close();}
 });
 
+for(const [mode,source,layer] of [['speed','speed','speed_railway_line_low'],['loading','loadingLow','track_railway_line_low']])
+test(mode+' grouped lines never borrow one member’s link or supplementary tags',async()=>{
+  const reads=[];
+  const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode='+mode+'&language=en',fetcher:async url=>{
+    if(/speed-tags\/|loading-gauge\.json/.test(String(url))){reads.push(String(url));return new Response('',{status:404});}
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=5;
+    const panel=window.document.querySelector('#detail-content');
+    const properties={id:'68220-0',feature:'rail',state:'present',maxspeed:90,loading_gauge:'TSI_GC'};
+    const overview={source,sourceLayer:layer,layer:{id:mode+'-overview'},properties};
+    const branch={source:'branchLines',sourceLayer:'branch_lines',layer:{id:mode+'-branch-overview'},
+      properties:{...properties,id:'way-68220',osm_id:68220}};
+    map.rendered=[overview,branch];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    await tick();
+    assert.match(panel.textContent,/overview line can combine several ways/);
+    assert.equal(panel.querySelector('a[href*="/way/"]'),null);
+    assert.deepEqual(reads,[]);
+    const select=panel.querySelector('.track-choices select');
+    assert.equal(select.options.length,2);
+    select.selectedIndex=1;
+    select.dispatchEvent(new window.Event('change'));
+    await tick();
+    assert.ok(panel.querySelector('a[href="https://www.openstreetmap.org/way/68220"]'));
+    assert.equal(reads.length,1);
+    assert.doesNotMatch(panel.textContent,/overview line can combine several ways/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('shared roads disclose which speeds can describe current, planned and former railways',async()=>{
   const {dom,window,maps,errors}=await start({search:'?mode=speed&inactive=1&language=en'});
   try {
@@ -1180,6 +1277,51 @@ test('shared roads disclose which speeds can describe current, planned and forme
   } finally {dom.window.close();}
 });
 
+test('inactive gauge details read one versioned part on selection and ignore late results after changing tracks', async () => {
+  const reads = [];
+  let complete;
+  const pending = new Promise(resolve => { complete = resolve; });
+  const record = {schema:1, index:'example', complete:true, oldest:'2026-11-01T00:00:00Z', newest:'2026-11-02T01:00:00Z',
+    kind:'stage-gauges', parts:64, part:7, count:1, ways:[7,3,0], dictionary:[[['stage','abandoned'],['gauge','1000'],['historic:loading_gauge','<i>local</i>']]]};
+  const {dom,window,maps} = await start({search:'?mode=loading&inactive=1&language=en', realLabelProtocols:true, fetcher:async url=>{
+    const path = String(url);
+    if (path.includes('loading-gauge.json')) reads.push('current profile');
+    if (path.includes('stage-gauges/')) {
+      reads.push(path);
+      return path.endsWith('/7.json.gz') ? pending : new Response('',{status:404});
+    }
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=10;
+    const panel=window.document.getElementById('detail-content');
+    const select=(id,detail=false)=>{
+      map.zoom=detail?15:10;
+      map.rendered=[{source:detail?'railway':'inactiveRegional',sourceLayer:detail?'railway_line_high':'lifecycle',
+        layer:{id:detail?'inactive-railways-former':'inactive-regional-former'},properties:{id,feature:'rail',state:'abandoned'}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    };
+    assert.deepEqual(reads,[]);
+    select(7);
+    await tick();
+    assert.match(panel.textContent,/Checking way 7/);
+    select(8);
+    await tick();
+    assert.match(panel.textContent,/Stage gauge tags unavailable/);
+    complete(Response.json(record));
+    await tick();await tick();
+    assert.doesNotMatch(panel.textContent,/historic:loading_gauge/);
+    select('7-0',true);
+    await tick();await tick();
+    assert.match(panel.textContent,/7 v3 · abandoned/);
+    assert.match(panel.textContent,/historic:loading_gauge=<i>local<\/i>/);
+    assert.equal(panel.querySelector('i'),null);
+    assert.match(panel.textContent,/gauge=1000/);
+    assert.deepEqual(reads,['data/stage-gauges/7.json.gz','data/stage-gauges/8.json.gz']);
+  } finally { dom.window.close(); }
+});
+
 test('selecting an inactive way distinguishes its railway name from the name of a shared path',async()=>{
   const {dom,window,maps}=await start({search:'?mode=infrastructure&inactive=1&language=en'});
   try {
@@ -1201,5 +1343,62 @@ test('selecting an inactive way distinguishes its railway name from the name of 
     panel=inspect({name:'Only name'});
     assert.equal(panel.querySelector('h2').textContent,'Only name');
     assert.doesNotMatch(panel.textContent,/General name on way|Conflicting railway names/);
+  } finally {dom.window.close();}
+});
+
+test('grouped capacity is an estimate, has no individual limit and cannot resolve an overlapping national class',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=5;
+    const panel=window.document.querySelector('#detail-content');
+    const open=async (track_class,axle_load)=>{
+      map.rendered=[{source:'axleLow',sourceLayer:'track_railway_line_low',layer:{id:'axle-overview'},
+        properties:{id:'68220-0',feature:'rail',state:'present',track_class,axle_load,maxaxleload:'5'}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      await tick();
+      assert.match(panel.textContent,/overview line can combine several ways/);
+      assert.doesNotMatch(panel.textContent,/Mapped axle capacity|Legal axle limit|Shared-way limit/);
+      assert.equal(panel.querySelector('a[href*="/way/"]'),null);
+      return panel.textContent;
+    };
+    const d=await open('D4',22.5);
+    assert.match(d,/Overview axle estimate22\.5 t/);
+    assert.match(d,/provider may derive this value/);
+    const c=await open('C2',20);
+    assert.match(c,/Axle load not established/);
+    assert.doesNotMatch(c,/20 t|Overview axle estimate/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
+test('an Atlas owner is inspectable over provider and branch lines without a borrowed link',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=owner&language=en'});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=5;
+    const panel=window.document.querySelector('#detail-content');
+    const atlas={source:'railReference',sourceLayer:'atlas_mainline_overview',layer:{id:'owner-mainline'},
+      properties:{id:'chain-b54785b008b20',feature:'rail',classification:'main',owner:'Adif AV',operator:'Adif',osm_way_count:4,maxspeed:80}};
+    const overview={source:'ownerLow',sourceLayer:'operator_railway_line_low',layer:{id:'owner-overview'},
+      properties:{id:'123-0',feature:'rail',state:'present'}};
+    const branch={source:'branchLines',sourceLayer:'branch_lines',layer:{id:'owner-branch-overview'},
+      properties:{osm_id:123,feature:'rail',state:'present',owner:'Other'}};
+    map.rendered=[atlas,overview,branch];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    await tick();
+    assert.match(panel.textContent,/OwnerAdif AVOperatorAdif/);
+    assert.match(panel.textContent,/Ways in line4/);
+    assert.match(panel.textContent,/OpenStreetMap via Geofabrik/);
+    assert.doesNotMatch(panel.textContent,/80 km/);
+    assert.equal(panel.querySelector('a[href*="/way/"]'),null);
+    const choice=panel.querySelector('.track-choices select');
+    assert.equal(choice.options.length,3);
+    assert.match(choice.options[0].textContent,/Atlas · Adif AV/);
+    choice.selectedIndex=2;
+    choice.dispatchEvent(new window.Event('change'));
+    await tick();
+    assert.ok(panel.querySelector('a[href="https://www.openstreetmap.org/way/123"]'));
+    assert.deepEqual(errors,[]);
   } finally {dom.window.close();}
 });

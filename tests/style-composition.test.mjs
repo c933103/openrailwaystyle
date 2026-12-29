@@ -47,7 +47,12 @@ test('composition preserves root rendering settings and non-atlas metadata', () 
 test('composition preserves every source contract, including embedded station data', () => {
   assert.deepEqual(Object.keys(style.sources).filter(id=>!addedSources.has(id)), baseline.sources.map(source => source.id), 'source IDs and their order');
   for (const expected of baseline.sources) {
-    assert.equal(digest(style.sources[expected.id]), expected.sha256, `source ${expected.id} differs from the reviewed migration baseline`);
+    const source = structuredClone(style.sources[expected.id]);
+    if (['loadingLow','axleLow'].includes(expected.id)) {
+      assert.equal(source.url,'https://openrailwaymap.app/track_railway_line_low');
+      source.url='https://openrailwaymap.app/standard_railway_line_low';
+    }
+    assert.equal(digest(source), expected.sha256, `source ${expected.id} differs from the reviewed migration baseline`);
   }
 });
 
@@ -92,10 +97,13 @@ function priorGaugeLayer(layer) {
 // historical digest using the original subclass and class expressions.
 const poiLabels = new Map(CONTEXT_CATEGORIES.filter(c=>c.id!=='airport')
   .map(c=>[`context-${c.group}-${c.id}-label`,c]));
+const priorStays = ['hotel','motel','hostel','guest_house'];
+const visitorStays = [...priorStays,'bed_and_breakfast','chalet','alpine_hut'];
 function priorPoiLayer(layer) {
   const c = poiLabels.get(layer.id);
   const filter = ['any'];
-  if (c.values) filter.push(['match',['coalesce',['get','subclass'],['get','class'],''],c.values,true,false]);
+  const types = c.id==='hotel' ? priorStays : c.values;
+  if (types) filter.push(['match',['coalesce',['get','subclass'],['get','class'],''],types,true,false]);
   if (c.classes) filter.push(['match',['coalesce',['get','class'],''],c.classes,true,false]);
   return {...layer,filter};
 }
@@ -123,17 +131,39 @@ test('composition preserves every retained layer definition and its rendering or
     '7c695af2d4d68865157329f66bd701a39f92d7c332975bf5f49001d1cf9fb460','gauge layers');
   assert.equal(digest(style.layers.filter(l=>l.id.startsWith('control-'))),
     'ca756f77e5e40e533756ce3446d3ce4cafc834ad7f29c32c974935353e228df1','control layers');
-  const poi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
+  const currentPoi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
+  assert.deepEqual(poiLabels.get('context-destinations-hotel-label').values,visitorStays);
+  assert.equal(digest(currentPoi),'ea2cf172369242c46ef5b63a9087d60968870ad0bda1fdb2a851ec5b81f2bebe','visitor accommodation filters');
+  // Only the accommodation predicate and two broad class fallbacks
+  // contain the enlarged list. Preserve the prior digest as well.
+  const occurrences = JSON.stringify(currentPoi).split(JSON.stringify(visitorStays).slice(1,-1));
+  assert.equal(occurrences.length-1,3);
+  const poi = JSON.parse(occurrences.join(JSON.stringify(priorStays).slice(1,-1)));
   assert.equal(digest(poi),'783026cbdd1746c9bb466097c9391d7f9d8468598cf6023fbf6f80f7735fe99e','context POI filters');
   assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
-  assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
+  // The old subdivision layer ended before these lines were available.
+  // Pin the new definition, then restore the reviewed changes to the
+  // identifier, zooms, predicate and stroke for the historical comparison.
+  const retained = style.layers.map(layer=>{
+    if (layer.id!=='context-constraints-local-boundaries') return layer;
+    assert.equal(digest(layer),'c44833fc5147447d017691c429397d61937c4450ad5673399b826fea3f1cf11a','local boundaries');
+    return {...layer,id:'admin_sub',minzoom:0,maxzoom:2,filter:['in','admin_level',6,8],
+      paint:{...layer.paint,'line-color':'#96928c','line-width':['interpolate',['linear'],['zoom'],5,0.35,10,0.65],'line-opacity':0.45}};
+  });
+  assert.deepEqual(retained.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
   for (const expected of baseline.layers) {
-    const actual = style.layers.find(layer => layer.id === expected.id);
+    let actual = retained.find(layer => layer.id === expected.id);
     if (retiredStationLabels.has(expected.id)) {
       assert.equal(actual, undefined, `retired label ${expected.id} must not reappear`);
       continue;
     }
     assert.ok(actual, `missing retained layer ${expected.id}`);
+    if (['loading-overview','axle-overview'].includes(expected.id)) {
+      // Undo just the reviewed source-layer change before the existing
+      // paint and digest checks. The geographic and zoom contracts stay.
+      assert.equal(actual['source-layer'],'track_railway_line_low');
+      actual = {...actual, 'source-layer':'standard_railway_line_low'};
+    }
     if (stableStationLabels.has(expected.id)) {
       assert.equal(actual.minzoom, 8, `minzoom of stable label ${expected.id}`);
       assert.equal(actual.layout['text-optional'], false, `stable label ${expected.id} must retain its text`);

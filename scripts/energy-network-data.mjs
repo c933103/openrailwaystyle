@@ -8,16 +8,29 @@ const states=['construction','proposed','disused','abandoned','razed','demolishe
 const prefixes=['',...states.map(s=>s+':')];
 const values=v=>String(v??'').split(';').map(s=>s.trim().toLowerCase()).filter(Boolean);
 const first=(tags,key,allowed)=>values(tags[key]).find(v=>allowed.includes(v));
+const featureKeys=['railway','power','man_made','industrial'];
+const featureGroups=prefixes.map(prefix=>({prefix,keys:featureKeys.map(key=>prefix+key),resource:prefix+'resource'}));
 const fuels=['oil','fuel','diesel','gas_oil','fuel_oil','petroleum','crude_oil','gas','natural_gas','lng','cng','lpg','biodiesel','hvo','biofuel'];
 const supplies={fuel:['fuel',11],coaling_facility:['coal',11],water_crane:['water',12],water_trough:['water',12],water_tank:['water',11],water_tower:['water',11],insulator:['electricity',14],ash_pit:['coal',13],sand_store:['servicing',13],charging_station:['battery',11],preheating:['electricity',12],feeder:['electricity',14],frequency_converter:['electricity',8],loading_rack:['servicing',11]};
+const supplyKinds=Object.keys(supplies);
 export function energyNetworkKind(tags={}) {
-  for(const prefix of prefixes) {
-    const t=Object.fromEntries(Object.entries(tags).filter(([key])=>key.startsWith(prefix)).map(([key,value])=>[key.slice(prefix.length),value]));
+  // The shared extracts contain tens of millions of poles and towers.
+  // Avoid copying every tag at every lifecycle stage for each object.
+  // A resource can still identify a site after all explicit types fail.
+  for(const {prefix,keys} of featureGroups) {
+    if(!keys.some(key=>Object.hasOwn(tags,key)))continue;
+    const inherited=Object.getPrototypeOf(tags);
+    const t=prefix || (inherited && inherited!==Object.prototype)
+      ? Object.fromEntries(Object.entries(tags).filter(([key])=>key.startsWith(prefix)).map(([key,value])=>[key.slice(prefix.length),value]))
+      : tags;
     if(prefix)for(const key of ['voltage','frequency','substation','generator:source','substance','content','usage','resource','fuel',...HYDROGEN_FUEL_KEYS])if(t[key]===undefined&&tags[key]!==undefined)t[key]=tags[key];
     const state=prefix.slice(0,-1)||states.find(s=>tags[s]==='yes')||'present';
-    const hasHydrogen=HYDROGEN_FUEL_KEYS.some(key=>values(t[key]).length===1&&values(t[key])[0]==='yes');
-    const rail=first(t,'railway',Object.keys(supplies));
-    if(rail){const [domain,minzoom]=supplies[rail];const hydrogen=rail==='fuel'&&(first(t,'fuel',['hydrogen'])||hasHydrogen);return {kind:rail,domain:hydrogen?'hydrogen':domain,minzoom,state,trackside:rail!=='loading_rack'};}
+    const rail=t.railway&&first(t,'railway',supplyKinds);
+    if(rail){
+      const [domain,minzoom]=supplies[rail];
+      const hydrogen=rail==='fuel'&&(first(t,'fuel',['hydrogen'])||HYDROGEN_FUEL_KEYS.some(key=>values(t[key]).length===1&&values(t[key])[0]==='yes'));
+      return {kind:rail,domain:hydrogen?'hydrogen':domain,minzoom,state,trackside:rail!=='loading_rack'};
+    }
     if(t.railway==='signal'&&values(t['railway:signal:electricity']).some(v=>v!=='no'&&v!=='none'))return {kind:'electricity_signal',domain:'electricity',minzoom:14,state,trackside:true};
     const power=first(t,'power',['line','minor_line','cable','plant','generator','substation','converter','frequency_converter','transformer']);
     if(power) {
@@ -27,6 +40,7 @@ export function energyNetworkKind(tags={}) {
       const storage=first(t,'substation',['storage'])||first(t,'generator:source',['battery']);
       return {voltage,usage:t.usage,railwayFrequency,kind:storage?'battery_storage':power,domain:storage?'battery':'electricity',minzoom:storage?10:minzoom,state};
     }
+    if(!t.man_made&&!t.industrial)continue;
     const coal=first(t,'resource',['coal','coke','lignite','anthracite']);
     if(t.man_made==='goods_conveyor'&&coal)return {kind:'coal_conveyor',domain:'coal',minzoom:12,state};
     if(t.man_made==='petroleum_well')return {kind:'petroleum_well',domain:'fuel',minzoom:12,state};
@@ -41,7 +55,9 @@ export function energyNetworkKind(tags={}) {
     if(first(t,'industrial',['coal','coal_yard','coking_plant','coal_washery','coal_processing']))return {kind:t.industrial,domain:'coal',minzoom:10,state};
   }
   // A material descriptor never outranks an explicit lifecycle feature type.
-  for(const prefix of prefixes){const resource=values(tags[prefix+'resource']);const state=prefix.slice(0,-1)||states.find(s=>tags[s]==='yes')||'present';
+  for(const {prefix,resource:key} of featureGroups){
+    if(!Object.hasOwn(tags,key))continue;
+    const resource=values(tags[key]);const state=prefix.slice(0,-1)||states.find(s=>tags[s]==='yes')||'present';
     if(resource.some(v=>['oil','gas','natural_gas','petroleum'].includes(v)))return {kind:'fuel_extraction',domain:'fuel',minzoom:9,state};
     if(resource.some(v=>['coal','lignite','anthracite'].includes(v)))return {kind:'coal_extraction',domain:'coal',minzoom:9,state};
   }
@@ -49,7 +65,7 @@ export function energyNetworkKind(tags={}) {
 }
 // Current site evidence excludes planned, removed and inactive track states.
 const trackModes=['rail','narrow_gauge','light_rail','tram','subway','monorail','funicular'];
-export const isNetworkTrack=({type,tags={}})=>type==='way'&&!states.some(state=>values(tags[state]).includes('yes'))&&Boolean(first(tags,'railway',trackModes));
+export const isNetworkTrack=({type,tags={}})=>type==='way'&&Boolean(first(tags,'railway',trackModes))&&!states.some(state=>values(tags[state]).includes('yes'));
 // Missing or conflicting service, lifecycle and grade evidence may still
 // describe a nearby track. It cannot establish a mapped siding in this area.
 function mappedSiding(tags={}) {

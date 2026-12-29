@@ -233,8 +233,9 @@ How the choice is made:
 - **Completeness.** From a complete assembly, an empty world stops the run, as in the Overpass build. `source.json` is complete only when the assembly is.
 
 **Axle load.** Then `scripts/build-extract-axle-load.mjs` builds the lookup and, on `main`, publishes it to `axle-load-extract-data`, in the `axle-data` layout (`axle-load.json`), with `manifest.json` and `source.json`.
-- **Selection.** That of `build-axle-load-list.mjs`'s queries, way by way: railway ways with `railway` exactly one of `AXLE_RAILWAYS` and any `axle_load`, `maxaxleload` or `railway:track_class`. The values are trimmed, as the Overpass CSV rows are. Keep the highway field on the same row as each legal limit so a shared way can be distinguished from a railway-only way. See [axle-load interpretation](axle-load.md).
-- **Same lookup.** Both builds make it with `axleLookup` (`scripts/axle-load-lookup.mjs`). `updated` is the assembly's oldest region time.
+- The base selection matches `build-axle-load-list.mjs`. It takes railway ways with `railway` exactly one of `AXLE_RAILWAYS` and any `axle_load`, `maxaxleload` or `railway:track_class`. The values are trimmed, as the Overpass CSV rows are. Keep the highway field on the same row as each legal limit so a shared way can be distinguished from a railway-only way. See [axle-load interpretation](axle-load.md).
+- Both builds use `axleLookup` (`scripts/axle-load-lookup.mjs`) for those fields. `updated` is the assembly's oldest region time.
+- The extract also includes `observations` inside that file. On the same railway types it preserves qualified and alternative fields containing a complete `axle_load`, `axle:load`, `axle_weight`, `maxaxleload`, `track_class`, `track:class` or `route_availability` component. Each record links the way ID to its OSM version and exact key/value pairs, even on ways without base fields. In the manifest `ways` counts base records, `additionalFields` counts ways in this supplementary list and `supplementalOnly` counts its ways outside the base list. Only base records count toward the publication minimum. The two lists share the same download and generation.
 - **Finland.** Overpass marks a way with a track class Finnish when it lies in Finland's `admin_level=2` area. The extract has no boundaries, so this build uses the region plan's `finland` polygon (Geofabrik's, from the index the run assembled) and marks a way with a node inside it. Geofabrik's polygon reaches a little beyond the border. Without that polygon in the index, the run stops.
 - **Floor and completeness.** From a complete assembly, fewer than 100,000 ways stop the run (the Overpass lookup had 425,848 on 2026-11-07). `source.json` is complete only when the assembly is.
 - **Checked against `axle-data` of 2026-11-07.** The world assembled from the 2026-11-10 index took 105 s and 0.35 GB locally: 425,841 ways identical, none different, and the same 8,278 Finnish ways. 30 are only in the extract, all new ways whose versions date from 2026-11-07 04:18 to 19:42, after the Overpass lookup (00:44). 7 are only in Overpass: old way ids that the assembly no longer holds as `railway` ways.
@@ -258,6 +259,18 @@ contributors via Geofabrik and the assembly's Overpass gap coverage.
 Older releases and the separate Overpass lifecycle branch can omit them.
 Keep them with their original snapshot. The [Max speed contract](rendering.md)
 describes the limits of this comparison with the line layer.
+
+The extract also writes `stage-gauges/0.json.gz` through
+`stage-gauges/63.json.gz` for every way accepted by the lifecycle
+builder, before line simplification. This table uses the same ID
+partitioning and version checks. The first pair gives the Atlas stage.
+Subsequent pairs preserve all original keys containing a complete
+`gauge`, `loading_gauge` or `structure_gauge` component and their
+values, including dates and source notes. The table carries no geometry.
+Check the independent `stageGauges` counts in the manifest against the
+selected lifecycle ways. Copy the parts from this snapshot together.
+Older releases and the Overpass fallback can lack this table. The same
+OpenStreetMap attribution and ODbL terms apply.
 - The extract and new regional queries select ways with a lifecycle state in `railway`, a track type in `<state>:railway`, or a supported railway type with `<state>=yes`. The [lifecycle projection](#railway-lifecycle-snapshot) resolves these candidates. Each way is converted by `toGeoJSON` as it is read to bound memory.
 - **Same files.** Both builds write with `writeLifecycleSnapshot` and check the 남부내륙선 regression with `lifecycleRegression` (`scripts/lifecycle-files.mjs`). The manifest's one part is the world at the assembly's oldest region time; `oldestSource` is the date Help shows.
 - **Loading-gauge list.** The same read selects the six railway values used by the axle-load lookup. A trimmed `loading_gauge` goes into the original profile stream. Local references, dimensions and combined-traffic codes can occur by themselves. Encode them in a separate optional `qualifiers` stream keyed by way ID. The manifest reports the two counts separately, with overlap. See [loading-gauge evidence](loading-gauges.md#way-tags) for the fields, inspection limits and a comparison of both builders. Checked against `rail-data` of 2026-11-17: 209,274 of 209,675 ways identical; 400 only in the extract, all edited from 2026-10-30 on (the Overpass list is older); 1 differs, edited on 2026-11-03; of the 16 only in Overpass, 15 are no longer in the assembly and one became `razed:railway` on 2026-11-01.
@@ -1211,6 +1224,12 @@ before building: the assembly report must explicitly name the current region and
 gap filters, and every region must be complete and current. Historical assemblies
 without this provenance cannot certify the new dataset. The larger filter's real
 download and storage cost remains to be measured within the existing limits.
+
+The tag scan checks for a railway, power, industrial or man-made feature
+at each lifecycle stage before constructing a separate set of staged tags.
+An explicit type at any stage takes priority over a resource hint. Tracks
+are selected independently, so a way can contribute to both inputs. The
+scan does not certify complete geometry or a successful tile build.
 
 The builder preserves raw fuel tags and separates explicit railway servicing from
 [mapped site access](energy-evidence-followup.md). Only a present siding or spur

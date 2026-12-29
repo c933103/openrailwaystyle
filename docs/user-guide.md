@@ -47,7 +47,15 @@ crowded searches that may omit matches.
 The station panel measures from the mapped station point on the WGS 84
 ellipsoid, including across the date line. A timetable stop exactly 400 m
 away qualifies for matching. Atlas checks at most two distinct Transitous stop IDs from the returned
-rail stops. Matching names take priority. If no name matches, the panel
+rail stops. Matching names take priority. A suffix such as 駅, 站 or 역
+can be omitted from a stop name. The same character inside a name can
+distinguish two places, such as 长春站北 and 长春北, so Atlas retains it.
+Atlas can also match Goodwood and Goodwood Railway Station when
+the mapped station and the timetable stop both indicate trains.
+This rule covers Railway Station, Train Station, Railroad Station and
+Rail Station. Tram Stop requires tram service on both sides. Atlas
+compares the whole remaining name and removes only one such ending.
+If no name matches, the panel
 lists the closest stops under Nearby departures with their approximate
 straight-line distances. These stops may serve another station. Journey
 links then start or end at the mapped coordinates. A notice identifies
@@ -157,6 +165,16 @@ Power shows mapped railway electricity supplies, diesel/fuel and coal facilities
 
 ## Display settings and sharing
 
+On the drawn map, **Protected areas, heritage & jurisdictions** controls
+the thin dashed boundaries of local administrative areas. Zoom in from
+level 7 for smaller subdivisions. Coverage varies by country. The map
+provides planning context only and cannot establish legal boundaries.
+
+With Destinations on, bed symbols appear from zoom 14 at mapped visitor
+accommodation, including guest houses, chalets and alpine huts. One resort
+can have several symbols. A symbol gives no information about vacancies,
+access rules or opening dates.
+
 Station search and responsive controls. Display settings and the label language are remembered in a cookie; the last map position, heading and projection are stored locally in the browser. Ordinary panning, zooming and rotation do not rewrite the URL or add map positions to browser history. The link button (🔗, Copy map link) creates a shareable URL with the current map position, orientation and display settings on demand. Opening such a link applies its position and settings, then removes those parameters from the address without discarding the selected view. Copying the address bar instead of using the link button does not capture the current map position. The coordinate button copies the GPS coordinates of the map centre (latitude, longitude in decimal degrees).
 
 The shared language selector offers local names or 12 languages. It uses recorded names and fallbacks, without automatic translation or script conversion; see [label rules](labels.md).
@@ -231,9 +249,14 @@ progress; accepting leaves the chosen drawing tool ready for a new drawing.
 On lines that share a way with a road or path, a general speed might
 belong to road traffic. This includes old railway alignments. Updated
 Atlas tiles use only limits tied to the railway or its recorded stage.
-Open a line to check the tags. Older tiles and external map layers can
-still show a general speed. A line without a numeric speed can still
-have conditions or restrictions.
+Open a track to check the tags. **Shared track snapshot** identifies
+the source used to check a detailed line. The provider may have a
+different date. Conflicting versions, railway types or uncertain
+operating status can leave the rail speed unknown. When the check is
+unavailable or there is no match, the map can still show a general
+speed. A line without a number can still have conditions or restrictions.
+
+At regional scales, an **Overview line** can combine several ways. Zoom in to find the track you need. Where several lines overlap, use the track selector to choose an individual way for its source link and detailed tags.
 
 In Max speed, select a track to see the mapped infrastructure limit and its source label. In the Atlas overview, an override applies only to its own direction. A general limit of 70 mph with a backward limit of 50 mph reads **70 mph / 50 mph** in the direction of the OSM way. The colour follows the preferred direction when that limit is available, otherwise the highest available limit. Detailed tiles use the provider’s values. Imperial track labels retain both sides of a pair and round each converted limit separately. The inspector also shows the source label with units for mixed values. These limits cannot predict train running speeds. Atlas does not apply conditional restrictions.
 
@@ -261,9 +284,27 @@ On phones and short landscape screens, the controls start as a floating app icon
 
 The information button at the bottom right identifies the page's build and links to its source commit. This identifies the code running in your current page, including a saved installed-app version.
 
-See [Axle load](axle-load.md) for the new view, national class distinctions, source references and the 28-day snapshot refresh.
+When inactive lines are visible, select a proposed, construction or former
+track to inspect its original gauge tags. **Gauge snapshot** gives the
+source dates. The tile may be newer or older. Track spacing, the loading
+profile and the space kept clear for structures are different measurements.
+Dates and stage prefixes matter. These tags cannot establish present-day
+clearance. A way without gauge keys, a way missing from the snapshot and
+an unavailable lookup have separate messages.
 
-In Owner view, a repeated colour can represent different recorded owner
+A mainline overview can combine several tracks. Loading gauge uses the
+group's recorded profile. Axle load shows a provider estimate and omits
+individual restrictions. Zoom in for a specific track. Separate branch
+and metro lines can be inspected even at low zoom. See [Axle load](axle-load.md)
+for the national classes, sources and refresh process.
+
+In Owner view, select an Atlas overview line to see the OpenStreetMap
+date, the number of ways in the line and the recorded owner. A shared
+name can describe many ways. The detail provider may use a different
+date and include information from track relations. A grey provider line
+can have a colour in its source data but no name to identify the owner.
+
+A repeated colour can represent different recorded owner
 names. The legend marks shared colours and lists names separately. Select
 a track for the original owner and operator fields. An unknown owner can
 reflect missing information in the layer, even on an operating railway.
@@ -274,3 +315,15 @@ still show independent rail capacity or a reference class. Older data may
 lack road information. No displayed load establishes permission for a train.
 
 The Axle load button follows Service and Owner. Metric keeps mapped tonnes or kilograms; Imperial keeps mapped US short tons or pounds. A converted value is added only when the mapped unit belongs to the other system.
+
+Select an individual track in Axle load to check the origin of a number.
+A mapped capacity, a legal limit and a reference class load have different
+meanings. An estimate from the tile provider may come from its class table.
+Check the lookup status when a record is missing. The map cannot resolve
+ambiguous national classes from the provider number alone.
+
+Where available, check Other axle tags for conditions, directions, other
+classes and construction loads. The map does not apply those tags as
+limits. If class tags disagree it omits the reference estimate. An
+explicit capacity or applicable legal limit can still be shown. Older
+lists have limited tag coverage.

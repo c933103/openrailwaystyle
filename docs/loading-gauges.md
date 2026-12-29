@@ -13,10 +13,18 @@ are rounded to the nearest inch. A historic approximation stays labelled as
 approximate after conversion. Unknown tags remain unknown. Profiles sharing a
 colour are grouped only when their dimension descriptions also match.
 
+## Overview
+
+At zooms 0–6 the [grouped mainline track layer](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/railway_line.sql#L181-L245)
+uses the profile common to each group. A missing profile stays unknown.
+The group's minimum identifier can appear on different lines, so the map
+never fills this gap with a single member's clearance or qualifiers.
+Individual branches and metros can still have their own profiles here.
+
 ## Way tags
 
 Select a line in Loading gauge view. When the feature identifies a single
-OpenStreetMap way in the overview, branch or detail layer, the inspector
+OpenStreetMap way in a branch, metro or detailed layer, the inspector
 also looks for `loading_gauge:ref`, `loading_gauge:maxwidth`,
 `loading_gauge:maxheight`, `loading_gauge:combined_traffic` and its
 `:2` and `:3` variants. These are raw observations from the separate
@@ -24,7 +32,9 @@ way snapshot. It can be a different age from the selected tile. If its
 profile differs or is absent, that is shown with the observations. A
 different recorded profile is also reported on its own when the snapshot
 contains the new supplementary stream.
-Grouped reference lines have no reliable individual ID for this join.
+Grouped lines have no reliable individual ID for this join. A loading
+profile on the regional map can describe a group of tracks. Select a
+branch, metro or detailed track for the separate way observations.
 An old or unavailable list leaves the ordinary profile display intact.
 
 The references and dimensions keep their recorded text in either units
@@ -49,6 +59,23 @@ checks conversion on common input. It cannot establish that every line
 is mapped or that different snapshots agree.
 
 Source for these observations is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Proposed, construction and former track evidence
+
+Select an individual non-operating line for a separate dated way record
+from the [lifecycle build](data-maintenance.md). The map distinguishes
+track gauge (rail spacing), loading gauge (the load profile) and structure
+gauge (the space kept clear). The exact keys can refer to different stages
+or dates. A source note is evidence about the mapping. A number in a
+combined traffic code is part of that code.
+
+Atlas retains competing statements. For example, `railway:gauge` and
+`gauge` on one construction way can have different values. A
+`proposed:loading_gauge` tag on an older alignment may describe a future
+project. A match by way ID alone cannot establish which value applies.
+These readings stay separate from operating profiles, colours and
+dimensions. A version or stage mismatch is shown. Where the tile has
+no version, the snapshot identifies only the inspected OSM observation.
 
 ## Profiles and parts of profiles
 

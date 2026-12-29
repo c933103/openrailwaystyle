@@ -54,7 +54,7 @@
     },
     "loadingLow": {
       "type": "vector",
-      "url": "https://openrailwaymap.app/standard_railway_line_low",
+      "url": "https://openrailwaymap.app/track_railway_line_low",
       "minzoom": 0,
       "maxzoom": 6,
       "promoteId": "id",
@@ -78,7 +78,7 @@
     },
     "axleLow": {
       "type": "vector",
-      "url": "https://openrailwaymap.app/standard_railway_line_low",
+      "url": "https://openrailwaymap.app/track_railway_line_low",
       "minzoom": 0,
       "maxzoom": 6,
       "promoteId": "id",
@@ -9761,23 +9761,128 @@
       }
     },
     {
-      "id": "admin_sub",
+      "id": "context-constraints-local-boundaries",
       "type": "line",
       "source": "openmaptiles",
       "source-layer": "boundary",
-      "minzoom": 0,
-      "maxzoom": 2,
+      "minzoom": 7,
       "filter": [
-        "in",
-        "admin_level",
-        6,
-        8
+        "all",
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "match",
+          [
+            "to-string",
+            [
+              "get",
+              "class"
+            ]
+          ],
+          [
+            "",
+            "administrative"
+          ],
+          true,
+          false
+        ],
+        [
+          "==",
+          [
+            "coalesce",
+            [
+              "get",
+              "claimed_by"
+            ],
+            ""
+          ],
+          ""
+        ],
+        [
+          "match",
+          [
+            "to-string",
+            [
+              "get",
+              "maritime"
+            ]
+          ],
+          [
+            "",
+            "0",
+            "no",
+            "false"
+          ],
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "to-string",
+            [
+              "get",
+              "disputed"
+            ]
+          ],
+          [
+            "",
+            "0",
+            "no",
+            "false"
+          ],
+          true,
+          false
+        ],
+        [
+          "match",
+          [
+            "to-string",
+            [
+              "get",
+              "admin_level"
+            ]
+          ],
+          [
+            "5",
+            "6"
+          ],
+          true,
+          [
+            "7",
+            "8"
+          ],
+          [
+            ">=",
+            [
+              "zoom"
+            ],
+            11
+          ],
+          [
+            "9",
+            "10"
+          ],
+          [
+            ">=",
+            [
+              "zoom"
+            ],
+            12
+          ],
+          false
+        ]
       ],
       "layout": {
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#96928c",
+        "line-color": "#847b74",
         "line-width": [
           "interpolate",
           [
@@ -9786,12 +9891,14 @@
           [
             "zoom"
           ],
-          5,
-          0.35,
-          10,
-          0.65
+          7,
+          0.9,
+          11,
+          1.15,
+          16,
+          1.4
         ],
-        "line-opacity": 0.45,
+        "line-opacity": 0.72,
         "line-dasharray": [
           3,
           3
@@ -9799,10 +9906,12 @@
       },
       "metadata": {
         "atlas:semantics-version": 1,
-        "atlas:group": "basemap",
-        "atlas:category": "boundary",
+        "atlas:group": "context",
+        "atlas:category": "constraints",
         "atlas:views": [],
-        "atlas:settings": [],
+        "atlas:settings": [
+          "constraints"
+        ],
         "atlas:initial-hidden": false,
         "atlas:base-map": true,
         "atlas:terrain": false,
@@ -71167,7 +71276,7 @@
       "id": "loading-overview",
       "type": "line",
       "source": "loadingLow",
-      "source-layer": "standard_railway_line_low",
+      "source-layer": "track_railway_line_low",
       "minzoom": 0,
       "maxzoom": 7,
       "filter": [
@@ -72127,7 +72236,7 @@
       "metadata": {
         "atlas:semantics-version": 1,
         "atlas:group": "railway",
-        "atlas:category": "standard_railway_line_low",
+        "atlas:category": "track_railway_line_low",
         "atlas:views": [
           "loading"
         ],
@@ -74353,7 +74462,7 @@
       "id": "axle-overview",
       "type": "line",
       "source": "axleLow",
-      "source-layer": "standard_railway_line_low",
+      "source-layer": "track_railway_line_low",
       "minzoom": 0,
       "maxzoom": 7,
       "filter": [
@@ -74464,7 +74573,7 @@
       "metadata": {
         "atlas:semantics-version": 1,
         "atlas:group": "railway",
-        "atlas:category": "standard_railway_line_low",
+        "atlas:category": "track_railway_line_low",
         "atlas:views": [
           "axle"
         ],
@@ -75023,6 +75132,106 @@
         "atlas:background": null,
         "atlas:hide-backgrounds": [],
         "atlas:localize": false
+      }
+    },
+    {
+      "id": "owner-mainline",
+      "type": "line",
+      "source": "railReference",
+      "source-layer": "atlas_mainline_overview",
+      "maxzoom": 7,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "atlas_mainline_overview",
+        "atlas:views": [
+          "owner"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "filter": [
+        "all",
+        [
+          "in",
+          [
+            "get",
+            "classification"
+          ],
+          [
+            "literal",
+            [
+              "main",
+              "unknown"
+            ]
+          ]
+        ],
+        [
+          "has",
+          "owner_color"
+        ],
+        [
+          "!=",
+          [
+            "coalesce",
+            [
+              "get",
+              "owner"
+            ],
+            ""
+          ],
+          ""
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "line-sort-key": [
+          "-",
+          3,
+          [
+            "get",
+            "rank"
+          ]
+        ],
+        "visibility": "none"
+      },
+      "paint": {
+        "line-color": [
+          "coalesce",
+          [
+            "get",
+            "owner_color"
+          ],
+          "#899197"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          0,
+          1,
+          4,
+          1.15,
+          7,
+          1.8,
+          11,
+          2.6,
+          16,
+          4.5,
+          20,
+          7
+        ]
       }
     },
     {
@@ -100965,6 +101174,9 @@
               "motel",
               "hostel",
               "guest_house",
+              "bed_and_breakfast",
+              "chalet",
+              "alpine_hut",
               "museum",
               "gallery",
               "theatre",
@@ -102862,7 +103074,10 @@
           "hotel",
           "motel",
           "hostel",
-          "guest_house"
+          "guest_house",
+          "bed_and_breakfast",
+          "chalet",
+          "alpine_hut"
         ],
         true,
         false
@@ -105265,6 +105480,9 @@
             "motel",
             "hostel",
             "guest_house",
+            "bed_and_breakfast",
+            "chalet",
+            "alpine_hut",
             "museum",
             "gallery",
             "theatre",

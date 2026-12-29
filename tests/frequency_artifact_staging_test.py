@@ -192,6 +192,22 @@ class ArtifactStaging(unittest.TestCase):
                 self.args.diagnostics=self.root/('diagnostic-'+status)
                 self.assertEqual(stage.run(self.args),0);self.assertFalse(self.args.output.exists())
                 receipt=stage.read_json(self.args.diagnostics/'receipt.json');self.assertEqual(receipt['inventory_state'],'complete')
+    def test_calendar_diagnosis_distinguishes_missing_evidence_and_withholds_free_text(self):
+        entry = self.inventory['entries'][0]
+        entry.pop('output')
+        self.args.producer_outcome = 'failure'
+        for code in ['calendar_unavailable', 'calendar_horizon']:
+            with self.subTest(code=code):
+                self.args.diagnostics = self.root/('diagnostic-'+code)
+                entry.update(status='retry_pending', reason_code=code, failure_stage='calendar',
+                             retry_eligible=True, reason='private diagnostic '+MARKER)
+                self.save_inventory()
+                self.assertEqual(stage.run(self.args), 0)
+                row = stage.read_json(self.args.diagnostics/'receipt.json')['entries'][0]
+                self.assertEqual((row['reason_code'],row['failure_stage']), (code,'calendar'))
+                self.assertNotIn('reason', row)
+                self.assertNotIn(MARKER, json.dumps(row))
+
     def test_failed_feed_diagnosis_remains_structured(self):
         self.inventory['entries'][0].update(status='retry_pending',reason_code='source_http_404',failure_stage='retrieval',retry_eligible=True,
             next_action='repair_or_find_feed_url',source_attempts=[{'code':'http_404','url':'https://u:synthetic@public.example.test/f?token=synthetic'}])
