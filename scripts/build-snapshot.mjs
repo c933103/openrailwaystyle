@@ -1,6 +1,6 @@
 // Maintenance build only. Visitors never query Overpass.
 import {readFile, writeFile, mkdir, unlink, rename} from 'node:fs/promises';
-import {STATES, toGeoJSON} from './lifecycle.mjs';
+import {STATES, TRACKS, toGeoJSON} from './lifecycle.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {DELTA_FILE, applyDelta, recordChanges} from './snapshot-delta.mjs';
 import {updateElements} from './overpass-adiff.mjs';
@@ -71,7 +71,8 @@ async function fetchOverpass(query, timeout, phase) {
     throw new Error('Overpass transport request failed');
   }
 }
-const tracks = 'rail|narrow_gauge|light_rail|subway|tram|monorail|funicular';
+// Augmented diffs must keep the geometry and flag selection of the cached response.
+const legacyTracks = 'rail|narrow_gauge|light_rail|subway|tram|monorail|funicular';
 await mkdir('.snapshot-cache', {recursive:true});
 await mkdir('snapshot', {recursive:true});
 const features = new Map(), base = new Map(), parts = [];
@@ -121,7 +122,7 @@ async function readRegion(file, minimum) {
   return json;
 }
 // The planned, construction and former ways of one region.
-function regionQuery(box, includeFlags = true) {
+function regionQuery(box, includeFlags = true, tracks = TRACKS.join('|')) {
   const selectors = [`way[railway~"^(${STATES.join('|')})$"](${box});`, ...STATES.map(s => `way["${s}:railway"~"^(${tracks})$"](${box});`)];
   if (includeFlags) selectors.push(...STATES.map(s => `way[railway~"^(${tracks})$"][${s}=yes](${box});`));
   return `[out:json][timeout:90][maxsize:134217728];(${selectors.join('')});out tags geom qt;`;
@@ -256,8 +257,10 @@ async function updateRegion(box, minimum=-Infinity) {
   changeLog=await reconcile(box,[{box,elements:json.elements,time:json.osm3s?.timestamp_osm_base}],changeLog);
   // Adiffs must use exactly the selectors of the cached full response.
   // Only a new full download can discover older, unchanged flagged ways.
-  const legacy = regionQuery(box, false);
-  const query = !json.query || json.query === legacy ? legacy : regionQuery(box);
+  const legacy = regionQuery(box, false, legacyTracks);
+  const previous = regionQuery(box, true, legacyTracks);
+  const query = !json.query || json.query === legacy ? legacy
+    : json.query === previous ? previous : regionQuery(box);
   let failure;
   const update=await updateElements({elements:json.elements,since:json.osm3s?.timestamp_osm_base,
     previousQuery:json.query||legacy,query,pick,warn:(...args)=>console.warn(String(box),...args),
