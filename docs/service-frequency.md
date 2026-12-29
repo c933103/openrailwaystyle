@@ -20,6 +20,9 @@ lines, linked public line classes. A name or reference and drawable OSM
 track geometry are needed. Selection varies by the query actually used for
 each stage. Missing tags, ambiguous numbers, conflicting identities or
 missing geometry can leave a service absent even in an acquired area.
+For some commuter lines with numbers that could identify a single
+train, Atlas checks both directions and the complete stop order before
+displaying a route.
 Timetable matching cannot supply missing route geometry.
 
 ## Station departures and frequency coverage
