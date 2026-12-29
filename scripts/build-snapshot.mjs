@@ -1,6 +1,6 @@
 // Maintenance build only. Visitors never query Overpass.
 import {readFile, writeFile, mkdir, unlink, rename} from 'node:fs/promises';
-import {STATES, TRACKS, toGeoJSON} from './lifecycle.mjs';
+import {STATES, TRACKS, ALIGNMENT_PREFIXES, ALIGNMENT_VALUES, toGeoJSON} from './lifecycle.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {DELTA_FILE, applyDelta, recordChanges} from './snapshot-delta.mjs';
 import {updateElements} from './overpass-adiff.mjs';
@@ -123,8 +123,15 @@ async function readRegion(file, minimum) {
 }
 // The planned, construction and former ways of one region.
 function regionQuery(box, includeFlags = true, tracks = TRACKS.join('|')) {
+  return lineQuery(box, includeFlags, tracks, true);
+}
+function lineQuery(box, includeFlags, tracks, alignments) {
   const selectors = [`way[railway~"^(${STATES.join('|')})$"](${box});`, ...STATES.map(s => `way["${s}:railway"~"^(${tracks})$"](${box});`)];
   if (includeFlags) selectors.push(...STATES.map(s => `way[railway~"^(${tracks})$"][${s}=yes](${box});`));
+  if (alignments) {
+    selectors.push(`way[railway~"^(${ALIGNMENT_VALUES.join('|')})$"](${box});`,
+      ...ALIGNMENT_PREFIXES.map(s => `way["${s}:railway"~"^(${tracks})$"](${box});`));
+  }
   return `[out:json][timeout:90][maxsize:134217728];(${selectors.join('')});out tags geom qt;`;
 }
 // A region downloaded again in full keeps its earlier data (`.previous`)
@@ -257,10 +264,10 @@ async function updateRegion(box, minimum=-Infinity) {
   changeLog=await reconcile(box,[{box,elements:json.elements,time:json.osm3s?.timestamp_osm_base}],changeLog);
   // Adiffs must use exactly the selectors of the cached full response.
   // Only a new full download can discover older, unchanged flagged ways.
-  const legacy = regionQuery(box, false, legacyTracks);
-  const previous = regionQuery(box, true, legacyTracks);
-  const query = !json.query || json.query === legacy ? legacy
-    : json.query === previous ? previous : regionQuery(box);
+  const legacy = lineQuery(box, false, legacyTracks, false);
+  const prior = [legacy, lineQuery(box, true, legacyTracks, false),
+    lineQuery(box, true, TRACKS.join('|'), false), regionQuery(box, true, legacyTracks)];
+  const query = !json.query ? legacy : prior.includes(json.query) ? json.query : regionQuery(box);
   let failure;
   const update=await updateElements({elements:json.elements,since:json.osm3s?.timestamp_osm_base,
     previousQuery:json.query||legacy,query,pick,warn:(...args)=>console.warn(String(box),...args),

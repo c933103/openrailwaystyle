@@ -1,5 +1,5 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-service-handoff-v2';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-service-handoff-v2';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-alignments';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-alignments';
 
 // An optional record of the original way, separate from the value used
 // for colour. A covered way without a tag still has an ID and a version.
@@ -13,6 +13,27 @@ const statusFlag = (key, value) => isTrackStageTag(key, value) && !key.includes(
 export const isSpeedKey = key => /(^|:)maxspeed(:|$)/.test(key);
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const utc = date => typeof date === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(date) && Number.isFinite(Date.parse(date));
+
+// A former-alignment extension has its own delta stream and dictionary.
+// Validate metadata, row contents and disjoint way IDs before a lookup can
+// report a missing observation. Both sections share the same input dates.
+export function readStageSections(data, part, read) {
+  const {former, ...base} = data;
+  const original = read(base, part);
+  if (former === undefined) return original;
+  if (former?.schema !== 1 || !positive(former.count)) throw new Error('Invalid former alignment section');
+  const {count, dictionary, ways, capacities} = former;
+  const extra = read({...base, count, dictionary, ways, capacities}, part);
+  if (dictionary.some(tags => tags[0][1] !== 'former'))
+    throw new Error('Invalid former alignment stage');
+  // readWayPart has expanded both ID columns in place.
+  for (let i = 0; i < ways.length; i += 3)
+    if (original(ways[i]).tags) throw new Error('Duplicate way across lifecycle sections');
+  return way => {
+    const value = original(way);
+    return value.tags ? value : extra(way);
+  };
+}
 
 export function readSpeedPart(data, part) {
   return readWayPart(data, part, 'railway');

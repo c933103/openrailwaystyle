@@ -346,13 +346,30 @@ a shared highway, Atlas withholds the way from both projections. When flags
 occur, the extract manifest reports `extract.flaggedTracks` and the subset
 `extract.ambiguousFlags`. Neither count verifies the actual operating date.
 
+The alignment reader also accepts direct railway values of `dismantled`,
+`destroyed`, `historic` and `planned`, and those prefixes or `was:` with a
+specific track type in the railway key. The ordinary railway rules have
+priority. An active primary track with a historical prefix stays active
+unless independent flag evidence says otherwise. A plan uses the proposal
+class, the other alternatives use the former class, and the tile retains
+the literal evidence in `lifecycle_source`. Station or platform subtypes,
+building outlines and contradictory modes cannot establish a new alignment.
+The same selection feeds the stage-specific gauge, axle, control and owner
+records. Older applications validate every entry in the main dictionary.
+An optional `former` section therefore has its own count, dictionary,
+delta-coded IDs and, for gauges, capacity records. Its IDs must be disjoint
+from the main section. The manifest way total includes both counts. An old
+application can still read the original observations. The extract already
+keeps primary and prefixed railway keys.
+Applications and older downloads without these observations can differ.
+
 Full regional downloads and the extract include these flag selectors.
 The regional selectors cover rail, narrow gauge, light rail, subway, tram,
-monorail, funicular, miniature and preserved ways. Both earlier Overpass
-selections keep their exact query for incremental updates. The oldest lacks
-flag selectors. Both can omit miniature and preserved ways unless the way
-also satisfied an earlier selector. A full regional refresh is required to
-recover unchanged ways outside the older selection.
+monorail, funicular, miniature and preserved ways. Older Overpass selections
+keep their exact queries for incremental updates. The oldest lacks flag
+selectors and the first two omit miniature and preserved types. Even the
+earlier nine-mode query lacks the alternative alignment selectors. Only a
+full refresh can discover unchanged ways outside a cached selection.
 The regional layer hands off to the detailed provider at zoom 12. That
 provider may use different observations or lifecycle rules.
 

@@ -1,10 +1,10 @@
 // A separate OSM observation for a selected non-operating railway.
 // Keys can disagree, refer to another date, or describe a proposed stage
 // of a former alignment. None supply an operating gauge or clearance.
-import {additionalAxleKey} from './axle-load.mjs?v=20261229-service-handoff-v2';
-import {readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-service-handoff-v2';
+import {additionalAxleKey} from './axle-load.mjs?v=20261229-alignments';
+import {readStageSections, readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-alignments';
 
-const states = new Set(['proposed','construction','disused','abandoned','razed','demolished','removed']);
+const states = new Set(['proposed','construction','disused','abandoned','razed','demolished','removed','former']);
 const fields = {gauge:'Track gauge', loading_gauge:'Loading gauge', structure_gauge:'Structure gauge'};
 export function gaugeField(key) {
   // Match a whole component. Include stage and date qualifiers and
@@ -43,7 +43,11 @@ function readStageCapacities({schema,rows}, lookup, parts, part) {
   return records;
 }
 
-export function readStagePart(data, part, {strict=false} = {}) {
+export function readStagePart(data, part, options) {
+  return readStageSections(data, part, (section, index) => gaugeSection(section, index, options));
+}
+
+function gaugeSection(data, part, {strict=false} = {}) {
   const lookup = readWayPart(data, part, 'stage', 'stage-gauges');
   for (const record of data.dictionary) {
     if (!states.has(record[0][1]) || record.slice(1).some(([key]) => !gaugeField(key)))

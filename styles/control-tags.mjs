@@ -1,11 +1,11 @@
 // The line layer can contain a truncated list or a derived code without
 // the original tags. Keep this one versioned observation separate from
 // line colour and from any inference about the equipment in use.
-import {PROTECTION_ORDER, operatingMethods} from './control-evidence.mjs?v=20261229-service-handoff-v2';
-import {readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-service-handoff-v2';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-service-handoff-v2';
+import {PROTECTION_ORDER, operatingMethods} from './control-evidence.mjs?v=20261229-alignments';
+import {readStageSections, readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-alignments';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-alignments';
 
-const states = new Set(['present','ambiguous','proposed','construction','disused','abandoned','razed','demolished','removed']);
+const states = new Set(['present','ambiguous','proposed','construction','disused','abandoned','razed','demolished','removed','former']);
 const categories = new Map();
 function include(label, fields) {
   for (const field of fields) categories.set(field, label);
@@ -42,6 +42,10 @@ export function controlWay(feature) {
 }
 
 export function readControlPart(data, part) {
+  return readStageSections(data, part, controlSection);
+}
+
+function controlSection(data, part) {
   const lookup = readWayPart(data, part, 'stage', 'control-tags');
   for (const record of data.dictionary) {
     if (!states.has(record[0][1]) || record.slice(1).some(([key]) => !controlField(key)))
