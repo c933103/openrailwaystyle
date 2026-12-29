@@ -703,6 +703,16 @@ Service IDs retain their original spacing. An empty optional feed date
 leaves that bound unspecified. Revision 9 requests a fresh compilation
 so a rejected source or a skipped exception can be reconsidered.
 
+Worldwide compilation uses the same IANA 2026d data as the reviewed
+[time zone catalogue](timetable-matching-contract.md). Some minimal Linux
+installations omit links such as `Canada/Eastern`, `US/Central` or
+`Europe/Kiev`. The compiler reads the pinned database for each local
+service day, keeps the agency's original identifier and rejects unknown
+zones. Its cache key includes the database pin. Revision 10 requests a
+fresh compilation. To reproduce the time zone environment locally, install
+`scripts/timetable-tzdata.txt` with pip's `--require-hashes -r` in a virtual
+environment and set `PYTHONTZPATH` to the empty string.
+
 Calendar exceptions are streamed under the expanded table and archive byte
 limits. The compiler retains the first and last added dates for each rail
 service, even outside the processing window. For the selected day and up to
