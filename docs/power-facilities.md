@@ -124,9 +124,20 @@ view changes. Visitors never query Overpass.
 
 `traction-data` holds each power snapshot twice: as plain GeoJSON and as a gzip copy
 (`.geojson.gz`). The site deploys only the gzip copies of the energy supplies,
-conductor rails and chargers, and electrification signals. The application
-decompresses them in the browser (`readGzipJson` in `styles/power-facilities.mjs`).
-It also reads plain JSON when a server has already decoded the response.
+conductor rails and chargers, and electrification signals. A selected regional
+extract can supply the same three gzip files without the plain copies.
+The browser accepts gzip bytes or a response already decoded by the server.
+
+The Power view requests each complete file on first use, from zoom 10 for
+facilities and methods and zoom 13 for signals. A worker decodes each
+snapshot and indexes its geometry bounds. Both Canvas and WebGL receive
+whole features intersecting a padded region around the view, in their
+original order. Panning beyond that region selects new features from the
+same snapshot. Changing language regenerates local labels. If the worker
+is unavailable, the browser uses the same bytes and selection locally.
+This reduces main-thread work without reducing the download size or
+changing the selection of mapped supplies.
+
 `site.yml` validates the gzip copies against their manifests, then removes
 the uncompressed files from the site, which saves about 100 MB of the
 GitHub Pages limit. The plain files stay on `traction-data` for the workflows
