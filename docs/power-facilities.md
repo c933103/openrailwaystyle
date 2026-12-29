@@ -402,7 +402,7 @@ do not set the operating colour. Older tiles and detailed provider lines
 can have less information. Mapped supplies alone cannot establish which
 is in use.
 
-The energy builder carries every eligible geometry through subdivision. Each vector tile includes only features whose first display zoom has been reached. An empty parent can still have visible children. For example, a 110 kV line without a separate traction indication first appears at zoom 7. The zoom 5 and 6 tiles can omit that line while the full data export retains it.
+The energy builder carries every eligible geometry through subdivision. Each vector tile includes only features whose first display zoom has been reached. An empty parent can still have visible children. For `power=line`, an explicit railway usage or a mapped traction frequency starts at zoom 5. Other lines start at zoom 5 for 380 kV and above, 6 for 220 kV, 7 for 150 kV, 8 for 110 kV and 9 for lower or unknown voltages. Each threshold uses the highest numeric voltage in the list, in volts. This separates dense regional lines from the overview while keeping the full data export.
 
 Detail geometry reaches zoom 14 with sub-metre quantization at the equator. Schema 2 uses fixed bundle zooms 5, 8 and 12. Schema 3 adds a list of smaller child bundles in dense areas. Readers select the deepest listed ancestor of a requested tile. Neither format permits a compressed bundle of 350,000 bytes or more. If a single tile reaches that size, the candidate fails. Global acquisition, camera measurements and browser rendering checks remain necessary before worldwide rollout.
 
