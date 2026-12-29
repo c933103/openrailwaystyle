@@ -6,7 +6,7 @@ import vtpbf from 'vt-pbf';
 import {gzipSync} from 'node:zlib';
 import {bundleKey,encodeBundle} from '../styles/tile-bundles.mjs';
 import '../styles/pbf-utf8.mjs';
-import {stationPoint} from './station-point.mjs';
+import {stationPoint,stationBoardFields} from './station-point.mjs';
 export {stationPoint};
 
 export const STATION_ZOOM_MIN=3, STATION_ZOOM_MAX=7, STATION_BUNDLE_ZOOM=3;
@@ -57,7 +57,7 @@ export function stationOverviewData(rows,{maxRecords=MAX_RECORDS,maxTileBytes=MA
    seen.add(s.id);
    const feature={type:'Feature',id:s.osm_id,properties:{
      id:s.id,osm_type:s.osm_type,osm_id:String(s.osm_id),feature:s.feature,
-     station:s.station,name:s.name,state:'present',
+     station:s.station,name:s.name,state:'present',...stationBoardFields(s),
    },geometry:{type:'Point',coordinates:[s.lon,s.lat]}};
    (Math.abs(s.lat)>MERCATOR_LIMIT?polar:features).push(feature);
  }
