@@ -55,7 +55,7 @@ export const EXTRACT_FILTERS = Object.freeze([
   ['w/aerialway', 'aerialways'],
   [`wr/historic=${HERITAGE_HISTORIC.join(',')}`, 'heritage'],
   ['wr/protect_class=22', 'heritage'],
-  ['wr/heritage=1', 'heritage'],
+  ['wr/heritage', 'heritage designation candidates, checked for a positive level by the area builder'],
   ['nwr/power,industrial,resource', 'civil energy network and supply sites'],
   // Osmium interprets a leading wildcard as one pattern, including
   // any commas. Each wildcard must be an independent expression.

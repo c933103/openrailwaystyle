@@ -3,7 +3,7 @@
 // The selection of heritageQuery, element by element, over the whole world
 // (its region boxes together cover it): ways and multipolygon or boundary
 // relations tagged historic=archaeological_site|battlefield|district,
-// protect_class=22 or heritage=1. The elements are shaped as its `out geom`
+// protect_class=22 or a heritage designation. The elements are shaped as its `out geom`
 // answer gives them (a way with its geometry, a relation with its members'
 // geometry), converted by heritageFeatures and written by the Overpass build's
 // writer (heritage-files.mjs), with source.json for the site's source switch
@@ -15,14 +15,11 @@ import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
 import {osmiumSubset} from './build-extract-station-points.mjs';
 import {shapeRelations} from './build-extract-power-facilities.mjs';
-import {HISTORIC, heritageFeatures, heritageInventory, heritageRegions} from './heritage-data.mjs';
+import {heritageAreaExclusion, heritageAreaType, heritageFeatures, heritageInventory, heritageKind, heritageRegions} from './heritage-data.mjs';
 import {writeHeritageSnapshot, HERITAGE_SELECTION} from './heritage-files.mjs';
 
-// [historic~"^(...)$"], [protect_class=22], [heritage=1]: exact values; a
-// relation also [type~"^(multipolygon|boundary)$"].
-const tagged = tags => HISTORIC.includes(tags.historic) || tags.protect_class === '22' || tags.heritage === '1';
-export const isHeritageElement = ({type, tags = {}}) => (type === 'way' && tagged(tags))
-  || (type === 'relation' && tagged(tags) && typeof tags.type === 'string' && /^(multipolygon|boundary)$/.test(tags.type));
+// Both producers refine the broader heritage key with the same classifier.
+export const isHeritageElement = element => heritageAreaType(element) && Boolean(element.tags && heritageKind(element.tags));
 
 export async function heritageElements(pbf, {read = readElements, subset = osmiumSubset, inventory} = {}) {
   const ways = [], relations = [];
@@ -31,8 +28,7 @@ export async function heritageElements(pbf, {read = readElements, subset = osmiu
   // this entry. The separate member pass can include unselected ways.
   const keep = element => {
     if (!isHeritageElement(element)) return false;
-    if (element.type === 'way') inventory?.observe(`w${element.id}`, false,
-      element.tags.area === 'no' ? {explicitNonArea:true} : {});
+    if (element.type === 'way') inventory?.observe(`w${element.id}`, false, heritageAreaExclusion(element));
     return true;
   };
   const first = await read(pbf, {keep, onElement: element => { (element.type === 'relation' ? relations : ways).push(element); }});
