@@ -459,6 +459,25 @@ test('service details expose exact grouped and segment OSM sources, retain them 
   assert.deepEqual(links('segment'),urls([20]),'translated redraw retains provenance');
   doc.getElementById('details-close').click();assert.equal(doc.getElementById('details').hidden,true);
   show({...south,segment_relation_ids:'[30]'});assert.deepEqual(links('segment'),urls([30]),'reopening a branch replaces previous contributors');
+  const members=[
+   [30,'支線',{'name:en':'Branch'},'West','A','Metro'],
+   [10,'普通',{'name:en':'Local'},'East','A','Metro'],
+   [20,'快速',{'name:en':'Rapid'},'East','A','Metro'],
+  ];
+  const withLabels=rows=>show({...south,name:'A',operator:'East / West',service_member_labels:JSON.stringify(rows)});
+  withLabels(members);
+  const details=()=>doc.getElementById('detail-content').textContent;
+  assert.match(details(),/Names in groupLocal \/ Rapid \/ Branch/);
+  assert.match(details(),/Names on this segmentRapid/);
+  assert.match(details(),/Operators on this segmentEast/);
+  assert.match(doc.querySelector('[data-relation-scope="segment"]').textContent,/Rapid · 快速 · A · East/);
+  assert.doesNotMatch(doc.querySelector('[data-relation-scope="segment"]').textContent,/Local|West/);
+  for(const rows of [[members[0],members[0],members[2]],members.slice(1),[...members.slice(1),[99,'Foreign',{},'','','']],
+   [[30,'bad',{'name:en':false},'','',''],...members.slice(1)]]){
+   withLabels(rows);
+   assert.doesNotMatch(details(),/Names on this segment|Operators on this segment|Foreign/);
+   assert.deepEqual(links('segment'),urls([20]));
+  }
   for(const group of ['[10,20]','[20,10,20]']){
    show({...south,id:'relation-20',group_relation_ids:group,segment_relation_ids:'[20]'});
    assert.deepEqual(links('group'),[],'a noncanonical representative invalidates group provenance');

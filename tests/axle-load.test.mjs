@@ -50,6 +50,43 @@ test('a single decimal comma is consistent across source fields, conversion and 
  assert.equal(axleLoad({axle_load:'22,500 kg',track_class:'A'}).tonnes,16);
  assert.equal(axleLoad({axle_load:'22,500 kg',track_class:'A',axle_system:'fi'}),null);
 });
+test('a shared highway does not turn an unqualified legal weight into a railway limit',()=>{
+ for(const key of ['highway','axle_highway']){
+   for(const value of ['service','tertiary','cycleway',' pedestrian ']){
+     const road={[key]:value,maxaxleload:'5'};
+     assert.equal(axleLoad(road),null);
+     assert.deepEqual(axleLoad({...road,axle_load:'22.5'}),axleLoad({axle_load:'22.5'}));
+     assert.deepEqual(axleLoad({...road,track_class:'C2'}),axleLoad({track_class:'C2'}));
+     assert.equal(axleLoad({...road,track_class:'C2',axle_system:'fi'}),null);
+   }
+ }
+ assert.equal(axleLoad({axle_highway:'',highway:'track',maxaxleload:'18'}),null);
+ assert.equal(axleLoad({axle_highway:'',maxaxleload:'5',axle_load:'22.5'}).tonnes,5);
+});
+test('no derived capacity, label or colour leaks through a shared-way limit',async()=>{
+ const rows=[
+   [17558685,{axle_load:'22.5',maxaxleload:'5',axle_highway:'tertiary'}],
+   [690722664,{maxaxleload:'22.5',axle_highway:'service'}],
+   [700000000,{maxaxleload:'18',axle_highway:''}],
+ ];
+ const list=encodeLoadingGauges(rows.map(([id,tags])=>[id,JSON.stringify({...tags,axle_system:'en'})]));
+ const {axleTile}=installLabelProtocols({addProtocol(){}},{},async()=>({ok:true,json:async()=>list}),{dataRoot:new URL('https://example.org/data/')});
+ for(const source of ['railway_line_high','railway_line_low','branch_lines']){
+   const features=rows.map(([id])=>({type:2,geometry:[[[0,0],[50,50]]],
+     tags:{id:id+'-0',axle_load:'25',track_class:'E5',axle_native:'5 t',axle_tonnes:5,axle_units:'metric',axle_per_metre:7}}));
+   const bytes=encode.fromGeojsonVt({[source]:{features}},{version:2,extent:4096});
+   const layer=readTile(await axleTile(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))).layers[source];
+   const [bridge,spur,rail]=rows.map((_,i)=>layer.feature(i).properties);
+   assert.equal(bridge.axle_tonnes,22.5);
+   assert.equal(bridge.axle_native,'22.5 t');
+   assert.equal(bridge.maxaxleload,'5');
+   assert.equal(bridge.axle_highway,'tertiary');
+   assert.equal(spur.maxaxleload,'22.5');
+   assert.equal(spur.axle_highway,'service');
+   for(const key of ['track_class','axle_load','axle_tonnes','axle_native','axle_units','axle_per_metre']) assert.equal(spur[key],undefined);
+   assert.equal(rail.axle_tonnes,18);
+ }
+});
 test('decimal capacity and limits survive the joined railway tiles with raw values intact',async()=>{
  const tags=[{axle_load:'32,5'},{maxaxleload:'32,5'}, {axle_load:'22,5',maxaxleload:'22,500 kg'}, {maxaxleload:'22,500 kg'}];
  const ids=[554706192,1454738394,345788632,4];

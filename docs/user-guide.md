@@ -8,6 +8,13 @@ Use station search to locate a place and choose a railway view: infrastructure (
 
 Service coverage is partial. Grey track means no route overlay is visible at this zoom. A route may fall outside the [current selection](service-frequency.md#which-routes-can-appear) or lack usable geometry. A departure can appear at a station even when its route is missing from the map.
 
+A service line can group local, rapid or other trains with different stops.
+If their names differ, look for the shared route reference or a list of names.
+Open the line to compare the names on that stretch with other names in the group
+and see which OpenStreetMap relations contribute. Older map data may show only
+one name. A frequency for the group on that stretch does not tell you how often
+each train calls at your station.
+
 A station's panel lists rail departures at matching or nearby stops from [Transitous](https://transitous.org), which combines operators' published timetables (GTFS) with their live updates (GTFS-RT) where they publish any: live rows show the expected time and the delay, others the timetabled time, and cancellations are marked. Coverage follows what operators publish. If no rail timetable stop matches within 400 metres, the panel reports that no nearby stop was matched; this does not establish that the station has no published timetable. A malformed or failed stop lookup is reported as a loading failure. “Journey from here” and “Journey to here” open the Transitous journey planner with the station filled in. Only opening a station sends its position to Transitous.
 
 At zoom 14 and above, Infrastructure shows counts of mapped running tracks
@@ -221,6 +228,13 @@ progress; accepting leaves the chosen drawing tool ready for a new drawing.
 
 ## Understand the limits
 
+On lines that share a way with a road or path, a general speed might
+belong to road traffic. This includes old railway alignments. Updated
+Atlas tiles use only limits tied to the railway or its recorded stage.
+Open a line to check the tags. Older tiles and external map layers can
+still show a general speed. A line without a numeric speed can still
+have conditions or restrictions.
+
 In Max speed, select a track to see the mapped infrastructure limit and its source label. In the Atlas overview, an override applies only to its own direction. A general limit of 70 mph with a backward limit of 50 mph reads **70 mph / 50 mph** in the direction of the OSM way. The colour follows the preferred direction when that limit is available, otherwise the highest available limit. Detailed tiles use the provider’s values. Imperial track labels retain both sides of a pair and round each converted limit separately. The inspector also shows the source label with units for mixed values. These limits cannot predict train running speeds. Atlas does not apply conditional restrictions.
 
 Nearby facilities are straight-line context, not verified walking connections. Planning areas are mapped context, not legal boundary determinations or permission to build. Worldwide coverage does not guarantee that every feature is mapped.
@@ -251,5 +265,10 @@ In Owner view, a repeated colour can represent different recorded owner
 names. The legend marks shared colours and lists names separately. Select
 a track for the original owner and operator fields. An unknown owner can
 reflect missing information in the layer, even on an operating railway.
+
+On a shared road and rail way, a weight restriction may be for road vehicles.
+Open the line for the original restriction and its treatment. The map can
+still show independent rail capacity or a reference class. Older data may
+lack road information. No displayed load establishes permission for a train.
 
 The Axle load button follows Service and Owner. Metric keeps mapped tonnes or kilograms; Imperial keeps mapped US short tons or pounds. A converted value is added only when the mapped unit belongs to the other system.
