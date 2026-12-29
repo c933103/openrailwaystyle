@@ -43,6 +43,14 @@ Miniature and preserved railways can also have a proposed, construction
 or former stage. A preserved railway may still run trains. Earlier snapshots
 can omit these stages, and miniature lines appear from zoom 10.
 
+Select a detailed track to compare a present line with any independent
+**Lifecycle tags** found for that way. A tag such as `disused:railway=rail`
+can refer to an earlier alignment. A flag such as `disused=yes` conflicts
+with a present track, so the current speed is uncertain. Check the way
+version, dates and mode before using either observation. A missing row
+can also mean the comparison was unavailable or the snapshot predates
+this check. These tags cannot confirm what trains run today.
+
 An inactive railway can share a path with a road or trail. If the source
 gives the railway its own name, Atlas uses it on the line. Select the line
 to see a different general name on the same way or conflicting railway names.

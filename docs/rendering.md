@@ -486,10 +486,26 @@ separate way has no effect.
 
 Site assembly also reads every partition of the same versioned way tags
 used for inspection. It checks the generation, dates and totals, then
-builds `data/shared-speeds.json.gz` only for shared tracks. Its digest
+builds `data/shared-speeds.json.gz` for shared tracks and tracks with
+independent lifecycle evidence. Its digest
 covers the concatenated gzip partitions in numeric order. This includes
 ways with no speed tag, since even on these a provider can supply a speed
 from another date. Legacy releases without partitions omit this file.
+
+The optional lifecycle list contains versioned positive stage flags and
+`stage:railway` values, including on ways without a highway or a speed
+tag. Show these separately from the present line's status. Prefixes alone
+can refer to an earlier alignment. They do not remove the speed. A positive
+flag withholds the present speed and label even if several flags disagree,
+versions differ or the mode conflicts. Leave the supplied geometry, state
+and other attributes intact. The lookup reports conflicting evidence without
+choosing a stage. A retained tile may have been drawn before this check
+succeeded. Its number remains labelled as a tile value in the inspector.
+If the raw Max speed lookup later finds a positive flag, qualify the number
+and operating status even when the compressed list was old or unavailable.
+That selection cannot repaint a retained tile.
+A missing match cannot establish operation. Earlier files can omit prefixes
+or the entire lifecycle list.
 
 On `railway_line_high`, use this observation for a current individual
 way in the standard, owner and axle protocols. Keep grouped lines, other

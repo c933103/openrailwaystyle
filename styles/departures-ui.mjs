@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-stage-capacity';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-stage-capacity';
+import {clock, trainSchedule} from './departures.mjs?v=20261229-track-status';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-track-status';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);

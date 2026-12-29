@@ -7,6 +7,7 @@ import {gzipSync, gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import encode from 'vt-pbf';
 import {speedRecords} from '../scripts/speed-tags.mjs';
+import {readSpeedPart,speedRows} from '../styles/speed-tags.mjs';
 import {buildSharedSpeeds} from '../scripts/build-shared-speeds.mjs';
 import {sharedSpeedIndex, sharedSpeedReader, correctSharedSpeed, SHARED_SPEED_BYTES} from '../styles/shared-speeds.mjs';
 import {installLabelProtocols, readTile} from '../styles/tile-labels.mjs';
@@ -174,6 +175,85 @@ test('read a bounded snapshot once, share pending reads and fall back on unavail
     assert.throws(() => sharedSpeedIndex({...sample,...change}), /Invalid shared/);
 });
 
+const observation = {id:2,version:3,mode:'preserved',tags:[['disused:railway','rail']]};
+const flag = {id:3,version:5,mode:'rail',tags:[['construction','yes']]};
+
+test('retain both the track and exact stage claims, independent of shared roads and speed keys', async t => {
+  const dir = await mkdtemp(join(tmpdir(),'track-context-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const records = speedRecords();
+  records.add(2,3,{railway:'preserved','disused:railway':'rail',disused:'no','source:railway':'x'});
+  records.add(3,5,{railway:'rail',construction:'yes',maxspeed:'50'});
+  records.add(64,1,{railway:'miniature',highway:'service',abandoned:'yes',razed:'yes',
+    'disused:railway':'narrow_gauge','construction:railway':'tram','railway:construction':'x'});
+  records.add(9,1,{railway:'tram','construction:railway':' ',construction:'no'});
+  const meta = {...source,speedTags:records.totals};
+  await writeFile(join(dir,'manifest.json'),JSON.stringify(meta));
+  await records.write(join(dir,'speed-tags'),meta);
+  const {ways,shared} = await buildSharedSpeeds(dir);
+  assert.deepEqual([ways,shared],[4,1]);
+  const data = JSON.parse(gunzipSync(await readFile(join(dir,'shared-speeds.json.gz'))));
+  assert.deepEqual(data.lifecycle,[observation,flag,{id:64,version:1,mode:'miniature',
+    tags:[['abandoned','yes'],['razed','yes'],['construction:railway','tram'],['disused:railway','narrow_gauge']]}]);
+  const status = sharedSpeedIndex(data).lifecycle;
+  assert.equal(status.size,3);
+  assert.equal(status.get(2).flagged,false);
+  assert.equal(status.get(3).flagged,true);
+  const part = JSON.parse(gunzipSync(await readFile(join(dir,'speed-tags','2.json.gz'))));
+  assert.deepEqual(part.dictionary,[[['railway','preserved'],['disused:railway','rail']]]);
+  const rows = speedRows(readSpeedPart(part,2)(2),3);
+  assert.match(JSON.stringify(rows),/disused:railway=rail/);
+  assert.ok(!rows.some(([k])=>k==='Status flag'));
+});
+
+test('reject partial, duplicate, mismatched or unrelated stage observations',()=>{
+  assert.equal(sharedSpeedIndex(sample).lifecycle.size,0);
+  const bad = [{id:0},{version:0},{mode:''},{tags:[]},{tags:[['highway','track']]},
+    {tags:[['disused','no']]},{tags:[['disused:railway',' ']]},{tags:[['razed','yes',0]]},
+    {tags:[['removed','yes'],['removed','yes']]},{tags:[['notdisused:railway','rail']]}];
+  for (const lifecycle of [null,{},[null],[observation,observation],[flag,observation],
+    [{...flag,id:1,mode:'tram'}],[{...observation,id:1,mode:'tram'}],[{...observation,id:1,version:5}],
+    ...bad.map(change=>[{...observation,...change}])])
+    assert.throws(()=>sharedSpeedIndex({...sample,lifecycle}),/Invalid.*(stage|lifecycle)/i);
+});
+
+test('flagged tracks cannot set a present speed, historical prefixes alone preserve it', async () => {
+  const present = {...provider,feature:'rail',owner:'a',osm_version:3};
+  const body = tile({railway_line_high:{features:[
+    line({...present,id:'2-1'}),line({...present,id:'3-0',osm_version:5}),
+    line({...present,id:'4-0'}),line({...present,id:'3-2',state:'construction'}),
+  ]}});
+  for (const [scheme,source] of [['atlasrail','railway'],['atlasowner','ownerRail'],['atlasaxle','axleRail']]) {
+    const {read,requests,protocol} = fixtureProtocols({body},()=>new Response(packed({...sample,lifecycle:[observation,flag]})));
+    const layer = readTile(await read(scheme,'body')).layers.railway_line_high;
+    const feature = i => ({source,sourceLayer:'railway_line_high',properties:layer.feature(i).properties});
+    assert.equal(feature(0).properties.maxspeed,80);
+    assert.equal(feature(1).properties.maxspeed,undefined);
+    assert.equal(feature(1).properties.speed_label,undefined);
+    assert.equal(feature(1).properties.speed_unit,undefined);
+    assert.equal(feature(1).properties.state,'present');
+    assert.equal(feature(2).properties.maxspeed,80);
+    assert.equal(feature(3).properties.maxspeed,80);
+    const prefix = protocol.trackStage(feature(0)), flagged = protocol.trackStage(feature(1));
+    assert.equal(prefix.flagged,false);
+    assert.equal(prefix.conflict,undefined);
+    assert.equal(prefix.versionKnown,true);
+    assert.equal(prefix.evidence,'disused:railway=rail');
+    assert.match(prefix.source,/2 v3.*preserved.*2026-11-26/);
+    assert.equal(flagged.flagged,true);
+    assert.equal(flagged.evidence,'construction=yes');
+    for (const f of [feature(2),feature(3),{...feature(1),source:'branchLines'},
+      {...feature(1),sourceLayer:'signals_railway_line_low'},{...feature(1),properties:{...present,id:'2-0',osm_id:3}},
+      {...feature(1),properties:{...present,id:'3-0',osm_way_count:2}}]) assert.equal(protocol.trackStage(f),undefined);
+    const raw = properties=>({...feature(1),properties:{...present,id:'3-0',...properties}});
+    assert.equal(protocol.trackStage(raw({})).conflict,'version');
+    assert.equal(protocol.trackStage(raw({osm_version:5,feature:'tram'})).conflict,'mode');
+    assert.equal(protocol.trackStage(raw({osm_version:undefined})).versionKnown,false);
+    assert.equal(protocol.sharedSpeedCheck(raw({osm_version:5})),'status');
+    assert.equal(requests.filter(k=>k==='shared-speeds.json.gz').length,1);
+  }
+});
+
 const line = tags => ({type:2, geometry:[[[0,9],[3,5],[8,0]]], tags});
 const tile = layers => encode.fromGeojsonVt(layers,{version:2,extent:4096});
 function fixtureProtocols(tiles, response) {
@@ -203,6 +283,7 @@ test('a failed shared-track check qualifies the raw speed in all three protocols
       const feature = {source,sourceLayer:'railway_line_high',properties};
       assert.equal(properties.maxspeed,80);
       assert.equal(protocol.sharedSpeedCheck(feature),'unavailable');
+      assert.deepEqual(protocol.trackStage(feature),{unavailable:'missing'});
       assert.equal(protocol.sharedSpeedCheck({...feature,sourceLayer:undefined,layer:{'source-layer':feature.sourceLayer}}),'unavailable');
       for (const change of [{id:'ambiguous'}, {osm_id:66}, {state:'proposed'}, {osm_way_count:2}, {speed_highway:'service'}])
         assert.equal(protocol.sharedSpeedCheck({...feature,properties:{...properties,...change}}),undefined);
@@ -235,6 +316,7 @@ test('retrying a failed check never relabels uncorrected tile speeds as rail lim
   assert.equal(refreshed.properties.maxspeed,48.28);
   assert.equal(protocol.sharedSpeedCheck(refreshed),undefined);
   assert.equal(protocol.sharedSpeedCheck(first),'unapplied');
+  assert.deepEqual(protocol.trackStage(first),{unavailable:'older'});
   assert.equal(first.properties.maxspeed,80);
 });
 
