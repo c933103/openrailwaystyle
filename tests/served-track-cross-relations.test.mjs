@@ -278,3 +278,45 @@ test('schema four rejects membership lists that are missing, untyped, duplicate 
   assert.equal(merged.anchors.size,0);assert.equal(merged.rejected.length,1);
  }
 });
+
+test('known canonical empty-role sibling clipped from relation region blocks an unproved unique owner',async()=>{
+ const build=async (stations,areas,nodes=[n1,n2],ways=[t1,t2])=>buildServedTrack(stations,areas,async function*(refs){yield* nodes.filter(n=>refs.has(n.id))},async function*(refs){yield* ways.filter(w=>w.nodes.some(id=>refs.has(id)))});
+ const bind=(region,value)=>{
+  const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
+  const sealed=sealRegional(m,value);
+  return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
+ };
+ const shared={...a1,members:[{type:'node',ref:101,role:''},{type:'way',ref:102,role:''},a1.members[1]]};
+ const first=await build([s1],[shared]),second=await build([s2],[]);
+ assert.equal(first.results[0].state,'explicit');
+ assert.equal(second.results.length,0);
+ assertConflict((await build([s1,s2],[shared])).results);
+ const a=bind('a',first),b=bind('b',second);
+ for(const parts of [[a,b],[b,a]]){
+  const result=assemble(parts);
+  assert.equal(result.anchors.size,0);
+  assert.equal(result.withheld.get(s1.id),'unreconciled-sibling-station');
+ }
+ // The unclassified way remains ignored if it is not a canonical station.
+ const isolated=assemble([a,b],new Map([[s1.id,canonical.get(s1.id)]]));
+ assert.ok(isolated.anchors.has(s1.id));
+ // A canonical sibling with a different independent area is not proof
+ // of its ownership inside the shared area.
+ const unrelated=bind('b',await build([s2],[area(802,s2.id,502)]));
+ assert.equal(assemble([a,unrelated]).withheld.get(s1.id),'unreconciled-sibling-station');
+ // A stale regional sibling row cannot supply a current ownership proof.
+ const staleCanonical=new Map(canonical);
+ staleCanonical.set(s2.id,{...staleCanonical.get(s2.id),sourceVersion:2});
+
+ // Distinct mode-specific stops in the same area can be proved independently.
+ const subway=station(s2.id,'subway'),modal={...shared,members:[...shared.members,{type:'node',ref:502,role:'stop'}]};
+ const ns=stop(502,['subway']),ts=track(702,502,'subway');
+ const both=await build([s1,subway],[modal],[n1,ns],[t1,ts]);
+ assert.deepEqual(states(both.results),{[s1.id]:'explicit',[s2.id]:'explicit'});
+ const ma=bind('a',await build([s1],[modal],[n1,ns],[t1,ts]));
+ const mb=bind('b',await build([subway],[modal],[n1,ns],[t1,ts]));
+ const separate=assemble([ma,mb]);
+ assert.equal(separate.anchors.get(s1.id).stopId,'node-501');
+ assert.equal(separate.anchors.get(s2.id).stopId,'node-502');
+ assert.equal(assemble([ma,mb],staleCanonical).withheld.get(s1.id),'unreconciled-sibling-station');
+});

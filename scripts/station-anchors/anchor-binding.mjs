@@ -177,7 +177,9 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   if(!wanted.has(id))continue;
   if(revision===null){unknown.add(id);continue;}
   const previous=latest.get(id);
-  const relevantMembers=members.filter(station=>candidateIds.has(station));
+  // Include known canonical siblings even when no regional row claims them.
+  // Unknown empty-role members remain unclassified.
+  const relevantMembers=members.filter(station=>canonical.has(station));
   if(!previous||revision>previous.revision)latest.set(id,{revision,proof,members:relevantMembers,conflict:false});
   else if(revision===previous.revision&&(proof!==previous.proof||JSON.stringify(relevantMembers)!==JSON.stringify(previous.members)))previous.conflict=true;
  }
@@ -202,6 +204,29 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
     else if(first!==stationId)sharedStops.add(stopId);
    }
   }
+ }
+ // A clipped empty-role canonical sibling can be absent from every
+ // regional proof of this area. Only distinct, current explicit stop
+ // ownership can discharge that missing-member ambiguity. Build one bounded
+ // owner set per relevant area instead of comparing every sibling pair.
+ const provedOwnersByArea=new Map();
+ for(const [stationId,rows] of byStation){
+  const c=canonical.get(stationId);
+  if(!c||!version(c.sourceVersion))continue;
+  const eligible=rows.filter(r=>r.sourceVersion===c.sourceVersion&&pairsEqual(r.sourceCoordinates,c.sourceCoordinates));
+  if(!eligible.length||eligible.some(r=>r.state!=='explicit'||!validRelationProofs(r))||
+     rows.some(r=>version(r.sourceVersion)&&r.sourceVersion>=c.sourceVersion&&!eligible.includes(r)))continue;
+  const stop=eligible[0];
+  if(eligible.some(r=>r.stopId!==stop.stopId||!pairsEqual(r.coordinates,stop.coordinates)))continue;
+  for(const area of new Set(eligible.flatMap(r=>r.areaIds.map(areaNumber)))){
+   const owners=provedOwnersByArea.get(area)??new Set();owners.add(stationId);provedOwnersByArea.set(area,owners);
+  }
+ }
+ const unprovedSiblingAreas=new Set();
+ for(const [id,current] of latest){
+  if(current.members.length<2)continue;
+  const owners=provedOwnersByArea.get(id);
+  if(current.members.some(member=>!owners?.has(member)))unprovedSiblingAreas.add(id);
  }
  const anchors=new Map(),withheld=new Map(), unavailable=new Set([...pending,...rejected.map(x=>x.region)]);
  for(const [stationId,all] of byStation) {
@@ -245,6 +270,7 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   const matching=a.railWayIds.filter(id=>eligible.every(x=>x.railWayIds.includes(id)));
   if(!matching.length){withheld.set(stationId,'track-conflict');continue;}
   if(sharedStops.has(a.stopId)){withheld.set(stationId,'shared-stop-conflict');continue;}
+  if([...provedAreas].some(id=>unprovedSiblingAreas.has(id))){withheld.set(stationId,'unreconciled-sibling-station');continue;}
   anchors.set(stationId,{stationId,sourceCoordinates:c.sourceCoordinates,coordinates:a.coordinates,
     stopId:a.stopId,railWayIds:matching,regions:eligible.map(x=>x.region).sort()});
  }
