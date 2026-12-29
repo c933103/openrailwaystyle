@@ -742,6 +742,16 @@ records, shared strings, per-trip lists and dictionaries. A bounded pool
 reuses repeated text. The 10,000-stop limit per trip still applies. A limit
 failure rejects the feed for retry without silently truncating a trip.
 
+Revision 11 streams the complete `shapes.txt` under the same expanded byte,
+worker memory and time limits. The three million row budget for this index
+counts points whose shape ID is used by a retained rail trip. A shape used
+by several rail trips or by both a rail trip and a bus trip is read once.
+Points from an unrelated shape cannot exhaust that row budget. Every
+selected row counts before duplicate and coordinate checks. The index
+stores sequence, longitude, latitude and distance along the shape, then
+releases the source rows as it builds each path. Exceeding the retained
+point budget rejects the feed for retry. No partial path is published.
+
 If geometry compilation exceeds its budget, a separately bounded timetable-only
 pass retains the source frequencies with an explicit geometry timeout audit.
 Unmatched routes retain their computed parent-station-pair frequency data and
