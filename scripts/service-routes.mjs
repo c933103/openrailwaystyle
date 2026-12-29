@@ -610,7 +610,19 @@ function serviceLabels(service, routes) {
 // own: a GTFS route is often an individual train service, and a feed's
 // "shapes" can be bare stop-to-stop chords. Frequencies only ever attach to
 // these routes (headways).
-export function buildTiles({routes, ways}, {headways, timetables, now=Date.now()} = {}) {
+export function buildTiles(table, options) {
+  return serviceTiles(table, options, false);
+}
+
+// Only the final frequency rebuild owns a disposable table. Capture every
+// geometry diagnostic before releasing it. Acquisition and other callers
+// still need their complete input after building tiles.
+export function consumeFrequencyTiles(table, options) {
+  const geometry = geometrySummary(table);
+  return {geometry, tiles: serviceTiles(table, options, true)};
+}
+
+function serviceTiles({routes, ways}, {headways, timetables, now=Date.now()} = {}, consume) {
   const out = new Map(), sets = [
     {minZoom: MIN_ZOOM, maxZoom: LOCAL_MIN_ZOOM - 1, shown: r => !LOCAL_KINDS.includes(r.kind)},
     {minZoom: LOCAL_MIN_ZOOM, maxZoom: MAX_ZOOM, shown: () => true},
@@ -695,6 +707,12 @@ export function buildTiles({routes, ways}, {headways, timetables, now=Date.now()
         });
       }
     }
+  }
+  // Both zoom ranges now have all the coordinates and scalar attributes
+  // they need. Avoid retaining the source history alongside the tile index.
+  if (consume) {
+    ways.clear();
+    routes.clear();
   }
   for (const {groups, defaults, minZoom, maxZoom} of sets) {
     defaults.clear();

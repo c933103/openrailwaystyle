@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import Pbf from 'pbf';
 import {VectorTile} from '@mapbox/vector-tile';
-import {addResult, buildTiles, commitStage, discardStage, joinLines, orient, routeView, serviceRoutes, stageChange, suspiciousChange, partQuery, readTable, routeLabel, routeOf, toTable, writeTable, LAYER} from '../scripts/service-routes.mjs';
+import {addResult, buildTiles, consumeFrequencyTiles, geometrySummary, commitStage, discardStage, joinLines, orient, routeView, serviceRoutes, stageChange, suspiciousChange, partQuery, readTable, routeLabel, routeOf, toTable, writeTable, LAYER} from '../scripts/service-routes.mjs';
 
 test('service routes: names without their direction', () => {
   assert.equal(routeLabel('港鐵荃灣綫 MTR Tsuen Wan Line (南行 Southbound)'), '港鐵荃灣綫 MTR Tsuen Wan Line');
@@ -36,6 +36,25 @@ const sample = {elements: [
   {type: 'way', id: 2, geometry: [{lat: 35.70, lon: 139.73}, {lat: 35.69, lon: 139.71}]},
   {type: 'way', id: 3, geometry: [{lat: 35.70, lon: 139.73}, {lat: 35.71, lon: 139.74}]},
 ]};
+
+test('only the final frequency build consumes the source, retaining diagnostics and both tile ranges', () => {
+  const table = readTable('');
+  addResult(table, toTable(sample), 'japan');
+  commitStage(table, 'japan');
+  const source = writeTable(table), geometry = geometrySummary(table);
+  const now = Date.parse('2026-10-02T00:00:00Z');
+  const timetables = new Map([[2, [{line: 0, edge: 0, relation: 10, record: {
+    properties: {frequency_until: now / 1000 + 86400}, profiles: {am: {rate: 4}},
+  }}]]]);
+  const options = {now, timetables};
+  const tiles = buildTiles(table, options);
+  assert.equal(writeTable(table), source);
+  assert.ok([...tiles.keys()].some(key => key.startsWith('7/')));
+  assert.ok([...tiles.keys()].some(key => key.startsWith('10/')));
+  assert.deepEqual(consumeFrequencyTiles(table, options), {geometry, tiles});
+  assert.equal(table.ways.size, 0);
+  assert.equal(table.routes.size, 0);
+});
 
 test('service routes: timetable boundaries preserve the OSM path and bundle at every zoom', () => {
   const table = readTable('');
