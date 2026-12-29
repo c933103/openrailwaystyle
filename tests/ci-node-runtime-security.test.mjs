@@ -28,7 +28,7 @@ test('each Atlas Node setup tracks the latest patched Node 26 release',async()=>
   }
   // Includes the standalone axle source plan, the manual polar pilot, the three read-only station recovery qualification jobs, the split mainline browser environment and standalone WebKit terrain qualification.
   // The isolated site table publisher must enforce the same floor.
-  assert.equal(installations,51,'all 51 runtime setup steps must track current fixes');
+  assert.equal(installations,52,'all 52 runtime setup steps must track current fixes');
 });
 
 test('Node 26 security guard accepts future fixes without accepting unpatched or other majors',()=>{
