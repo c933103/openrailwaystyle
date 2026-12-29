@@ -10,7 +10,7 @@ const STOP=/^node-[1-9][0-9]*$/;
 const WAY=/^way-[1-9][0-9]*$/;
 // Earlier schemas omit ownership or relation-revision evidence and cannot
 // establish the latest stop-area membership across overlapping regions.
-const REGIONAL_SCHEMA=4;
+const REGIONAL_SCHEMA=5;
 const RELATION=/^relation-[1-9][0-9]*$/;
 const maxRelationBytes=64*1024*1024;
 const validClaims=cs=>Array.isArray(cs)&&cs.every(id=>STOP.test(id))&&new Set(cs).size===cs.length;
@@ -20,12 +20,14 @@ const pairsEqual=(a,b)=>goodCoordinates(a)&&goodCoordinates(b)&&a[0]===b[0]&&a[1
 const version=v=>Number.isSafeInteger(v)&&v>0;
 const validMembers=members=>Array.isArray(members)&&members.every((id,i)=>
  typeof id==='string'&&STATION.test(id)&&version(Number(id.split('-')[1]))&&(i===0||members[i-1]<id));
+const validStops=stops=>Array.isArray(stops)&&stops.every((id,i)=>
+ typeof id==='string'&&STOP.test(id)&&version(Number(id.slice(5)))&&(i===0||stops[i-1]<id));
 function checkedRevisions(rows) {
  if(!Array.isArray(rows)||rows.length>regionalRelationLimit)throw Error('Invalid regional relation revisions');
  let previous=0;
  for(const row of rows){
-  if(!Array.isArray(row)||row.length!==4||!version(row[0])||row[0]<=previous||
-     !(row[1]===null||version(row[1]))||!(row[2]===null||typeof row[2]==='string'&&SHA256.test(row[2]))||!validMembers(row[3])||(row[2]===null&&row[3].length))
+  if(!Array.isArray(row)||row.length!==5||!version(row[0])||row[0]<=previous||
+     !(row[1]===null||version(row[1]))||!(row[2]===null||typeof row[2]==='string'&&SHA256.test(row[2]))||!validMembers(row[3])||!validStops(row[4])||(row[2]===null&&(row[3].length||row[4].length)))
     throw Error('Invalid or duplicate regional relation revision');
   previous=row[0];
  }
@@ -53,9 +55,14 @@ function findRevisions(rows,ids) {
 function explicitProofs(stations,rows) {
  const ids=new Set(stations.flatMap(s=>s.state==='explicit'?s.areaIds.map(areaNumber):[]));
  const found=findRevisions(rows,ids);
- for(const station of stations)if(station.state==='explicit')for(const area of station.areaIds){
-  const r=found.get(areaNumber(area));
-  if(!r||!version(r[1])||r[2]===null||!r[3].includes(station.stationId))throw Error('Explicit anchor lacks active relation membership evidence');
+ for(const station of stations)if(station.state==='explicit'){
+  let foundStop=false;
+  for(const area of station.areaIds){
+   const r=found.get(areaNumber(area));
+   if(!r||!version(r[1])||r[2]===null||!r[3].includes(station.stationId))throw Error('Explicit anchor lacks active relation membership evidence');
+   if(r[4].includes(station.stopId))foundStop=true;
+  }
+  if(!foundStop)throw Error('Explicit anchor lacks active relation stop evidence');
  }
  return found;
 }
@@ -160,28 +167,35 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
  }
  // Reconcile the raw relation revision independent of clipped station rows.
  // Discover additional typed stop-area membership independent of clipped
- // station rows. Two bounded scans retain only relations relevant to a
- // canonical station with an explicit claim; newer inactive or removed
- // membership must still reconcile even when it has no candidate member.
+ // station rows. Bounded scans retain only relations relevant to an explicit
+ // canonical station or candidate stop; newer inactive or removed membership
+ // must still reconcile even when it has no candidate member.
  const wanted=new Set(relationReceipts.flatMap(r=>[...r.relationProofs.keys()]));
  const candidateIds=new Set([...byStation].filter(([id,rows])=>canonical.has(id)&&rows.some(r=>r.state==='explicit')).map(([id])=>id));
- const related=new Map();
- for(const region of relationReceipts)for(const [id,,,members] of decodeRevisions(region.relationRevisions)){
+ const related=new Map(),candidateStops=new Set();
+ for(const [id,rows] of byStation){
+  const c=canonical.get(id);
+  if(!c||!version(c.sourceVersion))continue;
+  for(const row of rows)if(row.state==='explicit'&&row.sourceVersion===c.sourceVersion&&pairsEqual(row.sourceCoordinates,c.sourceCoordinates))candidateStops.add(row.stopId);
+ }
+ for(const region of relationReceipts)for(const [id,,,members,stops] of decodeRevisions(region.relationRevisions)){
+  if(stops.some(stop=>candidateStops.has(stop))&&members.some(station=>canonical.has(station)))wanted.add(id);
   for(const station of members)if(candidateIds.has(station)){
    wanted.add(id);
    const ids=related.get(station)??new Set();ids.add(id);related.set(station,ids);
   }
  }
  const latest=new Map(),unknown=new Set();
- for(const region of relationReceipts)for(const [id,revision,proof,members] of decodeRevisions(region.relationRevisions)){
+ for(const region of relationReceipts)for(const [id,revision,proof,members,stops] of decodeRevisions(region.relationRevisions)){
   if(!wanted.has(id))continue;
   if(revision===null){unknown.add(id);continue;}
   const previous=latest.get(id);
   // Include known canonical siblings even when no regional row claims them.
   // Unknown empty-role members remain unclassified.
   const relevantMembers=members.filter(station=>canonical.has(station));
-  if(!previous||revision>previous.revision)latest.set(id,{revision,proof,members:relevantMembers,conflict:false});
-  else if(revision===previous.revision&&(proof!==previous.proof||JSON.stringify(relevantMembers)!==JSON.stringify(previous.members)))previous.conflict=true;
+  const relevantStops=stops.filter(stop=>candidateStops.has(stop));
+  if(!previous||revision>previous.revision)latest.set(id,{revision,proof,members:relevantMembers,stops:relevantStops,conflict:false});
+  else if(revision===previous.revision&&(proof!==previous.proof||JSON.stringify(relevantMembers)!==JSON.stringify(previous.members)||JSON.stringify(relevantStops)!==JSON.stringify(previous.stops)))previous.conflict=true;
  }
  const validRelationProofs=row=>row.relationProofs.every(([id,revision,proof])=>{
   const current=latest.get(id);
@@ -203,6 +217,45 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
     if(first===undefined)firstOwnerByStop.set(stopId,stationId);
     else if(first!==stationId)sharedStops.add(stopId);
    }
+  }
+ }
+ // A different relation may claim the same stop even when its canonical
+ // station is clipped from that region. Latest nonconflicting revisions can
+ // discharge uncertainty through a matching regional station inventory; a
+ // contradictory or unknown revision cannot. Raw stop roles never establish
+ // geometry or an eligible anchor. Keep per-area sets, not a station×stop matrix.
+ const potentialByArea=new Map();
+ for(const region of relationReceipts){
+  const inventory=new Map(region.stations.map(station=>[station.stationId,station]));
+  for(const [id,revision,proof,members,stops] of decodeRevisions(region.relationRevisions)){
+   if(!wanted.has(id)||proof===null)continue;
+   const current=latest.get(id),uncertain=unknown.has(id)||!current||current.conflict;
+   if(!uncertain&&(revision!==current.revision||proof!==current.proof))continue;
+   const relevant=stops.filter(stop=>candidateStops.has(stop));
+   if(!relevant.length)continue;
+   const entry=potentialByArea.get(id)??{clipped:new Set(),covered:new Set(),stops:new Set(),uncertain};
+   for(const member of members){
+    const c=canonical.get(member);if(!c)continue;
+    const row=inventory.get(member);
+    if(!row)entry.clipped.add(member);
+    else if(!uncertain&&row.state!=='incomplete'&&row.sourceVersion===c.sourceVersion&&version(c.sourceVersion)&&pairsEqual(row.sourceCoordinates,c.sourceCoordinates))entry.covered.add(member);
+   }
+   for(const stop of relevant)entry.stops.add(stop);
+   potentialByArea.set(id,entry);
+  }
+ }
+ const unreconciledStops=new Set();
+ for(const area of potentialByArea.values()){
+  // At most two distinct unadjudicated owners are sufficient to detect
+  // conflict with any proved owner without a quadratic pairwise scan.
+  const owners=[];
+  for(const member of area.clipped){
+   if(!area.uncertain&&area.covered.has(member))continue;
+   owners.push(member);if(owners.length===2)break;
+  }
+  for(const stop of area.stops){
+   const first=firstOwnerByStop.get(stop);
+   if(first!==undefined&&owners.some(member=>member!==first))unreconciledStops.add(stop);
   }
  }
  // A clipped empty-role canonical sibling can be absent from every
@@ -271,6 +324,7 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   if(!matching.length){withheld.set(stationId,'track-conflict');continue;}
   if(sharedStops.has(a.stopId)){withheld.set(stationId,'shared-stop-conflict');continue;}
   if([...provedAreas].some(id=>unprovedSiblingAreas.has(id))){withheld.set(stationId,'unreconciled-sibling-station');continue;}
+  if(unreconciledStops.has(a.stopId)){withheld.set(stationId,'unreconciled-stop-owner');continue;}
   anchors.set(stationId,{stationId,sourceCoordinates:c.sourceCoordinates,coordinates:a.coordinates,
     stopId:a.stopId,railWayIds:matching,regions:eligible.map(x=>x.region).sort()});
  }

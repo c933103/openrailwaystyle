@@ -77,7 +77,7 @@ function regional(region,claims) {
  const relationNumber=id=>1000+Number(id.split('-')[1]);
  const results=claims.map(({stationId,stopId='node-501',state='explicit',stopClaims})=>({stationId,sourceCoordinates:canonical.get(stationId).sourceCoordinates,state,
    ...(state==='explicit'?{stopId,coordinates:[106.8001,47.908],railWayIds:['way-701'],areaIds:['relation-'+relationNumber(stationId)]}:{stopClaims:stopClaims??[]})}));
- const relationRevisions=results.filter(r=>r.state==='explicit').map(r=>[relationNumber(r.stationId),1,createHash('sha256').update(r.stationId+r.stopId).digest('hex'),[r.stationId]]);
+ const relationRevisions=results.filter(r=>r.state==='explicit').map(r=>[relationNumber(r.stationId),1,createHash('sha256').update(r.stationId+r.stopId).digest('hex'),[r.stationId],[r.stopId]]);
  const sealed=sealRegional(m,{inventory,results,relationRevisions});
  return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
 }
@@ -163,7 +163,7 @@ test('stale or unrelated nonexplicit claims cannot suppress a current explicit a
 
 test('old schema sidecars with lost ownership or relation evidence are not eligible for assembly',()=>{
  const [entry,bytes]=regional('a',[{stationId:s1.id}]);
- for(const schema of [1,2,3]){
+ for(const schema of [1,2,3,4]){
  const legacy=JSON.parse(bytes);legacy.schema=schema;
  const body=Buffer.from(JSON.stringify(legacy)+'\n');
  const descriptor={...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}};
@@ -266,7 +266,7 @@ test('additional active stop area outside clipped station inventory withdraws th
  assert.equal(assemble([original,hidden,contradictory]).anchors.size,0);
 });
 
-test('schema four rejects membership lists that are missing, untyped, duplicate or omit the explicit station',()=>{
+test('schema five rejects membership lists that are missing, untyped, duplicate or omit the explicit station',()=>{
  const [entry,bytes]=regional('a',[{stationId:s1.id}]);
  for(const members of [undefined,['101'],[s1.id,s1.id],['way-101']]){
   const p=JSON.parse(bytes);
@@ -319,4 +319,70 @@ test('known canonical empty-role sibling clipped from relation region blocks an 
  assert.equal(separate.anchors.get(s1.id).stopId,'node-501');
  assert.equal(separate.anchors.get(s2.id).stopId,'node-502');
  assert.equal(assemble([ma,mb],staleCanonical).withheld.get(s1.id),'unreconciled-sibling-station');
+});
+
+test('clipped canonical competitor in a separate area cannot certify unique stop ownership',async()=>{
+ const build=async (stations,areas)=>buildServedTrack(stations,areas,async function*(refs){yield* [n1,n2].filter(n=>refs.has(n.id))},async function*(refs){yield* [t1,t2].filter(w=>w.nodes.some(id=>refs.has(id)))});
+ const bind=(region,value)=>{
+  const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
+  const sealed=sealRegional(m,value);
+  return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
+ };
+ const a=bind('a',await build([s1],[a1])), b=bind('b',await build([s2],[])), c=bind('c',await build([],[a2]));
+ assertConflict((await build([s1,s2],[a1,a2])).results);
+ for(const parts of [[a,b,c],[c,b,a]]) {
+  const result=assemble(parts);
+  assert.equal(result.anchors.size,0);
+  assert.equal(result.withheld.get(s1.id),'unreconciled-stop-owner');
+ }
+});
+
+test('clipped competing stop ownership reconciles newer revisions, incomplete receipts and independently adjudicated modes',async()=>{
+ const build=async (stations,areas)=>buildServedTrack(stations,areas,async function*(refs){yield* [n1,n2].filter(n=>refs.has(n.id))},async function*(refs){yield* [t1,t2].filter(w=>w.nodes.some(id=>refs.has(id)))});
+ const bind=(region,value)=>{
+  const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
+  const sealed=sealRegional(m,value);
+  return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
+ };
+ const a=bind('a',await build([s1],[a1]));
+ const b=bind('b',await build([s2],[]));
+ const hidden=bind('c',await build([],[a2]));
+ assert.equal(assemble([a,b,hidden]).withheld.get(s1.id),'unreconciled-stop-owner');
+ for(const change of [
+  {...a2,version:2,tags:{...a2.tags,disused:'yes'}},
+  {...area(802,s2.id,502),version:2},
+  {...a2,version:2,members:a2.members.filter(m=>m.role!=='station')},
+ ]){
+  const newest=bind('d',await build([],[change]));
+  assert.ok(assemble([a,b,hidden,newest]).anchors.has(s1.id));
+ }
+ for(const change of [
+  {...a2,version:null},
+  {...area(802,s2.id,502),version:1},
+ ]){
+  const uncertain=bind('d',await build([],[change]));
+  assert.equal(assemble([a,b,hidden,uncertain]).withheld.get(s1.id),'unreconciled-stop-owner');
+ }
+ const incompatible=bind('b',await build([station(s2.id,'subway')],[a2]));
+ assert.equal(JSON.parse(incompatible[1]).stations[0].state,'unverified');
+ assert.ok(assemble([a,incompatible,hidden]).anchors.has(s1.id));
+ const missing=await buildServedTrack([s2],[a2],async function*(){},async function*(){});
+ assert.equal(missing.results[0].state,'incomplete');
+ assert.equal(assemble([a,bind('b',missing),hidden]).withheld.get(s1.id),'unreconciled-stop-owner');
+ const stale=bind('b',await build([station(s2.id,'subway')],[a2]));
+ const newerCanonical=new Map(canonical);newerCanonical.set(s2.id,{...canonical.get(s2.id),sourceVersion:2});
+ assert.equal(assemble([a,stale,hidden],newerCanonical).withheld.get(s1.id),'unreconciled-stop-owner');
+ const differentTyped=bind('c',await build([],[area(802,'relation-102',501)]));
+ assert.ok(assemble([a,b,differentTyped]).anchors.has(s1.id));
+});
+
+test('schema five typed stop membership cannot omit or misrepresent an explicit stop',()=>{
+ const [entry,bytes]=regional('a',[{stationId:s1.id}]);
+ for(const stops of [undefined,[],['501'],['way-501'],['node-501','node-501'],['node-502']]){
+  const p=JSON.parse(bytes),rows=JSON.parse(gunzipSync(Buffer.from(p.relationRevisions,'base64')));
+  rows[0][4]=stops;p.relationRevisions=gzipSync(JSON.stringify(rows)).toString('base64');
+  const body=Buffer.from(JSON.stringify(p)+'\n');
+  const result=assemble([[{...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}},body]]);
+  assert.equal(result.rejected.length,1);assert.equal(result.anchors.size,0);
+ }
 });

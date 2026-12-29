@@ -16,7 +16,7 @@ const mk=(gap=rect(20,20,22,22))=>{
  const manifest={region,sourceDate,sourceTimestamp:'2026-01-01T00:00:00Z',
   pbfSha256:sha('synthetic raw'),filteredSha256:sha('synthetic filtered'),filter:sha('synthetic policy')};
  const data={inventory:[{stationId,sourceVersion:3,sourceCoordinates}],results:[
-   {stationId,state:'explicit',sourceCoordinates,coordinates,stopId,railWayIds:['way-66'],areaIds:['relation-70']}],relationRevisions:[[70,1,sha('fixture membership'),[stationId]]]};
+   {stationId,state:'explicit',sourceCoordinates,coordinates,stopId,railWayIds:['way-66'],areaIds:['relation-70']}],relationRevisions:[[70,1,sha('fixture membership'),[stationId],[stopId]]]};
  const s=sealRegional(manifest,data);
  const plan={valid:true,sourceDate,regions:[{id:region,polygon},{id:'gap/fixture',polygon:gap}]};
  const stationSnapshot=gzipSync(JSON.stringify([{id:stationId,osm_version:3,lon:5,lat:5,station:'train'}]));

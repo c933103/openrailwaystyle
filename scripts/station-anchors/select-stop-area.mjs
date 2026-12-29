@@ -4,6 +4,7 @@
 import {createHash} from 'node:crypto';
 const kinds = new Set(['node','way','relation']);
 const roles = new Set(['','station']);
+const stopRoles = new Set(['stop','stop_entry_only','stop_exit_only']);
 const id = (type,n) => kinds.has(type) && Number.isSafeInteger(n) && n > 0
   ? `${type}-${n}` : null;
 export const regionalRelationLimit=2_000_000;
@@ -24,7 +25,11 @@ export async function selectRailStopAreas(relations, stationIds, active) {
     // region's clipped inventory. Geometry is still loaded only for selected areas.
     const members=usable?[...new Set(area.members.filter(m=>roles.has(m.role))
       .map(m=>id(m.type,m.ref)).filter(Boolean))].sort():[];
-    relationRevisions.push([area.id,revision,proof,members]);
+    // Retain typed potential stop owners without reading unrelated node geometry.
+    // These raw stop roles are uncertainty witnesses, never positive anchors.
+    const stops=usable?[...new Set(area.members.filter(m=>m.type==='node'&&stopRoles.has(m.role))
+      .map(m=>id(m.type,m.ref)).filter(Boolean))].sort():[];
+    relationRevisions.push([area.id,revision,proof,members,stops]);
     if(usable&&area.members.some(m=>roles.has(m.role)&&stationIds.has(id(m.type,m.ref))))
       selected.push(area);
   }
