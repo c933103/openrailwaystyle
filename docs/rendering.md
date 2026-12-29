@@ -852,6 +852,8 @@ Ordinary building footprints appear faintly from zoom 13, with outlines from zoo
 
 Protected areas, military grounds, religious institutions and heritage sites have a separate display control. Indigenous territories tagged `boundary=aboriginal_lands` are purple, separate from administrative borders and conservation boundaries. These are mapped planning context, not a determination of legal boundaries or permission to build. Coverage depends on the source tiles.
 
+A closed wall or ditch marked `area=no` has no historic fill of its own.
+Its path can still form part of a separately mapped site's boundary.
 The Atlas historic areas layer uses its ordinary polygons through zoom 12
 and keeps them visible at larger scales. Some sites are too small to
 survive the zoom-12 grid. Where the original footprint can be represented

@@ -31,7 +31,8 @@ export async function heritageElements(pbf, {read = readElements, subset = osmiu
   // this entry. The separate member pass can include unselected ways.
   const keep = element => {
     if (!isHeritageElement(element)) return false;
-    if (element.type === 'way') inventory?.observe(`w${element.id}`, false);
+    if (element.type === 'way') inventory?.observe(`w${element.id}`, false,
+      element.tags.area === 'no' ? {explicitNonArea:true} : {});
     return true;
   };
   const first = await read(pbf, {keep, onElement: element => { (element.type === 'relation' ? relations : ways).push(element); }});
@@ -52,7 +53,7 @@ export async function buildExtractHeritage(pbf, report, out, {read = readElement
   const complete = coversWorld(report);
   const inventory = heritageInventory();
   const {elements, counts} = await heritageElements(pbf, {read, subset, inventory});
-  const features = heritageFeatures({elements}, inventory);
+  const features = inventory.drawable(heritageFeatures({elements}, inventory));
   if (complete && !features.length) throw new Error('Refusing to publish an empty worldwide historic area snapshot');
   // The world's 45-degree regions as the coverage, each counted as an
   // Overpass bounding box holds an area.
