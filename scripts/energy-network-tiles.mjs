@@ -5,7 +5,20 @@ import vtpbf from 'vt-pbf';
 import {EnergySpool} from './energy-spool.mjs';
 import {heritageBundles} from './heritage-data.mjs';
 const options={indexMaxPoints:0,tolerance:2,extent:4096,buffer:64};
-const encode=tile=>Buffer.from(vtpbf.fromGeojsonVt({atlas_energy_network:tile},{version:2}));
+// Build the full geometry index once, then emit only the records the
+// energy style can draw at this tile's zoom. Filtering the original tile
+// in place would also discard geometry needed for its descendants.
+function addTile(tiles,z,x,y,tile) {
+  if(!tile?.features.length)return;
+  const features=tile.features.filter(({tags})=>{
+    const minimum=tags?.energy_minzoom;
+    if(!Number.isInteger(minimum)||minimum<5||minimum>14)throw new Error('Invalid energy display zoom');
+    return minimum<=z;
+  });
+  if(!features.length)return;
+  const bytes=vtpbf.fromGeojsonVt({atlas_energy_network:{features}},{version:2});
+  tiles.set(z+'/'+x+'/'+y,Buffer.from(bytes));
+}
 
 // Whole-input reference used for checking the partitioned output.
 export function networkTiles(data,{minZoom=6,maxZoom=8}={}) {
@@ -14,7 +27,7 @@ export function networkTiles(data,{minZoom=6,maxZoom=8}={}) {
   for(const {z,x,y} of index.tileCoords){
     if(z<minZoom)continue;
     const tile=index.getTile(z,x,y);
-    if(tile?.features.length)tiles.set(z+'/'+x+'/'+y,encode(tile));
+    addTile(tiles,z,x,y,tile);
   }
   return tiles;
 }
@@ -51,7 +64,7 @@ function subtree(features,z,key,{minzoom,maxzoom}) {
   function visit(level,x,y) {
     const tile=index.getTile(level,x,y);
     if(!tile)return;
-    if(level>=minzoom&&tile.features.length)tiles.set(level+'/'+x+'/'+y,encode(tile));
+    if(level>=minzoom)addTile(tiles,level,x,y,tile);
     // A feature omitted at this zoom may still be visible in its children.
     if(level>=maxzoom||tile.numPoints===0)return;
     for(let dx=0;dx<2;dx++)for(let dy=0;dy<2;dy++)visit(level+1,2*x+dx,2*y+dy);
