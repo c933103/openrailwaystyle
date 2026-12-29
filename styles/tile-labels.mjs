@@ -389,8 +389,22 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const list=await axleValues(),tile=readTile(data);
     for(const f of features(tile)) {
       const p=f.properties,record=list.get(wayId(p.id??p.osm_id));
-      if(record) Object.assign(p,record);
+      if(record) {
+        // The underlying tile can derive a capacity from its own class
+        // or be from another date. A shared-way limit alone must not
+        // inherit that number as an observed railway capacity.
+        if(record.axle_highway) {
+          delete p.axle_load;
+          delete p.track_class;
+          delete p['railway:track_class'];
+        }
+        Object.assign(p,record);
+      }
       else if(['A','B1','B2','C2'].includes(p.track_class)) p.axle_system='unknown';
+      delete p.axle_tonnes;
+      delete p.axle_native;
+      delete p.axle_units;
+      delete p.axle_per_metre;
       const value=axleLoad(p);
       if(value) {p.axle_tonnes=value.tonnes;p.axle_native=value.nativeLabel;p.axle_units=value.nativeUnits;if(value.perMetre!==null)p.axle_per_metre=value.perMetre;}
     }

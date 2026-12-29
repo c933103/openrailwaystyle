@@ -1005,9 +1005,9 @@ test('Axle load inspection retains raw capacity and limit and explains unusable 
  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
  try{
   const map=maps[0];map.handlers['style.load']();map.zoom=16;
-  const inspect=(axle_load,maxaxleload)=>{
+  const inspect=(axle_load,maxaxleload,axle_highway)=>{
    map.rendered=[{source:'axleRail',sourceLayer:'railway_line_high',layer:{id:'axle-tracks'},
-    properties:{state:'present',axle_load,maxaxleload},
+    properties:{state:'present',axle_load,maxaxleload,axle_highway},
     geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
    return window.document.getElementById('detail-content').textContent;
@@ -1017,6 +1017,16 @@ test('Axle load inspection retains raw capacity and limit and explains unusable 
   assert.match(both,/Mapped axle capacity32,5/);
   assert.match(both,/Legal axle limit22,5/);
   assert.match(both,/Capacity uses a decimal comma\. Legal limit uses a decimal comma/);
+  assert.match(both,/did not check whether a road shares/);
+  const mixed = inspect('22.5','5','tertiary');
+  assert.match(mixed,/Rail capacity only22.5 t/);
+  assert.match(mixed,/Shared-way limit \(maxaxleload\)5/);
+  assert.match(mixed,/highway=tertiary\. The limit may apply to road vehicles/);
+  assert.doesNotMatch(mixed,/Legal axle limit|Axle load5 t|could not be interpreted/);
+  const spur = inspect(undefined,'22.5','service');
+  assert.match(spur,/Permission for trains is unknown/);
+  assert.doesNotMatch(spur,/22\.5 t|Legal axle limit|Reference class load/);
+  assert.doesNotMatch(inspect('22.5','5',''),/road shares|road vehicles/);
   const ambiguous=inspect('32,500 kg','20');
   assert.match(ambiguous,/Axle load20 t/);
   assert.match(ambiguous,/Capacity could not be interpreted/);
