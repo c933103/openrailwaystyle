@@ -97,10 +97,13 @@ function priorGaugeLayer(layer) {
 // historical digest using the original subclass and class expressions.
 const poiLabels = new Map(CONTEXT_CATEGORIES.filter(c=>c.id!=='airport')
   .map(c=>[`context-${c.group}-${c.id}-label`,c]));
+const priorStays = ['hotel','motel','hostel','guest_house'];
+const visitorStays = [...priorStays,'bed_and_breakfast','chalet','alpine_hut'];
 function priorPoiLayer(layer) {
   const c = poiLabels.get(layer.id);
   const filter = ['any'];
-  if (c.values) filter.push(['match',['coalesce',['get','subclass'],['get','class'],''],c.values,true,false]);
+  const types = c.id==='hotel' ? priorStays : c.values;
+  if (types) filter.push(['match',['coalesce',['get','subclass'],['get','class'],''],types,true,false]);
   if (c.classes) filter.push(['match',['coalesce',['get','class'],''],c.classes,true,false]);
   return {...layer,filter};
 }
@@ -128,7 +131,14 @@ test('composition preserves every retained layer definition and its rendering or
     '7c695af2d4d68865157329f66bd701a39f92d7c332975bf5f49001d1cf9fb460','gauge layers');
   assert.equal(digest(style.layers.filter(l=>l.id.startsWith('control-'))),
     'ca756f77e5e40e533756ce3446d3ce4cafc834ad7f29c32c974935353e228df1','control layers');
-  const poi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
+  const currentPoi = style.layers.filter(l=>poiLabels.has(l.id)).map(l=>[l.id,l.filter]);
+  assert.deepEqual(poiLabels.get('context-destinations-hotel-label').values,visitorStays);
+  assert.equal(digest(currentPoi),'ea2cf172369242c46ef5b63a9087d60968870ad0bda1fdb2a851ec5b81f2bebe','visitor accommodation filters');
+  // Only the accommodation predicate and two broad class fallbacks
+  // contain the enlarged list. Preserve the prior digest as well.
+  const occurrences = JSON.stringify(currentPoi).split(JSON.stringify(visitorStays).slice(1,-1));
+  assert.equal(occurrences.length-1,3);
+  const poi = JSON.parse(occurrences.join(JSON.stringify(priorStays).slice(1,-1)));
   assert.equal(digest(poi),'783026cbdd1746c9bb466097c9391d7f9d8468598cf6023fbf6f80f7735fe99e','context POI filters');
   assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
   assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
