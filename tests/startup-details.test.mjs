@@ -835,6 +835,16 @@ test('Power facilities inspect their supply type and source object without train
       if(tags.capacity)assert.match(detail.textContent,/Capacity100 m³/);
       if(tags['plant:output:electricity'])assert.match(detail.textContent,/Output20 MW/);
     }
+    for(const [tags,basis] of [[{frequency:'16.7'},'frequency only'],[{landuse:'railway'},'railway land use only']]){
+      const properties={...tags,substation:'distribution',power:'substation',power_kind:'substation',power_state:'present',osm_type:'way',osm_id:'94'};
+      map.rendered=[{source:'electricFacilities',layer:{id:'electrification-supply-points'},properties}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      const detail=window.document.getElementById('detail-content').textContent;
+      assert.match(detail,/ELECTRICITY FACILITYElectrical substationTypeElectrical substation/);
+      assert.ok(detail.includes('Railway connectionUnconfirmed ('+basis+')'));
+      assert.match(detail,/Substation functiondistribution/);
+      assert.doesNotMatch(detail,/RAILWAY ENERGY SUPPLY|Traction substation/);
+    }
     map.rendered=[{source:'electricSubstations',sourceLayer:'electrification_substation',layer:{id:'electrification-substation-areas'},properties:{name:'Traction footprint',voltage:'25000'},geometry:{type:'Polygon',coordinates:[[[0,0],[0.001,0],[0,0.001],[0,0]]]}}];
     map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
     assert.match(window.document.getElementById('detail-content').textContent,/Traction footprintTypeTraction substation/);

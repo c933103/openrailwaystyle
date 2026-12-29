@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261228-shared-speeds';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-shared-speeds';
+import {clock, trainSchedule} from './departures.mjs?v=20261228-power-evidence';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-power-evidence';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
