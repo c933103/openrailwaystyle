@@ -54,7 +54,7 @@
     },
     "loadingLow": {
       "type": "vector",
-      "url": "https://openrailwaymap.app/standard_railway_line_low",
+      "url": "https://openrailwaymap.app/track_railway_line_low",
       "minzoom": 0,
       "maxzoom": 6,
       "promoteId": "id",
@@ -78,7 +78,7 @@
     },
     "axleLow": {
       "type": "vector",
-      "url": "https://openrailwaymap.app/standard_railway_line_low",
+      "url": "https://openrailwaymap.app/track_railway_line_low",
       "minzoom": 0,
       "maxzoom": 6,
       "promoteId": "id",
@@ -71167,7 +71167,7 @@
       "id": "loading-overview",
       "type": "line",
       "source": "loadingLow",
-      "source-layer": "standard_railway_line_low",
+      "source-layer": "track_railway_line_low",
       "minzoom": 0,
       "maxzoom": 7,
       "filter": [
@@ -72127,7 +72127,7 @@
       "metadata": {
         "atlas:semantics-version": 1,
         "atlas:group": "railway",
-        "atlas:category": "standard_railway_line_low",
+        "atlas:category": "track_railway_line_low",
         "atlas:views": [
           "loading"
         ],
@@ -74353,7 +74353,7 @@
       "id": "axle-overview",
       "type": "line",
       "source": "axleLow",
-      "source-layer": "standard_railway_line_low",
+      "source-layer": "track_railway_line_low",
       "minzoom": 0,
       "maxzoom": 7,
       "filter": [
@@ -74464,7 +74464,7 @@
       "metadata": {
         "atlas:semantics-version": 1,
         "atlas:group": "railway",
-        "atlas:category": "standard_railway_line_low",
+        "atlas:category": "track_railway_line_low",
         "atlas:views": [
           "axle"
         ],

@@ -35,6 +35,14 @@ export function sharedAxleHighway(props) {
   if (!String(props.maxaxleload ?? '').trim()) return '';
   return String(props.axle_highway ?? '').trim() || String(props.highway ?? '').trim();
 }
+// The overview groups only class and capacity. Its capacity can come from
+// the provider's category table. No country, original tag or way-specific
+// legal restriction is available to resolve overlapping national codes.
+export function groupedAxleProperties({track_class, axle_load}) {
+  const code=String(track_class??'').trim();
+  if (['A','B1','B2','C2'].includes(code)) return {track_class:code, axle_system:'unknown'};
+  return {...(code && {track_class:code}), ...(axle_load!=null && {axle_load})};
+}
 export function axleLoad(props={}) {
   const capacity=parsedAxleLoad(props.axle_load),limit=sharedAxleHighway(props)?null:parsedAxleLoad(props.maxaxleload);
   const physical=capacity?.tonnes??null,legal=limit?.tonnes??null;

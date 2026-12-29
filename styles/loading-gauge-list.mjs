@@ -1,6 +1,5 @@
-// Loading gauge by OSM way ID, for colouring the zoom 0–6 overview tiles,
-// which carry way IDs but no loading gauge. Built from an Overpass CSV list
-// (scripts/build-loading-gauge-list.mjs); stored as the distinct values plus,
+// Loading gauge by OSM way ID, for inspecting an individual track.
+// Built from an extract or an Overpass CSV list. Store distinct values plus,
 // for each, its sorted way IDs as base-128 varint gaps, in base64.
 export function encodeLoadingGauges(rows) {
   const byValue = new Map();

@@ -21,6 +21,16 @@ Railway Atlas owns the MapLibre style; data providers supply geometry and attrib
 
 Layer metadata declares groups, view restrictions, setting requirements, background suppression and whether text can be localized. The application reads those declarations; a compatibility adapter handles previously cached styles without metadata. Separate owner, axle-load and loading-gauge sources retain their independent loading and shared byte-cache behavior.
 
+At z0–6, `loadingLow` and `axleLow` use the same
+`track_railway_line_low` URL and layer as `gaugeLow`. Loading gauge
+uses the stored attribute. The axle adapter interprets shared fields on
+a copy. A group identifier cannot address a way lookup. During a style
+transition the old standard overview can still render unknown lines.
+The composition test pins both new URLs and source layers, then restores
+exactly those previous names to compare with the historical digests.
+The generated atlas category follows the new layer. Both categories
+are checked separately along with the existing G2 paint guard.
+
 The migration regression manifest in `tests/fixtures/style-composition-baseline.json` records ordered layer hashes, source hashes and root rendering settings. Changes to paint, filters, zoom limits, label placement, embedded station data or ordering require deliberate review and baseline updates; `atlas:*` metadata and the project description are excluded. Browser checks complement this definition-level comparison with actual rendering. The initial refactor preserves the reviewed Infrastructure integration's cartography.
 
 ## Map startup
