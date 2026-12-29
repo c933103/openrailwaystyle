@@ -113,6 +113,26 @@ test('a present road on a former alignment does not become evidence of a former 
   assert.equal(feature({...path,'proposed:railway':'tram'}).maxspeed,undefined);
 });
 
+test('unstaged shared-way speeds cannot choose a railway stage from either mode spelling', () => {
+  const stages = ['abandoned','proposed','disused','construction','removed','razed','demolished'];
+  for (const railway of [...stages, 'rail']) {
+    const state = railway === 'rail' ? 'present' : railway;
+    const shared = {railway, highway:'path', 'railway:maxspeed':'120',
+      ...(state !== 'present' && {[state+':railway']:'rail'})};
+    assert.equal(parseMaxspeed(shared, state), 120);
+    for (const other of stages) if (other !== state) {
+      for (const key of [other, other+':railway']) {
+        const two = {...shared, [key]:'tram'};
+        assert.equal(parseMaxspeed(two, state), undefined, railway+' vs '+key);
+        if (state !== 'present') {
+          assert.equal(parseMaxspeed({...two, [state+':railway:maxspeed']:'45'}, state), 45);
+        }
+      }
+    }
+    assert.equal(parseMaxspeed({...shared, proposed:'cycleway'}, state), 120);
+  }
+});
+
 test('oppositely drawn ways with the same override keep their orientation and labels through MVT', () => {
   const tags = {maxspeed:'20 mph', 'maxspeed:backward':'60 mph'};
   const one = way(1, tags), two = way(2, tags);
