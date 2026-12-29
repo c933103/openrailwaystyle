@@ -40,17 +40,18 @@ const MINOR_KINDS = '"^(tram|light_rail|funicular|miniature)$"';
 const states = 'proposed|construction|disused|abandoned|razed|demolished|removed';
 const flags = states.split('|');
 const LIFECYCLE_KEYS = `"^(${states})(:railway)?$"`;
-const modes = /^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature)$/;
-const ACTIVE = `"${modes.source}"`;
+const modes = /^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature|preserved)$/;
+export const isTrackMode = value => modes.test(value);
+const MODES = `"${modes.source}"`;
 // A plain track mode without a positive lifecycle flag is evidence for
 // the link, never proof of service, access, equipment or operation.
-export const unflaggedMode = tags => modes.test(tags.railway) && !flags.some(key => tags[key] === 'yes');
-export const MINOR_TRACKS = `(way.w[railway~${MINOR_KINDS}];way.w[railway!~${ACTIVE}][~${LIFECYCLE_KEYS}~${MINOR_KINDS}];way.w[service];way.w[embedded=yes];)`;
+export const unflaggedMode = tags => isTrackMode(tags.railway) && !flags.some(key => tags[key] === 'yes');
+export const MINOR_TRACKS = `(way.w[railway~${MINOR_KINDS}];way.w[railway!~${MODES}][~${LIFECYCLE_KEYS}~${MINOR_KINDS}];way.w[service];way.w[embedded=yes];)`;
 // Partition the same nodes twice. First preserve the original zoom rule.
 // Then distinguish shared railway ways by their mode and lifecycle flags.
 // A node can belong to several ways. Keep that evidence even when mixed.
 const CROSSING_ROWS = `->.c;way(bn.c)[railway]->.w;${MINOR_TRACKS}->.mw;(.w; - .mw;)->.jw;node.c(w.mw)->.m;node.c(w.jw)->.j;(.m; - .j;)->.minor;`
-  + `(way.w[railway~${ACTIVE}]; - way.w[~"^(${states})$"~"^yes$"];)->.tw;(.w; - .tw;)->.ow;`
+  + `(way.w[railway~${MODES}]; - way.w[~"^(${states})$"~"^yes$"];)->.tw;(.w; - .tw;)->.ow;`
   + 'node.c(w.tw)->.t;node.c(w.ow)->.o;(.t; - .o;)->.track;(.o; - .t;)->.other;(.t; - .track;)->.mixed;'
   + '(.t;.o;)->.linked;(.c; - .linked;)->.unlinked;'
   + TRACK_GROUPS.map(group => {

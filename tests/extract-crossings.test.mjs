@@ -189,7 +189,7 @@ test('the assembly workflow builds crossings after the station points, and publi
 });
 
 test('shared-node links separate lifecycle, mixed and unlinked crossings without inferring from proximity', async () => {
-  const crossings = Array.from({length: 9}, (_, i) => node(20 + i, 1, 2, {railway: 'crossing'}));
+  const crossings = Array.from({length: 14}, (_, i) => node(20 + i, 1, 2, {railway: 'crossing'}));
   const ways = [
     way(201, [20, 21, 22], {railway: 'rail', disused: 'yes'}),
     way(202, [21, 23], {railway: 'rail', disused: 'no'}),
@@ -198,6 +198,10 @@ test('shared-node links separate lifecycle, mixed and unlinked crossings without
     way(205, [26], {railway: 'rail', highway: 'service', proposed: 'yes', abandoned: 'yes'}),
     way(206, [27], {railway: 'platform'}),
     way(207, [28], {highway: 'footway'}),
+    way(208, [29, 30, 31], {railway: 'preserved', 'disused:railway': 'tram'}),
+    way(209, [30], {railway: 'rail'}),
+    way(210, [31, 32], {railway: 'preserved', disused: 'yes'}),
+    way(211, [33], {railway: 'preserved', service: 'spur'}),
   ];
   const read = async (pbf, {keep, onElement}) => {
     const selected = [...crossings, ...(pbf === 'reverse' ? ways.toReversed() : ways)].filter(keep);
@@ -209,5 +213,6 @@ test('shared-node links separate lifecycle, mixed and unlinked crossings without
   assert.deepEqual([...table.values()].map(r => [r[5], r[3]]), [
     ['other', false], ['mixed', false], ['mixed', false], ['track', false],
     ['track', true], ['mixed', true], ['other', false], ['other', false], ['unlinked', false],
+    ['track', false], ['track', false], ['mixed', false], ['other', false], ['track', true],
   ]);
 });
