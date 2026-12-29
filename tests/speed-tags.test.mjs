@@ -117,15 +117,18 @@ test('request one part on demand, share pending reads, retry failures and accept
   await assert.rejects(get(64), SyntaxError);
   const [a,b,c] = await Promise.all([get(64),get(192),get(128)]);
   assert.equal(calls,3);
-  assert.ok(a.some(([title,value]) => title === 'Condition' && value === 'maxspeed:conditional='+condition));
+  assert.deepEqual([a.flagged,b.flagged,c.flagged],[false,false,false]);
+  assert.ok(a.rows.some(([title,value]) => title === 'Condition' && value === 'maxspeed:conditional='+condition));
   assert.match(JSON.stringify(b),/No maxspeed/);
   assert.match(JSON.stringify(c),/no match/);
   await assert.rejects(get(-1), /Invalid/);
   const root = await dir(t), s = speedRecords();
-  s.add(1, 5, {railway:'light_rail', 'maxspeed:backward':'40 knots'});
+  s.add(1, 5, {railway:'light_rail', 'maxspeed:backward':'40 knots', construction:'yes'});
   await s.write(root, manifest);
   const gzip = speedLookup(async url => new Response(await readFile(join(root, url.split('/').pop()))));
-  assert.match(JSON.stringify(await gzip(1)), /maxspeed:backward=40 knots/);
+  const result = await gzip(1);
+  assert.equal(result.flagged, true);
+  assert.match(JSON.stringify(result.rows), /maxspeed:backward=40 knots/);
 });
 
 test('reject partial and oversized bodies, including decoded gzip, and bound a stalled request', async () => {

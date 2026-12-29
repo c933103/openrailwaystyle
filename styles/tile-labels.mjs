@@ -8,7 +8,7 @@ import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs
 export {createMetadataRetries} from './provider-retry.mjs';
 import {groupedRailwayLine, railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
 import {createTrackCounter} from './track-work.mjs';
-import {correctSharedSpeed, detailSpeedWay, sharedSpeedReader} from './shared-speeds.mjs';
+import {correctSharedSpeed, detailSpeedWay, sharedSpeedReader, stageContext} from './shared-speeds.mjs';
 import {waitForSignal} from './asset-request.mjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
@@ -336,14 +336,25 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   // retry delay, so compare a selected feature with the last successful
   // lookup even after another tile succeeds.
   let sharedSnapshot;
-  function sharedSpeedCheck(feature) {
+  function detailWay(feature) {
     const p = feature?.properties;
-    if (!dataRoot || !p || p.speed_highway ||
+    if (!dataRoot || !p ||
         !['railway','axleRail','ownerRail'].includes(feature.source) ||
         (feature.sourceLayer ?? feature.layer?.['source-layer']) !== 'railway_line_high') return;
-    const id = detailSpeedWay(p);
+    return detailSpeedWay(p);
+  }
+  function trackStage(feature) {
+    const id = detailWay(feature);
     if (!id) return;
+    if (!sharedSnapshot) return {unavailable:'missing'};
+    if (!sharedSnapshot.hasLifecycle) return {unavailable:'older'};
+    return stageContext(feature.properties, sharedSnapshot, id);
+  }
+  function sharedSpeedCheck(feature) {
+    const id = detailWay(feature);
+    if (!id || feature.properties.speed_highway) return;
     if (!sharedSnapshot) return 'unavailable';
+    if (sharedSnapshot.lifecycle.get(id)?.flagged) return 'status';
     if (sharedSnapshot.byWay.has(id)) return 'unapplied';
   }
   async function applySharedSpeeds(tile, signal) {
@@ -696,5 +707,5 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     if (!url || !tileCoordinates(url)) return;
     return pool.retainActive(railProviderTileURL(url, ORM));
   }
-  return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
+  return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, trackStage, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
 }

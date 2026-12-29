@@ -257,6 +257,12 @@ from versioned track ways before lifecycle or geometry filtering.
 The shared `TRACKS` inventory includes miniature and preserved railways.
 An entry with no speed keys records a track in the input without a mapped
 limit. Older snapshots may have no row for a miniature railway.
+Retain the seven `stage=yes` flags and each nonblank `stage:railway` value
+independently. Earlier dictionaries lack the prefixed fields. Site assembly
+collects positive observations into the optional `lifecycle` list in
+`shared-speeds.json.gz`, alongside its existing shared road list. Rebuild
+both from the same partitions. Neither a missing way nor an absent list
+establishes an operating railway.
 `manifest.json` records the partition and way counts under `speedTags`.
 Each JSON partition identifies its extract index, coverage and source dates.
 The triples are positive way ID differences, OSM versions and zero-based
