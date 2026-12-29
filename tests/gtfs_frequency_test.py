@@ -63,8 +63,10 @@ class GTFSFrequency(unittest.TestCase):
             for name, data in files.items():
                 z.writestr(name, data)
         for day in ['2026-10-04', '2026-10-07']:
-            with self.assertRaisesRegex(ValueError, "outside the feed's validity"):
+            with self.assertRaisesRegex(ValueError, "outside the feed's validity") as caught:
                 compiler.compile_feed(path, CONFIG, day)
+            self.assertIn('selected='+day, str(caught.exception))
+            self.assertIn('feed_start=20261005' if day.endswith('04') else 'feed_end=20261006', str(caught.exception))
         for day in ['2026-10-05', '2026-10-06']:
             self.assertTrue(compiler.compile_feed(path, CONFIG, day)['segments'])
 
@@ -148,8 +150,10 @@ class GTFSFrequency(unittest.TestCase):
                     files['calendar_dates.txt']=b'service_id,date,exception_type\nW,20261101,1\nW,20261001,2\n'
                 with zipfile.ZipFile(path,'w') as z:
                     for name,data in files.items():z.writestr(name,data)
-                with self.assertRaisesRegex(ValueError,'before.*service calendar'):
+                with self.assertRaisesRegex(ValueError,'before.*service calendar') as caught:
                     compiler.compile_feed(path,CONFIG,'2026-10-05')
+                self.assertIn('next_trip_day=2026-11-01', str(caught.exception))
+                self.assertIn('latest_trip_day=unknown', str(caught.exception))
                 # An earlier added rail service extends the lower boundary.
                 files['calendar_dates.txt']=b'service_id,date,exception_type\nW,20261001,1\n'
                 with zipfile.ZipFile(path,'w') as z:
@@ -175,6 +179,39 @@ class GTFSFrequency(unittest.TestCase):
                 self.assertEqual(segments[('B','C')]['profiles']['am']['display_tph'],.5)
                 self.assertEqual(result['source']['calendar_audit']['trip_patterns_before_service_start'],1)
 
+    def test_reference_between_dated_services_shows_both_limits_without_inventing_a_continuous_span(self):
+        patterns = {'early':[('A','23:00:00'),('B','25:10:00')], 'later':[('B','08:00:00'),('C','08:10:00')]}
+        path = self.feed(patterns, patterns)
+        with zipfile.ZipFile(path) as z:
+            files = {n:z.read(n) for n in z.namelist() if n != 'calendar.txt'}
+        files['calendar_dates.txt'] = b'service_id,date,exception_type\nW,20261002,1\nN,20261006,1\n'
+        files['trips.txt'] = b'trip_id,route_id,service_id\nearly,R,W\nlater,R,N\n'
+        with zipfile.ZipFile(path,'w') as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+        with self.assertRaisesRegex(ValueError,'outside every retained rail service calendar') as caught:
+            compiler.compile_feed(path, CONFIG, '2026-10-05')
+        self.assertIn('latest_trip_day=2026-10-03', str(caught.exception))
+        self.assertIn('next_trip_day=2026-10-06', str(caught.exception))
+
+    def test_expiry_evidence_keeps_metadata_and_rail_bound_separate_from_spill(self):
+        patterns = {'t': [('A', '23:59:00'), ('B', '50:10:00')]}
+        path = self.feed(patterns, patterns)
+        for metadata, expected in [(b'20261225', '20261225'), (None, 'unknown')]:
+            with self.subTest(metadata=metadata):
+                with zipfile.ZipFile(path) as z:
+                    rows = {n:z.read(n) for n in z.namelist() if n != 'feed_info.txt'}
+                if metadata:
+                    rows['feed_info.txt'] = b'feed_end_date\n  '+metadata+b'  \n'
+                with zipfile.ZipFile(path,'w') as z:
+                    for name, data in rows.items():
+                        z.writestr(name, data)
+                with self.assertRaisesRegex(ValueError, 'calendar horizon') as caught:
+                    compiler.compile_feed(path, CONFIG, '2027-01-04')
+                evidence = str(caught.exception)
+                for part in ('selected=2027-01-04', 'feed_end='+expected, 'rail_end=20261231', 'max_spill_days=2'):
+                    self.assertIn(part, evidence)
+
     def test_calendar_horizon_retains_multi_day_departures_after_final_service_day(self):
         patterns={'late':[('A','00:00:00'),('B','103:00:00'),('C','103:10:00')]}
         path=self.feed(patterns,patterns)
@@ -196,8 +233,10 @@ class GTFSFrequency(unittest.TestCase):
         files['trips.txt']=b'trip_id,route_id,service_id\nold,R,W\nrecent,R,NEW\n'
         with zipfile.ZipFile(path,'w') as z:
             for name,data in files.items():z.writestr(name,data)
-        with self.assertRaisesRegex(ValueError,'every retained rail service calendar horizon'):
+        with self.assertRaisesRegex(ValueError,'every retained rail service calendar horizon') as caught:
             compiler.compile_feed(path,{**CONFIG,'canonical_routes':True},'2026-10-05')
+        self.assertIn('latest_trip_day=2026-10-04', str(caught.exception))
+        self.assertNotIn('latest_trip_day=2026-10-08', str(caught.exception))
 
     def test_declared_feed_end_retains_multi_day_departures_and_bounds_service_days(self):
         patterns={'late':[('A','00:00:00'),('B','103:00:00'),('C','103:10:00')]}
