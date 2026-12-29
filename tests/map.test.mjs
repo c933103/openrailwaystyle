@@ -1463,6 +1463,7 @@ test('overview negative contours partition generated levels without losing deep 
 });
 
 test('control colours, labels and inspector agree on unspecified, negative and disputed evidence in any slot',async()=>{
+  const {controlColor,trainProtection} = await import('../styles/map-model.mjs');
   const {controlSystemExpression,controlCountExpression,controlLabelExpression,controlPaint,trainProtectionEvidence,trainProtectionShort} = await import('../styles/map-model.mjs');
   const compiled = [controlCountExpression(),controlLabelExpression(),controlPaint(),...[0,1,2].map(controlSystemExpression)].map(expr => {
     const result = styleSpec.expression.createExpression(expr);
@@ -1476,6 +1477,10 @@ test('control colours, labels and inspector agree on unspecified, negative and d
     [['LZB','no','PZB'],[],['lzb','pzb']],
     [['yes','none'],[],['yes']],
     [['none','twc'],['twc'],[]],
+    [['yes','TCB'],['yes','tcb'],[]],
+    [['twc','no','etms'],['twc'],['etms']],
+    [['tcb','twc','no'],['tcb','twc'],[]],
+    [['twc','pzb','yes'],['twc','pzb'],[]],
     [['yes','CUSTOM:Foo'],['CUSTOM:Foo'],[]],
     [['YES',null,'etcs_2'],['etcs_2'],[]],
     [[],[],[]],
@@ -1491,7 +1496,8 @@ test('control colours, labels and inspector agree on unspecified, negative and d
       assert.deepEqual(slots.filter(Boolean),expected);
       assert.equal(count,systems.length);
       assert.equal(label,expected.map(trainProtectionShort).join(' + '));
-      if (!systems.length || systems[0]==='yes') assert.equal(colour,UNKNOWN_COLOR);
+      const first = trainProtection(expected[0]);
+      assert.equal(colour,first ? controlColor(first[2],first[3]) : UNKNOWN_COLOR);
     }
   }
   assert.deepEqual(trainProtectionEvidence({train_protection0:'atc',train_protection:'atc;atp;yes;cbtc',train_protection_conflicts:'etms;lzb'}),{systems:['atc','atp','cbtc'],conflicts:['etms','lzb']});

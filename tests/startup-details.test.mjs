@@ -772,6 +772,23 @@ test('concurrent train-control systems use compact names with complete hover and
     assert.match(detail.textContent,/No train protection/);
     assert.doesNotMatch(detail.textContent,/one system/);
     assert.match(window.document.getElementById('legend').textContent,/one system/);
+    detail=inspect({train_protection0:'etms',train_protection1:'twc',train_protection2:'tcb'});
+    assert.match(detail.textContent,/Train protectionI-ETMS/);
+    assert.match(detail.textContent,/Operating methodTWCTrack warrant control/);
+    assert.match(detail.textContent,/TCBTrack circuit block/);
+    assert.doesNotMatch(detail.textContent,/No (automatic|train) protection/i);
+    detail=inspect({train_protection0:'twc',train_protection:'twc;none'});
+    assert.match(detail.textContent,/Train protectionnoneNo train protection/);
+    assert.match(detail.textContent,/Operating methodTWC/);
+    detail=inspect({train_protection0:'twc',train_protection_construction:'tcb'});
+    const titles=[...detail.querySelectorAll('dt')].map(el=>el.textContent);
+    assert.ok(!titles.includes('Train protection') && !titles.includes('Protection being built'));
+    assert.doesNotMatch(detail.textContent,/No automatic protection|No train protection/i);
+    assert.match(detail.textContent,/Operating methodTWC/);
+    assert.match(detail.textContent,/Construction operating methodTCB/);
+    detail=inspect({train_protection0:'etms',train_protection_conflicts:'tcb;lzb'});
+    assert.match(detail.textContent,/Conflicting operating method tagsTCB/);
+    assert.match(detail.textContent,/Conflicting protection tagsLZB/);
     assert.equal(errors.length,0);
   } finally {dom.window.close();}
 });
