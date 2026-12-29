@@ -1,4 +1,4 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-shared-rail-limits';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-stage-gauges';
 
 // The detailed provider sends a node ID and an optional label. Access
 // observations come from a separate extract, never a nearby station.

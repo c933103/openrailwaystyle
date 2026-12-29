@@ -439,6 +439,8 @@ jobs:
           git add manifest.json loading-gauge.json source.json lifecycle.pmtiles.part-* lifecycle.geojson.gz.part-*
           cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/speed-tags" speed-tags
           git add speed-tags
+          cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/stage-gauges" stage-gauges
+          git add stage-gauges
           if [ -d "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/polar" ]; then
             cp -r "$GITHUB_WORKSPACE/lifecycle-extract/snapshot/polar" polar
             git add polar

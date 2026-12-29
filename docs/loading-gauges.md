@@ -60,6 +60,23 @@ is mapped or that different snapshots agree.
 
 Source for these observations is © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 
+## Proposed, construction and former track evidence
+
+Select an individual non-operating line for a separate dated way record
+from the [lifecycle build](data-maintenance.md). The map distinguishes
+track gauge (rail spacing), loading gauge (the load profile) and structure
+gauge (the space kept clear). The exact keys can refer to different stages
+or dates. A source note is evidence about the mapping. A number in a
+combined traffic code is part of that code.
+
+Atlas retains competing statements. For example, `railway:gauge` and
+`gauge` on one construction way can have different values. A
+`proposed:loading_gauge` tag on an older alignment may describe a future
+project. A match by way ID alone cannot establish which value applies.
+These readings stay separate from operating profiles, colours and
+dimensions. A version or stage mismatch is shown. Where the tile has
+no version, the snapshot identifies only the inspected OSM observation.
+
 ## Profiles and parts of profiles
 
 [EU rolling-stock rules, §4.2.3.1](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A02014R1302-20250427)

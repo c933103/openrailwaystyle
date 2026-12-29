@@ -1,5 +1,5 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-shared-rail-limits';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-shared-rail-limits';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-stage-gauges';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-stage-gauges';
 
 // An optional record of the original way, separate from the value used
 // for colour. A covered way without a tag still has an ID and a version.
@@ -10,15 +10,21 @@ const positive = n => Number.isSafeInteger(n) && n > 0;
 const utc = date => typeof date === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(date) && Number.isFinite(Date.parse(date));
 
 export function readSpeedPart(data, part) {
+  return readWayPart(data, part, 'railway');
+}
+
+// The existing speed format omits kind. Other layouts declare their
+// kind even for empty parts, where there is no first tag to check.
+export function readWayPart(data, part, firstKey, kind) {
   const {schema, parts, index, complete, oldest, newest, count, dictionary, ways} = data;
-  if (schema !== 1 || parts !== SPEED_PARTS || data.part !== part || !Number.isInteger(part) ||
+  if (schema !== 1 || data.kind !== kind || parts !== SPEED_PARTS || data.part !== part || !Number.isInteger(part) ||
       part < 0 || part >= parts || typeof index !== 'string' || !index ||
       typeof complete !== 'boolean' || !utc(oldest) || !utc(newest) || Date.parse(newest) < Date.parse(oldest) ||
       !Array.isArray(dictionary) || !Array.isArray(ways) || ways.length !== count * 3 || !Number.isSafeInteger(count)) {
     throw new Error('Invalid way speed index');
   }
   for (const tags of dictionary) {
-    if (!Array.isArray(tags) || tags[0]?.[0] !== 'railway' || tags.some(pair =>
+    if (!Array.isArray(tags) || tags[0]?.[0] !== firstKey || tags.some(pair =>
       !Array.isArray(pair) || pair.length !== 2 || pair.some(value => typeof value !== 'string')) ||
       new Set(tags.map(([key]) => key)).size !== tags.length) throw new Error('Invalid way speed tags');
   }
@@ -53,6 +59,10 @@ export function speedWay(feature) {
   if (!p || groupedRailwayLine(feature) || !['railway', 'branchLines'].includes(feature.source) ||
       (p.state && p.state !== 'present') || (p.osm_type && p.osm_type !== 'way') ||
       p.osm_way_count != null) return;
+  return individualWayId(p);
+}
+
+export function individualWayId(p) {
   const ids = [p.osm_id, p.id].filter(raw => raw != null).map(raw =>
     Number(/^(?:way-)?([1-9]\d*)(?:-\d+)?$/.exec(String(raw))?.[1]));
   if (positive(ids[0]) && ids.every(id => id === ids[0])) return ids[0];
@@ -90,21 +100,26 @@ export function speedRows({way, complete, oldest, newest, version, tags}, tileVe
 // Cache one completed partition, share pending reads and retry failures.
 // Bound the wire and decoded bodies. Some servers decode gzip on the way.
 export function speedLookup(request = fetch, timeout = 15000) {
+  const lookup = wayTagLookup('speed-tags', readSpeedPart, request, timeout);
+  return async (way, tileVersion) => speedRows(await lookup(way), tileVersion);
+}
+
+export function wayTagLookup(folder, decode, request, timeout) {
   const read = createAssetCache(1);
-  return async (way, tileVersion) => {
+  return async way => {
     if (!positive(way)) throw new Error('Invalid OSM way');
     const part = way % SPEED_PARTS;
     const get = await read(part, () => withAssetDeadline(timeout, async signal => {
-      const response = await request('data/speed-tags/' + part + '.json.gz', {cache: 'no-cache', redirect: 'error', signal});
+      const response = await request('data/' + folder + '/' + part + '.json.gz', {cache: 'no-cache', redirect: 'error', signal});
       if (response.status !== 200) {
         response.body?.cancel().catch(() => {});
-        throw new Error('Way speeds unavailable');
+        throw new Error('Way tags unavailable');
       }
       const raw = await readAssetBytes(response.body, SPEED_BYTES);
       const bytes = raw[0] === 0x1f && raw[1] === 0x8b
         ? await readAssetBytes(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip')), SPEED_BYTES) : raw;
-      return readSpeedPart(JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes)), part);
+      return decode(JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes)), part);
     }));
-    return speedRows(get(way), tileVersion);
+    return get(way);
   };
 }

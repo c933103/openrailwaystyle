@@ -1241,6 +1241,51 @@ test('shared roads disclose which speeds can describe current, planned and forme
   } finally {dom.window.close();}
 });
 
+test('inactive gauge details read one versioned part on selection and ignore late results after changing tracks', async () => {
+  const reads = [];
+  let complete;
+  const pending = new Promise(resolve => { complete = resolve; });
+  const record = {schema:1, index:'example', complete:true, oldest:'2026-11-01T00:00:00Z', newest:'2026-11-02T01:00:00Z',
+    kind:'stage-gauges', parts:64, part:7, count:1, ways:[7,3,0], dictionary:[[['stage','abandoned'],['gauge','1000'],['historic:loading_gauge','<i>local</i>']]]};
+  const {dom,window,maps} = await start({search:'?mode=loading&inactive=1&language=en', realLabelProtocols:true, fetcher:async url=>{
+    const path = String(url);
+    if (path.includes('loading-gauge.json')) reads.push('current profile');
+    if (path.includes('stage-gauges/')) {
+      reads.push(path);
+      return path.endsWith('/7.json.gz') ? pending : new Response('',{status:404});
+    }
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=10;
+    const panel=window.document.getElementById('detail-content');
+    const select=(id,detail=false)=>{
+      map.zoom=detail?15:10;
+      map.rendered=[{source:detail?'railway':'inactiveRegional',sourceLayer:detail?'railway_line_high':'lifecycle',
+        layer:{id:detail?'inactive-railways-former':'inactive-regional-former'},properties:{id,feature:'rail',state:'abandoned'}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    };
+    assert.deepEqual(reads,[]);
+    select(7);
+    await tick();
+    assert.match(panel.textContent,/Checking way 7/);
+    select(8);
+    await tick();
+    assert.match(panel.textContent,/Stage gauge tags unavailable/);
+    complete(Response.json(record));
+    await tick();await tick();
+    assert.doesNotMatch(panel.textContent,/historic:loading_gauge/);
+    select('7-0',true);
+    await tick();await tick();
+    assert.match(panel.textContent,/7 v3 · abandoned/);
+    assert.match(panel.textContent,/historic:loading_gauge=<i>local<\/i>/);
+    assert.equal(panel.querySelector('i'),null);
+    assert.match(panel.textContent,/gauge=1000/);
+    assert.deepEqual(reads,['data/stage-gauges/7.json.gz','data/stage-gauges/8.json.gz']);
+  } finally { dom.window.close(); }
+});
+
 test('selecting an inactive way distinguishes its railway name from the name of a shared path',async()=>{
   const {dom,window,maps}=await start({search:'?mode=infrastructure&inactive=1&language=en'});
   try {
