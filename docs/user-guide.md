@@ -294,3 +294,9 @@ still show independent rail capacity or a reference class. Older data may
 lack road information. No displayed load establishes permission for a train.
 
 The Axle load button follows Service and Owner. Metric keeps mapped tonnes or kilograms; Imperial keeps mapped US short tons or pounds. A converted value is added only when the mapped unit belongs to the other system.
+
+Select an individual track in Axle load to check the origin of a number.
+A mapped capacity, a legal limit and a reference class load have different
+meanings. An estimate from the tile provider may come from its class table.
+Check the lookup status when a record is missing. The map cannot resolve
+ambiguous national classes from the provider number alone.
