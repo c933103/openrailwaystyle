@@ -18,6 +18,15 @@ export function direction(t) {
   return pairCandidate(t) && /\p{L}/u.test(t.ref) ? endpoints(t) : null;
 }
 
+// A numbered commuter line may use "Train" in the route name. Keep it
+// pending until a second declaration supports the entire calling pattern.
+export function numericDirection(t) {
+  if (t['public_transport:version'] !== '2' || !/^\d{3,}$/.test(t.ref) ||
+      !/^(commuter|urban)$/.test(t.service) || (t.wikidata !== undefined && !item(t.wikidata))) return null;
+  const ends = endpoints(t);
+  return ends && {...ends, numeric: {service:t.service, line:t.wikidata ?? null}};
+}
+
 // A trip ID identifies one trip. Two different trips can also explicitly
 // identify the same urban route in the same feed, even when the platforms
 // and stop positions on opposite tracks have disjoint OSM IDs.
@@ -34,6 +43,15 @@ export function urbanDirection(t) {
 }
 
 function corroborates(a, b) {
+  if (a.numeric || b.numeric) {
+    if (!a.numeric || !b.numeric || a.operator !== b.operator || a.network !== b.network ||
+        a.numeric.service !== b.numeric.service || a.numeric.line !== b.numeric.line) return false;
+    // A single shared terminus, a pair of platforms or repeated calls on
+    // a loop cannot attest the same full journey in opposite directions.
+    if (a.stop.size < 3 || a.stop.size !== b.stop.size) return false;
+    const opposite = [...b.stop.keys()].reverse();
+    return [...a.stop].every(([key, i], n) => i >= 0 && b.stop.get(key) >= 0 && key === opposite[n]);
+  }
   if (!a.urban && !b.urban) return reversedStops(a, b);
   return a.urban && b.urban && a.view.kind === b.view.kind && a.operator === b.operator && a.network === b.network &&
     a.urban.feed === b.urban.feed && a.urban.route === b.urban.route &&
