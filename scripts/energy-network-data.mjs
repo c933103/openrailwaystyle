@@ -23,6 +23,15 @@ function pipelineZoom(substance,usage) {
   if(roles.some(role=>['gathering','distribution','facility'].includes(role)))return 10;
   return 9;
 }
+// A single plant can contain hundreds of thousands of separately mapped
+// panels and collectors. Keep its plant and grid at context zooms. Draw
+// these individual units at the source's finest zoom. A fuel or a method
+// alone does not identify the equipment, and a mixed unit may be a turbine.
+function generatorZoom(type) {
+  const units=values(type);
+  return units.length&&units.every(v=>v==='solar_photovoltaic_panel'||v==='solar_thermal_collector')?14:11;
+}
+
 export function energyNetworkKind(tags={}) {
   // The shared extracts contain tens of millions of poles and towers.
   // Avoid copying every tag at every lifecycle stage for each object.
@@ -33,7 +42,7 @@ export function energyNetworkKind(tags={}) {
     const t=prefix || (inherited && inherited!==Object.prototype)
       ? Object.fromEntries(Object.entries(tags).filter(([key])=>key.startsWith(prefix)).map(([key,value])=>[key.slice(prefix.length),value]))
       : tags;
-    if(prefix)for(const key of ['voltage','frequency','substation','generator:source','substance','content','usage','resource','fuel',...HYDROGEN_FUEL_KEYS])if(t[key]===undefined&&tags[key]!==undefined)t[key]=tags[key];
+    if(prefix)for(const key of ['voltage','frequency','substation','generator:source','generator:type','substance','content','usage','resource','fuel',...HYDROGEN_FUEL_KEYS])if(t[key]===undefined&&tags[key]!==undefined)t[key]=tags[key];
     const state=prefix.slice(0,-1)||states.find(s=>tags[s]==='yes')||'present';
     const rail=t.railway&&first(t,'railway',supplyKinds);
     if(rail){
@@ -50,7 +59,8 @@ export function energyNetworkKind(tags={}) {
       // dense 110–149 kV networks their own band in the next tile tier.
       const transmission=railwayFrequency||values(t.usage).some(v=>['traction','railway'].includes(v))||voltage>=380000
         ?5:voltage>=220000?6:voltage>=150000?7:voltage>=110000?8:9;
-      const minzoom=power==='line'?transmission:({minor_line:12,cable:8,plant:9,generator:11,substation:9,converter:8,frequency_converter:8,transformer:13})[power];
+      const minzoom=power==='line'?transmission:power==='generator'?generatorZoom(t['generator:type'])
+        :({minor_line:12,cable:8,plant:9,substation:9,converter:8,frequency_converter:8,transformer:13})[power];
       const storage=first(t,'substation',['storage'])||first(t,'generator:source',['battery']);
       return {voltage,usage:t.usage,railwayFrequency,kind:storage?'battery_storage':power,domain:storage?'battery':'electricity',minzoom:storage?10:minzoom,state};
     }
