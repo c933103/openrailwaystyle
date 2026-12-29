@@ -756,8 +756,13 @@ stores sequence, longitude, latitude and distance along the shape, then
 releases the source rows as it builds each path. Exceeding the retained
 point budget rejects the feed for retry. No partial path is published.
 
-If geometry compilation exceeds its budget, a separately bounded timetable-only
-pass retains the source frequencies with an explicit geometry timeout audit.
+If geometry compilation exceeds its time budget, a separately bounded
+timetable-only pass retains the source frequencies with an explicit geometry
+timeout audit. The worker leaves the timeout handler so its traceback can
+release the first pass’s trips, shapes and graph. It collects reference
+cycles within the second pass’s time budget. Both passes share the existing
+3 GB address-space limit. A second timeout or other failure stays in the
+retry inventory and produces no new feed.
 Unmatched routes retain their computed parent-station-pair frequency data and
 stops in the internal matching cache, with no map geometry. If any active trip in a
 route remains unmapped, the route's mapped frequency is unknown, avoiding an
