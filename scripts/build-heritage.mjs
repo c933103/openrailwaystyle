@@ -151,12 +151,13 @@ async function collect(box, depth = 0) {
   console.log('Historic area region', box.join(','), found.length, 'areas');
 }
 for (const box of regions) await collect(box, heritageDepth(box));
-if (!features.size) throw new Error('Refusing to publish an empty worldwide historic area snapshot');
+const drawable = inventory.drawable([...features.values()]);
+if (!drawable.length) throw new Error('Refusing to publish an empty worldwide historic area snapshot');
 
 // The elements of each region, for the next run's change updates, are
 // written after the snapshot, which replaces the output directory. The site
 // does not deploy them.
-const manifest = await writeHeritageSnapshot(output, [...features.values()], {
+const manifest = await writeHeritageSnapshot(output, drawable, {
   head:{version:VERSION, built:new Date().toISOString(), source:'OpenStreetMap via Overpass', license:'ODbL-1.0', complete:true},
   tail:{coverage, geometryCoverage:inventory.summary(), downloadedBytes:downloaded, selection:HERITAGE_SELECTION}}, {mkdir, rm, writeFile});
 await mkdir(`${output}/elements`, {recursive:true});
