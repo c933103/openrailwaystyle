@@ -1094,7 +1094,7 @@ test('search row-isolation release updates cached app/model together and retains
   const html=readFileSync(new URL('../styles/index.html',import.meta.url),'utf8');
   const version=html.match(/src="app\.mjs\?v=([\w.-]+)"/)[1];
   assert.notEqual(version,previous,'the changed search parser requires a fresh release token');
-  const paths=['app.mjs','map-model.mjs','speed-tags.mjs','stage-gauges.mjs','control-tags.mjs','station-search-keys.mjs','platform-length.mjs','railway-visibility.mjs', 'rail-source-catalog.mjs','axle-load.mjs','service-frequency.mjs','owner-color.mjs', 'control-evidence.mjs', 'supply-list.mjs'];
+  const paths=['app.mjs','map-model.mjs','speed-tags.mjs','stage-gauges.mjs','control-tags.mjs','station-search-keys.mjs','station-spelling.mjs','platform-length.mjs','railway-visibility.mjs', 'rail-source-catalog.mjs','axle-load.mjs','service-frequency.mjs','owner-color.mjs', 'control-evidence.mjs', 'supply-list.mjs'];
   const current=new Map(paths.map(path=>[new URL(path,scope).pathname,readFileSync(new URL('../styles/'+path,import.meta.url),'utf8')]));
   // Compact preceding-cache payloads exercise version isolation, not historical
   // source reconstruction. New module bytes are exact current build inputs.
@@ -1115,7 +1115,11 @@ test('search row-isolation release updates cached app/model together and retains
   async function load(url){
     const parsed=new URL(url,scope);assert.equal(parsed.origin,new URL(scope).origin);
     assert.equal(parsed.searchParams.get('v'),version,'each imported module is pinned to the same release');
-    if(!modules.has(parsed.href))modules.set(parsed.href,new vm.SourceTextModule(await(await next.request(parsed.href)).text(),{identifier:parsed.href}));
+    if(!modules.has(parsed.href)){
+      const source=await(await next.request(parsed.href)).text();
+      assert.equal(source,withCurrentDependencies(current).get(parsed.pathname),'current offline cache must serve '+parsed.pathname);
+      modules.set(parsed.href,new vm.SourceTextModule(source,{identifier:parsed.href}));
+    }
     return modules.get(parsed.href);
   }
   const model=await load('map-model.mjs?v='+version);
@@ -1123,6 +1127,9 @@ test('search row-isolation release updates cached app/model together and retains
   const {searchResponse,searchResults,tileStations}=model.namespace;
   const feature={properties:{name:'Ōji'},geometry:{type:'Point',coordinates:[139.74,35.75]}};
   assert.equal(tileStations([feature],'Oji')[0]?.name,'Ōji','the updated search keys work offline');
+  const railway={...feature,properties:{name:'Ōji',uic_name:'Royal Station;3456789',uic_ref:'3456789'}};
+  assert.equal(tileStations([railway],'Royal Station')[0]?.name,'Ōji','offline UIC names locate the station and preserve its label');
+  assert.equal(tileStations([railway],'3456789').length,0,'a UIC number is not a name');
   const station={name:'Synthetic station',latitude:51.5,longitude:-.1};
   assert.equal(searchResponse([null,station],'facility').invalid,1);
   assert.equal(searchResults([null,station],[{name:'Unknown location',lat:null,lon:''}]).rail.length,1);
