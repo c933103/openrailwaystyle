@@ -9,5 +9,5 @@
   "aerialways": "overpass",
   "heritage": "overpass",
   "branch-lines": "overpass",
-  "service-routes": "overpass"
+  "service-routes": "extract"
 }
