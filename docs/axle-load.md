@@ -25,6 +25,25 @@ When only provider information is available, any displayed number is an
 estimate. This includes detail tracks inspected from another view.
 There is no verified individual restriction in that case.
 
+The world extract can also supply the OSM way version and other keys on
+a selected individual track. A missing record in a limited list cannot
+establish the absence of these keys. The Overpass fallback and older
+files have only the base lookup. A damaged supplement leaves that lookup
+usable. Details distinguish limited coverage and an unreadable supplement.
+
+- [Way 27565563 v11](https://www.openstreetmap.org/way/27565563/history/11)
+  gives a base capacity of 20.0 and `axle_load:conditional=22.0 @ maxspeed < 30`.
+  The colour represents the base value. Atlas does not evaluate the condition.
+- [Way 90571432 v22](https://www.openstreetmap.org/way/90571432/history/22)
+  has `railway:track_class=E5` alongside `track_class=D4`. The inspector
+  shows both. An incompatible unqualified `track_class` or `track:class`
+  blocks class-based estimates, including mass per metre. Explicit capacity
+  and applicable legal limits remain independent.
+- [Way 23619983 v31](https://www.openstreetmap.org/way/23619983/history/31)
+  records `route_availability=10`. A route availability code, a construction
+  load, a directional tag, a local reference or an alternative spelling
+  supplies context. None supplies a numeric limit to the map.
+
 For individual tracks, including separately mapped branch and metro lines
 at these same zooms, the Axle load view uses explicit `axle_load` (physical capacity) and `maxaxleload` (legal limit) on railway ways first; if both are valid, it colours by the lower value, then supported load categories in `railway:track_class`. Colours vary continuously with metric tonnes, so the same load has the same colour regardless of its tagged unit. Labels, legends and details retain the controlling tag's unit when it belongs to the selected display system: metric tonnes/kg or imperial US short tons/lb. Conversion is offered only across those systems. For example, `50000 lb` displays as `50,000 lb` in Imperial and `22.68 t (50,000 lb)` in Metric; `22500 kg` stays `22,500 kg` in Metric and becomes `24.8 short tons (22,500 kg)` in Imperial. Derived EN categories use metric reference loads and convert when Imperial is selected. An EN category specifies a reference load model, including wagon geometry and mass per metre; an axle-load colour alone does not establish vehicle compatibility.
 
