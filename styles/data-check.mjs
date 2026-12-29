@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261229-speed-context';
+import {SEARCH_API} from './map-model.mjs?v=20261229-provider-negatives';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

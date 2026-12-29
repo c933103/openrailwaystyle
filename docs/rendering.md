@@ -600,6 +600,14 @@ Absence of tags leaves protection unknown. Older snapshots and provider
 tiles may already have discarded the individual tags needed to detect a
 conflict. The map cannot establish which systems are operational.
 
+In the provider's grouped and detailed railway tiles, a lone `none` can
+result from a negative for just one system such as `railway:etcs=no`.
+The [provider importer](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/tags.lua.mjs#L29-L37)
+can produce this code even where a separate list names another system.
+The tile alone cannot distinguish those cases. Show the code in details
+and leave the overall status unknown. Treat the construction code
+independently. Atlas-built lines retain their explicit list declarations.
+
 Multiple explicit levels on one system appear together in its details.
 They do not establish which equipment is in use. Unrecognized codes remain
 separate. The map can draw up to three bands and the inspector can show
