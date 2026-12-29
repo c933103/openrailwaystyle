@@ -40,7 +40,7 @@ const ELEMENTS = [
   // The loading-gauge list's ways.
   way(13, [[8.5, 47.3], [8.51, 47.31]], {railway: 'rail', loading_gauge: ' GC '}),
   way(14, [[8.6, 47.4], [8.61, 47.41]], {railway: 'subway', loading_gauge: 'DE:BOStrab', usage: 'main'}),
-  way(15, [[8.7, 47.5], [8.71, 47.51]], {railway: 'tram', loading_gauge: 'G1'}), // not one of its railway values
+  way(15, [[8.7, 47.5], [8.71, 47.51]], {railway: 'tram', loading_gauge: 'G1'}), // loading evidence on tram tracks
   way(16, [[8.8, 47.6], [8.81, 47.61]], {railway: 'narrow_gauge', 'loading_gauge:note': 'x'}), // another key
   way(17, [[8.9, 47.7], [8.91, 47.71]], {railway: 'funicular', loading_gauge: '  '}), // blank: left out of the list, as the encoder leaves it
   way(18, [[9.0, 47.8], [9.01, 47.81]], {railway: 'light_rail', loading_gauge: ''}), // empty: [loading_gauge] matches it
@@ -48,7 +48,7 @@ const ELEMENTS = [
   {type: 'relation', id: 12, ...meta, members: [], tags: {railway: 'abandoned'}},
 ];
 const SELECTED = [1, 2, 3, 4, 5, 6];
-const GAUGES = [13, 14, 17, 18];
+const GAUGES = [13, 14, 15, 17, 18];
 const pick = ({type, id, tags, geometry}) => ({type, id, tags, geometry});
 // The answer to regionQuery over the world (`out tags geom`).
 const OVERPASS = {elements: ELEMENTS.filter(e => SELECTED.includes(e.id)).map(pick)};
@@ -76,16 +76,17 @@ test('supplementary loading evidence survives independently of the profile on el
   ];
   const {features,gauges,qualifiers,counts} = await lifecycleFeatures('x',{read:fakeRead(pool)});
   assert.deepEqual(features,[]);
-  assert.deepEqual(pool.filter(isGaugeWay).map(e=>e.id),[21,22,23,24]);
+  assert.deepEqual(pool.filter(isGaugeWay).map(e=>e.id),[21,22,23,24,26]);
   assert.deepEqual(gauges,[[22,'W6A, W7']]);
-  assert.equal(counts.kept,5); // includes the former railway, without geometry
+  assert.equal(counts.kept,6); // includes the former railway, without geometry
   assert.deepEqual(qualifiers.map(([id,tags])=>[id,JSON.parse(tags)]),[
     [21,{...width,'loading_gauge:maxheight':'3500'}],
     [22,{'loading_gauge:ref':'A\n"B",\tC'}],
     [23,{'loading_gauge:combined_traffic:2':'80','loading_gauge:combined_traffic:3':'410'}],
+    [26,width],
   ]);
   const csv = loadingRows('21,,,2500,3500,,,,way,\n22," W6A, W7 ","A\n""B"",\tC",,,,,,way,\n' +
-    '23,,,,,,80,410,way,\n24,,   ,,,,,,way,\n0,,,,,,,,count,4\n');
+    '23,,,,,,80,410,way,\n24,,   ,,,,,,way,\n26,,,2500,,,,,way,\n0,,,,,,,,count,5\n');
   assert.deepEqual(encodeEvidence(gauges,qualifiers),encodeEvidence(csv.gauges,csv.qualifiers));
   const {qualifiers: extra,...primary} = encodeEvidence(gauges,qualifiers);
   assert.ok(extra);
@@ -190,7 +191,7 @@ test('the snapshot in the Overpass layout, with source.json naming what is not m
   const marker = await readFile(join(out, 'source.json'), 'utf8');
   assert.deepEqual(JSON.parse(marker), {schema: 1, dataset: 'lifecycle', source: 'extract', complete: false, missing: ['polar'], osmTimestamp: '2026-11-03T21:24:23Z'});
   assert.deepEqual(MISSING_PARTS, ['polar']);
-  assert.equal(written.loadingGauges, 4, 'every selected way, as the Overpass CSV has a row for each');
+  assert.equal(written.loadingGauges, 5, 'every selected way, as the Overpass CSV has a row for each');
   assert.match(checkMarker(marker, 'lifecycle'), /not complete/, 'the site keeps rail-data');
 });
 
@@ -321,12 +322,13 @@ test('the loading-gauge list: the Overpass build\'s selection and the same file 
   // original six-mode profile selector and a count for the entire union.
   const keys = ['loading_gauge', 'loading_gauge:ref', 'loading_gauge:maxwidth', 'loading_gauge:maxheight',
     'loading_gauge:combined_traffic', 'loading_gauge:combined_traffic:2', 'loading_gauge:combined_traffic:3'];
-  const rail = 'way[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular)$"]';
+  const rail = 'way[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular|tram|miniature|preserved)$"]' +
+    '[proposed!="yes"][construction!="yes"][disused!="yes"][abandoned!="yes"][razed!="yes"][demolished!="yes"][removed!="yes"]';
   const fields = keys.map(key => '"' + key + '"');
   assert.equal(loadingQuery, '[out:csv(::id,' + fields.join(',') + ',::type,::count;false;",")][timeout:240];(' +
     fields.map(column => rail + '[' + column + '];').join('') + ');out;out count;');
   const {gauges} = await lifecycleFeatures('x', {read: fakeRead()});
-  assert.deepEqual(gauges, [[13, 'GC'], [14, 'DE:BOStrab'], [17, ''], [18, '']]);
+  assert.deepEqual(gauges, [[13, 'GC'], [14, 'DE:BOStrab'], [15, 'G1'], [17, ''], [18, '']]);
   // The real Overpass build, on its CSV answer for the same ways (::id, loading_gauge).
   const root = await mkdtemp(join(tmpdir(), 'gauge-overpass-'));
   t.after(() => rm(root, {recursive: true, force: true}));
@@ -339,7 +341,7 @@ test('the loading-gauge list: the Overpass build\'s selection and the same file 
   t.after(() => rm(dir, {recursive: true, force: true}));
   await buildExtractLifecycle('x', report(), join(dir, 'l'), {read: fakeRead()});
   assert.equal(await readFile(join(dir, 'l', 'snapshot', 'loading-gauge.json'), 'utf8'), overpass);
-  assert.equal(overpass, JSON.stringify(encodeLoadingGauges([[13, 'GC'], [14, 'DE:BOStrab']])));
+  assert.equal(overpass, JSON.stringify(encodeLoadingGauges([[13, 'GC'], [14, 'DE:BOStrab'], [15, 'G1']])));
 });
 
 test('the regression line is required; a bad report is refused; a rebuild leaves nothing stale', async t => {

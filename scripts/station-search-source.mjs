@@ -1,7 +1,7 @@
 // Build-only input for station search. The public tile and station record
 // formats do not need all translated labels or disambiguation metadata.
 // Only include fields consumed by the existing station search model.
-import {stationAliasField} from '../styles/station-search-keys.mjs';
+import {stationAliasField,railwayNames} from '../styles/station-search-keys.mjs';
 const LABEL = /^name(?::[a-z]{2,3}(?:[-_][A-Za-z0-9]+)*)?$/;
 const CONTEXT = new Set(['operator', 'network', 'railway:ref', 'ref']);
 export const STATION_SEARCH_SOURCE_FILE = 'station-search-source.json.gz';
@@ -23,7 +23,9 @@ export function stationSearchSource(records, elements) {
     for (const k of Object.keys(tags).sort()) {
       const label = LABEL.test(k) || stationAliasField(k);
       if (!label && !CONTEXT.has(k)) continue;
-      const v = text(tags[k]);
+      const v = k === 'uic_name'
+        ? railwayNames(tags).map(name=>name.replaceAll(';',';;')).join(';')
+        : text(tags[k]);
       if (v && !(k === 'name' && v === r.name)) (label ? labels : context)[k] = v;
     }
     // Join to stations.json.gz from the same generation for coordinates,

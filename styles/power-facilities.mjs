@@ -1,7 +1,7 @@
 // Railway energy supplies. Tag-based selection keeps roadside fuel stations,
 // municipal water tanks and ordinary utility substations out of the Power view.
 // The maintenance builder uses these same rules for the worldwide snapshot.
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-tile-speed-evidence';
+export {createPowerFacilityLoader,readGzipJson} from './power-snapshot.mjs?v=20261229-stage-capacity';
 
 const SERVICING_LABELS = Object.freeze({fuel:'Train refuelling point', coal:'Steam engine coaling', water:'Steam engine water'});
 export const POWER_FACILITY_KINDS = Object.freeze({
@@ -208,57 +208,4 @@ export function powerFacilityEnergyRows(properties = {}) {
     ['Generation source',p.generation_source],
     ['Pipeline substance',p.pipeline_substance],
   ].filter(([,value])=>value!=null&&String(value).trim()!=='');
-}
-
-// The snapshots are published gzip-compressed only (*.geojson.gz). GitHub
-// Pages serves them as gzip bytes, while a server that decodes them over HTTP
-// hands over plain JSON: both are read.
-export async function readGzipJson(response) {
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  const text = bytes[0] === 0x1f && bytes[1] === 0x8b
-    ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
-    : new TextDecoder().decode(bytes);
-  return JSON.parse(text);
-}
-
-// The dataset is downloaded only once the Power view needs it. Visitors read
-// the prepared snapshot; there are no live Overpass requests in the browser.
-// glyphs(data) may delay showing localized names, for fonts they need.
-export function createPowerFacilityLoader(map, {url, active = ()=>true, fetcher = fetch, onError = ()=>{}, language = ()=>'', localize = data=>data, glyphs = async()=>{}, sourceId = 'electricFacilities'} = {}) {
-  let pending, raw, shownLanguage, shownSource, retryAfter = 0, showing;
-  const show = async () => {
-    const nextLanguage=language();
-    const source=map.getSource(sourceId);
-    if (!raw || !source || nextLanguage===shownLanguage && source===shownSource || showing===nextLanguage) return;
-    showing=nextLanguage;
-    const data=localize(structuredClone(raw),nextLanguage);
-    try { await glyphs(data); } catch {}
-    if (showing!==nextLanguage) return;
-    showing=undefined;
-    if (language()!==nextLanguage) return show();
-    // A style being replaced can lack the source for a moment; the language
-    // counts as shown only once a source has the data, so the next refresh
-    // fills the new one.
-    const latestSource=map.getSource(sourceId);
-    if (!latestSource) return;
-    latestSource.setData(data);
-    shownLanguage=nextLanguage;shownSource=latestSource;
-  };
-  return async function refresh() {
-    if (!active() || !map.getSource(sourceId)) return;
-    if (raw) return show();
-    if (Date.now()<retryAfter) return;
-    if (pending) return pending;
-    pending = (async()=>{
-      const data = await withAssetDeadline(20000, async signal => {
-        const response = await fetcher(url,{cache:'no-cache',signal});
-        if (!response.ok) throw new Error(`Railway energy supplies returned ${response.status}`);
-        return readGzipJson(response);
-      });
-      if (data?.type !== 'FeatureCollection' || !Array.isArray(data.features)) throw new Error('Invalid railway energy supply snapshot');
-      raw = data;
-      await show();
-    })().catch(error=>{retryAfter=Date.now()+60000;onError(error);}).finally(()=>{pending=undefined;});
-    return pending;
-  };
 }

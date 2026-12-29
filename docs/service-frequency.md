@@ -197,6 +197,15 @@ independently available departure board does not establish frequency coverage.
 A measured zero remains an available profile and is drawn as a thin, subdued
 line; unknown is not zero.
 
+Departure boards keep the supplied `tripShortName` distinct from the route
+name and the ID used to load the itinerary. A missing long route name cannot
+promote an unqualified numeric route label. A numeric trip label that repeats
+the short or display label is suppressed, as are apparent long numeric IDs
+matching the route ID suffix. A trip ID may contain the train number. Where
+trip labels differ, a shared destination and departure time are insufficient
+to transfer cancellations or live platform changes. Normalization preserves
+leading zeros and suffixes. Expired observations contribute no new labels.
+
 Each departure expands its complete trip using the opaque Transitous `tripId`
 retained through within-list and cross-feed reconciliation. Its selected stop
 uses that trip observation's own scheduled arrival or departure, including
@@ -244,9 +253,26 @@ provider requests are introduced.
 
 Service details distinguish an available profile (including a measured zero),
 expired evidence, an explicitly recorded unmatched reason, and an unknown reason.
-An absent binding alone stays unknown: matching may have been unavailable, or a
-previous match may have been withheld for conflict or stale identity. No negative
-matching conclusion is inferred from the current producer's missing rows. Expiry updates an already-open detail panel. Legacy absent fields
+Matcher revision 12 records which OSM service groups had no identity
+candidate, unconfirmed candidates, multiple corroborated OSM alternatives
+or a verified route match in the compiled inputs. A verified match takes
+precedence over other rejected candidates for that group. An empty run
+cannot establish any of these outcomes. Failed or uncompiled sources are
+outside this comparison. See the source inventory for their separate status.
+
+For a matched service, an individual OSM edge can still have competing
+routes in one feed, independently sourced counts without proof of duplication
+or inconsistent measured profiles. Each withheld edge records only its OSM
+key, reason and earliest expiry. It supplies no rates or coordinates and
+contributes no applied source, width or train count. An independent published
+headway may remain usable. After expiry, only the historical group match is
+shown. The two clocks stay independent, including in an open detail panel.
+
+All explanations require the original complete OSM table digest. A new
+competing service can change the match even when this one did not change.
+A table change suppresses explanations until the next match. Positive rates
+still follow the separate section and stop-group binding checks. An absent
+binding alone stays unknown. Legacy absent fields
 remain unknown instead of being retroactively labelled unmatched. A missing
 period on an otherwise matched profile also remains unknown. Discarded expired
 evidence is recorded per period; AM-only evidence never certifies PM expiry.
@@ -756,8 +782,25 @@ stores sequence, longitude, latitude and distance along the shape, then
 releases the source rows as it builds each path. Exceeding the retained
 point budget rejects the feed for retry. No partial path is published.
 
-If geometry compilation exceeds its budget, a separately bounded timetable-only
-pass retains the source frequencies with an explicit geometry timeout audit.
+The geometry matcher indexes the served edges of each route separately.
+It uses a conservative latitude and longitude envelope to reject distant
+points before checking the 15 cm tolerance. Short edges query just the
+cells intersecting that envelope. Long diagonals and date-line searches
+can still follow the edge through the grid. The longitude allowance
+increases towards the poles and uses the same world copy as the edge.
+Patterns that do not contribute to the selected window may supply extra
+interval boundaries. They cannot move a current working or create a
+competing-track ambiguity for it. After that decision the compiler keeps
+the split intervals for replay in either direction. It can release the
+temporary spatial indexes before processing the next group.
+
+If geometry compilation exceeds its time budget, a separately bounded
+timetable-only pass retains the source frequencies with an explicit geometry
+timeout audit. The worker leaves the timeout handler so its traceback can
+release the first pass’s trips, shapes and graph. It collects reference
+cycles within the second pass’s time budget. Both passes share the existing
+3 GB address-space limit. A second timeout or other failure stays in the
+retry inventory and produces no new feed.
 Unmatched routes retain their computed parent-station-pair frequency data and
 stops in the internal matching cache, with no map geometry. If any active trip in a
 route remains unmapped, the route's mapped frequency is unknown, avoiding an
