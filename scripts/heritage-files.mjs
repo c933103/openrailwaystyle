@@ -6,7 +6,7 @@ import {mkdir, rm, writeFile} from 'node:fs/promises';
 import {heritageTiles, heritageBundles, HERITAGE_MIN_ZOOM, HERITAGE_MAX_ZOOM, HERITAGE_BUNDLE_ZOOM, HERITAGE_DETAIL_ZOOM} from './heritage-data.mjs';
 import {BUNDLE_FORMAT} from '../styles/tile-bundles.mjs';
 
-export const HERITAGE_SELECTION = 'Areas tagged historic=archaeological_site, historic=battlefield or historic=district, protect_class=22, or heritage=1.';
+export const HERITAGE_SELECTION = 'Historic districts, battlefields, archaeological sites, cultural protected areas (protect_class=22) and designated areas (heritage=yes or levels 1–10).';
 
 // head: the manifest's leading fields (version, built, source, license,
 // complete); tail: the fields after the counts (coverage, ...). Replaces the

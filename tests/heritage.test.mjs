@@ -13,7 +13,7 @@ const square = (west, south, size) => [[west, south], [west + size, south], [wes
 
 test('the query asks for areas of every historic kind, with relation members', () => {
   const query = heritageQuery([40, 10, 45, 15]);
-  for (const filter of ['historic~"^(archaeological_site|battlefield|district)$"', 'protect_class=22', 'heritage=1']) {
+  for (const filter of ['historic~"^(archaeological_site|battlefield|district)$"', 'protect_class=22', 'heritage']) {
     assert.ok(query.includes(`way[${filter}](40,10,45,15)`), filter);
     assert.ok(query.includes(`rel[${filter}][type~"^(multipolygon|boundary)$"](40,10,45,15)`), filter);
   }
@@ -40,7 +40,7 @@ test('open ways, nodes and relations without closed rings are skipped', () => {
   const features = heritageFeatures({elements:[
     way(1, [[0, 0], [1, 0], [1, 1], [0, 1]], {historic:'district'}),
     {type:'node', id:2, lat:0, lon:0, tags:{historic:'archaeological_site'}},
-    {type:'relation', id:3, tags:{historic:'district'}, members:[{type:'way', role:'outer', geometry:[{lon:0, lat:0}, {lon:1, lat:0}]}]},
+    {type:'relation', id:3, tags:{type:'boundary', historic:'district'}, members:[{type:'way', role:'outer', geometry:[{lon:0, lat:0}, {lon:1, lat:0}]}]},
   ]});
   assert.deepEqual(features, []);
 });
@@ -259,7 +259,7 @@ test('a failing Overpass server is retried, then the run fails; only a query too
 });
 
 const site = (outers, holes) => ({
-  type: 'relation', id: 21, tags: {historic: 'archaeological_site'},
+  type: 'relation', id: 21, tags: {type:'multipolygon', historic: 'archaeological_site'},
   members: [...outers.map(coords => ({...way(1, coords), role: 'outer'})), ...holes.map(coords => ({...way(2, coords), role: 'inner'}))],
 });
 

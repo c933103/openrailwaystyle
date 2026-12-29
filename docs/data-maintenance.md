@@ -228,7 +228,7 @@ How the choice is made:
 - **Checked against `street-data` of 2026-11-15.** The world assembled from the 2026-11-10 index took 73 s and 0.3 GB locally: 15,707 identical; 274 differ, 32 only in the extract, 23 only in Overpass. Traced through the Overpass branch's history as above, every difference is a feature that an earlier Overpass snapshot held and a snapshot after the region's time changed.
 
 **Historic areas (heritage).** Then `scripts/build-extract-heritage.mjs` builds them and, on `main`, publishes them to `heritage-extract-data`, in the `heritage-data` layout (bundles, `index.json`, `manifest.json`), without the Overpass build's per-region `elements/`.
-- **Selection.** `heritageQuery`'s, element by element, over the whole world (its region boxes together cover it): ways, and relations with `type` exactly `multipolygon` or `boundary`, tagged `historic=archaeological_site|battlefield|district`, `protect_class=22` or `heritage=1`, each value exact.
+- **Selection.** Both sources acquire ways and relations with `heritage` at any level, alongside historic sites and cultural protected areas. Only ways and relations of type `multipolygon` or `boundary` can supply an area. They must match `historic=archaeological_site|battlefield|district`, `protect_class=22` or a positive designation as described [below](#historic-area-snapshot).
 - **Shapes.** As its `out geom` answer gives them: a way with its geometry; a relation with its member ways' geometry, read in a second pass from the members cut out with `osmium getid` (`shapeRelations`, as for the energy supplies). Converted by `heritageFeatures`.
 - **Same files.** The Overpass build and this one write with `writeHeritageSnapshot` (`scripts/heritage-files.mjs`). The manifest's coverage is the world's 45-degree regions, each with the assembly's oldest time and the areas an Overpass box there would hold; `oldestSource` is the date Help shows.
 - **Completeness.** From a complete assembly, an empty world stops the run, as in the Overpass build. `source.json` is complete only when the assembly is.
@@ -502,12 +502,23 @@ Each website build copies the tiles (`5/` overview, `9/` detail), `index.json` a
 
 ## Historic-area snapshot
 
-The basemap's `park` layer holds only national parks, protected areas and nature reserves, with the class taken from the free-text protection title, so historic areas cannot be picked out of it. The workflow [heritage.yml](../.github/workflows/heritage.yml) builds a worldwide table of OpenStreetMap areas (closed ways and multipolygon or boundary relations) tagged `historic=archaeological_site`, `historic=battlefield` or `historic=district`, `protect_class=22` (cultural protected areas), or `heritage=1` (World Heritage). It publishes tiles for zooms 10–12 and sparse detail at zoom 18 to `heritage-data`, one commit replaced each time. The map overzooms the zoom-12 tiles beyond that. `scripts/build-heritage.mjs` and `scripts/heritage-data.mjs` do the work:
+The basemap's `park` layer holds only national parks, protected areas and nature reserves, with the class taken from the free-text protection title, so historic areas cannot be picked out of it. The workflow [heritage.yml](../.github/workflows/heritage.yml) builds a worldwide table of OpenStreetMap areas (closed ways and multipolygon or boundary relations) tagged `historic=archaeological_site`, `historic=battlefield` or `historic=district`, `protect_class=22` (cultural protected areas), or a positive [heritage registration](https://wiki.openstreetmap.org/wiki/Key:heritage). It publishes tiles for zooms 10–12 and sparse detail at zoom 18 to `heritage-data`, one commit replaced each time. The map overzooms the zoom-12 tiles beyond that. `scripts/build-heritage.mjs` and `scripts/heritage-data.mjs` do the work:
 
 - Regions are 45° squares, split into quarters only when the server reports an executed-query timeout or memory limit. A local client timeout, including one while reading the body, retries the same region; it does not prove that the query ran or was too large.
 - A busy or failing server (HTTP 5xx, 429, no response or a cut-off body) is retried after 30 s, 1 min and 2 min. If it still fails, the run fails: nothing is published, the previous snapshot stays, and the next run asks again. Such a failure says nothing about the region's size, so the region is not split; splitting during an outage only multiplied requests (2026-11-03: every failing region became four, each retried again). This is the rule the other builders follow since #331. A region whose server keeps failing (run 37254966281) therefore fails the run rather than being split.
 - Each run starts from the regions the published snapshot covered (`coverage` in its `manifest.json`): a region split last month is asked for in its parts, with their split depth, not whole again. A run that fails keeps the regions it completed, downloaded in full or brought up to date by their changes, in the Actions cache, under a key for the published snapshot it started from (`heritage-regions-v2-<snapshot commit>-<run>-<attempt>`). The next run, or re-run, from the same snapshot reuses them (each only for the same query), so a retry asks only for what is missing. On 2026-11-04 four failed runs downloaded 105 MB, each starting again from the first region. There is no age limit. Once a newer snapshot is published, the key changes, so older responses are never used over newer published data. A run that could not read the snapshot shares its cache only with its own re-runs. A successful run saves nothing; the next run starts from the published elements. Coverage that does not tile the world exactly, or a missing snapshot, falls back to the 45° squares. A rejected query (other 4xx) still fails the run.
 - The snapshot also keeps each region's elements (`elements/`, with the region's query and database time), which the site does not deploy. A region with them takes only its changes since that time, an Overpass augmented diff, however long ago; when its query changed, only the difference (`updateElements` in `scripts/overpass-adiff.mjs`). Only a region without stored elements, or whose change request fails, is downloaded in full, and `HERITAGE_REFRESH=1` forces that. A changed way without geometry is refused rather than dropped from the map. Change requests count towards the 1.5 GB cap.
+- A registration can use `yes` or a level from 1 through 10. Every item in
+  a semicolon list must be positive after trimming and case folding.
+  Only level 1 indicates World Heritage. The builder keeps more specific
+  historic classes and reports other designated areas separately from
+  World Heritage. An operator, reference or conflicting list alone does
+  not establish a designation. This reads OSM claims without checking
+  them against an official register.
+- After changing the query, the incremental build must fetch the newly
+  selected objects as well as changes. An old regional index with the
+  narrower filter cannot supply the new scope. Both the regional extracts
+  and the gap tiles must use the new filter before switching sources.
 - A response with an Overpass remark (partial data) is rejected. An empty world is not published.
 - The geographic `complete` flag and the ability to build an outline are
   independent. Both builders report `geometryCoverage` in the manifest
@@ -518,6 +529,12 @@ The basemap's `park` layer holds only national parks, protected areas and nature
   bound a separately designated relation. Objects with no footprint are
   split into `waysWithoutArea` and `relationsWithoutArea`. When present,
   `explicitNonAreas` is a subset of these two counts.
+  `linearWays` separately counts ways withheld for conflicting line tags
+  within `waysWithoutArea`. A closed track, path or fence alone does not
+  define a protected interior. Following [OSM area guidance](https://wiki.openstreetmap.org/wiki/Key:area),
+  `area=yes` or an independent mapped area such as a building, land use,
+  fort or museum can establish a footprint on that same way. Ambiguous
+  wall outlines may be omitted. A conflicting copy suppresses the fill.
   Open ways may correctly describe linear features. `flaggedAreas` counts
   retained footprints with boundary warnings. The `relations` list identifies
   absent or flagged relations by OSM ID and records unjoined boundary
