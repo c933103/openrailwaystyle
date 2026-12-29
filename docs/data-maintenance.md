@@ -287,6 +287,12 @@ OpenStreetMap attribution and ODbL terms apply.
 
 ## Railway lifecycle snapshot
 
+The regional writer visits each tile once in depth-first order. It releases
+the rendered geometry after encoding and keeps source paths available for
+subdivision until the last child. This bounds the retained tile geometry
+during the worldwide build. The source collection, zooms, buffers, detail
+recovery and publication checks stay unchanged.
+
 Atlas distinguishes a historical prefix on a reopened railway from a
 positive state flag on the way itself. For the seven supported railway
 types, a single explicit lifecycle flag such as `construction=yes` or
