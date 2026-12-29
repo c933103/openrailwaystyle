@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 3e6f16732eb5edbc82e0f214971ac4a46a950f24
+          ref: c9c3a314943403e1d6b4716ff0a4b6bd1c3aa868
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -21,7 +21,7 @@ jobs:
           check-latest: true
       - run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 3e6f16732eb5edbc82e0f214971ac4a46a950f24
+          test "$(git rev-parse HEAD)" = c9c3a314943403e1d6b4716ff0a4b6bd1c3aa868
           node -e 'const [a,b,c]=process.versions.node.split(".").map(Number);if(a!==26||b<12||(b===12&&c<1))throw Error("Node 26.12.1+ required")'
           npm ci --ignore-scripts --no-audit --no-fund
           sudo apt-get update -qq
@@ -60,6 +60,7 @@ jobs:
           // All three regions must qualify; this is only a bounded local plan,
           // NOT a worldwide plan nor proof of global anchor coverage.
           const plan={valid:true,sourceDate,regions:selected.map(r=>({id:r.id,polygon:r.polygon}))};
+          const unselected=all.filter(r=>r.pbf&&r.polygon&&!selected.some(s=>s.id===r.id)).map(r=>r.id).sort();assert.ok(unselected.length>0);
           const expected={};
           let sourceBytes=0;
           for(const r of selected){
@@ -69,6 +70,7 @@ jobs:
             expected[r.id]={url,bytes};
           }
           await writeFile('adjacent-review/planned.json',JSON.stringify({indexSha256:sha(indexBytes),planSha256:sha(Buffer.from(JSON.stringify(plan))),date:sourceDate,expected,planned: selected.map(r=>r.id),sourceBytes},null,2)+'\n');
+          await writeFile('adjacent-review/local-plan.json',JSON.stringify(plan));
           const outputs=[], acquisition=[];
           // Sequential bounded acquisition using existing size/MD5/time gates;
           // no unbounded provider requests and no production overwrites.
@@ -88,9 +90,11 @@ jobs:
           const local='adjacent-local/regions',staging='adjacent-local/stage',indexPath='adjacent-local/index.json';
           await mkdir(local,{recursive:true});for(const {file,asset} of combined.uploads)await copyFile(file,join(local,asset));
           await writeFile(indexPath,JSON.stringify(index));
+          await copyFile(indexPath,'adjacent-review/local-index.json');
           const regionalRows={};
           for(const [id,e] of Object.entries(index.regions)){
             const v=verifiedRegion(e,await readFile(join(local,e.anchors.asset)));
+            await copyFile(join(local,e.anchors.asset),join('adjacent-review',e.anchors.asset));
             const states={};for(const x of v.stations)states[x.state]=(states[x.state]??0)+1;
             regionalRows[id]={states,relationProofs:v.relationProofs.size,stationCount:v.stations.length};
           }
@@ -102,11 +106,20 @@ jobs:
           const baseline=await buildExtractStationPoints(pbf,report,before,{now:()=>t});
           const candidate=await buildExtractStationPoints(pbf,report,after,{now:()=>t,anchors:{indexPath,planPath:join(staging,'coverage.json'),directory:staging}});
           const snapshot=await readFile(join(after,'stations.json.gz')),original=await readFile(join(before,'stations.json.gz'));
-          assert.deepEqual(original,snapshot);assert.deepEqual(baseline,candidate);assert.equal(candidate.complete,false);
+          // coversWorld means complete relative to the supplied production plan.
+          // Here the supplied plan is intentionally local, so its marker is true.
+          // Never export that marker or treat it as worldwide completion.
+          assert.deepEqual(original,snapshot);assert.deepEqual(baseline,candidate);assert.equal(candidate.complete,true);
+          const partialReport={...report,missingRegions:unselected};
+          const worldMarker=await buildExtractStationPoints(pbf,partialReport,'adjacent-local/world-incomplete',{now:()=>t});
+          assert.equal(worldMarker.complete,false);
+          assert.deepEqual(await readFile('adjacent-local/world-incomplete/stations.json.gz'),snapshot);
+          assert.equal(JSON.parse(await readFile('adjacent-local/world-incomplete/source.json','utf8')).complete,false);
+          await copyFile(join(staging,'coverage.json'),'adjacent-review/local-coverage.json');
           const records=JSON.parse(gunzipSync(snapshot,{maxOutputLength:32*1024*1024}));
           const ids=new Set(records.map(r=>r.id));assert.equal(ids.size,records.length);
-          const result={scope:'Three actual adjacent regions under current official polygons; local three-region plan complete, not worldwide coverage or release',candidate:'3e6f16732eb5edbc82e0f214971ac4a46a950f24',
-            generation,sourceDate:plan.sourceDate,acquisition,regionalRows,stage,localPlanComplete:index.missing.length===0,missingCount:index.missing.length,stationCount:ids.size,canonicalSha256:sha(snapshot),canonicalBytes:snapshot.length,canonicalUnchanged:true,complete:candidate.complete,anchors:null};
+          const result={scope:'Three actual adjacent regions under current official polygons; local three-region plan complete, not worldwide coverage or release',candidate:'c9c3a314943403e1d6b4716ff0a4b6bd1c3aa868',
+            generation,sourceDate:plan.sourceDate,acquisition,regionalRows,stage,localPlanComplete:index.missing.length===0,missingCount:index.missing.length,stationCount:ids.size,canonicalSha256:sha(snapshot),canonicalBytes:snapshot.length,canonicalUnchanged:true,localBuilderComplete:candidate.complete,worldComplete:false,worldMissingOfficialRegionCount:unselected.length,worldIncompleteMarkerVerified:true,anchors:null};
           try{
             const b=await readFile(join(after,'station-track-anchors.json.gz'));
             const a=JSON.parse(gunzipSync(b,{maxOutputLength:32*1024*1024}));
