@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
-import {stationDepartures, departureRows, plannerLink, TRANSITOUS_SOURCES} from '../styles/departures.mjs';
+import {WORLD_STATION_SOURCE} from '../styles/station-world.mjs';
+import {stationStopLabels, stationDepartures, departureRows, plannerLink, TRANSITOUS_SOURCES} from '../styles/departures.mjs';
 import {departureItem} from '../styles/departures-ui.mjs';
 import {displayName, osmObject} from '../styles/map-model.mjs';
 
@@ -177,7 +178,7 @@ function boardDom(feed) {
   let now = 1000;
   const settings = {language: 'en'};
   const context = vm.createContext({document, AbortSignal, AbortController, DOMException, setTimeout, clearTimeout,
-    departureItem, plannerLink, TRANSITOUS_SOURCES,
+    departureItem, plannerLink, TRANSITOUS_SOURCES, WORLD_STATION_SOURCE, stationStopLabels,
     Date: {now: () => now}, settings, displayName, osmObject,
     stationDepartures: (station, options) => stationDepartures(station, {...options, fetch: (...args) => feed.current.fetch(...args)}),
     textNode: (tag, text, className = '') => {
@@ -272,6 +273,27 @@ test('DOM retains same-script composite operators only when both aliases are sup
     } finally {view.dom.window.close();}
   }
 });
+test('a new world-station spelling bypasses the old nearby result and keeps the exact stop for both links', async t => {
+  const candidates = [{...stop('a'), name:'West Park (DE)', lat:.001}, {...stop('b'), name:'West', lat:.0001}];
+  const feed = {current:fixture({candidates, times:[observation]})};
+  const view = boardDom(feed);
+  t.after(()=>view.dom.window.close());
+  const station = {name:'Park West',id:'node-123',station:'train'}, source = WORLD_STATION_SOURCE;
+  const newer = {...station,uic_name:'West Park','addr:country':'DE'};
+  view.show(station,{source}); await view.settle();
+  assert.equal(feed.current.calls.length,3);
+  assert.match(view.panel.textContent,/Nearby departures/);
+  view.show(newer,{source}); await view.settle();
+  assert.equal(feed.current.calls.length,5);
+  assert.doesNotMatch(view.panel.textContent,/Nearby departures/);
+  const links = [...view.panel.querySelectorAll('.departure-links a')];
+  assert.equal(links.length,2);
+  for(const [i,key] of ['fromPlace','toPlace'].entries())
+    assert.equal(new URL(links[i].href).searchParams.get(key),'a');
+  view.show(newer,{source}); await view.settle();
+  assert.equal(feed.current.calls.length,5);
+});
+
 test('DOM uses only name-compatible board IDs for both journey links and keeps the result cached', async () => {
   const permutations = items => items.length < 2 ? [items] : items.flatMap((item, i) =>
     permutations(items.filter((_, j) => j !== i)).map(rest => [item, ...rest]));
