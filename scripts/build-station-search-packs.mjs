@@ -33,16 +33,17 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
       throw new Error('Search source does not match the station records');
     supplements.set(a.id,a);
   }
-  const generation=hash(JSON.stringify([SEARCH_SCHEMA,"current-names-3",manifest.extract.index,manifest.generated,storageHash,hash(sourceBytes),cap]));
+  const generation=hash(JSON.stringify([SEARCH_SCHEMA,"current-names-4",manifest.extract.index,manifest.generated,storageHash,hash(sourceBytes),cap]));
   const dest=join(out,generation);
   await mkdir(dest,{recursive:true});
-  const rows=[], extended=[], namesByRow=[], buckets=Array.from({length:SEARCH_PACKS},()=>new Map());
+  const rows=[], extended=[], railwayRows=[], namesByRow=[], buckets=Array.from({length:SEARCH_PACKS},()=>new Map());
   // Separate fallback postings so a busy alias cannot displace original
   // matches from a range, even when full-name overflow keys are necessary.
   function add(bucket,key,n,group) {
     if(!bucket.has(key))bucket.set(key,{direct:new Set(),aliases:new Set(),additional:new Set()});
     const {direct,aliases,additional}=bucket.get(key);
-    if(group===2)additional.add(n);
+    if(group===3)(bucket.get(key).railway??=new Set()).add(n);
+    else if(group===2)additional.add(n);
     else if(group===0)direct.add(n);
     else if(!direct.has(n))aliases.add(n);
   }
@@ -50,11 +51,13 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
     if(!present(r)||!ID.test(r.id)||!Number.isFinite(r.lat)||Math.abs(r.lat)>90||!Number.isFinite(r.lon)||Math.abs(r.lon)>180) continue;
     const a=supplements.get(r.id);
     const aliases=safe(a?.labels,k=>LABEL.test(k));
-    const alternatives=safe(a?.labels,stationAliasField);
+    const alternatives=safe(a?.labels,k=>k!=='uic_name' && stationAliasField(k));
+    const railway=safe(a?.labels,k=>k==='uic_name');
     const context=safe(a?.context,k=>CONTEXT.has(k));
     const names=new Set([r.name,...Object.values(aliases)].filter(field));
     const current=stationAliases(alternatives).filter(field);
-    if(!names.size && !current.length) continue;
+    const uic=stationAliases(railway).filter(field);
+    if(!names.size && !current.length && !uic.length) continue;
     const n=rows.push([r.id,r.lon,r.lat,r.feature,r.station??null,field(r.name)?r.name:null,aliases,context])-1;
     const aliasesForSearch=new Set([...names].map(plainLatinName).filter(v=>!names.has(v)));
     const additional=new Set([...current,...current.map(plainLatinName)].filter(v=>!names.has(v)&&!aliasesForSearch.has(v)));
@@ -62,7 +65,14 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
       extended[n]=rows[n].slice();
       extended[n][6]={...aliases,...alternatives};
     }
-    namesByRow[n]=[names,aliasesForSearch,additional];
+    // A railway name can be the only name. Avoid carrying it into every
+    // range for a multilingual station, especially on crowded prefixes.
+    const other=new Set([...uic,...uic.map(plainLatinName)].filter(v=>!names.has(v)&&!aliasesForSearch.has(v)&&!additional.has(v)));
+    if(other.size){
+      railwayRows[n]=rows[n].slice();
+      railwayRows[n][6]={...aliases,...alternatives,...railway};
+    }
+    namesByRow[n]=[names,aliasesForSearch,additional,other];
     for(const [alias,labels] of namesByRow[n].entries())for(const label of labels){
       for(const key of stationNameKeys(label))add(buckets[parseInt(stationKeyPack(key),16)],key,n,alias);
     }
@@ -72,17 +82,30 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
     const name=p.toString(16).padStart(2,'0');
     const dirs=Object.create(null), limited=Object.create(null), chunks=[];
     let offset=0;
-    function append(k,members,additional) {
+    function append(k,members,additional,railway) {
       if(members.length>MAX_ROWS)return false;
-      const raw=JSON.stringify({schema:SEARCH_SCHEMA,generation,rows:members.map(i=>additional?.has(i)?extended[i]:rows[i])});
+      const raw=JSON.stringify({schema:SEARCH_SCHEMA,generation,rows:members.map(i=>railway?.has(i)?railwayRows[i]:additional?.has(i)?extended[i]:rows[i])});
       if(Buffer.byteLength(raw)>MAX_RAW)return false;
-      const data=gzipSync(raw, {level: 3});
+      let data=gzipSync(raw, {level: 3});
+      if(data.length>cap && railway?.size)data=gzipSync(raw,{level:9});
       if(data.length>cap)return false;
       dirs[k]=[offset,data.length,members.length];
       offset+=data.length; maxBucketBytes=Math.max(maxBucketBytes,data.length); chunks.push(data);
       return true;
     }
-    function storeRange(k,{direct,aliases,additional}) {
+    const keptAlternatives=new Set();
+    function storeRange(k,{direct,aliases,additional,railway}) {
+      if(railway?.size){
+        const all=new Set([...direct,...aliases,...additional,...railway]);
+        if(append(k,[...all],additional,railway))return true;
+        // Retry the original three groups with their original labels. A
+        // station shared by two groups may fit without its UIC spelling.
+        if(!direct.size&&!aliases.size&&!additional.size)return false;
+        if(!storeRange(k,{direct,aliases,additional}))return false;
+        if(!limited[k])keptAlternatives.add(k);
+        limited[k]=true;
+        return true;
+      }
       // Preserve complete original rows on a crowded key. If the current
       // aliases cannot fit, only their matches disappear, with a warning.
       if(additional.size){
@@ -99,38 +122,54 @@ export async function buildStationSearchPacks({recordsBytes,sourceBytes,manifest
       const members=bucket.get(k);
       keys++;
       if(storeRange(k,members)){
-        if(limited[k]&&members.additional.size){
+        if(limited[k]&&(members.additional.size||members.railway?.size)){
           // This prefix kept its old rows, dropping new labels. For full
           // alternative names, try a narrower single request. Preserve
           // all prefix and interior matches (including accent fallbacks)
           // or leave the original range in use.
           const queries=new Map();
-          for(const idx of members.additional)for(const label of namesByRow[idx][2]){
+          for(const [group,indices] of [[2,members.additional],[3,members.railway??[]]])
+          for(const idx of indices)for(const label of namesByRow[idx][group]){
             const e=stationExactKey(label);
             if(e && stationQueryKey(label)===k)queries.set(e,stationSearchText(label));
           }
-          const indices=[...new Set([...members.direct,...members.aliases,...members.additional])];
+          const indices=[...new Set([...members.direct,...members.aliases,...members.additional,...members.railway??[]])];
           for(const [e,query] of queries){
             const pattern=stationSearchPattern(query);
-            const matches=indices.filter(i=>namesByRow[i].some(labels=>{
+            const contains=labels=>{
               for(const label of labels)if(pattern.test(stationSearchText(label)))return true;
               return false;
-            }));
+            };
+            const matches=indices.filter(i=>namesByRow[i].some(contains));
             if(!matches.length)continue;
-            if(append(e,matches,members.additional)){exactKeys++;continue;}
-            // A generic phrase can also occur inside thousands of new
-            // labels. Keep all matching old records, then add only full
-            // alternative matches. Never displace an old prefix result.
-            const full=new Set(matches.filter(i=>[...namesByRow[i][2]].some(label=>stationExactKey(label)===e)));
-            const retained=matches.filter(i=>full.has(i)||members.direct.has(i)||members.aliases.has(i));
-            if(full.size && append(e,retained,full))exactKeys++;
+            if(append(e,matches,members.additional,members.railway)){exactKeys++;continue;}
+            const complete=labels=>[...labels].some(label=>stationExactKey(label)===e);
+            if(members.railway?.size && matches.some(i=>complete(namesByRow[i][2]))){
+              const established=matches.filter(i=>namesByRow[i].slice(0,3).some(contains));
+              if(append(e,established,members.additional)){exactKeys++;continue;}
+            }
+            // A generic phrase can occur inside many aliases. If the
+            // prefix still includes all previous alternatives, a more
+            // specific UIC lookup must retain their longer matches too.
+            const full=new Set(matches.filter(i=>complete(namesByRow[i][2])));
+            const uic=new Set(matches.filter(i=>complete(namesByRow[i][3])));
+            const keep=keptAlternatives.has(k)?members.additional:full;
+            const retained=matches.filter(i=>keep.has(i)||uic.has(i)||members.direct.has(i)||members.aliases.has(i));
+            if((full.size||uic.size) && append(e,retained,keep,uic)){exactKeys++;continue;}
+            // A previously limited prefix may already have relied on
+            // an exact alternative range. Retry that range unchanged.
+            if(!keptAlternatives.has(k)&&full.size&&uic.size){
+              const previous=matches.filter(i=>(full.has(i)||members.direct.has(i)||members.aliases.has(i))&&
+                namesByRow[i].slice(0,3).some(contains));
+              if(append(e,previous,full))exactKeys++;
+            }
           }
         }
         continue;
       }
       dirs[k]=null; broad++;
       const exact=new Map();
-      for(const idx of new Set([...members.direct,...members.aliases,...members.additional])){
+      for(const idx of new Set([...members.direct,...members.aliases,...members.additional,...members.railway??[]])){
         for(const [alias,labels] of namesByRow[idx].entries())for(const label of labels){
           const e=stationExactKey(label);
           if(e!==null && stationQueryKey(label)===k)add(exact,e,idx,alias);
