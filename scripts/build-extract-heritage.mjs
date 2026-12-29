@@ -24,9 +24,17 @@ const tagged = tags => HISTORIC.includes(tags.historic) || tags.protect_class ==
 export const isHeritageElement = ({type, tags = {}}) => (type === 'way' && tagged(tags))
   || (type === 'relation' && tagged(tags) && typeof tags.type === 'string' && /^(multipolygon|boundary)$/.test(tags.type));
 
-export async function heritageElements(pbf, {read = readElements, subset = osmiumSubset} = {}) {
+export async function heritageElements(pbf, {read = readElements, subset = osmiumSubset, inventory} = {}) {
   const ways = [], relations = [];
-  const first = await read(pbf, {keep: isHeritageElement, onElement: element => { (element.type === 'relation' ? relations : ways).push(element); }});
+  // keep runs before the reader discards unlocatable ways. Register each
+  // selected ID here. A drawable observation in heritageFeatures supersedes
+  // this entry. The separate member pass can include unselected ways.
+  const keep = element => {
+    if (!isHeritageElement(element)) return false;
+    if (element.type === 'way') inventory?.observe(`w${element.id}`, false);
+    return true;
+  };
+  const first = await read(pbf, {keep, onElement: element => { (element.type === 'relation' ? relations : ways).push(element); }});
   const shaped = await shapeRelations(pbf, relations, {read, subset});
   const byId = (a, b) => a.id - b.id;
   const {memberWaysWithoutGeometry, ...counts} = shaped.counts;
@@ -42,8 +50,8 @@ const inBox = ([s, w, n, e], geometry) => (geometry.type === 'Polygon' ? geometr
 export async function buildExtractHeritage(pbf, report, out, {read = readElements, subset = osmiumSubset, now = () => new Date()} = {}) {
   checkAssembly(report);
   const complete = coversWorld(report);
-  const {elements, counts} = await heritageElements(pbf, {read, subset});
   const inventory = heritageInventory();
+  const {elements, counts} = await heritageElements(pbf, {read, subset, inventory});
   const features = heritageFeatures({elements}, inventory);
   if (complete && !features.length) throw new Error('Refusing to publish an empty worldwide historic area snapshot');
   // The world's 45-degree regions as the coverage, each counted as an

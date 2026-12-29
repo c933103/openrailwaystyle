@@ -109,6 +109,30 @@ test('a snapshot in the Overpass layout: bundles, index, manifest, and source.js
   await assert.rejects(readdir(join(out, 'elements')), /ENOENT/, 'no per-region elements: the Overpass build keeps those for its change updates');
 });
 
+test('selection precedes the geometry check and excludes untagged boundary members', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'extract-heritage-'));
+  t.after(() => rm(dir, {recursive: true, force: true}));
+  const read = async (file, options) => {
+    const first = !file.endsWith('#members');
+    // Model readElements discarding an unlocatable way after calling keep.
+    const way = {type:'way', id:991, tags:{historic:'district'}};
+    if (first) {
+      assert.ok(options.keep(way));
+      assert.ok(options.keep(way), 'a duplicate observation has the same selection');
+      assert.equal(options.keep({type:'way',id:992,tags:{historic:'wall'}}), false);
+    }
+    const result = await fakeRead()(file, options);
+    // The second pass counts a member separately. It isn't a selected area.
+    return {...result, withoutGeometry:first ? 2 : 1};
+  };
+  const manifest = await buildExtractHeritage('assembled.osm.pbf', report(), join(dir, 'areas'), {read, subset:fakeSubset});
+  assert.equal(manifest.extract.waysWithoutGeometry, 3);
+  assert.equal(manifest.geometryCoverage.selected, 7);
+  assert.equal(manifest.geometryCoverage.waysWithoutArea, 1);
+  assert.equal(manifest.geometryCoverage.areas, 6);
+  await assert.rejects(buildExtractHeritage('assembled.osm.pbf', report({missingNodeRefs:1}), join(dir, 'bad')), /missing/);
+});
+
 test('the writer writes what the Overpass build wrote, through the file functions it is given', async t => {
   const dir = await mkdtemp(join(tmpdir(), 'heritage-files-'));
   t.after(() => rm(dir, {recursive: true, force: true}));
