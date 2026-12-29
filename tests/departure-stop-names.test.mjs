@@ -151,3 +151,42 @@ test('a full component can still carry a station suffix or an additional explici
     [['東京'],'東京駅 (Tokyo)'], [['Daglfing Bahnhof Ost','Daglfing Ost'],'Daglfing Ost'],
   ]) assert.deepEqual(pickStops([stop('Unrelated','nearer',.0001),stop(other,'right')],station(names)).map(s=>s.id),['right']);
 });
+
+for (const [mode, name, label, modes] of [
+  ['train', 'Goodwood', 'Goodwood Railway Station', ['REGIONAL_RAIL']],
+  ['train', 'Adelaide', 'Adelaide Railway Station', ['TRAM','REGIONAL_RAIL']],
+  ['train', 'NORTH TRAIN STATION', 'North', ['SUBURBAN']],
+  ['train', 'Airport', 'Airport Rail Station - Track A', ['RAIL']],
+  ['train', 'Town Railroad Station', 'Town Railway Station', ['LONG_DISTANCE']],
+  ['tram', 'Town', 'Town Tram Stop', ['TRAM']],
+  ['tram', 'South Tram Stop', 'South', ['TRAM']]
+]) test(`full mode-specific stop designator agrees for ${name} and ${label}`, () => {
+  const candidate = stop(label, 'named', .003, modes);
+  for (const order of permutations([candidate, stop('Unrelated', 'near', .0001)])) {
+    assert.deepEqual(pickStops(order, {...station([name]),station:mode}), [candidate]);
+  }
+});
+
+test('full designators need agreement and preserve the complete place including inner station names', () => {
+  for (const [mode, name, label, modes] of [
+    [undefined, 'Town', 'Town Railway Station'],
+    ['subway', 'Town', 'Town Train Station'],
+    ['train', 'Town', 'Town Railway Station', ['METRO','TRAM']],
+    ['train', 'Town', 'Town Railway Station', ['UNKNOWN','TRAM']],
+    ['tram', 'Town', 'Town Railway Station', ['RAIL','TRAM']],
+    ['tram', 'Town', 'Town Tram Stop', ['RAIL']],
+    ['train', 'Town Tram Stop', 'Town', ['TRAM']],
+    ['train', 'Town', 'Town Railway Station Road'],
+    ['train', 'Town', 'Town Railway Station Tram Stop', ['TRAM','RAIL']],
+    ['tram', 'Town', 'Town Railway Station Tram Stop', ['TRAM']],
+    ['tram', 'Town Railway Station', 'Town Railway Station Tram Stop', ['TRAM']],
+    ['train', 'Terminal 1', 'Terminal 10 Train Station'],
+    ['train', 'Town', 'TownRailway Station'],
+    ['train', 'Town', 'Town Railway Station (North)'],
+    ['train', 'Town', 'Town / City Railway Station'],
+    ['train', '東京 JR', '神田 JR Railway Station']
+  ]) {
+    const options = [stop('Unrelated', 'near', .0001),stop(label, 'other', .002, modes)];
+    assert.deepEqual(pickStops(options, {...station([name]),station:mode}), options, [mode,name,label,modes].join(' '));
+  }
+});
