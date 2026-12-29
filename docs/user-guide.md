@@ -221,9 +221,11 @@ Use **Retry heights** to try the same endpoints again while keeping the distance
 and editable points. Clicking an existing endpoint still selects it for editing.
 You can also clear the measurement and finish a new one.
 
-With the drawing tools closed, click a drawn line for its elevation profile:
-heights about every 10 m along it, with lowest and highest points, ascent,
-descent and the steepest stretch; hovering the chart marks the place on the map.
+With the drawing tools closed, click a drawn line to see its elevation profile.
+The chart uses 21 to 201 evenly spaced samples and aims for about 10 m between
+them. Longer lines have wider spacing. The chart shows the lowest and highest
+points, ascent, descent and the steepest stretch. Hover over the chart to
+mark a place on the map.
 If some terrain heights fail to load, the profile is marked incomplete and leaves
 those stretches blank. Its statistics cover only the available samples; ascent,
 descent and steepest gradient never bridge a missing sample. A gradient is
@@ -233,7 +235,9 @@ Heights describe the ground or seabed. Track level can differ on bridges or in
 tunnels. Atlas uses neighbouring ground and other zoom levels to repair
 isolated pits and a faulty band along 120° E in the Taiwan Strait. A repair can
 fail or time out. A measurement stays blank wherever it would mix a missing or
-out-of-range pixel into the surrounding heights. Other heights remain available.
+out-of-range pixel into the surrounding heights. At a tile edge the reading
+uses surrounding pixels on both sides. If an adjoining tile is missing, the
+affected sample stays blank. Other heights remain available.
 
 In either tool, drag a point to move it or click to select it. In the drawing
 tools, the small dot in the middle of each segment adds a point there (click it,
