@@ -4,7 +4,8 @@
 // The selection of build-snapshot.mjs's regionQuery, way by way, over the
 // whole world (its region boxes together cover it): ways with railway= one
 // of the lifecycle STATES, <state>:railway= a track type, an explicit
-// state flag on a railway track, or an alternative alignment observation.
+// state flag on a railway track, an alternative alignment observation or
+// a status in the type field. The last needs independent track evidence.
 // They are kept
 // as `out tags geom` gives them, converted by toGeoJSON and written by the
 // Overpass build's writer (lifecycle-files.mjs) into <output>/snapshot, for
@@ -23,7 +24,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
-import {STATES, TRACKS, flaggedTrackState, hasAlignmentTag, toGeoJSON} from './lifecycle.mjs';
+import {STATES, TRACKS, UNTYPED_VALUES, flaggedTrackState, hasAlignmentTag, toGeoJSON} from './lifecycle.mjs';
 import {lifecycleDetail} from './lifecycle-tile.mjs';
 import {lifecycleRegression, stateCounts, writeLifecycleSnapshot} from './lifecycle-files.mjs';
 import {checkPolarFiles} from './polar-publication.mjs';
@@ -38,7 +39,10 @@ import {ownerRecords, isOwnerRelation} from './owner-tags.mjs';
 // build-snapshot.mjs's `tracks`, the values a <state>:railway tag may take.
 export const LIFECYCLE_TRACKS = TRACKS;
 export const isLifecycleWay = ({type, tags = {}}) => type === 'way'
-  && (STATES.includes(tags.railway) || STATES.some(state => TRACKS.includes(tags[`${state}:railway`])) ||
+  && (STATES.includes(tags.railway) || STATES.some(state => {
+    const value = tags[state + ':railway'];
+    return value && (TRACKS.includes(value) || UNTYPED_VALUES.includes(value));
+  }) ||
     flaggedTrackState(tags) !== undefined || hasAlignmentTag(tags));
 
 // Same union and railway values as the Overpass loading-gauge list.
