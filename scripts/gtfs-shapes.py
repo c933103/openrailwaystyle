@@ -15,23 +15,31 @@ MAX_CACHED_EDGES = 131_072
 
 
 class ShapePaths:
-    def __init__(self, rows, trips, times, stops, config):
+    def __init__(self, rows, trips, times, stops, config, *, max_rows=None):
         wanted = {t.get('shape_id') for t in trips.values()} - {None, ''}
         source = defaultdict(list)
+        retained = 0
         for row in rows:
-            if row['shape_id'] in wanted:
-                source[row['shape_id']].append(row)
+            key = row['shape_id']
+            if key not in wanted:
+                continue
+            retained += 1
+            if max_rows is not None and retained > max_rows:
+                raise ValueError('GTFS table shapes.txt exceeds retained rail shape row budget')
+            source[key].append((row['shape_pt_sequence'], row['shape_pt_lon'],
+                                row['shape_pt_lat'], row.get('shape_dist_traveled', '')))
         # Uniform angular index cells; local latitude determines distances.
         self.sx = self.sy = 111320
         self.shapes, self.patterns, self.rejected = {}, {}, defaultdict(int)
         self.max_snap = config.get('max_stop_snap_metres', 200)
-        for key, rs in source.items():
-            rs.sort(key=lambda r: int(r['shape_pt_sequence']))
-            if len({r['shape_pt_sequence'] for r in rs}) != len(rs):
+        for key in list(source):
+            rs = source.pop(key)
+            rs.sort(key=lambda r: int(r[0]))
+            if len({r[0] for r in rs}) != len(rs):
                 raise ValueError('Duplicate shape sequence')
             points, distances = [], []
-            for r in rs:
-                p = (round(float(r['shape_pt_lon']), 6), round(float(r['shape_pt_lat']), 6))
+            for _, lon, lat, distance in rs:
+                p = (round(float(lon), 6), round(float(lat), 6))
                 if not (-180 <= p[0] <= 180 and -90 <= p[1] <= 90):
                     raise ValueError('Invalid shape coordinate')
                 # Unwrap at the antimeridian: consecutive vertices never differ
@@ -40,7 +48,7 @@ class ShapePaths:
                 if points:
                     p = (round(p[0] + 360*round((points[-1][0]-p[0])/360), 6), p[1])
                 if not points or p != points[-1]:
-                    points.append(p); distances.append(r.get('shape_dist_traveled', '').strip())
+                    points.append(p); distances.append(distance.strip())
             if len(points) < 2:
                 continue
             lengths = [0.0]
