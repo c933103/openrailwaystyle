@@ -8,6 +8,7 @@ import {assertLegendFits,assertLegacyLegendOverflows} from './legend-layout.mjs'
 import geojsonvt from 'geojson-vt';
 import vtpbf from 'vt-pbf';
 import {waitUntil, setDefaultTimeout} from './wait-until.mjs';
+import {waitForMapViewport} from './browser-map-ready.mjs';
 import {controlColor, trainProtection} from '../styles/map-model.mjs';
 import {POWER_FACILITY_LEGEND} from '../styles/power-facilities.mjs';
 import {ENERGY_TIERS} from '../styles/energy-network.mjs';
@@ -198,10 +199,14 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
   await page.evaluate(async()=>{window.reviewMap=(await import(document.querySelector('script[type="module"]').src)).map;window.reviewErrors=[];window.reviewMap.on('error',event=>window.reviewErrors.push(event.error?.message||String(event.error)));});
   const visible=async id=>{try{await waitUntil(page,id=>window.reviewMap.queryRenderedFeatures({layers:[id]}).length>0,id,{timeout:20000});}catch(error){throw new Error(`No rendered ${id}`,{cause:error});}};
   const openControls=async()=>{if(await page.locator('#controls').isHidden())await page.locator('#controls-open').click();};
-  const mode=async value=>{await openControls();if(await page.locator('#settings-view').isVisible())await page.locator('#settings-close').click();await page.locator(`[data-mode="${value}"]`).click();};
+  const mode=async value=>{await openControls();if(await page.locator('#settings-view').isVisible())await page.locator('#settings-close').click();await page.locator(`[data-mode="${value}"]`).click();await loaded();};
   const openSettings=async()=>{await openControls();if(await page.locator('#settings-view').isHidden())await page.locator('#settings-open').click();};
   const closeControls=async()=>{if(await page.locator('#controls').isVisible())await page.locator('#collapse').click();};
-  const jump=async (center,zoom)=>{await page.evaluate(({center,zoom})=>{window.reviewMap.jumpTo({center,zoom});},{center,zoom});};
+  const loaded=()=>waitForMapViewport(page,'reviewMap');
+  const jump=async (center,zoom)=>{
+    await page.evaluate(({center,zoom})=>{window.reviewMap.jumpTo({center,zoom});},{center,zoom});
+    await loaded();
+  };
   const clickCoordinates=async coordinates=>{const point=await page.evaluate(coordinates=>{const point=window.reviewMap.project(coordinates);return{x:point.x,y:point.y};},coordinates);await page.locator('#map canvas').click({position:point});};
   const sharedBands=async prefix=>{for(const id of [prefix,`${prefix}-system-2`,`${prefix}-system-3`])await visible(id);assert.deepEqual(await page.evaluate(prefix=>[prefix,`${prefix}-system-2`,`${prefix}-system-3`].map(id=>window.reviewMap.getLayoutProperty(id,'visibility')),prefix),['visible','visible','visible']);};
 
@@ -305,6 +310,7 @@ try {for(const [kind,width,height] of [['desktop',1365,900],['mobile',412,915]])
   };
 
   try {
+    await loaded();
     console.log(`CHECK: ${kind} loaded real map; checking control and signal fixtures`);
     await conveyingDrawn();
     await sharedBands('control-tracks');

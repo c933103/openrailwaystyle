@@ -194,6 +194,15 @@ node scripts/check-polar-parity-browser.mjs
 node scripts/check-terrain-deadlines-browser.mjs
 ```
 
+The signal and power fixture checks the startup selector, then waits for
+MapLibre to stop moving and report both the style and viewport tiles loaded.
+It repeats that readiness check after a mode change or camera jump, under the
+existing page deadline of 60 seconds. A responsive page can still be loading a
+new zoom's sources. Once settled, each required layer still has 20 seconds
+to return rendered features. A stalled renderer, a settled but empty layer,
+a paint mismatch or a browser error fails the check. The 60-minute CI group
+limit, fixture isolation and desktop and mobile assertions all apply.
+
 The fixture test verifies city-centred Infrastructure railway-line rendering near
 Wuhan at zoom levels 6, 7 and 8 with **synthetic**, provider-shaped vector tiles,
 including a negative control with decoded geometry filtered out of the active layer.
