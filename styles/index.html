@@ -34,8 +34,8 @@
   <meta name="apple-mobile-web-app-title" content="Railway Atlas">
   <!-- Start first-party map inputs with HTML discovery, before the app's module graph.
        Keep fetch mode and URLs identical to the requests in app.mjs. -->
-  <link rel="modulepreload" href="app.mjs?v=20261229-owner-tags">
-  <script id="startup-style" data-style-url="world.style.json?v=20261229-owner-tags">
+  <link rel="modulepreload" href="app.mjs?v=20261229-service-selection">
+  <script id="startup-style" data-style-url="world.style.json?v=20261229-service-selection">
     // WebKit can fetch a preload again when the entry calls fetch. Give
     // the entry this exact response, including a failure it may need to retry.
     (() => {
@@ -60,7 +60,7 @@
     })();
   </script>
   <link rel="preload" as="script" href="vendor/pmtiles-4.2.1.js">
-  <script id="startup-terrain-preload" data-href="vendor/maplibre-contour.js?v=20261229-owner-tags">
+  <script id="startup-terrain-preload" data-href="vendor/maplibre-contour.js?v=20261229-service-selection">
     // Preserve the default relief-on critical-path hint, but don't download
     // an optional script merely to open a relief-disabled map. The entry
     // uses the same URL override and remembered boolean via readSettings().
@@ -87,7 +87,7 @@
       }));
     }
   </script>
-  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261229-owner-tags">
+  <link rel="modulepreload" href="vendor/tile-labels.js?v=20261229-service-selection">
   <!-- Warm the tile-metadata and glyph hosts (issue #447, stage 4) so their
        TLS/connection setup overlaps the library and style downloads instead
        of starting only when MapLibre first requests TileJSON or glyphs.
@@ -95,9 +95,9 @@
   <link rel="preconnect" href="https://openrailwaymap.app" crossorigin="anonymous">
   <link rel="preconnect" href="https://tuiles.enliberte.fr" crossorigin="anonymous">
   <link rel="preconnect" href="https://papers.reearth.land" crossorigin="anonymous">
-  <link href="vendor/flat-controls.css?v=20261229-owner-tags" rel="stylesheet">
+  <link href="vendor/flat-controls.css?v=20261229-service-selection" rel="stylesheet">
   <link id="maplibre-css" data-href="vendor/maplibre-gl-5.24.0.css" rel="stylesheet">
-  <link href="app.css?v=20261229-owner-tags" rel="stylesheet">
+  <link href="app.css?v=20261229-service-selection" rel="stylesheet">
 </head>
 <body>
   <div id="gmp-quota-banner" class="gmp-quota-banner" role="alert" hidden>
@@ -279,7 +279,7 @@
     <h3 id="help-start" tabindex="-1">Getting started</h3>
     <p>If a search source is unavailable or returns invalid results, any usable results remain visible with an incomplete-search notice. Invalid rows are omitted; missing coordinates never become a result at zero latitude or longitude. No matches from the available sources does not rule out matches in the unavailable source. Even a completed search is limited to the providers' coverage and stations already drawn on the map.</p>
     <p>On shared road and railway alignments, check the speed or axle-load details. Road restrictions can differ from railway limits. Older data and external tiles may lack road information. Check Other axle tags for conditions and alternative classes. No load shown here establishes permission to run a train.</p>
-    <p>Search for a station, railway facility or place with the box at the top of the panel. For Atlas stations you can type Latin names without accents, such as Oji for Ōji. Atlas also checks recorded current alternative, official, short, local, regional, national and international station names. Full matches come first, with primary names ahead of alternatives. Within each group, Atlas prefers the spelling you typed. If a station has no primary or preferred name, Atlas shows the recorded name that matched your search. For common prefixes, try the full name with accents. The view buttons colour the railways by infrastructure, maximum speed, power, train control, gauge, loading gauge, axle load or owner, or show selected passenger services along mapped tracks. Service currently includes metro, light rail, tram and monorail routes and train routes tagged commuter or urban. Other named routes can be missing even where departures are available. Map, Satellite, Hybrid, Carto and Soviet topo choose the background. Click a station, line, level crossing or transport facility to inspect it; its panel links to the object on OpenStreetMap.</p>
+    <p>Search for a station, railway facility or place with the box at the top of the panel. For Atlas stations you can type Latin names without accents, such as Oji for Ōji. Atlas also checks recorded current alternative, official, short, local, regional, national and international station names. Full matches come first, with primary names ahead of alternatives. Within each group, Atlas prefers the spelling you typed. If a station has no primary or preferred name, Atlas shows the recorded name that matched your search. For common prefixes, try the full name with accents. The view buttons colour the railways by infrastructure, maximum speed, power, train control, gauge, loading gauge, axle load or owner, or show selected passenger services along mapped tracks. Service currently includes metro, light rail, tram and monorail routes and train routes tagged commuter or urban. Other named routes can be missing even where departures are available. When service lines overlap, open <strong>Service segments here</strong> in the details panel to compare the mapped segments. Each selection shows its own sources and available timetable evidence. Map, Satellite, Hybrid, Carto and Soviet topo choose the background. Click a station, line, level crossing or transport facility to inspect it; its panel links to the object on OpenStreetMap.</p>
     <p>If several mapped track segments overlap, use Track segments here to choose a different way and see its details. The list covers the visible ways picked up by your click or tap.</p>
     <p>At the foot of the panel: the link button copies a link to the current view, the satellite button copies the GPS coordinates of the map centre, the gear opens the settings (what is drawn, the coordinate readout and the automatic globe), and ? opens this page. Beside the map: compass, zoom, your location, ⊞ (more detail), ✎ (drawing), 📏 (measuring), the mountain button (3D terrain) and the globe/flat-map switch. With the map focused, the arrow keys pan the map and Shift with an arrow turns or tilts it.</p>
     <p><strong>Railway Atlas</strong> is a worldwide railway map with prominent stations, infrastructure and service routes. Subdued roads and settlements, land and seabed relief, and drawing and measurement tools provide context for exploring railways.</p>
@@ -376,6 +376,6 @@
     }
   </script>
   <section id="watch-menu" role="dialog" aria-modal="true" aria-label="Watch map controls" hidden><div id="watch-content"></div></section>
-  <script type="module" src="app.mjs?v=20261229-owner-tags"></script>
+  <script type="module" src="app.mjs?v=20261229-service-selection"></script>
 </body>
 </html>
