@@ -1,6 +1,6 @@
 // Facilities and planning context use the basemap archive. Local stops are
 // distinguished from interchanges and enter only at street zoom.
-import {localMetres as distanceMetres, withinRadius} from './local-distance.mjs?v=20261229-station-word-boundaries';
+import {localMetres as distanceMetres, withinRadius} from './local-distance.mjs?v=20261229-station-mode-names';
 export {distanceMetres};
 export const CONTEXT_CATEGORIES = [
   {id:'airport', group:'transport', label:'Airport', color:'#52639a', icon:'plane'},

@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-station-word-boundaries';
-import {supplyList} from './supply-list.mjs?v=20261229-station-word-boundaries';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-station-word-boundaries';
-import {contextDescription} from './context.mjs?v=20261229-station-word-boundaries';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-station-word-boundaries';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-station-word-boundaries';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-station-word-boundaries';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-station-mode-names';
+import {supplyList} from './supply-list.mjs?v=20261229-station-mode-names';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-station-mode-names';
+import {contextDescription} from './context.mjs?v=20261229-station-mode-names';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-station-mode-names';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-station-mode-names';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-station-mode-names';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and

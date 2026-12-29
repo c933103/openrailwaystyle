@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261229-station-word-boundaries';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261229-station-mode-names';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
