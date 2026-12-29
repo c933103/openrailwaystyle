@@ -5,7 +5,7 @@
 // sources and stay light on its resources: one stop search and at most two
 // departure boards per station opened, and one trip request when a train is
 // expanded; nothing while panning.
-import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-tram-crossings';
+import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-station-stop-labels';
 export const TRANSITOUS_API = 'https://api.transitous.org/api/v1';
 export const TRANSITOUS_PLANNER = 'https://api.transitous.org/';
 export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';
@@ -121,6 +121,29 @@ function hasStopName(candidate, names, suppliedAliases, station) {
     (own.aliases.length > 1 && own.aliases.every(alias => suppliedAliases.has(alias)));
 }
 
+// This supplementary evidence comes from a single station object. No
+// suffix stripping or comparison of isolated words: in particular (DE)
+// must be supplied by the map before it can agree with a timetable label.
+export function stationStopLabels(properties) {
+  const {name, official_name, uic_name, 'addr:country':country} = properties;
+  // The original display field is clipped at 256 characters. At that
+  // boundary we cannot establish a complete name from the tile alone.
+  const whole = value => typeof value === 'string' && value.trim() && !/[;\p{Cc}]/u.test(value);
+  const aliases = new Set([official_name,uic_name].filter(value =>
+    whole(value) && value !== name && Array.from(value).length <= 256));
+  const labels = new Set(aliases);
+  if (/^[A-Z]{2}$/.test(country)) {
+    const primary = whole(name) && Array.from(name).length < 256 ? [name] : [];
+    for (const label of [...primary,...aliases]) labels.add(label + ' (' + country + ')');
+  }
+  return [...labels].sort();
+}
+function exactStopLabel(candidate, station) {
+  if (!station.exactNames?.includes(candidate.name)) return false;
+  const family = {train:'rail',tram:'tram',subway:'metro',funicular:'funicular'}[station.station];
+  return family && candidate.modes.some(mode => RAIL_MODES.has(mode) && modeFamily(mode) === family);
+}
+
 // Separate evidence of a name match from a proximity search. Preserve
 // the reason and the number of distinct eligible stops before the cap.
 function selectStops(candidates, station, limit = 2) {
@@ -131,10 +154,12 @@ function selectStops(candidates, station, limit = 2) {
   const scored = candidates
     .filter(c => c.type === 'STOP' && (c.modes || []).some(m => RAIL_MODES.has(m)) && Number.isFinite(c.lat) && Number.isFinite(c.lon))
     .map(c => {
-      return {stop: c, distance: localMetres([station.lon,station.lat], [c.lon,c.lat]), named:hasStopName(c,names,suppliedAliases,station.station)};
+      const primary = hasStopName(c,names,suppliedAliases,station.station);
+      const named = primary || exactStopLabel(c,station);
+      return {stop:c, distance:localMetres([station.lon,station.lat], [c.lon,c.lat]), primary, named};
     })
     .filter(c => withinRadius(c.distance,RADIUS_M))
-    .sort((a, b) => (b.named - a.named) || a.distance - b.distance);
+    .sort((a, b) => (b.primary - a.primary) || a.distance - b.distance);
   const named = scored.some(c => c.named);
   const seen = new Set();
   const eligible = scored.filter(({stop, named: match}) => {

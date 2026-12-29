@@ -249,6 +249,20 @@ read the requested tile from a bundle. A missing expected tile, malformed
 response or transport error follows normal station recovery. Only confirmed
 absence in the snapshot returns an empty tile.
 
+Matching a marker to a departure board is separate from choosing the
+name to draw. The worldwide station build retains complete, single-valued
+`official_name` and `uic_name` tags up to 256 characters when distinct
+from the primary name. Punctuation alone, a seven-digit UIC number or
+an exact repeat of a UIC or railway reference, operator or network cannot
+provide a supplementary match. It also keeps an assigned two-letter `addr:country`
+when `is_in:country_code` is absent or agrees. For the additional evidence,
+require the complete timetable spelling and corresponding rail, tram,
+metro or funicular mode. A country suffix on the primary name or an alias
+can match only the recorded code in parentheses. No code comes from a
+station reference, language or neighbouring station. The usual primary
+matches rank first. The same 400 m radius, two-stop limit and nearby-only
+status apply. Changes to these labels invalidate both in-tab caches.
+
 Before that release exists, all original curated/provider/basemap station
 marker layers remain active. Once verified, `stationWorld` supplies independent
 circle markers for every station in that OSM source from zoom 3 through 11,

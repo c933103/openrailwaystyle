@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-tram-crossings';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-tram-crossings';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-tram-crossings';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-tram-crossings';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-tram-crossings';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-tram-crossings';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-tram-crossings';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-tram-crossings';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-tram-crossings';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-station-stop-labels';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-station-stop-labels';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-station-stop-labels';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-station-stop-labels';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-station-stop-labels';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-station-stop-labels';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-station-stop-labels';
+import {renderLegendUI} from './legend-ui.mjs?v=20261229-station-stop-labels';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-station-stop-labels';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-tram-crossings';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-tram-crossings';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-tram-crossings';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-tram-crossings';
-import {createWorldFonts} from './world-font.mjs?v=20261229-tram-crossings';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-tram-crossings';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-station-stop-labels';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-station-stop-labels';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-station-stop-labels';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-station-stop-labels';
+import {createWorldFonts} from './world-font.mjs?v=20261229-station-stop-labels';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-station-stop-labels';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-tram-crossings';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-tram-crossings';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-station-stop-labels';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-station-stop-labels';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-tram-crossings';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-tram-crossings';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-tram-crossings';
-import {departureItem} from './departures-ui.mjs?v=20261229-tram-crossings';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-tram-crossings';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-tram-crossings';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-tram-crossings';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-tram-crossings';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-tram-crossings';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-tram-crossings';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-tram-crossings';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-tram-crossings';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-tram-crossings';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-tram-crossings';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-tram-crossings';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-tram-crossings';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-tram-crossings';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-tram-crossings';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-tram-crossings';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-tram-crossings';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-tram-crossings';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-tram-crossings';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-tram-crossings';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-station-stop-labels';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-station-stop-labels';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-station-stop-labels';
+import {departureItem} from './departures-ui.mjs?v=20261229-station-stop-labels';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-station-stop-labels';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-station-stop-labels';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-station-stop-labels';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-station-stop-labels';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-station-stop-labels';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-station-stop-labels';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-station-stop-labels';
+import {installWatchGesture} from './watch-map.mjs?v=20261229-station-stop-labels';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-station-stop-labels';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-station-stop-labels';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-station-stop-labels';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-station-stop-labels';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-station-stop-labels';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261229-station-stop-labels';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-station-stop-labels';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-station-stop-labels';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-station-stop-labels';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-station-stop-labels';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-station-stop-labels';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-tram-crossings';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-station-stop-labels';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1464,7 +1464,7 @@ const departureBoards = new Map();
 // lived, successful name matches in this tab, not timetable rows or guesses.
 const departureStopMatches = new Map();
 const STOP_MATCH_TTL = 15 * 60_000, STOP_MATCH_MAX = 128;
-function departureBoardKey(feature, names) {
+function departureBoardKey(feature, names, exactNames, station) {
   const p = feature.properties, object = osmObject(feature);
   const id = [p.id, p.osm_id, feature.id].find(value =>
     (typeof value === 'string' && value !== '') || (typeof value === 'number' && Number.isFinite(value)));
@@ -1478,7 +1478,10 @@ function departureBoardKey(feature, names) {
   // unnamed lookup so resolving a deferred hub can still improve stop matching.
   // A known OSM object survives coordinate quantization across map sources.
   // Scoped or missing IDs still need the exact point to avoid local-ID aliases.
-  return JSON.stringify([identity, object ? null : feature.geometry.coordinates, names.length > 0]);
+  // A newly published alias can turn an old proximity lookup into a
+  // name match. Do not reuse that lookup after this evidence changes.
+  return JSON.stringify([identity, object ? null : feature.geometry.coordinates, names.length > 0,
+    exactNames.length ? [station,exactNames] : null]);
 }
 function showDepartures(panel, feature) {
   const p = feature.properties, [lon, lat] = feature.geometry.coordinates;
@@ -1488,7 +1491,9 @@ function showDepartures(panel, feature) {
   panel.append(section);
   // Matching names stay local to the request; translated redraws reuse its
   // outcome until expiry rather than bypassing the per-station cache.
-  const key = departureBoardKey(feature, names);
+  const station = p.feature === 'tram_stop' ? 'tram' : p.station;
+  const exactNames = feature.source === WORLD_STATION_SOURCE ? stationStopLabels(p) : [];
+  const key = departureBoardKey(feature, names, exactNames, station);
   let board = departureBoards.get(key);
   if (!board || Date.now() - board.at > 60_000) {
     const entry = {at: Date.now(), progress: null, listeners: new Set()};
@@ -1500,8 +1505,7 @@ function showDepartures(panel, feature) {
     // board can still display rows from stops that finished in time.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(new DOMException('Departures timed out', 'TimeoutError')), 15000);
-    const station = p.feature === 'tram_stop' ? 'tram' : p.station;
-    entry.promise = stationDepartures({lat, lon, names, station}, {
+    entry.promise = stationDepartures({lat, lon, names, station, exactNames}, {
       identifiedStops, identifiedSelection: identifiedStops && match.selection,
       onNamedStops: (stops, selection) => {namedMatch = {at:entry.at, stops, selection};},
       signal: controller.signal, onProgress: progress => {

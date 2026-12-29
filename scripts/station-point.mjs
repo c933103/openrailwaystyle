@@ -19,6 +19,47 @@ function inactiveStation(tags) {
      STATION_KINDS.has(tags[phase+':railway'])||tags[phase+':public_transport']==='station');
 }
 
+// Keep the whole label or omit it. A truncated prefix, one part of a
+// multi-value or a former name could select a different timetable stop.
+// Assigned ISO 3166-1 alpha-2 codes. Intl.DisplayNames also resolves
+// groups, former codes and aliases such as EU, DD and UK.
+const countries=new Set(`
+AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL
+BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV
+CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD
+GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM
+IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK
+LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW
+MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR
+PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS
+ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY
+UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW
+`.trim().split(/\s+/));
+// Some sources repeat a UIC number, an operational code or an
+// organisation in a station name field. Do not use that field alone
+// as an additional station identity. The display name is independent.
+export function stationSpelling(name,tags) {
+ if(typeof name!=='string'||!name.trim()||/[;\p{Cc}]/u.test(name)||Array.from(name).length>256)
+   return false;
+ if(!/[\p{L}\p{Nd}]/u.test(name)||/^\p{Nd}{7}$/u.test(name))return false;
+ return !['uic_ref','ref:UIC','railway:ref','operator','network'].some(key=>
+   typeof tags[key]==='string'&&tags[key].split(';').some(value=>value.trim()===name));
+}
+export function stationBoardFields(tags) {
+ const fields={};
+ for(const key of ['official_name','uic_name']){
+   const value=tags[key];
+   if(typeof value!=='string'||/[;\p{Cc}]/u.test(value))continue;
+   const name=value.trim();
+   if(name!==(tags.name||tags['name:en'])&&stationSpelling(name,tags))fields[key]=name;
+ }
+ const code=tags['addr:country'];
+ if(countries.has(code)&&
+   (!Object.hasOwn(tags,'is_in:country_code')||tags['is_in:country_code']===code))
+   fields['addr:country']=code;
+ return fields;
+}
+
 export function stationPoint(element){
  if(!element||!['node','way','relation'].includes(element.type)||!Number.isSafeInteger(element.id)||element.id<1)return null;
  const tags=element.tags;
@@ -46,5 +87,5 @@ export function stationPoint(element){
    ?element.timestamp:null;
  return {id:`${element.type}-${element.id}`,osm_type:element.type,osm_id:element.id,
    lon,lat,feature:kind,station:MODES.has(mode)?mode:'train',name:text(tags.name||tags['name:en']),
-   state:'present',osm_version:version,osm_timestamp:updated};
+   ...stationBoardFields(tags),state:'present',osm_version:version,osm_timestamp:updated};
 }

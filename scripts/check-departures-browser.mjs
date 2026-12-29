@@ -55,15 +55,15 @@ try {
       await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
       // Supply one mapped station to the actual production click handler.
       // All station-detail and departure rendering remains production code.
-      const openStation = async (name = 'Suehirocho', properties = {}) => page.evaluate(async ({name, properties})=>{
+      const openStation = async (name = 'Suehirocho', properties = {}, source = 'stationMajor') => page.evaluate(async ({name, properties, source})=>{
         const {map}=await import(document.querySelector('script[type="module"]').src);
         const original=map.queryRenderedFeatures;
-        map.queryRenderedFeatures=()=>[{source:'stationMajor',kind:'station',layer:{id:'station-major'},
+        map.queryRenderedFeatures=()=>[{source,kind:'station',layer:{id:'station-major'},
           properties:{name,station:'subway',station_size:'small',...properties},
           geometry:{type:'Point',coordinates:[139.77,35.7]}}];
         try{map.fire('click',{point:{x:500,y:500},lngLat:{lng:139.77,lat:35.7}});}
         finally{map.queryRenderedFeatures=original;}
-      }, {name, properties});
+      }, {name, properties, source});
       await openStation();
       await page.locator('.departure-trip').first().waitFor();
       assert.equal(await page.locator('.departure-trip').count(),3);
@@ -365,6 +365,28 @@ try {
         }
         assert.equal(boardRequests.length-before,3);
         assert.deepEqual(boardStopIds.slice(-2), ['a','b']);
+        await page.locator('#details-close').click();
+      }
+      {
+        // An updated worldwide tile can supply evidence after an earlier
+        // nearby-only match for exactly the same station in this tab.
+        const id = 'node-920001', before = boardRequests.length;
+        lookupResponse = ['Park Gate', 'East Park (DE)'].map((name, i) => ({
+          name, stopId:['b','a'][i], lat:35.7+i/10000, lon:139.77, modes:['SUBWAY'],
+        }));
+        await openStation('East Gate',{id},'stationWorld'); await waitBoard();
+        assert.equal(await page.locator('.departures h3').textContent(),'Nearby departures');
+        assert.deepEqual(boardStopIds.slice(-2), ['b','a']);
+        await page.locator('#details-close').click();
+        const fields={id,uic_name:'East Park','addr:country':'DE'};
+        await openStation('East Gate',fields,'stationWorld'); await waitBoard();
+        assert.equal(await page.locator('.departures h3').textContent(),'Departures');
+        assert.equal(boardRequests.length-before,5);
+        assert.equal(boardStopIds.at(-1),'a');
+        assert.equal(await page.locator('.departure-list > li').count(),1);
+        await page.locator('#details-close').click();
+        await openStation('East Gate',fields,'stationWorld'); await waitBoard();
+        assert.equal(boardRequests.length-before,5,'same stop evidence reuses the board');
         await page.locator('#details-close').click();
       }
       lookupResponse = undefined; boardBodies = {};
