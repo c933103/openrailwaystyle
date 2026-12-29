@@ -1278,20 +1278,32 @@ The builder preserves raw fuel tags and separates explicit railway servicing fro
 [mapped site access](energy-evidence-followup.md). Only a present siding or spur
 with positive length inside the site can promote an industrial area. Other
 track intersections, 35 m adjacency and loading racks are recorded separately.
-Track geometry wholly inside an area's hole is excluded. Its static
-MVT overview bundles cover z6–7 and include only features visible by z7; separate
-z8 detail bundles retain all feature geometry and zoom thresholds for overzoomed
-display. Closed power circuits and pipelines remain lines. Dateline-crossing
-polygons fail explicitly until their geometry can be verified.
-The builder rejects a bundle reaching 350 KB rather than dropping features. This
-is a per-bundle limit; the requested per-viewport budget requires measurement
-with the eventual client and is not certified by this check.
+Track geometry wholly inside an area's hole is excluded. The builder resolves
+junction, track, relation and rack evidence before partitioning features. It
+uses compressed temporary runs, so allow room for staging and the final files.
+Closed power circuits and pipelines remain lines. A mapped connection cannot
+prove that a particular train draws power from a site.
 
-This optional builder does not change `site.yml` or enable client requests.
-Snapshot publication, measured worldwide coverage/size, and Power-only client
-loading are separate rollout steps. Full circuit connectivity inference, high-
-latitude/dateline proximity verification and shared loading-rack relationships
-remain additional work; geometry evidence does not establish operational supply.
+The overview covers z5–7, context z8–11 and detail z12–14 with overzoom.
+Features enter a tier if they can be visible by its last zoom. The map
+applies the recorded minimum zoom. Each tier's index lists x/y keys at its
+base zoom. When a compressed bundle reaches 350,000 bytes, keep its base tile
+and divide the deeper tiles among the four child areas. Repeat until every
+bundle fits. A single oversized tile still stops the build. Each tile retains
+its original vector bytes. The unpartitioned feature export is unchanged.
+
+A split candidate uses schema 3. Additional z/x/y keys in `children` point
+to the finer bundles. Read the deepest matching ancestor, including the
+tile itself. An area may have finer data without a tile at the base zoom.
+Schema 2 candidates have only the base keys. The validator checks the index,
+tile ownership, counts and sizes before use. The north-up estimate charges
+all children of each intersected base area. A file under the size limit can
+still belong to an over-budget view. Verify renderer demand separately using
+[the energy viewport checks](energy-viewport-acceptance.md).
+
+Candidate generation does not publish a snapshot or change the site's data
+selection. Verify worldwide coverage, hosting capacity and viewport sizes
+before enabling the optional layer.
 
 ### Station-search packs
 

@@ -14,6 +14,7 @@ import {osmiumSubset} from './build-extract-station-points.mjs';
 import {EnergySpool} from './energy-spool.mjs';
 import {classifyNetwork,featureCollectionJson} from './energy-network-stage.mjs';
 import {networkShards} from './energy-network-tiles.mjs';
+import {partitionEnergyBundle,ENERGY_BUNDLE_LIMIT} from './energy-partitions.mjs';
 export {networkTiles} from './energy-network-tiles.mjs';
 import {ENERGY_TIERS} from './energy-network-schema.mjs';
 import {BUNDLE_FORMAT} from '../styles/tile-bundles.mjs';
@@ -31,41 +32,48 @@ export async function buildExtractEnergyNetwork(pbf,report,out,{
   await mkdir(dirname(out),{recursive:true});
   const staging=await mkdtemp(join(dirname(out),'.energy-network-'));
   const tiers=[];
-  let bundles=0,bytes=0,largestBundleBytes=0;
+  let bundles=0,bytes=0,largestBundleBytes=0,childBundles=0,tiles=0;
   let features;
   try {
     features=new EnergySpool(join(staging,'features.bin'),{sort:false});
     await classifyNetwork(pbf,staging,features,{read,subset,phase});
     for(const [name,tier] of Object.entries(ENERGY_TIERS)) {
-      const {bundleZoom}=tier,index=[];
+      const {bundleZoom}=tier,index=[],children=[];
       let tileCount=0;
       phase('tier:start',{tier:name});
       for(const shard of networkShards(features,join(staging,'tiles.bin'),tier)) {
         tileCount+=shard.tiles;
-        for(const [key,body] of shard.bundles) {
-          if(body.length>=350000)throw new Error('Energy bundle exceeds 350 KB at '+name+'/'+key+' ('+body.length+' bytes); increase spatial partitioning before publication');
+        for(const [base,packed] of shard.bundles) for(const [key,body] of partitionEnergyBundle(base,packed)) {
+          if(body.length>=ENERGY_BUNDLE_LIMIT)throw new Error('Energy bundle exceeds 350 KB at '+name+'/'+key);
           const path=join(staging,name,key+'.bundle.gz');
           await mkdir(dirname(path),{recursive:true});
           await writeFile(path,body,{flag:'wx'});
-          index.push(key.slice(key.indexOf('/')+1));
+          if(key===base)index.push(key.slice(key.indexOf('/')+1));
+          else children.push(key);
           bundles++;
           bytes+=body.length;
           largestBundleBytes=Math.max(largestBundleBytes,body.length);
+          if(bundles%100000===0)phase('tier:progress',{tier:name,bundles,bytes,largestBundleBytes});
         }
       }
       phase('tier:tiles',{tier:name,tiles:tileCount});
-      phase('tier:bundles',{tier:name,bundles:index.length});
+      tiles+=tileCount;
+      childBundles+=children.length;
+      phase('tier:bundles',{tier:name,bundles:index.length+children.length,children:children.length});
       index.sort((a,b)=>a.localeCompare(b));
+      children.sort((a,b)=>a.localeCompare(b));
       await mkdir(join(staging,name),{recursive:true});
-      await writeFile(join(staging,name,'index.json'),JSON.stringify({format:BUNDLE_FORMAT,zoom:bundleZoom,bundles:index}));
+      await writeFile(join(staging,name,'index.json'),JSON.stringify({format:BUNDLE_FORMAT,zoom:bundleZoom,bundles:index,...(children.length?{children}:{})}));
       tiers.push({name,bundleZoom});
-      phase('tier:done',{tier:name,bundles:index.length});
+      phase('tier:done',{tier:name,bundles:index.length+children.length,bytes,largestBundleBytes});
     }
     phase('export:start');
     await pipeline(Readable.from(featureCollectionJson(features)),createGzip(),createWriteStream(join(staging,'energy-network.geojson.gz')));
     features.close();
     phase('export:done');
     const manifest={schema:2,dataset:'energy-network',complete:true,built:now().toISOString(),source:'OpenStreetMap via Geofabrik extracts and bounded gap tiles',license:'ODbL-1.0',oldestSource:report.oldestTimestamp,newestSource:report.newestTimestamp,features:features.count,format:BUNDLE_FORMAT,minzoom:5,maxzoom:14,tiers,bundles,bytes,largestBundleBytes,selectionFilters:report.selectionFilters};
+    // Clients that only know the single-zoom index must fail closed.
+    if(childBundles)Object.assign(manifest,{schema:3,childBundles,tiles});
     await writeFile(join(staging,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
     await rename(staging,destination);
     return manifest;

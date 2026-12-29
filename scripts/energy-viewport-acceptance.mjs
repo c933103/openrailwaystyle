@@ -8,6 +8,7 @@ import {createHash} from 'node:crypto';
 import {networkTiles} from './build-extract-energy-network.mjs';
 import {heritageBundles} from './heritage-data.mjs';
 import {ENERGY_TIERS} from './energy-network-schema.mjs';
+import {energyBundlePaths} from './energy-partitions.mjs';
 import {layerVisibility} from '../styles/layer-semantics.mjs';
 export const ENERGY_VIEWPORT_BUDGET=350000;
 export const ENERGY_VIEWPORTS=[{width:1365,height:900,deviceScaleFactor:1},{width:412,height:915,deviceScaleFactor:2.625}];
@@ -74,7 +75,7 @@ export async function energyCandidateCameras(root,{read=readFile,size=async path
  const cameras=[];
  for(const [tier,{bundleZoom}] of Object.entries(ENERGY_TIERS)){
   const index=JSON.parse(await read(join(root,tier,'index.json')));let largest;
-  for(const key of index.bundles){const path=`${tier}/${bundleZoom}/${key}.bundle.gz`,bytes=await size(join(root,path));if(!largest||bytes>largest.bytes)largest={path,bytes};}
+  for(const key of energyBundlePaths(index,bundleZoom)){const path=`${tier}/${key}.bundle.gz`,bytes=await size(join(root,path));if(!largest||bytes>largest.bytes)largest={path,bytes};}
   if(!largest)continue;
   const tiles=[...decodeBundle(gunzipSync(await read(join(root,largest.path))))].sort((a,b)=>b[1].byteLength-a[1].byteLength);
   assert.ok(tiles.length,'candidate hotspot requires a populated bundle');
