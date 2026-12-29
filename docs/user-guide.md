@@ -284,6 +284,14 @@ On phones and short landscape screens, the controls start as a floating app icon
 
 The information button at the bottom right identifies the page's build and links to its source commit. This identifies the code running in your current page, including a saved installed-app version.
 
+When inactive lines are visible, select a proposed, construction or former
+track to inspect its original gauge tags. **Gauge snapshot** gives the
+source dates. The tile may be newer or older. Track spacing, the loading
+profile and the space kept clear for structures are different measurements.
+Dates and stage prefixes matter. These tags cannot establish present-day
+clearance. A way without gauge keys, a way missing from the snapshot and
+an unavailable lookup have separate messages.
+
 A mainline overview can combine several tracks. Loading gauge uses the
 group's recorded profile. Axle load shows a provider estimate and omits
 individual restrictions. Zoom in for a specific track. Separate branch

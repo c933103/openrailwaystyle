@@ -10,20 +10,28 @@ import {SPEED_PARTS, SPEED_BYTES, isSpeedKey, readSpeedPart} from '../styles/spe
 const kinds = new Set([...TRACKS, 'preserved']);
 const context = ['highway', 'railway:preferred_direction'];
 export function speedRecords() {
-  const buckets = Array.from({length: SPEED_PARTS}, () => ({slots: new Map(), ways: []}));
+  const store = wayPartitions(readSpeedPart);
   const totals = {schema: 1, parts: SPEED_PARTS, ways: 0, withSpeedKeys: 0};
   function add(id, version, tags) {
     if (!kinds.has(tags.railway)) return;
-    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(version) || version <= 0)
-      throw new Error('Expected a versioned OSM way for speed details');
     const speed = Object.keys(tags).filter(isSpeedKey).sort();
     const keys = ['railway', ...context.filter(k => Object.hasOwn(tags, k)), ...STATES.filter(k => tags[k] === 'yes'), ...speed];
-    const record = JSON.stringify(keys.map(key => [key, tags[key]]));
+    store.add(id, version, keys.map(key => [key, tags[key]]));
+    totals.ways++;
+    if (speed.length) totals.withSpeedKeys++;
+  }
+  return {add, totals, write:store.write};
+}
+
+export function wayPartitions(check, kind) {
+  const buckets = Array.from({length: SPEED_PARTS}, () => ({slots: new Map(), ways: []}));
+  function add(id, version, entries) {
+    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(version) || version <= 0)
+      throw new Error('Expected a versioned OSM way for way details');
+    const record = JSON.stringify(entries);
     const {slots, ways} = buckets[id % SPEED_PARTS];
     if (!slots.has(record)) slots.set(record, slots.size);
     ways.push(id, version, slots.get(record));
-    totals.ways++;
-    if (speed.length) totals.withSpeedKeys++;
   }
 
   async function write(dir, {complete, oldestSource: oldest, newestSource: newest, extract: {index}}) {
@@ -35,14 +43,14 @@ export function speedRecords() {
       // records and regressions in the input order fail publication.
       const ways = bucket.ways.slice();
       for (let i = ways.length - 3; i >= 3; i -= 3) ways[i] -= ways[i-3];
-      const data = {schema: 1, index, complete, oldest, newest, parts: SPEED_PARTS, part, count, dictionary, ways};
+      const data = {schema: 1, kind, index, complete, oldest, newest, parts: SPEED_PARTS, part, count, dictionary, ways};
       const json = JSON.stringify(data);
-      readSpeedPart(data, part);
+      check(data, part);
       const compressed = gzipSync(json);
       if (Buffer.byteLength(json) > SPEED_BYTES || compressed.length > SPEED_BYTES)
-        throw new Error('Speed partition exceeds the inspector size limit');
+        throw new Error('Way partition exceeds the inspector size limit');
       await writeFile(join(dir, part + '.json.gz'), compressed);
     }
   }
-  return {add, totals, write};
+  return {add, write};
 }
