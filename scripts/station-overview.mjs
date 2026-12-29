@@ -6,6 +6,7 @@ import vtpbf from 'vt-pbf';
 import {gzipSync} from 'node:zlib';
 import {bundleKey,encodeBundle} from '../styles/tile-bundles.mjs';
 import '../styles/pbf-utf8.mjs';
+import {stationLocationFields} from '../styles/station-location.mjs';
 import {stationPoint,stationBoardFields} from './station-point.mjs';
 export {stationPoint};
 
@@ -50,13 +51,18 @@ export function stationOverviewData(rows,{maxRecords=MAX_RECORDS,maxTileBytes=MA
  const seen=new Set(),features=[],polar=[];
  for(const s of rows){
    if(!s||typeof s.id!=='string'||! /^(node|way|relation)-[1-9]\d*$/.test(s.id)||
-      !Number.isSafeInteger(s.osm_id)||!Number.isFinite(s.lat)||!Number.isFinite(s.lon)||
+      !Number.isSafeInteger(s.osm_id)||s.id!==`${s.osm_type}-${s.osm_id}`||
+      !Number.isFinite(s.lat)||!Number.isFinite(s.lon)||
       s.lat<-90||s.lat>90||s.lon<-180||s.lon>180)
       throw new Error('Invalid station record');
    if(seen.has(s.id))throw new Error(`Duplicate station ID: ${s.id}`);
    seen.add(s.id);
+   // Preserve the native numeric feature ID and the promoted type-ID
+   // pair. osmObject reads that pair without a third string copy of the
+   // number in every zoom and every buffered tile.
    const feature={type:'Feature',id:s.osm_id,properties:{
-     id:s.id,osm_type:s.osm_type,osm_id:String(s.osm_id),feature:s.feature,
+     id:s.id,osm_type:s.osm_type,feature:s.feature,
+     ...stationLocationFields(s.lon,s.lat),
      station:s.station,name:s.name,state:'present',...stationBoardFields(s),
    },geometry:{type:'Point',coordinates:[s.lon,s.lat]}};
    (Math.abs(s.lat)>MERCATOR_LIMIT?polar:features).push(feature);
