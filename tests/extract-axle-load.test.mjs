@@ -26,7 +26,7 @@ const ELEMENTS = [
   way(3, [[25, 65], [25.1, 65.1]], {railway: 'rail', 'railway:track_class': 'B1'}), // in the hole: not Finnish
   way(4, [[21, 62], [21.1, 62.1]], {railway: 'narrow_gauge', axle_load: '16'}), // in Finland, no track class: en
   way(5, [[8, 50], [8.1, 50.1]], {railway: 'subway', maxaxleload: ' 20 t '}),
-  way(6, [[8, 51], [8.1, 51.1]], {railway: 'tram', axle_load: '10'}), // not an axle railway
+  way(6, [[8, 51], [8.1, 51.1]], {railway: 'tram', axle_load: '10'}), // tram tracks carry capacity too
   way(7, [[8, 52], [8.1, 52.1]], {railway: 'rail;abandoned', axle_load: '10'}), // not exactly a value
   way(8, [[8, 53], [8.1, 53.1]], {railway: 'Rail', axle_load: '10'}), // case matters, as in the Overpass regex
   way(9, [[8, 54], [8.1, 54.1]], {railway: 'rail', 'axle_load:forward': '10'}), // another key
@@ -35,7 +35,7 @@ const ELEMENTS = [
   {type: 'node', id: 11, ...meta, lat: 61, lon: 21, tags: {railway: 'rail', axle_load: '10'}},
   {type: 'relation', id: 12, ...meta, members: [], tags: {railway: 'rail', axle_load: '10'}},
 ];
-const SELECTED = [1, 2, 3, 4, 5, 10, 13];
+const SELECTED = [1, 2, 3, 4, 5, 6, 10, 13];
 const fakeRead = (pool = ELEMENTS) => async (pbf, {keep, onElement}) => {
   const kept = pool.filter(e => keep({type: e.type, id: e.id, tags: e.tags}));
   for (const e of kept) await onElement(structuredClone(e));
@@ -43,8 +43,8 @@ const fakeRead = (pool = ELEMENTS) => async (pbf, {keep, onElement}) => {
 };
 
 test('the base selection is the Overpass build\'s: exact railway values, any of the three keys, ways only', () => {
-  assert.equal(AXLE_RAIL_FILTER, '[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular)$"]');
-  assert.deepEqual(AXLE_RAILWAYS, ['rail', 'narrow_gauge', 'light_rail', 'subway', 'monorail', 'funicular']);
+  assert.equal(AXLE_RAIL_FILTER, '[railway~"^(rail|narrow_gauge|light_rail|subway|monorail|funicular|tram|miniature|preserved)$"]');
+  assert.deepEqual(AXLE_RAILWAYS, ['rail', 'narrow_gauge', 'light_rail', 'subway', 'monorail', 'funicular', 'tram', 'miniature', 'preserved']);
   assert.deepEqual(ELEMENTS.filter(isAxleWay).map(e => e.id), SELECTED);
   for (const railway of AXLE_RAILWAYS) for (const key of ['axle_load', 'maxaxleload', 'railway:track_class'])
     assert.ok(isAxleWay({type: 'way', tags: {railway, [key]: 'x'}}), `${railway} ${key}`);
@@ -56,7 +56,7 @@ test('Finland: a node inside the polygon and outside its holes, for a way with a
   assert.ok(!inPolygons(FINLAND, 31, 61));
   const {rows, finnish, counts, observations} = await extractAxleRows('x', FINLAND, {read: fakeRead()});
   assert.deepEqual([...finnish].sort((a, b) => a - b), [1, 2]);
-  assert.deepEqual(rows, [[1, '', '', 'D4'], [2, '22.5', '', 'C2'], [3, '', '', 'B1'], [4, '16', '', ''], [5, '', '20 t', ''], [10, '', '', ''], [13, '', '', '']].map(row => [...row, '']));
+  assert.deepEqual(rows, [[1, '', '', 'D4'], [2, '22.5', '', 'C2'], [3, '', '', 'B1'], [4, '16', '', ''], [5, '', '20 t', ''], [6, '10', '', ''], [10, '', '', ''], [13, '', '', '']].map(row => [...row, '']));
   assert.deepEqual(observations,[[9,JSON.stringify([2,[['axle_load:forward','10']]])]]);
   assert.deepEqual(counts, {read: ELEMENTS.length, kept: SELECTED.length+1, waysWithoutGeometry: 0});
   assert.equal(finlandPolygon(INDEX), FINLAND);
@@ -131,7 +131,7 @@ test('the same complete base lookup as the Overpass build plus the exact supplem
   assert.deepEqual(JSON.parse(decoded.get(4)), {axle_load: '16', axle_system: 'en'});
   assert.deepEqual(JSON.parse(decoded.get(10)), {axle_system: 'en'});
   assert.deepEqual(JSON.parse(decoded.get(13)), {axle_system: 'en'});
-  assert.deepEqual([manifest.complete, manifest.ways, manifest.finnishWays], [false, 7, 2]);
+  assert.deepEqual([manifest.complete, manifest.ways, manifest.finnishWays], [false, 8, 2]);
   assert.deepEqual(JSON.parse(await readFile(join(dir, 'a', 'manifest.json'), 'utf8')), manifest);
   const marker = await readFile(join(dir, 'a', 'source.json'), 'utf8');
   assert.deepEqual(JSON.parse(marker), {schema: 1, dataset: 'axle-load', source: 'extract', complete: false, osmTimestamp: '2026-11-03T21:24:23Z'});
