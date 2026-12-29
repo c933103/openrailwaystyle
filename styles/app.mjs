@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-provider-negatives';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-provider-negatives';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-provider-negatives';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-provider-negatives';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-provider-negatives';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-provider-negatives';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-provider-negatives';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-provider-negatives';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-provider-negatives';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-operating-methods';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-operating-methods';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-operating-methods';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-operating-methods';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-operating-methods';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-operating-methods';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-operating-methods';
+import {renderLegendUI} from './legend-ui.mjs?v=20261229-operating-methods';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-operating-methods';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-provider-negatives';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-provider-negatives';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-provider-negatives';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-provider-negatives';
-import {createWorldFonts} from './world-font.mjs?v=20261229-provider-negatives';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-provider-negatives';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-operating-methods';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-operating-methods';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-operating-methods';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-operating-methods';
+import {createWorldFonts} from './world-font.mjs?v=20261229-operating-methods';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-operating-methods';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-provider-negatives';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-provider-negatives';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-operating-methods';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-operating-methods';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-provider-negatives';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-provider-negatives';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-provider-negatives';
-import {departureItem} from './departures-ui.mjs?v=20261229-provider-negatives';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-provider-negatives';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-provider-negatives';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-provider-negatives';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-provider-negatives';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-provider-negatives';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-provider-negatives';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-provider-negatives';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-provider-negatives';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-provider-negatives';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-provider-negatives';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-provider-negatives';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-provider-negatives';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-provider-negatives';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-provider-negatives';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-provider-negatives';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-provider-negatives';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-provider-negatives';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-provider-negatives';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-provider-negatives';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-operating-methods';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-operating-methods';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-operating-methods';
+import {departureItem} from './departures-ui.mjs?v=20261229-operating-methods';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-operating-methods';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-operating-methods';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-operating-methods';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-operating-methods';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-operating-methods';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-operating-methods';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-operating-methods';
+import {installWatchGesture} from './watch-map.mjs?v=20261229-operating-methods';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-operating-methods';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-operating-methods';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-operating-methods';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-operating-methods';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-operating-methods';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261229-operating-methods';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-operating-methods';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-operating-methods';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-operating-methods';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-operating-methods';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-operating-methods';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-provider-negatives';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-operating-methods';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1228,17 +1228,21 @@ function showDetails(feature) {
     row(dl, 'Electrification', p.electrification_state);
     // rack=* from the provider: the rack system (abt, strub, riggenbach…) or yes.
     row(dl, 'Rack', p.rack && String(p.rack).toLowerCase() !== 'no' ? p.rack : undefined);
-    const protection = trainProtectionEvidence(p);
-    controlSystemRow(dl, 'Train protection', protection.systems);
+    const protection = controlReadout(p);
+    controlSystemRow(dl, 'Train protection', protection.protection);
+    controlSystemRow(dl, 'Operating method', protection.methods);
     const uncertainProtection = 'Unknown overall. The provider code “none” can mean only one system was marked absent.';
     if (p.provider_protection_negative === 'none') row(dl, 'Train protection', uncertainProtection);
     if (p.provider_construction_negative === 'none') row(dl, 'Protection being built', uncertainProtection);
     row(dl, 'Conflicting protection tags', protection.conflicts.map(trainProtectionShort).join(', '));
+    row(dl, 'Conflicting operating method tags', protection.methodConflicts.map(trainProtectionShort).join(', '));
     row(dl, 'Recorded ETCS levels', p.etcs_levels);
     row(dl, 'Recorded CTCS levels', p.ctcs_levels);
     for (const {stage, systems, conflicts, recorded} of trainProtectionStages(p)) {
       const label = stage[0].toUpperCase() + stage.slice(1);
-      controlSystemRow(dl, stage === 'construction' ? 'Protection being built' : label + ' protection', systems);
+      const staged = controlReadout({train_protection:systems});
+      controlSystemRow(dl, stage === 'construction' ? 'Protection being built' : label + ' protection', staged.protection);
+      controlSystemRow(dl, label + ' operating method', staged.methods);
       row(dl, label + ' conflicts', conflicts.map(trainProtectionShort).join(', '));
       row(dl, label + ' tags', recorded);
     }

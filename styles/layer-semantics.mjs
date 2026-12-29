@@ -1,4 +1,4 @@
-import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261229-provider-negatives';
+import { MODES, railwayTrackWidth } from './map-model.mjs?v=20261229-operating-methods';
 
 const VERSION = 1;
 const VALUE_LABELS = /^(speed|electrification|control|gauge|loading|axle|owner)-labels$/;
