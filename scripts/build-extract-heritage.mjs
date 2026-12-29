@@ -15,7 +15,7 @@ import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
 import {osmiumSubset} from './build-extract-station-points.mjs';
 import {shapeRelations} from './build-extract-power-facilities.mjs';
-import {HISTORIC, heritageFeatures, heritageRegions} from './heritage-data.mjs';
+import {HISTORIC, heritageFeatures, heritageInventory, heritageRegions} from './heritage-data.mjs';
 import {writeHeritageSnapshot, HERITAGE_SELECTION} from './heritage-files.mjs';
 
 // [historic~"^(...)$"], [protect_class=22], [heritage=1]: exact values; a
@@ -43,14 +43,15 @@ export async function buildExtractHeritage(pbf, report, out, {read = readElement
   checkAssembly(report);
   const complete = coversWorld(report);
   const {elements, counts} = await heritageElements(pbf, {read, subset});
-  const features = heritageFeatures({elements});
+  const inventory = heritageInventory();
+  const features = heritageFeatures({elements}, inventory);
   if (complete && !features.length) throw new Error('Refusing to publish an empty worldwide historic area snapshot');
   // The world's 45-degree regions as the coverage, each counted as an
   // Overpass bounding box holds an area.
   const coverage = heritageRegions().map(bbox => ({bbox, timestamp: report.oldestTimestamp, features: features.filter(f => inBox(bbox, f.geometry)).length}));
   const manifest = await writeHeritageSnapshot(out, features, {
     head: {version: 2, built: now().toISOString(), source: 'OpenStreetMap via the Geofabrik extracts', license: 'ODbL-1.0', complete},
-    tail: {coverage, downloadedBytes: 0, selection: HERITAGE_SELECTION, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp,
+    tail: {coverage, geometryCoverage: inventory.summary(), downloadedBytes: 0, selection: HERITAGE_SELECTION, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp,
       extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, ...counts}}});
   await writeFile(join(out, 'source.json'), `${JSON.stringify({schema: 1, dataset: 'heritage', source: 'extract', complete, osmTimestamp: report.oldestTimestamp})}\n`);
   return manifest;
