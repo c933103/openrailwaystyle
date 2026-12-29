@@ -79,7 +79,7 @@ test('workflows bind a verified delivery and can retry without acquisition', () 
   assert.match(assemble,/if: always\(\) && !cancelled\(\) && github\.ref == 'refs\/heads\/main' && \(needs\.assemble\.result == 'success' \|\| inputs\.pages_only\)/);
   assert.match(assemble,/gh workflow run site\.yml --ref main --field "extract_generation=\$GENERATION"/);
   assert.equal((site.match(/extract-pages-handoff\.mjs staged/g)??[]).length,11);
-  assert.equal((assemble.match(/Verify Node 26 security baseline/g)??[]).length,2);
+  assert.equal((assemble.match(/Verify Node 26 security baseline/g)??[]).length,3);
   const positions=['extract-pages-handoff.mjs pin','Choose each dataset','extract-pages-handoff.mjs check','Save reviewable site',
     'Verify published map with local railway fixture','Retain verified extract generation'].map(x=>site.indexOf(x));
   assert.ok(positions.every((n,i)=>n>=0 && (i===0 || n>positions[i-1])));

@@ -1140,6 +1140,22 @@ or initiate production acquisition.
 
 ## Optional energy-network extract builder
 
+`osm-assemble.yml` publishes the independent railway snapshots before
+replaying the optional civil-network build on a read-only runner. Pages
+depends only on the railway assembly. A Pages-only retry skips the
+replay. The separate job downloads the producing run's `index.json`
+from `assemble-report`, checks its SHA-256 and reads the named
+`osm-extract` release assets. This costs a second read of the filtered
+files and a local reassembly. It makes no new requests to OSM providers.
+Every region and the assembled PBF must match the original digests.
+Missing, retired or changed inputs stop the experiment.
+
+Check the candidate job summary and `energy-network-diagnostic`
+artifact. The optional job can fail while the railway workflow succeeds.
+Only a complete candidate that passes validation and viewport measurement
+can produce the `energy-network-candidate` artifact. That result is
+separate from approval for hosting or display.
+
 `node scripts/build-extract-energy-network.mjs assembled.osm.pbf assembled.osm.pbf.json output`
 prepares civil power lines and multi-energy supply context from the shared extracts.
 Its enlarged selection includes civil `power`, `industrial`, `resource` and selected
