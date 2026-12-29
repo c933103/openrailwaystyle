@@ -51,6 +51,10 @@ version, dates and mode before using either observation. A missing row
 can also mean the comparison was unavailable or the snapshot predates
 this check. These tags cannot confirm what trains run today.
 
+The inactive layer follows mapped railway lines. A platform, station building
+or land parcel with a railway status does not by itself locate a track.
+Some spans, tunnels and closed loops are railway lines in their own right.
+
 An inactive railway can share a path with a road or trail. If the source
 gives the railway its own name, Atlas uses it on the line. Select the line
 to see a different general name on the same way or conflicting railway names.

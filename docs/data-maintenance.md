@@ -354,6 +354,12 @@ unless independent flag evidence says otherwise. A plan uses the proposal
 class, the other alternatives use the former class, and the tile retains
 the literal evidence in `lifecycle_source`. Station or platform subtypes,
 building outlines and contradictory modes cannot establish a new alignment.
+The exclusion of non-track objects also applies to the original lifecycle
+states and flags. The converter checks station, platform, turntable and
+area tags, including on open platform edges. It checks bridge and former
+building footprints for ring closure. A closed way alone does not prove
+an area. An open bridge span or a line that once had a different use can
+still carry an alignment. Other layers keep their own facility records.
 The same selection feeds the stage-specific gauge, axle, control and owner
 records. Older applications validate every entry in the main dictionary.
 An optional `former` section therefore has its own count, dictionary,

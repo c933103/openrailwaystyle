@@ -818,6 +818,11 @@ did not identify a more specific mode. A road limit on the same way cannot
 establish the railway's speed. Coverage depends on source date, and the
 detail provider can make a different selection at zoom 12.
 
+The lifecycle colours describe alignments. Station footprints, platform
+edges, turntable rings, building and bridge outlines and mapped land areas
+are not inferred to be running lines. A closed rail loop or a line across
+a bridge can still be an alignment.
+
 The general name on a way can be the name of a road, trail or bridge sharing
 the railway alignment. For an inactive track with a distinct `name:railway`
 or `name:railroad`, Atlas labels the railway with that recorded name in every
