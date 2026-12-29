@@ -17,6 +17,73 @@ CONFIG = {'source':{'id':'fixture'},'profiles':{'am':{'start':'07:00:00','end':'
 
 
 class GTFSFrequency(unittest.TestCase):
+    def test_surrounding_padding_is_removed_before_any_calendar_comparison(self):
+        patterns = {'t': [('A', '08:00:00'), ('B', '08:10:00')]}
+        for when, kind in [('20261005', '2'), ('20261010', '1')]:
+            with self.subTest(when=when, kind=kind):
+                day = when[:4] + '-' + when[4:6] + '-' + when[6:]
+                path = self.feed(patterns, patterns, exceptions=[
+                    {'service_id':'W','date':when,'exception_type':kind}])
+                before = compiler.compile_feed(path, CONFIG, day)
+                with zipfile.ZipFile(path) as z:
+                    original = {name:z.read(name) for name in z.namelist()}
+                for target in ['feed_info.txt', 'calendar.txt', 'calendar_dates.txt', 'all']:
+                    with self.subTest(target=target):
+                        with zipfile.ZipFile(path,'w') as z:
+                            for name, data in original.items():
+                                if target == 'all' or name == target:
+                                    for value in [b'20260101', b'20261231', when.encode()]:
+                                        data = data.replace(value, b' ' + value + b' \t')
+                                z.writestr(name, data)
+                        after = compiler.compile_feed(path, CONFIG, day)
+                        self.assertEqual(after['segments'], before['segments'])
+                        self.assertEqual(after['source']['calendar_audit'], before['source']['calendar_audit'])
+
+    def test_padded_exceptions_keep_their_order_validity_and_id(self):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data,'w') as z:
+            z.writestr('calendar_dates.txt',
+                       'service_id,date,exception_type\n'
+                       'W, 20261005,1\nW,20261005 ,2\nW, 20271012 ,1\n'
+                       ' W,20261005,1\nW,20271015 ,2\n')
+        with zipfile.ZipFile(data) as z:
+            state = compiler.CalendarExceptions(z, compiler.dt.date(2026,10,5), {}, {'W',' W'})
+        self.assertEqual(state.bounds, {'W':['20261005','20271012'],' W':['20261005','20261005']})
+        ids = {'W'}
+        state.apply(0, ids)
+        self.assertEqual(ids, {' W'})
+
+    def test_padded_feed_bounds_still_exclude_expired_and_future_days(self):
+        patterns = {'t':[('A','08:00:00'),('B','08:10:00')]}
+        path = self.feed(patterns, patterns)
+        with zipfile.ZipFile(path) as z:
+            files = {name:z.read(name) for name in z.namelist()}
+        files['feed_info.txt'] = b'feed_start_date,feed_end_date\n 20261005 , 20261006 \n'
+        with zipfile.ZipFile(path, 'w') as z:
+            for name, data in files.items():
+                z.writestr(name, data)
+        for day in ['2026-10-04', '2026-10-07']:
+            with self.assertRaisesRegex(ValueError, "outside the feed's validity"):
+                compiler.compile_feed(path, CONFIG, day)
+        for day in ['2026-10-05', '2026-10-06']:
+            self.assertTrue(compiler.compile_feed(path, CONFIG, day)['segments'])
+
+    def test_malformed_rail_dates_cannot_be_hidden_by_another_calendar_bound(self):
+        patterns = {'t':[('A','08:00:00'),('B','08:10:00')]}
+        path = self.feed(patterns, patterns, exceptions=[
+            {'service_id':'W','date':'20261005','exception_type':'2'}])
+        with zipfile.ZipFile(path) as z:
+            files = {name:z.read(name) for name in z.namelist()}
+        for bad in [b'   ', b'20261 05', b' 20260229 ', b'2026105', b'2026-10-05']:
+            for target, value in [('calendar.txt',b'20260101'), ('calendar_dates.txt',b'20261005'),
+                                  ('feed_info.txt',b'20261231')]:
+                with self.subTest(target=target, date=bad):
+                    with zipfile.ZipFile(path,'w') as z:
+                        for name, data in files.items():
+                            z.writestr(name, data.replace(value,bad) if name == target else data)
+                    with self.assertRaisesRegex(ValueError, 'Invalid GTFS date'):
+                        compiler.compile_feed(path, CONFIG, '2026-10-05')
+
     def test_time_padding_preserves_optional_and_extended_hour_values(self):
         for value, expected in [(None, None), ('', None), (' 6:57:00', 25020),
                                 ('6:57:00 ', 25020), ('\t24:01:02\t', 86462),
