@@ -597,6 +597,19 @@ Existing tiles without these details still work. The detailed provider can
 give a construction code without the original tags. A missing row after
 changing zoom does not establish that equipment is absent or work is over.
 
+## Railway overview identities
+
+The provider's [overview view](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/railway_line.sql#L181-L244)
+collects and merges lines with the same displayed attributes. Its minimum
+member ID can appear on several different lines. The Infrastructure,
+Service, Max speed, Train control, Power, Gauge, Loading gauge, Axle load
+and Owner overviews use those IDs only as group identifiers for selection
+and rendering. Opening a grouped line cannot identify a single source
+way or fetch that way's speed or loading qualifications. The track selector
+keeps an overlapping individual way separate even when the IDs coincide.
+Atlas branch and metro features can identify individual ways in the same
+view. The source and layer identify the distinction at any displayed zoom.
+
 ## Track gauge in generated overview tiles
 
 Numeric widths are in millimetres. Standard gauge means 1,435 mm. The

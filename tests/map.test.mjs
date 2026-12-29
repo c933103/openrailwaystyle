@@ -1158,6 +1158,12 @@ test('zooming around a point near a pole moves along the great circle towards it
 
 
 test('OpenStreetMap object behind a feature', () => {
+  for (const source of ['network','speed','electric','control','gaugeLow','loadingLow','axleLow','ownerLow']) {
+    for (const properties of [{id:'660796156-0'}, {id:'way-5'}, {osm_id:21,osm_type:'way'}])
+      assert.equal(osmObject({source,properties}),null,source);
+  }
+  for (const source of ['branchLines','axleBranch','axleRail','ownerRail'])
+    assert.deepEqual(osmObject({source,properties:{id:'660796156-0'}}),{type:'way',id:'660796156'});
   assert.deepEqual(osmObject({source:'railway', properties:{id:'660796156-0'}}), {type:'way', id:'660796156'});
   assert.deepEqual(osmObject({source:'stations', properties:{id:'node-11329319854-train-train-station'}}), {type:'node', id:'11329319854'});
   assert.deepEqual(osmObject({source:'crossings', properties:{id:'node-384040710'}}), {type:'node', id:'384040710'});
@@ -1298,10 +1304,13 @@ test('owner view: a colour per owner name, the same everywhere; its own tile sou
   assert.deepEqual([tracks.source, overview.source], ['ownerRail', 'ownerLow']);
   assert.equal(tracks.layout.visibility, 'none');
   assert.deepEqual([style.sources.ownerRail.url, style.sources.ownerLow.url].map(u => u.split('/').pop()), ['railway_line_high', 'operator_railway_line_low']);
-  // Owner names written along the tracks; clicked lines link to their way.
+  // Owner names along the tracks. A merged overview can have a member's
+  // ID but cannot identify the way under the pointer.
   assert.deepEqual(style.layers.find(l => l.id === 'owner-labels').layout['text-field'], ['get', 'owner']);
   const {osmObject} = await import('../styles/map-model.mjs');
-  for (const source of ['ownerRail', 'ownerLow']) assert.deepEqual(osmObject({source, properties: {id: '660796156-0'}}), {type: 'way', id: '660796156'});
+  const properties={id:'660796156-0'};
+  assert.deepEqual(osmObject({source:'ownerRail', properties}), {type:'way',id:'660796156'});
+  assert.equal(osmObject({source:'ownerLow', properties}), null);
 });
 
 test('track counts: untagged crossovers and sidings are not running tracks', async () => {

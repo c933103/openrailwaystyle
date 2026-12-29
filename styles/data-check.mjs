@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261228-signal-travel';
+import {SEARCH_API} from './map-model.mjs?v=20261229-grouped-railways';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
