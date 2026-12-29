@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261228-power-evidence';
+import {createFontSlices} from './font-slices.mjs?v=20261228-interior-markers';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the
