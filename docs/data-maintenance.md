@@ -471,8 +471,12 @@ The basemap's `park` layer holds only national parks, protected areas and nature
 - The geographic `complete` flag and the ability to build an outline are
   independent. Both builders report `geometryCoverage` in the manifest
   before tiling. Each selected way or relation counts once, using the same
-  last drawable copy across overlapping regions as the map. Objects with
-  no footprint are split into `waysWithoutArea` and `relationsWithoutArea`.
+  last drawable copy across overlapping regions as the map. An explicit
+  `area=no` on the selected object withholds its fill across the whole
+  snapshot, even if another copy has a closed ring. A member way can still
+  bound a separately designated relation. Objects with no footprint are
+  split into `waysWithoutArea` and `relationsWithoutArea`. When present,
+  `explicitNonAreas` is a subset of these two counts.
   Open ways may correctly describe linear features. `flaggedAreas` counts
   retained footprints with boundary warnings. The `relations` list identifies
   absent or flagged relations by OSM ID and records unjoined boundary
