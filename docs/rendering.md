@@ -523,9 +523,15 @@ speed or speed label on an identifiable current detailed track as tile
 evidence in all themes. The Max speed headline marks the railway speed
 unverified. A successful retry can reveal that an older cached feature
 still lacks a shared track correction. Warn on that feature too.
-This check uses the existing loaded way index. It makes no new requests
-and cannot establish whether a way absent from that index shares a road
-at another date.
+After the 30-second cooldown, a still-visible detailed tile with cached
+geometry can recheck the shared list once. Canvas and WebGL keep drawing
+the tile during the read. The railway, owner and axle protocols share the
+same request. Only a tile with an applicable correction needs repainting.
+The recovery check consults the bounded provider cache. It skips evicted
+geometry, unrelated tiles and a second failed read. A panel already open
+can still show its original observation. Select the line again to inspect
+a replacement. An absent way cannot establish whether it shares a road at
+another date.
 
 Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
 

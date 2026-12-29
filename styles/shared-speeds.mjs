@@ -3,6 +3,7 @@
 import {readAssetBytes, withAssetDeadline} from './asset-request.mjs';
 import {speedWay, isTrackStageTag} from './speed-tags.mjs';
 
+export const SHARED_SPEED_RETRY = 30000;
 export const SHARED_SPEED_BYTES = 1024 * 1024;
 const positive = n => Number.isSafeInteger(n) && n > 0;
 const utc = value => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(value) &&
@@ -137,7 +138,7 @@ export function sharedSpeedReader(root, request, timeout = 3000) {
     }).catch(error => {
       console.warn('Using provider track speeds:', error.message);
       result = undefined;
-      retry = Date.now() + 30000;
+      retry = Date.now() + SHARED_SPEED_RETRY;
       return null;
     });
   };
