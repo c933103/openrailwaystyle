@@ -40,6 +40,19 @@ def seconds(value):
     return int(match[1]) * 3600 + int(match[2]) * 60 + int(match[3])
 
 
+def calendar_date(value):
+    """Canonical GTFS date for range comparisons and exception lookup."""
+    day = value.strip() if isinstance(value, str) else ''
+    if len(day) == 8 and day.isascii() and day.isdigit():
+        try:
+            dt.date(int(day[:4]), int(day[4:6]), int(day[6:]))
+        except ValueError:
+            pass
+        else:
+            return day
+    raise ValueError('Invalid GTFS date')
+
+
 def _scan(z, name):
     if name not in z.namelist():
         return []
@@ -78,6 +91,8 @@ class CalendarExceptions:
         for row in _scan(z, 'calendar_dates.txt'):
             found = True
             key, day, kind = row['service_id'], row['date'], row['exception_type']
+            if key in services:
+                day = calendar_date(day)
             flag = days.get(day, 0)
             if kind not in ('1', '2'):
                 self.invalid |= flag
@@ -377,6 +392,10 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     lo, hi = None, None
     if feed:
         lo, hi = feed[0].get("feed_start_date"), feed[0].get("feed_end_date")
+        if lo:
+            lo = calendar_date(lo)
+        if hi:
+            hi = calendar_date(hi)
         if lo and date.strftime("%Y%m%d") < lo:
             raise ValueError("Selected date is outside the feed's validity")
     agencies = keyed(read(z, "agency.txt"), lambda r: r.get("agency_id") or "single-agency")
@@ -397,6 +416,10 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
     excluded = {trip_id for trip_id, sequence in times.items() if any(stops[r['stop_id']].get('platform_code') in config.get('exclude_platform_codes', []) for r in sequence)}
     trips = {key: value for key,value in trips.items() if key not in excluded}
     rail_services = {trip['service_id'] for trip in trips.values()}
+    for key in rail_services:
+        if key in calendar:
+            for field in ('start_date', 'end_date'):
+                calendar[key][field] = calendar_date(calendar[key].get(field))
     horizons = [row['end_date'] for key,row in calendar.items() if key in rail_services]
     horizons += [bounds[1] for key,bounds in exceptions.bounds.items() if key in rail_services]
     if not horizons:
