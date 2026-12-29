@@ -99,11 +99,25 @@ function fitHole(shell, hole) {
 // outer-ring fallback for unqualified ways in either input format.
 const outerWay = m => m.type === 'way' && (m.role === 'outer' || m.role === '' || m.role == null);
 export function heritageGeometry(element, counts = {}) {
-  const outer = element.type === 'way'
-    ? closedRings([element])
-    : closedRings((element.members || []).filter(outerWay));
+  const members = element.type === 'way' ? [] : element.members || [];
+  const outlines = element.type === 'way' ? [element] : members.filter(outerWay);
+  const holes = members.filter(m => m.type === 'way' && m.role === 'inner');
+  const outer = closedRings(outlines);
+  const inner = closedRings(holes);
+  if (element.type === 'relation') {
+    // Every join shares one endpoint. Reversal and ordering preserve the
+    // number of edges. Compare before cutting rings or quantizing tiles.
+    const unjoined = (ways, rings) => ways.reduce((n,w)=>n+Math.max(0,(w.geometry?.length || 0)-1),0)
+      - rings.reduce((n,r)=>n+r.length-1,0);
+    const outerGap = unjoined(outlines, outer), innerGap = unjoined(holes, inner);
+    const missing = [...outlines, ...holes].filter(m=>!(m.geometry?.length >= 2)).length;
+    const nested = members.filter(m=>m.type==='relation' && (!m.role || m.role==='inner' || m.role==='outer')).length;
+    if (outerGap) counts.unjoinedOuterSegments = outerGap;
+    if (innerGap) counts.unjoinedInnerSegments = innerGap;
+    if (missing) counts.missingWays = missing;
+    if (nested) counts.nestedBoundaries = nested;
+  }
   if (!outer.length) return null;
-  const inner = element.type === 'way' ? [] : closedRings((element.members || []).filter(m => m.type === 'way' && m.role === 'inner'));
   const shells = outer.map(unwrap).map(ring => ({...ringInfo(ring), holes: [], cuts: []}));
   const byArea = shells.toSorted((a, b) => a.area - b.area);
   for (const ring of inner.map(unwrap)) {
@@ -125,17 +139,49 @@ export function heritageGeometry(element, counts = {}) {
   return polygons.length === 1 ? {type:'Polygon', coordinates:polygons[0]} : {type:'MultiPolygon', coordinates:polygons};
 }
 
-export function heritageFeatures(json) {
+// Count each selected object once across the full snapshot, including
+// objects for which no area could be built. As in the regional writer, a
+// failed observation never replaces an earlier drawable copy.
+export function heritageInventory() {
+  const records = new Map();
+  return {
+    observe(id, area, counts = {}) {
+      if (area || !records.get(id)?.area) records.set(id, {area, counts});
+    },
+    summary() {
+      const report = {selected:records.size, areas:0, waysWithoutArea:0, relationsWithoutArea:0,
+        flaggedAreas:0, relations:[]};
+      for (const [id,{area,counts}] of records) {
+        if (area) report.areas++;
+        else if (id.startsWith('w')) report.waysWithoutArea++;
+        else report.relationsWithoutArea++;
+        if (!id.startsWith('r') || (area && !Object.keys(counts).length)) continue;
+        const {unassigned,...details} = counts;
+        if (unassigned) details.unassignedInnerRings = unassigned;
+        if (area) report.flaggedAreas++;
+        report.relations.push({id, area, ...details});
+      }
+      report.relations.sort((a,b)=>Number(a.id.slice(1))-Number(b.id.slice(1)));
+      return report;
+    },
+  };
+}
+
+export function heritageFeatures(json, inventory) {
   // Overpass can return HTTP 200 with partial elements and a timeout remark.
   if (json?.remark || !Array.isArray(json?.elements)) throw new Error(`Incomplete heritage response: ${json?.remark || 'no elements array'}`);
   const features = [];
   for (const element of json.elements) {
     if (!['way','relation'].includes(element.type) || !element.tags) continue;
-    if (element.type === 'way' && !(element.geometry?.length >= 4 && same([element.geometry[0].lon, element.geometry[0].lat], [element.geometry.at(-1).lon, element.geometry.at(-1).lat]))) continue;
+    const id = `${element.type[0]}${element.id}`, tags = element.tags;
+    if (element.type === 'way' && !(element.geometry?.length >= 4 && same([element.geometry[0].lon, element.geometry[0].lat], [element.geometry.at(-1).lon, element.geometry.at(-1).lat]))) {
+      inventory?.observe(id, false);
+      continue;
+    }
     const counts = {};
     const geometry = heritageGeometry(element, counts);
+    inventory?.observe(id, Boolean(geometry), counts);
     if (!geometry) continue;
-    const id = `${element.type[0]}${element.id}`, tags = element.tags;
     const properties = {id, kind:heritageKind(tags)};
     if (tags.heritage === '1') properties.world_heritage = true;
     for (const key of NAME_KEYS) if (tags[key]) properties[key] = tags[key];

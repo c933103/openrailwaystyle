@@ -88,6 +88,8 @@ test('a snapshot in the Overpass layout: bundles, index, manifest, and source.js
   t.after(() => rm(dir, {recursive: true, force: true}));
   const out = join(dir, 'heritage');
   const manifest = await buildExtractHeritage('assembled.osm.pbf', report(), out, {read: fakeRead(), subset: fakeSubset, now: () => new Date('2026-11-16T00:00:00Z')});
+  assert.deepEqual(manifest.geometryCoverage, {selected:6, areas:6, waysWithoutArea:0,
+    relationsWithoutArea:0, flaggedAreas:0, relations:[]});
   assert.deepEqual(Object.keys(manifest).slice(0, 5), ['version', 'built', 'source', 'license', 'complete'], 'the Overpass manifest\'s fields first');
   assert.deepEqual([manifest.complete, manifest.areas, manifest.oldestSource, manifest.selection], [true, 6, '2026-11-03T21:24:23Z', HERITAGE_SELECTION]);
   assert.deepEqual(manifest.counts, {archaeological_site: 1, world_heritage: 2, cultural_protected_area: 1, battlefield: 1, historic_district: 1});
