@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-stage-capacity';
-import {supplyList} from './supply-list.mjs?v=20261229-stage-capacity';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-stage-capacity';
-import {contextDescription} from './context.mjs?v=20261229-stage-capacity';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-stage-capacity';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-stage-capacity';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-stage-capacity';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-stage-names';
+import {supplyList} from './supply-list.mjs?v=20261229-stage-names';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-stage-names';
+import {contextDescription} from './context.mjs?v=20261229-stage-names';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-stage-names';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-stage-names';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-stage-names';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
