@@ -173,6 +173,28 @@ test('the change log is saved before each region advances', () => {
   assert.ok(log > 0 && region > log);
 });
 
+test('full regions add alignment evidence without reinterpreting older nine-mode updates',async t=>{
+  const name='0_90_45_135.json', box='0,90,45,135';
+  const first=await run(t,{}, {[box]:full([way(23,{'was:railway':'tram'})])}, '0');
+  assert.equal(first.result.status,0,first.result.stderr);
+  const saved=await first.read(name);
+  const modes='rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature|preserved';
+  const extra='way[railway~"^(dismantled|destroyed|historic|planned)$"]('+box+');'+
+    ['dismantled','destroyed','historic','was','planned'].map(key=>
+      'way["'+key+':railway"~"^('+modes+')$"]('+box+');').join('');
+  assert.ok(saved.query.includes(extra));
+  assert.doesNotMatch(saved.query,/\[historic=yes\]/);
+  const old=saved.query.replace(extra,'');
+  assert.match(old,/\|miniature\|preserved/);
+  for(const query of [saved.query,old]) {
+    const updated=await run(t,{[name]:JSON.stringify({...saved,query})},
+      {[box]:{text:`<osm><meta osm_base="${BASE}"/></osm>`}});
+    assert.equal(updated.result.status,0,updated.result.stderr);
+    assert.ok(updated.requests.some(q=>q.includes('[adiff:') && q.includes('was:railway')===(query!==old)));
+    assert.equal((await updated.read(name)).query,query);
+  }
+});
+
 // The region step (SNAPSHOT_REGION=0 is 0,90,45,135) after a full download.
 const full = (elements, time = BASE) => ({text:JSON.stringify({osm3s:{timestamp_osm_base:time}, elements})});
 test('only new full regions expand the lifecycle selection, then keep that exact query for changes', async t => {

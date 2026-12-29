@@ -1,6 +1,6 @@
 // Facilities and planning context use the basemap archive. Local stops are
 // distinguished from interchanges and enter only at street zoom.
-import {localMetres as distanceMetres, withinRadius} from './local-distance.mjs?v=20261229-service-handoff-v2';
+import {localMetres as distanceMetres, withinRadius} from './local-distance.mjs?v=20261229-alignments';
 export {distanceMetres};
 export const CONTEXT_CATEGORIES = [
   {id:'airport', group:'transport', label:'Airport', color:'#52639a', icon:'plane'},

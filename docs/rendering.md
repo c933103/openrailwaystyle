@@ -806,6 +806,18 @@ Checked against known track counts in Tokyo, Ōmiya, Takasaki, Nagoya, Hong Kong
 
 ## Railway lifecycle
 
+The [OpenStreetMap rail mapping guide](https://wiki.openstreetmap.org/wiki/Open_Rail_Map#Tag_life-cycle)
+documents a former alignment as `historic:railway=narrow_gauge` on a path.
+[Demolished railways](https://wiki.openstreetmap.org/wiki/Demolished_railways)
+also describes overlapping usage of `railway=dismantled` and `railway=historic`.
+The regional layer groups these observations as **former**. That category
+does not say when a line closed or how much of it survives. A mapped plan
+uses the proposal pattern without implying authorization. Select a line to
+see the source spelling. A plain **railway** type means that this observation
+did not identify a more specific mode. A road limit on the same way cannot
+establish the railway's speed. Coverage depends on source date, and the
+detail provider can make a different selection at zoom 12.
+
 The general name on a way can be the name of a road, trail or bridge sharing
 the railway alignment. For an inactive track with a distinct `name:railway`
 or `name:railroad`, Atlas labels the railway with that recorded name in every
