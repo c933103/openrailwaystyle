@@ -10,7 +10,7 @@ const STOP=/^node-[1-9][0-9]*$/;
 const WAY=/^way-[1-9][0-9]*$/;
 // Earlier schemas omit ownership or relation-revision evidence and cannot
 // establish the latest stop-area membership across overlapping regions.
-const REGIONAL_SCHEMA=3;
+const REGIONAL_SCHEMA=4;
 const RELATION=/^relation-[1-9][0-9]*$/;
 const maxRelationBytes=64*1024*1024;
 const validClaims=cs=>Array.isArray(cs)&&cs.every(id=>STOP.test(id))&&new Set(cs).size===cs.length;
@@ -18,12 +18,14 @@ const validAreaIds=ids=>Array.isArray(ids)&&ids.length>0&&ids.every(id=>typeof i
 const goodCoordinates=v=>Array.isArray(v)&&v.length===2&&v.every(Number.isFinite)&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90;
 const pairsEqual=(a,b)=>goodCoordinates(a)&&goodCoordinates(b)&&a[0]===b[0]&&a[1]===b[1];
 const version=v=>Number.isSafeInteger(v)&&v>0;
+const validMembers=members=>Array.isArray(members)&&members.every((id,i)=>
+ typeof id==='string'&&STATION.test(id)&&version(Number(id.split('-')[1]))&&(i===0||members[i-1]<id));
 function checkedRevisions(rows) {
  if(!Array.isArray(rows)||rows.length>regionalRelationLimit)throw Error('Invalid regional relation revisions');
  let previous=0;
  for(const row of rows){
-  if(!Array.isArray(row)||row.length!==3||!version(row[0])||row[0]<=previous||
-     !(row[1]===null||version(row[1]))||!(row[2]===null||typeof row[2]==='string'&&SHA256.test(row[2])))
+  if(!Array.isArray(row)||row.length!==4||!version(row[0])||row[0]<=previous||
+     !(row[1]===null||version(row[1]))||!(row[2]===null||typeof row[2]==='string'&&SHA256.test(row[2]))||!validMembers(row[3])||(row[2]===null&&row[3].length))
     throw Error('Invalid or duplicate regional relation revision');
   previous=row[0];
  }
@@ -51,9 +53,9 @@ function findRevisions(rows,ids) {
 function explicitProofs(stations,rows) {
  const ids=new Set(stations.flatMap(s=>s.state==='explicit'?s.areaIds.map(areaNumber):[]));
  const found=findRevisions(rows,ids);
- for(const id of ids){
-  const r=found.get(id);
-  if(!r||!version(r[1])||r[2]===null)throw Error('Explicit anchor lacks active relation revision evidence');
+ for(const station of stations)if(station.state==='explicit')for(const area of station.areaIds){
+  const r=found.get(areaNumber(area));
+  if(!r||!version(r[1])||r[2]===null||!r[3].includes(station.stationId))throw Error('Explicit anchor lacks active relation membership evidence');
  }
  return found;
 }
@@ -157,19 +159,31 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
    } catch(error) {rejected.push({region:e?.region??null,reason:error.message});}
  }
  // Reconcile the raw relation revision independent of clipped station rows.
- // Decode one bounded receipt at a time; retain only IDs on candidate proofs.
+ // Discover additional typed stop-area membership independent of clipped
+ // station rows. Two bounded scans retain only relations relevant to a
+ // canonical station with an explicit claim; newer inactive or removed
+ // membership must still reconcile even when it has no candidate member.
  const wanted=new Set(relationReceipts.flatMap(r=>[...r.relationProofs.keys()]));
+ const candidateIds=new Set([...byStation].filter(([id,rows])=>canonical.has(id)&&rows.some(r=>r.state==='explicit')).map(([id])=>id));
+ const related=new Map();
+ for(const region of relationReceipts)for(const [id,,,members] of decodeRevisions(region.relationRevisions)){
+  for(const station of members)if(candidateIds.has(station)){
+   wanted.add(id);
+   const ids=related.get(station)??new Set();ids.add(id);related.set(station,ids);
+  }
+ }
  const latest=new Map(),unknown=new Set();
- for(const region of relationReceipts)for(const [id,revision,proof] of decodeRevisions(region.relationRevisions)){
+ for(const region of relationReceipts)for(const [id,revision,proof,members] of decodeRevisions(region.relationRevisions)){
   if(!wanted.has(id))continue;
   if(revision===null){unknown.add(id);continue;}
   const previous=latest.get(id);
-  if(!previous||revision>previous.revision)latest.set(id,{revision,proof,conflict:false});
-  else if(revision===previous.revision&&proof!==previous.proof)previous.conflict=true;
+  const relevantMembers=members.filter(station=>candidateIds.has(station));
+  if(!previous||revision>previous.revision)latest.set(id,{revision,proof,members:relevantMembers,conflict:false});
+  else if(revision===previous.revision&&(proof!==previous.proof||JSON.stringify(relevantMembers)!==JSON.stringify(previous.members)))previous.conflict=true;
  }
  const validRelationProofs=row=>row.relationProofs.every(([id,revision,proof])=>{
   const current=latest.get(id);
-  return !unknown.has(id)&&current&&!current.conflict&&current.revision>=revision&&current.proof===proof;
+  return !unknown.has(id)&&current&&!current.conflict&&current.revision>=revision&&current.proof===proof&&current.members.includes(row.stationId);
  });
  // Region clipping and independently generated sidecars can hide a distinct
  // typed owner from regional extraction. Count canonical-matching evidenced
@@ -215,6 +229,15 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
     withheld.set(stationId,'not-explicit-in-all-matching-regions');continue;
   }
   if(eligible.some(x=>!validRelationProofs(x))){withheld.set(stationId,'relation-revision-conflict');continue;}
+  const provedAreas=new Set(eligible.flatMap(x=>x.areaIds.map(areaNumber)));
+  // A newly observed additional relation may establish a second stop,
+  // or an incomplete competing claim. Without a regional station proof
+  // covering it, keep the canonical station point rather than guessing.
+  if([...(related.get(stationId)??[])].some(id=>{
+   if(provedAreas.has(id))return false;
+   const current=latest.get(id);
+   return unknown.has(id)||!current||current.conflict||(current.proof!==null&&current.members.includes(stationId));
+  })){withheld.set(stationId,'unreconciled-stop-area');continue;}
   const a=eligible[0];
   if(eligible.some(x=>x.stopId!==a.stopId||!pairsEqual(x.coordinates,a.coordinates))){
     withheld.set(stationId,'anchor-conflict');continue;

@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {gzipSync,gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {buildServedTrack} from '../scripts/station-anchors/served-track.mjs';
@@ -76,7 +77,7 @@ function regional(region,claims) {
  const relationNumber=id=>1000+Number(id.split('-')[1]);
  const results=claims.map(({stationId,stopId='node-501',state='explicit',stopClaims})=>({stationId,sourceCoordinates:canonical.get(stationId).sourceCoordinates,state,
    ...(state==='explicit'?{stopId,coordinates:[106.8001,47.908],railWayIds:['way-701'],areaIds:['relation-'+relationNumber(stationId)]}:{stopClaims:stopClaims??[]})}));
- const relationRevisions=results.filter(r=>r.state==='explicit').map(r=>[relationNumber(r.stationId),1,createHash('sha256').update(r.stationId+r.stopId).digest('hex')]);
+ const relationRevisions=results.filter(r=>r.state==='explicit').map(r=>[relationNumber(r.stationId),1,createHash('sha256').update(r.stationId+r.stopId).digest('hex'),[r.stationId]]);
  const sealed=sealRegional(m,{inventory,results,relationRevisions});
  return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
 }
@@ -162,7 +163,7 @@ test('stale or unrelated nonexplicit claims cannot suppress a current explicit a
 
 test('old schema sidecars with lost ownership or relation evidence are not eligible for assembly',()=>{
  const [entry,bytes]=regional('a',[{stationId:s1.id}]);
- for(const schema of [1,2]){
+ for(const schema of [1,2,3]){
  const legacy=JSON.parse(bytes);legacy.schema=schema;
  const body=Buffer.from(JSON.stringify(legacy)+'\n');
  const descriptor={...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}};
@@ -234,6 +235,44 @@ test('invalid or missing compressed relation receipt or absent explicit area pro
  const [entry,bytes]=regional('a',[{stationId:s1.id}]);
  for(const modify of [p=>delete p.relationRevisions,p=>p.relationRevisions='not base64',p=>delete p.stations[0].areaIds,p=>p.stations[0].areaIds=['relation-999']]){
   const p=JSON.parse(bytes);modify(p);
+  const body=Buffer.from(JSON.stringify(p)+'\n');
+  const merged=assemble([[{...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}},body]]);
+  assert.equal(merged.anchors.size,0);assert.equal(merged.rejected.length,1);
+ }
+});
+test('additional active stop area outside clipped station inventory withdraws the old single-stop proof',async()=>{
+ const build=async (stations,areas)=>buildServedTrack(stations,areas,async function*(refs){yield* [n1,n2].filter(n=>refs.has(n.id))},async function*(refs){yield* [t1,t2].filter(w=>w.nodes.some(id=>refs.has(id)))});
+ const bind=(region,value)=>{
+  const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
+  const sealed=sealRegional(m,value);
+  return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
+ };
+ const extra={...area(999,s1.id,502),version:2};
+ const original=bind('a',await build([s1],[a1]));
+ const hidden=bind('b',await build([],[extra]));
+ assert.equal((await build([s1],[a1,extra])).results[0].state,'ambiguous');
+ for(const parts of [[original,hidden],[hidden,original]]){
+  const result=assemble(parts);
+  assert.equal(result.anchors.size,0);
+  assert.equal(result.withheld.get(s1.id),'unreconciled-stop-area');
+ }
+ const unrelated=bind('b',await build([],[area(998,'way-101',502)]));
+ assert.ok(assemble([original,unrelated]).anchors.has(s1.id));
+ const inactive=bind('c',await build([],[{...extra,version:3,tags:{...extra.tags,disused:'yes'}}]));
+ assert.ok(assemble([original,hidden,inactive]).anchors.has(s1.id));
+ const unknown=bind('b',await build([],[{...extra,version:null}]));
+ assert.equal(assemble([original,unknown]).anchors.size,0);
+ const contradictory=bind('c',await build([],[{...extra,members:extra.members.filter(m=>m.role!=='station')}]));
+ assert.equal(assemble([original,hidden,contradictory]).anchors.size,0);
+});
+
+test('schema four rejects membership lists that are missing, untyped, duplicate or omit the explicit station',()=>{
+ const [entry,bytes]=regional('a',[{stationId:s1.id}]);
+ for(const members of [undefined,['101'],[s1.id,s1.id],['way-101']]){
+  const p=JSON.parse(bytes);
+  const rows=JSON.parse(gunzipSync(Buffer.from(p.relationRevisions,'base64')));
+  rows[0][3]=members;
+  p.relationRevisions=gzipSync(JSON.stringify(rows)).toString('base64');
   const body=Buffer.from(JSON.stringify(p)+'\n');
   const merged=assemble([[{...entry,anchors:{sha256:createHash('sha256').update(body).digest('hex')}},body]]);
   assert.equal(merged.anchors.size,0);assert.equal(merged.rejected.length,1);

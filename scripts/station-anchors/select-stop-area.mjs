@@ -20,7 +20,11 @@ export async function selectRailStopAreas(relations, stationIds, active) {
     // same-revision contents and changes even when the station is clipped out.
     const proof=usable?createHash('sha256').update(JSON.stringify(
       area.members.map(m=>[m.type,m.ref,m.role]))).digest('hex'):null;
-    relationRevisions.push([area.id,revision,proof]);
+    // Keep typed potential station members even when no station is in this
+    // region's clipped inventory. Geometry is still loaded only for selected areas.
+    const members=usable?[...new Set(area.members.filter(m=>roles.has(m.role))
+      .map(m=>id(m.type,m.ref)).filter(Boolean))].sort():[];
+    relationRevisions.push([area.id,revision,proof,members]);
     if(usable&&area.members.some(m=>roles.has(m.role)&&stationIds.has(id(m.type,m.ref))))
       selected.push(area);
   }
