@@ -147,7 +147,10 @@ async function collect(box, depth = 0) {
   // An area crossing a region edge comes back from both regions.
   for (const feature of found) features.set(feature.properties.id, feature);
   coverage.push({bbox:box, timestamp:json.osm3s?.timestamp_osm_base || null, features:found.length});
-  regionElements.set(box, {query, osmBase:json.osm3s?.timestamp_osm_base || null, elements:json.elements.map(slim)});
+  // Keep only compressed inputs alongside the drawable features. The next
+  // region can reuse the memory occupied by this response and its members.
+  const stored = {query, osmBase:json.osm3s?.timestamp_osm_base || null, elements:json.elements.map(slim)};
+  regionElements.set(box, gzipSync(JSON.stringify(stored), {level:9}));
   console.log('Historic area region', box.join(','), found.length, 'areas');
 }
 for (const box of regions) await collect(box, heritageDepth(box));
@@ -161,5 +164,5 @@ const manifest = await writeHeritageSnapshot(output, drawable, {
   head:{version:VERSION, built:new Date().toISOString(), source:'OpenStreetMap via Overpass', license:'ODbL-1.0', complete:true},
   tail:{coverage, geometryCoverage:inventory.summary(), downloadedBytes:downloaded, selection:HERITAGE_SELECTION}}, {mkdir, rm, writeFile});
 await mkdir(`${output}/elements`, {recursive:true});
-for (const [box, stored] of regionElements) await writeFile(`${output}/${regionFile(box)}`, gzipSync(JSON.stringify(stored), {level:9}));
+for (const [box, bytes] of regionElements) await writeFile(`${output}/${regionFile(box)}`, bytes);
 console.log('Worldwide historic areas:', manifest.areas, manifest.counts, manifest.tiles, 'tiles in', manifest.bundles, 'bundles,', manifest.bytes, 'bytes');
