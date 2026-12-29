@@ -1,47 +1,47 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-service-selection';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-service-selection';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-service-selection';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-service-selection';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-service-selection';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-service-selection';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-service-selection';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-service-selection';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261229-service-selection';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-service-handoff';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-service-handoff';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-service-handoff';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-service-handoff';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-service-handoff';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-service-handoff';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-service-handoff';
+import {renderLegendUI} from './legend-ui.mjs?v=20261229-service-handoff';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, serviceChoices, serviceSelector, serviceRelations, orderFlatHits} from './feature-inspector.mjs?v=20261229-service-handoff';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-service-selection';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-service-selection';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-service-selection';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-service-selection';
-import {createWorldFonts} from './world-font.mjs?v=20261229-service-selection';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-service-selection';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-service-handoff';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-service-handoff';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-service-handoff';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-service-handoff';
+import {createWorldFonts} from './world-font.mjs?v=20261229-service-handoff';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-service-handoff';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-service-selection';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-service-selection';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-service-handoff';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, ownerLookup, ownerWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-service-handoff';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-service-selection';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-service-selection';
-import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-service-selection';
-import {departureItem} from './departures-ui.mjs?v=20261229-service-selection';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-service-selection';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-service-selection';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-service-selection';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-service-selection';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-service-selection';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-service-selection';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-service-selection';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-service-selection';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-service-selection';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-service-selection';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-service-selection';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-service-selection';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-service-selection';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-service-selection';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-service-selection';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-service-selection';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-service-selection';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-service-selection';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-service-selection';
-import {stationLocation} from './station-location.mjs?v=20261229-service-selection';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-service-handoff';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-service-handoff';
+import {stationDepartures, stationStopLabels, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-service-handoff';
+import {departureItem} from './departures-ui.mjs?v=20261229-service-handoff';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-service-handoff';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-service-handoff';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-service-handoff';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-service-handoff';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-service-handoff';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-service-handoff';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, timetableExplanation, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-service-handoff';
+import {installWatchGesture} from './watch-map.mjs?v=20261229-service-handoff';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-service-handoff';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-service-handoff';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-service-handoff';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-service-handoff';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-service-handoff';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261229-service-handoff';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-service-handoff';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-service-handoff';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-service-handoff';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-service-handoff';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-service-handoff';
+import {stationLocation} from './station-location.mjs?v=20261229-service-handoff';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -109,7 +109,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-service-selection';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-service-handoff';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -2123,6 +2123,16 @@ function drawStyle(style) {
 function inspectionIdentity(feature) {
   const source=feature?.source, sourceLayer=feature?.sourceLayer??feature?.layer?.['source-layer'];
   if(!feature) return null;
+  // Buffered service tiles can repeat one group ID for different workings.
+  // Carry only source membership. Labels and rates come from the new map.
+  if(source==='serviceRoutes') {
+    if(feature.layer?.id!=='service-routes'||sourceLayer!=='service_routes'||
+        !['LineString','MultiLineString'].includes(feature.geometry?.type))return null;
+    const ids=serviceRelations(feature.properties||{});
+    if(!ids)return null;
+    return {source,sourceLayer,id:'relation:'+ids.representative,geometry:'LineString',
+      service:JSON.stringify([ids.group,ids.segment])};
+  }
   const raw=feature.id;
   const hasID=typeof raw==='number'&&Number.isSafeInteger(raw)||typeof raw==='string'&&raw.length;
   const osm=hasID ? null : osmObject(feature);
@@ -2135,6 +2145,8 @@ function inspectionIdentity(feature) {
 }
 function rendererSelection(feature) {
   const key=inspectionIdentity(feature);
+  if(key?.service && segmentHits.get(feature)?.some(other=>
+    other!==feature && inspectionIdentity(other)?.service===key.service))return null;
   const location=feature?.geometry?.type==='Point'?feature.geometry.coordinates:
     [feature?.clickLngLat?.lng,feature?.clickLngLat?.lat];
   const at=Array.isArray(location) ? location.slice(0,2) : null;
@@ -2154,14 +2166,25 @@ function restoreRendererSelection(selection, query) {
   // exists. Re-resolve from painted, selectable features, not saved details.
   const retry=setInterval(()=>{
     if(settings.ui==='watch'){cancel();return;}
-    const feature=query(at)?.find(candidate=>{
+    const hits=query(at)||[];
+    const matches=candidate=>{
       const other=inspectionIdentity(candidate);
       return other&&other.source===key.source&&other.sourceLayer===key.sourceLayer&&
-        other.id===key.id&&other.geometry===key.geometry;
-    });
+        other.id===key.id&&other.geometry===key.geometry&&other.service===key.service;
+    };
+    const [lng,lat]=at;
+    if(key.source==='serviceRoutes') {
+      const candidates=hits.filter(matches);
+      // Equal contributors can still have conflicting timetable evidence.
+      // Wait for a unique observation, then offer all local alternatives.
+      if(!candidates.length||serviceChoices(candidates).length)return;
+      cancel();
+      inspectHits([candidates[0],...hits],{lng,lat});
+      return;
+    }
+    const feature=hits.find(matches);
     if (!feature) return;
     cancel();
-    const [lng,lat]=at;
     feature.properties=feature.properties?.atlas_han ? feature.properties : {...feature.properties,...locate(lng,lat)};
     feature.clickLngLat={lng,lat};
     showDetails(feature);
