@@ -16,7 +16,7 @@ colour are grouped only when their dimension descriptions also match.
 ## Way tags
 
 Select a line in Loading gauge view. When the feature identifies a single
-OpenStreetMap way in the overview, branch or detail layer, the inspector
+OpenStreetMap way in a branch, metro or detailed layer, the inspector
 also looks for `loading_gauge:ref`, `loading_gauge:maxwidth`,
 `loading_gauge:maxheight`, `loading_gauge:combined_traffic` and its
 `:2` and `:3` variants. These are raw observations from the separate
@@ -24,7 +24,9 @@ way snapshot. It can be a different age from the selected tile. If its
 profile differs or is absent, that is shown with the observations. A
 different recorded profile is also reported on its own when the snapshot
 contains the new supplementary stream.
-Grouped reference lines have no reliable individual ID for this join.
+Grouped lines have no reliable individual ID for this join. A loading
+profile on the regional map can describe a group of tracks. Select a
+branch, metro or detailed track for the separate way observations.
 An old or unavailable list leaves the ordinary profile display intact.
 
 The references and dimensions keep their recorded text in either units

@@ -1,11 +1,13 @@
-export {speedLookup, speedWay} from './speed-tags.mjs?v=20261228-signal-travel';
-import {protectionDeclaration, resolveProtectionCodes, unprotected, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261228-signal-travel';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261228-signal-travel';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261228-signal-travel';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261228-signal-travel';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-grouped-railways';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-grouped-railways';
+export {groupedRailwayLine};
+import {protectionDeclaration, resolveProtectionCodes, unprotected, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-grouped-railways';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-grouped-railways';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-grouped-railways';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-grouped-railways';
 
-export {axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261228-signal-travel';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261228-signal-travel';
+export {axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-grouped-railways';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261229-grouped-railways';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -798,7 +800,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261228-signal-travel';
+export {ownerColor} from './owner-color.mjs?v=20261229-grouped-railways';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
@@ -1203,8 +1205,9 @@ export function formatReadout({lng, lat}, zoom, detail = 0) {
 // id (planned and former lines, street running) or the crossing node id;
 // base-map features carry the id times ten plus 1, 2 or 3 for a node, way or
 // relation.
-const WAY_SOURCES = ['platformEdges','axleLow','axleRail','axleBranch','railway', 'network', 'speed', 'electric', 'control', 'gaugeLow', 'loadingLow', 'ownerLow', 'ownerRail', 'inactiveRegional', 'streetRunning', 'branchLines', 'aerialways'];
+const WAY_SOURCES = ['platformEdges','axleRail','axleBranch','railway','ownerRail','inactiveRegional','streetRunning','branchLines','aerialways'];
 export function osmObject(feature) {
+  if (groupedRailwayLine(feature)) return null;
   const p = feature?.properties || {};
   // Geocoder results name the type.
   if (['node', 'way', 'relation'].includes(p.osm_type) && /^\d+$/.test(String(p.osm_id ?? ''))) return {type: p.osm_type, id: String(p.osm_id)};
