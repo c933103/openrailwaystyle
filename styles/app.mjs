@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-road-limits';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-road-limits';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-road-limits';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-road-limits';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-road-limits';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-road-limits';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-road-limits';
-import {renderLegendUI} from './legend-ui.mjs?v=20261228-road-limits';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-road-limits';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261228-shared-speeds';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261228-shared-speeds';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261228-shared-speeds';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261228-shared-speeds';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261228-shared-speeds';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261228-shared-speeds';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261228-shared-speeds';
+import {renderLegendUI} from './legend-ui.mjs?v=20261228-shared-speeds';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector} from './feature-inspector.mjs?v=20261228-shared-speeds';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-road-limits';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-road-limits';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-road-limits';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-road-limits';
-import {createWorldFonts} from './world-font.mjs?v=20261228-road-limits';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-road-limits';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261228-shared-speeds';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261228-shared-speeds';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261228-shared-speeds';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261228-shared-speeds';
+import {createWorldFonts} from './world-font.mjs?v=20261228-shared-speeds';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261228-shared-speeds';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-road-limits';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-road-limits';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261228-shared-speeds';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261228-shared-speeds';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-road-limits';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-road-limits';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-road-limits';
-import {departureItem} from './departures-ui.mjs?v=20261228-road-limits';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-road-limits';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-road-limits';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-road-limits';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-road-limits';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-road-limits';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-road-limits';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-road-limits';
-import {installWatchGesture} from './watch-map.mjs?v=20261228-road-limits';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-road-limits';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-road-limits';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-road-limits';
-import {createBundleReader} from './tile-bundles.mjs?v=20261228-road-limits';
-import {withAssetDeadline} from './asset-request.mjs?v=20261228-road-limits';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261228-road-limits';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-road-limits';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-road-limits';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-road-limits';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-road-limits';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-road-limits';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261228-shared-speeds';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261228-shared-speeds';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261228-shared-speeds';
+import {departureItem} from './departures-ui.mjs?v=20261228-shared-speeds';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261228-shared-speeds';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261228-shared-speeds';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261228-shared-speeds';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261228-shared-speeds';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261228-shared-speeds';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261228-shared-speeds';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261228-shared-speeds';
+import {installWatchGesture} from './watch-map.mjs?v=20261228-shared-speeds';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261228-shared-speeds';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261228-shared-speeds';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261228-shared-speeds';
+import {createBundleReader} from './tile-bundles.mjs?v=20261228-shared-speeds';
+import {withAssetDeadline} from './asset-request.mjs?v=20261228-shared-speeds';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261228-shared-speeds';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261228-shared-speeds';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261228-shared-speeds';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261228-shared-speeds';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261228-shared-speeds';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261228-shared-speeds';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-road-limits';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261228-shared-speeds';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1172,6 +1172,14 @@ function showDetails(feature) {
       void addSpeedEvidence(dl, feature);
     } else if (typeof p.maxspeed === 'number') {
       row(dl, ['construction', 'proposed'].includes(p.state) ? 'Planned speed' : 'Former speed', speed.mapped);
+    }
+    if (p.speed_highway) {
+      row(dl, 'Shared alignment', 'highway=' + p.speed_highway);
+      row(dl, 'Unqualified speed tags', p.speed_unscoped);
+      row(dl, 'Rail or stage speed tags', p.speed_scoped);
+      row(dl, 'Speed interpretation', numericSpeed(p.maxspeed) === null
+        ? 'No clear numeric rail limit. An unqualified speed may refer to the road.'
+        : 'Uses only the railway or stage-specific limit. The road may have a different speed.');
     }
     row(dl, 'Direction', p.preferred_direction);
     row(dl, 'Usage', p.usage);
