@@ -179,7 +179,7 @@ const tile = layers => encode.fromGeojsonVt(layers,{version:2,extent:4096});
 function fixtureProtocols(tiles, response) {
   const protocols = {}, requests = [];
   const axle = encodeLoadingGauges([[65, JSON.stringify({maxaxleload:'20'})]]);
-  installLabelProtocols({addProtocol:(k,v) => protocols[k] = v}, {}, async url => {
+  const protocol = installLabelProtocols({addProtocol:(k,v) => protocols[k] = v}, {}, async url => {
     const name = new URL(url).pathname.split('/').pop();
     requests.push(name);
     if (name === 'shared-speeds.json.gz') return response();
@@ -189,8 +189,64 @@ function fixtureProtocols(tiles, response) {
   }, {dataRoot:root});
   const read = async (scheme, name, controller = new AbortController()) =>
     (await protocols[scheme]({type:'arrayBuffer',url:scheme+'://https://tiles.example/'+name},controller)).data;
-  return {requests,read};
+  return {requests,read,protocol};
 }
+
+test('a failed shared-track check qualifies the raw speed in all three protocols without changing the provider tile', async () => {
+  const body = tile({railway_line_high:{features:[line({...provider,id:'65-0',owner:'owner'})]}});
+  for (const [scheme,source] of [['atlasrail','railway'],['atlasowner','ownerRail'],['atlasaxle','axleRail']]) {
+    for (const data of [() => new Response('',{status:404}), () => new Response(packed({...sample,rows:[row,row]}))]) {
+      const {read,requests,protocol} = fixtureProtocols({body}, data);
+      const raw = await read(scheme,'body');
+      if (scheme === 'atlasrail') assert.deepEqual(new Uint8Array(raw),new Uint8Array(body));
+      const properties = readTile(raw).layers.railway_line_high.feature(0).properties;
+      const feature = {source,sourceLayer:'railway_line_high',properties};
+      assert.equal(properties.maxspeed,80);
+      assert.equal(protocol.sharedSpeedCheck(feature),'unavailable');
+      assert.equal(protocol.sharedSpeedCheck({...feature,sourceLayer:undefined,layer:{'source-layer':feature.sourceLayer}}),'unavailable');
+      for (const change of [{id:'ambiguous'}, {osm_id:66}, {state:'proposed'}, {osm_way_count:2}, {speed_highway:'service'}])
+        assert.equal(protocol.sharedSpeedCheck({...feature,properties:{...properties,...change}}),undefined);
+      assert.equal(protocol.sharedSpeedCheck({...feature,source:'branchLines'}),undefined);
+      assert.equal(protocol.sharedSpeedCheck({...feature,sourceLayer:'standard_railway_line_low'}),undefined);
+      assert.equal(requests.filter(s=>s==='shared-speeds.json.gz').length,1);
+    }
+  }
+});
+
+test('retrying a failed check never relabels uncorrected tile speeds as rail limits', async t => {
+  t.mock.timers.enable({apis:['Date'],now:Date.UTC(2026,11,29)});
+  const body = tile({railway_line_high:{features:[line({...provider,id:'65-0'})]}});
+  let calls = 0;
+  const {read,protocol} = fixtureProtocols({body,other:body,fresh:body},
+    () => ++calls === 1 ? new Response('',{status:503}) : new Response(packed(sample)));
+  const feature = async name => ({
+    source:'railway',sourceLayer:'railway_line_high',
+    properties:readTile(await read('atlasrail',name)).layers.railway_line_high.feature(0).properties,
+  });
+  const first = await feature('body');
+  assert.equal(first.properties.maxspeed,80);
+  assert.equal(protocol.sharedSpeedCheck(first),'unavailable');
+  t.mock.timers.tick(29999);
+  assert.equal(protocol.sharedSpeedCheck(await feature('other')),'unavailable');
+  assert.equal(calls,1);
+  t.mock.timers.tick(1);
+  const refreshed = await feature('fresh');
+  assert.equal(calls,2);
+  assert.equal(refreshed.properties.maxspeed,48.28);
+  assert.equal(protocol.sharedSpeedCheck(refreshed),undefined);
+  assert.equal(protocol.sharedSpeedCheck(first),'unapplied');
+  assert.equal(first.properties.maxspeed,80);
+});
+
+test('the current comparison does not certify a previously uncorrected cached feature', async () => {
+  const body = tile({railway_line_high:{features:[line({...provider,id:'65-0'})]}});
+  const {read,protocol} = fixtureProtocols({body}, () => new Response(packed(sample)));
+  const feature = {source:'railway',sourceLayer:'railway_line_high',properties:{...provider,id:'65-0'}};
+  const corrected = readTile(await read('atlasrail','body')).layers.railway_line_high.feature(0).properties;
+  assert.equal(protocol.sharedSpeedCheck(feature),'unapplied');
+  assert.equal(protocol.sharedSpeedCheck({...feature,properties:corrected}),undefined);
+  assert.equal(protocol.sharedSpeedCheck({...feature,properties:{...provider,id:'66-0'}}),undefined);
+});
 
 test('detailed rail, axle and owner agree without touching source bytes, text or overview groups', async () => {
   const tags = {...provider, id:'65-0', owner:'owner'};

@@ -332,6 +332,20 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     return {data: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength), atlasCoverage};
   });
   const sharedSpeeds = sharedSpeedReader(dataRoot, fetcher, Math.min(timeout, 3000));
+  // Keep the provider bytes intact on failure. The tile may outlive the
+  // retry delay, so compare a selected feature with the last successful
+  // lookup even after another tile succeeds.
+  let sharedSnapshot;
+  function sharedSpeedCheck(feature) {
+    const p = feature?.properties;
+    if (!dataRoot || !p || p.speed_highway ||
+        !['railway','axleRail','ownerRail'].includes(feature.source) ||
+        (feature.sourceLayer ?? feature.layer?.['source-layer']) !== 'railway_line_high') return;
+    const id = detailSpeedWay(p);
+    if (!id) return;
+    if (!sharedSnapshot) return 'unavailable';
+    if (sharedSnapshot.byWay.has(id)) return 'unapplied';
+  }
   async function applySharedSpeeds(tile, signal) {
     signal?.throwIfAborted();
     const layer = tile.layers.railway_line_high;
@@ -343,7 +357,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       if (feature.type !== 2) continue;
       const id = detailSpeedWay(feature.properties);
       if (!id) continue;
-      snapshot ??= await waitForSignal(sharedSpeeds(), signal);
+      if (!snapshot) {
+        snapshot = await waitForSignal(sharedSpeeds(), signal);
+        if (snapshot) sharedSnapshot = snapshot;
+      }
       if (!snapshot) return false;
       if (correctSharedSpeed(feature.properties, snapshot, id)) changed = true;
     }
@@ -679,5 +696,5 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     if (!url || !tileCoordinates(url)) return;
     return pool.retainActive(railProviderTileURL(url, ORM));
   }
-  return {axleTile, stationTile, loadingEvidence, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
+  return {axleTile, stationTile, loadingEvidence, sharedSpeedCheck, retainTileRead, requestStats:pool.stats, originPaused:pool.originPaused, dispose:pool.dispose};
 }

@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-control-variants';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-control-variants';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-control-variants';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-control-variants';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-control-variants';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-control-variants';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-control-variants';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-control-variants';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-control-variants';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-tile-speed-evidence';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-tile-speed-evidence';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-tile-speed-evidence';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-tile-speed-evidence';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-tile-speed-evidence';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-tile-speed-evidence';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-tile-speed-evidence';
+import {renderLegendUI} from './legend-ui.mjs?v=20261229-tile-speed-evidence';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-tile-speed-evidence';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-control-variants';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-control-variants';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-control-variants';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-control-variants';
-import {createWorldFonts} from './world-font.mjs?v=20261229-control-variants';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-control-variants';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-tile-speed-evidence';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-tile-speed-evidence';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-tile-speed-evidence';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-tile-speed-evidence';
+import {createWorldFonts} from './world-font.mjs?v=20261229-tile-speed-evidence';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-tile-speed-evidence';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-control-variants';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-control-variants';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-tile-speed-evidence';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, controlReadout, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleClassConflict, axleFieldRows, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stageGaugeLookup, stageWay, controlLookup, controlWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-tile-speed-evidence';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-control-variants';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-control-variants';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-control-variants';
-import {departureItem} from './departures-ui.mjs?v=20261229-control-variants';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-control-variants';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-control-variants';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-control-variants';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-control-variants';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-control-variants';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-control-variants';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-control-variants';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-control-variants';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-control-variants';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-control-variants';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-control-variants';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-control-variants';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-control-variants';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-control-variants';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-control-variants';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-control-variants';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-control-variants';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-control-variants';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-control-variants';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-tile-speed-evidence';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-tile-speed-evidence';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-tile-speed-evidence';
+import {departureItem} from './departures-ui.mjs?v=20261229-tile-speed-evidence';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-tile-speed-evidence';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-tile-speed-evidence';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-tile-speed-evidence';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-tile-speed-evidence';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-tile-speed-evidence';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-tile-speed-evidence';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-tile-speed-evidence';
+import {installWatchGesture} from './watch-map.mjs?v=20261229-tile-speed-evidence';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-tile-speed-evidence';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-tile-speed-evidence';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-tile-speed-evidence';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-tile-speed-evidence';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-tile-speed-evidence';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261229-tile-speed-evidence';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-tile-speed-evidence';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-tile-speed-evidence';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-tile-speed-evidence';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-tile-speed-evidence';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-tile-speed-evidence';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-control-variants';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-tile-speed-evidence';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1127,7 +1127,7 @@ async function addSpeedEvidence(dl, feature) {
   label.remove();
   status.replaceWith(content);
 }
-let loadingEvidence;
+let loadingEvidence, sharedSpeedCheck;
 async function addLoadingEvidence(dl, feature) {
   const way = osmObject(feature);
   if (settings.mode !== 'loading' || way?.type !== 'way' ||
@@ -1215,7 +1215,16 @@ function showDetails(feature) {
     const speed = formatSpeed(p, settings.units);
     const present = !p.state || p.state === 'present';
     const hasSpeed = numericSpeed(p.maxspeed) !== null;
-    if (present && settings.mode === 'speed') {
+    const check = present && (hasSpeed || String(p.speed_label ?? '').trim()) && sharedSpeedCheck?.(feature);
+    if (check) {
+      if (settings.mode === 'speed') panel.append(textNode('p', 'Rail speed unverified', 'speed-value'));
+      if (hasSpeed) row(dl, 'Tile speed', speed.mapped);
+      if (String(p.speed_label ?? '').trim()) row(dl, 'Tile label', speed.tagged);
+      row(dl, 'Speed interpretation', check === 'unapplied'
+        ? 'The shared track observation was not applied to this tile. Its speed may be a road limit.'
+        : 'Shared track check unavailable. The tile speed may be a road limit.');
+      if (settings.mode === 'speed') void addSpeedEvidence(dl, feature);
+    } else if (present && settings.mode === 'speed') {
       panel.append(textNode('p', hasSpeed ? speed.mapped : 'No numeric speed in this layer', 'speed-value'));
       row(dl, 'Speed label', speed.tagged);
       void addSpeedEvidence(dl, feature);
@@ -2295,6 +2304,7 @@ async function initialize() {
   const labelProtocols = installLabelProtocols(tileProtocols,protocol,fetch,{dataRoot:new URL('./data/', import.meta.url), basemapArchive, rareGlyphs:rareHanFonts.ensure, glyphFallback: worldGlyphFallback,
     onRequestChange:requestRefresh.notify, isMoving:() => useFlat?isFlatMoving():Boolean(map?.isMoving() || map?.isZooming())});
   loadingEvidence = labelProtocols.loadingEvidence;
+  sharedSpeedCheck = labelProtocols.sharedSpeedCheck;
   const reference=createReferenceReader({root:new URL('./data/mainline-reference/',import.meta.url)});
   tileProtocols.addProtocol('mainlinetiles',async(params,controller)=>{
     const data=await reference.tile(params.url.slice('mainlinetiles://'.length),controller.signal);
