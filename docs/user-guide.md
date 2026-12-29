@@ -47,7 +47,10 @@ crowded searches that may omit matches.
 The station panel measures from the mapped station point on the WGS 84
 ellipsoid, including across the date line. A timetable stop exactly 400 m
 away qualifies for matching. Atlas checks at most two distinct Transitous stop IDs from the returned
-rail stops. Matching names take priority. If no name matches, the panel
+rail stops. Matching names take priority. A suffix such as 駅, 站 or 역
+can be omitted from a stop name. The same character inside a name can
+distinguish two places, such as 长春站北 and 长春北, so Atlas retains it.
+If no name matches, the panel
 lists the closest stops under Nearby departures with their approximate
 straight-line distances. These stops may serve another station. Journey
 links then start or end at the mapped coordinates. A notice identifies
