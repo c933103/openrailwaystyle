@@ -8,6 +8,13 @@ Use station search to locate a place and choose a railway view: infrastructure (
 
 Service coverage is partial. Grey track means no route overlay is visible at this zoom. A route may fall outside the [current selection](service-frequency.md#which-routes-can-appear) or lack usable geometry. A departure can appear at a station even when its route is missing from the map.
 
+A service line can group local, rapid or other trains with different stops.
+If their names differ, look for the shared route reference or a list of names.
+Open the line to compare the names on that stretch with other names in the group
+and see which OpenStreetMap relations contribute. Older map data may show only
+one name. A frequency for the group on that stretch does not tell you how often
+each train calls at your station.
+
 A station's panel lists rail departures at matching or nearby stops from [Transitous](https://transitous.org), which combines operators' published timetables (GTFS) with their live updates (GTFS-RT) where they publish any: live rows show the expected time and the delay, others the timetabled time, and cancellations are marked. Coverage follows what operators publish. If no rail timetable stop matches within 400 metres, the panel reports that no nearby stop was matched; this does not establish that the station has no published timetable. A malformed or failed stop lookup is reported as a loading failure. “Journey from here” and “Journey to here” open the Transitous journey planner with the station filled in. Only opening a station sends its position to Transitous.
 
 At zoom 14 and above, Infrastructure shows counts of mapped running tracks
