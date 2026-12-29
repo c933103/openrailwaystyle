@@ -133,6 +133,39 @@ test('detail tile geometry preserves an eleven-metre site footprint',async()=>{
  assert.ok(Math.abs(width-11.1195)<1,`eleven-metre footprint became ${width} metres`);
 });
 
+test('individual generation equipment is retained at detail zoom without delaying the plant',async()=>{
+  const {networkTiles}=await import('../scripts/energy-network-tiles.mjs');
+  const {VectorTile}=await import('@mapbox/vector-tile');
+  const {default:Pbf}=await import('pbf');
+  const panel='solar_photovoltaic_panel',collector='solar_thermal_collector';
+  const item=(type,extra={})=>({power:'generator','generator:type':type,...extra});
+  for(const type of [panel,collector,' '+panel.toUpperCase()+' ',panel+';'+collector]){
+    assert.equal(energyNetworkKind(item(type)).minzoom,14);
+    assert.equal(energyNetworkKind({'proposed:power':'generator','generator:type':type}).minzoom,14);
+    assert.equal(energyNetworkKind({'disused:power':'generator','disused:generator:type':type,'generator:type':'steam_turbine'}).minzoom,14);
+  }
+  for(const tags of [item(panel+'s'),item('steam_turbine'),item(panel+';steam_turbine'),
+    {power:'generator','generator:source':'solar'},item(''),{power:'generator'},
+    {'proposed:power':'generator','generator:type':panel,'proposed:generator:type':'horizontal_axis'}])
+    assert.equal(energyNetworkKind(tags).minzoom,11);
+  assert.equal(energyNetworkKind(item(panel,{'generator:source':'battery'})).minzoom,10);
+  const plant={power:'plant','plant:source':'solar','generator:type':panel};
+  assert.equal(energyNetworkKind(plant).minzoom,9);
+  const point=(id,tags)=>({type:'node',id,lat:26.3,lon:57.5,tags});
+  const polygon=way(2,[[57.5,26.3],[57.501,26.3],[57.501,26.301],[57.5,26.301],[57.5,26.3]],item(collector));
+  const set=energyNetworkGeoJSON([point(1,item(panel)),polygon,point(3,plant),point(4,item('steam_turbine'))]);
+  assert.equal(set.features.length,4);
+  const at=new Map();
+  for(const [key,body] of networkTiles(set,{minZoom:9,maxZoom:14})){
+    const zoom=Number(key.split('/')[0]);
+    const layer=new VectorTile(new Pbf(body)).layers.atlas_energy_network;
+    const ids=at.get(zoom)??new Set();
+    for(let i=0;i<layer.length;i++)ids.add(Number(layer.feature(i).properties.osm_id));
+    at.set(zoom,ids);
+  }
+  for(let z=9;z<=14;z++)assert.deepEqual(at.get(z),new Set(z<11?[3]:z<14?[3,4]:[1,2,3,4]));
+});
+
 test('extra-high-voltage grid begins at the plan zoom five',async()=>{
  const {networkTiles}=await import('../scripts/build-extract-energy-network.mjs');
  const data=energyNetworkGeoJSON([way(300,[[0,0],[1,1]],{power:'line',voltage:'400000'})]);
