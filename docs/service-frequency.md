@@ -678,6 +678,13 @@ equal counts.
 Shape distances and snap searches use local latitude, so unrelated equatorial
 and northern shapes cannot alter each other's 200 m acceptance threshold.
 
+The compiler trims surrounding whitespace from supplied feed bounds, rail
+service dates and calendar exceptions before comparing the dates or looking
+up a service day. Each date must still be a real eight-digit YYYYMMDD date.
+Service IDs retain their original spacing. An empty optional feed date
+leaves that bound unspecified. Revision 9 requests a fresh compilation
+so a rejected source or a skipped exception can be reconsidered.
+
 Calendar exceptions are streamed under the expanded table and archive byte
 limits. The compiler retains the first and last added dates for each rail
 service, even outside the processing window. For the selected day and up to
