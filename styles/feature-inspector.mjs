@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-platform-deadlines';
-import {supplyList} from './supply-list.mjs?v=20261229-platform-deadlines';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-platform-deadlines';
-import {contextDescription} from './context.mjs?v=20261229-platform-deadlines';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-platform-deadlines';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-platform-deadlines';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-platform-deadlines';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-station-track-roles';
+import {supplyList} from './supply-list.mjs?v=20261229-station-track-roles';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-station-track-roles';
+import {contextDescription} from './context.mjs?v=20261229-station-track-roles';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-station-track-roles';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-station-track-roles';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-station-track-roles';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
