@@ -5,7 +5,7 @@
 // sources and stay light on its resources: one stop search and at most two
 // departure boards per station opened, and one trip request when a train is
 // expanded; nothing while panning.
-import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-timetable-reasons';
+import {localMetres, MIN_RADIUS, withinRadius} from './local-distance.mjs?v=20261229-departure-labels';
 export const TRANSITOUS_API = 'https://api.transitous.org/api/v1';
 export const TRANSITOUS_PLANNER = 'https://api.transitous.org/';
 export const TRANSITOUS_SOURCES = 'https://transitous.org/sources/';
@@ -161,6 +161,27 @@ const opaqueName = (name, routeId) => /^\d{5,}$/.test(name || '') && String(rout
 // distinct numeric public routes into wildcard matches across feeds.
 const numericName = name => /^\p{Decimal_Number}+$/u.test(name);
 const labelText = value => String(value || '').trim();
+// Keep a single source spelling of each name, even after successive merges.
+// Preserve leading zeroes, suffixes, punctuation and distinct public numbers.
+const nameKey = value => value.normalize('NFKC').replace(/\s+/gu, ' ');
+function publicNames(rows, field) {
+  const names = new Map();
+  for (const row of rows) for (const name of row[field]) {
+    const key = nameKey(name);
+    if (!names.has(key) || name < names.get(key)) names.set(key, name);
+  }
+  return [...names.values()].sort();
+}
+function trainName(time) {
+  const name = labelText(time.tripShortName);
+  // A working's own trip ID may legitimately contain its train number.
+  if (!name || opaqueName(name, time.routeId)) return '';
+  // An echoed numeric route label is not an independent train name. Do
+  // not reintroduce a hidden label by changing its placement on the board.
+  if (numericName(name) && [time.displayName, time.routeShortName]
+    .some(label => nameKey(labelText(label)) === nameKey(name))) return '';
+  return name;
+}
 // Rows of different families (main-line rail, metro, tram, funicular, cable
 // car) are never one train. A feed that classifies a train differently from
 // another leaves two rows rather than hiding a departure.
@@ -232,7 +253,8 @@ const compareText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 // Stable presentation ties must not depend on either feed or observation order.
 const rowOrder = row => JSON.stringify([row.line, row.matchingLine, row.headsign, row.mode, row.tz ?? null,
   row.color, row.textColor, row.track, row.departure, row.scheduled, row.live, row.delay, row.cancelled,
-  row.tripId, row.stopId, row.tripScheduled, row.tripEvent, row.routeId, row.directionId]);
+  row.tripId, row.stopId, row.tripScheduled, row.tripEvent, row.routeId, row.directionId,
+  row.trainNames, row.routeNames, row.lineIsTrain]);
 const compareRows = (a, b) => Number(!a.line) - Number(!b.line) || a.headsign.length - b.headsign.length || compareText(rowOrder(a), rowOrder(b));
 const mergeObservations = group => {
   const ordered = [...group].sort(compareRows), keep = ordered[0];
@@ -247,6 +269,7 @@ const mergeObservations = group => {
   const liveTrack = group.map(r => r.liveTrack).filter(Boolean)
     .sort((a, b) => b.departure - a.departure || compareText(a.track, b.track))[0] || null;
   const merged = {...keep, cancelled: group.some(r => r.cancelled), liveTrack,
+    trainNames: publicNames(group, 'trainNames'), routeNames: publicNames(group, 'routeNames'),
     track: liveTrack?.track || live?.track || keep.track || ordered.find(r => r.track)?.track || ''};
   // Keep the ID and its own stop together. Prefer the named observation, but
   // a feed without a trip ID must not hide another feed's usable trip link.
@@ -331,11 +354,13 @@ function parseDepartureList(times, list) {
     const place = time.place || {}, departure = Date.parse(place.departure ?? place.arrival), scheduled = Date.parse(place.scheduledDeparture ?? place.scheduledArrival ?? place.departure ?? place.arrival);
     if (!Number.isFinite(departure)) continue;
     const names = [time.displayName, time.routeShortName].filter(name => name && !opaqueName(name, time.routeId));
-    const matchingLine = names[0] || time.tripShortName || time.routeLongName || '';
+    const matchingLine = names[0] || (!opaqueName(labelText(time.tripShortName), time.routeId) && time.tripShortName) || time.routeLongName || '';
     const longName = labelText(time.routeLongName), hasLongName = longName && !numericName(longName);
-    const line = [...names, time.tripShortName, time.routeLongName].map(labelText)
+    const train = trainName(time);
+    const routeLabel = [...names, longName].map(labelText)
       .filter(name => !opaqueName(name, time.routeId))
-      .find(name => name && (hasLongName || !numericName(name))) || '';
+      .find(name => name && (hasLongName || !numericName(name)));
+    const line = routeLabel || (numericName(train) ? '' : train);
     const headsign = time.headsign || time.tripTo?.name || '';
     const event = place.scheduledDeparture != null ? 'departure' : place.scheduledArrival != null ? 'arrival' : place.departure != null ? 'departure' : 'arrival';
     // JSON tuples preserve field boundaries even when IDs/names contain '|'.
@@ -348,6 +373,8 @@ function parseDepartureList(times, list) {
         [place.scheduledDeparture ?? null, place.scheduledArrival ?? null, departure]]);
     const row = {
       departure, scheduled, event, tz: place.tz, line, matchingLine, headsign,
+      ...(!routeLabel && line ? {lineIsTrain: true} : {}),
+      trainNames: train ? [train] : [], routeNames: hasLongName ? [longName] : [],
       routeId: time.routeId || '', directionId: time.directionId == null ? null : String(time.directionId),
       tripId: typeof time.tripId === 'string' ? time.tripId : '',
       stopId: typeof place.stopId === 'string' ? place.stopId : '',
@@ -435,7 +462,10 @@ function departureGroups(rows, {allCandidates = false} = {}) {
   for (const group of groups.values()) {
     if (new Set(group.map(r => r.list)).size < group.length ||
         !Number.isFinite(group[0].scheduled) || !group.every(row => row.scheduled === group[0].scheduled && row.event === group[0].event) ||
-        (!sameEventGroup(group) && (conflictingLines(group) || group.some(row => row.presentations) ||
+        // Test label conflicts only after checking all competitors. A
+        // missing number must never bridge two otherwise distinct trains.
+        (!sameEventGroup(group) && (conflictingLines(group) || publicNames(group, 'trainNames').length > 1 ||
+          group.some(row => row.presentations) ||
           !group.every(row => destinationNumbers(row.to) === destinationNumbers(group[0].to)) ||
           conflictingDestinationText(group))) || conflictingSourceTrips(group) || conflictingDirections(group)) {
       out.push(...group.map(row => [row])); continue;

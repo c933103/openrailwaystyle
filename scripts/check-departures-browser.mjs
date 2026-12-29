@@ -42,7 +42,7 @@ try {
         if(url.pathname.endsWith('/map/stops'))return route.fulfill({json:[{type:'STOP',name:'Suehirocho',stopId:'selected',lat:35.7,lon:139.77,modes:['SUBWAY']}]});
         if(url.pathname.endsWith('/stoptimes'))return route.fulfill({json:{stopTimes:[
           {mode:'SUBWAY',displayName:'G',headsign:'浅草 Asakusa',tripId:'fixture_train&one',realTime:false,place:stop('Suehirocho','selected')},
-          {mode:'SUBWAY',displayName:'G',headsign:'渋谷 Shibuya',tripId:'fixture_retry',realTime:false,place:stop('Suehirocho','selected')},
+          {mode:'SUBWAY',displayName:'G',routeLongName:'東京メトロ銀座線 Ginza Line',tripShortName:'1201A',headsign:'渋谷 Shibuya',tripId:'fixture_retry',realTime:false,place:stop('Suehirocho','selected')},
           {mode:'SUBWAY',displayName:'G',headsign:'Unknown ID',realTime:false,place:stop('Suehirocho','selected')},
         ]}});
         assert.equal(url.pathname,'/api/v1/trip');
@@ -92,9 +92,14 @@ try {
       assert.equal(requests.filter(p=>p.endsWith('/trip')).length,1,'repeat expansion reuses schedule');
       await summary.click();
       const retrySummary=page.locator('.departure-summary').filter({hasText:'渋谷 Shibuya'});
+      assert.equal(await retrySummary.locator('.departure-line').innerText(),'G');
+      assert.equal(await retrySummary.locator('.departure-train').innerText(),'Train 1201A');
       await retrySummary.click();await page.getByRole('button',{name:'Retry',exact:true}).waitFor();
+      const fullName=page.locator('.departure-trip[open] .departure-route');
+      assert.equal(await fullName.innerText(),'Route 東京メトロ銀座線 Ginza Line');
       fail=false;await page.getByRole('button',{name:'Retry',exact:true}).click();
       await page.locator('.departure-trip[open] .trip-stops').waitFor();
+      assert.equal(await fullName.innerText(),'Route 東京メトロ銀座線 Ginza Line');
       assert.equal(requests.filter(p=>p.endsWith('/trip')).length,3,'retry reaches recovered provider');
       await retrySummary.click();
       await page.locator('.departure-summary').filter({hasText:'Unknown ID'}).click();
