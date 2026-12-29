@@ -346,7 +346,7 @@ test('the regression line is required; a bad report is refused; a rebuild leaves
   assert.equal(partial.complete, false);
   await writeFile(join(dir, 'c', 'snapshot', 'stale.pmtiles'), 'old');
   await buildExtractLifecycle('x', report(), join(dir, 'c'), {read: fakeRead()});
-  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'speed-tags', 'tiles.jsonl']);
+  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'speed-tags', 'stage-gauges', 'tiles.jsonl']);
 });
 
 test('the Overpass build writes through the same writer', async t => {
