@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-departure-labels';
-import {supplyList} from './supply-list.mjs?v=20261229-departure-labels';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-departure-labels';
-import {contextDescription} from './context.mjs?v=20261229-departure-labels';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-departure-labels';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-departure-labels';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-departure-labels';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-tram-crossings';
+import {supplyList} from './supply-list.mjs?v=20261229-tram-crossings';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-tram-crossings';
+import {contextDescription} from './context.mjs?v=20261229-tram-crossings';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-tram-crossings';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-tram-crossings';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-tram-crossings';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
@@ -240,14 +240,19 @@ function showInfrastructureContext(feature) {
   }
   // The detail tile can carry a track association without equipment tags.
   if(feature.sourceLayer==='level_crossings') {
-    panel.append(textNode('h2',p.kind==='foot'?'Pedestrian level crossing':'Road level crossing'));
+    const tram=p.railway==='tram_crossing'||p.railway==='tram_level_crossing';
+    const heading=tram?(p.kind==='foot'?'Pedestrian tram crossing':'Road tram crossing'):
+      (p.kind==='foot'?'Pedestrian level crossing':'Road level crossing');
+    panel.append(textNode('h2',heading));
     osmLink(panel,feature);
     if(Number.isInteger(feature.id)) {
       const link=crossingLinks.get(p.track_link);
       const association=document.createElement('dl');
+      if(tram)row(association,'Mapped as','railway='+p.railway);
       row(association,'Railway link',link||'Unavailable in this snapshot');
       panel.append(association);
       if(link)panel.append(textNode('p','Track here means a mapped track type without a flag for planned, unfinished or former use. A shared node cannot confirm train service or safe passage.','small'));
+      if(tram)panel.append(textNode('p','A mapped road and tram intersection may be part of a shared street. Check the actual crossing and local restrictions.','small'));
       // The crossing snapshot's detail tiles carry the tags themselves.
       const dl=document.createElement('dl');
       dl.className='crossing-tags';

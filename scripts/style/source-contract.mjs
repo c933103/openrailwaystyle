@@ -65,6 +65,7 @@ export const SOURCE_CONTRACTS = {
   stations:{standard_railway_text_stations:STATION},
   crossingsOverview:{level_crossings:['kind', 'minor']},
   crossingsDetail:{level_crossings:['kind', 'minor']},
+  tramCrossings:{level_crossings:['kind', 'railway']},
   crossings:{points_of_interest:['type']},
 };
 

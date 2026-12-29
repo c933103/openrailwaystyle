@@ -5180,6 +5180,15 @@
       "maxzoom": 9,
       "attribution": "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors, ODbL</a>"
     },
+    "tramCrossings": {
+      "type": "vector",
+      "tiles": [
+        "crossingtiles://{z}/{x}/{y}"
+      ],
+      "minzoom": 15,
+      "maxzoom": 15,
+      "attribution": "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors, ODbL</a>"
+    },
     "branchLines": {
       "type": "vector",
       "tiles": [
@@ -86475,6 +86484,64 @@
         "atlas:semantics-version": 1,
         "atlas:group": "railway",
         "atlas:category": "points_of_interest",
+        "atlas:views": [
+          "infrastructure"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": false,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      }
+    },
+    {
+      "id": "infrastructure-tram-crossings",
+      "type": "symbol",
+      "source": "tramCrossings",
+      "source-layer": "level_crossings",
+      "minzoom": 15,
+      "filter": [
+        "in",
+        [
+          "get",
+          "railway"
+        ],
+        [
+          "literal",
+          [
+            "tram_crossing",
+            "tram_level_crossing"
+          ]
+        ]
+      ],
+      "layout": {
+        "icon-image": "crossing-x",
+        "icon-size": 1,
+        "icon-allow-overlap": true,
+        "icon-ignore-placement": true
+      },
+      "paint": {
+        "icon-color": [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          "foot",
+          "#a0704a",
+          "#63332c"
+        ],
+        "icon-halo-color": "#fffef8",
+        "icon-halo-width": 1.2,
+        "icon-opacity": 0.95
+      },
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "level_crossings",
         "atlas:views": [
           "infrastructure"
         ],

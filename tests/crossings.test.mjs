@@ -18,7 +18,7 @@ test('crossing responses: rows parse, minor after the marker; a response without
   assert.throws(() => parseCsv(`5${SEP}22.3${SEP}113.9${SEP}level_crossing\n1${SEP}${SEP}${SEP}end\n`), /no minor marker/);
   assert.throws(() => parseCsv('<?xml version="1.0"?><html><p>runtime error: Query timed out</p></html>'), /error page.*timed out/);
   assert.throws(() => parseCsv(csv([[5, 'x', 113.9, 'level_crossing']])), /Unexpected/);
-  assert.match(regionQuery([0, 90, 45, 135]), /node\[railway=level_crossing\]\(0,90,45,135\);node\[railway=crossing\]\(0,90,45,135\);\)->\.c;way\(bn\.c\)\[railway\]->\.w;/);
+  assert.match(regionQuery([0, 90, 45, 135]), /node\[railway=level_crossing\]\(0,90,45,135\);node\[railway=crossing\]\(0,90,45,135\);node\[railway=tram_level_crossing\]\(0,90,45,135\);node\[railway=tram_crossing\]\(0,90,45,135\);\)->\.c;way\(bn\.c\)\[railway\]->\.w;/);
   assert.ok(regionQuery([0, 90, 45, 135]).includes('way.w[railway!~"^(rail|narrow_gauge|light_rail|subway|tram|monorail|funicular|miniature)$"][~"^(proposed|construction|disused|abandoned|razed|demolished|removed)(:railway)?$"~"^(tram|light_rail|funicular|miniature)$"];'), 'planned and former trams count as minor tracks');
   const query = regionQuery([0, 90, 45, 135]);
   assert.deepEqual([...query.matchAll(/make (?:split|complete) railway="(\w+)";out;/g)].map(m => m[1]),

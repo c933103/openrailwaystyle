@@ -13,6 +13,7 @@ import {dirname, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkAssembly, coversWorld} from './build-extract-branch-lines.mjs';
 import {readElements} from './extract-elements.mjs';
+import {crossingEntry, tramCrossing} from './crossing-rows.mjs';
 import {KINDS, SEP, TAG_KEYS, crossingFiles, inBox, unflaggedMode} from './crossing-data.mjs';
 
 // What regionQuery selects: the crossing nodes (.c), and the ways with a
@@ -81,7 +82,8 @@ export async function crossingTable(pbf, {read = readElements} = {}) {
   for (const [id, {element: {lat, lon, tags}, minorOnly, track, other}] of crossings) {
     if (!inBox([-90, -180, 90, 180], lat, lon)) { outside++; continue; }
     const link = track ? (other ? 'mixed' : 'track') : (other ? 'other' : 'unlinked');
-    table.set(id, [lat, lon, KINDS[tags.railway], (track || other) && minorOnly, crossingTags(tags), link]);
+    table.set(id, crossingEntry({lat, lon, kind: KINDS[tags.railway], minor: (track || other) && minorOnly,
+      tags: crossingTags(tags), link, railway: tramCrossing(tags.railway) ? tags.railway : undefined}));
   }
   return {table, counts: {read: counts.kept, railwayWays: ways, crossings: crossings.size, outsideWorldBoxes: outside}};
 }
@@ -100,9 +102,9 @@ export async function buildExtractCrossings(pbf, report, out, {read = readElemen
   // The fields of the Overpass snapshot's manifest the site reads (tags) and
   // shows, with the assembly's dates as the data's.
   const manifest = {generated: now().toISOString(), complete, tags: true, crossings: table.size, road: kinds.road, pedestrian: kinds.foot, onMinorTracksOnly: kinds.minor,
-    trackLinks: kinds.trackLinks, tiles, tileBytes, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp, source: 'OpenStreetMap via the Geofabrik extracts',
-    query: 'node[railway=level_crossing] and node[railway=crossing]; minor: only on tram, light rail, funicular, miniature, service or street-running tracks', license: 'ODbL-1.0',
-    description: 'OpenStreetMap railway level crossings (road: railway=level_crossing; pedestrian: railway=crossing). Coverage follows OSM mapping.',
+    tramCrossings: {road: kinds.tram.road, pedestrian: kinds.tram.foot}, trackLinks: kinds.trackLinks, tiles, tileBytes, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp, source: 'OpenStreetMap via the Geofabrik extracts',
+    query: 'railway nodes tagged level_crossing, crossing, tram_level_crossing or tram_crossing; minor: only on tram, light rail, funicular, miniature, service or street-running tracks', license: 'ODbL-1.0',
+    description: 'OpenStreetMap railway and tram crossings at grade. Road and pedestrian totals include tram-specific tags. A marker does not establish access or operation.',
     extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, ...counts}};
   await writeFile(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   await writeFile(join(out, 'source.json'), `${JSON.stringify({schema: 1, dataset: 'crossings', source: 'extract', complete, osmTimestamp: report.oldestTimestamp})}\n`);
