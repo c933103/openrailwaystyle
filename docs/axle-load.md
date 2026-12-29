@@ -1,6 +1,17 @@
 # Axle-load interpretation and maintenance
 
-The Axle load view uses explicit `axle_load` (physical capacity) and `maxaxleload` (legal limit) on railway ways first; if both are valid, it colours by the lower value, then supported load categories in `railway:track_class`. Colours vary continuously with metric tonnes, so the same load has the same colour regardless of its tagged unit. Labels, legends and details retain the controlling tag's unit when it belongs to the selected display system: metric tonnes/kg or imperial US short tons/lb. Conversion is offered only across those systems. For example, `50000 lb` displays as `50,000 lb` in Imperial and `22.68 t (50,000 lb)` in Metric; `22500 kg` stays `22,500 kg` in Metric and becomes `24.8 short tons (22,500 kg)` in Imperial. Derived EN categories use metric reference loads and convert when Imperial is selected. An EN category specifies a reference load model, including wagon geometry and mass per metre; an axle-load colour alone does not establish vehicle compatibility.
+## Overview and individual tracks
+
+At zooms 0–6, a provider line can combine many mainline ways. Its
+[track layer](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/tile_views.sql#L1713-L1740)
+groups the class and capacity together. The [import](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/osm2pgsql-openrailwaymap.lua#L979)
+can infer capacity from a class. The original measurement and a derived
+value can look identical. The overview shows an estimate and omits legal
+limits. Atlas withholds even a supplied number for A, B1, B2 and C2 where
+the national system is unknown. Zoom in to inspect a specific track.
+
+For individual tracks, including separately mapped branch and metro lines
+at these same zooms, the Axle load view uses explicit `axle_load` (physical capacity) and `maxaxleload` (legal limit) on railway ways first; if both are valid, it colours by the lower value, then supported load categories in `railway:track_class`. Colours vary continuously with metric tonnes, so the same load has the same colour regardless of its tagged unit. Labels, legends and details retain the controlling tag's unit when it belongs to the selected display system: metric tonnes/kg or imperial US short tons/lb. Conversion is offered only across those systems. For example, `50000 lb` displays as `50,000 lb` in Imperial and `22.68 t (50,000 lb)` in Metric; `22500 kg` stays `22,500 kg` in Metric and becomes `24.8 short tons (22,500 kg)` in Imperial. Derived EN categories use metric reference loads and convert when Imperial is selected. An EN category specifies a reference load model, including wagon geometry and mass per metre; an axle-load colour alone does not establish vehicle compatibility.
 
 A way can carry both road and rail traffic. Where a `highway` tag is
 recorded on the same way, the legal `maxaxleload` may apply to road vehicles.
@@ -58,7 +69,7 @@ string means the same way had no nonblank highway tag. The property is
 absent from older snapshots. Cached parts with rows missing the new CSV
 column are refreshed before use in a new lookup.
 
-For the alternative Overpass source, `node scripts/build-axle-load-list.mjs` runs in the dedicated `axle-load.yml` maintenance workflow, independently of the larger lifecycle snapshot. It fetches railway IDs and values without geometry, plus a small Finnish classification lookup. Refresh is limited to once per 28 days; the prior validated lookup is reused on service failure. `snapshot/axle-load.json` is published on `axle-data` and copied into the site when Overpass is selected. When enabled, the workflow starts on extraction changes and checks weekly, using the published file as its durable 28-day cache. An initial failure is reported rather than publishing an empty lookup; a successful update dispatches the site rebuild. The compact encoding reuses loading-gauge varint ID groups. The browser fetches and decodes this file only when the Axle load sources are visible, never calls Overpass, and shares the result between overview, detailed and branch tiles.
+For the alternative Overpass source, `node scripts/build-axle-load-list.mjs` runs in the dedicated `axle-load.yml` maintenance workflow, independently of the larger lifecycle snapshot. It fetches railway IDs and values without geometry, plus a small Finnish classification lookup. Refresh is limited to once per 28 days; the prior validated lookup is reused on service failure. `snapshot/axle-load.json` is published on `axle-data` and copied into the site when Overpass is selected. When enabled, the workflow starts on extraction changes and checks weekly, using the published file as its durable 28-day cache. An initial failure is reported rather than publishing an empty lookup; a successful update dispatches the site rebuild. The compact encoding reuses loading-gauge varint ID groups. The browser fetches and decodes this file only when the Axle load sources are visible, never calls Overpass, and shares the result across individual tracks in detailed and branch or metro tiles.
 
 Maintenance carries a provider's `Retry-After` across the five uncached part
 requests, including HTTP 200 responses. Seconds and HTTP-date pauses are measured

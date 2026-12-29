@@ -47,7 +47,12 @@ test('composition preserves root rendering settings and non-atlas metadata', () 
 test('composition preserves every source contract, including embedded station data', () => {
   assert.deepEqual(Object.keys(style.sources).filter(id=>!addedSources.has(id)), baseline.sources.map(source => source.id), 'source IDs and their order');
   for (const expected of baseline.sources) {
-    assert.equal(digest(style.sources[expected.id]), expected.sha256, `source ${expected.id} differs from the reviewed migration baseline`);
+    const source = structuredClone(style.sources[expected.id]);
+    if (['loadingLow','axleLow'].includes(expected.id)) {
+      assert.equal(source.url,'https://openrailwaymap.app/track_railway_line_low');
+      source.url='https://openrailwaymap.app/standard_railway_line_low';
+    }
+    assert.equal(digest(source), expected.sha256, `source ${expected.id} differs from the reviewed migration baseline`);
   }
 });
 
@@ -128,12 +133,18 @@ test('composition preserves every retained layer definition and its rendering or
   assert.deepEqual(baseline.layers.filter(layer => retiredStationLabels.has(layer.id)).map(layer => layer.id).sort(), [...retiredStationLabels].sort());
   assert.deepEqual(style.layers.filter(layer=>layer.source!=='railReference'&&!addedLayers.has(layer.id)).map(layer => layer.id), baseline.layers.filter(layer => !retiredStationLabels.has(layer.id)).map(layer => layer.id), 'layer order controls drawing and symbol priority');
   for (const expected of baseline.layers) {
-    const actual = style.layers.find(layer => layer.id === expected.id);
+    let actual = style.layers.find(layer => layer.id === expected.id);
     if (retiredStationLabels.has(expected.id)) {
       assert.equal(actual, undefined, `retired label ${expected.id} must not reappear`);
       continue;
     }
     assert.ok(actual, `missing retained layer ${expected.id}`);
+    if (['loading-overview','axle-overview'].includes(expected.id)) {
+      // Undo just the reviewed source-layer change before the existing
+      // paint and digest checks. The geographic and zoom contracts stay.
+      assert.equal(actual['source-layer'],'track_railway_line_low');
+      actual = {...actual, 'source-layer':'standard_railway_line_low'};
+    }
     if (stableStationLabels.has(expected.id)) {
       assert.equal(actual.minzoom, 8, `minzoom of stable label ${expected.id}`);
       assert.equal(actual.layout['text-optional'], false, `stable label ${expected.id} must retain its text`);

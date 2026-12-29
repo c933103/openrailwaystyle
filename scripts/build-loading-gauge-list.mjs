@@ -1,6 +1,6 @@
 // Maintenance build only: way ID → loading gauge for every railway track
-// with a profile or qualification, from Overpass CSV. The map colours its zoom 0–6
-// overview with it (styles/loading-gauge-list.mjs). If Overpass fails, the
+// with a profile or qualification, from Overpass CSV. The inspector checks
+// one way at a time (styles/loading-gauge-list.mjs). If Overpass fails, the
 // previous list in .snapshot-cache is kept.
 import {retryAfterMs} from './retry-after.mjs';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';

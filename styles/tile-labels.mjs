@@ -6,7 +6,7 @@ import {createRequestPool} from './request-pool.mjs';
 export {createStationTileReader} from './station-tiles.mjs';
 import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs';
 export {createMetadataRetries} from './provider-retry.mjs';
-import {railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
+import {groupedRailwayLine, railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
 import {createTrackCounter} from './track-work.mjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
@@ -14,7 +14,7 @@ import encode from 'vt-pbf';
 import './pbf-utf8.mjs'; // names beyond U+1FFFF intact
 import {chooseName, mergeStationTranslation, stationLanguages, stationPending, ORM, ownerColor} from './map-model.mjs';
 import {hanRegion, chineseArea} from './han-region.mjs';
-import {axleLoad} from './axle-load.mjs';
+import {axleLoad, groupedAxleProperties} from './axle-load.mjs';
 import {isLocalFamily} from './cjk-font.mjs';
 import {emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {rareHanBlocks,waitForTileGlyphs} from './rare-han.mjs';
@@ -339,42 +339,24 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const data = (await get(url, controller.signal, false, visibleRailTilePriority(url, ORM))).slice(0);
     return {data: markStoredMongolianLines(await storedGlyphs(data,url,controller.signal))};
   });
-  // Overview tiles (zoom 0–6) carry way IDs but no loading gauge: add it
-  // from the published way ID list (data/loading-gauge.json, about 250 kB
-  // compressed, shared by this view and its way inspector). Without the list the
-  // tiles pass through and lines show as not recorded.
+  // Only an individual railway way can use the supplemental inspector.
+  // Overview lines carry a profile directly on the grouped track layer.
   let loadingGauges;
   function loadingGaugeList() {
     loadingGauges ||= (dataRoot ? fetcher(new URL('loading-gauge.json', dataRoot)) : Promise.reject(new Error('no data location')))
       .then(response => { if (!response.ok) throw new Error(`HTTP ${response.status}`); return response.json(); })
       .then(data => {
         const profiles = decodeLoadingGauges(data);
-        return {profiles, inspect: loadingInspector(data, profiles)};
+        return loadingInspector(data, profiles);
       })
-      .catch(error => { console.warn('Loading gauge list unavailable:', error.message); loadingGauges = undefined; return {profiles:new Map()}; });
+      .catch(error => { console.warn('Loading gauge list unavailable:', error.message); loadingGauges = undefined; return null; });
     return loadingGauges;
   }
   async function loadingEvidence(id, currentProfile) {
-    const {inspect} = await loadingGaugeList();
+    const inspect = await loadingGaugeList();
     return inspect?.(id, currentProfile) ?? null;
   }
-  maplibregl.addProtocol('atlaslg',async (params,controller)=>{
-    const url = params.url.replace(/^atlaslg:\/\//,'');
-    if (params.type === 'json') {
-      const data = await get(url,controller.signal,true);
-      return {data:{...data,tiles:data.tiles.map(t=>`atlaslg://${t}`)}};
-    }
-    const [data, {profiles:list}] = await Promise.all([get(url,controller.signal).then(data=>data.slice(0)), loadingGaugeList()]);
-    if (!data.byteLength || !list.size) return {data: await storedGlyphs(data,url,controller.signal)};
-    const tile = readTile(data);
-    for (const f of features(tile)) {
-      const value = list.get(wayId(f.properties.id));
-      if (value) f.properties.loading_gauge = value;
-    }
-    const result = encode(tile);
-    return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal)};
-  });
-  // The snapshot is fetched only when an Axle load tile is requested.
+  // Fetch the snapshot only for an individual track or a branch tile.
   let axleList;
   function axleValues() {
     axleList ||= (dataRoot ? fetcher(new URL('axle-load.json',dataRoot)) : Promise.reject(new Error('no data location')))
@@ -386,27 +368,38 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
   }
   async function axleTile(data) {
     if(!data.byteLength) return data;
-    const list=await axleValues(),tile=readTile(data);
-    for(const f of features(tile)) {
-      const p=f.properties,record=list.get(wayId(p.id??p.osm_id));
-      if(record) {
-        // The underlying tile can derive a capacity from its own class
-        // or be from another date. A shared-way limit alone must not
-        // inherit that number as an observed railway capacity.
-        if(record.axle_highway) {
-          delete p.axle_load;
-          delete p.track_class;
-          delete p['railway:track_class'];
+    const tile=readTile(data);
+    for(const [sourceLayer,layer] of Object.entries(tile.layers)) {
+      const grouped=groupedRailwayLine({sourceLayer});
+      if(!grouped && !['railway_line_high','branch_lines'].includes(sourceLayer)) continue;
+      const list=grouped?null:await axleValues();
+      for(let i=0;i<layer.length;i++) {
+        const p=layer.feature(i).properties,record=list?.get(wayId(p.id??p.osm_id));
+        if(grouped) {
+          const attrs=groupedAxleProperties(p);
+          // Never reintroduce individual restrictions via a cached tile.
+          for(const key of ['railway:track_class','maxaxleload','axle_load','axle_system','axle_highway']) delete p[key];
+          Object.assign(p,attrs);
         }
-        Object.assign(p,record);
+        if(record) {
+          // The underlying tile can derive a capacity from its own class
+          // or be from another date. A shared-way limit alone must not
+          // inherit that number as an observed railway capacity.
+          if(record.axle_highway) {
+            delete p.axle_load;
+            delete p.track_class;
+            delete p['railway:track_class'];
+          }
+          Object.assign(p,record);
+        }
+        else if(['A','B1','B2','C2'].includes(p.track_class)) p.axle_system='unknown';
+        delete p.axle_tonnes;
+        delete p.axle_native;
+        delete p.axle_units;
+        delete p.axle_per_metre;
+        const value=axleLoad(p);
+        if(value) {p.axle_tonnes=value.tonnes;p.axle_native=value.nativeLabel;p.axle_units=value.nativeUnits;if(value.perMetre!==null)p.axle_per_metre=value.perMetre;}
       }
-      else if(['A','B1','B2','C2'].includes(p.track_class)) p.axle_system='unknown';
-      delete p.axle_tonnes;
-      delete p.axle_native;
-      delete p.axle_units;
-      delete p.axle_per_metre;
-      const value=axleLoad(p);
-      if(value) {p.axle_tonnes=value.tonnes;p.axle_native=value.nativeLabel;p.axle_units=value.nativeUnits;if(value.perMetre!==null)p.axle_per_metre=value.perMetre;}
     }
     const result=encode(tile);
     return result.buffer.slice(result.byteOffset,result.byteOffset+result.byteLength);
