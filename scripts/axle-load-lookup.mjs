@@ -3,6 +3,7 @@
 // (build-extract-axle-load.mjs): one value per way, the way's axle_load,
 // maxaxleload and railway:track_class, trimmed, plus which axle system its
 // track class follows (Finland's own, or the European one).
+import {STATES} from './lifecycle.mjs';
 import {encodeLoadingGauges} from '../styles/loading-gauge-list.mjs';
 
 // Track forms can carry physical limits even without main-line traffic.
@@ -12,8 +13,13 @@ export const AXLE_RAILWAYS = Object.freeze([
   'rail', 'narrow_gauge', 'light_rail', 'subway', 'monorail', 'funicular',
   'tram', 'miniature', 'preserved',
 ]);
-// The Overpass filter for those railway values.
-export const AXLE_RAIL_FILTER = `[railway~"^(${AXLE_RAILWAYS.join('|')})$"]`;
+// A way can keep its ordinary railway value during construction or after
+// closure. Even conflicting whole-way flags leave no safe current join.
+// A prefixed attribute alone may refer to an earlier alignment.
+const tracks=new Set(AXLE_RAILWAYS);
+export const capacityTrack = tags => tracks.has(tags.railway) && !STATES.some(state=>tags[state]==='yes');
+export const AXLE_RAIL_FILTER = `[railway~"^(${AXLE_RAILWAYS.join('|')})$"]` +
+  STATES.map(state=>'['+state+'!="yes"]').join('');
 
 // rows: [way id, axle_load, maxaxleload, railway:track_class, highway], each value a
 // string ('' for none); finnish: the ids of the ways with a track class in

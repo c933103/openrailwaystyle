@@ -340,6 +340,11 @@ Dates and stage prefixes matter. These tags cannot establish present-day
 clearance. A way without gauge keys, a way missing from the snapshot and
 an unavailable lookup have separate messages.
 
+The same panel can show **Axle tag** entries from the selected stage
+snapshot. Read the original key, date and class together. A road limit
+on a shared way or a restriction on a former line cannot establish an
+operating train's axle limit. Older snapshots may only have gauge tags.
+
 A mainline overview can combine several tracks. Loading gauge uses the
 group's recorded profile. Axle load shows a provider estimate and omits
 individual restrictions. Zoom in for a specific track. Separate branch
