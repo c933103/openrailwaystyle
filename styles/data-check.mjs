@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261229-provider-negatives';
+import {SEARCH_API} from './map-model.mjs?v=20261229-operating-methods';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

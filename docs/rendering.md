@@ -608,6 +608,16 @@ The tile alone cannot distinguish those cases. Show the code in details
 and leave the overall status unknown. Treat the construction code
 independently. Atlas-built lines retain their explicit list declarations.
 
+Track circuit block (TCB) and track warrant control (TWC) describe
+operating methods. Either can be recorded alongside protection such
+as I-ETMS. Their colours are independent of the protection scale.
+The inspector separates operating methods from protection, including
+equipment being installed. Atlas-built tiles accept an explicit `yes`
+on `railway:tcb` or `railway:twc` and the corresponding list values.
+An explicit denial of one method applies only to that method. A list
+that separately denies protection can still name an operating method.
+Older tiles may have lost one of these statements.
+
 Multiple explicit levels on one system appear together in its details.
 They do not establish which equipment is in use. Unrecognized codes remain
 separate. The map can draw up to three bands and the inspector can show

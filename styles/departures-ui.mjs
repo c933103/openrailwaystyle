@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-provider-negatives';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-provider-negatives';
+import {clock, trainSchedule} from './departures.mjs?v=20261229-operating-methods';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-operating-methods';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
