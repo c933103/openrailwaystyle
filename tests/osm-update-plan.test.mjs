@@ -231,6 +231,11 @@ test('shared provider calendar changes rebuild exactly its current dataset consu
   assert.deepEqual(OSM_UPDATES.filter(entry => entry.paths.includes('scripts/polar-fetch.mjs')).map(entry => entry.id), ['lifecycle']);
 });
 
+test('catalogue reader changes reach the service maintenance check alone', () => {
+  assert.deepEqual(OSM_UPDATES.filter(entry => entry.paths.includes('scripts/frequency_catalogue.py'))
+    .map(entry => entry.id), ['service-routes']);
+});
+
 test('a change to a shared snapshot writer rebuilds the datasets it writes', () => {
   const users = path => OSM_UPDATES.filter(entry => entry.paths.includes(path)).map(entry => entry.id);
   assert.deepEqual(users('scripts/conveying-files.mjs'), ['conveying', 'aerialways']);
