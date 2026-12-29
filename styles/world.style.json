@@ -101065,6 +101065,9 @@
               "motel",
               "hostel",
               "guest_house",
+              "bed_and_breakfast",
+              "chalet",
+              "alpine_hut",
               "museum",
               "gallery",
               "theatre",
@@ -102962,7 +102965,10 @@
           "hotel",
           "motel",
           "hostel",
-          "guest_house"
+          "guest_house",
+          "bed_and_breakfast",
+          "chalet",
+          "alpine_hut"
         ],
         true,
         false
@@ -105365,6 +105371,9 @@
             "motel",
             "hostel",
             "guest_house",
+            "bed_and_breakfast",
+            "chalet",
+            "alpine_hut",
             "museum",
             "gallery",
             "theatre",

@@ -848,11 +848,20 @@ A recognized specific type takes precedence over a broader class. Only
 the aerialway and place-of-worship groups accept other subtypes by class.
 Grounds, routes and airport labels have separate source layers and rules.
 
+The bed symbol marks indoor overnight accommodation for visitors from
+zoom 14. It covers hotels, motels, hostels, guest houses, bed and breakfasts,
+chalets and alpine huts. The [OpenMapTiles lodging group](https://github.com/openmaptiles/openmaptiles/blob/2926ede4962a867088218c10f7c00ad1537b259b/layers/poi/poi.yaml)
+also includes dormitories, so the group alone cannot establish visitor use.
+Generic apartments and shelters do not identify visitor accommodation.
+Campgrounds alone do not establish indoor beds. The basemap can supply
+individual units of a single resort or omit facilities. Label collisions
+can hide nearby symbols. A bed indicates neither capacity nor availability.
+
 The Transport and Destinations display options are enabled by default, remembered with the other settings, and included in shared links. They use the existing worldwide OpenMapTiles archive; no live Overpass calls or additional tile service are introduced.
 
 - Civil airports with IATA codes and international airports are labelled from zoom 8 where supplied by the tiles. Other civil airfields enter at zoom 12; private and military airfields are omitted. Airport grounds, runways (grey lines, taxiways narrower) and mapped ferry routes provide alignment context.
 - Bus/coach stations, ferry terminals and cable-car stations have distinct framed icons and names from zoom 12 where available; local bus stops, taxi stands and bicycle rentals appear from zoom 15, with bicycle parking from zoom 17. Harbours/marinas appear from zoom 15 and are not treated as passenger interchanges.
-- Hospitals, universities, malls/markets, stadiums, theme parks and visitor attractions receive labels; schools and smaller civic/cultural destinations enter later. Hotels, motels, hostels and guest houses appear from zoom 14 as a bed symbol. Industrial/commercial, retail, education, hospital and major recreation grounds have light coloured fills and outlines. Generic commercial polygons are not asserted to be office parks.
+- Hospitals, universities, malls/markets, stadiums, theme parks and visitor attractions receive labels; schools and smaller civic/cultural destinations enter later. Industrial/commercial, retail, education, hospital and major recreation grounds have light coloured fills and outlines. Generic commercial polygons are not asserted to be office parks.
 - Railway station names retain placement priority. All context names use the existing shared language selection and fallback rules. Click a transport facility or destination point for its mapped type; museum/cultural destinations, land-use, planning and protected areas, jurisdictions and buildings are visual context only. At zoom 14+, station panels list transport facilities within 500 m straight-line distance from loaded tiles, deduplicating tile buffers. This shows possible transfer context, not a verified walking route or timetable connection.
 
 Coverage and first appearance depend on the provider's source zooms (most detailed POIs are available at zoom 14). OpenMapTiles land-use polygons often contain only a class, without a name; available named POIs supply the labels. Government/community/historic facilities without polygon geometry receive point symbols. Absence in these tiles does not prove that no facility exists. These layers describe potential trip destinations, not measured passenger numbers.
