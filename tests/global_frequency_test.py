@@ -2634,6 +2634,66 @@ class GlobalFrequency(unittest.TestCase):
         self.assertEqual(result['status'],'no_rail')
         self.assertFalse((output/'feeds/eg_rail.json.gz').exists())
 
+    def test_geometry_timeout_releases_working_set_before_stop_pair_retry(self):
+        import gc
+        import weakref
+
+        class WorkingSet:
+            pass
+
+        cache, output = self.root / 'cache', self.root / 'out'
+        cache.mkdir()
+        row = {'filename': 'eg_rail.gtfs.zip', 'source': 'https://example.org/feed.zip',
+               'country_code': 'EG', 'spdx_license_identifier': 'CC-BY-4.0'}
+        entry = pipeline.discover([row], {})[0]
+        entry['processed_url'], _ = self.server(self.archive())
+        refs, calls = [], []
+        original = pipeline.compiler.compile_feed
+
+        def compile_once(path, config, date, geometry=False):
+            calls.append(geometry)
+            if geometry:
+                straight = WorkingSet()
+                cyclic = WorkingSet()
+                cyclic.loop = cyclic
+                refs.extend(map(weakref.ref, [straight, cyclic]))
+                raise TimeoutError('geometry budget')
+            self.assertIsNone(refs[0](), 'geometry frame still reachable via timeout traceback')
+            self.assertIsNone(refs[1](), 'geometry cycle still resident at fallback entry')
+            self.assertIsNone(config['rail_graph'])
+            self.assertFalse(config['include_unmapped'])
+            return original(path, config, date, geometry)
+
+        if gc.isenabled():
+            gc.disable()
+            self.addCleanup(gc.enable)
+        with patch.object(pipeline.compiler, 'compile_feed', new=compile_once):
+            result = pipeline.compile_entry(entry, cache, output, '2026-10-05', None, 1_000_000, pipeline.PROFILES)
+        self.assertEqual(calls, [True, False])
+        self.assertEqual(result['status'], 'compiled')
+        self.assertEqual(result['mapped_segments'], 0)
+        self.assertGreater(result['unmapped_segments'], 0)
+
+    def test_second_pass_failure_cannot_publish_or_start_a_third_attempt(self):
+        cache, output = self.root / 'cache', self.root / 'out'
+        cache.mkdir()
+        row = {'filename': 'eg_rail.gtfs.zip', 'source': 'https://example.org/feed.zip',
+               'country_code': 'EG', 'spdx_license_identifier': 'CC-BY-4.0'}
+        entry = pipeline.discover([row], {})[0]
+        entry['processed_url'], _ = self.server(self.archive())
+        for error in (TimeoutError('fallback timeout'), MemoryError('fallback memory'), ValueError('invalid rows')):
+            attempts = []
+            def bounded(path, config, date, geometry=False):
+                attempts.append(geometry)
+                if geometry:
+                    raise TimeoutError('geometry timeout')
+                raise error
+            with patch.object(pipeline.compiler, 'compile_feed', new=bounded):
+                with self.assertRaises(type(error)):
+                    pipeline.compile_entry(entry, cache, output, '2026-10-05', None, 1_000_000, pipeline.PROFILES)
+            self.assertEqual(attempts, [True, False])
+            self.assertFalse((output / 'feeds/eg_rail.json.gz').exists())
+
     def test_geometry_timeout_preserves_computed_national_frequencies(self):
         cache,output=self.root/'cache',self.root/'out';cache.mkdir()
         row={'filename':'eg_rail.gtfs.zip','source':'https://example.org/feed.zip','country_code':'EG','spdx_license_identifier':'CC-BY-4.0'}

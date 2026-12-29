@@ -10,6 +10,7 @@ import argparse
 from collections import Counter
 import csv
 import datetime as dt
+import gc
 import gzip
 import hashlib
 import importlib.util
@@ -1419,13 +1420,17 @@ def compile_entry(entry, cache, output, date, graph, max_bytes, profiles, max_se
     previous_handler = signal.signal(signal.SIGALRM, timeout)
     signal.alarm(max_seconds)
     try:
+        timed_out = False
         try:
             result = compiler.compile_feed(path, config, date, geometry=True)
         except TimeoutError:
-            # An expensive geometry match must not discard valid national
-            # timetable data. Retry only the stop-pair calculation, retaining
-            # the same explicit time budget and no invented map geometry.
+            timed_out = True
+        if timed_out:
+            # Leave the handler before retrying. Its traceback owns the first
+            # pass's shapes, trips and graph. Collect cycles under the retry
+            # deadline before building the independent stop-pair index.
             signal.alarm(max_seconds)
+            gc.collect()
             result = compiler.compile_feed(path, {**config, 'include_unmapped': False, 'rail_graph': None}, date, geometry=False)
             if 'unmapped_format' not in result:
                 result['unmapped_segments'] = result.pop('segments')
