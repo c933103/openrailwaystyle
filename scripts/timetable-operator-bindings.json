@@ -47,6 +47,29 @@
         "https://www.kotsu.metro.tokyo.jp/",
         "https://www.kotsu.metro.tokyo.jp/about/service/toden.html"
       ]
+    },
+    {
+      "id": "jr-east-jk-20261228",
+      "feed": "jp_tokyo-rail",
+      "source_sha256": "f2e003f8e9fd3415930376be7cb917e4b3e5b4eeaca451ad48a3b489588f2623",
+      "agency_id": "JR-East",
+      "agency_name": "JR東日本 JR East",
+      "agency_url": "https://www.jreast.co.jp/",
+      "osm_operators": ["東日本旅客鉄道", "East Japan Railway Company"],
+      "services": [{
+        "route_id": "JR-East.KeihinTohokuNegishi",
+        "ref": "JK",
+        "through_relations": [5195691, 5195692],
+        "group_sha256": "56854da9cf7c148f04bb112d719c90ebc5e3136f0727655b21cac89f47e4d28e"
+      }],
+      "checked": "2026-12-28",
+      "expires": "2027-01-27",
+      "evidence": [
+        "https://www.jreast.co.jp/company/about/outline/",
+        "https://www.jreast.co.jp/e/data/",
+        "https://timetables.jreast.co.jp/2612/train/150/150611.html",
+        "https://timetables.jreast.co.jp/2612/train/150/150751.html"
+      ]
     }
   ]
 }

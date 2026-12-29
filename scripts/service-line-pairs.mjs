@@ -8,11 +8,36 @@ export const pairQuery = 'rel[type=route][route=train]["public_transport:version
 export const pairCandidate = t => t['public_transport:version'] === '2' && code.test(t.ref) &&
   keys.every(key => Object.hasOwn(t, key));
 const item = value => /^Q[1-9]\d*$/.test(value);
-export function direction(t) {
-  if (!pairCandidate(t) || !/\p{L}/u.test(t.ref) || !item(t['operator:wikidata']) || !item(t['network:wikidata']) ||
+function endpoints(t) {
+  if (!item(t['operator:wikidata']) || !item(t['network:wikidata']) ||
       ![t.from, t.to, t.network, t.operator].every(v => typeof v === 'string' && v.trim()) ||
       t.from.trim() === t.to.trim() || /(^|;)(event|special|tourism|touristic|freight|goods|industrial)(;|$)/.test(t.service)) return null;
   return {from: t.from.trim(), to: t.to.trim(), operator: t['operator:wikidata'], network: t['network:wikidata']};
+}
+export function direction(t) {
+  return pairCandidate(t) && /\p{L}/u.test(t.ref) ? endpoints(t) : null;
+}
+
+// A trip ID identifies one trip. Two different trips can also explicitly
+// identify the same urban route in the same feed, even when the platforms
+// and stop positions on opposite tracks have disjoint OSM IDs.
+const single = value => typeof value === 'string' && value.length > 0 && value.length <= 1024 &&
+  value.trim() === value && !value.includes(';');
+export function urbanDirection(t) {
+  const ends = endpoints(t), feed = t['gtfs:feed'] ?? t['gtfs:feed_id'];
+  const route = t['gtfs:route_id'], trip = t['gtfs:trip_id'];
+  if (!ends || t['public_transport:version'] !== '2' || t.usage === 'tourism' ||
+      ![t.ref, feed, route, trip].every(single) ||
+      (t['gtfs:feed_id'] !== undefined && t['gtfs:feed_id'] !== feed) ||
+      (t.wikidata !== undefined && !item(t.wikidata))) return null;
+  return {...ends, urban: {feed, route, trip, line: t.wikidata ?? null}};
+}
+
+function corroborates(a, b) {
+  if (!a.urban && !b.urban) return reversedStops(a, b);
+  return a.urban && b.urban && a.view.kind === b.view.kind && a.operator === b.operator && a.network === b.network &&
+    a.urban.feed === b.urban.feed && a.urban.route === b.urban.route &&
+    a.urban.line === b.urban.line && a.urban.trip !== b.urban.trip;
 }
 
 function reversedStops(a, b) {
@@ -53,7 +78,7 @@ export function confirmedDirections(entries) {
     for (const a of ordered) {
       const peer = ordered.find(b => b.from === a.to && b.to === a.from && b.view.ref === a.view.ref &&
         b.view.network === a.view.network && b.view.operator === a.view.operator &&
-        b.view.colour === a.view.colour && reversedStops(a, b));
+        b.view.colour === a.view.colour && corroborates(a, b));
       if (peer) matches.set(a.e, {relation: peer.view.relation, version: peer.e.version,
         timestamp: peer.e.timestamp, snapshot: peer.e.snapshot});
     }
