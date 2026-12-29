@@ -1232,6 +1232,27 @@ files and a local reassembly. It makes no new requests to OSM providers.
 Every region and the assembled PBF must match the original digests.
 Missing, retired or changed inputs stop the experiment.
 
+The candidate needs free scratch space next to its output. During the
+input pass it writes sorted, compressed blocks of features and circuit
+node references. Track coordinates stay in memory as double precision
+values. The job resolves site members from the full assembly before it
+classifies a site. A member can be outside the region containing its
+parent. Neighbouring conductors must share a voltage, a frequency and
+a node at an endpoint of at least one line. An explicit traction
+facility can also supply evidence at an interior node. Spatial tile
+boundaries do not break these connections.
+
+Check progress records every million objects. `circuitVertices` counts
+line and electrical pair combinations. `nodeReferences` counts their
+junction entries and matching facility entries. `stagedBytes` measures
+compressed blocks written so far in that pass. Allow additional space
+for the next pass, the tile bundles and the export. The job builds each
+zoom tier from complete classified features in their original order,
+including the tile buffers and copies at the dateline. It keeps the
+350,000-byte rejection threshold for each compressed bundle. A failed
+run must leave the previous output intact. Use a fresh output path for
+each attempt.
+
 Check the candidate job summary and `energy-network-diagnostic`
 artifact. The optional job can fail while the railway workflow succeeds.
 Only a complete candidate that passes validation and viewport measurement
