@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261229-owner-tags';
+import {createFontSlices} from './font-slices.mjs?v=20261229-service-selection';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the
