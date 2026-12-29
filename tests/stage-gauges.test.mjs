@@ -41,7 +41,7 @@ test('the gauge supplement covers exactly the accepted lifecycle features, inclu
   const result = await lifecycleFeatures('',{read,onStage:store.add});
   assert.deepEqual(result,await lifecycleFeatures('',{read}),'no geometry or ordinary lookup changes');
   assert.deepEqual(result.features.map(f=>f.id), [2,3,4,5,6,7,8]);
-  assert.deepEqual(store.totals,{schema:1,parts:64,ways:7,withGaugeKeys:6});
+  assert.deepEqual(store.totals,{schema:1,parts:64,ways:7,withGaugeKeys:6,withAxleKeys:0});
   await store.write(dir,source);
   for (const {id,tags,version} of inputs) {
     const body = JSON.parse(gunzipSync(await readFile(join(dir,id+'.json.gz'))));
@@ -113,4 +113,55 @@ test('compressed and transparent responses share a pending gauge request and ret
   }
   await assert.rejects(stageGaugeLookup(()=>new Promise(()=>{}),5)(64,{}),/timed out/);
   await assert.rejects(stageGaugeLookup(async()=>Response.json(fixture))(65,{}),/Invalid/);
+});
+
+test('stage axle and class observations do not depend on a gauge, nearby track, or a live lookup',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'stage-capacities-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const store=stageGaugeRecords();
+  store.add(64,21,'disused',{railway:'rail',disused:'yes',maxaxleload:'22.5',track_class:'CM4','source:axle_load':'plate','axle_loading':'other'});
+  store.add(128,6,'proposed',{gauge:'1435','proposed:axle_load':'20','railway:track_class':'D4','structure_gauge':'G2'});
+  store.add(192,9,'razed',{name:'Gone'});
+  await store.write(dir,source);
+  const file=JSON.parse(gunzipSync(await readFile(join(dir,'0.json.gz'))));
+  const previous=structuredClone(file);
+  delete previous.capacities;
+  assert.equal(readStagePart(previous,0)(64).axleTags,undefined);
+  assert.equal(store.totals.withAxleKeys,2);
+  assert.equal(store.totals.withGaugeKeys,1);
+  const lookup=readStagePart(file,0);
+  assert.deepEqual(lookup(64).axleTags,[['maxaxleload','22.5'],['source:axle_load','plate'],['track_class','CM4']]);
+  assert.deepEqual(lookup(128).axleTags,[['proposed:axle_load','20'],['railway:track_class','D4']]);
+  assert.deepEqual(lookup(192).axleTags,[]);
+  assert.equal(lookup(256).axleTags,undefined);
+  const rows=stageRows(lookup(64),{state:'disused',osm_version:21});
+  assert.ok(rows.some(([k,v])=>k==='Axle tag'&&v==='maxaxleload=22.5'));
+  assert.ok(rows.some(([k,v])=>k==='Gauge tags'&&v.includes('No gauge keys')));
+  assert.ok(rows.some(([k,v])=>k==='Axle interpretation'&&v.includes('stage')));
+  const other=stageRows(lookup(128),{state:'construction',osm_version:7});
+  assert.ok(other.some(([k])=>k==='Different observation'));
+  assert.ok(other.some(([k,v])=>k==='Axle tag'&&v==='railway:track_class=D4'));
+  assert.ok(other.some(([k,v])=>k==='Track gauge tag'&&v==='gauge=1435'));
+  assert.ok(!other.some(([,v])=>v.includes('22.5')));
+  assert.ok(stageRows(lookup(192),{state:'razed'}).some(([k,v])=>k==='Axle tags'&&v.includes('No axle')));
+});
+
+test('a broken axle observation never replaces a valid gauge observation',()=>{
+  const fields=[['maxaxleload','13']],valid=[64,17,fields];
+  for(const capacities of [null,{}, {schema:2,rows:[]}, {schema:1,rows:'bad'},
+    ...[[null],[[1,17,fields]],[[64,16,fields]],[[192,3,fields]],[valid,valid],
+      [[128,3,fields],valid],[[64,17,[]]],[[64,17,[...fields,...fields]]],
+      [[64,17,[['loading_gauge','D4']]]],[[64,17,[['maxaxleload',22]]]],
+      [[64,17,[['track_class','D4','extra']]]]].map(rows=>({schema:1,rows}))]){
+    const data={...fixture,capacities};
+    assert.throws(()=>readStagePart(structuredClone(data),0,{strict:true}));
+    const match=readStagePart(structuredClone(data),0)(64);
+    assert.equal(match.axleTags,null);
+    const rows=stageRows(match,{state:'construction'});
+    assert.ok(rows.some(([k,v])=>k==='Track gauge tag'&&v==='gauge=1668'));
+    assert.ok(rows.some(([k,v])=>k==='Axle tags'&&v.includes('unavailable')));
+    assert.ok(!rows.some(([k])=>k==='Axle tag'));
+  }
+  const legacy=readStagePart(structuredClone(fixture),0)(64);
+  assert.ok(!stageRows(legacy,{state:'construction'}).some(([k])=>k.startsWith('Axle')));
 });

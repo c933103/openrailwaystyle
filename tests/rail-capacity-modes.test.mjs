@@ -46,3 +46,21 @@ test('a cached axle part cannot outlive a change of track selector with the same
   assert.equal((await load('capacity',updated,4)).downloaded,0);
   assert.deepEqual(requests,[prior,updated]);
 });
+
+test('an independent whole-way lifecycle flag vetoes both live capacity joins',()=>{
+  const states=['proposed','construction','disused','abandoned','razed','demolished','removed'];
+  const active={railway:'subway',loading_gauge:'G1',axle_load:'21','axle_load:conditional':'18 @ (wet)'};
+  const selected=tags=>[isAxleWay,isGaugeWay,hasAxleFields].map(fn=>fn({type:'way',tags}));
+  for(const state of states){
+    for(const railway of ['rail','subway','tram','miniature','preserved']){
+      for(const tags of [{[state]:'yes'},{[state]:'yes',highway:'secondary'},{[state]:'yes',removed:'yes'}]){
+        assert.deepEqual(selected({...active,railway,...tags}),[false,false,false]);
+      }
+    }
+    assert.deepEqual(selected({...active,[state]:'no'}),[true,true,true]);
+    assert.deepEqual(selected({...active,[state+':railway']:'narrow_gauge'}),[true,true,true]);
+    assert.ok(AXLE_RAIL_FILTER.includes('['+state+'!="yes"]'),state);
+    assert.ok(loadingQuery.includes('['+state+'!="yes"]'),state);
+  }
+  assert.deepEqual(selected({...active,construction:'bridge'}),[true,true,true]);
+});

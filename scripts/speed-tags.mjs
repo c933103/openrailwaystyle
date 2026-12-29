@@ -23,7 +23,7 @@ export function speedRecords() {
   return {add, totals, write:store.write};
 }
 
-export function wayPartitions(check, kind) {
+export function wayPartitions(check, kind, supplement) {
   const buckets = Array.from({length: SPEED_PARTS}, () => ({slots: new Map(), ways: []}));
   function add(id, version, entries) {
     if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(version) || version <= 0)
@@ -43,7 +43,7 @@ export function wayPartitions(check, kind) {
       // records and regressions in the input order fail publication.
       const ways = bucket.ways.slice();
       for (let i = ways.length - 3; i >= 3; i -= 3) ways[i] -= ways[i-3];
-      const data = {schema: 1, kind, index, complete, oldest, newest, parts: SPEED_PARTS, part, count, dictionary, ways};
+      const data = {...supplement?.(part), schema: 1, kind, index, complete, oldest, newest, parts: SPEED_PARTS, part, count, dictionary, ways};
       const json = JSON.stringify(data);
       check(data, part);
       const compressed = gzipSync(json);
