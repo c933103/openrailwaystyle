@@ -1,13 +1,13 @@
-export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-station-mode-names';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-station-mode-names';
+export {speedLookup, speedWay} from './speed-tags.mjs?v=20261229-axle-observations';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-axle-observations';
 export {groupedRailwayLine};
-import {protectionDeclaration, resolveProtectionCodes, unprotected, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-station-mode-names';
-import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-station-mode-names';
-export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-station-mode-names';
-export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-station-mode-names';
+import {protectionDeclaration, resolveProtectionCodes, unprotected, protectionDetails, protectionStageEntries, protectionStages} from './control-evidence.mjs?v=20261229-axle-observations';
+import {stationSearchText, plainLatinName, stationAliases, stationSearchPattern} from './station-search-keys.mjs?v=20261229-axle-observations';
+export {createPlatformLengths,createPlatformTileGeometry,platformLengthLabel,formatPlatformLength,platformLengthDetails} from './platform-length.mjs?v=20261229-axle-observations';
+export {referenceDetailEligible,isNeutralRailReference} from './railway-visibility.mjs?v=20261229-axle-observations';
 
-export {groupedAxleProperties,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-station-mode-names';
-import {standardServiceWidth} from './service-frequency.mjs?v=20261229-station-mode-names';
+export {providerAxleProperties,axleLoad,formatAxleLoad,axlePaint,axleLabel,sharedAxleHighway} from './axle-load.mjs?v=20261229-axle-observations';
+import {standardServiceWidth} from './service-frequency.mjs?v=20261229-axle-observations';
 // The provider normalizes maxspeed to km/h; speed_label retains source units
 // and both directional values. Never infer a limit from railway class.
 export const SPEED_BANDS = [
@@ -800,7 +800,7 @@ const britishTest = (upper, code) => { const c = code.toUpperCase(); return ['an
 // can share a colour, so keep the original strings in the legend.
 // Tiles carry it as owner_color (added in the browser, tile-labels.mjs);
 // without an owner, the unknown colour.
-export {ownerColor} from './owner-color.mjs?v=20261229-station-mode-names';
+export {ownerColor} from './owner-color.mjs?v=20261229-axle-observations';
 export const ownerPaint = () => ['coalesce', ['get', 'owner_color'], UNKNOWN_COLOR];
 // Aerialways and escalators are drawn in every view. Infrastructure and Power
 // show their type (thin line, ticks or arrows); every other view colours the
