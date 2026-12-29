@@ -1441,7 +1441,8 @@ test('inactive gauge details read one versioned part on selection and ignore lat
   let complete;
   const pending = new Promise(resolve => { complete = resolve; });
   const record = {schema:1, index:'example', complete:true, oldest:'2026-11-01T00:00:00Z', newest:'2026-11-02T01:00:00Z',
-    kind:'stage-gauges', parts:64, part:7, count:1, ways:[7,3,0], dictionary:[[['stage','abandoned'],['gauge','1000'],['historic:loading_gauge','<i>local</i>']]]};
+    kind:'stage-gauges', capacities:{schema:1,rows:[[7,3,[['maxaxleload','22.5'],['railway:track_class','<b>D4</b>']]]]},
+    parts:64, part:7, count:1, ways:[7,3,0], dictionary:[[['stage','abandoned'],['gauge','1000'],['historic:loading_gauge','<i>local</i>']]]};
   const {dom,window,maps} = await start({search:'?mode=loading&inactive=1&language=en', realLabelProtocols:true, fetcher:async url=>{
     const path = String(url);
     if (path.includes('loading-gauge.json')) reads.push('current profile');
@@ -1468,15 +1469,21 @@ test('inactive gauge details read one versioned part on selection and ignore lat
     select(8);
     await tick();
     assert.match(panel.textContent,/Stage gauge tags unavailable/);
+    assert.match(panel.textContent,/Stage axle observations unavailable/);
     complete(Response.json(record));
     await tick();await tick();
     assert.doesNotMatch(panel.textContent,/historic:loading_gauge/);
+    assert.doesNotMatch(panel.textContent,/maxaxleload=22.5/);
     select('7-0',true);
     await tick();await tick();
     assert.match(panel.textContent,/7 v3 · abandoned/);
     assert.match(panel.textContent,/historic:loading_gauge=<i>local<\/i>/);
     assert.equal(panel.querySelector('i'),null);
     assert.match(panel.textContent,/gauge=1000/);
+    assert.match(panel.textContent,/maxaxleload=22.5/);
+    assert.match(panel.textContent,/railway:track_class=<b>D4<\/b>/);
+    assert.equal(panel.querySelector('b'),null);
+    assert.match(panel.textContent,/do not establish current railway capacity/);
     assert.deepEqual(reads,['data/stage-gauges/7.json.gz','data/stage-gauges/8.json.gz']);
   } finally { dom.window.close(); }
 });

@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-tile-speed-evidence';
-import {supplyList} from './supply-list.mjs?v=20261229-tile-speed-evidence';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-tile-speed-evidence';
-import {contextDescription} from './context.mjs?v=20261229-tile-speed-evidence';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-tile-speed-evidence';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-tile-speed-evidence';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-tile-speed-evidence';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-stage-capacity';
+import {supplyList} from './supply-list.mjs?v=20261229-stage-capacity';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-stage-capacity';
+import {contextDescription} from './context.mjs?v=20261229-stage-capacity';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-stage-capacity';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-stage-capacity';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-stage-capacity';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
@@ -180,6 +180,16 @@ async function entranceDetails(feature, dl, message) {
     message.textContent=accessDescription(tags);
     row(dl,'Atlas record',`${kind === 'subway' ? 'Subway' : 'Train station'} · node ${object.id} v${version}`);
     for (const [key,label] of Object.entries(ACCESS_TAGS)) row(dl,label,tags[key]);
+    if (node.areas === undefined) {
+      row(dl,'Stop areas','Membership unavailable in this snapshot.');
+    } else if (!node.areas.length) {
+      row(dl,'Stop areas','No direct membership in this extract. Other stop areas may be missing.');
+    } else {
+      for (const {id,version,name,role} of node.areas) {
+        row(dl,'Stop area',[name, `relation ${id} v${version}`, role && `role ${role}`].filter(Boolean).join(' · '));
+      }
+      row(dl,'Coverage','Stop areas may be missing. Membership does not establish a walking route or access permission.');
+    }
   } catch {
     if (stillSelected()) message.textContent='Atlas access details unavailable. Check the linked OpenStreetMap node.';
   }
@@ -240,14 +250,19 @@ function showInfrastructureContext(feature) {
   }
   // The detail tile can carry a track association without equipment tags.
   if(feature.sourceLayer==='level_crossings') {
-    panel.append(textNode('h2',p.kind==='foot'?'Pedestrian level crossing':'Road level crossing'));
+    const tram=p.railway==='tram_crossing'||p.railway==='tram_level_crossing';
+    const heading=tram?(p.kind==='foot'?'Pedestrian tram crossing':'Road tram crossing'):
+      (p.kind==='foot'?'Pedestrian level crossing':'Road level crossing');
+    panel.append(textNode('h2',heading));
     osmLink(panel,feature);
     if(Number.isInteger(feature.id)) {
       const link=crossingLinks.get(p.track_link);
       const association=document.createElement('dl');
+      if(tram)row(association,'Mapped as','railway='+p.railway);
       row(association,'Railway link',link||'Unavailable in this snapshot');
       panel.append(association);
       if(link)panel.append(textNode('p','Track here means a mapped track type without a flag for planned, unfinished or former use. A shared node cannot confirm train service or safe passage.','small'));
+      if(tram)panel.append(textNode('p','A mapped road and tram intersection may be part of a shared street. Check the actual crossing and local restrictions.','small'));
       // The crossing snapshot's detail tiles carry the tags themselves.
       const dl=document.createElement('dl');
       dl.className='crossing-tags';

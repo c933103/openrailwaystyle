@@ -8,6 +8,7 @@ import geojsonvt from 'geojson-vt';
 import {createPreviewServer} from './serve.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 import {ormVectorFixture} from './orm-vector-fixture.mjs';
+import {crossingFiles} from './crossing-data.mjs';
 import {flatCamera} from '../styles/flat-camera.mjs';
 
 const preview=createPreviewServer({root:'styles'});
@@ -18,7 +19,13 @@ const crossing=(id,kind,coordinates)=>({type:'Feature',id,properties:{kind,osm_i
 const center=[-0.12,51.50], z=13;
 const points=[crossing(101,'road',[-0.124,51.50]),crossing(102,'foot',[-0.116,51.50])];
 const tileIndex=geojsonvt({type:'FeatureCollection',features:points},{maxZoom:14,indexMaxZoom:13,extent:4096});
-let requests=0;
+// Exercise the real sparse index, gzip and tile protocol at street zoom.
+// These are explicit tram tags. The first shares a track, the second does not.
+const trams=[crossing(103,'road',[-0.1215,51.50]),crossing(104,'foot',[-0.1185,51.50])];
+const {files}=crossingFiles(new Map(trams.map(({id,geometry,properties},i)=>[id,
+  [geometry.coordinates[1],geometry.coordinates[0],properties.kind,!i,{'crossing:barrier':'no'},
+    i?'unlinked':'track',i?'tram_crossing':'tram_level_crossing']])));
+let requests=0,tramRequests=0;
 const server=createServer((req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   if(path==='/'){res.writeHead(200,{'content-type':'text/html; charset=utf-8'}).end(html);return;}
@@ -31,6 +38,14 @@ const server=createServer((req,res)=>{
     requests++;
     const tile=ormVectorFixture(path.replace('/crossing-fixture/','/level_crossings/'),{level_crossings:tileIndex});
     assert.ok(tile);res.writeHead(200,{'content-type':tile.contentType}).end(tile.body);return;
+  }
+  const prefix='/data/level-crossings/';
+  if(path.startsWith(prefix)){
+    const key=path.slice(prefix.length);
+    if(files.has(key)){
+      if(key.startsWith('15/'))tramRequests++;
+      res.writeHead(200,{'content-type':key.endsWith('.json')?'application/json':'application/octet-stream'}).end(files.get(key));return;
+    }
   }
   preview.emit('request',req,res);
 });
@@ -53,31 +68,39 @@ try {
       return get.call(this,type,...args);
     };
   });
-  await page.goto(origin+'/?mode=infrastructure&relief=0&stations=0&names=0&trackCounts=0&transport=0&destinations=0&constraints=0#13/51.50/-0.12');
-  const canvas=page.locator('canvas.atlas-flat-preview');
-  await canvas.waitFor();
-  const {width,height}=await canvas.boundingBox();
-  const camera=flatCamera({center,zoom:z,width,height});
-  const positions=points.map(p=>camera.project(p.geometry.coordinates).map(Math.round));
-  // Read the actual Canvas pixels in the four arms. The ordinary dot fallback,
-  // a blank layer and same-colour generic marks must all fail these checks.
-  await page.waitForFunction(ps=>{
-    const ctx=document.querySelector('canvas.atlas-flat-preview').getContext('2d');
-    const rgb=[[99,51,44],[160,112,74]];
-    return ps.every(([x,y],n)=>{
-      const pixels=(cx,cy)=>[...ctx.getImageData(cx-1,cy-1,3,3).data]
-        .some((v,i,a)=>i%4===0&&Math.abs(v-rgb[n][0])<24&&Math.abs(a[i+1]-rgb[n][1])<24&&Math.abs(a[i+2]-rgb[n][2])<24);
-      return [[-3,-3],[-3,3],[3,-3],[3,3]].every(([a,b])=>pixels(x+a,y+b));
-    });
-  },positions,{timeout:12000});
-  assert.ok(requests>0,'Real staged entry loads the level-crossing fixture');
-  for(const [n,[x,y]] of positions.entries()){
-    await canvas.click({position:{x,y}});
-    await page.getByRole('heading',{name:n===0?'Road level crossing':'Pedestrian level crossing',exact:true}).waitFor({timeout:3000});
-    await page.locator(`#detail-content a[href="https://www.openstreetmap.org/node/${points[n].id}"]`).waitFor({timeout:3000});
-    await page.locator('#details .close').click();
+  for(const [zoom,sample,tram] of [[z,points,false],[16,trams,true]]){
+    await page.goto(origin+'/?mode=infrastructure&relief=0&stations=0&names=0&trackCounts=0&transport=0&destinations=0&constraints=0&fixture='+zoom+'#'+zoom+'/51.50/-0.12');
+    const canvas=page.locator('canvas.atlas-flat-preview');
+    await canvas.waitFor();
+    const {width,height}=await canvas.boundingBox();
+    const camera=flatCamera({center,zoom,width,height});
+    const positions=sample.map(p=>camera.project(p.geometry.coordinates).map(Math.round));
+    // Read the actual Canvas pixels in the four arms. The ordinary dot fallback,
+    // a blank layer and same-colour generic marks must all fail these checks.
+    await page.waitForFunction(ps=>{
+      const ctx=document.querySelector('canvas.atlas-flat-preview').getContext('2d');
+      const rgb=[[99,51,44],[160,112,74]];
+      return ps.every(([x,y],n)=>{
+        const pixels=(cx,cy)=>[...ctx.getImageData(cx-1,cy-1,3,3).data]
+          .some((v,i,a)=>i%4===0&&Math.abs(v-rgb[n][0])<24&&Math.abs(a[i+1]-rgb[n][1])<24&&Math.abs(a[i+2]-rgb[n][2])<24);
+        return [[-3,-3],[-3,3],[3,-3],[3,3]].every(([a,b])=>pixels(x+a,y+b));
+      });
+    },positions,{timeout:12000});
+    assert.ok((tram?tramRequests:requests)>0,'Real staged entry loads the level-crossing fixture');
+    for(const [n,[x,y]] of positions.entries()){
+      await canvas.click({position:{x,y}});
+      await page.getByRole('heading',{name:(n===0?'Road':'Pedestrian')+(tram?' tram crossing':' level crossing'),exact:true}).waitFor({timeout:3000});
+      await page.locator(`#detail-content a[href="https://www.openstreetmap.org/node/${sample[n].id}"]`).waitFor({timeout:3000});
+      if(tram){
+        const text=await page.locator('#detail-content').innerText();
+        assert.ok(text.includes('railway='+(n===0?'tram_level_crossing':'tram_crossing')));
+        assert.match(text,/Railway link/);
+        assert.match(text,/Barriers/);
+      }
+      await page.locator('#details .close').click();
+    }
+    assert.deepEqual(await page.evaluate(()=>window.glAttempts),[]);
   }
-  assert.deepEqual(await page.evaluate(()=>window.glAttempts),[]);
   assert.deepEqual(errors,[]);
-  console.log('Firefox with WebGL disabled: staged Infrastructure paints both road and foot crossing X symbols, styled by the actual layer, and opens each exact crossing inspector.');
+  console.log('Firefox with WebGL disabled: staged Infrastructure paints road and foot × symbols below and above the tram source transition, with each exact inspector.');
 } finally {await context?.close();server.close();await rm(profile,{recursive:true,force:true});}

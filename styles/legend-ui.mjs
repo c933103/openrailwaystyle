@@ -1,8 +1,8 @@
-import {ENERGY_DOMAINS,ENERGY_NETWORK_LINES} from './energy-network.mjs?v=20261229-tile-speed-evidence';
-import {speedBands, INFRASTRUCTURE, currentKey, NOT_ELECTRIFIED, NO_PROTECTION, UNKNOWN_COLOR, AERIALWAY_KINDS, AERIALWAY_CABLE, AERIALWAY_TICK, CONVEYING_COLOUR, INACTIVE_STATES, LIFECYCLE_PATTERNS} from './map-model.mjs?v=20261229-tile-speed-evidence';
-import {POWER_FACILITY_SYMBOL, POWER_METHOD_STROKES, POWER_FACILITY_LEGEND, ELECTRICITY_SIGNAL_STYLE, ELECTRICITY_SIGNAL_NOTE, POWER_FACILITY_LIMITS} from './power-facilities.mjs?v=20261229-tile-speed-evidence';
-import {FREQUENCY_LABELS, selectedFrequencyProfile, frequencyWidth} from './service-frequency.mjs?v=20261229-tile-speed-evidence';
-import {serviceCoverageMessages} from './service-status.mjs?v=20261229-tile-speed-evidence';
+import {ENERGY_DOMAINS,ENERGY_NETWORK_LINES} from './energy-network.mjs?v=20261229-stage-capacity';
+import {speedBands, INFRASTRUCTURE, currentKey, NOT_ELECTRIFIED, NO_PROTECTION, UNKNOWN_COLOR, AERIALWAY_KINDS, AERIALWAY_CABLE, AERIALWAY_TICK, CONVEYING_COLOUR, INACTIVE_STATES, LIFECYCLE_PATTERNS} from './map-model.mjs?v=20261229-stage-capacity';
+import {POWER_FACILITY_SYMBOL, POWER_METHOD_STROKES, POWER_FACILITY_LEGEND, ELECTRICITY_SIGNAL_STYLE, ELECTRICITY_SIGNAL_NOTE, POWER_FACILITY_LIMITS} from './power-facilities.mjs?v=20261229-stage-capacity';
+import {FREQUENCY_LABELS, selectedFrequencyProfile, frequencyWidth} from './service-frequency.mjs?v=20261229-stage-capacity';
+import {serviceCoverageMessages} from './service-status.mjs?v=20261229-stage-capacity';
 
 // State is retained by the application; each render reads current settings and coverage.
 export function renderLegendUI({document, $, textNode, settings, inView, legendState,
@@ -140,8 +140,8 @@ function render() {
     axle: 'Grouped overviews show estimates without legal limits. Individual tracks use the lower of the usable capacity and limit, then the load category’s reference axle load. Load per metre and additional operating restrictions also matter. Numeric US/Canadian classes describe speed, and Finnish superstructure classes do not give a single axle-load limit. Grey means no usable load. Inspect the track for raw values and uncertain measurements.',
     loading: 'Colour follows the envelope’s height above rail, so equal sizes match across regions; Britain’s W gauges share one height and form their own ladder. Grouped overviews use the shared profile. Select an individual track for dimensions and qualifications. Grey means no known profile here.',
     owner: 'The same recorded owner name gets the same colour. Different names can share a colour. Select a track to check the owner and operator separately. Atlas overviews show the source date. Grey means the available layer has no owner name to display.',
-    service: 'Coloured lines follow selected OpenStreetMap service relations along mapped tracks. Grey track means no service overlay is visible here. This can reflect route selection, missing geometry or zoom. Trains may still run. Frequency widths use matched timetable counts on covered sections, with published headway estimates for missing periods.',
-    infrastructure: 'Boxes count mapped running tracks side by side across all levels. Running counts exclude sidings, yards, spurs and crossovers. Station counts include sidings. A question mark means some nearby track or station data failed to load. The number may change. Ochre marks shared roadway; crossings are brown. Zoom in for platform references and complete boarding-edge lengths, purple signal locations and teal station entrances. Signal markers do not show a live aspect.',
+    service: 'Coloured lines follow selected OpenStreetMap service relations along mapped tracks. Grey track means no service overlay is visible here. This can reflect route selection, missing geometry or zoom. Trains may still run. Frequency widths use matched timetable counts on covered sections, with published headway estimates for missing periods. Select a service for matching details when available. Conflicting counts are withheld.',
+    infrastructure: 'Boxes count mapped running tracks side by side across all levels. Running counts exclude sidings, yards, spurs and crossovers. Station counts include sidings unless also marked as yard, spur or crossover. A question mark means some nearby track or station data failed to load. The number may change. Ochre marks shared roadway; crossings are brown. Zoom in for platform references and complete boarding-edge lengths, purple signal locations and teal station entrances. Signal markers do not show a live aspect.',
   };
   let note = notes[settings.mode];
   note+=settings.mode==='infrastructure'

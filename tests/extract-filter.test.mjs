@@ -78,7 +78,7 @@ test('the snapshot and street-running queries stay pinned and the loading builde
   assert.match(builder, /import \{loadingQuery as query,.*\} from '\.\/loading-gauge-evidence\.mjs'/);
   assert.match(builder, /body: new URLSearchParams\(\{data: query\}\)/);
   assert.deepEqual([...queryKeys(loadingQuery)].sort(), [
-    'railway','loading_gauge','loading_gauge:ref','loading_gauge:maxwidth','loading_gauge:maxheight',
+    'railway',...STATES,'loading_gauge','loading_gauge:ref','loading_gauge:maxwidth','loading_gauge:maxheight',
     'loading_gauge:combined_traffic','loading_gauge:combined_traffic:2','loading_gauge:combined_traffic:3',
   ].sort());
 });

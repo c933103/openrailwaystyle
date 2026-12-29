@@ -94,6 +94,11 @@ export async function dataAges(root, {now = new Date(), read = path => readFile(
       if (field === 'checkedThrough') notes.push('oldest update watermark');
       if (count && field === 'generated') notes.push('build date');
       if (count) notes.push(`${count} regional update${count === 1 ? '' : 's'} deferred`);
+      const subset = parsed?.tramCrossings;
+      if (parsed && !['road','pedestrian'].every(k => Number.isSafeInteger(subset?.[k]) &&
+          subset[k] >= 0 && Number.isSafeInteger(parsed[k]) && subset[k] <= parsed[k])) {
+        notes.push('tram-specific coverage unverified');
+      }
     }
     const display = notes.length ? `${label} (${notes.join(', ')})` : label;
     datasets.push({id, label: display, date, field, stale: date !== null && now - Date.parse(date) > STALE_AFTER_DAYS * 86400_000});

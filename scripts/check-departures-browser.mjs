@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {launchBrowser} from './browser.mjs';
+import {stationLocationFields} from '../styles/station-location.mjs';
 import {serveAtlasAppFixture} from './atlas-app-browser-fixture.mjs';
 import {installEmptyMapProviders} from './browser-renderer-fixture.mjs';
 
@@ -42,7 +43,7 @@ try {
         if(url.pathname.endsWith('/map/stops'))return route.fulfill({json:[{type:'STOP',name:'Suehirocho',stopId:'selected',lat:35.7,lon:139.77,modes:['SUBWAY']}]});
         if(url.pathname.endsWith('/stoptimes'))return route.fulfill({json:{stopTimes:[
           {mode:'SUBWAY',displayName:'G',headsign:'浅草 Asakusa',tripId:'fixture_train&one',realTime:false,place:stop('Suehirocho','selected')},
-          {mode:'SUBWAY',displayName:'G',headsign:'渋谷 Shibuya',tripId:'fixture_retry',realTime:false,place:stop('Suehirocho','selected')},
+          {mode:'SUBWAY',displayName:'G',routeLongName:'東京メトロ銀座線 Ginza Line',tripShortName:'1201A',headsign:'渋谷 Shibuya',tripId:'fixture_retry',realTime:false,place:stop('Suehirocho','selected')},
           {mode:'SUBWAY',displayName:'G',headsign:'Unknown ID',realTime:false,place:stop('Suehirocho','selected')},
         ]}});
         assert.equal(url.pathname,'/api/v1/trip');
@@ -55,15 +56,15 @@ try {
       await page.waitForSelector('body[data-map-ready="true"]',{timeout:60000});
       // Supply one mapped station to the actual production click handler.
       // All station-detail and departure rendering remains production code.
-      const openStation = async (name = 'Suehirocho', properties = {}) => page.evaluate(async ({name, properties})=>{
+      const openStation = async (name = 'Suehirocho', properties = {}, source = 'stationMajor') => page.evaluate(async ({name, properties, source})=>{
         const {map}=await import(document.querySelector('script[type="module"]').src);
         const original=map.queryRenderedFeatures;
-        map.queryRenderedFeatures=()=>[{source:'stationMajor',kind:'station',layer:{id:'station-major'},
+        map.queryRenderedFeatures=()=>[{source,kind:'station',layer:{id:'station-major'},
           properties:{name,station:'subway',station_size:'small',...properties},
           geometry:{type:'Point',coordinates:[139.77,35.7]}}];
         try{map.fire('click',{point:{x:500,y:500},lngLat:{lng:139.77,lat:35.7}});}
         finally{map.queryRenderedFeatures=original;}
-      }, {name, properties});
+      }, {name, properties, source});
       await openStation();
       await page.locator('.departure-trip').first().waitFor();
       assert.equal(await page.locator('.departure-trip').count(),3);
@@ -92,9 +93,14 @@ try {
       assert.equal(requests.filter(p=>p.endsWith('/trip')).length,1,'repeat expansion reuses schedule');
       await summary.click();
       const retrySummary=page.locator('.departure-summary').filter({hasText:'渋谷 Shibuya'});
+      assert.equal(await retrySummary.locator('.departure-line').innerText(),'G');
+      assert.equal(await retrySummary.locator('.departure-train').innerText(),'Train 1201A');
       await retrySummary.click();await page.getByRole('button',{name:'Retry',exact:true}).waitFor();
+      const fullName=page.locator('.departure-trip[open] .departure-route');
+      assert.equal(await fullName.innerText(),'Route 東京メトロ銀座線 Ginza Line');
       fail=false;await page.getByRole('button',{name:'Retry',exact:true}).click();
       await page.locator('.departure-trip[open] .trip-stops').waitFor();
+      assert.equal(await fullName.innerText(),'Route 東京メトロ銀座線 Ginza Line');
       assert.equal(requests.filter(p=>p.endsWith('/trip')).length,3,'retry reaches recovered provider');
       await retrySummary.click();
       await page.locator('.departure-summary').filter({hasText:'Unknown ID'}).click();
@@ -106,10 +112,11 @@ try {
       // Partial board failures must survive the production cache and renderer.
       // All responses below are synthetic; the loopback transport guard remains.
       const boardRequests = [], boardStopIds = [];
-      let boardName, boardOrder = ['a', 'b'], boardTimes = [], boardFailed = ['b'], lookupResponse, boardBodies = {}, blockedBoard, blockedLookup;
+      let lastStopRequest, boardName, boardOrder = ['a', 'b'], boardTimes = [], boardFailed = ['b'], lookupResponse, boardBodies = {}, blockedBoard, blockedLookup;
       await context.route('https://api.transitous.org/api/**', async route => {
         const url = new URL(route.request().url()); boardRequests.push(url.pathname);
         if (url.pathname.endsWith('/map/stops')) {
+          lastStopRequest=url;
           if(blockedLookup)await blockedLookup;
           return route.fulfill({json: lookupResponse === undefined ? boardOrder.map(id =>
             ({type:'STOP', name:boardName, stopId:id, lat:35.7, lon:139.77, modes:['SUBWAY']})) : lookupResponse});
@@ -362,6 +369,28 @@ try {
         assert.deepEqual(boardStopIds.slice(-2), ['a','b']);
         await page.locator('#details-close').click();
       }
+      {
+        // An updated worldwide tile can supply evidence after an earlier
+        // nearby-only match for exactly the same station in this tab.
+        const id = 'node-920001', before = boardRequests.length;
+        lookupResponse = ['Park Gate', 'East Park (DE)'].map((name, i) => ({
+          name, stopId:['b','a'][i], lat:35.7+i/10000, lon:139.77, modes:['SUBWAY'],
+        }));
+        await openStation('East Gate',{id},'stationWorld'); await waitBoard();
+        assert.equal(await page.locator('.departures h3').textContent(),'Nearby departures');
+        assert.deepEqual(boardStopIds.slice(-2), ['b','a']);
+        await page.locator('#details-close').click();
+        const fields={id,uic_name:'East Park','addr:country':'DE'};
+        await openStation('East Gate',fields,'stationWorld'); await waitBoard();
+        assert.equal(await page.locator('.departures h3').textContent(),'Departures');
+        assert.equal(boardRequests.length-before,5);
+        assert.equal(boardStopIds.at(-1),'a');
+        assert.equal(await page.locator('.departure-list > li').count(),1);
+        await page.locator('#details-close').click();
+        await openStation('East Gate',fields,'stationWorld'); await waitBoard();
+        assert.equal(boardRequests.length-before,5,'same stop evidence reuses the board');
+        await page.locator('#details-close').click();
+      }
       lookupResponse = undefined; boardBodies = {};
       // Destination numbers and distinct words identify simultaneous trains. Exercise
       // the actual station handler, parser, renderer and cached reopening.
@@ -434,6 +463,31 @@ try {
       assert.equal(boardRequests.length - beforeFailed, 6, 'all-failed result is evicted for a normal reopening');
       assert.match(await page.locator('.departures').textContent(), /No rail departures in the published timetable soon/);
       const unmatchedMessage = 'No matching rail timetable stop was found within 400 m.';
+      {
+        const name='North Depot', id='node-920077', before=boardRequests.length;
+        const lat=35.70479, lon=139.77017, fields={id,...stationLocationFields(lon,lat)};
+        lookupResponse=[{name:'Riverside', stopId:'a', lat, lon, modes:['SUBWAY']}];
+        boardBodies={a:{stopTimes:[row]}};
+        await openStation(name,{id},'stationWorld'); await waitBoard();
+        assert.ok((await page.locator('.departures').textContent()).includes(unmatchedMessage));
+        await page.locator('#details-close').click();
+        await openStation(name,fields,'stationWorld'); await waitBoard();
+        assert.equal(boardRequests.length-before,3,'new position bypasses the rounded lookup');
+        assert.equal(boardStopIds.at(-1),'a');
+        assert.equal(await page.locator('.departures h3').textContent(),'Nearby departures');
+        const centre=['min','max'].map(k=>lastStopRequest.searchParams.get(k).split(',').map(Number));
+        for(const [i,wanted] of [lat,lon].entries())
+          assert.ok(Math.abs((centre[0][i]+centre[1][i])/2-wanted)<1e-7);
+        for(const [i,direction] of ['from','to'].entries()){
+          const url=new URL(await page.locator('.departure-links a').nth(i).getAttribute('href'));
+          assert.equal(url.searchParams.get(direction+'Place'),lat+','+lon);
+        }
+        await page.locator('#details-close').click();
+        await openStation(name,fields,'stationWorld'); await waitBoard();
+        assert.equal(boardRequests.length-before,3,'unchanged station position reuses the board');
+        await page.locator('#details-close').click();
+        boardBodies={};
+      }
       for (const [label, candidates] of [
         ['empty', []],
         ['filtered', [
