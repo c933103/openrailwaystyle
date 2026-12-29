@@ -1,4 +1,4 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-grouped-track-data';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-overview-owners';
 
 // The detailed provider sends a node ID and an optional label. Access
 // observations come from a separate extract, never a nearby station.
