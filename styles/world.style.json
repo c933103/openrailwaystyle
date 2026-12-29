@@ -5095,6 +5095,15 @@
       "maxzoom": 11,
       "attribution": "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors, ODbL</a>"
     },
+    "energyNetworkEquipment": {
+      "type": "vector",
+      "tiles": [
+        "energynetwork://equipment/{z}/{x}/{y}"
+      ],
+      "minzoom": 20,
+      "maxzoom": 20,
+      "attribution": "<a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors, ODbL</a>"
+    },
     "energyNetworkDetail": {
       "type": "vector",
       "tiles": [
@@ -8092,6 +8101,558 @@
         "atlas:localize": false
       },
       "id": "energy-detail-former-civil-outlines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "supply_tier"
+          ],
+          "civil_network"
+        ]
+      ],
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "line-width": 1.5,
+        "line-opacity": 0.5,
+        "line-dasharray": [
+          3,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-areas",
+      "type": "fill",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ]
+      ],
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "fill-opacity": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "supply_tier"
+            ],
+            "civil_network"
+          ],
+          0.18,
+          0.32
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-rail-outlines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "supply_tier"
+          ],
+          "civil_network"
+        ]
+      ],
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "line-width": 1.5,
+        "line-opacity": 1
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-civil-outlines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "supply_tier"
+          ],
+          "civil_network"
+        ]
+      ],
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "line-width": 1.5,
+        "line-opacity": 1,
+        "line-dasharray": [
+          3,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-areas",
+      "type": "fill",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ]
+      ],
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "fill-opacity": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "supply_tier"
+            ],
+            "civil_network"
+          ],
+          0.09,
+          0.16
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-rail-outlines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Polygon"
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "supply_tier"
+          ],
+          "civil_network"
+        ]
+      ],
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "line-width": 1.5,
+        "line-opacity": 0.5,
+        "line-dasharray": [
+          3,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-civil-outlines",
       "type": "line",
       "filter": [
         "all",
@@ -14546,6 +15107,1376 @@
         "atlas:localize": false
       },
       "id": "energy-detail-former-other-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "other"
+        ]
+      ],
+      "paint": {
+        "line-color": "#6f7b82",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.5
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-grid-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "grid"
+        ]
+      ],
+      "paint": {
+        "line-color": [
+          "step",
+          [
+            "coalesce",
+            [
+              "get",
+              "energy_voltage"
+            ],
+            0
+          ],
+          "#fb6a4a",
+          110000,
+          "#de2d26",
+          220000,
+          "#a50f15",
+          380000,
+          "#99000d"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.85
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-cable-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "cable"
+        ]
+      ],
+      "paint": {
+        "line-color": "#67000d",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.85,
+        "line-dasharray": [
+          0.5,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-traction-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "traction"
+        ]
+      ],
+      "paint": {
+        "line-color": "#ff7f00",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.85,
+        "line-dasharray": [
+          4,
+          1,
+          1,
+          1
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-fuel-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "fuel"
+        ]
+      ],
+      "paint": {
+        "line-color": "#b35806",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.85,
+        "line-dasharray": [
+          5,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-hydrogen-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "hydrogen"
+        ]
+      ],
+      "paint": {
+        "line-color": "#00acc1",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.85,
+        "line-dasharray": [
+          4,
+          1,
+          1,
+          1
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-water-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "water"
+        ]
+      ],
+      "paint": {
+        "line-color": "#41b6c4",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.85,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-coal-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "coal"
+        ]
+      ],
+      "paint": {
+        "line-color": "#8c510a",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.85,
+        "line-dasharray": [
+          0.5,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-other-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "other"
+        ]
+      ],
+      "paint": {
+        "line-color": "#6f7b82",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.85
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-grid-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "grid"
+        ]
+      ],
+      "paint": {
+        "line-color": [
+          "step",
+          [
+            "coalesce",
+            [
+              "get",
+              "energy_voltage"
+            ],
+            0
+          ],
+          "#fb6a4a",
+          110000,
+          "#de2d26",
+          220000,
+          "#a50f15",
+          380000,
+          "#99000d"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.5
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-cable-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "cable"
+        ]
+      ],
+      "paint": {
+        "line-color": "#67000d",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.5,
+        "line-dasharray": [
+          0.5,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-traction-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "traction"
+        ]
+      ],
+      "paint": {
+        "line-color": "#ff7f00",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.5,
+        "line-dasharray": [
+          4,
+          1,
+          1,
+          1
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-fuel-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "fuel"
+        ]
+      ],
+      "paint": {
+        "line-color": "#b35806",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.5,
+        "line-dasharray": [
+          5,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-hydrogen-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "hydrogen"
+        ]
+      ],
+      "paint": {
+        "line-color": "#00acc1",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.5,
+        "line-dasharray": [
+          4,
+          1,
+          1,
+          1
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-water-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "water"
+        ]
+      ],
+      "paint": {
+        "line-color": "#41b6c4",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.5,
+        "line-dasharray": [
+          2,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-coal-lines",
+      "type": "line",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "LineString"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "energy_line_style"
+          ],
+          "coal"
+        ]
+      ],
+      "paint": {
+        "line-color": "#8c510a",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          6,
+          0.7,
+          14,
+          2
+        ],
+        "line-opacity": 0.5,
+        "line-dasharray": [
+          0.5,
+          2
+        ]
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-other-lines",
       "type": "line",
       "filter": [
         "all",
@@ -89864,6 +91795,423 @@
         "atlas:localize": false
       },
       "id": "energy-detail-former-badges",
+      "type": "symbol",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Point"
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "E",
+          "fuel",
+          "F",
+          "coal",
+          "C",
+          "water",
+          "W",
+          "battery",
+          "B",
+          "hydrogen",
+          "H",
+          "servicing",
+          "S",
+          "?"
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": 10,
+        "text-offset": [
+          0,
+          1.1
+        ],
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "text-halo-color": "#fffef8",
+        "text-halo-width": 1,
+        "text-opacity": 0.5
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-points",
+      "type": "circle",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Point"
+        ]
+      ],
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          2,
+          14,
+          4
+        ],
+        "circle-stroke-color": "#fffef8",
+        "circle-stroke-width": 1,
+        "circle-opacity": 1
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "labels"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-badges",
+      "type": "symbol",
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Point"
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "E",
+          "fuel",
+          "F",
+          "coal",
+          "C",
+          "water",
+          "W",
+          "battery",
+          "B",
+          "hydrogen",
+          "H",
+          "servicing",
+          "S",
+          "?"
+        ],
+        "text-font": [
+          "Noto Sans Regular"
+        ],
+        "text-size": 10,
+        "text-offset": [
+          0,
+          1.1
+        ],
+        "visibility": "none"
+      },
+      "paint": {
+        "text-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "text-halo-color": "#fffef8",
+        "text-halo-width": 1,
+        "text-opacity": 1
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-points",
+      "type": "circle",
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "power_state"
+          ],
+          "present"
+        ],
+        [
+          ">=",
+          [
+            "zoom"
+          ],
+          [
+            "get",
+            "energy_minzoom"
+          ]
+        ],
+        [
+          "==",
+          [
+            "geometry-type"
+          ],
+          "Point"
+        ]
+      ],
+      "paint": {
+        "circle-color": [
+          "match",
+          [
+            "get",
+            "energy_domain"
+          ],
+          "electricity",
+          "#99000d",
+          "fuel",
+          "#b35806",
+          "coal",
+          "#8c510a",
+          "water",
+          "#41b6c4",
+          "battery",
+          "#008a83",
+          "hydrogen",
+          "#00acc1",
+          "servicing",
+          "#6f7b82",
+          "#6f7b82"
+        ],
+        "circle-radius": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          8,
+          2,
+          14,
+          4
+        ],
+        "circle-stroke-color": "#fffef8",
+        "circle-stroke-width": 1,
+        "circle-opacity": 0.5
+      },
+      "layout": {
+        "visibility": "none"
+      }
+    },
+    {
+      "source": "energyNetworkEquipment",
+      "source-layer": "atlas_energy_network",
+      "minzoom": 20,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "energy-supply",
+        "atlas:views": [
+          "electrification"
+        ],
+        "atlas:settings": [
+          "inactive",
+          "labels"
+        ],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "id": "energy-equipment-former-badges",
       "type": "symbol",
       "filter": [
         "all",

@@ -16,7 +16,8 @@ import {classifyNetwork,featureCollectionJson} from './energy-network-stage.mjs'
 import {networkShards} from './energy-network-tiles.mjs';
 import {partitionEnergyBundle,ENERGY_BUNDLE_LIMIT} from './energy-partitions.mjs';
 export {networkTiles} from './energy-network-tiles.mjs';
-import {ENERGY_TIERS} from './energy-network-schema.mjs';
+import {PanelDensity} from './energy-density.mjs';
+import {energySources} from './energy-network-schema.mjs';
 import {BUNDLE_FORMAT} from '../styles/tile-bundles.mjs';
 
 export async function buildExtractEnergyNetwork(pbf,report,out,{
@@ -36,12 +37,15 @@ export async function buildExtractEnergyNetwork(pbf,report,out,{
   let features;
   try {
     features=new EnergySpool(join(staging,'features.bin'),{sort:false});
-    await classifyNetwork(pbf,staging,features,{read,subset,phase});
-    for(const [name,tier] of Object.entries(ENERGY_TIERS)) {
+    const density=new PanelDensity();
+    await classifyNetwork(pbf,staging,features,{read,subset,phase,observeFeature:f=>density.observe(f)});
+    const selected=density.finish(features);
+    phase('density:done',{denseCells:density.size});
+    for(const [name,tier] of Object.entries(energySources(density.size?4:2))) {
       const {bundleZoom}=tier,index=[],children=[];
       let tileCount=0;
       phase('tier:start',{tier:name});
-      for(const shard of networkShards(features,join(staging,'tiles.bin'),tier)) {
+      for(const shard of networkShards(tier.maxzoom<14?features:selected,join(staging,'tiles.bin'),tier)) {
         tileCount+=shard.tiles;
         for(const [base,packed] of shard.bundles) for(const [key,body] of partitionEnergyBundle(base,packed)) {
           if(body.length>=ENERGY_BUNDLE_LIMIT)throw new Error('Energy bundle exceeds 350 KB at '+name+'/'+key);
@@ -56,6 +60,7 @@ export async function buildExtractEnergyNetwork(pbf,report,out,{
           if(bundles%100000===0)phase('tier:progress',{tier:name,bundles,bytes,largestBundleBytes});
         }
       }
+      if(name==='equipment'&&!tileCount)throw new Error('No dense equipment in the fourth tier');
       phase('tier:tiles',{tier:name,tiles:tileCount});
       tiles+=tileCount;
       childBundles+=children.length;
@@ -68,12 +73,13 @@ export async function buildExtractEnergyNetwork(pbf,report,out,{
       phase('tier:done',{tier:name,bundles:index.length+children.length,bytes,largestBundleBytes});
     }
     phase('export:start');
-    await pipeline(Readable.from(featureCollectionJson(features)),createGzip(),createWriteStream(join(staging,'energy-network.geojson.gz')));
+    await pipeline(Readable.from(featureCollectionJson(selected)),createGzip(),createWriteStream(join(staging,'energy-network.geojson.gz')));
     features.close();
     phase('export:done');
     const manifest={schema:2,dataset:'energy-network',complete:true,built:now().toISOString(),source:'OpenStreetMap via Geofabrik extracts and bounded gap tiles',license:'ODbL-1.0',oldestSource:report.oldestTimestamp,newestSource:report.newestTimestamp,features:features.count,format:BUNDLE_FORMAT,minzoom:5,maxzoom:14,tiers,bundles,bytes,largestBundleBytes,selectionFilters:report.selectionFilters};
     // Clients that only know the single-zoom index must fail closed.
-    if(childBundles)Object.assign(manifest,{schema:3,childBundles,tiles});
+    if(density.size)Object.assign(manifest,{schema:4,childBundles,tiles,maxzoom:20,denseCells:density.size});
+    else if(childBundles)Object.assign(manifest,{schema:3,childBundles,tiles});
     await writeFile(join(staging,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
     await rename(staging,destination);
     return manifest;

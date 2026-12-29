@@ -1328,12 +1328,24 @@ Closed power circuits and pipelines remain lines. A mapped connection cannot
 prove that a particular train draws power from a site.
 
 The overview covers z5–7, context z8–11 and detail z12–14 with overzoom.
-Features enter a tier if they can be visible by its last zoom. The map
-applies the recorded minimum zoom. Each tier's index lists x/y keys at its
+In these bands the writer includes features at and above their display
+zoom. Schema 4 adds a separate equipment source at z20, alongside the
+overzoomed detail. Only this source receives the dense panel records.
+During classification the writer counts eligible individual panels and
+collectors in buffered z14 bounds. It counts a feature once per cell, wraps
+at the dateline and stops counting a cell once it exceeds 1,024 units.
+A bounding box requiring over 64 cells stays at the ordinary threshold.
+On replay, membership in any dense cell sets the display zoom for the
+entire feature, including copies on neighbouring tiles and the export.
+Panel bounds can overlap even when their exact footprints do not. A cell
+count measures potential display density, never capacity or a precise
+equipment inventory. Older or entirely sparse candidates need no new index.
+
+The map applies the recorded minimum zoom. Each tier's index lists x/y keys at its
 base zoom. When a compressed bundle reaches 350,000 bytes, keep its base tile
 and divide the deeper tiles among the four child areas. Repeat until every
 bundle fits. A single oversized tile still stops the build. Each tile retains
-its original vector bytes. The unpartitioned feature export is unchanged.
+its original vector bytes. The export includes every classified feature.
 
 A split candidate uses schema 3. Additional z/x/y keys in `children` point
 to the finer bundles. Read the deepest matching ancestor, including the

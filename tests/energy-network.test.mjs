@@ -57,7 +57,7 @@ test('complete-only extract builder checks filter provenance and emits readable 
   const exported=JSON.parse(gunzipSync(await readFile(join(output,'energy-network.geojson.gz'))).toString('utf8'));
   assert.deepEqual(exported,energyNetworkGeoJSON(fixtureElements),'streamed GeoJSON preserves exact feature properties and ordering');
   assert.deepEqual(phases.map(p=>p.stage),
-    ['input:start','input:done','relations:start','relations:done','classification:start','classification:done',
+    ['input:start','input:done','relations:start','relations:done','classification:start','classification:done','density:done',
       ...Array.from({length:3},()=>['tier:start','tier:tiles','tier:bundles','tier:done']).flat(),'export:start','export:done']);
   assert.ok(phases.every(p=>p.rss>0&&p.heapUsed>0&&p.external>=0),'every phase records real process memory');
   await assert.rejects(buildExtractEnergyNetwork('fixture',report,output,{read}),/already exists/);

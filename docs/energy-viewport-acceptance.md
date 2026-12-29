@@ -8,7 +8,8 @@ check, not a full-app frame-rate, terrain-mesh or worldwide coverage measurement
 
 Each sample creates a fresh browser context, renderer and protocol cache. Desktop
 1365×900/DPR 1 and phone 412×915/DPR 2.625 views exercise zooms 5, 7.75, 8, 11.75,
-12, 14 and 16: tier boundaries and native zoom-14 overscaling included. Each zoom
+12, 14, 16, 19.75 and 20, covering tier boundaries, zoom 14 overscaling and
+the start of the equipment source. Each zoom
 has north-up, rotated, pitched Mercator and pitched globe cases, including 60°
 and 80° pitch. The latter applies the application's high-pitch LOD constants;
 the cached-tile limit also matches the app. Camera centres cycle through the
@@ -31,7 +32,10 @@ request evidence, changed camera or total of **350,000 bytes or greater** fails.
 No feature is discarded to satisfy the threshold.
 
 The prior `measure-energy-network.mjs` report computes a conservative north-up
-flat window from unique bundle sizes. It cannot establish rotated/pitched/globe
+flat window from unique bundle sizes. At zoom 20 it also charges the worst
+detail window and its full index, counting the shared manifest once. Those
+two maxima might occur at different locations. This is an upper bound on
+the specified flat window, including both sources. It cannot establish rotated/pitched/globe
 request counts, nor repeated reads after the protocol's 24-bundle cache evicts
 an entry. The browser report records those requests directly instead of treating
 a per-file limit or an index of unique files as a viewport total.
