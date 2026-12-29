@@ -219,44 +219,21 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
    }
   }
  }
- // A different relation may claim the same stop even when its canonical
- // station is clipped from that region. Latest nonconflicting revisions can
- // discharge uncertainty through a matching regional station inventory; a
- // contradictory or unknown revision cannot. Raw stop roles never establish
- // geometry or an eligible anchor. Keep per-area sets, not a station×stop matrix.
+ // A raw member remains a potential stop owner independent of row
+ // presence and negative adjudication. Station and relation revisions alone
+ // cannot verify that a regional negative stop/track graph is current.
+ // Keep only canonical typed members and relevant stop IDs per area.
  const potentialByArea=new Map();
- for(const region of relationReceipts){
-  const inventory=new Map(region.stations.map(station=>[station.stationId,station]));
-  for(const [id,revision,proof,members,stops] of decodeRevisions(region.relationRevisions)){
+ for(const region of relationReceipts)for(const [id,revision,proof,members,stops] of decodeRevisions(region.relationRevisions)){
    if(!wanted.has(id)||proof===null)continue;
    const current=latest.get(id),uncertain=unknown.has(id)||!current||current.conflict;
    if(!uncertain&&(revision!==current.revision||proof!==current.proof))continue;
    const relevant=stops.filter(stop=>candidateStops.has(stop));
    if(!relevant.length)continue;
-   const entry=potentialByArea.get(id)??{clipped:new Set(),covered:new Set(),stops:new Set(),uncertain};
-   for(const member of members){
-    const c=canonical.get(member);if(!c)continue;
-    const row=inventory.get(member);
-    if(!row)entry.clipped.add(member);
-    else if(!uncertain&&row.state!=='incomplete'&&row.sourceVersion===c.sourceVersion&&version(c.sourceVersion)&&pairsEqual(row.sourceCoordinates,c.sourceCoordinates))entry.covered.add(member);
-   }
+   const entry=potentialByArea.get(id)??{members:new Set(),stops:new Set(),uncertain};
+   for(const member of members)if(canonical.has(member))entry.members.add(member);
    for(const stop of relevant)entry.stops.add(stop);
    potentialByArea.set(id,entry);
-  }
- }
- const unreconciledStops=new Set();
- for(const area of potentialByArea.values()){
-  // At most two distinct unadjudicated owners are sufficient to detect
-  // conflict with any proved owner without a quadratic pairwise scan.
-  const owners=[];
-  for(const member of area.clipped){
-   if(!area.uncertain&&area.covered.has(member))continue;
-   owners.push(member);if(owners.length===2)break;
-  }
-  for(const stop of area.stops){
-   const first=firstOwnerByStop.get(stop);
-   if(first!==undefined&&owners.some(member=>member!==first))unreconciledStops.add(stop);
-  }
  }
  // A clipped empty-role canonical sibling can be absent from every
  // regional proof of this area. Only distinct, current explicit stop
@@ -273,6 +250,25 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   if(eligible.some(r=>r.stopId!==stop.stopId||!pairsEqual(r.coordinates,stop.coordinates)))continue;
   for(const area of new Set(eligible.flatMap(r=>r.areaIds.map(areaNumber)))){
    const owners=provedOwnersByArea.get(area)??new Set();owners.add(stationId);provedOwnersByArea.set(area,owners);
+  }
+ }
+ // Keep the existing same-area distinct positive proof policy. Outside
+ // that area no clipped, stale, incomplete, or negative row can discharge
+ // a different raw owner without current graph-level evidence.
+ const unreconciledStops=new Set();
+ for(const [id,area] of potentialByArea){
+  const proved=provedOwnersByArea.get(id);
+  let allProved=!area.uncertain;
+  const owners=[];
+  for(const member of area.members){
+   if(!proved?.has(member))allProved=false;
+   if(owners.length<2)owners.push(member);
+  }
+  for(const stop of area.stops){
+   const first=firstOwnerByStop.get(stop);
+   if(first===undefined||!owners.some(member=>member!==first))continue;
+   if(allProved&&proved?.has(first))continue;
+   unreconciledStops.add(stop);
   }
  }
  const unprovedSiblingAreas=new Set();

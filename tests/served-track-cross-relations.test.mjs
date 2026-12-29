@@ -101,10 +101,10 @@ test('separate regional stops do not suppress unrelated verified station anchors
  const a=regional('a',[{stationId:s1.id}]),b=regional('b',[{stationId:s2.id,stopId:'node-502'}]);
  const merged=assemble([a,b]);assert.equal(merged.anchors.size,2);
 });
-test('stale regional competing station revision is not a current canonical ownership claim',()=>{
+test('stale regional competing station revision leaves raw ownership unresolved',()=>{
  const a=regional('a',[{stationId:s1.id}]),b=regional('b',[{stationId:s2.id}]);
  const c=new Map(canonical);c.set(s2.id,{...c.get(s2.id),sourceVersion:2});
- const merged=assemble([a,b],c);assert.equal(merged.anchors.size,1);assert.ok(merged.anchors.has(s1.id));
+ const merged=assemble([a,b],c);assert.equal(merged.anchors.size,0);assert.equal(merged.withheld.get(s1.id),'unreconciled-stop-owner');
 });
 test('explicit canonical competing claim still blocks a different anchor if competitor itself is withheld',()=>{
  const a=regional('a',[{stationId:s1.id},{stationId:s2.id}]),b=regional('b',[{stationId:s2.id,state:'ambiguous'}]);
@@ -266,6 +266,35 @@ test('additional active stop area outside clipped station inventory withdraws th
  assert.equal(assemble([original,hidden,contradictory]).anchors.size,0);
 });
 
+test('present incomplete or stale negative competing stop rows cannot establish exclusive ownership',async()=>{
+ const build=async(stations,areas,nodes,ways)=>buildServedTrack(stations,areas,async function*(refs){yield* nodes.filter(n=>refs.has(n.id))},async function*(refs){yield* ways.filter(w=>w.nodes.some(id=>refs.has(id)))});
+ const bind=(region,value)=>{
+  const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
+  const sealed=sealRegional(m,value);return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
+ };
+ const current={...n1,version:2},old={...n1,tags:{...n1.tags,train:'no'}};
+ const a=bind('a',await build([s1],[a1],[current],[t1]));
+ const missing=await build([s2],[a2],[],[]);
+ const negative=await build([s2],[a2],[old],[t1]);
+ assert.equal(missing.results[0].state,'incomplete');
+ assert.equal(negative.results[0].state,'unverified');
+ assert.deepEqual(missing.results[0].stopClaims,[]);
+ assert.deepEqual(negative.results[0].stopClaims,[]);
+ assertConflict((await build([s1,s2],[a1,a2],[current],[t1])).results);
+ const outcomes=[];
+ for(const evidence of [missing,negative]){
+  const b=bind('b',evidence);
+  for(const parts of [[a,b],[b,a]]){
+   const final=assemble(parts);
+   outcomes.push([final.anchors.size,final.withheld.get(s1.id)]);
+  }
+ }
+ assert.deepEqual(outcomes,Array(4).fill([0,'unreconciled-stop-owner']));
+ // A newer negative relation revision that removes the actual membership
+ // can still remove the witness; a negative stop result alone cannot.
+ const removed=bind('c',await build([],[{...a2,version:2,members:[a2.members[0]]}],[],[]));
+ assert.ok(assemble([a,bind('b',negative),removed]).anchors.has(s1.id));
+});
 test('schema five rejects membership lists that are missing, untyped, duplicate or omit the explicit station',()=>{
  const [entry,bytes]=regional('a',[{stationId:s1.id}]);
  for(const members of [undefined,['101'],[s1.id,s1.id],['way-101']]){
@@ -337,7 +366,7 @@ test('clipped canonical competitor in a separate area cannot certify unique stop
  }
 });
 
-test('clipped competing stop ownership reconciles newer revisions, incomplete receipts and independently adjudicated modes',async()=>{
+test('competing stop ownership reconciles newer relation revisions while unresolved or negative adjudications withhold',async()=>{
  const build=async (stations,areas)=>buildServedTrack(stations,areas,async function*(refs){yield* [n1,n2].filter(n=>refs.has(n.id))},async function*(refs){yield* [t1,t2].filter(w=>w.nodes.some(id=>refs.has(id)))});
  const bind=(region,value)=>{
   const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
@@ -365,7 +394,8 @@ test('clipped competing stop ownership reconciles newer revisions, incomplete re
  }
  const incompatible=bind('b',await build([station(s2.id,'subway')],[a2]));
  assert.equal(JSON.parse(incompatible[1]).stations[0].state,'unverified');
- assert.ok(assemble([a,incompatible,hidden]).anchors.has(s1.id));
+ // Even a mode-negative row lacks current assembled stop/track proof.
+ assert.equal(assemble([a,incompatible,hidden]).withheld.get(s1.id),'unreconciled-stop-owner');
  const missing=await buildServedTrack([s2],[a2],async function*(){},async function*(){});
  assert.equal(missing.results[0].state,'incomplete');
  assert.equal(assemble([a,bind('b',missing),hidden]).withheld.get(s1.id),'unreconciled-stop-owner');
