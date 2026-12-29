@@ -34,7 +34,7 @@ DIAGNOSTIC_VALUES = {
     'reason_code': frozenset(('source_access_review provider_policy source_terms_prohibit_derived_use non_timetable_format '
         'ambiguous_source_reference unresolved_source_reference duplicate_static_source missing_source_url '
         'unresolved_source_cache_identity source_reference_identity_changed source_retry_after source_http_404 '
-        'source_access_denied source_retrieval_error calendar_horizon memory_limit time_limit table_row_limit '
+        'source_access_denied source_retrieval_error calendar_horizon calendar_unavailable memory_limit time_limit table_row_limit '
         'byte_limit invalid_archive_or_gtfs compile_error source_cache_policy_restriction unresolved_source_cache_policy').split()),
     'failure_stage': frozenset('discovery retrieval calendar resources parsing compilation'.split()),
     'next_action': frozenset(('review_source_access_or_declared_public_alternative resolve_catalogue_reference '
