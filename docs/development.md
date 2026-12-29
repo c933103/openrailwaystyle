@@ -56,6 +56,7 @@ fi
 if [ -d "$snapshot_dir/rail-data/speed-tags" ]; then
   cp -R "$snapshot_dir/rail-data/speed-tags" styles/data/
 fi
+node scripts/build-shared-speeds.mjs styles/data
 if [ -d "$snapshot_dir/rail-data/polar" ]; then
   cp -R "$snapshot_dir/rail-data/polar" styles/data/
 fi

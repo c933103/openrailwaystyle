@@ -451,9 +451,26 @@ separate way has no effect.
 - The tile fields `speed_highway`, `speed_unscoped` and `speed_scoped`
   preserve the road type, excluded limits and considered rail or stage
   values where present. Mainline chains retain that distinction.
-  Keep geometry and state even if no numeric speed survives. Older tiles
-  and external sources can lack these properties and still show a general
-  limit. The separate way inspector can have a different source date.
+  Keep geometry and state even if no numeric speed survives.
+
+Site assembly also reads every partition of the same versioned way tags
+used for inspection. It checks the generation, dates and totals, then
+builds `data/shared-speeds.json.gz` only for shared tracks. Its digest
+covers the concatenated gzip partitions in numeric order. This includes
+ways with no speed tag, since even on these a provider can supply a speed
+from another date. Legacy releases without partitions omit this file.
+
+On `railway_line_high`, use this observation for a current individual
+way in the standard, owner and axle protocols. Keep grouped lines, other
+stages, non-way records and ambiguous IDs separate. A different explicit
+version, conflicting railway type or uncertain operating status withholds
+the number and label. The [provider import](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/openrailwaymap.lua#L102-L104)
+also uses the rail feature class for preserved and narrow-gauge lines.
+For these shared ways use only `railway:preferred_direction`, since the
+[provider fallback](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/osm2pgsql-openrailwaymap.lua#L934-L942)
+can use a road's one-way direction. Provider versions are often unknown. The inspector
+identifies the snapshot for a matched way. Missing matches, unavailable
+data, grouped lines and older tiles may still show general limits.
 
 Colour uses the numeric limit for `railway:preferred_direction` when available, otherwise the highest numeric limit. Compare converted values before rounding and preserve the selected unit. With no usable number the line stays grey. The `highspeed` classification cannot supply a speed. Directional labels keep the original OSM way orientation through chain assembly. The detailed railway provider supplies its own `maxspeed` and `speed_label` fields.
 
