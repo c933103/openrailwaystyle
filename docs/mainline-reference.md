@@ -167,7 +167,12 @@ Sites omit archival source parts and serve only runtime assets and audits.
 Each source is downloaded once per dated checkpoint, with two concurrent
 continent jobs maximum. A PBF is limited to 48 GiB, a generation to 144 GiB of
 PBF downloads, checked with eight HEAD requests and eight bounded MD5-sidecar
-reads before downloading any PBF body. Each continent must match the planned
+reads before downloading any PBF body. If the network or host is unreachable
+or DNS reports a temporary failure, the whole plan has two extra connection
+attempts (after 5 and 10 seconds, at most 18 attempts in total). Only the
+failed lookup is retried against the same dated URL. HTTP errors, redirects,
+timeouts, body read failures and invalid metadata stop planning. Each
+continent must match the planned
 byte count and provider checksum, including cached exports. An exported continent is limited to 4 GiB uncompressed, and the complete
 tile set to 256 MiB compressed. Each tile is limited to 8 MiB decoded / 2 MiB
 compressed. Source archives are split into approximately 40 MiB blobs; combined
