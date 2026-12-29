@@ -244,9 +244,26 @@ provider requests are introduced.
 
 Service details distinguish an available profile (including a measured zero),
 expired evidence, an explicitly recorded unmatched reason, and an unknown reason.
-An absent binding alone stays unknown: matching may have been unavailable, or a
-previous match may have been withheld for conflict or stale identity. No negative
-matching conclusion is inferred from the current producer's missing rows. Expiry updates an already-open detail panel. Legacy absent fields
+Matcher revision 12 records which OSM service groups had no identity
+candidate, unconfirmed candidates, multiple corroborated OSM alternatives
+or a verified route match in the compiled inputs. A verified match takes
+precedence over other rejected candidates for that group. An empty run
+cannot establish any of these outcomes. Failed or uncompiled sources are
+outside this comparison. See the source inventory for their separate status.
+
+For a matched service, an individual OSM edge can still have competing
+routes in one feed, independently sourced counts without proof of duplication
+or inconsistent measured profiles. Each withheld edge records only its OSM
+key, reason and earliest expiry. It supplies no rates or coordinates and
+contributes no applied source, width or train count. An independent published
+headway may remain usable. After expiry, only the historical group match is
+shown. The two clocks stay independent, including in an open detail panel.
+
+All explanations require the original complete OSM table digest. A new
+competing service can change the match even when this one did not change.
+A table change suppresses explanations until the next match. Positive rates
+still follow the separate section and stop-group binding checks. An absent
+binding alone stays unknown. Legacy absent fields
 remain unknown instead of being retroactively labelled unmatched. A missing
 period on an otherwise matched profile also remains unknown. Discarded expired
 evidence is recorded per period; AM-only evidence never certifies PM expiry.

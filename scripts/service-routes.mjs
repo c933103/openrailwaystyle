@@ -622,7 +622,7 @@ export function consumeFrequencyTiles(table, options) {
   return {geometry, tiles: serviceTiles(table, options, true)};
 }
 
-function serviceTiles({routes, ways}, {headways, timetables, now=Date.now()} = {}, consume) {
+function serviceTiles({routes, ways}, {headways, timetables, reasons, now=Date.now()} = {}, consume) {
   const out = new Map(), sets = [
     {minZoom: MIN_ZOOM, maxZoom: LOCAL_MIN_ZOOM - 1, shown: r => !LOCAL_KINDS.includes(r.kind)},
     {minZoom: LOCAL_MIN_ZOOM, maxZoom: MAX_ZOOM, shown: () => true},
@@ -649,15 +649,20 @@ function serviceTiles({routes, ways}, {headways, timetables, now=Date.now()} = {
     const all = [...contributors.keys()]
       .sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || a.ref.localeCompare(b.ref, 'en', {numeric: true}) || a.label.localeCompare(b.label));
     const original = drawnLines(way), sections = timetables?.get(way.id);
+    const withheld = reasons?.withheld.get(way.id)?.filter(row => row.until * 1000 >= now);
     // Only split at existing OSM vertices. Timetable shapes never supply a
     // coordinate, route ID, eligibility or offset slot to the renderer.
-    const parts=sections?.length ? original.flatMap((line,l)=>{
+    const parts=sections?.length || withheld?.length ? original.flatMap((line,l)=>{
       // Keep bends in the whole line's direction; records index the original
       // OSM sequence even when the complete line is reversed for offsets.
       const oriented=orient(line),reversed=oriented!==line;
-      return oriented.slice(1).map((b,e)=>({lines:[[oriented[e],b]],records:new Map(sections.filter(s=>s.line===l&&s.edge===(reversed?line.length-2-e:e)).map(s=>[s.relation,s.record]))}));
+      return oriented.slice(1).map((b,e)=>{
+        const here=s=>s.line===l&&s.edge===(reversed?line.length-2-e:e);
+        return {lines:[[oriented[e],b]],records:new Map(sections?.filter(here).map(s=>[s.relation,s.record])),
+          conflicts:withheld?.length?new Map(withheld.filter(here).map(s=>[s.relation,s])):undefined};
+      });
     }) : [{lines:original.map(orient),records:new Map()}];
-    for(const {lines,records} of parts){
+    for(const {lines,records,conflicts} of parts){
       if (!lines.length) continue;
       for (const {groups, shown, defaults} of sets) {
         const list = all.filter(shown);
@@ -677,7 +682,10 @@ function serviceTiles({routes, ways}, {headways, timetables, now=Date.now()} = {
           // Repeated ways of the same route can reuse the complete group
           // without rebuilding and serializing all of its hourly attributes.
           let cache, position;
-          if (plain) {
+          // A per-edge conflict must not inherit (or poison) another
+          // edge's cached group. The underlying frequency bundle is unchanged.
+          const conflict = conflicts?.get(route.relation);
+          if (plain && !conflict) {
             if (!defaults.has(route)) defaults.set(route, new Map());
             cache = defaults.get(route);
             position = `${i}/${list.length}/${ids}`;
@@ -699,6 +707,12 @@ function serviceTiles({routes, ways}, {headways, timetables, now=Date.now()} = {
             // Its place across the bundle (−(n−1) … n−1), for its name's offset.
             slot: Math.max(-63, Math.min(63, 2 * i - (list.length - 1)))};
           if (frequency) Object.assign(properties, frequency[i]);
+          const reason = reasons?.services.get(route.relation);
+          if (reason) properties.frequency_match = reason;
+          if (conflict) {
+            properties.frequency_conflict = conflict.reason;
+            properties.frequency_conflict_until = conflict.until;
+          }
           const key = JSON.stringify(properties);
           if (!groups.has(key)) groups.set(key, {properties, lines: []});
           const target = groups.get(key);
