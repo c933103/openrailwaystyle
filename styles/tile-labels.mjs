@@ -8,6 +8,8 @@ import {isRetryableProviderError, providerRetryDelay} from './provider-retry.mjs
 export {createMetadataRetries} from './provider-retry.mjs';
 import {groupedRailwayLine, railTileMetadata, zoomOverrides, railTileNeedsGlyphs, railProviderTileURL, visibleRailTilePriority} from './rail-source-catalog.mjs';
 import {createTrackCounter} from './track-work.mjs';
+import {correctSharedSpeed, detailSpeedWay, sharedSpeedReader} from './shared-speeds.mjs';
+import {waitForSignal} from './asset-request.mjs';
 import {VectorTile} from '@mapbox/vector-tile';
 import Pbf from 'pbf';
 import encode from 'vt-pbf';
@@ -195,13 +197,16 @@ function addMongolianAnchors(tile,onlyLayer,raw=false) {
   }
   return changed;
 }
+function encodeStoredTile(data, tile, changed) {
+  if (!addMongolianAnchors(tile, undefined, true) && !changed) return data;
+  const encoded = encode(tile);
+  return encoded.buffer.slice(encoded.byteOffset, encoded.byteOffset + encoded.byteLength);
+}
 export function markStoredMongolianLines(data) {
   if (!data?.byteLength) return data;
   try {
     const tile=new VectorTile(new Pbf(new Uint8Array(data)));
-    if(!addMongolianAnchors(tile,undefined,true))return data;
-    const encoded=encode(tile);
-    return encoded.buffer.slice(encoded.byteOffset,encoded.byteOffset+encoded.byteLength);
+    return encodeStoredTile(data, tile, false);
   } catch {
     return data;
   }
@@ -325,6 +330,24 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     // Cache and retry decisions use the tile status, including empty tiles.
     return {data: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength), atlasCoverage};
   });
+  const sharedSpeeds = sharedSpeedReader(dataRoot, fetcher, Math.min(timeout, 3000));
+  async function applySharedSpeeds(tile, signal) {
+    signal?.throwIfAborted();
+    const layer = tile.layers.railway_line_high;
+    if (!layer?.length) return false;
+    let snapshot;
+    let changed = false;
+    for (let i = 0; i < layer.length; i++) {
+      const feature = layer.feature(i);
+      if (feature.type !== 2) continue;
+      const id = detailSpeedWay(feature.properties);
+      if (!id) continue;
+      snapshot ??= await waitForSignal(sharedSpeeds(), signal);
+      if (!snapshot) return false;
+      if (correctSharedSpeed(feature.properties, snapshot, id)) changed = true;
+    }
+    return changed;
+  }
   // Railway tiles (atlasrail) and any other provider source drawn as stored
   // (atlastext: signals, entrances, points of interest) load the rare Han of
   // their text values before they are drawn.
@@ -337,7 +360,20 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     // MapLibre transfers this buffer to its worker, detaching it. Keep the
     // cache's original for language changes, return visits and track counts.
     const data = (await get(url, controller.signal, false, visibleRailTilePriority(url, ORM))).slice(0);
-    return {data: markStoredMongolianLines(await storedGlyphs(data,url,controller.signal))};
+    await storedGlyphs(data, url, controller.signal);
+    if (scheme === 'atlasrail' && dataRoot && data.byteLength) {
+      try {
+        const tile = readTile(data, ['railway_line_high']);
+        const changed = await applySharedSpeeds(tile, controller.signal);
+        controller.signal.throwIfAborted();
+        return {data: encodeStoredTile(data, tile, changed)};
+      } catch (error) {
+        controller.signal.throwIfAborted();
+        // Optional decoration must not hide a railway tile.
+        console.warn('Railway decoration unavailable:', error.message);
+      }
+    }
+    return {data: markStoredMongolianLines(data)};
   });
   // Only an individual railway way can use the supplemental inspector.
   // Overview lines carry a profile directly on the grouped track layer.
@@ -366,9 +402,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       .catch(error=>{console.warn('Axle load list unavailable:',error.message);return null;});
     return axleList;
   }
-  async function axleTile(data) {
+  async function axleTile(data, signal) {
     if(!data.byteLength) return data;
     const tile=readTile(data);
+    await applySharedSpeeds(tile, signal);
     for(const [sourceLayer,layer] of Object.entries(tile.layers)) {
       const grouped=groupedRailwayLine({sourceLayer});
       if(!grouped && !['railway_line_high','branch_lines'].includes(sourceLayer)) continue;
@@ -400,7 +437,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       const data=await get(url,controller.signal,true);
       return {data:{...data,tiles:data.tiles.map(t=>`atlasaxle://${t}`)}};
     }
-    return {data:await storedGlyphs(await axleTile((await get(url,controller.signal)).slice(0)),url,controller.signal)};
+    return {data:await storedGlyphs(await axleTile((await get(url,controller.signal)).slice(0),controller.signal),url,controller.signal)};
   });
   // Owner view: the railway tiles with each line's owner colour added
   // (owner_color, from the name; ownerColor).
@@ -413,6 +450,7 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const data = await get(url, controller.signal);
     if (!data?.byteLength) return {data: new ArrayBuffer(0)};
     const tile = readTile(data);
+    await applySharedSpeeds(tile, controller.signal);
     for (const f of features(tile)) {
       const color = ownerColor(f.properties.owner);
       // A provider swatch without an owner name has no meaning on

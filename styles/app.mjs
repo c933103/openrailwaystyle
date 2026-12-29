@@ -1,46 +1,46 @@
-import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-local-jurisdictions';
-import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-local-jurisdictions';
-import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-local-jurisdictions';
-import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-local-jurisdictions';
-import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-local-jurisdictions';
-import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-local-jurisdictions';
-import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-local-jurisdictions';
-import {renderLegendUI} from './legend-ui.mjs?v=20261229-local-jurisdictions';
-import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-local-jurisdictions';
+import {unifyWebglStationNames,isUnifiedStationName} from './webgl-station-tiers.mjs?v=20261229-shared-rail-limits';
+import {splitMongolianLineLabels,isMongolianLineLabelOf} from './mongolian-line-labels.mjs?v=20261229-shared-rail-limits';
+import {GOOGLE_PROTOCOL, GOOGLE_TILE_SOURCE_ID, isImageryOnlyBackground, createGoogleTileSourceSpec, googleWebGLTileZoom, googleZoomForMapLibre, googleLongitudeBounds, googleVariantForSettings, googleTileProtocolUrl, installGoogleTileLayer, createAdminController} from './google-maps.mjs?v=20261229-shared-rail-limits';
+import {installSovietStyle, sovietTile} from './soviet-topo.mjs?v=20261229-shared-rail-limits';
+import {createDeferredDem,createRetryingAssetLoad} from './viewport-settle.mjs?v=20261229-shared-rail-limits';
+import {pruneModeTiles} from './mode-tile-cache.mjs?v=20261229-shared-rail-limits';
+import {liveLayersMatching, reconcileRailReference, updateMapStatus} from './status-ui.mjs?v=20261229-shared-rail-limits';
+import {renderLegendUI} from './legend-ui.mjs?v=20261229-shared-rail-limits';
+import {createInspectorRows, createFeatureInspector, powerSupplyRows, trackSupplyRows, trackChoices, trackSelector, orderFlatHits} from './feature-inspector.mjs?v=20261229-shared-rail-limits';
 
-import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-local-jurisdictions';
-import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-local-jurisdictions';
-import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-local-jurisdictions';
-import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-local-jurisdictions';
-import {createWorldFonts} from './world-font.mjs?v=20261229-local-jurisdictions';
-import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-local-jurisdictions';
+import {dataAgeRows, staleNotice} from './data-ages.mjs?v=20261229-shared-rail-limits';
+import {createAtlasScaleControl, installHiddenTileMaskGuard, installControlLayout, rememberAttribution, installPwaInstall, backportMapLibre524, MAPLIBRE_BACKPORT} from './map-controls.mjs?v=20261229-shared-rail-limits';
+import {CJK_FONTS, PROBE_FAMILY, PROBE_FONT, PROBE_SETS, familyNames, chooseCjkFont, isLocalFamily} from './cjk-font.mjs?v=20261229-shared-rail-limits';
+import {RARE_HAN_FAMILY, createRareHanFonts, rareHanBlocks, waitForTileGlyphs} from './rare-han.mjs?v=20261229-shared-rail-limits';
+import {createWorldFonts} from './world-font.mjs?v=20261229-shared-rail-limits';
+import {hasMongolian, mongolianBlocks, mongolianFontRequests, nameFragment} from './mongolian-text.mjs?v=20261229-shared-rail-limits';
 
-import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-local-jurisdictions';
-import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-local-jurisdictions';
+import {contextIcon, contextLayerInteractive, nearbyTransport} from './context.mjs?v=20261229-shared-rail-limits';
+import {TRACK_BADGES, SETTING_KEYS, SETTING_PARAMS, settingsQuery, UNKNOWN_COLOR, INFRASTRUCTURE, controlColor, trainProtection, trainProtectionShort, trainProtectionSystems, trainProtectionEvidence, trainProtectionStages, gaugeColor, gaugeMillimetres, trackGauges, providerAxleProperties, axleLoad, sharedAxleHighway, formatAxleLoad, axleLabel, loadingGauge, loadingDimensions, VIEW_LINE_LAYERS, viewLinePaint, viewLineWidth, inactivePaint, DEM_URL, contourOptions, speedPaint, speedLabel, SEARCH_API, PLACE_SEARCH_API, searchResponse, searchResults, searchResultKey, railwaySearchRows, tileStations, drawnStationQueries, LANGUAGES, chooseName, inactiveRailwayNames, labelExpression, curatedStationLabelExpression, labelFields, displayName, legendRows, autoProjectionForViewport, ORM, DETAIL_LEVELS, detailLevel, formatReadout, osmObject, groupedRailwayLine, createPlatformLengths, createPlatformTileGeometry, platformLengthLabel, platformLengthDetails, readSettings, formatSpeed, numericSpeed, speedLookup, speedWay, stationRank, decodeLifecycleTile, isNeutralRailReference} from './map-model.mjs?v=20261229-shared-rail-limits';
 
-import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-local-jurisdictions';
-import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-local-jurisdictions';
-import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-local-jurisdictions';
-import {departureItem} from './departures-ui.mjs?v=20261229-local-jurisdictions';
-import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-local-jurisdictions';
-import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-local-jurisdictions';
-import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-local-jurisdictions';
-import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-local-jurisdictions';
-import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-local-jurisdictions';
-import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-local-jurisdictions';
-import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-local-jurisdictions';
-import {installWatchGesture} from './watch-map.mjs?v=20261229-local-jurisdictions';
-import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-local-jurisdictions';
-import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-local-jurisdictions';
-import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-local-jurisdictions';
-import {createBundleReader} from './tile-bundles.mjs?v=20261229-local-jurisdictions';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-local-jurisdictions';
-import {createReferenceReader} from './mainline-reference.mjs?v=20261229-local-jurisdictions';
-import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-local-jurisdictions';
-import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-local-jurisdictions';
-import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-local-jurisdictions';
-import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-local-jurisdictions';
-import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-local-jurisdictions';
+import {Drawing, Measure, prepareDrawingStyle, readDrawing, lengthKm, formatLength, formatClimb, climb} from './draw.mjs?v=20261229-shared-rail-limits';
+import {createElevation, createSurfaceElevation, alongLine, profileStats, profileSegments} from './elevation.mjs?v=20261229-shared-rail-limits';
+import {stationDepartures, plannerLink, TRANSITOUS_SOURCES} from './departures.mjs?v=20261229-shared-rail-limits';
+import {departureItem} from './departures-ui.mjs?v=20261229-shared-rail-limits';
+import {installGlobeDrag, allowPolarCentres, readoutZoom, viewHash, parseViewHash} from './globe-drag.mjs?v=20261229-shared-rail-limits';
+import {installBathymetry, shareArchiveRequests, seabedContourOpacity} from './bathymetry.mjs?v=20261229-shared-rail-limits';
+import {installTerrain3D, syncTerrain3D, terrain3DEnabled, terrain3DSelectedForPitch, terrain3DViewTarget, terrainExaggeration, syncHighPitchTileBudget, TERRAIN_3D_MAX_PITCH, HIGH_PITCH_TILE_CACHE_LIMIT} from './terrain-3d.mjs?v=20261229-shared-rail-limits';
+import {installKeyboardPan} from './keyboard-pan.mjs?v=20261229-shared-rail-limits';
+import {annotateLayers, layerVisibility, shouldLocalizeLayer, installHybridRailCasings} from './layer-semantics.mjs?v=20261229-shared-rail-limits';
+import {createPowerFacilityLoader, electricitySignalRows, POWER_FACILITY_EXPLANATION} from './power-facilities.mjs?v=20261229-shared-rail-limits';
+import {serviceFrequencyPaint, nearestServiceFeature, nearestLineFeature, frequencyAvailability, frequencyAttribution, selectedFrequencyProfile, FREQUENCY_LABELS, HOURLY_PROFILES, installFrequencyExpiry} from './service-frequency.mjs?v=20261229-shared-rail-limits';
+import {installWatchGesture} from './watch-map.mjs?v=20261229-shared-rail-limits';
+import {createRailProviderRecovery, createSourceFailures} from './rail-provider-recovery.mjs?v=20261229-shared-rail-limits';
+import {createTrackCoverageRecovery} from './track-coverage-recovery.mjs?v=20261229-shared-rail-limits';
+import {createEnergyNetworkProtocol} from './energy-network.mjs?v=20261229-shared-rail-limits';
+import {createBundleReader} from './tile-bundles.mjs?v=20261229-shared-rail-limits';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-shared-rail-limits';
+import {createReferenceReader} from './mainline-reference.mjs?v=20261229-shared-rail-limits';
+import {addStationFallbackLayers, STATION_FALLBACK_IDS, createStationFallbackState, createRailReferenceState, createReferenceRefresh, stationFallbackFilter, stationFallbackNamesEnabled, stationFallbackMarkersEnabled, shouldRefreshCuratedStationSource, createCuratedStationPublisher} from './station-fallback.mjs?v=20261229-shared-rail-limits';
+import {installWorldStationLifecycle, prepareWorldStationOverlay, createStationViewPaint, measureWebglStationGrowth, nextStationGrowth, WORLD_STATION_SOURCE, WORLD_STATION_DOTS, WORLD_STATION_SUPERSEDED_DOTS} from './station-world.mjs?v=20261229-shared-rail-limits';
+import {loadImageryConfig, applyImageryConfig, createDeferredImageryProtocol, installImageryAttribution, PROVIDER_ATTRIBUTION} from './imagery.mjs?v=20261229-shared-rail-limits';
+import {createStationSearchReader} from './station-search-reader.mjs?v=20261229-shared-rail-limits';
+import {createSharedTileProtocols} from './shared-tile-protocols.mjs?v=20261229-shared-rail-limits';
 
 const $ = id => document.getElementById(id);
 $('help-power').textContent = POWER_FACILITY_EXPLANATION;
@@ -108,7 +108,7 @@ let stationWorldActive = false, stationWorldLifecycle;
 const stationViewPaint = createStationViewPaint();
 let webglStationFactor=1;
 let map, ready = false, currentFeature, searchController, searchPausedUntil = 0, dem, scale, styleLanguage, styleUnits, pendingView, clickable = [], hoverFrame, drawing, measuring;
-const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-local-jurisdictions';
+const assetVersion = new URL(import.meta.url).searchParams.get('v') || '20261229-shared-rail-limits';
 // An old active worker can save this new page before its replacement has
 // installed. If that update is interrupted, only old first-party/CDN copies
 // may be available offline. Read exact saved responses without contacting the
@@ -1185,10 +1185,17 @@ function showDetails(feature) {
       row(dl, ['construction', 'proposed'].includes(p.state) ? 'Planned speed' : 'Former speed', speed.mapped);
     }
     if (p.speed_highway) {
+      row(dl, 'Shared track snapshot', p.speed_snapshot);
       row(dl, 'Shared alignment', 'highway=' + p.speed_highway);
       row(dl, 'Unqualified speed tags', p.speed_unscoped);
       row(dl, 'Rail or stage speed tags', p.speed_scoped);
-      row(dl, 'Speed interpretation', numericSpeed(p.maxspeed) === null
+      row(dl, 'Speed interpretation', p.speed_conflict === 'version'
+        ? 'The tile and shared track snapshot have different way versions. Rail limit unknown.'
+        : p.speed_conflict === 'mode'
+        ? 'The railway types disagree. Rail limit unknown.'
+        : p.speed_conflict === 'status'
+        ? 'The operating status is uncertain. Rail limit unknown.'
+        : numericSpeed(p.maxspeed) === null
         ? 'No clear numeric rail limit. An unqualified speed may refer to the road.'
         : 'Uses only the railway or stage-specific limit. The road may have a different speed.');
     }

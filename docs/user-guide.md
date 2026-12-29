@@ -249,9 +249,12 @@ progress; accepting leaves the chosen drawing tool ready for a new drawing.
 On lines that share a way with a road or path, a general speed might
 belong to road traffic. This includes old railway alignments. Updated
 Atlas tiles use only limits tied to the railway or its recorded stage.
-Open a line to check the tags. Older tiles and external map layers can
-still show a general speed. A line without a numeric speed can still
-have conditions or restrictions.
+Open a track to check the tags. **Shared track snapshot** identifies
+the source used to check a detailed line. The provider may have a
+different date. Conflicting versions, railway types or uncertain
+operating status can leave the rail speed unknown. When the check is
+unavailable or there is no match, the map can still show a general
+speed. A line without a number can still have conditions or restrictions.
 
 At regional scales, an **Overview line** can combine several ways. Zoom in to find the track you need. Where several lines overlap, use the track selector to choose an individual way for its source link and detailed tags.
 
