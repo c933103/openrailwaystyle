@@ -93,7 +93,8 @@ test('axle slow earlier parts cannot start a full request beyond the budget',asy
  const r=await run(t,[{elapsed:1200000}]);assert.equal(r.requests.length,1);assert.deepEqual(r.output,previous);
 });
 test('axle complete cached remaining parts do not wait for an unnecessary request',async t=>{
- const parts=Object.fromEntries(['legal','d4','other-classes','finland'].map(key=>[key,{updated:'2026-11-06T00:00:00Z',rows:[]}]))
+ const {parts}=await run(t,[{},{},{},{},{}]);
+ delete parts.capacity;
  const r=await run(t,[{headers:{'Retry-After':'3600'}}],{parts});
  assert.equal(r.requests.length,1);assert.equal(r.output.ways,0);
 });
