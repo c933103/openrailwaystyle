@@ -21,7 +21,7 @@
   "sourceDate": "2026-12-27",
   "oldestSource": "2026-12-27T21:21:36.000Z",
   "newestSource": "2026-12-27T21:21:36.000Z",
-  "generated": "2026-12-29T02:02:59.452Z",
+  "generated": "2026-12-29T02:17:19.969Z",
   "sources": [
     {
       "schema": 1,
@@ -2892,8 +2892,8 @@
   "downloadedBytes": 86725137756,
   "tileBytes": 42273282,
   "largestTileBytes": 1703854,
-  "buildSeconds": 218.222546477,
-  "peakRssBytes": 6247157760,
+  "buildSeconds": 192.980763832,
+  "peakRssBytes": 6309003264,
   "archives": {
     "membership": {
       "parts": [
@@ -3012,16 +3012,16 @@
   "inputSha256": "ba797f9e1f6e93597a355eac4bb02f152d829a7e17854cd5bb9dfad21f7b2d2b",
   "rendererAcceptance": {
     "complete": true,
-    "path": "generations/63b2ab864211e7c889a9fdb4/renderer-acceptance-995e2b522ea3e2d7afc3e88709e289fb322b9bb5f41fb1080f12b8b6c52fc061.json",
-    "sha256": "995e2b522ea3e2d7afc3e88709e289fb322b9bb5f41fb1080f12b8b6c52fc061",
+    "path": "generations/63b2ab864211e7c889a9fdb4/renderer-acceptance-4c71ca510f0de8a3ad4843b69bf1a12885fcdaaaec37f875b416f321899fa572.json",
+    "sha256": "4c71ca510f0de8a3ad4843b69bf1a12885fcdaaaec37f875b416f321899fa572",
     "inputSha256": "ba797f9e1f6e93597a355eac4bb02f152d829a7e17854cd5bb9dfad21f7b2d2b",
     "samples": 840,
     "appSamples": 18,
-    "assetRequests": 1556,
-    "assetBytes": 392565826,
+    "assetRequests": 1557,
+    "assetBytes": 392728458,
     "timing": {
-      "medianMs": 369,
-      "p95Ms": 1544
+      "medianMs": 360,
+      "p95Ms": 1195
     }
   }
 }
