@@ -1149,6 +1149,39 @@ test('Power map clicks select energy context and each new method stroke',async()
  }finally{dom.window.close();}
 });
 
+for(const [mode,source,layer] of [['speed','speed','speed_railway_line_low'],['loading','loadingLow','standard_railway_line_low']])
+test(mode+' grouped lines never borrow one member’s link or supplementary tags',async()=>{
+  const reads=[];
+  const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode='+mode+'&language=en',fetcher:async url=>{
+    if(/speed-tags\/|loading-gauge\.json/.test(String(url))){reads.push(String(url));return new Response('',{status:404});}
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=5;
+    const panel=window.document.querySelector('#detail-content');
+    const properties={id:'68220-0',feature:'rail',state:'present',maxspeed:90,loading_gauge:'TSI_GC'};
+    const overview={source,sourceLayer:layer,layer:{id:mode+'-overview'},properties};
+    const branch={source:'branchLines',sourceLayer:'branch_lines',layer:{id:mode+'-branch-overview'},
+      properties:{...properties,id:'way-68220',osm_id:68220}};
+    map.rendered=[overview,branch];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    await tick();
+    assert.match(panel.textContent,/overview line can combine several ways/);
+    assert.equal(panel.querySelector('a[href*="/way/"]'),null);
+    assert.deepEqual(reads,[]);
+    const select=panel.querySelector('.track-choices select');
+    assert.equal(select.options.length,2);
+    select.selectedIndex=1;
+    select.dispatchEvent(new window.Event('change'));
+    await tick();
+    assert.ok(panel.querySelector('a[href="https://www.openstreetmap.org/way/68220"]'));
+    assert.equal(reads.length,1);
+    assert.doesNotMatch(panel.textContent,/overview line can combine several ways/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 test('shared roads disclose which speeds can describe current, planned and former railways',async()=>{
   const {dom,window,maps,errors}=await start({search:'?mode=speed&inactive=1&language=en'});
   try {
