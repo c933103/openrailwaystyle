@@ -4,15 +4,15 @@ import {readFile} from 'node:fs/promises';
 import Pbf from 'pbf';
 import {VectorTile} from '@mapbox/vector-tile';
 import {formatSpeed, ownerColor} from '../styles/map-model.mjs';
-import {STAGES, BRANCH_DATA_VERSION, migrateBranchState, buildTiles, partQuery, quarters, readTable, simplify, toFeatures, trainProtection, trainProtections, writeTable} from '../scripts/branch-lines.mjs';
+import {STAGES, BRANCH_DATA_VERSION, migrateBranchState, buildTiles, partQuery, quarters, readTable, simplify, railwayThemeProperties, toFeatures, trainProtection, trainProtections, writeTable} from '../scripts/branch-lines.mjs';
 
-for (const version of [2, 3, 4, 5, 6, 7, 8, 9, 10]) test(`branch schema v${version} migration requeues all regions without losing completion safeguards or daily budget history`, () => {
+for (const version of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) test(`branch schema v${version} migration requeues all regions without losing completion safeguards or daily budget history`, () => {
   const completed = '2026-10-03T00:00:00Z', runs = [{at: completed, bytes: 12345678}];
   const state = {version, stages:Object.fromEntries(STAGES.map((stage,i) => [stage.name, {
     completed, pending:i === 1 ? [{part:0,box:[1,2,3,4]}] : null, seen:[201,202], lines:321,
   }])), runs};
   assert.equal(migrateBranchState(state), state);
-  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 11);
+  assert.equal(state.version, BRANCH_DATA_VERSION); assert.equal(BRANCH_DATA_VERSION, 12);
   assert.equal(state.runs, runs, 'a migration retains download budget history');
   for (const stage of Object.values(state.stages)) {
     assert.equal(stage.completed, null, 'all regions will be fetched in existing order');
@@ -110,7 +110,7 @@ test('branch-line table and tiles: z4–6 only, the style\'s fields and the OSM 
   assert.deepEqual([layer.feature(0).properties.usage, layer.feature(0).properties.maxspeed, layer.feature(0).properties.stage], ['branch', 85, undefined]);
 });
 test('a recorded train control level survives both tagging schemes without turning into a different level', () => {
-  for (const [system, levels] of [['etcs',[1,2,3]],['ctcs',[0,1,2,3]]]) {
+  for (const [system, levels] of [['etcs',[1,2,3]],['ctcs',[0,1,2,3]],['ktcs',[1,2,'m']]]) {
     for (const n of levels) {
       const code = system + '_' + n;
       const direct = {['railway:' + system]:String(n)};
@@ -124,6 +124,24 @@ test('a recorded train control level survives both tagging schemes without turni
   }
   assert.deepEqual(trainProtections({'railway:etcs':'no','railway:ctcs':'no'}), []);
   assert.deepEqual(trainProtections({'railway:etcs':'3','railway:pzb':'yes','railway:train_protection':'NL:ATB'}), ['etcs_3','pzb','NL:ATB']);
+});
+
+test('Korean variants and Kavach survive direct tags, lists, denials and staged records', () => {
+  const props = tags => railwayThemeProperties({railway:'rail',...tags});
+  const mixed = props({'railway:ktcs':'1;2','railway:train_protection':'KTCS_2;KTCS_M;Kavach',
+    'railway:kavach':'4.0', 'construction:railway:kavach':'4.0'});
+  assert.deepEqual([mixed.train_protection0,mixed.train_protection1], ['ktcs','kavach']);
+  assert.equal(mixed.ktcs_variants,'1;2;M');
+  assert.deepEqual(JSON.parse(mixed.train_protection_stages),{'construction:railway:kavach':'4.0'});
+  assert.deepEqual(trainProtections({'railway:ktcs':'M','railway:train_protection':'KTCS_M'}), ['ktcs_m']);
+  assert.deepEqual(trainProtections({'railway:train_protection':'KAVACH;KTCS_1;KR:KTCS'}), ['kavach','ktcs_1','KR:KTCS']);
+  assert.deepEqual(trainProtections({'railway:kavach':'no','construction:railway:kavach':'4.0'}), []);
+  for (const [key,listed] of [['ktcs','KTCS_2'],['kavach','KAVACH']]) {
+    const p=props({['railway:'+key]:'no','railway:train_protection':listed+';LZB'});
+    assert.equal(p.train_protection_conflicts,key);
+    assert.equal(p.train_protection0,'lzb');
+    assert.equal(p.train_protection1,undefined);
+  }
 });
 
 test('branch and metro tiles preserve simultaneous control systems and unknown list codes', () => {

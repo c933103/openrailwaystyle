@@ -30,6 +30,26 @@ const data = encode.fromGeojsonVt({railway_line_high:detailed, signals_railway_l
   branch_lines:group, atlas_mainline_overview:group}, {version:2, extent:4096});
 const original = new Uint8Array(data);
 
+test('protection variants round-trip through the same palette and labels in all slots', () => {
+  const colors = new Set();
+  for (const [code,label] of [['ktcs','KTCS'], ['ktcs_1','KTCS-1'], ['ktcs_2','KTCS-2'], ['ktcs_m','KTCS-M'], ['kavach','Kavach']]) {
+    const [color,count,text] = displayed({train_protection0:code.toUpperCase()});
+    assert.notEqual(color, UNKNOWN_COLOR);
+    assert.notEqual(color, NO_PROTECTION);
+    assert.equal(count,1);
+    assert.equal(text,label);
+    colors.add(color);
+    assert.deepEqual(displayed({train_protection0:code}), [color,count,text]);
+    for (const index of [1,2]) {
+      const properties = {train_protection0:'lzb',['train_protection'+index]:code};
+      assert.match(displayed(properties)[2],new RegExp(label));
+      assert.deepEqual(trainProtectionEvidence(properties).systems,['lzb',code]);
+    }
+  }
+  assert.equal(colors.size,5);
+  assert.equal(displayed({train_protection0:'KR:KTCS'})[0],UNKNOWN_COLOR);
+});
+
 function fixture(dataRoot) {
   const protocols = {};
   const api = installLabelProtocols({addProtocol:(name,fn) => protocols[name] = fn}, {}, async url => {

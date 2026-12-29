@@ -1,9 +1,9 @@
 // The line layer can contain a truncated list or a derived code without
 // the original tags. Keep this one versioned observation separate from
 // line colour and from any inference about the equipment in use.
-import {PROTECTION_ORDER, operatingMethods} from './control-evidence.mjs?v=20261229-control-keys';
-import {readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-control-keys';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-control-keys';
+import {PROTECTION_ORDER, operatingMethods} from './control-evidence.mjs?v=20261229-control-variants';
+import {readWayPart, individualWayId, wayTagLookup} from './speed-tags.mjs?v=20261229-control-variants';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-control-variants';
 
 const states = new Set(['present','ambiguous','proposed','construction','disused','abandoned','razed','demolished','removed']);
 const categories = new Map();
@@ -12,7 +12,7 @@ function include(label, fields) {
 }
 include('Protection', [...PROTECTION_ORDER, 'train_protection','train_protection_system','etcs_level',
   'als-ars','als-en','alsn','also','alsr','alst','alsn-en','asfa_200','asfa_fac','atb-eg','atb-ng','atb-vv',
-  'crocodile','eevb','gwatp','gw_atp','hkt','f-hkt','integra_signum','kavach','memor','selcab','sop','zsi90',
+  'crocodile','eevb','gwatp','gw_atp','hkt','f-hkt','integra_signum','memor','selcab','sop','zsi90',
   'zub121','zub122','zub123','zub222c']);
 include('Operating method', [...operatingMethods,'ctc','dtc','bal','bapr','bm','atp3b','atp4b','block_system','staff']);
 include('Automatic operation', ['ato','tasc']);

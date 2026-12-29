@@ -609,6 +609,18 @@ method. Two levels can share a colour. For example, ETCS levels 2 and 3
 share the radio-based shade. Atlas keeps ETCS 1–3 and CTCS 0–3 distinct
 when a level is specified in the system tag or in the level accompanying a
 listed system. Repeating the system in both forms uses a single slot.
+An unspecified ETCS or CTCS level does not identify a transmission method.
+
+The [provider's code table](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/features/train_protection.yaml)
+also distinguishes KTCS-1, [KTCS-2](https://english.kr.or.kr/sub/info.do?m=0305)
+and KTCS-M for metro lines. The provider encodes both `2` and `1;2` as
+`ktcs_2`. The original level list cannot be reconstructed from that code.
+Atlas-built tiles use one KTCS band and retain multiple variants separately
+in `ktcs_variants`. Construction and other stages stay separate.
+[Kavach](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2313758)
+is an Indian automatic train protection system. Its code covers multiple
+versions. The KTCS and Kavach colours identify the variant or system.
+They do not specify a level of supervision, a safety rating or compatibility.
 
 A negative for an individual system applies only to that system. A
 case-insensitive `no`, `none` or `no train protection` in the list applies
