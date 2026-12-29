@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-uic-search';
-import {supplyList} from './supply-list.mjs?v=20261229-uic-search';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-uic-search';
-import {contextDescription} from './context.mjs?v=20261229-uic-search';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-uic-search';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-uic-search';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-uic-search';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-stop-areas';
+import {supplyList} from './supply-list.mjs?v=20261229-stop-areas';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-stop-areas';
+import {contextDescription} from './context.mjs?v=20261229-stop-areas';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-stop-areas';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-stop-areas';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-stop-areas';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and
@@ -180,6 +180,16 @@ async function entranceDetails(feature, dl, message) {
     message.textContent=accessDescription(tags);
     row(dl,'Atlas record',`${kind === 'subway' ? 'Subway' : 'Train station'} · node ${object.id} v${version}`);
     for (const [key,label] of Object.entries(ACCESS_TAGS)) row(dl,label,tags[key]);
+    if (node.areas === undefined) {
+      row(dl,'Stop areas','Membership unavailable in this snapshot.');
+    } else if (!node.areas.length) {
+      row(dl,'Stop areas','No direct membership in this extract. Other stop areas may be missing.');
+    } else {
+      for (const {id,version,name,role} of node.areas) {
+        row(dl,'Stop area',[name, `relation ${id} v${version}`, role && `role ${role}`].filter(Boolean).join(' · '));
+      }
+      row(dl,'Coverage','Stop areas may be missing. Membership does not establish a walking route or access permission.');
+    }
   } catch {
     if (stillSelected()) message.textContent='Atlas access details unavailable. Check the linked OpenStreetMap node.';
   }
