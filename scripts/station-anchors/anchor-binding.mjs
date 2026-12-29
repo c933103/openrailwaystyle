@@ -193,7 +193,8 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   // Include known canonical siblings even when no regional row claims them.
   // Unknown empty-role members remain unclassified.
   const relevantMembers=members.filter(station=>canonical.has(station));
-  const relevantStops=stops.filter(stop=>candidateStops.has(stop));
+  // Preserve all stop members for final-graph exclusion verification.
+  const relevantStops=stops;
   if(!previous||revision>previous.revision)latest.set(id,{revision,proof,members:relevantMembers,stops:relevantStops,conflict:false});
   else if(revision===previous.revision&&(proof!==previous.proof||JSON.stringify(relevantMembers)!==JSON.stringify(previous.members)||JSON.stringify(relevantStops)!==JSON.stringify(previous.stops)))previous.conflict=true;
  }
@@ -277,7 +278,7 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   const owners=provedOwnersByArea.get(id);
   if(current.members.some(member=>!owners?.has(member)))unprovedSiblingAreas.add(id);
  }
- const anchors=new Map(),withheld=new Map(), unavailable=new Set([...pending,...rejected.map(x=>x.region)]);
+ const anchors=new Map(),areaStopIds=new Map(),withheld=new Map(), unavailable=new Set([...pending,...rejected.map(x=>x.region)]);
  for(const [stationId,all] of byStation) {
   const c=canonical.get(stationId);
   if(!c||!version(c.sourceVersion)){withheld.set(stationId,'unknown-canonical');continue;}
@@ -321,8 +322,9 @@ export function mergeRegionalAnchors(entries,artifacts,canonical,{coverage}={}) 
   if(sharedStops.has(a.stopId)){withheld.set(stationId,'shared-stop-conflict');continue;}
   if([...provedAreas].some(id=>unprovedSiblingAreas.has(id))){withheld.set(stationId,'unreconciled-sibling-station');continue;}
   if(unreconciledStops.has(a.stopId)){withheld.set(stationId,'unreconciled-stop-owner');continue;}
+  for(const area of provedAreas)areaStopIds.set(area,latest.get(area).stops);
   anchors.set(stationId,{stationId,sourceCoordinates:c.sourceCoordinates,coordinates:a.coordinates,
-    stopId:a.stopId,railWayIds:matching,regions:eligible.map(x=>x.region).sort()});
+    stopId:a.stopId,railWayIds:matching,proofAreaIds:[...provedAreas].sort((a,b)=>a-b),regions:eligible.map(x=>x.region).sort()});
  }
- return {anchors,withheld,verified,pending,rejected};
+ return {anchors,areaStopIds,withheld,verified,pending,rejected};
 }

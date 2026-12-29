@@ -12,11 +12,11 @@ const region='fixture', sourceDate='2026-01-01', generation='20260101T000000Z-1'
 const rect=(w,s,e,n)=>[[[[w,s],[e,s],[e,n],[w,n],[w,s]]]];
 const polygon=rect(4,4,6,6);
 const stationId='node-44', sourceCoordinates=[5,5], coordinates=[5.0001,5], stopId='node-55';
-const mk=(gap=rect(20,20,22,22))=>{
+const mk=(gap=rect(20,20,22,22),extraStops=[])=>{
  const manifest={region,sourceDate,sourceTimestamp:'2026-01-01T00:00:00Z',
   pbfSha256:sha('synthetic raw'),filteredSha256:sha('synthetic filtered'),filter:sha('synthetic policy')};
  const data={inventory:[{stationId,sourceVersion:3,sourceCoordinates}],results:[
-   {stationId,state:'explicit',sourceCoordinates,coordinates,stopId,railWayIds:['way-66'],areaIds:['relation-70']}],relationRevisions:[[70,1,sha('fixture membership'),[stationId],[stopId]]]};
+   {stationId,state:'explicit',sourceCoordinates,coordinates,stopId,railWayIds:['way-66'],areaIds:['relation-70']}],relationRevisions:[[70,1,sha('fixture membership'),[stationId],[stopId,...extraStops].sort()]]};
  const s=sealRegional(manifest,data);
  const plan={valid:true,sourceDate,regions:[{id:region,polygon},{id:'gap/fixture',polygon:gap}]};
  const stationSnapshot=gzipSync(JSON.stringify([{id:stationId,osm_version:3,lon:5,lat:5,station:'train'}]));
@@ -79,4 +79,29 @@ test('the final assembled stop and track must still qualify for the station mode
   if(expected)assert.equal(output.count,1);
   else assert.equal(output.reason,'no-final-track-proof');
  });
+});
+
+test('excluded stop members must remain demonstrably ineligible in the final graph',async()=>{
+ const f=mk(undefined,['node-56']);
+ const selected=parseLine('n55 v4 dV Tpublic_transport=stop_position,train=yes x5.0001 y5',undefined,{geometry:false});
+ const previous='public_transport=stop_position,train=no';
+ for(const [tags,expected] of [
+  [previous,true],
+  ['public_transport=stop_position,train=yes',false],
+  ['public_transport=stop_position,subway=yes',true],
+  ['public_transport=stop_position,train=yes,disused=yes',true],
+  ['public_transport=stop_position',false],
+  [null,false],
+ ]){
+  const extra=tags?parseLine('n56 v5 dV T'+tags+' x5.0002 y5',undefined,{geometry:false}):null;
+  const proveFinalTracks=(result,pbf,opts)=>requireFinalTrackMembership(result,pbf,{
+   ...opts,readGraph:async(file,stops,ways)=>{
+    const nodes=new Map([[stopId,selected]]);
+    if(extra&&stops.has('node-56'))nodes.set('node-56',extra);
+    return {stops:nodes,ways:new Map([['way-66',{kind:'rail',nodes:new Set([stopId])}]])};
+   },
+  });
+  const output=await buildStationAnchorOutput({...f,proveFinalTracks});
+  assert.equal(output.count,expected?1:0,String(tags));
+ }
 });

@@ -416,3 +416,29 @@ test('schema five typed stop membership cannot omit or misrepresent an explicit 
   assert.equal(result.rejected.length,1);assert.equal(result.anchors.size,0);
  }
 });
+
+test('overlapping newer stop revision invalidates an explicit regional exclusion at final verification',async()=>{
+ const {requireFinalTrackMembership}=await import('../scripts/station-anchors/assembled-stop-ways.mjs');
+ const build=async(stations,areas,nodes,ways)=>buildServedTrack(stations,areas,async function*(refs){yield* nodes.filter(n=>refs.has(n.id))},async function*(refs){yield* ways.filter(w=>w.nodes.some(id=>refs.has(id)))});
+ const bind=(region,value)=>{
+  const m={region,sourceTimestamp:'2026-11-01T00:00:00Z',pbfSha256:digest,filteredSha256:digest,filter:digest};
+  const sealed=sealRegional(m,value);return [{...m,anchors:{sha256:sealed.sha256}},sealed.bytes];
+ };
+ const multi={...a1,members:[...a1.members,{type:'node',ref:502,role:'stop'}]};
+ const old={...n2,tags:{...n2.tags,train:'no'}},current={...n2,version:2};
+ const a=bind('a',await build([s1],[multi],[n1,old],[t1,t2]));
+ const b=bind('b',await build([],[multi],[n1,current],[t1,t2]));
+ assert.equal((await build([s1],[multi],[n1,current],[t1,t2])).results[0].state,'ambiguous');
+ for(const parts of [[a,b],[b,a]]){
+  const merged=assemble(parts);assert.equal(merged.anchors.size,1);
+  const verify=other=>requireFinalTrackMembership(merged,'fixture',{
+   stationModes:new Map([[s1.id,'train']]),
+   readGraph:async(file,stops,ways)=>({
+    stops:new Map([[n1.id,n1],[other.id,other]].filter(([id])=>stops.has('node-'+id)).map(([id,node])=>['node-'+id,node])),
+    ways:new Map([['way-701',{kind:'rail',nodes:new Set(['node-501'])}]]),
+   })
+  });
+  assert.equal((await verify(old)).anchors.size,1);
+  assert.equal((await verify(current)).withheld.get(s1.id),'excluded-stop-not-proved-in-final-assembly');
+ }
+});
