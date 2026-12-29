@@ -16,11 +16,12 @@ import encode from 'vt-pbf';
 import './pbf-utf8.mjs'; // names beyond U+1FFFF intact
 import {chooseName, mergeStationTranslation, stationLanguages, stationPending, ORM, ownerColor} from './map-model.mjs';
 import {hanRegion, chineseArea} from './han-region.mjs';
-import {axleLoad, providerAxleProperties} from './axle-load.mjs';
+import {individualWayId} from './speed-tags.mjs';
+import {axleLoad, providerAxleProperties, readAxleFields} from './axle-load.mjs';
 import {isLocalFamily} from './cjk-font.mjs';
 import {emptyGlyphRangePbf} from './glyph-fallback.mjs';
 import {rareHanBlocks,waitForTileGlyphs} from './rare-han.mjs';
-import {decodeLoadingGauges, loadingInspector, wayId} from './loading-gauge-list.mjs';
+import {decodeLoadingGauges, loadingInspector} from './loading-gauge-list.mjs';
 import {validProviderVectorTile} from './vector-tile-validation.mjs';
 export {hanRegion, chineseArea};
 export const buildInfo=typeof __ATLAS_BUILD_INFO__ === 'undefined' ? {version:'development',commit:''} : __ATLAS_BUILD_INFO__;
@@ -393,11 +394,33 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     return inspect?.(id, currentProfile) ?? null;
   }
   // Fetch the snapshot only for an individual track or a branch tile.
+  function decodeAxles(data) {
+    const base=decodeLoadingGauges(data,value=>Object.freeze(JSON.parse(value)));
+    const extra=data.observations;
+    if (extra === undefined) return {base,scope:'base'};
+    try {
+      if (extra.schema !== 1) throw new Error('Unknown axle fields format');
+      const fields=decodeLoadingGauges(extra,value=>{
+        readAxleFields(value);
+        return value;
+      });
+      let only=0;
+      for (const [id,value] of fields) {
+        if (!Number.isSafeInteger(id) || id <= 0 || !value) throw new Error('Invalid axle way');
+        if (!base.has(id)) only++;
+      }
+      if (fields.size !== extra.ways || only !== extra.supplementalOnly) throw new Error('Axle field counts differ');
+      return {base,fields};
+    } catch {
+      // A broken extension must not erase the independent base records.
+      return {base,scope:'unavailable'};
+    }
+  }
   let axleList;
   function axleValues() {
     axleList ||= (dataRoot ? fetcher(new URL('axle-load.json',dataRoot)) : Promise.reject(new Error('no data location')))
       .then(r=>{if(!r.ok) throw new Error(`HTTP ${r.status}`);return r.json();})
-      .then(data=>decodeLoadingGauges(data,value=>Object.freeze(JSON.parse(value))))
+      .then(decodeAxles)
       // Do not repeatedly request a missing snapshot for every tile.
       .catch(error=>{console.warn('Axle load list unavailable:',error.message);return null;});
     return axleList;
@@ -413,13 +436,17 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
       for(let i=0;i<layer.length;i++) {
         const p=layer.feature(i).properties;
         const current=p.state==null || p.state==='present';
-        const record=current && list?.get(wayId(p.id??p.osm_id));
+        const id=current && list && p.osm_way_count == null && (!p.osm_type || p.osm_type==='way') ? individualWayId(p) : undefined;
+        const record=list?.base.get(id);
+        const fields=list?.fields?.get(id);
         // Match one whole observation. A missing capacity in the lookup is
         // significant: the detail provider may have filled it from a class.
-        const attrs=record || providerAxleProperties(p);
-        for(const key of ['railway:track_class','track_class','maxaxleload','axle_load','axle_system','axle_highway','axle_lookup']) delete p[key];
+        const attrs=record || (fields ? {} : providerAxleProperties(p));
+        for(const key of ['railway:track_class','track_class','maxaxleload','axle_load','axle_system','axle_highway','axle_lookup','axle_scope','axle_fields']) delete p[key];
         Object.assign(p,attrs);
-        if(!grouped) p.axle_lookup=!current?'state':!list?'unavailable':record?'matched':'missing';
+        if(!grouped) p.axle_lookup=!current?'state':!list?'unavailable':record||fields?'matched':'missing';
+        if(fields) p.axle_fields=fields;
+        if(current && list?.scope) p.axle_scope=list.scope;
         delete p.axle_tonnes;
         delete p.axle_native;
         delete p.axle_units;

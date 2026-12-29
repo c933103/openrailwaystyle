@@ -1,10 +1,10 @@
-import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-stage-gauges';
-import {supplyList} from './supply-list.mjs?v=20261229-stage-gauges';
-import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-stage-gauges';
-import {contextDescription} from './context.mjs?v=20261229-stage-gauges';
-import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-stage-gauges';
-import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-stage-gauges';
-import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-stage-gauges';
+import {displayName, aerialwayKind, formatSpeed, describeCurrent, osmObject, groupedRailwayLine} from './map-model.mjs?v=20261229-axle-fields';
+import {supplyList} from './supply-list.mjs?v=20261229-axle-fields';
+import {powerFacilityName, powerFacilityEnergyRows, powerFacilityHint} from './power-facilities.mjs?v=20261229-axle-fields';
+import {contextDescription} from './context.mjs?v=20261229-axle-fields';
+import {ACCESS_TAGS, accessDescription, createAccessReader} from './station-access.mjs?v=20261229-axle-fields';
+import {CROSSING_TAGS, crossingTagValue} from './crossing-tags.mjs?v=20261229-axle-fields';
+import {trainProtection, trainProtectionShort, CONTROL_FAMILIES, CONTROL_LEVELS} from './map-model.mjs?v=20261229-axle-fields';
 
 // Canvas gives every point inside a fill zero distance to that area.
 // Keep the nearest painted marker on top of it selectable. Source and

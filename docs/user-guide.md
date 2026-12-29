@@ -321,3 +321,9 @@ A mapped capacity, a legal limit and a reference class load have different
 meanings. An estimate from the tile provider may come from its class table.
 Check the lookup status when a record is missing. The map cannot resolve
 ambiguous national classes from the provider number alone.
+
+Where available, check Other axle tags for conditions, directions, other
+classes and construction loads. The map does not apply those tags as
+limits. If class tags disagree it omits the reference estimate. An
+explicit capacity or applicable legal limit can still be shown. Older
+lists have limited tag coverage.

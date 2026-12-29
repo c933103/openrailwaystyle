@@ -6,14 +6,59 @@ import {encodeLoadingGauges} from '../styles/loading-gauge-list.mjs';
 import {axleLoad} from '../styles/axle-load.mjs';
 
 const normalize = (tags, i) => ({type:2,geometry:[[[0,i],[100,i]]],tags:{id:`${i+1}-0`,...tags}});
-async function corrected(rows, tags, source='railway_line_high') {
-  const list=rows && encodeLoadingGauges(rows.map((r,i)=>[i+1,JSON.stringify(r)]));
+async function corrected(rows, tags, source='railway_line_high', custom) {
+  const list=custom ?? (rows && encodeLoadingGauges(rows.map((r,i)=>[i+1,JSON.stringify(r)])));
   const {axleTile}=installLabelProtocols({addProtocol(){}},{},async()=>list ? {ok:true,json:async()=>list} : {ok:false,status:503},
     {dataRoot:new URL('https://example.org/data/')});
   const bytes=encode.fromGeojsonVt({[source]:{features:tags.map(normalize)}},{version:2,extent:4096});
   const layer=readTile(await axleTile(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))).layers[source];
   return tags.map((_,i)=>layer.feature(i).properties);
 }
+
+test('matched raw axle fields cannot fill in a measurement or reconcile conflicting classes', async()=>{
+  const encoded=entries=>encodeLoadingGauges(entries.map(([id,value])=>[id,JSON.stringify(value)]));
+  const list=encoded([[1,{track_class:'E5',axle_system:'en'}],[2,{track_class:'E5',axle_load:'20',axle_system:'en'}],
+    [3,{track_class:'D4',axle_system:'en'}],[4,{axle_load:'20'}]]);
+  list.observations={schema:1,ways:6,supplementalOnly:2,...encoded([
+    [1,[9,[['track_class','D4']]]],[2,[3,[['track_class','D4']]]],[3,[4,[['track_class','D4']]]],
+    [4,[7,[['axle_load:conditional','22 @ (maxspeed < 30)']]]],
+    [5,[5,[['axle:load','18'],['construction:axle_load','32,5']]]],[6,[12,[['route_availability','10']]]],
+  ])};
+  const tags=Array.from({length:8},()=>({axle_load:25,track_class:'E5',axle_fields:'spoof',axle_scope:'fake'}));
+  tags[6].state='disused';
+  tags[7].osm_id=1;
+  for(const source of ['branch_lines','railway_line_high']) {
+    const p=await corrected([],tags,source,list);
+    assert.deepEqual(p.map(t=>t.axle_tonnes),[undefined,20,22.5,20,undefined,undefined,25,25]);
+    assert.equal(p[1].axle_per_metre,undefined);
+    assert.equal(p[0].track_class,'E5');
+    assert.equal(p[0].axle_lookup,'matched');
+    assert.match(p[0].axle_fields,/D4/);
+    assert.equal(p[2].axle_per_metre,8);
+    assert.match(p[3].axle_fields,/conditional/);
+    assert.equal(p[4].axle_load,undefined);
+    assert.equal(p[4].track_class,undefined);
+    assert.equal(p[5].axle_lookup,'matched');
+    assert.equal(p[6].axle_lookup,'state');
+    assert.equal(p[7].axle_lookup,'missing');
+    assert.equal(p[7].axle_fields,undefined);
+    assert.ok(p.every(t=>t.axle_scope===undefined));
+  }
+  const group=await corrected([],tags,'track_railway_line_low',list);
+  assert.ok(group.every(p=>!p.axle_fields&&!p.axle_lookup&&!p.axle_scope));
+});
+
+test('malformed and absent secondary lists leave the independently checked primary fields usable', async()=>{
+  const main=encodeLoadingGauges([[1,JSON.stringify({axle_load:'19'})]]);
+  const secondary={schema:1,ways:1,supplementalOnly:0,...encodeLoadingGauges([[1,JSON.stringify([2,[['track_class','D4']]])]])};
+  for (const observations of [undefined,null,{...secondary,ways:2},{...secondary,supplementalOnly:1},{...secondary,schema:0},
+    ...[[2,[['other','bad']]],[0,[['track_class','D4']]],[2,[['maxaxleload','10']]],[2,[['track_class','D4'],['track_class','D4']]]].map(entry=>({...secondary,values:[JSON.stringify(entry)]}))]){
+    const [p]=await corrected([],[{axle_load:60}],'railway_line_high',{...main,observations});
+    assert.equal(p.axle_tonnes,19);
+    assert.equal(p.axle_scope,observations===undefined?'base':'unavailable');
+    assert.equal(p.axle_fields,undefined);
+  }
+});
 
 test('a lookup is the whole observation, including deliberately absent fields',async()=>{
   const rows=[
