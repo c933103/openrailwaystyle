@@ -610,8 +610,11 @@ def compile_feed(path, config, date, geometry=False, matching_evidence=False):
         spec = importlib.util.spec_from_file_location("gtfs_shapes", Path(__file__).with_name("gtfs-shapes.py"))
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        paths = module.ShapePaths(read(z, "shapes.txt"), trips, times, stops,
-                                  {**config, 'eligible_trip_ids': eligible, 'rail_route_types': {key: value['route_type'] for key, value in routes.items()}})
+        # Scan the whole bounded table. Only the shape IDs referenced by
+        # retained rail trips can contribute points to the geometry index.
+        paths = module.ShapePaths(_scan(z, "shapes.txt"), trips, times, stops,
+                                  {**config, 'eligible_trip_ids': eligible, 'rail_route_types': {key: value['route_type'] for key, value in routes.items()}},
+                                  max_rows=MAX_TABLE_ROWS)
     invalid_sequences, incomplete = 0, set()
 
     def station(stop_id):

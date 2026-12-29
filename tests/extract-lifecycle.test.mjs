@@ -169,6 +169,15 @@ test('the snapshot in the Overpass layout, with source.json naming what is not m
   const written = JSON.parse(await readFile(join(out, 'snapshot', 'manifest.json'), 'utf8'));
   const {tiles, ...rest} = manifest;
   assert.deepEqual(written, rest);
+  assert.deepEqual(written.controlTags, {schema:1, parts:64, ways:11, withControlKeys:0});
+  const controls = join(out, 'snapshot', 'control-tags');
+  assert.equal((await readdir(controls)).length, 64);
+  for (const [id,stage] of [[1,'construction'],[3,'disused'],[5,'present'],[15,'present']]) {
+    const part = JSON.parse(gunzipSync(await readFile(join(controls, id + '.json.gz'))));
+    assert.deepEqual(part.ways, [id,2,0]);
+    assert.deepEqual(part.dictionary, [[['stage',stage]]]);
+    assert.equal(part.index, written.extract.index);
+  }
   assert.deepEqual(Object.keys(written).slice(0, 5), ['coverage', 'built', 'source', 'licence', 'parts'], 'the Overpass manifest\'s fields first');
   assert.equal(written.coverage, 'world', 'what the site\'s data check reads');
   assert.deepEqual(written.parts, [{bbox: [-90, -180, 90, 180], timestamp: '2026-11-03T21:24:23Z', features: 4}]);
@@ -346,7 +355,7 @@ test('the regression line is required; a bad report is refused; a rebuild leaves
   assert.equal(partial.complete, false);
   await writeFile(join(dir, 'c', 'snapshot', 'stale.pmtiles'), 'old');
   await buildExtractLifecycle('x', report(), join(dir, 'c'), {read: fakeRead()});
-  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'speed-tags', 'stage-gauges', 'tiles.jsonl']);
+  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['control-tags', 'lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'speed-tags', 'stage-gauges', 'tiles.jsonl']);
 });
 
 test('the Overpass build writes through the same writer', async t => {
@@ -370,6 +379,9 @@ test('the assembly workflow builds and packs it after the axle-load lookup, and 
   assert.match(workflow, /- name: Publish lifecycle-extract-data\n\s+if: github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /split -b 80M -d -a 3 "\$GITHUB_WORKSPACE\/lifecycle-extract\/snapshot\/lifecycle\.pmtiles" lifecycle\.pmtiles\.part-/);
   assert.match(workflow, /git add manifest\.json loading-gauge\.json source\.json lifecycle\.pmtiles\.part-\* lifecycle\.geojson\.gz\.part-\*/);
+  assert.match(workflow, /cp -r .*lifecycle-extract\/snapshot\/control-tags" control-tags\s+git add control-tags/);
+  const pages = await readFile(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8');
+  assert.match(pages, /if \[ -d lifecycle-data\/control-tags \]; then cp -r lifecycle-data\/control-tags styles\/data\//);
   assert.match(workflow, /git push --force origin HEAD:lifecycle-extract-data/);
   assert.doesNotMatch(workflow, /HEAD:(refs\/heads\/)?rail-data\b/, 'the Overpass branch is never written');
   // The polar caps: read from rail-data before the build, with their commit,

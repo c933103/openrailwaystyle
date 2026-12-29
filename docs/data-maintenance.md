@@ -261,6 +261,21 @@ Older releases and the separate Overpass lifecycle branch can omit them.
 Keep them with their original snapshot. The [Max speed contract](rendering.md)
 describes the limits of this comparison with the line layer.
 
+The `control-tags` directory uses the same partitioning. `controlTags`
+in the manifest counts the versioned records and the subset with
+recognized tags. Track ways from the speed selection, miniature railways
+and accepted lifecycle ways are eligible. Record a flagged track once,
+including an ambiguous stage where the flags disagree. Each record starts
+with the snapshot stage. The remaining key/value pairs are original OSM
+observations. The field groups in `styles/control-tags.mjs` cover protection,
+operating methods, automatic operation and supporting context. Preserve
+prefixes and qualifications. Keep unprefixed train control declarations
+and `lzb` observations separate. The radio network is supporting context
+only. Record ambiguous local railway keys without expanding them or
+inferring the equipment in use. A control key on a signal box alone cannot
+describe an adjacent track. The files are optional on older releases
+and the separate Overpass source. Publish all 64 from one snapshot.
+
 The extract also writes `stage-gauges/0.json.gz` through
 `stage-gauges/63.json.gz` for every way accepted by the lifecycle
 builder, before line simplification. This table uses the same ID

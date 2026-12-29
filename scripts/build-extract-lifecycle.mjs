@@ -31,6 +31,7 @@ import {LOADING_KEYS} from '../styles/loading-gauge-list.mjs';
 import {addLoadingTags, encodeEvidence} from './loading-gauge-evidence.mjs';
 import {speedRecords} from './speed-tags.mjs';
 import {stageGaugeRecords} from './stage-gauges.mjs';
+import {controlRecords} from './control-tags.mjs';
 
 // build-snapshot.mjs's `tracks`, the values a <state>:railway tag may take.
 export const LIFECYCLE_TRACKS = TRACKS;
@@ -86,8 +87,18 @@ export async function buildExtractLifecycle(pbf, report, out, {read = readElemen
   checkAssembly(report);
   const polarCount = polar ? await checkPolar(polar.dir, polar.commit) : 0;
   const complete = coversWorld(report);
-  const speeds = speedRecords(), stages = stageGaugeRecords();
-  const {features, gauges, qualifiers, counts} = await lifecycleFeatures(pbf, {read, onWayTags: speeds.add, onStage:stages.add});
+  const speeds = speedRecords(), stages = stageGaugeRecords(), controls = controlRecords();
+  const {features, gauges, qualifiers, counts} = await lifecycleFeatures(pbf, {
+    read,
+    onWayTags(id, version, tags) {
+      speeds.add(id, version, tags);
+      controls.onWayTags(id, version, tags);
+    },
+    onStage(id, version, stage, tags) {
+      stages.add(id, version, stage, tags);
+      controls.onStage(id, version, stage, tags);
+    },
+  });
   const data = {type: 'FeatureCollection', features};
   // The Overpass build's check: the Korean regression line present and
   // whole (south-korea has a file in every assembly that has run).
@@ -97,6 +108,7 @@ export async function buildExtractLifecycle(pbf, report, out, {read = readElemen
     features: data.features.length, states: stateCounts(data.features), regression, loadingGauges: gauges.length,
     loadingGaugeQualifications: qualifiers.length, speedTags: speeds.totals,
     stageGauges: stages.totals,
+    controlTags: controls.totals,
     complete, oldestSource: report.oldestTimestamp, newestSource: report.newestTimestamp,
     extract: {index: report.index, regions: report.regions, missingRegions: report.missingRegions, ...counts},
     ...(polar ? {polar: {from: 'rail-data', commit: polar.commit, files: polarCount, copied: now().toISOString()}} : {})};
@@ -107,6 +119,7 @@ export async function buildExtractLifecycle(pbf, report, out, {read = readElemen
   await writeFile(join(out, 'snapshot', 'loading-gauge.json'), JSON.stringify(encodeEvidence(gauges, qualifiers)));
   await speeds.write(join(out, 'snapshot', 'speed-tags'), manifest);
   await stages.write(join(out, 'snapshot', 'stage-gauges'), manifest);
+  await controls.write(join(out, 'snapshot', 'control-tags'), manifest);
   if (polar) await cp(polar.dir, join(out, 'snapshot', 'polar'), {recursive: true});
   const marker = polar ? {complete} : {complete: false, missing: MISSING_PARTS};
   await writeFile(join(out, 'source.json'), `${JSON.stringify({schema: 1, dataset: 'lifecycle', source: 'extract', ...marker, osmTimestamp: report.oldestTimestamp})}\n`);
