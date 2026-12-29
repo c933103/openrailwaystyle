@@ -756,6 +756,18 @@ stores sequence, longitude, latitude and distance along the shape, then
 releases the source rows as it builds each path. Exceeding the retained
 point budget rejects the feed for retry. No partial path is published.
 
+The geometry matcher indexes the served edges of each route separately.
+It uses a conservative latitude and longitude envelope to reject distant
+points before checking the 15 cm tolerance. Short edges query just the
+cells intersecting that envelope. Long diagonals and date-line searches
+can still follow the edge through the grid. The longitude allowance
+increases towards the poles and uses the same world copy as the edge.
+Patterns that do not contribute to the selected window may supply extra
+interval boundaries. They cannot move a current working or create a
+competing-track ambiguity for it. After that decision the compiler keeps
+the split intervals for replay in either direction. It can release the
+temporary spatial indexes before processing the next group.
+
 If geometry compilation exceeds its time budget, a separately bounded
 timetable-only pass retains the source frequencies with an explicit geometry
 timeout audit. The worker leaves the timeout handler so its traceback can
