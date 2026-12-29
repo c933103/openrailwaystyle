@@ -7,8 +7,23 @@ At zooms 0–6, a provider line can combine many mainline ways. Its
 groups the class and capacity together. The [import](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/osm2pgsql-openrailwaymap.lua#L979)
 can infer capacity from a class. The original measurement and a derived
 value can look identical. The overview shows an estimate and omits legal
-limits. Atlas withholds even a supplied number for A, B1, B2 and C2 where
+limits. Atlas withholds even a supplied number for A, B1, B2, C1, C2 and D where
 the national system is unknown. Zoom in to inspect a specific track.
+
+The provider's [detail query](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/tile_views.sql#L27-L30)
+also receives numbers from the [provider class table](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/features/track_class.yaml).
+That column alone cannot establish a measured capacity. Finnish C1 and D,
+for example, can each correspond to more than one EN class. The Atlas
+lookup reads the original capacity, limit, track class and Finnish marker
+together. If the record lacks one of these tags, a provider value from a
+different date or a class calculation cannot supply the missing tag.
+An explicit capacity remains usable on a Finnish track.
+
+In Axle load view, details distinguish a missing way record, a list that
+could not be loaded and a provider track outside the current selection.
+When only provider information is available, any displayed number is an
+estimate. This includes detail tracks inspected from another view.
+There is no verified individual restriction in that case.
 
 For individual tracks, including separately mapped branch and metro lines
 at these same zooms, the Axle load view uses explicit `axle_load` (physical capacity) and `maxaxleload` (legal limit) on railway ways first; if both are valid, it colours by the lower value, then supported load categories in `railway:track_class`. Colours vary continuously with metric tonnes, so the same load has the same colour regardless of its tagged unit. Labels, legends and details retain the controlling tag's unit when it belongs to the selected display system: metric tonnes/kg or imperial US short tons/lb. Conversion is offered only across those systems. For example, `50000 lb` displays as `50,000 lb` in Imperial and `22.68 t (50,000 lb)` in Metric; `22500 kg` stays `22,500 kg` in Metric and becomes `24.8 short tons (22,500 kg)` in Imperial. Derived EN categories use metric reference loads and convert when Imperial is selected. An EN category specifies a reference load model, including wagon geometry and mass per metre; an axle-load colour alone does not establish vehicle compatibility.
