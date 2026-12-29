@@ -59,3 +59,32 @@ test('each energy zoom carries the geometry and fields visible at that zoom, inc
     assert.deepEqual(whole,expected);
   }
 });
+
+test('grid density changes at voltage boundaries without losing lines or overriding traction',async()=>{
+  const {energyNetworkGeoJSON}=await import('../scripts/energy-network-data.mjs');
+  const rows=[
+    [{voltage:'380000'},5],[{voltage:'379999'},6],[{voltage:'220000'},6],
+    [{voltage:'219999'},7],[{voltage:'110000;150000'},7],[{voltage:'149999'},8],
+    [{voltage:'132000'},8],[{voltage:'110000'},8],[{voltage:'109999'},9],
+    [{},9],[{voltage:'110 kV'},9],[{frequency:'16.7',voltage:'110000'},5],
+    [{usage:'traction',voltage:'110000'},5],
+    [{power:undefined,'construction:power':'line','construction:voltage':'110000'},8],
+  ];
+  const source=energyNetworkGeoJSON(rows.map(([tags],index)=>({
+    id:index+1,type:'way',tags:{power:'line',...tags},
+    geometry:[{lon:6.5,lat:51.3},{lon:6.7,lat:51.4}],
+  })));
+  assert.equal(source.features.length,rows.length);
+  for(const {properties:p} of source.features)assert.equal(p.energy_minzoom,rows[+p.osm_id-1][1],p.osm_id);
+  for(const {minzoom:minZoom,maxzoom:maxZoom} of [ENERGY_TIERS.overview,ENERGY_TIERS.context]){
+    const tiles=networkTiles(source,{minZoom,maxZoom});
+    for(let z=minZoom;z<=maxZoom;z++){
+      const visible=new Set();
+      for(const [key,bytes] of tiles)if(key.startsWith(z+'/')){
+        const layer=new VectorTile(new Pbf(bytes)).layers.atlas_energy_network;
+        for(let i=0;i<layer.length;i++)visible.add(Number(layer.feature(i).properties.osm_id));
+      }
+      assert.deepEqual(visible,new Set(rows.flatMap(([,start],i)=>start<=z?[i+1]:[])),String(z));
+    }
+  }
+});

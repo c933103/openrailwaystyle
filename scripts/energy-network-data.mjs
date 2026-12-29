@@ -36,7 +36,11 @@ export function energyNetworkKind(tags={}) {
     if(power) {
       const voltage=Math.max(0,...values(t.voltage).filter(v=>/^\d+$/.test(v)).map(Number));
       const railwayFrequency=values(t.frequency).find(v=>['16.6','16.7','25'].includes(v));
-      const minzoom=power==='line'?(railwayFrequency||values(t.usage).some(v=>['traction','railway'].includes(v))||voltage>=380000?5:voltage>=220000?6:voltage>=110000?7:9):({minor_line:12,cable:8,plant:9,generator:11,substation:9,converter:8,frequency_converter:8,transformer:13})[power];
+      // Keep traction and the extra-high-voltage backbone at z5. Give the
+      // dense 110–149 kV networks their own band in the next tile tier.
+      const transmission=railwayFrequency||values(t.usage).some(v=>['traction','railway'].includes(v))||voltage>=380000
+        ?5:voltage>=220000?6:voltage>=150000?7:voltage>=110000?8:9;
+      const minzoom=power==='line'?transmission:({minor_line:12,cable:8,plant:9,generator:11,substation:9,converter:8,frequency_converter:8,transformer:13})[power];
       const storage=first(t,'substation',['storage'])||first(t,'generator:source',['battery']);
       return {voltage,usage:t.usage,railwayFrequency,kind:storage?'battery_storage':power,domain:storage?'battery':'electricity',minzoom:storage?10:minzoom,state};
     }
