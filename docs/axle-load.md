@@ -2,6 +2,22 @@
 
 The Axle load view uses explicit `axle_load` (physical capacity) and `maxaxleload` (legal limit) on railway ways first; if both are valid, it colours by the lower value, then supported load categories in `railway:track_class`. Colours vary continuously with metric tonnes, so the same load has the same colour regardless of its tagged unit. Labels, legends and details retain the controlling tag's unit when it belongs to the selected display system: metric tonnes/kg or imperial US short tons/lb. Conversion is offered only across those systems. For example, `50000 lb` displays as `50,000 lb` in Imperial and `22.68 t (50,000 lb)` in Metric; `22500 kg` stays `22,500 kg` in Metric and becomes `24.8 short tons (22,500 kg)` in Imperial. Derived EN categories use metric reference loads and convert when Imperial is selected. An EN category specifies a reference load model, including wagon geometry and mass per metre; an axle-load colour alone does not establish vehicle compatibility.
 
+A way can carry both road and rail traffic. Where a `highway` tag is
+recorded on the same way, the legal `maxaxleload` may apply to road vehicles.
+Atlas keeps it in details and excludes it from the railway calculation.
+A separate rail capacity can still colour the line, followed by a supported
+class when no capacity is available. Neither establishes permission to run a
+train. Without either, the shared way has no interpreted load. A road that
+merely crosses a track on a different way has no effect on this rule.
+Older lookups lack this check. Details flag that uncertainty and retain the
+previous calculation until a fresh lookup is available.
+
+For example, [Mankellbron](https://www.openstreetmap.org/way/17558685/history/25)
+records a railway capacity of 22.5 t and a limit of 5 t. Section 1 of the
+[Jämtland road regulation](https://rdt.transportstyrelsen.se/rdt/AF06_ViewDocument.aspx?ForeskriftId=b34c9936-922e-44e8-b22a-20a5a0d5e0dc&NoNavigation=1)
+gives a 5 t road axle restriction on that combined bridge on route 504.02.
+A shared tag alone cannot establish a train limit.
+
 A single measurement can also use a decimal comma with one or two
 fractional digits, such as `22,5` or `32,50 t`. The same rule applies to both
 capacity and legal limit. A comma followed by three digits may be a
@@ -32,9 +48,17 @@ Sources checked on 2026-10-01:
 - [OSM railway axle capacity](https://wiki.openstreetmap.org/wiki/Key:axle_load).
 - [OSM maximum axle-load units](https://wiki.openstreetmap.org/wiki/Key:maxaxleload).
 
-A live Overpass count on 2026-10-01 found **709 railway ways** tagged with `maxaxleload` using the extraction's rail/narrow-gauge/light-rail/subway/monorail/funicular filter. Road limits are excluded. Taginfo reports 65,639 ways carrying `axle_load`; the extraction includes this railway-specific tag too, using the same railway filter. The details retain both explicit tags when present.
+A live Overpass count on 2026-10-01 found **709 railway ways** tagged with `maxaxleload` using the extraction's rail/narrow-gauge/light-rail/subway/monorail/funicular filter. That count did not distinguish shared road and rail ways. Taginfo reports 65,639 ways carrying `axle_load`; the extraction includes this railway-specific tag too, using the same railway filter. The details retain both explicit tags when present.
 
-`node scripts/build-axle-load-list.mjs` runs in the dedicated `axle-load.yml` maintenance workflow, independently of the larger lifecycle snapshot. It fetches railway IDs and values without geometry, plus a small Finnish classification lookup. Refresh is limited to once per 28 days; the prior validated lookup is reused on service failure. `snapshot/axle-load.json` is published on `axle-data` and copied into the site. The workflow starts on the extraction change and checks weekly, using the published file as its durable 28-day cache. An initial failure is reported rather than publishing an empty lookup; a successful update dispatches the site rebuild. The compact encoding reuses loading-gauge varint ID groups. The browser fetches and decodes this file only when the Axle load sources are visible, never calls Overpass, and shares the result between overview, detailed and branch tiles.
+The default source is the world extract built by
+`scripts/build-extract-axle-load.mjs`. It uses the oldest region date
+and [the Finland polygon from the assembly](data-maintenance.md).
+Both sources store `axle_highway` beside a nonempty maximum. An empty
+string means the same way had no nonblank highway tag. The property is
+absent from older snapshots. Cached parts with rows missing the new CSV
+column are refreshed before use in a new lookup.
+
+For the alternative Overpass source, `node scripts/build-axle-load-list.mjs` runs in the dedicated `axle-load.yml` maintenance workflow, independently of the larger lifecycle snapshot. It fetches railway IDs and values without geometry, plus a small Finnish classification lookup. Refresh is limited to once per 28 days; the prior validated lookup is reused on service failure. `snapshot/axle-load.json` is published on `axle-data` and copied into the site when Overpass is selected. When enabled, the workflow starts on extraction changes and checks weekly, using the published file as its durable 28-day cache. An initial failure is reported rather than publishing an empty lookup; a successful update dispatches the site rebuild. The compact encoding reuses loading-gauge varint ID groups. The browser fetches and decodes this file only when the Axle load sources are visible, never calls Overpass, and shares the result between overview, detailed and branch tiles.
 
 Maintenance carries a provider's `Retry-After` across the five uncached part
 requests, including HTTP 200 responses. Seconds and HTTP-date pauses are measured
