@@ -1455,6 +1455,76 @@ test('shared roads disclose which speeds can describe current, planned and forme
   } finally {dom.window.close();}
 });
 
+test('Owner distinguishes the displayed label, the way and relation claims on one selected track', async () => {
+  const reads = [];
+  let resolveFirst;
+  const pending = new Promise(resolve => { resolveFirst = resolve; });
+  const part = {schema:1, kind:'owner-tags', parts:64, part:7, index:'sample', count:2, complete:false,
+    oldest:'2026-11-25T12:00:00Z', newest:'2026-11-27T12:00:00Z',
+    ways:[7,4,0,64,1,1], dictionary:[
+      [['stage','present'],['owner','<b>Port</b>'],['operator','Switching company']],
+      [['stage','abandoned'],['historic:owner','Old co.']],
+    ], relations:[[11,3,'railway','Authority',[7]],[22,6,'tracks','West',[7,71]]]};
+  const {dom,window,maps} = await start({search:'?mode=owner&language=en&inactive=1',realLabelProtocols:true,fetcher:async url=>{
+    const path=String(url);
+    if (path.includes('owner-tags/')) {
+      reads.push(path);
+      return path.endsWith('/7.json.gz') ? pending : new Response('',{status:404});
+    }
+    return {ok:true,json:async()=>structuredClone(style)};
+  }});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();
+    const panel=window.document.getElementById('detail-content');
+    function select(id, kind) {
+      map.zoom=kind==='overview'?6:kind==='former'?10:15;
+      map.rendered=[{
+        source:kind==='overview'?'ownerLow':kind==='former'?'inactiveRegional':'ownerRail',
+        sourceLayer:kind==='overview'?'operator_railway_line_low':kind==='former'?'lifecycle':'railway_line_high',
+        layer:{id:kind==='overview'?'owner-overview':kind==='former'?'inactive-regional-former':'owner-tracks'},
+        properties:{id,feature:'rail',osm_version:1,state:kind==='former'?'abandoned':'present',owner:'Authority',operator:'Carrier'},
+        geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    }
+    select(7,'overview');
+    await tick();
+    assert.match(panel.textContent,/No single way identified/);
+    assert.deepEqual(reads,[]);
+    select('7-0');
+    await tick();
+    assert.match(panel.textContent,/Checking way 7/);
+    select(8);
+    await tick();
+    assert.match(panel.textContent,/Owner evidence unavailable/);
+    assert.match(panel.textContent,/OwnerAuthority/);
+    resolveFirst(Response.json(part));
+    await tick();await tick();
+    assert.doesNotMatch(panel.textContent,/Switching company/);
+    select(7);
+    await tick();
+    assert.match(panel.textContent,/Partial · 2026-11-25 to 2026-11-27/);
+    assert.match(panel.textContent,/7 v4 · present/);
+    assert.match(panel.textContent,/Different observation/);
+    assert.match(panel.textContent,/Way owner<b>Port<\/b>/);
+    assert.equal(panel.querySelector('b'),null);
+    assert.match(panel.textContent,/Way operatorSwitching company/);
+    assert.match(panel.textContent,/11 v3 · railway · Authority/);
+    assert.match(panel.textContent,/22 v6 · tracks · West/);
+    assert.match(panel.textContent,/different owner labels/);
+    select(71,'former');
+    await tick();
+    assert.match(panel.textContent,/71 v1 · abandoned/);
+    assert.match(panel.textContent,/historic:owner=Old co\./);
+    assert.match(panel.textContent,/Way ownerNo owner name/);
+    assert.doesNotMatch(panel.textContent,/Different observation|Port/);
+    select(135);
+    await tick();
+    assert.match(panel.textContent,/Way 135 has no match/);
+    assert.deepEqual(reads,['data/owner-tags/7.json.gz','data/owner-tags/8.json.gz']);
+  } finally { dom.window.close(); }
+});
+
 test('Train control reads just the selected way part and keeps line and snapshot evidence separate', async () => {
   const reads = [];
   let complete;

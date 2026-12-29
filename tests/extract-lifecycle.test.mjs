@@ -172,6 +172,9 @@ test('the snapshot in the Overpass layout, with source.json naming what is not m
   const {tiles, ...rest} = manifest;
   assert.deepEqual(written, rest);
   assert.deepEqual(written.controlTags, {schema:1, parts:64, ways:11, withControlKeys:0});
+  assert.deepEqual(written.ownerTags, {schema:1, parts:64, ways:11, withOwner:0, relations:0, memberships:0});
+  const owners = join(out, 'snapshot', 'owner-tags');
+  assert.equal((await readdir(owners)).length, 64);
   const controls = join(out, 'snapshot', 'control-tags');
   assert.equal((await readdir(controls)).length, 64);
   for (const [id,stage] of [[1,'construction'],[3,'disused'],[5,'present'],[15,'present']]) {
@@ -179,6 +182,12 @@ test('the snapshot in the Overpass layout, with source.json naming what is not m
     assert.deepEqual(part.ways, [id,2,0]);
     assert.deepEqual(part.dictionary, [[['stage',stage]]]);
     assert.equal(part.index, written.extract.index);
+    const owner = JSON.parse(gunzipSync(await readFile(join(owners, id + '.json.gz'))));
+    assert.equal(owner.kind, 'owner-tags');
+    assert.deepEqual(owner.ways, part.ways);
+    assert.deepEqual(owner.dictionary[0][0], ['stage',stage]);
+    assert.deepEqual(owner.relations, []);
+    assert.equal(owner.index, written.extract.index);
   }
   assert.deepEqual(Object.keys(written).slice(0, 5), ['coverage', 'built', 'source', 'licence', 'parts'], 'the Overpass manifest\'s fields first');
   assert.equal(written.coverage, 'world', 'what the site\'s data check reads');
@@ -358,7 +367,7 @@ test('the regression line is required; a bad report is refused; a rebuild leaves
   assert.equal(partial.complete, false);
   await writeFile(join(dir, 'c', 'snapshot', 'stale.pmtiles'), 'old');
   await buildExtractLifecycle('x', report(), join(dir, 'c'), {read: fakeRead()});
-  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['control-tags', 'lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'speed-tags', 'stage-gauges', 'tiles.jsonl']);
+  assert.deepEqual((await readdir(join(dir, 'c', 'snapshot'))).sort(), ['control-tags', 'lifecycle.geojson.gz', 'loading-gauge.json', 'manifest.json', 'owner-tags', 'speed-tags', 'stage-gauges', 'tiles.jsonl']);
 });
 
 test('the Overpass build writes through the same writer', async t => {
@@ -382,8 +391,10 @@ test('the assembly workflow builds and packs it after the axle-load lookup, and 
   assert.match(workflow, /- name: Publish lifecycle-extract-data\n\s+if: github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /split -b 80M -d -a 3 "\$GITHUB_WORKSPACE\/lifecycle-extract\/snapshot\/lifecycle\.pmtiles" lifecycle\.pmtiles\.part-/);
   assert.match(workflow, /git add manifest\.json loading-gauge\.json source\.json lifecycle\.pmtiles\.part-\* lifecycle\.geojson\.gz\.part-\*/);
+  assert.match(workflow, /cp -r .*lifecycle-extract\/snapshot\/owner-tags" owner-tags\s+git add owner-tags/);
   assert.match(workflow, /cp -r .*lifecycle-extract\/snapshot\/control-tags" control-tags\s+git add control-tags/);
   const pages = await readFile(new URL('../.github/workflows/site.yml', import.meta.url), 'utf8');
+  assert.match(pages, /if \[ -d lifecycle-data\/owner-tags \]; then cp -r lifecycle-data\/owner-tags styles\/data\//);
   assert.match(pages, /if \[ -d lifecycle-data\/control-tags \]; then cp -r lifecycle-data\/control-tags styles\/data\//);
   assert.match(workflow, /git push --force origin HEAD:lifecycle-extract-data/);
   assert.doesNotMatch(workflow, /HEAD:(refs\/heads\/)?rail-data\b/, 'the Overpass branch is never written');
