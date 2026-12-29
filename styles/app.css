@@ -122,6 +122,9 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .departure-time.cancelled { text-decoration: line-through; color: #8a948e; }
 .departure-line { background: #e3ebe6; border-radius: 4px; padding: 0 5px; font-weight: 650; font-size: 11px; }
 .departure-headsign { flex: 1; min-width: 90px; }
+.departure-train { font-size: 11px; font-variant-numeric: tabular-nums; }
+.departure-route { margin: 0 0 6px; font-size: 12px; }
+.departure-summary > span, .departure-route { max-width: 100%; overflow-wrap: anywhere; }
 .departure-track { color: #697970; font-size: 11px; }
 .departure-status { color: #247046; font-size: 11px; font-weight: 600; }
 .departure-status.late { color: #a02b22; }

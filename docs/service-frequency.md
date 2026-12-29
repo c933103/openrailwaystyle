@@ -197,6 +197,15 @@ independently available departure board does not establish frequency coverage.
 A measured zero remains an available profile and is drawn as a thin, subdued
 line; unknown is not zero.
 
+Departure boards keep the supplied `tripShortName` distinct from the route
+name and the ID used to load the itinerary. A missing long route name cannot
+promote an unqualified numeric route label. A numeric trip label that repeats
+the short or display label is suppressed, as are apparent long numeric IDs
+matching the route ID suffix. A trip ID may contain the train number. Where
+trip labels differ, a shared destination and departure time are insufficient
+to transfer cancellations or live platform changes. Normalization preserves
+leading zeros and suffixes. Expired observations contribute no new labels.
+
 Each departure expands its complete trip using the opaque Transitous `tripId`
 retained through within-list and cross-feed reconciliation. Its selected stop
 uses that trip observation's own scheduled arrival or departure, including
