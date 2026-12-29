@@ -1213,6 +1213,51 @@ test('Power map clicks select energy context and each new method stroke',async()
  }finally{dom.window.close();}
 });
 
+for (const mode of ['infrastructure','electrification','control','gauge','loading','owner','axle','speed'])
+test(mode+' track details distinguish speed from the active map theme', async () => {
+  const {dom,window,maps,errors}=await start({search:'?mode='+mode+'&language=en'});
+  try {
+    const map=maps[0];map.handlers['style.load']();map.zoom=16;
+    const panel=window.document.querySelector('#detail-content');
+    const show=(fields={},low=false)=>{
+      map.rendered=[{source:low?'network':mode==='axle'?'axleRail':'railway',
+        sourceLayer:low?'standard_railway_line_low':'railway_line_high',
+        layer:{id:mode+(low?'-overview':'-tracks')},
+        properties:{state:'present',feature:'rail',...fields},
+        geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      return panel.textContent;
+    };
+    const empty=show();
+    if(mode==='speed'){
+      assert.match(empty,/No numeric speed in this layer/);
+      assert.match(empty,/Speed labelNot recorded/);
+      assert.doesNotMatch(empty,/otherwise the highest/);
+    }else{
+      assert.equal(panel.querySelector('.speed-value'),null);
+      assert.doesNotMatch(empty,/Speed label|Mapped speed|Not recorded \/ not numeric|preferred direction/);
+    }
+    const pair=show({maxspeed:80,speed_label:'60 / 80'});
+    assert.match(pair,/Speed label60 \/ 80 km\/h/);
+    if(mode==='speed'){
+      assert.equal(panel.querySelector('.speed-value').textContent,'80 km/h');
+      assert.match(pair,/Colour uses the numeric speed/);
+    }else{
+      assert.match(pair,/Mapped speed80 km\/h/);
+      assert.equal(panel.querySelector('.speed-value'),null);
+      assert.doesNotMatch(pair,/Colour uses|preferred direction/);
+      assert.match(show({maxspeed:0}),/Mapped speed0 km\/h/);
+      assert.match(show({maxspeed:90},true),/Overview speed90 km\/h/);
+      assert.doesNotMatch(show({speed_label:'signals'}),/Mapped speed|km\/h/);
+    }
+    assert.match(show({speed_label:'signals'}),/Speed labelsignals/);
+    const historic=show({state:'disused',maxspeed:60});
+    assert.match(historic,/Former speed60 km\/h/);
+    assert.doesNotMatch(historic,/Colour uses|Mapped speed|Speed label/);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});
+
 for(const [mode,source,layer] of [['speed','speed','speed_railway_line_low'],['loading','loadingLow','track_railway_line_low']])
 test(mode+' grouped lines never borrow one member’s link or supplementary tags',async()=>{
   const reads=[];
