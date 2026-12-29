@@ -1,4 +1,5 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261228-signal-travel';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-grouped-railways';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-grouped-railways';
 
 // An optional record of the original way, separate from the value used
 // for colour. A covered way without a tag still has an ID and a version.
@@ -49,7 +50,7 @@ export function readSpeedPart(data, part) {
 // object. Accept the explicit IDs used by detailed tiles and branch lines.
 export function speedWay(feature) {
   const p = feature?.properties;
-  if (!p || !['railway', 'speed', 'branchLines'].includes(feature.source) ||
+  if (!p || groupedRailwayLine(feature) || !['railway', 'branchLines'].includes(feature.source) ||
       (p.state && p.state !== 'present') || (p.osm_type && p.osm_type !== 'way') ||
       p.osm_way_count != null) return;
   const ids = [p.osm_id, p.id].filter(raw => raw != null).map(raw =>
