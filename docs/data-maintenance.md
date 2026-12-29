@@ -258,6 +258,18 @@ contributors via Geofabrik and the assembly's Overpass gap coverage.
 Older releases and the separate Overpass lifecycle branch can omit them.
 Keep them with their original snapshot. The [Max speed contract](rendering.md)
 describes the limits of this comparison with the line layer.
+
+The extract also writes `stage-gauges/0.json.gz` through
+`stage-gauges/63.json.gz` for every way accepted by the lifecycle
+builder, before line simplification. This table uses the same ID
+partitioning and version checks. The first pair gives the Atlas stage.
+Subsequent pairs preserve all original keys containing a complete
+`gauge`, `loading_gauge` or `structure_gauge` component and their
+values, including dates and source notes. The table carries no geometry.
+Check the independent `stageGauges` counts in the manifest against the
+selected lifecycle ways. Copy the parts from this snapshot together.
+Older releases and the Overpass fallback can lack this table. The same
+OpenStreetMap attribution and ODbL terms apply.
 - The extract and new regional queries select ways with a lifecycle state in `railway`, a track type in `<state>:railway`, or a supported railway type with `<state>=yes`. The [lifecycle projection](#railway-lifecycle-snapshot) resolves these candidates. Each way is converted by `toGeoJSON` as it is read to bound memory.
 - **Same files.** Both builds write with `writeLifecycleSnapshot` and check the 남부내륙선 regression with `lifecycleRegression` (`scripts/lifecycle-files.mjs`). The manifest's one part is the world at the assembly's oldest region time; `oldestSource` is the date Help shows.
 - **Loading-gauge list.** The same read selects the six railway values used by the axle-load lookup. A trimmed `loading_gauge` goes into the original profile stream. Local references, dimensions and combined-traffic codes can occur by themselves. Encode them in a separate optional `qualifiers` stream keyed by way ID. The manifest reports the two counts separately, with overlap. See [loading-gauge evidence](loading-gauges.md#way-tags) for the fields, inspection limits and a comparison of both builders. Checked against `rail-data` of 2026-11-17: 209,274 of 209,675 ways identical; 400 only in the extract, all edited from 2026-10-30 on (the Overpass list is older); 1 differs, edited on 2026-11-03; of the 16 only in Overpass, 15 are no longer in the assembly and one became `razed:railway` on 2026-11-01.

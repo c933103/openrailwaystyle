@@ -237,6 +237,7 @@ jobs:
           # track requests a partition of the versioned OSM way tags.
           if [ -d lifecycle-data/speed-tags ]; then cp -r lifecycle-data/speed-tags styles/data/; fi
           node scripts/build-shared-speeds.mjs styles/data
+          if [ -d lifecycle-data/stage-gauges ]; then cp -r lifecycle-data/stage-gauges styles/data/; fi
           # Resolve both caps from one immutable input; never merge generations.
           polar_args=()
           status=0
