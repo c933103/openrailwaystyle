@@ -2,10 +2,10 @@
 // the provider has no seabed elevations beyond z10. Restore only genuine sea
 // cells from the coarse, bathymetry-bearing DEM; never alter inland depressions.
 // All elevations remain metres, regardless of the contour-label unit setting.
-import {depthTile, oceanPolygons, maskOcean, encodePng, heightGrid} from './bathymetry.mjs?v=20261229-elevation-seams';
-import {encodeTerrarium} from './dem-repair.mjs?v=20261229-elevation-seams';
-import {sharedTerrainTiles, terrainAbort} from './terrain-requests.mjs?v=20261229-elevation-seams';
-import {globeGroundZoom, zoomForLatitude} from './globe-drag.mjs?v=20261229-elevation-seams';
+import {depthTile, oceanPolygons, maskOcean, encodePng, heightGrid} from './bathymetry.mjs?v=20261229-timetable-reasons';
+import {encodeTerrarium} from './dem-repair.mjs?v=20261229-timetable-reasons';
+import {sharedTerrainTiles, terrainAbort} from './terrain-requests.mjs?v=20261229-timetable-reasons';
+import {globeGroundZoom, zoomForLatitude} from './globe-drag.mjs?v=20261229-timetable-reasons';
 
 // MapLibre renders its terrain DEM one zoom below the camera tile level.
 // At globe/continent scales even mountains several kilometres high cover

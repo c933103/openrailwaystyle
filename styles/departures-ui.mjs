@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-elevation-seams';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-elevation-seams';
+import {clock, trainSchedule} from './departures.mjs?v=20261229-timetable-reasons';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-timetable-reasons';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
