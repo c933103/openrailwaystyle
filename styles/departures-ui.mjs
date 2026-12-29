@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-tram-crossings';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-tram-crossings';
+import {clock, trainSchedule} from './departures.mjs?v=20261229-station-stop-labels';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-station-stop-labels';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
