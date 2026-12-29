@@ -241,6 +241,12 @@ How the choice is made:
 
 **Planned, construction and former railways (lifecycle).** Then `scripts/build-extract-lifecycle.mjs` builds them, `scripts/pack-snapshot.py` packs the tiles, and, on `main`, the result is published to `lifecycle-extract-data`, in the `rail-data` layout (`manifest.json`, `loading-gauge.json`, and the archive and table in 80 MB parts).
 
+Both lifecycle builders use `waySpeed` for the same shared-way limit
+rules as the Atlas mainline and branch tiles. Keep the highway and
+speed fields from the same OSM way together through selection, grouping
+and tiling. A state remains eligible even if the only speed belongs to a
+road. See [shared alignment handling](rendering.md).
+
 The same pass builds `speed-tags/0.json.gz` through `speed-tags/63.json.gz`
 from versioned track ways before lifecycle or geometry filtering.
 `manifest.json` records the partition and way counts under `speedTags`.

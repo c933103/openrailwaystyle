@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261228-road-limits';
+import {SEARCH_API} from './map-model.mjs?v=20261228-shared-speeds';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
