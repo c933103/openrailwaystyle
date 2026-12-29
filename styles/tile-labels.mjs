@@ -425,7 +425,10 @@ export function installLabelProtocols(maplibregl, pmtilesProtocol, fetcher = fet
     const tile = readTile(data);
     for (const f of features(tile)) {
       const color = ownerColor(f.properties.owner);
+      // A provider swatch without an owner name has no meaning on
+      // the Atlas palette. It could reuse a different owner's colour.
       if (color) f.properties.owner_color = color;
+      else delete f.properties.owner_color;
     }
     const result = encode(tile);
     return {data: await storedGlyphs(result.buffer.slice(result.byteOffset, result.byteOffset + result.byteLength),url,controller.signal)};

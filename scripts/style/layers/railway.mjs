@@ -148,6 +148,18 @@ export function createRailwayLayers() {
       layout:{'line-cap':'butt','line-join':'round'},
       paint:{'line-color':gaugePaint(1), 'line-width':branchHalfWidth, 'line-offset':branchDualOffset(1)}});
     modeLayers.push(line(`${mode}-overview`, source, sourceLayer, 0, 7, color, mode === 'control' ? controlBandPaint(width, 0) : {}));
+    // Separate from the neutral outage underlay. Atlas only merges ways
+    // whose explicit owners and other retained attributes agree. Branch
+    // ownership stays with the existing individual-way source.
+    if (mode === 'owner') modeLayers.push({
+      id:'owner-mainline', type:'line', source:'railReference',
+      'source-layer':'atlas_mainline_overview', maxzoom:7,
+      metadata:{'atlas:views':['owner'],'atlas:initial-hidden':true},
+      filter:['all', ['in',['get','classification'],['literal',['main','unknown']]],
+        ['has','owner_color'], ['!=',['coalesce',['get','owner'],''],'']],
+      layout:{'line-cap':'round','line-join':'round','line-sort-key':['-',3,['get','rank']]},
+      paint:{'line-color':ownerPaint(),'line-width':width},
+    });
     const trackPaint = {
       'line-opacity': mode === 'infrastructure' ? 1 : ['case', ['==', ['get', 'tunnel'], true], 0.65, 1],
       'line-width': mode === 'gauge' ? halfWidth : trackWidth(),

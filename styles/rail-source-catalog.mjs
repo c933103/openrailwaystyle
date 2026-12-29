@@ -38,9 +38,9 @@ export function railProviderTileURL(address, provider = 'https://openrailwaymap.
 // Its minimum member ID can recur on distinct parts of a merged geometry.
 // Keep it for rendering and picking only. Branch and metro tiles use a
 // different schema and can carry a real way even at the same zoom.
-const overviewSources = new Set(['network','speed','electric','control','gaugeLow','loadingLow','axleLow','ownerLow']);
+const overviewSources = new Set(['railReference','network','speed','electric','control','gaugeLow','loadingLow','axleLow','ownerLow']);
 export function groupedRailwayLine(feature) {
-  return overviewSources.has(feature?.source) ||
+  return overviewSources.has(feature?.source) || feature?.sourceLayer === 'atlas_mainline_overview' ||
     /^(?:standard|speed|signals|electrification|track|operator)_railway_line_low$/.test(feature?.sourceLayer);
 }
 
