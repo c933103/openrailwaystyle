@@ -1039,6 +1039,42 @@ test('the detail inspector distinguishes a way record, a missing record and a pr
  }finally{dom.window.close();}
 });
 
+test('Axle load keeps qualified observations separate from operating values on a matched way',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=(props,source='axleRail')=>{
+   map.rendered=[{source,sourceLayer:'railway_line_high',layer:{id:'axle-tracks'},
+    properties:{id:'33-0',state:'present',feature:'rail',axle_system:'en',axle_lookup:'matched',...props},
+    geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  const conflict={track_class:'E5',axle_fields:JSON.stringify([22,[['track_class','D4']]])};
+  const a=inspect(conflict);
+  assert.match(a,/Track classE5/);
+  assert.match(a,/OSM way version 22Other class tagtrack_class=D4/);
+  assert.match(a,/Class tags disagree/);
+  assert.doesNotMatch(a,/Class interpretation/);
+  assert.doesNotMatch(a,/(?:22\.5|25) t/);
+  assert.match(inspect({...conflict,axle_load:'18'}),/Axle load18 t/);
+  const conditional=inspect({axle_load:'20',axle_fields:JSON.stringify([11,[
+   ['axle_load:conditional','22.0 @ maxspeed < 30'],['source:track_class','<b>survey</b>'],
+   ['route_availability','10'],['construction:axle_load','32,5']]])});
+  assert.match(conditional,/Axle load20 t/);
+  assert.match(conditional,/Conditional tagaxle_load:conditional=22.0 @ maxspeed < 30/);
+  assert.match(conditional,/Source tagsource:track_class=<b>survey<\/b>/);
+  assert.match(conditional,/Route availabilityroute_availability=10/);
+  assert.match(conditional,/Axle tagconstruction:axle_load=32,5/);
+  assert.doesNotMatch(conditional,/22 t|32\.5 t|10 t/);
+  assert.doesNotMatch(inspect({...conflict,axle_lookup:'missing'}),/Other class tag/);
+  assert.doesNotMatch(inspect(conflict,'railway'),/Other class tag/);
+  assert.match(inspect({axle_scope:'base'}),/covers capacity, legal limit and railway class only/);
+  assert.match(inspect({axle_scope:'unavailable'}),/Additional axle tags could not be read/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('Axle load inspection retains raw capacity and limit and explains unusable measurements',async()=>{
  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
  try{

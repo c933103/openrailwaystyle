@@ -1,4 +1,4 @@
-import {createFontSlices} from './font-slices.mjs?v=20261229-stage-gauges';
+import {createFontSlices} from './font-slices.mjs?v=20261229-axle-fields';
 
 // Packaged fonts for the local scripts of common languages
 // (scripts/build-world-fonts.py), generalising the packaged CJK fonts: the
