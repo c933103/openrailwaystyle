@@ -1,5 +1,5 @@
-// Worldwide level crossings (OSM railway=level_crossing and railway=crossing
-// nodes), kept as a table and cut into static vector tiles, so the
+// Worldwide railway and tram road and pedestrian crossing nodes, kept
+// as a table and cut into static vector tiles, so the
 // Infrastructure view can show them from zoom 5 without the provider's
 // street-zoom tiles. Pure functions; scripts/build-crossings.mjs does the I/O.
 import {gzipSync} from 'node:zlib';
@@ -17,7 +17,9 @@ export const TAG_KEYS = CROSSING_TAGS.map(([key]) => key);
 // zooms 5–8 (a z5 tile at 8192 units places a point within about 150 m,
 // under a pixel up to zoom 8). Detail tiles: one point per crossing with its
 // OSM id, for zooms 9–14 (z9 at 8192 units: about 10 m).
-export const OVERVIEW_ZOOM = 5, DETAIL_ZOOM = 9, EXTENT = 8192;
+// The detailed provider selects conventional crossings. Keep a sparse
+// z15 supplement for tram tags at sub-metre resolution.
+export const OVERVIEW_ZOOM = 5, DETAIL_ZOOM = 9, TRAM_ZOOM = 15, EXTENT = 8192;
 // Points this close to a tile edge are also written to the neighbour, so a
 // dot is not cut off at the edge (in tile units: about 8 pixels).
 const BUFFER = 128;
@@ -61,13 +63,15 @@ const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/;
 // pinned to the time saved as the regions' watermark, so the stored table
 // is exactly the state at that time and the next run's changes start there.
 const dated = at => { if (at === undefined) return ''; if (!TIME.test(at)) throw new Error('Invalid crossing data time'); return `[date:"${at}"]`; };
+const values = Object.keys(KINDS);
+const crossingNodes = box => '(' + values.map(tag => 'node[railway=' + tag + '](' + box.join(',') + ');').join('') + ')';
 // A region in full, as CSV. Its changes come from crossingChangesQuery.
 export function regionQuery(box, at) {
   // CSV output carries no error remarks: a final marker row, written only
   // when the query ran to the end, shows the response is complete. Marker
   // rows separate the track evidence and zoom groups.
   const columns = ['::id', '::lat', '::lon', 'railway', ...TAG_KEYS.map(key => `"${key}"`)].join(',');
-  return `[out:csv(${columns};false;"${SEP}")][timeout:180]${dated(at)};(node[railway=level_crossing](${box.join(',')});node[railway=crossing](${box.join(',')});)` +
+  return `[out:csv(${columns};false;"${SEP}")][timeout:180]${dated(at)};${crossingNodes(box)}` +
     CROSSING_ROWS;
 }
 
@@ -81,8 +85,7 @@ export function regionQuery(box, at) {
 export function crossingChangesQuery(box, since, until) {
   if (!TIME.test(since || '')) throw new Error('Invalid crossing change start');
   if (until !== undefined && !TIME.test(until)) throw new Error('Invalid crossing change end');
-  const bbox = `(${box.join(',')})`;
-  return `[out:xml][timeout:180][maxsize:268435456][adiff:"${since}"${until ? `,"${until}"` : ''}];(node[railway=level_crossing]${bbox};node[railway=crossing]${bbox};)->.c;(.c;way(bn.c)[railway];);out meta;`;
+  return `[out:xml][timeout:180][maxsize:268435456][adiff:"${since}"${until ? `,"${until}"` : ''}];${crossingNodes(box)}->.c;(.c;way(bn.c)[railway];);out meta;`;
 }
 // What makes a crossing row of OSM data: the region query (selection, columns
 // and minor logic) and the parsing into the table (crossing-rows.mjs). A
@@ -128,7 +131,7 @@ export function crossingChanges(xml) {
 export function crossingRowsQuery(ids, at) {
   if (!ids.length || !ids.every(id => Number.isSafeInteger(id) && id > 0)) throw new Error('Invalid crossing node ids');
   const columns = ['::id', '::lat', '::lon', 'railway', ...TAG_KEYS.map(key => `"${key}"`)].join(',');
-  return `[out:csv(${columns};false;"${SEP}")][timeout:180]${dated(at)};node(id:${ids.join(',')})[railway~"^(level_crossing|crossing)$"]` + CROSSING_ROWS;
+  return `[out:csv(${columns};false;"${SEP}")][timeout:180]${dated(at)};node(id:${ids.join(',')})[railway~"^(${values.join('|')})$"]` + CROSSING_ROWS;
 }
 // The changes of each top-level region, from that region's own time
 // (`changes`, keyed by its box; `since` for one not yet recorded), oldest
@@ -183,11 +186,12 @@ export function buildTiles(table, z, {detail = false} = {}) {
     if (!tiles.has(key)) tiles.set(key, []);
     tiles.get(key).push(point);
   };
-  for (const [id, [lat, lon, kind, minor, tags, link]] of table) {
+  for (const [id, [lat, lon, kind, minor, tags, link, railway]] of table) {
+    if (z === TRAM_ZOOM && !railway) continue;
     const [fx, fy] = tilePosition(lat, lon, z), tx = Math.floor(fx), ty = Math.floor(fy);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
       const x = Math.round((fx - tx - dx) * EXTENT), y = Math.round((fy - ty - dy) * EXTENT);
-      if (x >= -BUFFER && x <= EXTENT + BUFFER && y >= -BUFFER && y <= EXTENT + BUFFER) add(tx + dx, ty + dy, {id, kind, minor, tags, link, x, y});
+      if (x >= -BUFFER && x <= EXTENT + BUFFER && y >= -BUFFER && y <= EXTENT + BUFFER) add(tx + dx, ty + dy, {id, kind, minor, tags, link, railway, x, y});
     }
   }
   const out = new Map();
@@ -196,7 +200,7 @@ export function buildTiles(table, z, {detail = false} = {}) {
     if (detail) {
       features = points.sort((a, b) => morton(a.x + BUFFER, a.y + BUFFER) - morton(b.x + BUFFER, b.y + BUFFER))
         .map(p => ({type: 1, id: p.id, geometry: [[p.x, p.y]], tags: {...(p.tags === null ? {tags_unreadable: true} : p.tags),
-          kind: p.kind, ...(p.minor ? {minor: true} : {}), ...(p.link ? {track_link: p.link} : {})}}));
+          kind: p.kind, ...(p.railway ? {railway: p.railway} : {}), ...(p.minor ? {minor: true} : {}), ...(p.link ? {track_link: p.link} : {})}}));
     } else {
       features = [];
       for (const kind of ['road', 'foot']) for (const minor of [false, true]) {
@@ -220,7 +224,7 @@ export function crossingFiles(table) {
   const files = new Map([['crossings.tsv.gz', gzipSync(writeTable(table), {level: 9})]]);
   const index = [];
   let tileBytes = 0;
-  for (const [z, detail] of [[OVERVIEW_ZOOM, false], [DETAIL_ZOOM, true]]) {
+  for (const [z, detail] of [[OVERVIEW_ZOOM, false], [DETAIL_ZOOM, true], [TRAM_ZOOM, true]]) {
     for (const [key, data] of buildTiles(table, z, {detail})) {
       const gz = gzipSync(data, {level: 9});
       tileBytes += gz.length;
@@ -229,9 +233,10 @@ export function crossingFiles(table) {
     }
   }
   files.set('index.json', JSON.stringify({tiles: index.sort()}));
-  const counts = {road: 0, foot: 0, minor: 0, trackLinks: {track: 0, mixed: 0, other: 0, unlinked: 0, unknown: 0}};
-  for (const [, [, , kind, minor, , link]] of table) {
+  const counts = {road: 0, foot: 0, minor: 0, tram: {road: 0, foot: 0}, trackLinks: {track: 0, mixed: 0, other: 0, unlinked: 0, unknown: 0}};
+  for (const [, [, , kind, minor, , link, railway]] of table) {
     counts[kind]++;
+    if (railway) counts.tram[kind]++;
     if (minor) counts.minor++;
     counts.trackLinks[link ?? 'unknown']++;
   }

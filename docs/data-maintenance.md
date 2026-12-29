@@ -172,7 +172,8 @@ How the choice is made:
 - **Completeness, dates and use** are as above; the manifest carries the fields the site checks, with the assembly's regions as the completed ones. It is not used until `scripts/data-sources.json` selects `station-points`.
 
 **Level crossings.** Then `scripts/build-extract-crossings.mjs` builds them and, on `main`, publishes them to `crossings-extract-data`.
-- **Same table and files.** Both builders select `railway=level_crossing` and `railway=crossing` nodes. The `minor` flag delays display where at least one railway way passes through the node and every such way meets `MINOR_TRACKS`. A crossing without a shared way keeps its earlier visibility. Its track class is unknown.
+- **Same table and files.** Both builders select explicit road and pedestrian crossing nodes. The former use `railway=level_crossing` or `railway=tram_level_crossing`. The latter use `railway=crossing` or `railway=tram_crossing`. This does not select a rail junction, stop or street-running track on its own. The `minor` flag delays display where at least one railway way passes through the node and every such way meets `MINOR_TRACKS`. A crossing without a shared way keeps its earlier visibility. Its track class is unknown.
+  - An optional eighth column of `crossings.tsv.gz` preserves the two tram-specific values separately from the equipment JSON. The older road and foot classification stays in column four. An unreadable equipment field cannot change the crossing type. The manifest's `tramCrossings.road` and `tramCrossings.pedestrian` are subsets of its road and pedestrian totals. A manifest without that breakdown gives no assurance of coverage for those tags.
   - The seventh column of `crossings.tsv.gz` and the `track_link` property on individual features report shared-node evidence. The builder counts each group in `manifest.trackLinks`. An earlier table or tile without this field has unknown evidence. The combined overview dots carry no individual evidence.
   - A way qualifies when its `railway` value is `rail`, `narrow_gauge`, `light_rail`, `subway`, `tram`, `monorail`, `funicular` or `miniature` and it has none of `proposed=yes`, `construction=yes`, `disused=yes`, `abandoned=yes`, `razed=yes`, `demolished=yes` or `removed=yes`. A lifecycle prefix can describe a previous alignment. The test requires a shared node even when a nearby track has the same coordinates.
   - `track` means all shared railway ways qualify. `mixed` means only some qualify. `other` means railway ways share the node but none qualify. `unlinked` means no way carrying a plain `railway` key shares it. These values describe the mapping at the snapshot dates. Service, road access, elevation and whether a physical crossing remains need separate evidence.
@@ -434,6 +435,14 @@ Each website build copies the snapshot into `styles/data/conveying/`; until the 
 
 The extract is the default for level crossings. The scheduler leaves the Overpass fallback alone while the extract is selected. When requested, [crossings.yml](../.github/workflows/crossings.yml) publishes its table and tiles to `crossing-data`. The regional and by-ID queries partition the same nodes into the seven possible combinations of track evidence and display flag. They emit a marker before every group, including empty groups, and a final end marker. A truncated or misordered response fails.
 
+A crossing with a tram-specific tag retains that declaration regardless of
+the class of adjoining tracks. Conversely, a conventional crossing on a
+tram way keeps its conventional tag. Only the two tram-specific tags enter
+the zoom-15 supplement. At that zoom, individual points are within about
+11 cm of their mapped positions at the equator before rendering. The
+supplement shares the existing index. A legacy index contains no such
+tiles and causes no speculative requests.
+
 Each row also carries the crossing tags used by the details panel in `styles/crossing-tags.mjs`. The table stores them as JSON. The unit separator (U+001F) separates CSV columns since tag values may hold tabs and line breaks. A line that does not start a row continues the previous value. A row with an extra separator keeps its position, kind and track evidence with its tags marked unreadable.
 
 - A change of query or row parser requires one full rebuild when this fallback is next requested. The `extraction` identity in `regions.json` includes the query and `crossing-rows.mjs`. The track evidence cannot be recovered from an old table or a staged leaf with only the display flag. The first run fetches 45° regions one at a time and remembers splits after timeouts.
@@ -498,7 +507,7 @@ The count guards and success-only atomic `crossing-data` branch publication stay
 in place. Merging changes to these scripts or their workflow into `main` triggers
 the existing real acquisition workflow; an eventual merge is not offline-only.
 
-Each website build copies the tiles (`5/` overview, `9/` detail), `index.json` and `manifest.json` into `styles/data/level-crossings/`; the ODbL table `crossings.tsv.gz` is offered from the `odbl-tables` release (below). Before the first snapshot exists the site deploys without them. See [rail-road rendering](rendering.md#rail-road-interfaces) for how they are drawn.
+Each website build copies the tiles (`5/` overview, `9/` detail and `15/` for tram-specific crossings at street zooms), `index.json` and `manifest.json` into `styles/data/level-crossings/`; the ODbL table `crossings.tsv.gz` is offered from the `odbl-tables` release (below). Before the first snapshot exists the site deploys without them. See [rail-road rendering](rendering.md#rail-road-interfaces) for how they are drawn.
 
 ## Historic-area snapshot
 
