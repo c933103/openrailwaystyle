@@ -35,12 +35,12 @@ export function sharedAxleHighway(props) {
   if (!String(props.maxaxleload ?? '').trim()) return '';
   return String(props.axle_highway ?? '').trim() || String(props.highway ?? '').trim();
 }
-// The overview groups only class and capacity. Its capacity can come from
-// the provider's category table. No country, original tag or way-specific
-// legal restriction is available to resolve overlapping national codes.
-export function groupedAxleProperties({track_class, axle_load}) {
+// Both provider zoom ranges include numbers from a class table in the
+// capacity column. Without an independent way record there is no provenance
+// or country to resolve the Finnish superstructure codes, including C1 and D.
+export function providerAxleProperties({track_class, axle_load}) {
   const code=String(track_class??'').trim();
-  if (['A','B1','B2','C2'].includes(code)) return {track_class:code, axle_system:'unknown'};
+  if (['A','B1','B2','C1','C2','D'].includes(code)) return {track_class:code, axle_system:'unknown'};
   return {...(code && {track_class:code}), ...(axle_load!=null && {axle_load})};
 }
 export function axleLoad(props={}) {

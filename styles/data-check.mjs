@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261229-station-mode-names';
+import {SEARCH_API} from './map-model.mjs?v=20261229-axle-observations';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;

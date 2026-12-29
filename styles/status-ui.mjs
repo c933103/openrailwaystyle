@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261229-station-mode-names';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261229-station-mode-names';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261229-axle-observations';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261229-axle-observations';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261229-station-mode-names';
+import {layerVisibility} from './layer-semantics.mjs?v=20261229-axle-observations';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

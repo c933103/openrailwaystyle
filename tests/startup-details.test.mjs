@@ -1011,6 +1011,34 @@ test('Gauge details distinguish fractional and standard widths from descriptions
  }finally{dom.window.close();}
 });
 
+test('the detail inspector distinguishes a way record, a missing record and a provider estimate',async()=>{
+ const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
+ try{
+  const map=maps[0];map.handlers['style.load']();map.zoom=16;
+  const inspect=(tags,source='axleRail')=>{
+   map.rendered=[{source,sourceLayer:'railway_line_high',layer:{id:'axle-tracks'},
+    properties:{state:'present',...tags},geometry:{type:'LineString',coordinates:[[0,0],[0.001,0]]}}];
+   map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+   return window.document.getElementById('detail-content').textContent;
+  };
+  for(const [axle_lookup,message] of [['unavailable',/could not be loaded/],['missing',/No matching record/],['state',/outside the current railway/]]){
+   const text=inspect({track_class:'D4',axle_load:22.5,axle_lookup});
+   assert.match(text,message);
+   assert.match(text,/Provider axle estimate22\.5 t/);
+   assert.doesNotMatch(text,/Mapped axle capacity|Legal axle limit/);
+  }
+  const raw=inspect({track_class:'C1',axle_load:20,axle_lookup:'matched'},'railway');
+  assert.match(raw,/not established/);
+  assert.doesNotMatch(raw,/20 t|Mapped axle capacity/);
+  const finnish=inspect({track_class:'D',axle_system:'fi',axle_lookup:'matched'});
+  assert.match(finnish,/Finnish superstructure/);
+  const standard=inspect({track_class:'D4',axle_system:'en',axle_lookup:'matched'});
+  assert.match(standard,/Reference class load22\.5 t/);
+  assert.doesNotMatch(standard,/Mapped axle capacity/);
+  assert.deepEqual(errors,[]);
+ }finally{dom.window.close();}
+});
+
 test('Axle load inspection retains raw capacity and limit and explains unusable measurements',async()=>{
  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
  try{

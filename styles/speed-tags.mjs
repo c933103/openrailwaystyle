@@ -1,5 +1,5 @@
-import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-station-mode-names';
-import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-station-mode-names';
+import {createAssetCache, readAssetBytes, withAssetDeadline} from './asset-request.mjs?v=20261229-axle-observations';
+import {groupedRailwayLine} from './rail-source-catalog.mjs?v=20261229-axle-observations';
 
 // An optional record of the original way, separate from the value used
 // for colour. A covered way without a tag still has an ID and a version.
