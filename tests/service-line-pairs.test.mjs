@@ -4,7 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {addResult, commitStage, discardStage, readTable, routeView, serviceRoutes, toTable, wayRoutes, writeTable} from '../scripts/service-routes.mjs';
 import {readServiceTable} from '../scripts/service-routes-files.mjs';
 import {reconcileRelations, relationStatus} from '../scripts/service-relations.mjs';
-import {isServiceCandidate, selectService, selectionVersion, previousTrainVersion} from '../scripts/service-selection.mjs';
+import {isServiceCandidate, selectService, selectionVersion, previousTrainVersion, previousUrbanVersion} from '../scripts/service-selection.mjs';
 
 // Small synthetic track and stop data. Operator and network tags model the
 // public ICE 41 relations 382440 v564 and 1311413 v604. See data-maintenance.
@@ -107,11 +107,72 @@ test('a new verified urban direction can supersede a retained conflict but a pen
   assert.equal(serviceRoutes(readTable(writeTable(data))).size,0);
 });
 
+// Numeric public line references can look like train numbers. Model the
+// full reversed stops of OSM relations 16254711 and 16254712 with local IDs.
+function commuter(id, fields={}, stops=id===1?[20,21,22,23]:[23,22,21,20]) {
+  const [from,to]=id===1?['North','South']:['South','North'];
+  return route(id,{ref:'116',service:'commuter',name:'Train 116: '+from+' => '+to,
+    operator:'Regional Transit',network:'Regional Transit',from,to,...fields},stops);
+}
+
+test('a numeric commuter code needs two current itineraries with reversed calls', async () => {
+  for(const fields of [{},{service:'urban'},{ref:'1056',name:'Express 1056'}]) {
+    const a=commuter(1,fields), b=commuter(2,fields);
+    assert.ok(isServiceCandidate(a));
+    assert.equal(selectService(a).state,'unresolved');
+    assert.equal(serviceRoutes(observe(a)).size,0);
+    const both=observe(a,b);
+    for(const table of [both,observe(b,a),readTable(writeTable(both)),await readServiceTable(gzipSync(writeTable(both)))]) {
+      assert.equal(serviceRoutes(table).size,2);
+      assert.equal(new Set(serviceRoutes(table).values()).size,1);
+      assert.equal(view(table).kind,'commuter');
+      assert.equal(view(table).selection.reason,'reciprocal_commuter_code');
+      assert.equal(view(table).selection.peer.relation,2);
+      assert.equal(view(table,'r2').selection.peer.relation,1);
+      assert.equal(table.routes.get('r1').evidence.view.active,false);
+    }
+  }
+});
+
+test('conflicting or insufficient evidence never turns a train number into a commuter code', () => {
+  for (const change of [{service:'regional'},{service:'urban'},{service:'freight'},
+    {'operator:wikidata':'Q1'},{'network:wikidata':'Q2'},{operator:'Other'},
+    {train_number:'116'},{'train:number':'116'},{'gtfs:trip_id':'116'},{passenger:'no'},
+    {from:'Airport'},{wikidata:'Q33'},{'public_transport:version':'1'}]) {
+    assert.equal(view(observe(commuter(1),commuter(2,change))).active,false,JSON.stringify(change));
+  }
+  for (const [first,second] of [
+    [[1,2],[2,1]],[[1,2,3],[3,2,1,2]],[[1,2,3],[3,1,2]],[[1,2,3],[3,4,1]],[[1,2,3,1],[1,3,2,1]],
+  ]) assert.equal(serviceRoutes(observe(commuter(1,{},first),commuter(2,{},second))).size,0);
+  for(const fields of [{ref:'116;117'},{'operator:wikidata':''},{'network:wikidata':''},{service:'national'}])
+    assert.equal(serviceRoutes(observe(commuter(1,fields),commuter(2,fields))).size,0);
+  const both=observe(commuter(1),commuter(2));
+  addResult(both,source([commuter(1)]),'test');
+  commitStage(both,'test');
+  assert.equal(serviceRoutes(both).size,0);
+});
+
+test('a disagreement within the same revision withdraws numeric peer support in either order', () => {
+  const choices=[commuter(2),commuter(2,{via:'Other corridor'})];
+  for(const [first,second] of [choices,choices.toReversed()]) {
+    const data=observe(commuter(1),first);
+    assert.equal(serviceRoutes(data).size,2);
+    addResult(data,source([second]),'second');
+    commitStage(data,'second');
+    assert.equal(serviceRoutes(data).size,0);
+    assert.equal(serviceRoutes(readTable(writeTable(data))).size,0);
+  }
+});
+
 test('the exact preceding train proof stays readable without extending old decisions to urban pairs', () => {
   const old=(a,b,version)=>readTable(writeTable(observe(a,b)).replaceAll(selectionVersion,version));
   assert.equal(serviceRoutes(old(route(1),route(2),previousTrainVersion)).size,2);
   assert.equal(serviceRoutes(old(route(1),route(2),'other')).size,0);
   assert.equal(serviceRoutes(old(city(1),city(2),previousTrainVersion)).size,0);
+  assert.equal(serviceRoutes(old(route(1),route(2),previousUrbanVersion)).size,2);
+  assert.equal(serviceRoutes(old(city(1),city(2),previousUrbanVersion)).size,2);
+  for (const version of [previousTrainVersion,previousUrbanVersion,'other'])
+    assert.equal(serviceRoutes(old(commuter(1),commuter(2),version)).size,0);
 });
 
 test('contradictory observations of the same urban trip never provide a peer', () => {

@@ -29,8 +29,14 @@ function parsedAxleLoad(value) {
 export function explicitAxleLoad(value) {
   return parsedAxleLoad(value)?.tonnes??null;
 }
+// A way can carry road and rail traffic. The unqualified maxaxleload
+// may be a road restriction. axle_load is a separate railway capacity.
+export function sharedAxleHighway(props) {
+  if (!String(props.maxaxleload ?? '').trim()) return '';
+  return String(props.axle_highway ?? '').trim() || String(props.highway ?? '').trim();
+}
 export function axleLoad(props={}) {
-  const capacity=parsedAxleLoad(props.axle_load),limit=parsedAxleLoad(props.maxaxleload);
+  const capacity=parsedAxleLoad(props.axle_load),limit=sharedAxleHighway(props)?null:parsedAxleLoad(props.maxaxleload);
   const physical=capacity?.tonnes??null,legal=limit?.tonnes??null;
   const direct=physical===null?legal:legal===null?physical:Math.min(physical,legal), tagged=String(props['railway:track_class']??props.track_class??'').trim();
   const finnish=props.axle_system==='fi'||String(props.country??props['addr:country']??'').toUpperCase()==='FI';

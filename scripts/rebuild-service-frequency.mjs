@@ -6,7 +6,7 @@ import {readFile,mkdir,writeFile,readdir,rm} from 'node:fs/promises';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {createTimetableMatcher,bindTimetableSections,summarizeBoundTimetableSections} from './timetable-frequency.mjs';
-import {buildTiles,geometrySummary} from './service-routes.mjs';
+import {consumeFrequencyTiles} from './service-routes.mjs';
 import {readServiceTable} from './service-routes-files.mjs';
 import {loadTimetableServices} from './gtfs-service.mjs';
 import {writeFrequencyCredits} from './frequency-credits.mjs';
@@ -35,7 +35,7 @@ if(!fixture){
 }
 if(fixture){const matcher=createTimetableMatcher(table);for(const feed of feeds)matcher.addFeed(feed);applied=matcher.finish();}
 const now=Date.now(),bound=bindTimetableSections(table,applied),coverage=summarizeBoundTimetableSections(bound,now);
-const tiles=buildTiles(table,{headways:catalog,timetables:bound.sections,now});
+const {geometry,tiles}=consumeFrequencyTiles(table,{headways:catalog,timetables:bound.sections,now});
 const usable=(record,profile)=>Number.isFinite(record.profiles?.[profile]?.rate)&&record.profiles[profile].rate>=0;
 const sources=new Set([...bound.sections.values()].flat()
   .filter(s=>s.record.properties.frequency_until*1000>=now&&FREQUENCY_PROFILES.some(p=>usable(s.record,p)))
@@ -58,7 +58,7 @@ await writeFile(`${directory}/index.json`,JSON.stringify({tiles:keys.sort()}));
 const gaps=global?[{region:'Worldwide',status:global.applied_profiles?(coverage.appliedWays?'Partial matched timetable coverage':'No currently applicable OSM timetable frequencies'):'Awaiting matched timetable snapshot',reason:`${global.catalogue_entries} catalogue entries. Outcomes: ${JSON.stringify(global.counts)}. ${coverage.appliedWays} OSM ways, ${coverage.appliedRelations} OSM route relations and ${coverage.appliedSections} section records have currently usable timetable-derived profiles; ${coverage.boundWays} OSM ways carry section evidence (including unavailable profiles). ${bound.staleSections} changed section bindings were withheld. Unmatched and conflicting services remain unknown. Details: data/service-frequency/inventory.json.`}]:registry.gaps;
 // The periods some applied source covers; the viewer offers only these.
 const profiles=FREQUENCY_PROFILES.filter(p=>catalog.routes.some(r=>r.match&&r.profiles?.[p])||[...bound.sections.values()].some(rows=>rows.some(s=>s.record.properties.frequency_until*1000>=now&&usable(s.record,p))));
-await writeFile(`${directory}/frequency-manifest.json`,JSON.stringify({schema:3,...acquisition,matching:{...applied.matching,staleSections:bound.staleSections,...coverage},geometry:geometrySummary(table),profiles,worldwide:global?{catalogue_entries:global.catalogue_entries,countries_scanned:global.countries_scanned,counts:global.counts,catalogue_sha256:global.catalogue_sha256}:null,headways:{source:catalog.source,auditedWholeRouteProfiles:catalog.routes.filter(r=>r.match).length},feeds:timetable.summary,gaps,tiles:keys.length,tileBytes:bytes,scope:global?.scope||'Worldwide snapshot not assembled; other routes unknown. No new extraction.'},null,2)+'\n');
+await writeFile(`${directory}/frequency-manifest.json`,JSON.stringify({schema:3,...acquisition,matching:{...applied.matching,staleSections:bound.staleSections,...coverage},geometry,profiles,worldwide:global?{catalogue_entries:global.catalogue_entries,countries_scanned:global.countries_scanned,counts:global.counts,catalogue_sha256:global.catalogue_sha256}:null,headways:{source:catalog.source,auditedWholeRouteProfiles:catalog.routes.filter(r=>r.match).length},feeds:timetable.summary,gaps,tiles:keys.length,tileBytes:bytes,scope:global?.scope||'Worldwide snapshot not assembled; other routes unknown. No new extraction.'},null,2)+'\n');
 console.log('[frequency-matching] '+JSON.stringify({
   osmSnapshot:global?.applied_profiles?.osm_sha256??null,
   ...coverage,staleSections:bound.staleSections,

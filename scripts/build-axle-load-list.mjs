@@ -36,7 +36,7 @@ async function query(text) {
 }
 let downloaded=0;
 const loadPart=createAxlePartCache({parts,query,save:parts=>writeFile(partsFile,JSON.stringify(parts))});
-async function part(key,text,fields=3){
+async function part(key,text,fields=4){
  const value=await loadPart(key,text,fields);downloaded+=value.downloaded;
  console.log(`${value.downloaded?'Downloaded':'Reusing'} validated axle part ${key}: ${value.rows.length} ways, ${value.downloaded} bytes`);return value;
 }
@@ -44,7 +44,7 @@ try {
  const rail=AXLE_RAIL_FILTER;
  const datasets=[];
  for(const [key,selector] of [['capacity','[axle_load]'],['legal','[maxaxleload]'],['d4','["railway:track_class"="D4"]'],['other-classes','["railway:track_class"]["railway:track_class"!="D4"]']]){
-  datasets.push(await part(key,`[out:csv(::type,::id,::count,axle_load,maxaxleload,"railway:track_class";false)][timeout:240];way${selector}${rail}->.tracks;.tracks out;.tracks out count;`));
+  datasets.push(await part(key,`[out:csv(::type,::id,::count,axle_load,maxaxleload,"railway:track_class",highway;false)][timeout:240];way${selector}${rail}->.tracks;.tracks out;.tracks out count;`));
  }
  const fi=await part('finland',`[out:csv(::type,::id,::count;false)][timeout:120];area["ISO3166-1"="FI"][admin_level=2]->.fi;way(area.fi)["railway:track_class"]${rail}->.tracks;.tracks out;.tracks out count;`,0);
  const finnish=new Set(fi.rows.map(([id])=>id)),byId=new Map();
