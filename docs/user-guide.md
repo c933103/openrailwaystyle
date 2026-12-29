@@ -165,6 +165,11 @@ Power shows mapped railway electricity supplies, diesel/fuel and coal facilities
 
 ## Display settings and sharing
 
+On the drawn map, **Protected areas, heritage & jurisdictions** controls
+the thin dashed boundaries of local administrative areas. Zoom in from
+level 7 for smaller subdivisions. Coverage varies by country. The map
+provides planning context only and cannot establish legal boundaries.
+
 With Destinations on, bed symbols appear from zoom 14 at mapped visitor
 accommodation, including guest houses, chalets and alpine huts. One resort
 can have several symbols. A symbol gives no information about vacancies,
