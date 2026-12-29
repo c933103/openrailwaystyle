@@ -16,7 +16,7 @@ import {branchStageOwner, fallbackStage, isFallbackStage, legacyEuropeReady, mig
 export {STAGES} from './download-stages.mjs';
 
 export const MIN_ZOOM = 4, BRANCH_MAX_ZOOM = 6, METRO_MIN_ZOOM = 7, MAX_ZOOM = 9, LAYER = 'branch_lines';
-export const BRANCH_DATA_VERSION = 11;
+export const BRANCH_DATA_VERSION = 12;
 
 // A schema change queues the existing region stages for re-fetching. It only
 // updates progress state; the complete geometry table stays in place until

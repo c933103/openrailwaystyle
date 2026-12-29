@@ -340,7 +340,11 @@ docs/test-only changes can trigger PR fixtures but not the frequency push
 workflow; ordinary site/unit CI is unchanged. Scheduled and explicitly requested
 refreshes retain the eight-shard pipeline, budgets and inventory gates.
 
-The main-only Service maintenance job separately requests one production refresh
+With regional Service selected, the existing OSM scheduler runs the main-only
+maintenance job directly and skips the Overpass Service workflow. Explicit
+Service or all-dataset refreshes still include the fallback workflow and its
+maintenance job. A repository override to Overpass restores normal scheduling.
+Maintenance requests one production refresh
 when the aggregate's matcher revision predates the deployed matching semantics.
 It retains active-run deduplication and stops requesting refreshes once the new
 revision is published. Invalid or unsupported future revision metadata fails
