@@ -156,7 +156,7 @@ export async function latestRun(repo, token, workflow, {counts = () => true, fet
 const browserImports = new Map([
   ['styles/bathymetry.mjs', "import {waitForViewport} from './viewport-settle.mjs?v="],
   ['styles/tile-bundles.mjs', "import {createAssetCache, waitForSignal, withAssetDeadline} from './asset-request.mjs?v="],
-  ['styles/power-facilities.mjs', "import {withAssetDeadline} from './asset-request.mjs?v="],
+  ['styles/power-facilities.mjs', "export {createPowerFacilityLoader,readGzipJson} from './power-snapshot.mjs?v="],
 ]);
 
 // Compare the entire blob. Only an exact leading import following optional
