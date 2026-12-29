@@ -276,6 +276,14 @@ jobs:
       - name: Install the timetable time zone database
         run: |
           python3 -m pip install --only-binary=:all: --no-deps --require-hashes --target "$RUNNER_TEMP/atlas-zones" -r scripts/timetable-tzdata.txt
+          PYTHONPATH="$RUNNER_TEMP/atlas-zones" PYTHONTZPATH='' python3 - <<'PY'
+          import hashlib, importlib.resources, tzdata, zoneinfo
+          zones = importlib.resources.files(tzdata).joinpath('zones').read_bytes()
+          if zoneinfo.TZPATH or tzdata.IANA_VERSION != '2026d' or hashlib.sha256(zones).hexdigest() != '28d8f3eb25839095fa8a209997bb20e822ebfbebe21e60edc483a3d5e20dc881':
+              raise SystemExit('Timetable timezone database does not match the reviewed catalogue')
+          for name in zones.decode().splitlines():
+              zoneinfo.ZoneInfo(name)
+          PY
       - uses: actions/download-artifact@v4
         with:
           name: worldwide-frequency-catalogue
@@ -300,14 +308,6 @@ jobs:
           PYTHONTZPATH: ''
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import hashlib, importlib.resources, tzdata, zoneinfo
-          zones = importlib.resources.files(tzdata).joinpath('zones').read_bytes()
-          if zoneinfo.TZPATH or tzdata.IANA_VERSION != '2026d' or hashlib.sha256(zones).hexdigest() != '28d8f3eb25839095fa8a209997bb20e822ebfbebe21e60edc483a3d5e20dc881':
-              raise SystemExit('Timetable timezone database does not match the reviewed catalogue')
-          for name in zones.decode().splitlines():
-              zoneinfo.ZoneInfo(name)
-          PY
           graph=()
           if [ "$RAIL_GRAPH" != unavailable ]; then
             [[ "$RAIL_GRAPH" =~ ^[a-f0-9]{64}$ ]]
