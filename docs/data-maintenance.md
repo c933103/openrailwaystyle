@@ -682,6 +682,20 @@ coverage limits.
   a loop with ambiguous calls or a purely numeric reference cannot
   establish a line this way. This will miss some genuine lines with
   platform-specific calls, name variations or sparse tagging.
+- A numeric reference that looks like a train number needs stronger
+  evidence. For explicit commuter or urban train service, require the
+  same PTv2 scope and reversed endpoints, matching service and line
+  identity, and all stop positions in exactly the reverse order.
+  Require at least three different stops and no repeated call. Neither
+  trip identifiers nor lists of departure numbers qualify. Recheck the
+  peer after a stage changes. Version 4 records `reciprocal_commuter_code`
+  only with both accepted declarations. Versions 2 and 3 keep their
+  previous evidence rules.
+  [Senica to Kúty](https://www.openstreetmap.org/relation/16254711/history/10)
+  and [the return](https://www.openstreetmap.org/relation/16254712/history/10)
+  share all six stop positions. [ŽSR timetable 116](https://zsr.sk/sluzby-verejnosti/pre-cestujucich/cestovny-poriadok-2026-2027/_/attachment/inline/e2172fc3-60af-42a5-8003-f4a85dc2cc1c%3A57fb99ff8356c93f34e94dee2fa9b6c81d58671e/KCP%20116.pdf#page=1)
+  covers this section of the Kúty to Trnava route. The individual trains
+  have separate numbers, including 2651 and 2603.
 - A [GTFS trip ID](https://wiki.openstreetmap.org/wiki/Key:gtfs:trip_id)
   identifies a trip. For subway, tram, light rail and monorail, two different
   trips may identify a shared route even on separate tracks. Require distinct,
