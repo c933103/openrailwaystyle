@@ -1212,6 +1212,12 @@ gap filters, and every region must be complete and current. Historical assemblie
 without this provenance cannot certify the new dataset. The larger filter's real
 download and storage cost remains to be measured within the existing limits.
 
+The tag scan checks for a railway, power, industrial or man-made feature
+at each lifecycle stage before constructing a separate set of staged tags.
+An explicit type at any stage takes priority over a resource hint. Tracks
+are selected independently, so a way can contribute to both inputs. The
+scan does not certify complete geometry or a successful tile build.
+
 The builder preserves raw fuel tags and separates explicit railway servicing from
 [mapped site access](energy-evidence-followup.md). Only a present siding or spur
 with positive length inside the site can promote an industrial area. Other
