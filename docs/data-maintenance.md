@@ -1154,6 +1154,16 @@ or initiate production acquisition.
 
 ## Optional energy-network extract builder
 
+Region acquisition writes a separate osmium expression for each
+lifecycle key pattern (`*:power`, `*:industrial` and `*:resource`).
+A comma list containing wildcards can miss all three, even when the
+gap query includes them. An older region may hold some of the same
+objects through other tags or relation membership. Refilter every
+region before claiming coverage from the corrected selection. This
+change preserves the gap query. The builder still checks the complete
+keys and values, since osmium can pass longer keys such as
+`disused:power:note` through the regional filter.
+
 `osm-assemble.yml` publishes the independent railway snapshots before
 replaying the optional civil-network build on a read-only runner. Pages
 depends only on the railway assembly. A Pages-only retry skips the
