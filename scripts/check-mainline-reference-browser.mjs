@@ -30,7 +30,15 @@ const stopWatchdog=armWatchdog(()=>checkpoint);
 const style=published?await (await fetch(new URL('world.style.json',base))).json():JSON.parse(await readFile('styles/world.style.json'));
 // One neutral and one Infrastructure layer per mapped classification; the
 // compiled style starts with only the Infrastructure strokes visible.
-const layers=style.layers.filter(l=>l.source==='railReference');assert.equal(layers.length,6);
+const referenceLayers=style.layers.filter(l=>l.source==='railReference');
+assert.equal(referenceLayers.length,7);
+const ownerLayer=referenceLayers.find(l=>l.id==='owner-mainline');
+assert.equal(ownerLayer['source-layer'],'atlas_mainline_overview');
+assert.equal(ownerLayer.maxzoom,7);
+assert.deepEqual(ownerLayer.metadata['atlas:views'],['owner']);
+assert.equal(ownerLayer.layout.visibility,'none');
+const layers=referenceLayers.filter(l=>l!==ownerLayer);
+assert.equal(layers.length,6);
 assert.deepEqual(layers.filter(l=>l.layout?.visibility!=='none').map(l=>l.id).sort(),
  ['infrastructure-reference-branch','infrastructure-reference-main','infrastructure-reference-unknown']);
 const readerModule=new URL('mainline-reference.mjs',base).href;

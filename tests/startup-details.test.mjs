@@ -1262,3 +1262,34 @@ test('grouped capacity is an estimate, has no individual limit and cannot resolv
     assert.deepEqual(errors,[]);
   } finally {dom.window.close();}
 });
+
+test('an Atlas owner is inspectable over provider and branch lines without a borrowed link',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=owner&language=en'});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=5;
+    const panel=window.document.querySelector('#detail-content');
+    const atlas={source:'railReference',sourceLayer:'atlas_mainline_overview',layer:{id:'owner-mainline'},
+      properties:{id:'chain-b54785b008b20',feature:'rail',classification:'main',owner:'Adif AV',operator:'Adif',osm_way_count:4,maxspeed:80}};
+    const overview={source:'ownerLow',sourceLayer:'operator_railway_line_low',layer:{id:'owner-overview'},
+      properties:{id:'123-0',feature:'rail',state:'present'}};
+    const branch={source:'branchLines',sourceLayer:'branch_lines',layer:{id:'owner-branch-overview'},
+      properties:{osm_id:123,feature:'rail',state:'present',owner:'Other'}};
+    map.rendered=[atlas,overview,branch];
+    map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+    await tick();
+    assert.match(panel.textContent,/OwnerAdif AVOperatorAdif/);
+    assert.match(panel.textContent,/Ways in line4/);
+    assert.match(panel.textContent,/OpenStreetMap via Geofabrik/);
+    assert.doesNotMatch(panel.textContent,/80 km/);
+    assert.equal(panel.querySelector('a[href*="/way/"]'),null);
+    const choice=panel.querySelector('.track-choices select');
+    assert.equal(choice.options.length,3);
+    assert.match(choice.options[0].textContent,/Atlas · Adif AV/);
+    choice.selectedIndex=2;
+    choice.dispatchEvent(new window.Event('change'));
+    await tick();
+    assert.ok(panel.querySelector('a[href="https://www.openstreetmap.org/way/123"]'));
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
+});

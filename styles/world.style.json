@@ -75026,6 +75026,106 @@
       }
     },
     {
+      "id": "owner-mainline",
+      "type": "line",
+      "source": "railReference",
+      "source-layer": "atlas_mainline_overview",
+      "maxzoom": 7,
+      "metadata": {
+        "atlas:semantics-version": 1,
+        "atlas:group": "railway",
+        "atlas:category": "atlas_mainline_overview",
+        "atlas:views": [
+          "owner"
+        ],
+        "atlas:settings": [],
+        "atlas:initial-hidden": true,
+        "atlas:base-map": false,
+        "atlas:terrain": false,
+        "atlas:runtime": false,
+        "atlas:background": null,
+        "atlas:hide-backgrounds": [],
+        "atlas:localize": false
+      },
+      "filter": [
+        "all",
+        [
+          "in",
+          [
+            "get",
+            "classification"
+          ],
+          [
+            "literal",
+            [
+              "main",
+              "unknown"
+            ]
+          ]
+        ],
+        [
+          "has",
+          "owner_color"
+        ],
+        [
+          "!=",
+          [
+            "coalesce",
+            [
+              "get",
+              "owner"
+            ],
+            ""
+          ],
+          ""
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round",
+        "line-sort-key": [
+          "-",
+          3,
+          [
+            "get",
+            "rank"
+          ]
+        ],
+        "visibility": "none"
+      },
+      "paint": {
+        "line-color": [
+          "coalesce",
+          [
+            "get",
+            "owner_color"
+          ],
+          "#899197"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          0,
+          1,
+          4,
+          1.15,
+          7,
+          1.8,
+          11,
+          2.6,
+          16,
+          4.5,
+          20,
+          7
+        ]
+      }
+    },
+    {
       "id": "owner-tracks",
       "type": "line",
       "source": "ownerRail",
