@@ -3,61 +3,61 @@
   "complete": true,
   "minzoom": 0,
   "maxzoom": 6,
-  "wayCount": 1440735,
-  "tileCount": 906,
+  "wayCount": 1440840,
+  "tileCount": 905,
   "drawnFeaturesByZoom": {
-    "0": 18811,
-    "1": 36559,
-    "2": 62945,
-    "3": 102966,
-    "4": 153523,
-    "5": 214506,
-    "6": 431470
+    "0": 18804,
+    "1": 36542,
+    "2": 62965,
+    "3": 103041,
+    "4": 153716,
+    "5": 214827,
+    "6": 432065
   },
   "source": "OpenStreetMap",
   "license": "ODbL-1.0",
-  "generation": "6782b1675a7db15d9e591bee",
+  "generation": "63b2ab864211e7c889a9fdb4",
   "coverage": "all eight Geofabrik continent extracts; complete OSM ways",
-  "sourceDate": "2026-12-26",
-  "oldestSource": "2026-12-26T21:21:21.000Z",
-  "newestSource": "2026-12-26T21:21:21.000Z",
-  "generated": "2026-12-28T15:51:45.715Z",
+  "sourceDate": "2026-12-27",
+  "oldestSource": "2026-12-27T21:21:36.000Z",
+  "newestSource": "2026-12-27T21:21:36.000Z",
+  "generated": "2026-12-29T03:00:52.351Z",
   "sources": [
     {
       "schema": 1,
       "complete": true,
       "region": "africa",
-      "date": "2026-12-26",
-      "url": "https://download.geofabrik.de/africa/africa-261226.osm.pbf",
-      "sourceTimestamp": "2026-12-26T21:21:21Z",
-      "pbfBytes": 7999809953,
-      "pbfSha256": "c380c8ca0b403d754a7b003f0fd530e01f587f4cdacd5b5f140a32c5453e4835",
-      "sourceMd5": "5810db59cfc0f7ee25a2749bb05f3235",
-      "filteredBytes": 9990168,
-      "exportBytes": 13953433,
-      "exportSha256": "9409712a5486208233e1fb87ec5b0a711fd3935cb69a536424cc2f3df0fc3446",
-      "downloadSeconds": 3784.9629622340003,
-      "processSeconds": 203.54573946399978,
+      "date": "2026-12-27",
+      "url": "https://download.geofabrik.de/africa/africa-261227.osm.pbf",
+      "sourceTimestamp": "2026-12-27T21:21:36Z",
+      "pbfBytes": 8000621464,
+      "pbfSha256": "968a63470846a4894a9fc80696274dc10c24ca7d1dda95082a619c9e97c4b967",
+      "sourceMd5": "a3697b31f4468311c83f214023a839a6",
+      "filteredBytes": 9989461,
+      "exportBytes": 13951703,
+      "exportSha256": "f3f9606d8d996f3baa3a62a96fc80c6a4ef91c3e2e30599c4f3e3f2b75a3c68c",
+      "downloadSeconds": 1088.575101509,
+      "processSeconds": 222.6052772339999,
       "source": "OpenStreetMap via Geofabrik",
       "license": "ODbL-1.0",
-      "exportedWays": 72829,
-      "referenceWays": 29988
+      "exportedWays": 72818,
+      "referenceWays": 29978
     },
     {
       "schema": 1,
       "complete": true,
       "region": "antarctica",
-      "date": "2026-12-26",
-      "url": "https://download.geofabrik.de/antarctica/antarctica-261226.osm.pbf",
-      "sourceTimestamp": "2026-12-26T21:21:21Z",
-      "pbfBytes": 33132437,
-      "pbfSha256": "d0b1284b8325189ab1d8f3bb27b930d2a598c93defa4c8c09cae0c1cd92b41be",
-      "sourceMd5": "6cb7e4f5cd2e0eede91a87db3b888f0d",
+      "date": "2026-12-27",
+      "url": "https://download.geofabrik.de/antarctica/antarctica-261227.osm.pbf",
+      "sourceTimestamp": "2026-12-27T21:21:36Z",
+      "pbfBytes": 33132458,
+      "pbfSha256": "83f44eb3f9aecc26b4b55db131b4247e64a9037602a7bbd1a11c899c953a33b0",
+      "sourceMd5": "0ac2660520337d5210100bf67789b255",
       "filteredBytes": 187,
       "exportBytes": 37,
-      "exportSha256": "556cd092cfd5c0a9b5df371b8006c5d8e911c53c5d62938e0239981e29a937ed",
-      "downloadSeconds": 15.706297143,
-      "processSeconds": 0.4717113399999846,
+      "exportSha256": "72d50a704019b876486d099797495b1a50f3381cd663f3a8b2bc747001157829",
+      "downloadSeconds": 5.067154720000005,
+      "processSeconds": 0.3722578959999936,
       "source": "OpenStreetMap via Geofabrik",
       "license": "ODbL-1.0",
       "exportedWays": 0,
@@ -67,57 +67,57 @@
       "schema": 1,
       "complete": true,
       "region": "asia",
-      "date": "2026-12-26",
-      "url": "https://download.geofabrik.de/asia/asia-261226.osm.pbf",
-      "sourceTimestamp": "2026-12-26T21:21:21Z",
-      "pbfBytes": 16651166086,
-      "pbfSha256": "ca880f49ea7c518244fc92ea7c88e3e18d13cba1f403d14e921b28ab5ab85eef",
-      "sourceMd5": "7e653db42b67d343fcad19408506202e",
-      "filteredBytes": 79930218,
-      "exportBytes": 120920332,
-      "exportSha256": "d22ce280da8574dd5d645193f7e049bee4683fa9e5b23761df5661cd5516610e",
-      "downloadSeconds": 3734.449353732,
-      "processSeconds": 238.124532586,
+      "date": "2026-12-27",
+      "url": "https://download.geofabrik.de/asia/asia-261227.osm.pbf",
+      "sourceTimestamp": "2026-12-27T21:21:36Z",
+      "pbfBytes": 16655325796,
+      "pbfSha256": "184afdad8f539066495512bf142ab2cffb59e678fb1325184dbdbebcb264e4d4",
+      "sourceMd5": "9aa35d1216bdb269d2154003069f80b5",
+      "filteredBytes": 79936460,
+      "exportBytes": 120931387,
+      "exportSha256": "f179ca07712dc0b78e3c4779dc2004ade7549d0fefd64839943237a7f99faa4a",
+      "downloadSeconds": 3305.5643585850003,
+      "processSeconds": 364.4556518640002,
       "source": "OpenStreetMap via Geofabrik",
       "license": "ODbL-1.0",
-      "exportedWays": 1018965,
-      "referenceWays": 532576
+      "exportedWays": 1019100,
+      "referenceWays": 532630
     },
     {
       "schema": 1,
       "complete": true,
       "region": "australia-oceania",
-      "date": "2026-12-26",
-      "url": "https://download.geofabrik.de/australia-oceania/australia-oceania-261226.osm.pbf",
-      "sourceTimestamp": "2026-12-26T21:21:21Z",
-      "pbfBytes": 1597646020,
-      "pbfSha256": "d0e044ca0fe1a991280d7c65f8d1bcb84b97924cc2d4d6c5abab5c3678ebf1b0",
-      "sourceMd5": "bf897057d604788df2342d8e2a917735",
-      "filteredBytes": 5886612,
-      "exportBytes": 8008419,
-      "exportSha256": "1a0f1b01b532680f6d186f14c664b1abab1493e6474d24a252a3bd3fddfa47df",
-      "downloadSeconds": 530.4281018040001,
-      "processSeconds": 33.000639351999894,
+      "date": "2026-12-27",
+      "url": "https://download.geofabrik.de/australia-oceania/australia-oceania-261227.osm.pbf",
+      "sourceTimestamp": "2026-12-27T21:21:36Z",
+      "pbfBytes": 1597976489,
+      "pbfSha256": "91bf40b2e2ba16d924d6dbc4eb1b9dc223a817b4af8ebd622dfd0bd6b98a2fcc",
+      "sourceMd5": "f347e6e00914121b847fd0bcd7f31a30",
+      "filteredBytes": 5888145,
+      "exportBytes": 8010389,
+      "exportSha256": "60829d94f82e5db642c36032e0991db7f6906740cdcef64277a1f4e28d7fab0a",
+      "downloadSeconds": 129.34438439300004,
+      "processSeconds": 37.88596530699999,
       "source": "OpenStreetMap via Geofabrik",
       "license": "ODbL-1.0",
-      "exportedWays": 50212,
-      "referenceWays": 27903
+      "exportedWays": 50224,
+      "referenceWays": 27905
     },
     {
       "schema": 1,
       "complete": true,
       "region": "central-america",
-      "date": "2026-12-26",
-      "url": "https://download.geofabrik.de/central-america/central-america-261226.osm.pbf",
-      "sourceTimestamp": "2026-12-26T21:21:21Z",
-      "pbfBytes": 798558045,
-      "pbfSha256": "fe4276f134d6d19521ef996a21d4cc475b2d51dfc48778a70e126735f7cc5dff",
-      "sourceMd5": "4ae973edf919a0988ab6431be040c1f0",
-      "filteredBytes": 789947,
-      "exportBytes": 1028897,
-      "exportSha256": "5ef3b8405262dfa67a9381103a706e0ee16815f62b686350fe0d6403ebba2f48",
-      "downloadSeconds": 84.13397374600001,
-      "processSeconds": 16.803462936999978,
+      "date": "2026-12-27",
+      "url": "https://download.geofabrik.de/central-america/central-america-261227.osm.pbf",
+      "sourceTimestamp": "2026-12-27T21:21:36Z",
+      "pbfBytes": 798781892,
+      "pbfSha256": "326557c114678291ba8f284ada55c6ca250699d62266eb4a77351d42c4ca4dbe",
+      "sourceMd5": "2914a7744e8deed959fc7d7c8635b1dd",
+      "filteredBytes": 790009,
+      "exportBytes": 1028893,
+      "exportSha256": "dd4c6ee8288b1388f428263f27f9d240e4d2c3a566fa713ce373de64b0657c73",
+      "downloadSeconds": 67.00531803800001,
+      "processSeconds": 20.267833112999995,
       "source": "OpenStreetMap via Geofabrik",
       "license": "ODbL-1.0",
       "exportedWays": 7458,
@@ -127,68 +127,68 @@
       "schema": 1,
       "complete": true,
       "region": "europe",
-      "date": "2026-12-26",
-      "url": "https://download.geofabrik.de/europe/europe-261226.osm.pbf",
-      "sourceTimestamp": "2026-12-26T21:21:21Z",
-      "pbfBytes": 35817990828,
-      "pbfSha256": "49a1b27935daf13607e8e8ecdb496e944bce260a678a4fa60c8fa58b3861b43a",
-      "sourceMd5": "4e5cc30d3f9e2ab383e47b75ee12ab0a",
-      "filteredBytes": 152530930,
-      "exportBytes": 190681071,
-      "exportSha256": "1d677bab585119918fead1bee0ef476dd2a7808ac3a9bec096f51c5580b7997f",
-      "downloadSeconds": 6636.028672109,
-      "processSeconds": 712.5816213930002,
+      "date": "2026-12-27",
+      "url": "https://download.geofabrik.de/europe/europe-261227.osm.pbf",
+      "sourceTimestamp": "2026-12-27T21:21:36Z",
+      "pbfBytes": 35823599337,
+      "pbfSha256": "60eab19ccccc03cb0eccf2a2e1134781d990524d4ecb8906c29c93425258f33f",
+      "sourceMd5": "fc0b72ff9aeb0e49bcd10fa720571f26",
+      "filteredBytes": 152556574,
+      "exportBytes": 190700517,
+      "exportSha256": "ace27d4586e49e2b0b9af20010d5d8f160b9cf83f3edebcf07596167743f275a",
+      "downloadSeconds": 2938.662663495,
+      "processSeconds": 463.366777618,
       "source": "OpenStreetMap via Geofabrik",
       "license": "ODbL-1.0",
-      "exportedWays": 1298124,
-      "referenceWays": 634956
+      "exportedWays": 1298211,
+      "referenceWays": 635002
     },
     {
       "schema": 1,
       "complete": true,
       "region": "north-america",
-      "date": "2026-12-26",
-      "url": "https://download.geofabrik.de/north-america/north-america-261226.osm.pbf",
-      "sourceTimestamp": "2026-12-26T21:21:21Z",
-      "pbfBytes": 19613158040,
-      "pbfSha256": "71383ab7a5216a2a12620505410878ea2e817f7f7a4215985b325d9d56aa27eb",
-      "sourceMd5": "8b2ead11339415d5c64afe36a545c1cb",
-      "filteredBytes": 55835842,
-      "exportBytes": 80851316,
-      "exportSha256": "9c47d353facfd72837462212f4aaf3562cf8f4e951d9cf9f0d482f4818b777c8",
-      "downloadSeconds": 1605.405992585,
-      "processSeconds": 248.8396608029998,
+      "date": "2026-12-27",
+      "url": "https://download.geofabrik.de/north-america/north-america-261227.osm.pbf",
+      "sourceTimestamp": "2026-12-27T21:21:36Z",
+      "pbfBytes": 19615502345,
+      "pbfSha256": "68000a1869eb62dfa497e94d5c8cc18078f21dd3de375413c4589209c6280c69",
+      "sourceMd5": "b3ffa8250ca50eb36d707097732e273b",
+      "filteredBytes": 55842507,
+      "exportBytes": 80860745,
+      "exportSha256": "869711719c20bc8410b8cc34abacd58fd7face3031fa46d10a78154cc4d36baa",
+      "downloadSeconds": 1974.553511899,
+      "processSeconds": 333.97193090200017,
       "source": "OpenStreetMap via Geofabrik",
       "license": "ODbL-1.0",
-      "exportedWays": 473606,
-      "referenceWays": 200831
+      "exportedWays": 473612,
+      "referenceWays": 200844
     },
     {
       "schema": 1,
       "complete": true,
       "region": "south-america",
-      "date": "2026-12-26",
-      "url": "https://download.geofabrik.de/south-america/south-america-261226.osm.pbf",
-      "sourceTimestamp": "2026-12-26T21:21:21Z",
-      "pbfBytes": 4199488244,
-      "pbfSha256": "4c2183be7a33a057c89cb41eb789371d529a58c0e67bcb0288380c66a7da14a6",
-      "sourceMd5": "3af9dc96ec39d902a55fd79bed80cd22",
-      "filteredBytes": 6010394,
-      "exportBytes": 8512088,
-      "exportSha256": "abd3c92c2f52eeb7d0be231bccebf03041242fa4bcab38933b1467ea01de4322",
-      "downloadSeconds": 2210.790386969,
-      "processSeconds": 82.91417090499999,
+      "date": "2026-12-27",
+      "url": "https://download.geofabrik.de/south-america/south-america-261227.osm.pbf",
+      "sourceTimestamp": "2026-12-27T21:21:36Z",
+      "pbfBytes": 4200197975,
+      "pbfSha256": "e3501078db521b529ee25c6caca7b7d708334f0fe14f7f1972faa386167b4642",
+      "sourceMd5": "1c5e168144eb6f7a4f74fa04b2250d5b",
+      "filteredBytes": 6011409,
+      "exportBytes": 8513478,
+      "exportSha256": "13d28a9dd3e2bf8c7a03be97f77c0d54580ddd88bbc85e7f64649055e41a20aa",
+      "downloadSeconds": 789.160239903,
+      "processSeconds": 57.09831386799999,
       "source": "OpenStreetMap via Geofabrik",
       "license": "ODbL-1.0",
-      "exportedWays": 42268,
-      "referenceWays": 24260
+      "exportedWays": 42290,
+      "referenceWays": 24264
     }
   ],
-  "chainCount": 400036,
+  "chainCount": 400600,
   "classifications": {
-    "branch": 249946,
-    "main": 1126812,
-    "unknown": 63977
+    "branch": 249811,
+    "main": 1127058,
+    "unknown": 63971
   },
   "controls": [
     {
@@ -644,8 +644,6 @@
           "chain-c94dcabf47d4a",
           "chain-e96f1d3da4316",
           "chain-21632c955201f",
-          "chain-fe04a6e637a45",
-          "chain-6b223fb8a94c9",
           "chain-6bb9010457012",
           "chain-10d9c8729724a",
           "chain-337cff89fe82f",
@@ -653,7 +651,9 @@
           "chain-f903bf2a4deeb",
           "chain-d363c924574f6",
           "chain-27bad22cf419c",
-          "chain-671ed44ff52f4"
+          "chain-671ed44ff52f4",
+          "chain-14b99d3a385d7",
+          "chain-c2b68714bed2a"
         ],
         "1": [
           "chain-4ee69eaa1469a",
@@ -671,7 +671,7 @@
           "chain-1c4ced603e4eb",
           "chain-e96f1d3da4316",
           "chain-21632c955201f",
-          "chain-fe04a6e637a45"
+          "chain-6bb9010457012"
         ],
         "2": [
           "chain-4ee69eaa1469a",
@@ -909,7 +909,7 @@
         72.88,
         19.07
       ],
-      "wayCount": 1263,
+      "wayCount": 1264,
       "chainIdsByZoom": {
         "0": [
           "chain-7ab123791374e",
@@ -1362,7 +1362,7 @@
           "chain-2f296146aa511",
           "chain-65cccaede5408",
           "chain-9582d54ac9458",
-          "chain-c006eaaf61c26",
+          "chain-19139abed2339",
           "chain-535bfa6867974",
           "chain-b0c5c78d4b246",
           "chain-5e9d4eff9fe41",
@@ -1387,11 +1387,11 @@
           "chain-f6a59174fd1e6",
           "chain-ba12cfa8bf1d1",
           "chain-9582d54ac9458",
-          "chain-c006eaaf61c26",
+          "chain-19139abed2339",
           "chain-535bfa6867974",
           "chain-b0c5c78d4b246",
-          "chain-8ad3105b25588",
-          "chain-6864e1f884b7b"
+          "chain-f5826aaabeb40",
+          "chain-fe27958193088"
         ],
         "3": [
           "chain-1d15c67511aa9",
@@ -1656,7 +1656,7 @@
           "chain-e9e23ed607e47",
           "chain-4cbdd7d60223f",
           "chain-f2488ade3134f",
-          "chain-2ab8ce944794e"
+          "chain-1c047e272aa9b"
         ],
         "2": [
           "chain-4188d794dd1e0",
@@ -1903,13 +1903,9 @@
       "wayCount": 3215,
       "chainIdsByZoom": {
         "0": [
-          "chain-2173fa1c04dcb",
           "chain-5d60cdb290ec0",
-          "chain-f5cafeb2a927b",
           "chain-d205045023199",
           "chain-f594228a9498b",
-          "chain-ace95b4e55664",
-          "chain-d01d68c75737e",
           "chain-fbef2f4117e0c",
           "chain-84c08489e7101",
           "chain-aadc029c26e20",
@@ -1918,16 +1914,20 @@
           "chain-74e56c711d02a",
           "chain-2c57eb9622b4c",
           "chain-30f6c6dd7e2c4",
-          "chain-7819180be06ad"
+          "chain-7819180be06ad",
+          "chain-b2f294f28319e",
+          "chain-d787796d754b6",
+          "chain-3a4e53f3adabb",
+          "chain-0a3e76cff2b07"
         ],
         "1": [
           "chain-6569f95ecfb39",
-          "chain-2173fa1c04dcb",
+          "chain-252fae20771a4",
+          "chain-a60d0c2c3dc35",
           "chain-e048a6bf6910b",
           "chain-03134d82728c1",
           "chain-5d60cdb290ec0",
           "chain-a773b66d28b10",
-          "chain-f5cafeb2a927b",
           "chain-d205045023199",
           "chain-f594228a9498b",
           "chain-b579140e60210",
@@ -1940,8 +1940,9 @@
         ],
         "2": [
           "chain-6569f95ecfb39",
+          "chain-252fae20771a4",
+          "chain-a60d0c2c3dc35",
           "chain-150941b0f1f01",
-          "chain-2173fa1c04dcb",
           "chain-9ad7b650fe480",
           "chain-06eedd737932e",
           "chain-e048a6bf6910b",
@@ -1953,13 +1954,13 @@
           "chain-5d60cdb290ec0",
           "chain-a773b66d28b10",
           "chain-b89fd73e3f8d4",
-          "chain-57254fad0668d",
-          "chain-f5cafeb2a927b"
+          "chain-57254fad0668d"
         ],
         "3": [
           "chain-6569f95ecfb39",
+          "chain-252fae20771a4",
+          "chain-a60d0c2c3dc35",
           "chain-150941b0f1f01",
-          "chain-2173fa1c04dcb",
           "chain-9ad7b650fe480",
           "chain-06eedd737932e",
           "chain-e048a6bf6910b",
@@ -1971,13 +1972,13 @@
           "chain-5d60cdb290ec0",
           "chain-a773b66d28b10",
           "chain-b89fd73e3f8d4",
-          "chain-57254fad0668d",
-          "chain-f5cafeb2a927b"
+          "chain-57254fad0668d"
         ],
         "4": [
           "chain-6569f95ecfb39",
+          "chain-252fae20771a4",
+          "chain-a60d0c2c3dc35",
           "chain-150941b0f1f01",
-          "chain-2173fa1c04dcb",
           "chain-9ad7b650fe480",
           "chain-06eedd737932e",
           "chain-e048a6bf6910b",
@@ -1989,13 +1990,13 @@
           "chain-5d60cdb290ec0",
           "chain-a773b66d28b10",
           "chain-b89fd73e3f8d4",
-          "chain-57254fad0668d",
-          "chain-224a01834b25d"
+          "chain-57254fad0668d"
         ],
         "5": [
           "chain-6569f95ecfb39",
+          "chain-252fae20771a4",
+          "chain-a60d0c2c3dc35",
           "chain-150941b0f1f01",
-          "chain-2173fa1c04dcb",
           "chain-9ad7b650fe480",
           "chain-06eedd737932e",
           "chain-e048a6bf6910b",
@@ -2007,13 +2008,13 @@
           "chain-5d60cdb290ec0",
           "chain-a773b66d28b10",
           "chain-b89fd73e3f8d4",
-          "chain-57254fad0668d",
-          "chain-224a01834b25d"
+          "chain-57254fad0668d"
         ],
         "6": [
           "chain-6569f95ecfb39",
+          "chain-252fae20771a4",
+          "chain-a60d0c2c3dc35",
           "chain-150941b0f1f01",
-          "chain-2173fa1c04dcb",
           "chain-9ad7b650fe480",
           "chain-06eedd737932e",
           "chain-e048a6bf6910b",
@@ -2025,8 +2026,7 @@
           "chain-5d60cdb290ec0",
           "chain-a773b66d28b10",
           "chain-b89fd73e3f8d4",
-          "chain-57254fad0668d",
-          "chain-224a01834b25d"
+          "chain-57254fad0668d"
         ]
       },
       "osmId": "way-44701719",
@@ -2088,25 +2088,23 @@
           "chain-a887e8dfd09f4",
           "chain-e1581a9cf2d94",
           "chain-4364ba30bd38b",
-          "chain-a52cb462a9c87",
           "chain-bd42c7501bfc6",
           "chain-ec41e9e436b13",
           "chain-b1fd2d9e1c765",
           "chain-29a11da4722e8",
-          "chain-18c4b565e1391",
           "chain-9aa3a9fe74dde",
           "chain-366569e24160a",
           "chain-b6d8bec50c56c",
-          "chain-4cf995bd50d62",
-          "chain-0bc911f69c721"
+          "chain-0bc911f69c721",
+          "chain-58157235a2c90",
+          "chain-28f13f5ec4724",
+          "chain-3030ebd737b85"
         ],
         "3": [
           "chain-614610237fc7a",
           "chain-51f14bc36d82f",
-          "chain-942584fe1e7d6",
           "chain-0fcf93e6fdc0d",
           "chain-fd0c8cc50d4fd",
-          "chain-242a9656bee10",
           "chain-16b96c0ffce65",
           "chain-116d82fdeedfd",
           "chain-a887e8dfd09f4",
@@ -2114,27 +2112,29 @@
           "chain-4364ba30bd38b",
           "chain-72cc7648fed40",
           "chain-d898880756e0f",
-          "chain-a52cb462a9c87",
           "chain-bd42c7501bfc6",
-          "chain-ec41e9e436b13"
+          "chain-ec41e9e436b13",
+          "chain-b1fd2d9e1c765",
+          "chain-29a11da4722e8",
+          "chain-9aa3a9fe74dde"
         ],
         "4": [
           "chain-b0c775b6b9623",
           "chain-614610237fc7a",
           "chain-51f14bc36d82f",
-          "chain-942584fe1e7d6",
           "chain-0fcf93e6fdc0d",
           "chain-fd0c8cc50d4fd",
           "chain-e864bf0569aba",
           "chain-615d63e1fb496",
           "chain-936afee75189d",
-          "chain-242a9656bee10",
           "chain-16b96c0ffce65",
           "chain-116d82fdeedfd",
           "chain-a77eff967f21b",
           "chain-a887e8dfd09f4",
           "chain-e1581a9cf2d94",
-          "chain-4364ba30bd38b"
+          "chain-4364ba30bd38b",
+          "chain-72cc7648fed40",
+          "chain-d898880756e0f"
         ],
         "5": [
           "chain-b0c775b6b9623",
@@ -2143,16 +2143,16 @@
           "chain-93038e511847b",
           "chain-614610237fc7a",
           "chain-51f14bc36d82f",
-          "chain-942584fe1e7d6",
           "chain-0fcf93e6fdc0d",
           "chain-fd0c8cc50d4fd",
           "chain-e864bf0569aba",
           "chain-615d63e1fb496",
           "chain-936afee75189d",
-          "chain-242a9656bee10",
           "chain-16b96c0ffce65",
           "chain-116d82fdeedfd",
-          "chain-a77eff967f21b"
+          "chain-a77eff967f21b",
+          "chain-a887e8dfd09f4",
+          "chain-e1581a9cf2d94"
         ],
         "6": [
           "chain-5d77078290b37",
@@ -2161,7 +2161,6 @@
           "chain-7cc5d7e8a481b",
           "chain-4001b9ca8d0cf",
           "chain-88a6e5763fda8",
-          "chain-121f890a65f42",
           "chain-49c2fe64e36a3",
           "chain-d35adc4e527dd",
           "chain-3a387d8299774",
@@ -2170,7 +2169,8 @@
           "chain-c80422b227d06",
           "chain-5123ab4d1654d",
           "chain-614610237fc7a",
-          "chain-51f14bc36d82f"
+          "chain-51f14bc36d82f",
+          "chain-0fcf93e6fdc0d"
         ]
       },
       "osmId": "way-38963556",
@@ -2191,40 +2191,36 @@
       "wayCount": 1343,
       "chainIdsByZoom": {
         "0": [
-          "chain-dc764ea07dcd3",
+          "chain-efe1141aef237",
           "chain-91d39b7e79983",
           "chain-6d83041c76db8",
           "chain-3691e23e05c7b",
           "chain-3449c1b252804",
           "chain-c5e5aec03810a",
-          "chain-7f7212f43725d",
-          "chain-840d8e4780d3e",
           "chain-0eb8852f11160",
           "chain-b05605169d381",
           "chain-965a8dc0a23d0"
         ],
         "1": [
-          "chain-dc764ea07dcd3",
+          "chain-efe1141aef237",
           "chain-91d39b7e79983",
           "chain-6d83041c76db8",
           "chain-3691e23e05c7b",
           "chain-3449c1b252804",
           "chain-c5e5aec03810a",
           "chain-dbc0f37848a7b",
+          "chain-0843fcf4f2b19",
+          "chain-67e471f0779e6",
+          "chain-be3264226370f",
+          "chain-9e08aff3ec17c",
+          "chain-2786c7df47f18",
           "chain-47d3f7ade0786",
           "chain-f11ed115a5071",
-          "chain-7f7212f43725d",
-          "chain-840d8e4780d3e",
-          "chain-98487a3ad9518",
-          "chain-2786c7df47f18",
           "chain-3f60d3206d342",
-          "chain-0eb8852f11160",
-          "chain-d79a9d3db54b6"
+          "chain-0eb8852f11160"
         ],
         "2": [
-          "chain-6f5bf48e6481e",
-          "chain-2ae7ccd26af74",
-          "chain-dc764ea07dcd3",
+          "chain-efe1141aef237",
           "chain-91d39b7e79983",
           "chain-1465e576a543f",
           "chain-65e1c8076a47f",
@@ -2237,16 +2233,14 @@
           "chain-994d1fde920b5",
           "chain-3449c1b252804",
           "chain-c5e5aec03810a",
-          "chain-dbc0f37848a7b"
+          "chain-dbc0f37848a7b",
+          "chain-3155de005da5c",
+          "chain-c63919b8f3cd1"
         ],
         "3": [
-          "chain-6f5bf48e6481e",
-          "chain-2ae7ccd26af74",
-          "chain-d0ed87a57532d",
           "chain-9805fec267648",
-          "chain-5bb18bea4090b",
           "chain-ce1f17521935d",
-          "chain-dc764ea07dcd3",
+          "chain-efe1141aef237",
           "chain-91d39b7e79983",
           "chain-1465e576a543f",
           "chain-65e1c8076a47f",
@@ -2255,25 +2249,29 @@
           "chain-2d7f91e416c39",
           "chain-6d83041c76db8",
           "chain-3691e23e05c7b",
-          "chain-15aa1623a02e4"
+          "chain-15aa1623a02e4",
+          "chain-6bb6d0b164e8c",
+          "chain-aeabaf9020ac5",
+          "chain-24f5dc5736d4e",
+          "chain-994d1fde920b5"
         ],
         "4": [
           "chain-11dc9b2a30c16",
           "chain-ba7810f5e4cc3",
           "chain-4f1fa8ae0ebbf",
           "chain-8068b5970ddb7",
-          "chain-6f5bf48e6481e",
-          "chain-2ae7ccd26af74",
-          "chain-d0ed87a57532d",
           "chain-9805fec267648",
-          "chain-5bb18bea4090b",
           "chain-544aec13405a0",
           "chain-3cf19f9d9d2e4",
-          "chain-e8381943079a4",
           "chain-d000fa0f09863",
           "chain-ce1f17521935d",
           "chain-dd0ae14b7b50f",
-          "chain-f34defe3b3919"
+          "chain-f34defe3b3919",
+          "chain-4b033281607e3",
+          "chain-efe1141aef237",
+          "chain-91d39b7e79983",
+          "chain-1465e576a543f",
+          "chain-12fa37483023e"
         ],
         "5": [
           "chain-c3cd8d295fa88",
@@ -2283,15 +2281,15 @@
           "chain-4f1fa8ae0ebbf",
           "chain-8068b5970ddb7",
           "chain-027e4c1677e60",
-          "chain-6f5bf48e6481e",
-          "chain-2ae7ccd26af74",
-          "chain-d0ed87a57532d",
           "chain-9805fec267648",
-          "chain-5bb18bea4090b",
           "chain-544aec13405a0",
           "chain-3cf19f9d9d2e4",
-          "chain-e8381943079a4",
-          "chain-d000fa0f09863"
+          "chain-d000fa0f09863",
+          "chain-ce1f17521935d",
+          "chain-dd0ae14b7b50f",
+          "chain-f34defe3b3919",
+          "chain-4b033281607e3",
+          "chain-efe1141aef237"
         ],
         "6": [
           "chain-c3cd8d295fa88",
@@ -2302,14 +2300,14 @@
           "chain-8068b5970ddb7",
           "chain-328a2de16239b",
           "chain-027e4c1677e60",
-          "chain-6f5bf48e6481e",
-          "chain-2ae7ccd26af74",
           "chain-44d8557ddaac5",
           "chain-995dc0aef8110",
-          "chain-d0ed87a57532d",
           "chain-9805fec267648",
-          "chain-5bb18bea4090b",
-          "chain-544aec13405a0"
+          "chain-544aec13405a0",
+          "chain-3cf19f9d9d2e4",
+          "chain-d000fa0f09863",
+          "chain-ce1f17521935d",
+          "chain-dd0ae14b7b50f"
         ]
       },
       "osmId": "way-331960870",
@@ -2827,27 +2825,27 @@
       "chainIdsByZoom": {
         "0": [
           "chain-b021f65ba95c9",
-          "chain-2159250090560",
+          "chain-66790cde05df2",
           "chain-e8bfadb06586f",
           "chain-e71f8b6bcb9d0"
         ],
         "1": [
           "chain-b021f65ba95c9",
-          "chain-2159250090560",
+          "chain-66790cde05df2",
           "chain-e8bfadb06586f",
           "chain-903af3d4df3ff",
           "chain-e71f8b6bcb9d0"
         ],
         "2": [
           "chain-b021f65ba95c9",
-          "chain-2159250090560",
+          "chain-66790cde05df2",
           "chain-e8bfadb06586f",
           "chain-903af3d4df3ff",
           "chain-e71f8b6bcb9d0"
         ],
         "3": [
           "chain-b021f65ba95c9",
-          "chain-2159250090560",
+          "chain-66790cde05df2",
           "chain-68e2acc564b8f",
           "chain-e8bfadb06586f",
           "chain-903af3d4df3ff",
@@ -2855,7 +2853,7 @@
         ],
         "4": [
           "chain-b021f65ba95c9",
-          "chain-2159250090560",
+          "chain-66790cde05df2",
           "chain-68e2acc564b8f",
           "chain-50fb3a963a837",
           "chain-e8bfadb06586f",
@@ -2864,7 +2862,7 @@
         ],
         "5": [
           "chain-b021f65ba95c9",
-          "chain-2159250090560",
+          "chain-66790cde05df2",
           "chain-68e2acc564b8f",
           "chain-50fb3a963a837",
           "chain-e8bfadb06586f",
@@ -2873,13 +2871,13 @@
         ],
         "6": [
           "chain-b021f65ba95c9",
-          "chain-2159250090560",
           "chain-7553ed8ca7263",
           "chain-59654213c9b60",
           "chain-230d9c76048bb",
           "chain-426422d85908d",
           "chain-5501de9f971bb",
           "chain-25f89123cd633",
+          "chain-66790cde05df2",
           "chain-68e2acc564b8f",
           "chain-50fb3a963a837",
           "chain-e8bfadb06586f",
@@ -2891,17 +2889,17 @@
       "osmVersion": 19
     }
   ],
-  "downloadedBytes": 86710949653,
-  "tileBytes": 42169848,
-  "largestTileBytes": 1692893,
-  "buildSeconds": 191.08088865,
-  "peakRssBytes": 6244864000,
+  "downloadedBytes": 86725137756,
+  "tileBytes": 42273282,
+  "largestTileBytes": 1703854,
+  "buildSeconds": 210.341162396,
+  "peakRssBytes": 6283079680,
   "archives": {
     "membership": {
       "parts": [
         "membership.ndjson.gz.part-0000"
       ],
-      "bytes": 25185572
+      "bytes": 25212074
     },
     "ways": {
       "parts": [
@@ -2912,118 +2910,118 @@
         "ways.ndjson.gz.part-0004",
         "ways.ndjson.gz.part-0005"
       ],
-      "bytes": 214028171
+      "bytes": 214436092
     }
   },
-  "normalizedWaysSha256": "900a84e7cd4a5346d0a3a9f0278cac3ca0d782bad672cebf6a9f4fc3951828c0",
-  "membershipSha256": "143b855471c6690ecbc7bc077c75b658231b7f82b73dd53753c5eb32ccfbcdf4",
-  "coverageAuditSha256": "002cf1aa04091ececcafc455e4637726b3c4e570f1be3494b0d5ada5f3fa73a9",
-  "indexSha256": "dd5152b478b5e3a0a74eac32efae20572a8cb544e4cf5f20fd7be244a47f0118",
+  "normalizedWaysSha256": "d533a9e850973cb4fae531849086c28a57cb05bcb42badcb58dade26b5a17429",
+  "membershipSha256": "aa522eed1e3ff513707df7b1ce1659e998d9744d3182b8149b5e13e3dfa49836",
+  "coverageAuditSha256": "4eef8dec4fed073b597e5b1b8fa214c48907b0a3bd049ebdadb117bfd088fcda",
+  "indexSha256": "8545fe8105174f12f8cb8060aae796746fb24c216223dc6278d263c3911a6cef",
   "fullAcquisitionRequests": 40,
   "preflightMetadataRequests": 16,
   "providerTileRequests": 0,
   "tileFeatureInstancesByZoom": {
-    "0": 18811,
-    "1": 36559,
-    "2": 62945,
-    "3": 102966,
-    "4": 153523,
-    "5": 214506,
-    "6": 431470
+    "0": 18804,
+    "1": 36542,
+    "2": 62965,
+    "3": 103041,
+    "4": 153716,
+    "5": 214827,
+    "6": 432065
   },
   "sourceCoverageByZoom": {
     "0": {
-      "uniqueChains": 18778,
-      "representedSourceWays": 637989,
-      "totalSourceWays": 1440735,
-      "sourceWayFraction": 0.4428218929921186,
+      "uniqueChains": 18771,
+      "representedSourceWays": 637335,
+      "totalSourceWays": 1440840,
+      "sourceWayFraction": 0.4423357208295161,
       "classifications": {
-        "main": 537430,
-        "branch": 94921,
+        "main": 537001,
+        "branch": 94696,
         "unknown": 5638
       }
     },
     "1": {
-      "uniqueChains": 34525,
-      "representedSourceWays": 773435,
-      "totalSourceWays": 1440735,
-      "sourceWayFraction": 0.5368336300568807,
+      "uniqueChains": 34508,
+      "representedSourceWays": 772572,
+      "totalSourceWays": 1440840,
+      "sourceWayFraction": 0.53619555259432,
       "classifications": {
-        "main": 638016,
-        "branch": 126271,
-        "unknown": 9148
+        "main": 637392,
+        "branch": 126035,
+        "unknown": 9145
       }
     },
     "2": {
-      "uniqueChains": 59423,
-      "representedSourceWays": 904503,
-      "totalSourceWays": 1440735,
-      "sourceWayFraction": 0.6278066403606493,
+      "uniqueChains": 59444,
+      "representedSourceWays": 903769,
+      "totalSourceWays": 1440840,
+      "sourceWayFraction": 0.6272514644235307,
       "classifications": {
-        "branch": 155331,
-        "main": 736942,
-        "unknown": 12230
+        "branch": 155041,
+        "main": 736497,
+        "unknown": 12231
       }
     },
     "3": {
-      "uniqueChains": 94851,
-      "representedSourceWays": 1021596,
-      "totalSourceWays": 1440735,
-      "sourceWayFraction": 0.7090797405490947,
+      "uniqueChains": 94926,
+      "representedSourceWays": 1020977,
+      "totalSourceWays": 1440840,
+      "sourceWayFraction": 0.7085984564559562,
       "classifications": {
-        "branch": 180896,
-        "main": 824208,
-        "unknown": 16492
+        "branch": 180605,
+        "main": 823883,
+        "unknown": 16489
       }
     },
     "4": {
-      "uniqueChains": 142569,
-      "representedSourceWays": 1124802,
-      "totalSourceWays": 1440735,
-      "sourceWayFraction": 0.7807140105571114,
+      "uniqueChains": 142753,
+      "representedSourceWays": 1124410,
+      "totalSourceWays": 1440840,
+      "sourceWayFraction": 0.7803850531634324,
       "classifications": {
-        "branch": 201185,
-        "main": 900137,
-        "unknown": 23480
+        "branch": 200921,
+        "main": 900016,
+        "unknown": 23473
       }
     },
     "5": {
-      "uniqueChains": 198081,
-      "representedSourceWays": 1214298,
-      "totalSourceWays": 1440735,
-      "sourceWayFraction": 0.8428323043446574,
+      "uniqueChains": 198372,
+      "representedSourceWays": 1214085,
+      "totalSourceWays": 1440840,
+      "sourceWayFraction": 0.8426230532189556,
       "classifications": {
-        "branch": 217842,
+        "branch": 217636,
         "main": 962795,
-        "unknown": 33661
+        "unknown": 33654
       }
     },
     "6": {
-      "uniqueChains": 400036,
-      "representedSourceWays": 1440735,
-      "totalSourceWays": 1440735,
+      "uniqueChains": 400600,
+      "representedSourceWays": 1440840,
+      "totalSourceWays": 1440840,
       "sourceWayFraction": 1,
       "classifications": {
-        "branch": 249946,
-        "main": 1126812,
-        "unknown": 63977
+        "branch": 249811,
+        "main": 1127058,
+        "unknown": 63971
       }
     }
   },
-  "dataInputSha256": "f6e1cb74a59165c2b5f43883f73b41f3ae4e521b76fc3cb4d2fcb4e64280fb83",
-  "inputSha256": "b6fb42fd8666ca1dd650c2ef9a9cca893d841f286fea07352c34fd2d8011447e",
+  "dataInputSha256": "91094549d31c754a54a8f5897bd4a0adda0b8a74f5e8bff2b51942529ad1995d",
+  "inputSha256": "c02a234275990bc6a47a3d70e0c688f92fd8800a2615d082e5e934772985ad28",
   "rendererAcceptance": {
     "complete": true,
-    "path": "generations/6782b1675a7db15d9e591bee/renderer-acceptance-d42dd5f3d1c1740eafe6f68c2109bc9401f227240664b1e7b70425ae1e1c5541.json",
-    "sha256": "d42dd5f3d1c1740eafe6f68c2109bc9401f227240664b1e7b70425ae1e1c5541",
-    "inputSha256": "b6fb42fd8666ca1dd650c2ef9a9cca893d841f286fea07352c34fd2d8011447e",
+    "path": "generations/63b2ab864211e7c889a9fdb4/renderer-acceptance-ddee91c7a0c411ec95c93a78cfe78b30d15e3bff12318a332cb42d7873c8b5ff.json",
+    "sha256": "ddee91c7a0c411ec95c93a78cfe78b30d15e3bff12318a332cb42d7873c8b5ff",
+    "inputSha256": "c02a234275990bc6a47a3d70e0c688f92fd8800a2615d082e5e934772985ad28",
     "samples": 840,
     "appSamples": 18,
-    "assetRequests": 1567,
-    "assetBytes": 396402364,
+    "assetRequests": 1555,
+    "assetBytes": 392568716,
     "timing": {
-      "medianMs": 348,
-      "p95Ms": 891
+      "medianMs": 369,
+      "p95Ms": 1481
     }
   }
 }
