@@ -1,4 +1,4 @@
-import {SEARCH_API} from './map-model.mjs?v=20261229-stop-areas';
+import {SEARCH_API} from './map-model.mjs?v=20261229-platform-deadlines';
 const button = document.getElementById('check');
 button.addEventListener('click', async () => {
   button.disabled = true;
