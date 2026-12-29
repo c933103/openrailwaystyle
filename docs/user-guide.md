@@ -174,6 +174,16 @@ Train control shows up to three protection systems or operating methods as adjac
 
 Power shows mapped railway electricity supplies, diesel/fuel and coal facilities, and steam-water towers, tanks and cranes. Click a supply for its recorded details. Museums and theatres remain visible as surrounding context without opening a facility infobox.
 
+### Road and pedestrian crossings
+
+In Infrastructure, a dark brown cross marks a mapped road crossing
+and a lighter one marks a pedestrian crossing. Crossings only on minor
+tracks, including tramways, appear from zoom 11. Select a marker to
+check its source and mapped equipment. A tram-specific tag is reported
+even when the crossing does not share a mapped track node. A shared
+street can give rise to a crossing tag without a separate passage.
+Neither the marker nor its absence establishes access or safety.
+
 ## Display settings and sharing
 
 On the drawn map, **Protected areas, heritage & jurisdictions** controls
