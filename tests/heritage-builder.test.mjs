@@ -39,7 +39,7 @@ const response = (status, body, headers) => new Response(typeof body === 'string
 
 // Evaluate the unchanged executable, linking its real classifier/geometry/tile
 // modules. Only external effects (fetch, time, filesystem root) are controlled.
-async function run(t, reply, {writeError, byteLength, env = {}, files = {}, wallShift = 0, bodyMs = 0, earlyWakeAt = -1} = {}) {
+async function run(t, reply, {writeError, byteLength, env = {}, files = {}, wallShift = 0, bodyMs = 0, earlyWakeAt = -1, gzipSync = zlib.gzipSync} = {}) {
   const root = await fs.mkdtemp(join(tmpdir(), 'heritage-builder-'));
   t.after(() => fs.rm(root, {recursive:true, force:true}));
   await fs.mkdir(join(root, '.snapshot-cache'));
@@ -98,7 +98,7 @@ async function run(t, reply, {writeError, byteLength, env = {}, files = {}, wall
     '../styles/tile-bundles.mjs':bundles,
     './overpass-adiff.mjs':adiff,
     './world-regions.mjs':worldRegions,
-    'node:zlib':zlib,
+    'node:zlib':{...zlib,gzipSync},
     './response-chunks.mjs':transport,
     './retry-after.mjs':retryAfter,
     './heritage-files.mjs':heritageFiles,
@@ -350,6 +350,25 @@ const moved = adiffXml(`<action type="modify"><old>${wayXml(42, {historic:'distr
 const storedParent = (query = parentQuery) => ({[`previous/elements/${parent.join('_')}.json.gz`]: zlib.gzipSync(JSON.stringify({query, osmBase:SINCE, elements:complete.elements}))});
 const previousEnv = {HERITAGE_PREVIOUS_ELEMENTS:'previous'};
 const publishedParent = async root => JSON.parse(gunzipSync(await fs.readFile(join(root, `heritage-data/elements/${parent.join('_')}.json.gz`))));
+
+test('each region is compressed before snapshot replacement without changing its stored bytes', async t => {
+  const result = await run(t, () => response(200, complete));
+  assert.ifError(result.error);
+  const expected = {query:parentQuery, osmBase:complete.osm3s.timestamp_osm_base, elements:complete.elements};
+  assert.deepEqual(await fs.readFile(join(result.root, `heritage-data/elements/${parent.join('_')}.json.gz`)),
+    zlib.gzipSync(JSON.stringify(expected), {level:9}));
+
+  // Even a failure on the final input must leave the previous publication in place.
+  let regions = 0;
+  const failed = await run(t, () => response(200, complete), {gzipSync:(bytes, options) => {
+    if (++regions === 32) throw new Error('last region compression failed');
+    return zlib.gzipSync(bytes, options);
+  }});
+  assert.match(failed.error?.message ?? '', /last region compression failed/);
+  assert.equal(regions, 32);
+  assert.equal(await fs.readFile(join(failed.root, 'heritage-data/sentinel'), 'utf8'), 'previous snapshot');
+  assert.ok(!failed.writes.some(path => path.startsWith('heritage-data/')));
+});
 
 test('a region with published elements takes only its changes, and the next run starts from their time', async t => {
   const result = await run(t, query => { assert.ok(query.includes('[adiff:'), 'no full download'); return response(200, moved); }, {env:previousEnv, files:storedParent()});
