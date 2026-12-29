@@ -13,6 +13,14 @@ are rounded to the nearest inch. A historic approximation stays labelled as
 approximate after conversion. Unknown tags remain unknown. Profiles sharing a
 colour are grouped only when their dimension descriptions also match.
 
+## Overview
+
+At zooms 0–6 the [grouped mainline track layer](https://github.com/hiddewie/OpenRailwayMap-vector/blob/981edc98ad77d3219e2143311fccb2dd566ac686/import/sql/railway_line.sql#L181-L245)
+uses the profile common to each group. A missing profile stays unknown.
+The group's minimum identifier can appear on different lines, so the map
+never fills this gap with a single member's clearance or qualifiers.
+Individual branches and metros can still have their own profiles here.
+
 ## Way tags
 
 Select a line in Loading gauge view. When the feature identifies a single

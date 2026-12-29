@@ -1,7 +1,7 @@
-import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261229-grouped-railways';
-import {terrain3DEnabled} from './terrain-3d.mjs?v=20261229-grouped-railways';
+import {numericSpeed, referenceDetailEligible, isNeutralRailReference} from './map-model.mjs?v=20261229-grouped-track-data';
+import {terrain3DEnabled} from './terrain-3d.mjs?v=20261229-grouped-track-data';
 
-import {layerVisibility} from './layer-semantics.mjs?v=20261229-grouped-railways';
+import {layerVisibility} from './layer-semantics.mjs?v=20261229-grouped-track-data';
 
 // Snapshot only the ordered IDs, then read the actual live matching layers.
 // getStyle serializes every paint, filter and source; a timer or stale

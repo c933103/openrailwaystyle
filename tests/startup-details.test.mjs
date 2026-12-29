@@ -1149,7 +1149,7 @@ test('Power map clicks select energy context and each new method stroke',async()
  }finally{dom.window.close();}
 });
 
-for(const [mode,source,layer] of [['speed','speed','speed_railway_line_low'],['loading','loadingLow','standard_railway_line_low']])
+for(const [mode,source,layer] of [['speed','speed','speed_railway_line_low'],['loading','loadingLow','track_railway_line_low']])
 test(mode+' grouped lines never borrow one member’s link or supplementary tags',async()=>{
   const reads=[];
   const {dom,window,maps,errors}=await start({realLabelProtocols:true,search:'?mode='+mode+'&language=en',fetcher:async url=>{
@@ -1234,5 +1234,31 @@ test('selecting an inactive way distinguishes its railway name from the name of 
     panel=inspect({name:'Only name'});
     assert.equal(panel.querySelector('h2').textContent,'Only name');
     assert.doesNotMatch(panel.textContent,/General name on way|Conflicting railway names/);
+  } finally {dom.window.close();}
+});
+
+test('grouped capacity is an estimate, has no individual limit and cannot resolve an overlapping national class',async()=>{
+  const {dom,window,maps,errors}=await start({search:'?mode=axle&language=en'});
+  try {
+    const map=maps[0];map.getLayer=id=>map.options.style.layers.find(layer=>layer.id===id);
+    map.handlers['style.load']();map.zoom=5;
+    const panel=window.document.querySelector('#detail-content');
+    const open=async (track_class,axle_load)=>{
+      map.rendered=[{source:'axleLow',sourceLayer:'track_railway_line_low',layer:{id:'axle-overview'},
+        properties:{id:'68220-0',feature:'rail',state:'present',track_class,axle_load,maxaxleload:'5'}}];
+      map.handlers.click({point:{x:500,y:400},lngLat:{lng:0,lat:0}});
+      await tick();
+      assert.match(panel.textContent,/overview line can combine several ways/);
+      assert.doesNotMatch(panel.textContent,/Mapped axle capacity|Legal axle limit|Shared-way limit/);
+      assert.equal(panel.querySelector('a[href*="/way/"]'),null);
+      return panel.textContent;
+    };
+    const d=await open('D4',22.5);
+    assert.match(d,/Overview axle estimate22\.5 t/);
+    assert.match(d,/provider may derive this value/);
+    const c=await open('C2',20);
+    assert.match(c,/Axle load not established/);
+    assert.doesNotMatch(c,/20 t|Overview axle estimate/);
+    assert.deepEqual(errors,[]);
   } finally {dom.window.close();}
 });

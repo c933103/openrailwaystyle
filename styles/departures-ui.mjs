@@ -1,5 +1,5 @@
-import {clock, trainSchedule} from './departures.mjs?v=20261229-grouped-railways';
-import {withAssetDeadline} from './asset-request.mjs?v=20261229-grouped-railways';
+import {clock, trainSchedule} from './departures.mjs?v=20261229-grouped-track-data';
+import {withAssetDeadline} from './asset-request.mjs?v=20261229-grouped-track-data';
 
 const node = (document, tag, text = '', className = '') => {
   const element = document.createElement(tag);
